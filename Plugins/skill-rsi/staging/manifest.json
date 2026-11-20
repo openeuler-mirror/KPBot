@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-11-20T01:29:29Z",
+  "entries": [
+    {
+      "promotion_id": "R-20261120012929-c1a24b17",
+      "proposal_id": "G-d928fe8a7f79",
+      "kind": "create",
+      "plugin": "code-optimizer",
+      "skill": "kpbot-go-compiler-level-optimi-go-inline-escape-",
+      "working_dir": "Plugins/code-optimizer/skills/kpbot-go-compiler-level-optimi-go-inline-escape-",
+      "staged_dir": "Plugins/skill-rsi/staging/Plugins/code-optimizer/skills/kpbot-go-compiler-level-optimi-go-inline-escape-",
+      "status": "staged",
+      "staged_at": "2026-11-20T01:29:29Z"
+    }
+  ]
+}
