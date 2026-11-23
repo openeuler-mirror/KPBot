@@ -1,6 +1,6 @@
-# 模型推理工程域
+# ONNX Runtime 端到端构建测试域
 
-负责模型推理框架的构建、测试、代码检查及框架接入验证。与搜推业务 DAG、向量检索和应用运行参数调优分别归档。
+负责 ONNX Runtime 的构建、测试、代码检查及框架接入验证。与搜推业务 DAG、向量检索和应用运行参数调优分别归档。
 
 ## 成员
 
@@ -17,5 +17,5 @@
 ## Review
 
 - owners: []（待指派，填写 GitCode 用户名）
-- 评审范围：`Plugins/code-optimizer/skills/inference/**`。
+- 评审范围：`Plugins/code-optimizer/skills/onnxruntime-e2e-build-test/**`。
 - 新成员在本文件登记，不改插件 README 的总表或全局路由表。
