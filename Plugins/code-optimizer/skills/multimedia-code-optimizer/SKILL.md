@@ -100,6 +100,7 @@ optimize：
 - **一次调用一个模式。** 不复用其他模式的中间产物、状态或结论；模式切换必须由用户发起。
 - **只面向 Linux AArch64。** origin 与 optimize 都只在 AArch64 上做优化；x86 SSE/AVX、GPU 和其它架构明确说明不适用。summary 模式只做代码阅读，不受架构限制，但只归纳 C／NEON／SVE 三类改写。
 - **写入边界固定。** summary 只写 `summary/`，不碰被扫描仓库；optimize 只写 `simd_optimization_result/` 和验证通过的目标函数；origin 只通过 Workflow 写回，不手工改仓库。
+- **manual 无提升先问用户。** optimize 模式下，函数命中了 manual 经验（`summary/manual/` 或 `summary/user/`）但性能门没有提升时，不能直接回滚：先问用户是否按 manual 经验继续；用户选继续就忠实按 manual 重做一次，选跳过才回滚。细节见 `references/modes/optimize.md` 5.6.1。
 - **`summary/manual/` 是用户的。** 只在缺失时创建，已有内容不读、不改、不合并、不删除。
 - **方法库不记来源、不记性能。** 仓库名、路径、行号、commit、作者、URL 和性能数字都不进 `summary/`；性能结论留在 optimize 模式的测试与报告里。
 - **证据必须真实。** 没跑过的测试、没测过的数字、没读过的函数体都不能写成结论；未验证就标未验证。
@@ -110,10 +111,10 @@ optimize：
 
 - `references/modes/origin.md`：origin 模式的完整流程、任务 JSON、Workflow 启动与恢复、候选迭代与写回。
 - `references/modes/summary.md`：summary 模式的扫描、逐函数提炼、bundle 合并与质量门。
-- `references/modes/optimize.md`：optimize 模式的优化原则、四问、逐函数闭环、三个门控与输出契约。
+- `references/modes/optimize.md`：optimize 模式的优化原则、四问、逐函数闭环、manual 咨询门、三个门控与输出契约。
 - `references/stages.md`：origin 模式各阶段子 Agent 的职责与交接。
 - `references/arm-simd-optimization/`：ARM 指令、寄存器、谓词、VL 与编译分派知识，origin 模式的 Knowledge 阶段使用。
 - `references/media-optimization-knowledge/`：媒体算法与通用计算优化知识，origin 模式的 Knowledge 阶段使用。
 - `summary/README.md`：向量化方法库导航，summary 模式维护、optimize 模式读取。
-- `scripts/`：`workflow_state.py` 管 origin 的流程状态；`init_summary.py`、`merge_summary.py`、`scan_simd.py`、`validate_summary.py` 属 summary；`check_env.py`、`init_workspace.py`、`scan_candidates.py`、`compare_outputs.py`、`run_ab_bench.py`、`render_report.py` 属 optimize。
+- `scripts/`：`workflow_state.py` 管 origin 的流程状态；`init_summary.py`、`merge_summary.py`、`scan_simd.py`、`validate_summary.py` 属 summary；`check_env.py`、`init_workspace.py`、`scan_candidates.py`、`list_manual_methods.py`、`compare_outputs.py`、`run_ab_bench.py`、`render_report.py` 属 optimize。
 - `assets/bench/` 与 `assets/templates/`：optimize 模式的裸机基准夹具与记录模板。

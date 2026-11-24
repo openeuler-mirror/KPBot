@@ -16,6 +16,13 @@
     "matched_methods": [
       "<方法标题>"
     ],
+    "manual_methods": [
+      {
+        "title": "<命中的 manual 条目标题>",
+        "path": "summary/manual/<dir>/<file>.md",
+        "used": true
+      }
+    ],
     "deviations": "<和方法的差异，为什么改>",
     "web_sources": [
       "<url>"
@@ -48,11 +55,27 @@
     "verdict": "faster",
     "command": "<可复现的完整命令>"
   },
+  "manual_gate": {
+    "asked": true,
+    "matched_count": 1,
+    "speedup_before": 0.0,
+    "decision": "retry",
+    "speedup_after": 0.0,
+    "outcome": "still_not_faster",
+    "reason": ""
+  },
   "attempts": [
     {
-      "technique": "<试过的另一种手法>",
+      "technique": "<首轮手法>",
       "speedup": 0.0,
-      "result": "not_faster"
+      "result": "not_faster",
+      "source": "initial"
+    },
+    {
+      "technique": "按 manual 重做：<条目标题>",
+      "speedup": 0.0,
+      "result": "not_faster",
+      "source": "manual_retry"
     }
   ],
   "reject_reason": "",

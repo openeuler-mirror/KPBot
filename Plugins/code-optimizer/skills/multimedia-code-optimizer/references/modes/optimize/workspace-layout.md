@@ -52,7 +52,7 @@ simd_optimization_result/
 │   ├── web-search/                   # 检索记录与链接
 │   ├── reference-digest.md           # 读了 summary/ 方法库的哪些文件、用了哪些方法
 │   ├── report-notes.md               # 报告里手写的章节（结论/风险/建议）
-│   └── state.json                    # 本次调用的三问答案 + 进度（run_started_at 区分新旧调用）
+│   └── state.json                    # 本次调用的三问答案 + manual 咨询决定 + 进度（run_started_at 区分新旧调用）
 └── .gitignore                        # 结果目录本身不入库（见下）
 ```
 
@@ -81,6 +81,11 @@ simd_optimization_result/
   "reference": {
     "summary_files_read": [],
     "matched_methods": [],
+    "manual_methods": [
+      {"title": "通道的前后换位可用vextq_s16替换vcombine_s16",
+       "path": "summary/manual/NEON_NEON/summary.md",
+       "used": true}
+    ],
     "deviations": "",
     "web_sources": []
   },
@@ -110,7 +115,8 @@ simd_optimization_result/
     "command": ""
   },
   "attempts": [
-    {"technique": "谓词单循环", "speedup": 0.98, "result": "not_faster"}
+    {"technique": "谓词单循环", "speedup": 0.98, "result": "not_faster",
+     "source": "initial"}
   ],
   "reject_reason": "",
   "notes": ""
@@ -119,6 +125,32 @@ simd_optimization_result/
 
 `status` 取值固定为 `verified` / `validated` / `correct_only` / `rejected` /
 `unverified`，含义见 `verification-gates.md` 第四节。新增取值只能追加，不能改语义。
+
+`reference.manual_methods` 记录命中的 manual 条目（标题 + 相对路径 + 首轮是否使用）；
+命中但没用也要记 `used: false`。`manual_gate` 只在 optimize.md 5.6.1 触发时出现：
+`matched_count` 必须等于 `manual_methods` 的长度，`decision` 取 `retry` / `skip`，
+`outcome` 取 `verified` / `still_not_faster` / `correctness_failed` /
+`user_skipped`；`verified` 只表示重做后两道门通过，最终写回状态看 `status`。
+没有触发就省略，不要写 `asked: false` 的空壳。
+
+`attempts[].source` 取 `initial`（首轮）、`manual_retry`（用户选继续后的忠实重做）
+或 `alternative`（换另一种手法），报告据此区分失败来源。
+
+触发 5.6.1 时，`record.json` 里额外写 `manual_gate`（未触发不要写）：
+
+```json
+"manual_gate": {
+  "asked": true,
+  "matched_count": 1,
+  "speedup_before": 1.003,
+  "decision": "retry",
+  "speedup_after": 1.007,
+  "outcome": "still_not_faster",
+  "reason": ""
+}
+```
+
+同时把重做这一轮追加到 `attempts`，`source` 记 `manual_retry`。
 
 `verify_method` 是**用户选的**验证方式，取值固定 `native` / `qemu`；`performance.harness`
 用同一套词，具体命令写进 `performance.harness_detail`。两者不一致说明记录写错了。
@@ -147,11 +179,15 @@ simd_optimization_result/
 
 **性能**：ref 230471 → simd 128900 ticks，1.79x（qemu icount，动态指令数）。
 
+**manual 咨询**：（仅触发 5.6.1 时写）匹配 1 条「通道的前后换位可用 vextq_s16
+替换 vcombine_s16」，自测 1.00x；用户选择继续；重做后 1.02x，仍不达标已回滚。
+
 **残留风险**：只测了块对齐输入；真实编码器里可能有非对齐块。
 ```
 
 模板的意义是让每个函数都回答同样五个问题。缺"残留风险"的小结在评审时会被打回，
-因为读的人无法判断这个改动什么时候会出问题。
+因为读的人无法判断这个改动什么时候会出问题。触发过 5.6.1 的函数再加一行
+“manual 咨询”，把询问和用户决定留下来。
 
 ## 最终报告
 

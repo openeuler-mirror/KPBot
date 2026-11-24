@@ -32,6 +32,10 @@
 
 <!-- 由 process/*/record.json 生成 -->
 
+## manual 经验咨询
+
+<!-- 由 record.json 的 manual_gate 生成；未触发 5.6.1 时省略 -->
+
 ## 未通过 / 未验证
 
 <!-- 由 record.json 的 status 生成 -->

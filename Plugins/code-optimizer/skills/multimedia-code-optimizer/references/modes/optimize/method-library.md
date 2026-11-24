@@ -25,7 +25,10 @@ summary 模式写入；optimize 模式只读，不修改其中的方法。
 
 1. **人工维护区**：`summary/manual/`。若方法库同时存在 `summary/user/`（有的安装
    把它命名为 user），两者都算人工区，一并读。这里的方法是有人看过、改过、
-   可能专门为本项目或本组织写的，可信度和贴合度最高。
+   可能专门为本项目或本组织写的，可信度和贴合度最高。先跑
+   `python3 <skill>/scripts/list_manual_methods.py --skill-root <skill>` 拿到条目
+   清单：每个 `.md` 的一级标题算一条，空文件不计；输出的 `count` 是全部条目数，
+   命中的条数按 `reference.manual_methods` 另记。
 2. **自动区索引**：`summary/auto/<方向>/summary.md`。三个方向都读索引，
    每个方向 20～40 行，成本很低。
 3. **按需展开**：只读与本次函数命中的 `patterns/<slug>.md`，不要把 `patterns/`
@@ -47,7 +50,7 @@ summary 模式写入；optimize 模式只读，不修改其中的方法。
 一个 128 位寄存器正好装下整行，SVE 会空转一半以上 lane，还要付 `ptrue`/`whilelt`
 的钱。
 
-各目录的实际语料规模差别很大（`manual` 通常为空，`C_NEON` 的方法数往往是 `C_SVE`
+各目录的实际语料规模差别很大（`manual` 可能为空，`C_NEON` 的方法数往往是 `C_SVE`
 的数倍）。**不要因为"目标是 SVE"就只读 `C_SVE`**：两个方向的方法描述的是同一批问题
 形状（扩宽、去交织、比较掩码、饱和舍入、尾部处理），换的只是指令。`NEON_SVE` 目录
 留给两种情形：项目里已有 NEON 实现这次要升到 SVE2p1；或者需要按运行时宽度分档。
@@ -74,12 +77,29 @@ summary 模式写入；optimize 模式只读，不修改其中的方法。
 一个函数命中多条时：先选能一次性消掉最多标量工作的那条，剩下的作为第二轮。
 命中不了任何一条时不要硬套，走下面的全网检索或自行设计。
 
+## manual 条目怎么计数
+
+`summary/manual/`（以及 `summary/user/`）没有固定的 patterns 结构：每个 Markdown
+文件里的每个一级标题算一条经验，空文件不算，没有一级标题的非空文件按整文件一条。
+`scripts/list_manual_methods.py` 给出稳定清单：
+
+```bash
+python3 <skill>/scripts/list_manual_methods.py --skill-root <skill>
+```
+
+只把**适用条件成立**的条目算“命中”（数据类型、位宽、指令形态、边界都对得上；
+关键词相似不算）。命中条目写进 `record.json` 的 `reference.manual_methods`
+（标题 + 相对路径 + 首轮是否使用）。脚本输出的 `count` 是全部 manual 条目数，
+问用户的 N 是其中命中的条数，按 `reference.manual_methods` 的长度算，两者不是
+一回事。命中但首轮没用也要记 `used: false`，因为用户可能要求按 manual 重做。
+
 ## 全网检索
 
 在两种情况下检索：
 
 - 方法库里没有对应场景；
-- 有对应场景，但照着改完性能没有提升，需要看别人怎么处理这个具体算子。
+- 有对应场景，但照着改完性能没有提升，需要看别人怎么处理这个具体算子。manual
+  命中时先走 optimize.md 5.6.1 咨询门，不要直接改用全网检索或自行设计。
 
 检索的目的是**补充手法和确认边界条件**，不是找一个能抄的完整实现。查询用英文，
 带上架构和操作特征，例如：
@@ -121,11 +141,19 @@ SVE predicated tail handling avoid whilelt per iteration
                             "summary/auto/C_SVE/summary.md",
                             "summary/auto/C_SVE/patterns/sve-widening-subtract.md"],
     "matched_methods": ["用扩宽加载直接得到 16 位残差"],
+    "manual_methods": [
+      {"title": "通道的前后换位可用vextq_s16替换vcombine_s16",
+       "path": "summary/manual/NEON_NEON/summary.md",
+       "used": true}
+    ],
     "deviations": "原方法假设行宽是 16 的倍数，本函数行宽 12，改用两段谓词",
     "web_sources": ["https://..."]
   }
 }
 ```
+
+`manual_methods` 是 5.6.1 咨询门的计数依据：命中了但首轮没用也要记
+（`used: false`），并在 `deviations` 写清为什么没用。命中数按条目算，不是按文件算。
 
 这份记录是最终报告里"参考了哪些方法"一节的唯一来源，也用于事后核对本技能是否
 真的按流程执行（而不是跳过方法库直接改代码）。
