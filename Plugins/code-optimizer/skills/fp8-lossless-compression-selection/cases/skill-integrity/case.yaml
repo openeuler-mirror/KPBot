@@ -1,0 +1,80 @@
+# 用例：tier A —— fp8-lossless-compression-selection 知识型 skill 的完整性看护
+#
+# 本 skill 的全部价值是一个可量化的选型判据，因此检查以「数值复算」为主、
+# 关键词看护为辅（checks.py）：
+#   1. frontmatter：name 与目录一致、description 非空，且声明知识库类的
+#      被动调用 / 只读边界与「不适用」范围
+#   2. 章节骨架（核心判据 / 选型决策树 / Anti-patterns / 与其他技能配合 / References）
+#   3. references 链接可解析、无孤儿分册、分册间交叉链接不断裂
+#   4. 机制锚点：Δ_A 与 Δ_B 两个机制、凹性与链式法则两条恒等式、256 符号字母表
+#      上限、字节对齐硬约束、128KB chunk 上限、order-0 口径、num_buf 分派参数；
+#      并对承载分册做文件级校验，避免别处提及掩盖本地改写
+#   5. 数值复算与行级承载校验（62 项）：
+#      (a) 复算 —— 由每流熵复算 Δ_A / Δ_B、由估算与实测压缩率复算增益与估算偏差、
+#          由原始带宽复算劣化百分比、由三机原始吞吐复算 E5M2 相对 E4M3 的压缩/解压
+#          增益，复算值必须与文档声明逐字一致（Decimal + ROUND_HALF_UP，避免二进制
+#          浮点在 .xx5 边界给出与人工复算相反的方向）；
+#      (b) 行级承载 —— 34 条表行各由「行定位子串」定位，该行必须同时包含全部原始值
+#          与由它派生的声明。仅做全语料/文件级子串检查是假绿：同一文件常有多处副本
+#          （SKILL.md 的表格与正文各写一次 +15%），单点篡改一处另一处仍放行；只复算
+#          内置 dict 而不反向核对文档原始值，把 7.9719 改成 6.9719 也不会被发现。
+#          两个探针均已验证被捕获；
+#      (c) 每个复算出的声明都必须被某条行级断言钉住，否则判为"可能靠别处副本蒙混"
+#   6. 双向看护：
+#      STALE（8 项，不得回流）—— +12% 与区间形式 0~12%（应为 +11%、区间 3~11%）、
+#      −46%/-46%（无任何带宽数据可得出）、「上界 ≈」（全局熵不是上界）、「平面熵差」
+#      （Δ_A 的驱动量是分布差异）、「前提满足，值得做一个小规模 C 原型验证」
+#      （H(exp)≲1 且 H(byte)≳7.5 对 FP8 数学上不可满足）、「已应用两项调用侧优化」
+#      （§3 表是优化前基线）、「256MB 全量统计」（BF16 行是 8MB 样本）；
+#      REQUIRED（10 项，必须保留）—— 与每条 STALE 配对的正确表述，防止"只删不立"：
+#      分布差异、H(byte) ≤ H(exp)+4 的推导、"实际位数"判据、可执行的 huffman_lengths
+#      验证脚本、3~11% 区间、论文 0.25 to 0.45 原始主张的如实记录、优化前基线口径
+#      标注、跨 skill 合并顺序声明
+#   7. 敏感内容扫描（私网 IP、凭据字面量、个人 home 路径、源仓库专有标识）
+#
+# 运行：
+#   bash skills/fp8-lossless-compression-selection/cases/skill-integrity/run.sh
+#   # 产物 results/result.json；退出码 0 = 全部通过
+#
+# 说明：tier A（纯逻辑，python3 标准库）。知识型 skill 无可执行脚本，熵与压缩率的
+#       测量工具真源在 zipnn-bench-protocol（prepare_data.py / bench_zipnn.py）。
+
+name: skill-integrity
+skill: fp8-lossless-compression-selection
+tier: A
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: links_checked
+    op: gte
+    expect: 3
+  - type: json_field
+    file: results/result.json
+    field: sections_found
+    op: gte
+    expect: 5
+  - type: json_field
+    file: results/result.json
+    field: anchors_found
+    op: gte
+    expect: 9
+  - type: json_field
+    file: results/result.json
+    field: numbers_checked
+    op: gte
+    expect: 62
+  - type: json_field
+    file: results/result.json
+    field: sensitive_findings
+    expect: 0
