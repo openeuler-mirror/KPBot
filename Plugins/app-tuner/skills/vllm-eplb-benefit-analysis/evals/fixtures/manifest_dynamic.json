@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "branch": "site-fork",
+  "template": {"path": "/tmp/run_dp_template.sh", "sha256": "deadbeef"},
+  "mode": "dynamic",
+  "params": {"ep_size": 16, "redundant_experts": 16, "window_size": 1000, "step_interval": 1000},
+  "experiment": {"dataset": "imbalanced_100x100k.jsonl", "concurrency": 32, "rounds": 4,
+                 "groups": ["off", "dynamic", "force"], "drop_warmup_round": true}
+}
