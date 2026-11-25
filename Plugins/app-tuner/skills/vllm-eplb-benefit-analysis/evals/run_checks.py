@@ -122,6 +122,18 @@ def main():
         rr, dd = run_meas("imbset", {"off": [100, 100, 100, 100], "dynamic": [80, 80, 80, 80]})
         check("从 manifest 数据集名推断 imbalanced", dd.get("dataset_kind") == "imbalanced")
 
+        # standalone: no manifest
+        mp = os.path.join(tmp, "m_nomani.json")
+        json.dump({"groups": {"off": [100, 100, 100, 100], "dynamic": [80, 80, 80, 80]}}, open(mp, "w"))
+        op = os.path.join(tmp, "o_nomani.json")
+        rn = subprocess.run([sys.executable, BENEFIT, "--measurements", mp,
+                             "--dataset-kind", "imbalanced", "--out", op],
+                            capture_output=True, text=True)
+        dn = json.loads(rn.stdout) if rn.stdout.strip().startswith("{") else {}
+        check("无 manifest 也能独立产出结论",
+              rn.returncode == 0 and dn.get("decision") == "keep_dynamic",
+              str(dn.get("reason")))
+
         # markdown output
         md = os.path.join(tmp, "report.md")
         run(os.path.join(tmp, "r6.json"), "manifest_dynamic.json", "measure_imbalanced.json",

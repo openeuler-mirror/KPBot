@@ -13,16 +13,15 @@ metadata:
 
 # EPLB 最终收益分析（vLLM MoE）
 
-本技能是 EPLB 流水线的第 4 环（收口）：消费 `vllm-eplb-deploy-validate` 的
-`eplb_run_manifest.json` 与原始测量，算出收益并给出最终判定。
+本技能可**独立使用**：输入逐轮测量（可选一份运行清单），算出收益并给出最终判定；不依赖任何尚未合入的技能。
 
 ```
-vllm-eplb-deploy-validate --run_manifest+measurements--> 本技能 --benefit_report--> （达标保留 / 不达标回参数分析）
+逐轮测量（可选 manifest）--> 本技能 --> benefit_report（达标保留 / 不达标回参数分析）
 ```
 
-## 输入契约
+## 输入契约（manifest 可选）
 
-- `eplb_run_manifest.json`：`experiment.groups`、`experiment.rounds`、`experiment.drop_warmup_round`、参数。
+- `eplb_run_manifest.json`（可选）：`experiment.groups`、`experiment.rounds`、`experiment.drop_warmup_round`、参数。未提供时默认剔除首轮、轮数以实际为准，数据集类型由 `--dataset-kind` 指定。
 - `eplb_measurements.json`：
 
 ```json
@@ -50,7 +49,7 @@ vllm-eplb-deploy-validate --run_manifest+measurements--> 本技能 --benefit_rep
 |---|---|---|
 | `keep_dynamic` | 相对收益 ≥ 门槛（默认 1%） | 保留 dynamic；若 force 仍明显更快，回参数分析调大冗余/窗口 |
 | `revert_off` | 相对收益 ≤ −门槛 | 回退 off；先确认是否误用了均衡流量 |
-| `rerun_params` | 收益不显著但 force 仍有 ≥2% 空间 | 回 `vllm-eplb-parameter-analysis` 调整参数后复测 |
+| `rerun_params` | 收益不显著但 force 仍有 ≥2% 空间 | 回到参数环节调整冗余/窗口后复测 |
 | `inconclusive` | off/dynamic 缺一组，或差异在噪声门槛内，或波动过大 | 补测/复测，不下上线结论 |
 
 `force` 只是上限参照，**永远不是交付配置**。
@@ -59,7 +58,6 @@ vllm-eplb-deploy-validate --run_manifest+measurements--> 本技能 --benefit_rep
 
 ```bash
 python3 <skill>/scripts/compute_benefit.py \
-    --manifest eplb_run_manifest.json \
     --measurements eplb_measurements.json \
     --dataset-kind imbalanced \
     --out eplb_benefit_report.json --md eplb_benefit_report.md
@@ -89,5 +87,5 @@ python3 <skill>/scripts/compute_benefit.py \
 ## 边界
 
 - **不改模板、不改参数、不重跑压测本身**。
-- 收益不足需要调参时，把结论交回 `vllm-eplb-parameter-analysis`（例如提高冗余、缩小 window/step）。
+- 收益不足需要调参时，把结论交回参数环节（例如提高冗余、缩小 window/step）。
 - 结论只对本次数据集与实验口径成立；换数据集/流量形态要重测。

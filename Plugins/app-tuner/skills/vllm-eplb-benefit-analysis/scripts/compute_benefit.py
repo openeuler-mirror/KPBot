@@ -241,7 +241,7 @@ def to_markdown(report):
 
 def main():
     ap = argparse.ArgumentParser(description="Compute EPLB benefit from raw measurements")
-    ap.add_argument("--manifest", required=True, help="eplb_run_manifest.json")
+    ap.add_argument("--manifest", default=None, help="optional eplb_run_manifest.json")
     ap.add_argument("--measurements", required=True, help="measurements JSON with groups")
     ap.add_argument("--out", required=True, help="write benefit report JSON")
     ap.add_argument("--md", default=None, help="optional markdown report path")
@@ -251,7 +251,7 @@ def main():
                     default="unknown")
     args = ap.parse_args()
 
-    manifest = load_json(args.manifest, "manifest")
+    manifest = load_json(args.manifest, "manifest") if args.manifest else {}
     measurements = load_json(args.measurements, "measurements")
     report = build_report(manifest, measurements, args.min_benefit_pct, args.dataset_kind)
 
