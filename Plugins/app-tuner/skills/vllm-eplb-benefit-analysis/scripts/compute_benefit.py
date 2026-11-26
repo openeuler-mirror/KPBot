@@ -251,6 +251,9 @@ def main():
                     default="unknown")
     args = ap.parse_args()
 
+    if not (0 < args.min_benefit_pct <= 100):
+        die("--min-benefit-pct must be in (0, 100] (got %r)" % args.min_benefit_pct, 2)
+
     manifest = load_json(args.manifest, "manifest") if args.manifest else {}
     measurements = load_json(args.measurements, "measurements")
     report = build_report(manifest, measurements, args.min_benefit_pct, args.dataset_kind)

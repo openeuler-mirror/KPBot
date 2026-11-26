@@ -122,6 +122,20 @@ def main():
         rr, dd = run_meas("imbset", {"off": [100, 100, 100, 100], "dynamic": [80, 80, 80, 80]})
         check("从 manifest 数据集名推断 imbalanced", dd.get("dataset_kind") == "imbalanced")
 
+        # min-benefit-pct validation
+        rr = subprocess.run([sys.executable, BENEFIT, "--manifest",
+                             os.path.join(FIX, "manifest_dynamic.json"),
+                             "--measurements", os.path.join(FIX, "measure_imbalanced.json"),
+                             "--out", os.path.join(tmp, "badgate.json"),
+                             "--min-benefit-pct", "-50"], capture_output=True, text=True)
+        check("--min-benefit-pct <=0 被拒绝 (rc=2)", rr.returncode == 2)
+        rr = subprocess.run([sys.executable, BENEFIT, "--manifest",
+                             os.path.join(FIX, "manifest_dynamic.json"),
+                             "--measurements", os.path.join(FIX, "measure_imbalanced.json"),
+                             "--out", os.path.join(tmp, "badgate2.json"),
+                             "--min-benefit-pct", "0"], capture_output=True, text=True)
+        check("--min-benefit-pct=0 被拒绝 (rc=2)", rr.returncode == 2)
+
         # standalone: no manifest
         mp = os.path.join(tmp, "m_nomani.json")
         json.dump({"groups": {"off": [100, 100, 100, 100], "dynamic": [80, 80, 80, 80]}}, open(mp, "w"))
