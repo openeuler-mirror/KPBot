@@ -1,0 +1,9 @@
+{
+  "skill_name": "spe-event-aggregation",
+  "queries": [
+    { "id": "SEA-01", "prompt": "SPE 采样的事件流按函数聚合看 miss 集中在哪", "should_trigger": true },
+    { "id": "SEA-02", "prompt": "SPE 样本占比和 cycles 时间不一致怎么回事", "should_trigger": true },
+    { "id": "SEA-03", "prompt": "优化 protobuf 的序列化路径", "should_trigger": false },
+    { "id": "SEA-04", "prompt": "跑 A/B 对照看优化有没有效果", "should_trigger": false }
+  ]
+}

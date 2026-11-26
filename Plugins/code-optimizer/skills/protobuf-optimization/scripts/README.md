@@ -1,20 +1,10 @@
 # scripts/ — protobuf-optimization 配套脚本
 
-两个脚本分别落地 SKILL.md 流程中的验证环节（步骤 6 SPE 确证 / 交付产物指纹），与构建系统无关，知识出处见 SKILL.md 对应步骤。
+一个脚本落地 SKILL.md 流程中的验证环节（交付产物指纹），与构建系统无关，知识出处见 SKILL.md 对应步骤。
 
 > 交替 A/B 协议（原 alternating_ab.sh，步骤 4）已拆分至 `alternating-ab-protocol` skill（microservice 域），用法与退出码契约见该 skill 的 scripts/README.md。
-
-## spe_aggr.sh
-
-ARM SPE 采样事件聚合（SKILL.md 步骤 6）。
-
-```bash
-perf record -e arm_spe/period=65536/ -- ./bench && perf script > spe.txt
-bash scripts/spe_aggr.sh spe.txt 15                 # 15 = topN（纯数字参数）
-bash scripts/spe_aggr.sh spe.txt mybench 20         # 指定进程名 + topN
-```
-
-第二参数为纯数字时视为 topN，否则视为进程名（缺省自动探测样本最多的 comm）。输出事件类型全集统计 + l1d/llc/tlb/branch-miss 按函数聚合 TopN（用户态，过滤内核帧）——事件 token 与 `arm-spe-analysis` 的 canonical（`branch-miss` 等）一致。**只做聚合不做分级**——阈值分级统一采用 `arm-spe-analysis` 的 SEVERE/MODERATE/MILD/OK 体系，避免双口径。
+>
+> SPE 事件聚合（原 spe_aggr.sh，步骤 6）已拆分至 `spe-event-aggregation` skill（microservice 域），用法与退出码契约见该 skill 的 scripts/README.md。
 
 ## verify_pb_patch.sh
 

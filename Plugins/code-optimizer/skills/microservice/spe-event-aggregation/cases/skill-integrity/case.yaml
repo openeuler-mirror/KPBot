@@ -1,0 +1,29 @@
+# 验证 tier-A 用例：spe-event-aggregation 完整性契约
+#
+# 验证内容：
+#   skill     SKILL.md 自身格式（frontmatter name/description）
+#   links     SKILL.md 引用的 references/*.md 与 scripts/*.sh 必须存在
+#   invariants 方法论锚点（操作量加权/period/交叉验证/arm-spe-analysis 分工）
+#   sensitive 敏感内容看护（SKILL.md + references + scripts + evals，
+#             私网 IP/IPv6/凭据/私钥/个人路径，凭据命中脱敏）
+#   contract  脚本功能契约实测——退出码（缺参/文件不存在/topN 非法 → 2；
+#             空文件/无事件 token/进程零样本 → 1；正常 → 0）、comm 精确匹配
+#             （mybench-helper 不混入）、连字符进程名不误入事件表
+
+name: skill-integrity
+skill: spe-event-aggregation
+tier: A
+
+entrypoint: ["bash", "cases/skill-integrity/run.sh"]
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: pass
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: checks
+    expect: 23
