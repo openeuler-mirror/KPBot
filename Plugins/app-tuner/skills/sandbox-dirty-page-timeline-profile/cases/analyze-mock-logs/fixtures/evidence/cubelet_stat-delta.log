@@ -1,0 +1,15 @@
+{"Timestamp":"2026-01-01T00:00:00.100+08:00","Action":"Snapshot","Callee":"snapshot-service","InstanceId":"sb-dp-101","CostTime":40,"LogContent":"snapshot service"}
+{"Timestamp":"2026-01-01T00:00:00.150+08:00","Action":"Snapshot","Callee":"derive-metadata","InstanceId":"sb-dp-101","CostTime":1.5,"LogContent":"derive snapshot metadata"}
+{"Timestamp":"2026-01-01T00:00:00.200+08:00","Action":"Snapshot","Callee":"snapshot-service","InstanceId":"sb-dp-102","CostTime":42,"LogContent":"snapshot service"}
+{"Timestamp":"2026-01-01T00:00:00.250+08:00","Action":"Snapshot","Callee":"derive-metadata","InstanceId":"sb-dp-102","CostTime":1.5,"LogContent":"derive snapshot metadata"}
+{"Timestamp":"2026-01-01T00:00:00.300+08:00","Action":"Snapshot","Callee":"snapshot-service","InstanceId":"sb-dp-103","CostTime":38,"LogContent":"snapshot service"}
+{"Timestamp":"2026-01-01T00:00:00.350+08:00","Action":"Snapshot","Callee":"derive-metadata","InstanceId":"sb-dp-103","CostTime":1.5,"LogContent":"derive snapshot metadata"}
+{"Timestamp":"2026-01-01T00:00:01.500+08:00","Action":"Snapshot","Callee":"persist-snapshot","InstanceId":"sb-dp-101","CostTime":2,"LogContent":"persist snapshot"}
+{"Timestamp":"2026-01-01T00:00:05.500+08:00","Action":"Snapshot","Callee":"persist-snapshot","InstanceId":"sb-dp-102","CostTime":2,"LogContent":"persist snapshot"}
+{"Timestamp":"2026-01-01T00:00:09.500+08:00","Action":"Snapshot","Callee":"persist-snapshot","InstanceId":"sb-dp-103","CostTime":2,"LogContent":"persist snapshot"}
+{"Timestamp":"2026-01-01T00:00:11.100+08:00","Action":"Snapshot","Callee":"snapshot-service","InstanceId":"sb-dp-201","CostTime":385,"LogContent":"snapshot service"}
+{"Timestamp":"2026-01-01T00:00:11.150+08:00","Action":"Snapshot","Callee":"derive-metadata","InstanceId":"sb-dp-201","CostTime":2,"LogContent":"derive snapshot metadata"}
+{"Timestamp":"2026-01-01T00:00:16.100+08:00","Action":"Snapshot","Callee":"snapshot-service","InstanceId":"sb-dp-202","CostTime":415,"LogContent":"snapshot service"}
+{"Timestamp":"2026-01-01T00:00:16.150+08:00","Action":"Snapshot","Callee":"derive-metadata","InstanceId":"sb-dp-202","CostTime":2,"LogContent":"derive snapshot metadata"}
+{"Timestamp":"2026-01-01T00:00:12.500+08:00","Action":"Snapshot","Callee":"persist-snapshot","InstanceId":"sb-dp-201","CostTime":3,"LogContent":"persist snapshot"}
+{"Timestamp":"2026-01-01T00:00:17.500+08:00","Action":"Snapshot","Callee":"persist-snapshot","InstanceId":"sb-dp-202","CostTime":3,"LogContent":"persist snapshot"}

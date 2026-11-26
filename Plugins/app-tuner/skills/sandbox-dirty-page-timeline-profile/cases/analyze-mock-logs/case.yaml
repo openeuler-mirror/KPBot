@@ -1,0 +1,41 @@
+# 用例：tier A 纯逻辑 mock —— 用合成组件日志 + vmm.log 软脏页证据验证
+# analyze_dirty_page_profile.mjs 的阶段统计与脏页归因正确性
+#
+# 运行方法（人类可读）：
+#   bash Plugins/app-tuner/skills/sandbox-dirty-page-timeline-profile/cases/analyze-mock-logs/run.sh
+#
+# 说明：tier A。不依赖 CubeSandbox 真机——fixtures/ 下是手工合成的
+# cubelet/shim/master delta 日志、vmm.log 软脏页行与脏页扫描基准报告
+# （2 个档位 d10/d100 共 5 个成功快照轮次，耗时值已知；另含 1 个
+# 未归因到任何轮次的稳态增量（Soft-dirty）周期、9 次快速恢复与 1 次
+# 慢速恢复），驱动 analyze 脚本后对 stage-latency.csv 与 analysis.json
+# 做 50 项断言（阶段存在性、avg 手算值、父子拓扑、vmm 周期统计、
+# 脏页派生指标、shim_req 嵌入式时间戳子阶段、周期-轮次对齐与超额
+# 周期处理、第二档位分段统计）。
+# 阶段 1 数据采集（run_dirty_page_profile.sh）需 CubeSandbox 真机，
+# 属 tier C，不在本用例覆盖。
+
+name: analyze-mock-logs
+skill: sandbox-dirty-page-timeline-profile
+tier: A
+
+entrypoint: ["bash", "cases/analyze-mock-logs/run.sh"]
+
+env_requires: []                        # 仅需 node + python3（标准库）
+
+env_vars: {}
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: checks_passed
+    expect: 50
+
+# tier C（真机采集）待办：run_dirty_page_profile.sh 端到端用例需声明 CubeSandbox
+# 组件运行、bench_snapshot_dirty.py、bpftrace 等前置，按 case-spec「真机项可 SKIP」处理。
