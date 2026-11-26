@@ -122,6 +122,28 @@ def main():
         rr, dd = run_meas("imbset", {"off": [100, 100, 100, 100], "dynamic": [80, 80, 80, 80]})
         check("从 manifest 数据集名推断 imbalanced", dd.get("dataset_kind") == "imbalanced")
 
+        def run_unknown(tag, groups):
+            mp = os.path.join(tmp, "m_%s.json" % tag)
+            json.dump({"groups": groups}, open(mp, "w"))
+            op = os.path.join(tmp, "o_%s.json" % tag)
+            rr = subprocess.run([sys.executable, BENEFIT, "--measurements", mp, "--out", op],
+                                capture_output=True, text=True)
+            try:
+                return rr, json.loads(rr.stdout)
+            except ValueError:
+                return rr, {}
+
+        rr, dd = run_unknown("unk_keep", {"off": [100, 100, 100, 100],
+                                          "dynamic": [80, 80, 80, 80]})
+        check("unknown + keep_dynamic 给出流量形态确认提示",
+              dd.get("dataset_kind") == "unknown" and dd.get("decision") == "keep_dynamic"
+              and any("流量形态" in n for n in dd.get("notes", [])))
+        rr, dd = run_unknown("unk_revert", {"off": [100, 100, 100, 100],
+                                            "dynamic": [130, 130, 130, 130]})
+        check("unknown + revert_off 给出流量形态确认提示",
+              dd.get("decision") == "revert_off"
+              and any("流量形态" in n for n in dd.get("notes", [])))
+
         # min-benefit-pct validation
         rr = subprocess.run([sys.executable, BENEFIT, "--manifest",
                              os.path.join(FIX, "manifest_dynamic.json"),

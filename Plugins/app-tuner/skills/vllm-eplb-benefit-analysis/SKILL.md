@@ -8,7 +8,7 @@ metadata:
   domain: vllm_moe_eplb
   activation_mode: active
   side_effect_free: "true"
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # EPLB 最终收益分析（vLLM MoE）
@@ -21,7 +21,8 @@ metadata:
 
 ## 输入契约（manifest 可选）
 
-- `eplb_run_manifest.json`（可选）：`experiment.groups`、`experiment.rounds`、`experiment.drop_warmup_round`、参数。未提供时默认剔除首轮、轮数以实际为准，数据集类型由 `--dataset-kind` 指定。
+- `eplb_run_manifest.json`（可选）：`experiment.groups`、`experiment.rounds`、`experiment.drop_warmup_round`、参数。未提供时默认剔除首轮、轮数以实际为准。
+- 数据集类型：优先用 `--dataset-kind`；未显式指定时，脚本从 manifest 的 `experiment.dataset` 推断（含 `imbalanc`/`skew` → `imbalanced`，含 `balanced`/`online`/`mixed` → `balanced`）；仍无法推断则为 `unknown`。
 - `eplb_measurements.json`：
 
 ```json
@@ -53,6 +54,9 @@ metadata:
 | `inconclusive` | off/dynamic 缺一组，或差异在噪声门槛内，或波动过大 | 补测/复测，不下上线结论 |
 
 `force` 只是上限参照，**永远不是交付配置**。
+
+`dataset_kind=unknown`（manifest 无法推断且未显式指定）时，脚本仍会按收益给出 `keep_dynamic`/`revert_off`，
+但会在 `notes` 里要求先人工确认实际流量形态：均衡流量上的收益不可复现，负收益也可能只是流量形态不匹配。
 
 ## 怎么算
 

@@ -184,6 +184,11 @@ def build_report(manifest, measurements, min_benefit_pct, dataset_kind):
         decision = "inconclusive"
         reason = "dynamic 与 off 差异 %.2f%%，在噪声门槛 %.2f%% 内" % (benefit_pct_raw, min_benefit_pct)
 
+    if dataset_kind == "unknown" and decision in ("keep_dynamic", "revert_off"):
+        notes.append(
+            "数据集形态未确认（manifest 未提供可推断的 dataset，且未传 --dataset-kind）："
+            "该结论依赖“流量确实不均衡”，上线或回退前请人工确认实际流量形态")
+
     return {
         "schema_version": SCHEMA_VERSION,
         "decision": decision,
