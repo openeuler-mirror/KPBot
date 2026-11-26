@@ -1,0 +1,67 @@
+{
+  "skill_name": "flink-velox-setup",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "q-perf-goal",
+      "prompt": "把环境弄到能跑性能验证，缺什么就一路装到位",
+      "should_trigger": true,
+      "note": "场景入口类触发词：按目标串环境、装到能跑为止"
+    },
+    {
+      "id": "q-e2e-goal",
+      "prompt": "准备到能跑双跑验证的环境，全链一次弄好",
+      "should_trigger": true,
+      "note": "目标驱动全链调度"
+    },
+    {
+      "id": "q-plan-review",
+      "prompt": "先列出会执行哪些安装步骤给我看，先不跑",
+      "should_trigger": true,
+      "note": "plan 只打印命令链，零执行"
+    },
+    {
+      "id": "q-resume",
+      "prompt": "装到一半断了，从断的地方继续把环境弄完",
+      "should_trigger": true,
+      "note": "幂等续跑：apply --yes-chain 重跑即续"
+    },
+    {
+      "id": "q-not-diagnosis",
+      "prompt": "查一下环境还差什么，出个诊断报告",
+      "should_trigger": false,
+      "note": "只要诊断 → flink-velox-env-check"
+    },
+    {
+      "id": "q-not-single-detail",
+      "prompt": "工具链缺哪个包，头文件缺哪几个",
+      "should_trigger": false,
+      "note": "单项细节 → flink-velox-toolchain-check"
+    },
+    {
+      "id": "q-not-single-install",
+      "prompt": "把 Flink 1.19.2 装到 /opt",
+      "should_trigger": false,
+      "note": "单步安装 → flink-velox-runtime-install"
+    },
+    {
+      "id": "q-not-switch",
+      "prompt": "切到 native 并重启集群",
+      "should_trigger": false,
+      "note": "单步切栈 → flink-velox-cluster-switch"
+    },
+    {
+      "id": "q-not-bench",
+      "prompt": "跑 nexmark 吞吐基准",
+      "should_trigger": false,
+      "note": "跑基准 → flink-velox-performance-verify"
+    },
+    {
+      "id": "q-not-e2e-run",
+      "prompt": "双跑这条 SQL 对比两侧结果",
+      "should_trigger": false,
+      "note": "跑双跑 → flink-velox-e2e-verify"
+    }
+  ]
+}

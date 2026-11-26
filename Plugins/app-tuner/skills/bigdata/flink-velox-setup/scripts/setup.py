@@ -1,0 +1,676 @@
+#!/usr/bin/env python3
+"""setup.py — the goal-driven thin dispatcher over the flink-velox family.
+
+One command takes a machine from whatever it is to ready-for-the-goal:
+--for performance-verify (run the native-side benchmark) or --for e2e-verify
+(run the double-sided SQL verification). The diagnosis is never made here — the
+first layer (flink-velox-env-check) runs as a subprocess (--goal native for the
+benchmark, --goal build for the double run) and its group gaps are translated
+into the install family's own commands: build_env / repos / java gaps become
+flink-velox-build-env-prepare apply --yes, flink / nexmark gaps become
+flink-velox-runtime-install apply --yes, a GlutenFlink set not confirmed in lib
+(e2e-verify only) becomes flink-velox-stack-build apply --yes, and a lib that is
+not the native build or a failing cluster group becomes flink-velox-cluster-switch
+apply --yes --to native — repairs first, the switch last. This skill only orders
+and delegates: every step runs as a subprocess in its own session (python3
+<script> apply --yes --json, install timeout default 3600s), one that does not
+finish in time is killed as a whole process group — the dnf / mvn / git / flink
+grandchildren it spawned included, never left running behind a step reported
+as timed out — and nothing is probed or reimplemented here.
+
+plan (the default) prints the exact chain — every step with its interpreter and
+absolute path — and executes nothing: zero writes outside the optional --out
+file. apply --yes-chain delegates the chain one step at a time and re-diagnoses
+after every step, so the chain follows the machine: a gap an earlier step
+satisfied is skipped, a gap that stays after its own step ran is reported as no
+progress instead of looping, and the first failing step stops the run with
+steps / changes kept and next_step pointing at the fix. The e2e-verify goal ends
+with the cluster switched to the native build (the double run starts there) and
+the GlutenFlink set banked by that same switch into <lib>.gfv-backup — which the
+check family cannot see, so the chain rebuilds the set whenever lib holds the
+native build, and only a switch that ran marks it banked.
+
+The consent gate: the sub-skills' own --yes flags are the user-consent records
+of the install family; apply refuses without --yes-chain, the one explicit
+consent that covers every step of the chain (plan lists them all — what it
+listed is what runs; nothing is ever consented silently).
+
+Usage:
+  setup.py plan --for {performance-verify,e2e-verify} [--flink-home DIR] [--nexmark-home DIR]
+                [--repos-dir DIR] [--timeout SEC] [--json] [--out FILE [--overwrite]]
+  setup.py apply --yes-chain --for {performance-verify,e2e-verify} [the same options]
+
+Exit codes: plan 0 the chain was produced (ready or not), 1 the diagnosis is not
+verifiable or a needed install skill is not installed; apply 0 the goal is
+reached (the final diagnosis is green and on the native side), 1 the run stopped
+(failed step, no progress, not verifiable); both 2 a refused --out, apply without
+--yes-chain, or a tool error (JSON in the full contract shape, error_message
+"tool aborted: ...").
+
+Test seam, used by the tier-A case only: SETUP_SKILLS_ROOT points at the skills
+root to resolve every sibling skill from (authoritative — nothing else searched).
+"""
+import argparse
+import datetime
+import json
+import os
+import shlex
+import signal
+import stat
+import subprocess
+import sys
+
+KEY = 'flink_velox_setup_result'
+SCRIPT = os.path.realpath(__file__)
+
+# Install-family steps are long: package installs, clones, maven builds, restarts.
+DEFAULT_TIMEOUT = 3600
+
+# --for -> the first layer's own goal switch.
+GOALS = {'performance-verify': 'native', 'e2e-verify': 'build'}
+
+# (skill, script candidates relative to the skills root). The first candidate is
+# the source-tree shape (the skill under its sub-family directory), the second
+# the flat installed shape (<config>/skills/<skill>/) — the installer flattens
+# every sub-family away, so a skill beside this skill in one layout is found in
+# the other too. Downstream skills sit directly under the root in both.
+SKILLS = {
+    'flink-velox-env-check': ('flink-velox-env/flink-velox-env-check/scripts/env_check.py',
+                              'flink-velox-env-check/scripts/env_check.py'),
+    'flink-velox-build-env-prepare': ('flink-velox-install/flink-velox-build-env-prepare/scripts/build_env_prepare.py',
+                                      'flink-velox-build-env-prepare/scripts/build_env_prepare.py'),
+    'flink-velox-runtime-install': ('flink-velox-install/flink-velox-runtime-install/scripts/runtime_install.py',
+                                     'flink-velox-runtime-install/scripts/runtime_install.py'),
+    'flink-velox-stack-build': ('flink-velox-install/flink-velox-stack-build/scripts/stack_build.py',
+                                'flink-velox-stack-build/scripts/stack_build.py'),
+    'flink-velox-cluster-switch': ('flink-velox-install/flink-velox-cluster-switch/scripts/cluster_switch.py',
+                                    'flink-velox-cluster-switch/scripts/cluster_switch.py'),
+    'flink-velox-performance-verify': ('flink-velox-performance-verify/scripts/performance_verify.py',),
+    'flink-velox-e2e-verify': ('flink-velox-e2e-verify/scripts/run-sql.sh',),
+    'changelog-diff': ('flink-velox-e2e-verify/scripts/changelog_diff.py',),
+}
+
+# Which locator flags each delegated skill takes (its own CLI form); a locator a
+# skill does not take is left to that skill's own discovery.
+LOCATORS = {
+    'flink-velox-env-check': ('flink-home', 'nexmark-home', 'repos-dir'),
+    'flink-velox-build-env-prepare': ('repos-dir',),
+    'flink-velox-runtime-install': ('nexmark-home', 'repos-dir'),
+    'flink-velox-stack-build': ('flink-home', 'repos-dir'),
+    'flink-velox-cluster-switch': ('flink-home',),
+    'flink-velox-performance-verify': ('flink-home', 'nexmark-home'),
+}
+
+STATUS = {'ok': 'OK       ', 'warn': 'WARN     ', 'fail': 'FAIL     ',
+          'disabled': 'DISABLED ', 'missing': 'MISSING  '}
+STEP_MARKS = {'planned': 'PLANNED  ', 'done': 'DONE     ', 'failed': 'FAILED   '}
+
+
+class ToolError(Exception):
+    """The tool itself failed (a diagnosis that did not happen); never a machine state."""
+
+
+def now():
+    return datetime.datetime.now().astimezone().isoformat(timespec='seconds')
+
+
+def cut(text, limit=200):
+    return ' '.join(str(text or '').split())[:limit]
+
+
+def skills_root():
+    """SETUP_SKILLS_ROOT is authoritative (the tier-A stub family); otherwise the
+    bigdata root this skill sits in covers both layouts through the per-skill
+    candidates (source tree and flat install)."""
+    return os.environ.get('SETUP_SKILLS_ROOT') or \
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def skill_path(skill):
+    for rel in SKILLS[skill]:
+        path = os.path.join(skills_root(), *rel.split('/'))
+        if os.path.isfile(path):
+            return os.path.realpath(path)
+    return None
+
+
+def missing_skill_note(skill):
+    return 'install the missing skill %s (its script is not beside this skill)' % skill
+
+
+def kill_group(proc):
+    """Take a hung delegation down whole: it runs in its own session, and the
+    group signal reaches the dnf / mvn / git / flink grandchildren it spawned —
+    killing the direct child alone would leave them running on the machine."""
+    try:
+        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        return
+    except OSError:
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+
+
+def run_delegated(argv, timeout):
+    """One delegated skill: a subprocess in its own session with stdout / stderr
+    captured. One that does not finish within the timeout is killed as a whole
+    process group first and subprocess.TimeoutExpired is raised after — so a
+    step reported as timed out has really stopped changing the machine."""
+    proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        kill_group(proc)
+        proc.communicate()  # reap; the group is dead, so the pipes close
+        raise
+    return subprocess.CompletedProcess(argv, proc.returncode, out, err)
+
+
+# --- the diagnosis (first layer, delegated) ----------------------------------
+def diagnose_argv(opts):
+    argv = [sys.executable, skill_path('flink-velox-env-check'),
+            '--goal', GOALS[opts['for_']]]
+    for flag in LOCATORS['flink-velox-env-check']:
+        value = opts['locators'].get(flag)
+        if value is not None:
+            argv += ['--' + flag, value]
+    return argv + ['--json']
+
+
+def diagnose(opts):
+    """Run flink-velox-env-check as a subprocess and return its result dict.
+    A diagnosis that crashes, times out, prints nothing usable or aborted itself
+    is a tool error (exit 2): the orchestrator does not invent a diagnosis. A
+    diagnosis that refused to start (env-check's own exit 2 for an explicit
+    locator it will not fall back from, the reason on stderr) is reported with
+    that reason verbatim."""
+    path = skill_path('flink-velox-env-check')
+    if path is None:
+        return None
+    try:
+        proc = run_delegated(diagnose_argv(opts), opts['timeout'])
+    except subprocess.TimeoutExpired:
+        raise ToolError('flink-velox-env-check did not finish within %ss' % opts['timeout'])
+    except OSError as exc:
+        raise ToolError('flink-velox-env-check did not run: %s' % (exc.strerror or exc))
+    try:
+        payload = json.loads(proc.stdout)
+        r = payload[next(k for k in payload if k.endswith('_result'))]
+        if not isinstance(r, dict):
+            raise TypeError('not an object')
+    except (ValueError, StopIteration, TypeError):
+        reason = cut(proc.stderr.decode('utf-8', 'replace'), 300)
+        raise ToolError('flink-velox-env-check produced no result (exit %s)%s'
+                        % (proc.returncode, ': ' + reason if reason else ''))
+    if str(r.get('error_message') or '').startswith('tool aborted'):
+        raise ToolError('flink-velox-env-check aborted: %s' % r['error_message'])
+    return r
+
+
+def digest(result):
+    """The summary of a diagnosis this tool reports and works from: the six
+    groups with per-check name / skill / status / detail / next_step, the
+    family-wide missing roll-up and the layer's own next_step, verbatim."""
+    return {'goal': result.get('goal'),
+            'success': bool(result.get('success')),
+            'groups': [{'name': g.get('name'),
+                        'checks': [{'name': c.get('name'), 'skill': c.get('skill'),
+                                    'status': c.get('status'), 'detail': cut(c.get('detail'), 200),
+                                    'next_step': cut(c.get('next_step'), 200)}
+                                   for c in g.get('checks') or []]}
+                       for g in result.get('groups') or []],
+            'missing': list(result.get('missing') or []),
+            'next_step': cut(result.get('next_step'), 400)}
+
+
+def empty_digest(goal):
+    return {'goal': goal, 'success': False, 'groups': [], 'missing': [], 'next_step': ''}
+
+
+def group_checks(d, name):
+    return next((g['checks'] for g in d['groups'] if g['name'] == name), [])
+
+
+def check(d, name):
+    return next((c for g in d['groups'] for c in g['checks'] if c['name'] == name), None)
+
+
+def failed(checks):
+    return [c for c in checks if c['status'] == 'fail']
+
+
+def unverified(d):
+    return [c for g in d['groups'] for c in g['checks'] if c['status'] == 'missing']
+
+
+def lib_build(d):
+    """What the lib group's own check says lib holds: its contract texts (the
+    detail it passes through, its next_step) name the build. None = the check
+    failed or warned its way out of a clean verdict — read as not confirmed."""
+    c = check(d, 'lib-state')
+    if c is None:
+        return None
+    text = ' '.join([c.get('detail') or '', c.get('next_step') or ''])
+    if 'holds the gfv build' in text:
+        return 'gfv'
+    if 'holds the native build' in text:
+        return 'native'
+    return None
+
+
+# --- the translation: diagnosis gaps -> the install family's own commands -----
+def gap_list(d, opts, gfv_banked):
+    """The pending gaps in chain order (repairs first, the switch last), each
+    with its install-family step and the reason. An empty list is the goal
+    state: the diagnosis green and on the native build."""
+    gaps = []
+    prep = [c for g in ('build_env', 'repos', 'java') for c in failed(group_checks(d, g))]
+    if prep:
+        gaps.append({'skill': 'flink-velox-build-env-prepare', 'extra': [],
+                     'why': 'the build-preparation side reports gaps: ' + '; '.join(
+                         cut('%s: %s' % (c['name'], c.get('detail')), 120) for c in prep[:3])})
+    runtime = failed(group_checks(d, 'flink')) + \
+        [c for c in group_checks(d, 'cluster') if c['name'] == 'nexmark' and c['status'] == 'fail']
+    if runtime:
+        gaps.append({'skill': 'flink-velox-runtime-install', 'extra': [],
+                     'why': 'the flink side reports gaps: ' + '; '.join(
+                         cut('%s: %s' % (c['name'], c.get('detail')), 120) for c in runtime[:3])})
+    stack_needed = opts['for_'] == 'e2e-verify' and not gfv_banked and lib_build(d) != 'gfv'
+    if stack_needed:
+        lib = check(d, 'lib-state')
+        gaps.append({'skill': 'flink-velox-stack-build', 'extra': [],
+                     'why': 'the GlutenFlink set is not confirmed in lib (%s) — the double run '
+                            'needs the GlutenFlink side built' %
+                            ('lib-state: ' + cut(lib.get('detail'), 120) if lib else 'no lib verdict')})
+    switch = []
+    if stack_needed:
+        switch.append('the stack-build deploy leaves lib holding the GlutenFlink build')
+    elif lib_build(d) != 'native':
+        switch.append('lib is not the native build (%s)' % (lib_build(d) or 'unconfirmed'))
+    switch += ['cluster: ' + cut(c.get('detail'), 120) for c in failed(group_checks(d, 'cluster'))
+               if c['name'] != 'nexmark']
+    if switch:
+        gaps.append({'skill': 'flink-velox-cluster-switch', 'extra': ['--to', 'native'],
+                     'why': ('the run starts on the native side: ' if opts['for_'] == 'e2e-verify' else
+                             'the native side needs a lib without gluten/velox jar: ') + '; '.join(switch)})
+    return gaps
+
+
+def step_argv(skill, extra, opts, path):
+    argv = [sys.executable, path, 'apply', '--yes'] + list(extra)
+    for flag in LOCATORS.get(skill, ()):
+        value = opts['locators'].get(flag)
+        if value is not None:
+            argv += ['--' + flag, value]
+    return argv + ['--json']
+
+
+def step_command(skill, extra, opts, path):
+    parts = ['python3', shlex.quote(path), 'apply', '--yes'] + list(extra)
+    for flag in LOCATORS.get(skill, ()):
+        value = opts['locators'].get(flag)
+        if value is not None:
+            parts += ['--' + flag, shlex.quote(value)]
+    parts.append('--json')
+    return ' '.join(parts)
+
+
+def command_line(opts, command):
+    """This tool's own rerun line, interpreter and absolute script path included."""
+    parts = ['python3', shlex.quote(SCRIPT), command, '--for', opts['for_']]
+    for flag in ('flink-home', 'nexmark-home', 'repos-dir'):
+        value = opts['locators'].get(flag)
+        if value is not None:
+            parts += ['--' + flag, shlex.quote(value)]
+    if opts['explicit_timeout'] is not None:
+        parts += ['--timeout', str(opts['timeout'])]
+    return ' '.join(parts)
+
+
+# --- the terminal hand-off: the downstream skill's own command ---------------
+def handoff(opts):
+    """The command(s) the goal hands over to once the environment is ready, or a
+    work order for the missing downstream skill. run-sql.sh reads FLINK_HOME from
+    the environment, so a pinned locator travels as an env prefix."""
+    if opts['for_'] == 'performance-verify':
+        path = skill_path('flink-velox-performance-verify')
+        if path is None:
+            return ('goal performance-verify is ready; %s, then rerun plan'
+                    % missing_skill_note('flink-velox-performance-verify'))
+        parts = ['python3', shlex.quote(path), 'run', '--yes']
+        for flag in LOCATORS['flink-velox-performance-verify']:
+            value = opts['locators'].get(flag)
+            if value is not None:
+                parts += ['--' + flag, shlex.quote(value)]
+        return 'goal performance-verify is ready: run the benchmark: ' + ' '.join(parts)
+    missing = [s for s, p in (('flink-velox-e2e-verify', skill_path('flink-velox-e2e-verify')),
+                               ('changelog-diff', skill_path('changelog-diff')),
+                               ('flink-velox-cluster-switch', skill_path('flink-velox-cluster-switch')))
+               if p is None]
+    if missing:
+        return ('goal e2e-verify is ready; install the missing skill(s) (%s), then rerun plan'
+                % ', '.join(missing))
+    run_sql = skill_path('flink-velox-e2e-verify')
+    diff = skill_path('changelog-diff')
+    switch = skill_path('flink-velox-cluster-switch')
+    env = ('FLINK_HOME=%s ' % shlex.quote(opts['locators']['flink-home'])
+           if opts['locators'].get('flink-home') is not None else '')
+    cmd_native = env + 'bash %s native e2e/sql/NNN_intent.sql e2e/out/NNN_intent.native.out' % shlex.quote(run_sql)
+    cmd_switch = 'python3 %s apply --yes --to gfv%s' % (
+        shlex.quote(switch),
+        (' --flink-home ' + shlex.quote(opts['locators']['flink-home']))
+        if opts['locators'].get('flink-home') is not None else '')
+    cmd_gfv = env + 'bash %s gfv e2e/sql/NNN_intent.sql e2e/out/NNN_intent.gfv.out' % shlex.quote(run_sql)
+    cmd_diff = 'python3 %s e2e/out/NNN_intent.native.out e2e/out/NNN_intent.gfv.out' % shlex.quote(diff)
+    return ('goal e2e-verify is ready (the native side runs first): %s; after the native side '
+            'completes, switch with the user consent: %s; then the gfv side: %s; finally compare the '
+            'changelogs: %s (replace NNN_intent with your case id)'
+            % (cmd_native, cmd_switch, cmd_gfv, cmd_diff))
+
+
+def ready_state(d, opts, gfv_banked):
+    """ready: the latest diagnosis is green and the machine is on the native
+    build — and for the double run, the GlutenFlink set was banked by a switch
+    of this run (the check family cannot see the backup directory)."""
+    return bool(d['success']) and lib_build(d) == 'native' and \
+        (opts['for_'] == 'performance-verify' or gfv_banked)
+
+
+# --- result assembly ----------------------------------------------------------
+def result(opts, command, success, d, steps, changes, next_step, error, ready):
+    return {KEY: {'success': success, 'command': command, 'for': opts['for_'], 'ready': ready,
+                  'diagnosis': d, 'steps': steps, 'changes': changes, 'next_step': next_step,
+                  'error_message': error, 'checked_at': now()}}
+
+
+def parse_sub(proc):
+    """(success, changes, note) from a sub skill's first *_result, or None when
+    nothing usable was printed."""
+    try:
+        payload = json.loads(proc.stdout)
+        r = payload[next(k for k in payload if k.endswith('_result'))]
+        if not isinstance(r, dict):
+            raise TypeError('not an object')
+    except (ValueError, StopIteration, TypeError):
+        return None
+    changes = r.get('changes') if isinstance(r.get('changes'), list) else []
+    return {'success': bool(r.get('success')), 'changes': changes,
+            'note': cut(r.get('next_step') or r.get('error_message') or 'ok')}
+
+
+# --- plan ---------------------------------------------------------------------
+def run_plan(opts):
+    if skill_path('flink-velox-env-check') is None:
+        return result(opts, 'plan', False, empty_digest(GOALS[opts['for_']]), [], [],
+                      missing_skill_note('flink-velox-env-check'),
+                      missing_skill_note('flink-velox-env-check'), False), 1
+    d = digest(diagnose(opts))
+    missing = unverified(d)
+    if missing:
+        return result(opts, 'plan', False, d, [], [],
+                      'install the missing check skill(s) (%s), then rerun %s'
+                      % (', '.join(c['skill'] for c in missing), command_line(opts, 'plan')),
+                      'not verified: %d check skill(s) not installed: %s'
+                      % (len(missing), ', '.join(c['skill'] for c in missing)), False), 1
+    steps, blocked = [], None
+    for gap in gap_list(d, opts, False):
+        skill = gap['skill']
+        path = skill_path(skill)
+        if path is None:
+            blocked = missing_skill_note(skill)
+            break
+        steps.append({'skill': skill, 'command': step_command(skill, gap['extra'], opts, path),
+                      'why': gap['why'], 'status': 'planned', 'exit': None, 'summary': ''})
+    if blocked:
+        return result(opts, 'plan', False, d, steps, [],
+                      '%s, then rerun %s' % (blocked, command_line(opts, 'plan')),
+                      'incomplete chain: ' + blocked, False), 1
+    ready = ready_state(d, opts, False)
+    if ready:
+        next_step, error = handoff(opts), ''
+    else:
+        next_step = ('run %s to execute the chain (--yes-chain consents to exactly the commands '
+                     'listed above); when the goal is ready, the hand-off is: %s'
+                     % (command_line(opts, 'apply --yes-chain'), handoff(opts)))
+        error = 'the goal is not ready: %d step(s) in the chain' % len(steps)
+    return result(opts, 'plan', True, d, steps, [], next_step, error, ready), 0
+
+
+# --- apply --------------------------------------------------------------------
+def run_apply(opts):
+    if skill_path('flink-velox-env-check') is None:
+        return result(opts, 'apply', False, empty_digest(GOALS[opts['for_']]), [], [],
+                      missing_skill_note('flink-velox-env-check'),
+                      missing_skill_note('flink-velox-env-check'), False), 1
+    steps, changes = [], []
+    d = empty_digest(GOALS[opts['for_']])
+    gfv_banked = False
+    try:
+        while True:
+            d = digest(diagnose(opts))  # re-diagnosed after every step: the chain follows the machine
+            missing = unverified(d)
+            if missing:
+                return result(opts, 'apply', False, d, steps, changes,
+                              'install the missing check skill(s) (%s), then rerun %s'
+                              % (', '.join(c['skill'] for c in missing), command_line(opts, 'apply --yes-chain')),
+                              'not verified: %d check skill(s) not installed: %s'
+                              % (len(missing), ', '.join(c['skill'] for c in missing)), False), 1
+            gaps = gap_list(d, opts, gfv_banked)
+            if not gaps:
+                break
+            gap = gaps[0]
+            skill = gap['skill']
+            path = skill_path(skill)
+            if path is None:
+                return result(opts, 'apply', False, d, steps, changes,
+                              '%s, then rerun %s' % (missing_skill_note(skill),
+                                                     command_line(opts, 'apply --yes-chain')),
+                              'incomplete chain: ' + missing_skill_note(skill), False), 1
+            command = step_command(skill, gap['extra'], opts, path)
+            if any(s['command'] == command for s in steps):
+                return result(opts, 'apply', False, d, steps, changes,
+                              'the diagnosis did not advance after %s — fix the underlying gap (%s), '
+                              'then rerun %s' % (command, d['next_step'],
+                                                 command_line(opts, 'apply --yes-chain')),
+                              'no progress: %s ran but the gap it covers is still reported' % skill,
+                              False), 1
+            try:
+                proc = run_delegated(step_argv(skill, gap['extra'], opts, path), opts['timeout'])
+            except subprocess.TimeoutExpired:
+                steps.append({'skill': skill, 'command': command, 'why': gap['why'],
+                              'status': 'failed', 'exit': None,
+                              'summary': '%s did not finish within %ss' % (skill, opts['timeout'])})
+                return result(opts, 'apply', False, d, steps, changes,
+                              'see where it hangs: %s' % command,
+                              'stopped at the %s step (timeout)' % skill, False), 1
+            except OSError as exc:
+                steps.append({'skill': skill, 'command': command, 'why': gap['why'],
+                              'status': 'failed', 'exit': None,
+                              'summary': '%s did not run: %s' % (skill, exc.strerror or exc)})
+                return result(opts, 'apply', False, d, steps, changes,
+                              "see the skill's own error: %s" % command,
+                              'stopped at the %s step (did not run)' % skill, False), 1
+            parsed = parse_sub(proc)
+            summary = (parsed['note'] if parsed else
+                       'produced no result (exit %s): %s'
+                       % (proc.returncode, cut(proc.stdout.decode('utf-8', 'replace'))))
+            if parsed:
+                for c in parsed['changes']:
+                    if isinstance(c, dict):
+                        changes.append({'skill': skill, 'step': c.get('step'), 'action': c.get('action'),
+                                        'detail': cut(c.get('detail'), 200)})
+            ok = proc.returncode == 0 and parsed is not None and parsed['success']
+            steps.append({'skill': skill, 'command': command, 'why': gap['why'],
+                          'status': 'done' if ok else 'failed', 'exit': proc.returncode,
+                          'summary': summary})
+            if not ok:
+                fix = parsed['note'] if parsed else "see the skill's own error: %s" % command
+                return result(opts, 'apply', False, d, steps, changes,
+                              '%s; after the fix, rerun %s — the chain resumes where it stopped'
+                              % (fix, command_line(opts, 'apply --yes-chain')),
+                              'stopped at the %s step (exit %s)' % (skill, proc.returncode), False), 1
+            if skill == 'flink-velox-cluster-switch' and 'native' in gap['extra']:
+                gfv_banked = True  # --to native banks every gluten/velox jar into <lib>.gfv-backup
+    except ToolError as exc:
+        # a re-diagnosis that did not happen keeps what already ran: steps and
+        # changes are facts, only the diagnosis is empty
+        return result(opts, 'apply', False, d, steps, changes,
+                      'fix the tool error first (see error_message), then rerun',
+                      'tool aborted: %s' % exc, False), 2
+    ready = ready_state(d, opts, gfv_banked)
+    next_step = handoff(opts) if ready else \
+        'the goal is still not ready (%s); fix it, then rerun %s' % (
+            d['next_step'], command_line(opts, 'apply --yes-chain'))
+    error = '' if ready else 'the final diagnosis is not the goal state'
+    return result(opts, 'apply', ready, d, steps, changes, next_step, error, ready), 0 if ready else 1
+
+
+def refused(opts):
+    message = ('apply needs --yes-chain — show the user the plan first (%s); every step of the '
+               'chain carries its own --yes, and --yes-chain is the one explicit consent that '
+               'covers them (what the plan listed is what runs; nothing is consented silently)'
+               % command_line(opts, 'plan'))
+    return result(opts, 'apply', False, empty_digest(GOALS[opts['for_']]), [], [],
+                  message, 'refused: ' + message, False), 2
+
+
+def aborted(exc, opts):
+    return result(opts, opts['command'], False, empty_digest(GOALS[opts['for_']]), [], [],
+                  'fix the tool error first (see error_message), then rerun',
+                  'tool aborted: %s' % (exc if str(exc) else repr(exc)), False), 2
+
+
+# --- --out ---------------------------------------------------------------------
+OUT_SCOPE = ('--out must be a regular path inside the project directory (the working directory), '
+             'not a symlink or a path outside it')
+
+
+def out_problem(path, overwrite):
+    """Why --out cannot be written, or None. Checked before anything runs and
+    again at the write."""
+    target = os.path.abspath(path)
+    if os.path.islink(target) or not os.path.realpath(target).startswith(os.path.realpath(os.getcwd()) + os.sep):
+        return '%s: %s' % (OUT_SCOPE, path)
+    if os.path.exists(target):
+        if not overwrite:
+            return '--out already exists, pass --overwrite to replace it: %s' % path
+        if not stat.S_ISREG(os.stat(target).st_mode):  # a fifo would block open() until a reader shows up
+            return '--out exists and is not a regular file, refusing to overwrite it: %s' % path
+    return None
+
+
+def write_out(path, res, overwrite):
+    problem = out_problem(path, overwrite)
+    if problem:
+        print('setup.py: %s' % problem, file=sys.stderr)
+        return 2
+    try:
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        with open(path, 'w' if overwrite else 'x', encoding='utf-8') as fh:
+            fh.write(json.dumps(res, ensure_ascii=False, indent=2) + '\n')
+    except OSError as exc:
+        print('setup.py: cannot write --out %s: %s' % (path, exc.strerror or exc), file=sys.stderr)
+        return 2
+    return 0
+
+
+# --- rendering -----------------------------------------------------------------
+def render(res):
+    r = res[KEY]
+    if r['error_message'].startswith('tool aborted'):
+        return 'TOOL ERROR: %s\nnext: %s' % (r['error_message'], r['next_step'])
+    lines = ['setup %s  (for %s; env-check goal %s)' % (r['command'], r['for'], r['diagnosis']['goal'])]
+    if r['error_message'].startswith('refused'):
+        lines.append('REFUSED: ' + r['error_message'][len('refused: '):])
+        lines.append('next: %s' % r['next_step'])
+        return '\n'.join(line.rstrip() for line in lines)
+    lines.append('diagnosis (flink-velox-env-check):')
+    for g in r['diagnosis']['groups']:
+        lines.append('  %-10s %s' % (g['name'], ', '.join(
+            '%s %s' % (STATUS.get(c['status'], '?').strip(), c['name']) for c in g['checks'])))
+        for c in g['checks']:
+            if c['status'] in ('fail', 'missing'):
+                lines.append('             %s: %s' % (c['name'], cut(c['detail'], 140)))
+    if r['command'] == 'plan':
+        lines.append('chain (%d step(s)):' % len(r['steps']))
+        for i, s in enumerate(r['steps'], 1):
+            lines.append('  %d. %s' % (i, s['command']))
+            lines.append('     why: %s' % s['why'])
+    else:
+        for i, s in enumerate(r['steps'], 1):
+            lines.append('  %d. %s%s  (exit %s) — %s' % (i, STEP_MARKS[s['status']], s['command'],
+                                                         s['exit'], s['summary']))
+        if r['changes']:
+            lines.append('changes:')
+            for c in r['changes']:
+                lines.append('  - %s/%s: %s — %s' % (c['skill'], c['step'], c['action'], c['detail']))
+    if r['error_message'].startswith('not verified'):
+        lines.append('NOT VERIFIED: ' + r['error_message'][len('not verified: '):])
+    elif r['ready']:
+        lines.append('READY: goal %s, the machine is on the native build' % r['for'])
+    elif r['command'] == 'plan':
+        lines.append('NOT READY: %d step(s) between here and the goal' % len(r['steps']))
+    else:
+        lines.append('STOPPED: %s' % r['error_message'])
+    lines.append('next: %s' % r['next_step'])
+    return '\n'.join(line.rstrip() for line in lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='The goal-driven thin dispatcher over the flink-velox '
+                                                 'family: diagnose once, translate the gaps into the '
+                                                 'install chain, delegate it with --yes-chain.')
+    parser.add_argument('command', nargs='?', default='plan', choices=('plan', 'apply'),
+                        help='plan (the default) prints the chain and executes nothing; apply delegates it')
+    parser.add_argument('--for', dest='for_', required=True, choices=('performance-verify', 'e2e-verify'),
+                        help='performance-verify: the native-side benchmark (env-check goal native); '
+                             'e2e-verify: the double-sided SQL verification (env-check goal build)')
+    parser.add_argument('--flink-home', help='the Flink installation the checks look at '
+                                             '(passed through to the skills that take it)')
+    parser.add_argument('--nexmark-home', help='the runnable nexmark tree (passed through)')
+    parser.add_argument('--repos-dir', help='directory of the velox/ velox4j/ gluten/ checkouts '
+                                           '(passed through)')
+    parser.add_argument('--yes-chain', action='store_true',
+                        help='apply: the one explicit consent that covers every step of the chain '
+                             '(plan lists them all; what it listed is what runs)')
+    parser.add_argument('--timeout', type=int, help='per-subprocess timeout in seconds (default %d)' % DEFAULT_TIMEOUT)
+    parser.add_argument('--out', help='also write the JSON result to this file (inside the project '
+                                      'directory; an existing file is kept unless --overwrite)')
+    parser.add_argument('--overwrite', action='store_true', help='let --out replace an existing regular file')
+    parser.add_argument('--json', action='store_true', help='print the JSON result only')
+    args = parser.parse_args(argv)
+
+    if args.timeout is not None and args.timeout <= 0:
+        print('setup.py: --timeout must be a positive number of seconds', file=sys.stderr)
+        return 2
+
+    opts = {'for_': args.for_, 'command': args.command,
+            'locators': {'flink-home': args.flink_home, 'nexmark-home': args.nexmark_home,
+                         'repos-dir': args.repos_dir},
+            'timeout': args.timeout or DEFAULT_TIMEOUT, 'explicit_timeout': args.timeout,
+            'yes_chain': args.yes_chain}
+
+    if args.out:  # before anything runs: a bad --out must not start the diagnosis
+        problem = out_problem(args.out, args.overwrite)
+        if problem:
+            print('setup.py: %s' % problem, file=sys.stderr)
+            return 2
+
+    if args.command == 'apply' and not args.yes_chain:
+        res, code = refused(opts)
+    else:
+        try:
+            res, code = run_apply(opts) if args.command == 'apply' else run_plan(opts)
+        except Exception as exc:  # a tool bug must never be reported as "ready"
+            res, code = aborted(exc, opts)
+    if args.out:
+        code = max(code, write_out(args.out, res, args.overwrite))
+    print(json.dumps(res, ensure_ascii=False, indent=2) if args.json else render(res))
+    return code
+
+
+if __name__ == '__main__':
+    sys.exit(main())

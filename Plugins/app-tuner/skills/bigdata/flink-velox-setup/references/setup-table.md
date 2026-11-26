@@ -1,0 +1,88 @@
+# 目标→链路映射表（setup-table）
+
+> `flink-velox-setup` 的调度判据：goal 映射、组→步骤翻译、链序、重诊断循环、同意门。
+> 事实来源：`scripts/setup.py`（实现）。
+
+## 1. 目标映射
+
+| --for | 第一层 env-check goal | 链的终态 | 终态交棒 |
+|---|---|---|---|
+| `performance-verify` | `--goal native`（构建侧 4 项 disabled，jdk 按 native 口径 8/11/17） | 最新诊断全绿且 lib 为 native（不编译、不需要 GlutenFlink 集） | `python3 <abs>/performance_verify.py run --yes [--flink-home …] [--nexmark-home …]` |
+| `e2e-verify` | `--goal build`（全 9 项，jdk 要 17） | 最新诊断全绿、lib 为 native（双跑先跑原生侧）、GlutenFlink 集已存入 `<lib>.gfv-backup/`（由本运行跑过的 `cluster-switch --to native` 存入） | 原生侧 `bash <abs>/run-sql.sh native …` → 中段经用户同意 `cluster-switch apply --yes --to gfv` → `bash <abs>/run-sql.sh gfv …` → `python3 <abs>/changelog_diff.py …` |
+
+交棒命令一律带解释器+绝对路径照抄可跑；e2e 侧 `NNN_intent` 为用例名占位（按 flink-velox-e2e-verify 的项目根 `e2e/` 证据树约定替换）；`run-sql.sh` 读环境变量 FLINK_HOME，用户固定过 `--flink-home` 时交棒命令带 `FLINK_HOME=… ` 前缀。
+
+## 2. 组→步骤翻译（诊断缺口 → 安装家族各自的命令）
+
+链序固定：**修复在前（build-env-prepare → runtime-install → stack-build），切栈在后**。每步即该 skill 自己的 `apply --yes`（定位参数按 §4 透传）。
+
+| 诊断信号（第一层 groups） | 链上步骤 | 判据说明 |
+|---|---|---|
+| build_env / repos / java 任一组有 fail | `flink-velox-build-env-prepare apply --yes` | 工具链、构建工具、C++ 依赖、源码仓、JDK 都归它装（与第一层工单路由一致） |
+| flink 组 fail，或 cluster 组的 nexmark 检查 fail | `flink-velox-runtime-install apply --yes` | Flink 发行版与 nexmark 运行树都归它装 |
+| （仅 e2e）lib 组现状不是完整 GlutenFlink 集 | `flink-velox-stack-build apply --yes` | 现状读 lib-state 转述的契约文本（`holds the gfv build` / `holds the native build`）；native、partial、warn 或无判定都算未确认。检查家族看不见 `<lib>.gfv-backup/`，所以已存过备份的机器上仍会如实重建 |
+| lib 组现状不是 native，或 cluster 组的 cluster 检查 fail | `flink-velox-cluster-switch apply --yes --to native` | lib 持 GlutenFlink（或半个）要挪出去；cluster 检查失败多由一次干净重启解决（停着的集群由切栈的 start 拉起；切不动时步骤失败如实停）。两个来源合并为**一个**切栈步 |
+
+- goal=native 时 build_env / repos 两组为 disabled（第一层语义），不构成缺口——performance-verify 的链只可能含 build-env-prepare（java 缺口）、runtime-install、cluster-switch 三步
+- **已满足 → 无步**：performance-verify 且 lib 已 native、cluster 全绿 → 链为空、ready
+- **e2e 永远以切栈收尾**：lib=gfv → 只剩切栈；lib=native/partial → stack-build 后切栈（部署进 lib 的集被 `--to native` 存入备份，正是 gfv 侧后用的）
+- **缺检查 skill（NOT VERIFIED）**：链不可推导——不猜，next_step 指名补装
+- **链上安装 skill 未装**：链停在该步之前，next_step 指名补装（所列即所执行：列不出的命令不给）
+
+## 3. 重诊断循环与停止判据（apply --yes-chain）
+
+```
+while True:
+    诊断 = 委派 env-check（--goal <g>）
+    若有 missing 检查 skill        → NOT VERIFIED 停（exit 1）
+    缺口 = 按 §2 依最新诊断翻译
+    若无缺口                      → 终态：ready 判定、交棒
+    若该步命令本运行已执行过        → 不前进停（exit 1，转述第一层 next_step）
+    执行该步（子进程 apply --yes --json，默认 3600s）
+    记录 steps[]（命令/exit/摘要）；聚合其 changes[]
+    失败                          → 停（exit 1，保留 steps/changes，next_step 指修复 + 重跑即续）
+    成功且为切栈 --to native       → GlutenFlink 集标记已存（e2e 的 ready 判据）
+```
+
+- **幂等续跑**：断点续跑就是重跑 `apply --yes-chain`——每步后重诊断，上一步已满足的缺口自动消失
+- **不前进即停**：同一条命令要跑第二遍，说明该步没治好它覆盖的缺口（如固定了检查路径不认的 `--flink-home`）——不原地打转，如实停并转述第一层的工单
+- **失败即停**：链上不再前进；子 skill 的 next_step/错误进 `steps[].summary` 与顶层 `next_step`（注明修复后重跑即续）
+- **e2e 的 ready**：诊断全绿 + lib native + 集"已存"（本运行切过栈）三条件——最后一条只有 apply 能满足，所以 **e2e 的 plan 永远给出非空链**（冷诊断看不见备份目录，这是薄调度的如实代价：重跑 e2e 目标会重建栈再切回）
+
+## 4. 定位参数透传矩阵
+
+| 本工具参数 | env-check | build-env-prepare | runtime-install | stack-build | cluster-switch | performance-verify（交棒） |
+|---|---|---|---|---|---|---|
+| `--flink-home DIR` | `--flink-home` | — | — | `--flink-home` | `--flink-home` | `--flink-home`（CLI） |
+| `--nexmark-home DIR` | `--nexmark-home` | — | `--nexmark-home` | — | — | `--nexmark-home`（CLI） |
+| `--repos-dir DIR` | `--repos-dir` | `--repos-dir` | `--repos-dir` | `--repos-dir` | — | — |
+| （未传） | 留给各 skill 自己的发现逻辑（FLINK_HOME / NEXMARK_HOME / GFV_REPOS_DIR 或默认目录）；本工具不注入任何环境变量 | | | | | |
+
+e2e 交棒的 `run-sql.sh` 不收 CLI 定位参数：读环境变量 FLINK_HOME，故用户固定过 `--flink-home` 时以 `FLINK_HOME=… ` 前缀透传；中段切栈命令带 `--flink-home`。
+
+## 5. 同意门
+
+| 形态 | 约定 |
+|---|---|
+| 子 skill 的 `--yes` | 安装家族各自的用户同意记录（含集群重启），由链上每步自带 |
+| 本 skill 的 `--yes-chain` | 一次显式授权覆盖链上各步；plan 已逐条列出全部命令——**所见即所授权**，链外一步不多跑 |
+| 无 `--yes-chain` 的 apply | 一律拒绝（exit 2，完整契约 JSON、`error_message` 以 `refused:` 开头、零子进程） |
+| 静默代授权 | 绝不：本 skill 不会替用户补任何同意位 |
+
+## 6. 输出契约（键集恒定）
+
+顶层键：`success` / `command`（`plan` | `apply`）/ `for` / `ready` / `diagnosis` / `steps` / `changes` / `next_step` / `error_message` / `checked_at`。
+
+- `diagnosis` 键集恒定：`goal` / `success` / `groups`（每组 `name` + `checks`，每检查 `name` / `skill` / `status` / `detail` / `next_step`，为第一层结果的摘要转述）/ `missing` / `next_step`（第一层原文）
+- `steps[]` 条目键集恒定：`skill` / `command` / `why` / `status`（`planned` | `done` | `failed`）/ `exit` / `summary`
+- `changes[]`：apply 聚合的各步子 skill changes 摘要（`skill` / `step` / `action` / `detail`）
+- 中止态（`tool aborted:`）与拒绝态（`refused:`）同一套全键，观测位为空值
+- 退出码：plan 0 链已产出 / 1 NOT VERIFIED 或链上 skill 缺 / 2 拒绝·中止·`--out`·命令行；apply 0 目标达成 / 1 中途停 / 2 同 plan
+
+`--out` 护栏：realpath 限当前工作目录内、拒符号链接、已存在需 `--overwrite`、非普通文件即使 `--overwrite` 也拒绝；**校验发生在任何子进程启动之前**，写入时再校验一遍。
+
+## 7. 子 skill 定位
+
+1. `SETUP_SKILLS_ROOT` 指向 skills 根时权威：只查其下候选（tier-A 桩专用）
+2. 否则按本 skill 旁的布局，每个 skill 两个候选：源码树形（`flink-velox-env/<check>/`、`flink-velox-install/<skill>/`）与安装后平铺形（`<skill>/`，安装器会把子域拍平）；下游两 verify 在两种布局下同形
+3. 定位失败按 §2 的"链上 skill 未装"如实报（缺 env-check 本身：plan/apply 都退出 1，不假装诊断过）

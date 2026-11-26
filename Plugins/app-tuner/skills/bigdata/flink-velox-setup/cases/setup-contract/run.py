@@ -1,0 +1,839 @@
+#!/usr/bin/env python3
+"""setup-contract — tier-A case for flink-velox-setup.
+
+Drives scripts/setup.py as a child process against a stub skill tree laid out
+in a scratch directory (SETUP_SKILLS_ROOT carries it): a stub flink-velox-env-check
+prints the layer-1 contract with per-round switches (all green / any check or
+group failing / a check skill missing / lib holding the native, GlutenFlink or
+an incomplete set / plain garbage), four stub install skills and the two stub
+downstream skills record the argv and the locator env they were invoked with and
+exit as configured — nothing from the real machine is in play, and every stub is
+a child of the child. One test reads the real source tree only (paths, nothing
+executed).
+
+Pins: plan translates the diagnosis gaps into the exact chain — repairs first
+(build-env-prepare for the build-side groups, runtime-install for the flink group
+and the nexmark check), stack-build for a GlutenFlink set not confirmed in lib
+(e2e-verify only), the cluster switch to native last (a lib that is not the
+native build, or a failing cluster check), every step carrying python3 + an
+absolute path + apply --yes; all green on the native build is a zero-step chain
+with ready and the downstream hand-off; plan executes nothing and writes nothing
+(the install stubs never run, the project directory is untouched); apply without
+--yes-chain is refused with zero subprocesses; apply --yes-chain executes in
+order and re-diagnoses after every step (a stub round-2 all-green makes the
+remaining gaps skip — the idempotent resume), and a step that does not advance
+the diagnosis stops instead of looping; a failing step stops the run with
+steps / changes kept and next_step pointing at the fix; the e2e-verify chain
+rebuilds the GlutenFlink set and ends with the switch to native, and its
+terminal hand-off carries both run-sql.sh sides plus changelog_diff; a missing
+check skill is NOT VERIFIED (nothing guessed, nothing run); the --out guards
+(outside the project / symlink / existing without --overwrite / a fifo even
+with --overwrite, validated before anything runs); the constant key set of the
+result, the diagnosis summary, the step entries and the aborted shape; the
+locator pass-through (--flink-home / --nexmark-home / --repos-dir to the skills
+that take them, nothing injected anywhere); and the hand-off commands running
+exactly as printed (bash -c from another directory against the stub downstream).
+
+Writes results/result.json; exit 0 iff all tests pass.
+"""
+import json
+import os
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import textwrap
+import time
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # keep __pycache__ out of the case dir
+
+CASE_DIR = Path(__file__).resolve().parent
+ROOT = CASE_DIR.parents[1]  # skill root
+SCRIPT = ROOT / 'scripts' / 'setup.py'
+RESULTS = CASE_DIR / 'results'
+SCRATCH = RESULTS / 'scratch'
+BIGDATA = CASE_DIR.parents[2]  # the source-tree bigdata/ directory
+
+KEY = 'flink_velox_setup_result'
+
+RESULT_KEYS = {'success', 'command', 'for', 'ready', 'diagnosis', 'steps', 'changes',
+               'next_step', 'error_message', 'checked_at'}
+DIAGNOSIS_KEYS = {'goal', 'success', 'groups', 'missing', 'next_step'}
+STEP_KEYS = {'skill', 'command', 'why', 'status', 'exit', 'summary'}
+
+FAMILY_CHECKS = (
+    ('build_env', 'toolchain', 'flink-velox-toolchain-check'),
+    ('build_env', 'build-tools', 'flink-velox-build-tools-check'),
+    ('build_env', 'cpp-deps', 'flink-velox-cpp-deps-check'),
+    ('repos', 'source-repos', 'flink-velox-source-repos-check'),
+    ('java', 'jdk', 'flink-velox-jdk-check'),
+    ('flink', 'flink-dist', 'flink-velox-flink-dist-check'),
+    ('lib', 'lib-state', 'flink-velox-lib-state-check'),
+    ('cluster', 'cluster', 'flink-velox-cluster-check'),
+    ('cluster', 'nexmark', 'flink-velox-nexmark-check'),
+)
+
+ENV_CHECK_STUB = textwrap.dedent('''\
+    #!/usr/bin/env python3
+    # tier-A stub for flink-velox-env-check: prints the layer-1 contract with
+    # per-round switches; the round is this stub's own invocation count.
+    import json
+    import os
+    import subprocess
+    import sys
+    import time
+
+    CHECKS = CHECKS_PLACEHOLDER
+    GROUPS = ('build_env', 'repos', 'java', 'flink', 'lib', 'cluster')
+
+    log = os.environ.get('SETUP_STUB_LOG')
+    round_no = 1
+    if log and os.path.exists(log):
+        with open(log, encoding='utf-8') as fh:
+            round_no = sum(1 for ln in fh if ln.strip() and json.loads(ln)['stub'] == 'env-check') + 1
+    if log:
+        with open(log, 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps({'stub': 'env-check', 'argv': sys.argv[1:],
+                                 'FLINK_HOME': os.environ.get('FLINK_HOME'),
+                                 'NEXMARK_HOME': os.environ.get('NEXMARK_HOME'),
+                                 'GFV_REPOS_DIR': os.environ.get('GFV_REPOS_DIR')}) + '\\n')
+
+    goal = 'native'
+    args = sys.argv[1:]
+    if '--goal' in args:
+        goal = args[args.index('--goal') + 1]
+
+    spec = os.environ.get('SETUP_STUB_ROUND%d' % round_no) or os.environ.get('SETUP_STUB_ROUND1', 'all-green')
+    tokens = [t.strip() for t in spec.split(',') if t.strip()]
+    if 'garbage' in tokens:
+        sys.stdout.write('stub env-check: not json at all\\n')
+        sys.exit(3)
+    if 'refuse' in tokens:
+        sys.stderr.write('env_check.py: --flink-home /fh has no bin/flink — an explicit home is '
+                         'the only target, fix the path or leave the checks to its own discovery\\n')
+        sys.exit(2)
+    if 'hang-grandchild' in tokens:
+        grandchild = subprocess.Popen(['sleep', '999'])
+        if log:
+            with open(log, 'a', encoding='utf-8') as fh:
+                fh.write(json.dumps({'stub': 'env-check-grandchild', 'pid': grandchild.pid}) + '\\n')
+        time.sleep(999)
+    lib_token = next((t[4:] for t in tokens if t.startswith('lib=')), 'native')
+    missing_skills = {t[len('missing:'):] for t in tokens if t.startswith('missing:')}
+    fail_names = {t[5:] for t in tokens if t.startswith('fail:')}
+    fail_groups = {t[len('fail-group:'):] for t in tokens if t.startswith('fail-group:')}
+
+    groups = []
+    for g in GROUPS:
+        checks = []
+        for group, name, skill in CHECKS:
+            if group != g:
+                continue
+            if goal == 'native' and group in ('build_env', 'repos'):
+                status, detail, nxt = 'disabled', 'goal=native does not need it', ''
+            else:
+                status, detail, nxt = 'ok', '%s ok (stub)' % name, 'ready: %s (stub)' % name
+                if skill in missing_skills:
+                    status = 'missing'
+                    detail = '%s is not installed next to this skill' % skill
+                    nxt = 'install the missing check skill(s) (%s), then rerun' % skill
+                elif name in fail_names or group in fail_groups:
+                    status = 'fail'
+                    detail = '%s: stub gap' % name
+                    nxt = '%s stub work order' % name
+                if name == 'lib-state':
+                    if lib_token == 'gfv':
+                        status, detail = 'ok', 'ready: lib holds the gfv build'
+                        nxt = detail
+                    elif lib_token == 'native':
+                        status, detail = 'ok', 'ready: lib holds the native build'
+                        nxt = detail
+                    elif lib_token == 'partial':
+                        status, detail = 'fail', 'an incomplete GlutenFlink set is in lib (stub)'
+                        nxt = 'deploy the complete GlutenFlink build into lib (stub work order)'
+            checks.append({'name': name, 'skill': skill, 'status': status,
+                           'success': None if status == 'disabled' else status not in ('fail', 'missing'),
+                           'detail': detail, 'missing': [], 'next_step': nxt})
+        groups.append({'name': g, 'checks': checks})
+
+    flat = [c for g in groups for c in g['checks']]
+    fails = [c for c in flat if c['status'] == 'fail']
+    miss = [c for c in flat if c['status'] == 'missing']
+    result = {'success': not fails and not miss,
+              'checked_at': '2026-11-26T00:00:00+08:00',
+              'command': 'plan', 'goal': goal,
+              'flink_home': None, 'nexmark_home': None, 'repos_dir': None, 'timeout': 120,
+              'groups': groups,
+              'missing': ['%s: %s' % (c['name'], c['detail']) for c in fails],
+              'next_step': ('install the missing check skill(s) (%s), then rerun'
+                            % ', '.join(c['skill'] for c in miss)) if miss else
+                           (fails[0]['next_step'] if fails else
+                            'goal %s is ready: all checks pass' % goal),
+              'error_message': ('%d check(s) failing' % len(fails)) if fails else ''}
+    print(json.dumps({'flink_velox_env_check_result': result}))
+    sys.exit(1 if fails or miss else 0)
+    ''').replace('CHECKS_PLACEHOLDER', repr(FAMILY_CHECKS))
+
+INSTALL_STUB = '''\
+#!/usr/bin/env python3
+# tier-A stub for {skill}: records argv and the locator env it saw, prints a
+# canned apply result, exits as configured — or, in hang-grandchild mode, spawns
+# a sleep 999 first, records its pid and hangs (the timeout must take the whole
+# process group down, grandchild included).
+import json
+import os
+import subprocess
+import sys
+import time
+
+SKILL = {skill!r}
+TAG = {tag!r}
+
+log = os.environ.get('SETUP_STUB_LOG')
+if log:
+    with open(log, 'a', encoding='utf-8') as fh:
+        fh.write(json.dumps({{'stub': TAG, 'argv': sys.argv[1:],
+                             'FLINK_HOME': os.environ.get('FLINK_HOME'),
+                             'NEXMARK_HOME': os.environ.get('NEXMARK_HOME'),
+                             'GFV_REPOS_DIR': os.environ.get('GFV_REPOS_DIR')}}) + '\\n')
+if os.environ.get('SETUP_STUB_%s_MODE' % TAG.upper()) == 'hang-grandchild':
+    grandchild = subprocess.Popen(['sleep', '999'])
+    if log:
+        with open(log, 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps({{'stub': TAG + '-grandchild', 'pid': grandchild.pid}}) + '\\n')
+    time.sleep(999)
+exit_code = int(os.environ.get('SETUP_STUB_%s_EXIT' % TAG.upper(), '0'))
+ok = exit_code == 0
+result = {{'success': ok, 'checked_at': '2026-11-26T00:00:00+08:00', 'command': 'apply',
+          'steps': [{{'name': TAG + '-step', 'status': 'done' if ok else 'failed', 'detail': 'stub'}}],
+          'changes': [{{'step': TAG + '-step', 'action': 'installed', 'detail': SKILL + ' stub change'}}],
+          'next_step': os.environ.get('SETUP_STUB_%s_NEXT' % TAG.upper()) or
+                       (SKILL + ' apply done (stub)' if ok else 'fix the stub failure, then rerun'),
+          'error_message': '' if ok else 'stub failure (exit %d)' % exit_code}}
+print(json.dumps({{'flink_velox_{key}_result': result}}))
+sys.exit(exit_code)
+'''
+
+RUN_SQL_STUB = textwrap.dedent('''\
+    #!/usr/bin/env bash
+    # tier-A stub for flink-velox-e2e-verify's run-sql.sh: records argv and the
+    # locator env it saw, prints the side-complete line, exits as configured.
+    python3 - "$@" <<'PYEOF'
+    import json, os, sys
+    log = os.environ.get('SETUP_STUB_LOG')
+    if log:
+        with open(log, 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps({'stub': 'run-sql', 'argv': sys.argv[1:],
+                                 'FLINK_HOME': os.environ.get('FLINK_HOME'),
+                                 'NEXMARK_HOME': os.environ.get('NEXMARK_HOME'),
+                                 'GFV_REPOS_DIR': os.environ.get('GFV_REPOS_DIR')}) + '\\n')
+    PYEOF
+    echo "side complete (stub)"
+    exit "${SETUP_STUB_RUNSQL_EXIT:-0}"
+    ''')
+
+INSTALL_SKILLS = (
+    ('flink-velox-build-env-prepare', 'flink-velox-install/flink-velox-build-env-prepare/scripts/build_env_prepare.py',
+     'build_env_prepare', 'build-env'),
+    ('flink-velox-runtime-install', 'flink-velox-install/flink-velox-runtime-install/scripts/runtime_install.py',
+     'runtime_install', 'runtime'),
+    ('flink-velox-stack-build', 'flink-velox-install/flink-velox-stack-build/scripts/stack_build.py',
+     'stack_build', 'stack'),
+    ('flink-velox-cluster-switch', 'flink-velox-install/flink-velox-cluster-switch/scripts/cluster_switch.py',
+     'cluster_switch', 'switch'),
+)
+
+
+def proc_state(pid):
+    """The /proc state letter of a pid, or None once it is gone (reaped)."""
+    try:
+        with open('/proc/%d/stat' % pid, encoding='utf-8') as fh:
+            data = fh.read()
+    except OSError:
+        return None
+    tail = data.rsplit(')', 1)[1].split()
+    return tail[0] if tail else '?'
+
+
+def kill_if_alive(pid):
+    """A stub grandchild must never outlive the test, even when a fix regresses."""
+    try:
+        os.kill(pid, signal.SIGKILL)
+    except OSError:
+        pass
+
+
+class SetupContractCase(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        shutil.rmtree(SCRATCH, ignore_errors=True)
+        SCRATCH.mkdir(parents=True, exist_ok=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        if RESULTS.exists():
+            (RESULTS / 'result.json').write_text(
+                json.dumps({'success': True, 'case': 'setup-contract'}, indent=2),
+                encoding='utf-8')
+
+    def setUp(self):
+        self.base = SCRATCH / self.id().split('.')[-1]
+        self.project = self.base / 'project'
+        self.skills = self.base / 'skills'
+        self.capture = self.base / 'argv.log'
+        self.project.mkdir(parents=True, exist_ok=True)
+
+    # --- the stub skill tree and the tool -------------------------------------
+    def build_tree(self, drop=()):
+        """The stub skills root: the source-tree shape the real bigdata/ has."""
+        shutil.rmtree(self.skills, ignore_errors=True)  # a rebuild starts clean, drop included
+        (self.skills / 'flink-velox-env' / 'flink-velox-env-check' / 'scripts').mkdir(parents=True)
+        path = self.skills / 'flink-velox-env' / 'flink-velox-env-check' / 'scripts' / 'env_check.py'
+        path.write_text(ENV_CHECK_STUB, encoding='utf-8')
+        for skill, rel, key, tag in INSTALL_SKILLS:
+            if skill in drop:
+                continue
+            target = self.skills.joinpath(*rel.split('/'))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(INSTALL_STUB.format(skill=skill, tag=tag, key=key), encoding='utf-8')
+        for rel, key, tag in (('flink-velox-performance-verify/scripts/performance_verify.py',
+                              'performance_verify', 'perf'),):
+            target = self.skills.joinpath(*rel.split('/'))
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(INSTALL_STUB.format(skill='flink-velox-performance-verify', tag=tag, key=key),
+                              encoding='utf-8')
+        for rel in ('flink-velox-e2e-verify/scripts/run-sql.sh',
+                    'flink-velox-e2e-verify/scripts/changelog_diff.py'):
+            target = self.skills.joinpath(*rel.split('/'))
+            target.parent.mkdir(parents=True, exist_ok=True)
+        run_sql = self.skills / 'flink-velox-e2e-verify' / 'scripts' / 'run-sql.sh'
+        run_sql.write_text(RUN_SQL_STUB, encoding='utf-8')
+        run_sql.chmod(0o755)
+        (self.skills / 'flink-velox-e2e-verify' / 'scripts' / 'changelog_diff.py').write_text(
+            INSTALL_STUB.format(skill='changelog-diff', tag='diff', key='changelog_diff'),
+            encoding='utf-8')
+        return self.skills
+
+    def env(self, switches=None):
+        e = {k: v for k, v in os.environ.items()
+             if k not in ('FLINK_HOME', 'NEXMARK_HOME', 'GFV_REPOS_DIR',
+                          'SETUP_SKILLS_ROOT') and not k.startswith('SETUP_STUB')}
+        e['SETUP_SKILLS_ROOT'] = str(self.skills)
+        e['SETUP_STUB_LOG'] = str(self.capture)
+        e.update(switches or {})
+        return e
+
+    def run_tool(self, args, switches=None, cwd=None, as_json=True, timeout=120):
+        call = [sys.executable, str(SCRIPT)] + (['--json'] if as_json else []) + args
+        proc = subprocess.run(call, cwd=str(cwd or self.project), env=self.env(switches),
+                              capture_output=True, text=True, timeout=timeout)
+        payload = None
+        if as_json:
+            try:
+                payload = json.loads(proc.stdout)
+            except ValueError:
+                pass
+        return proc, payload
+
+    def calls(self, stub=None):
+        if not self.capture.exists():
+            return []
+        entries = [json.loads(line) for line in
+                   self.capture.read_text(encoding='utf-8').splitlines() if line.strip()]
+        return [c for c in entries if stub is None or c['stub'] == stub]
+
+    def assert_gone(self, stub):
+        """The grandchild a hung stub left behind is gone from /proc, or a
+        zombie waiting to be reaped — the group kill took the whole session
+        down; killing the direct child alone would have left it running."""
+        gcpid = self.calls(stub)[0]['pid']
+        self.addCleanup(kill_if_alive, gcpid)
+        deadline = time.time() + 10
+        state = proc_state(gcpid)
+        while state not in (None, 'Z'):
+            self.assertLess(time.time(), deadline,
+                            'grandchild %d still alive (%s) after the group kill' % (gcpid, state))
+            time.sleep(0.2)
+            state = proc_state(gcpid)
+
+    def stub_path(self, rel):
+        return str((self.skills / rel).resolve())
+
+    # --- 1: all green on the native build: zero-step chain, ready, hand-off ----
+    def test_plan_performance_verify_all_green_is_zero_step_chain(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        r = payload[KEY]
+        self.assertTrue(r['success'])
+        self.assertTrue(r['ready'])
+        self.assertEqual(r['command'], 'plan')
+        self.assertEqual(r['for'], 'performance-verify')
+        self.assertEqual(r['steps'], [])  # nothing between here and the goal
+        self.assertEqual(r['error_message'], '')
+        # the diagnosis is the layer's own view, summarized
+        self.assertEqual(r['diagnosis']['goal'], 'native')
+        self.assertTrue(r['diagnosis']['success'])
+        self.assertEqual([g['name'] for g in r['diagnosis']['groups']],
+                         ['build_env', 'repos', 'java', 'flink', 'lib', 'cluster'])
+        # the hand-off: the downstream skill's own command, interpreter + absolute path
+        perf = self.stub_path('flink-velox-performance-verify/scripts/performance_verify.py')
+        self.assertEqual(r['next_step'],
+                         'goal performance-verify is ready: run the benchmark: python3 %s run --yes' % perf)
+        # only the diagnosis ran — no install skill, no downstream skill
+        self.assertEqual([c['stub'] for c in self.calls()], ['env-check'])
+        # the human report says READY and carries the same hand-off
+        human, _ = self.run_tool(['plan', '--for', 'performance-verify'], as_json=False)
+        self.assertEqual(human.returncode, 0)
+        self.assertIn('READY: goal performance-verify', human.stdout)
+        self.assertIn('next: goal performance-verify is ready', human.stdout)
+
+    # --- 2: lib holds the GlutenFlink build -> the chain switches to native ----
+    def test_plan_lib_gfv_switches_to_native(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'all-green,lib=gfv'})
+        self.assertEqual(proc.returncode, 0)
+        r = payload[KEY]
+        self.assertFalse(r['ready'])  # the native side cannot run on the GlutenFlink build
+        self.assertEqual(len(r['steps']), 1)
+        switch = r['steps'][0]
+        switch_path = self.stub_path('flink-velox-install/flink-velox-cluster-switch/scripts/cluster_switch.py')
+        self.assertEqual(switch['skill'], 'flink-velox-cluster-switch')
+        self.assertEqual(switch['command'], 'python3 %s apply --yes --to native --json' % switch_path)
+        self.assertEqual(switch['status'], 'planned')
+        self.assertIn('native', switch['why'])
+
+    # --- 3: several groups at once -> repairs first, switch last --------------
+    def test_plan_multi_gap_chain_order_and_command_shape(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:jdk,fail:flink-dist,fail:cluster,lib=gfv'})
+        self.assertEqual(proc.returncode, 0)
+        r = payload[KEY]
+        self.assertFalse(r['ready'])
+        self.assertEqual([s['skill'] for s in r['steps']],
+                         ['flink-velox-build-env-prepare', 'flink-velox-runtime-install',
+                          'flink-velox-cluster-switch'])  # repairs first, the switch last
+        for s in r['steps']:
+            self.assertTrue(s['command'].startswith('python3 /'), s['command'])
+            self.assertIn(' apply --yes', s['command'])
+            self.assertIn(str(self.skills), s['command'])
+            self.assertTrue(s['why'])
+        self.assertIn('jdk', r['steps'][0]['why'])
+        self.assertIn('flink-dist', r['steps'][1]['why'])
+
+    # --- 4: apply without --yes-chain: refused, zero subprocesses -------------
+    def test_apply_without_yes_chain_is_refused(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['apply', '--for', 'performance-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+        self.assertEqual(proc.returncode, 2)
+        r = payload[KEY]
+        self.assertFalse(r['success'])
+        self.assertTrue(r['error_message'].startswith('refused:'))
+        self.assertIn('--yes-chain', r['error_message'])
+        self.assertIn('nothing is consented silently', r['error_message'])
+        self.assertEqual(r['steps'], [])
+        self.assertEqual(r['changes'], [])
+        self.assertEqual(self.calls(), [])  # not even the diagnosis ran
+        human, _ = self.run_tool(['apply', '--for', 'performance-verify'], as_json=False,
+                                 switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+        self.assertEqual(human.returncode, 2)
+        self.assertIn('REFUSED:', human.stdout)
+        self.assertIn('apply needs --yes-chain', human.stdout)
+
+    # --- 5: apply executes in order and re-diagnoses after every step ---------
+    def test_apply_yes_chain_rediagnoses_and_skips_satisfied_gaps(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:jdk,fail:flink-dist',
+            'SETUP_STUB_ROUND2': 'all-green'})  # the round-2 machine has nothing left
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        r = payload[KEY]
+        self.assertTrue(r['success'])
+        self.assertTrue(r['ready'])
+        # the first gap (java) ran; the flink gap round 2 reports satisfied — skipped
+        self.assertEqual([s['skill'] for s in r['steps']], ['flink-velox-build-env-prepare'])
+        self.assertEqual(r['steps'][0]['status'], 'done')
+        self.assertEqual(r['steps'][0]['exit'], 0)
+        self.assertIn('build-env', r['steps'][0]['summary'])
+        # the diagnosis ran before the step and again after it: the chain follows the machine
+        self.assertEqual(len(self.calls('env-check')), 2)
+        self.assertEqual(len(self.calls('build-env')), 1)
+        self.assertEqual(self.calls('runtime'), [])  # never needed by the round-2 diagnosis
+        build_env = self.calls('build-env')[0]
+        self.assertEqual(build_env['argv'], ['apply', '--yes', '--json'])
+        self.assertIsNone(build_env['FLINK_HOME'])
+        # the sub skill's changes are aggregated with their skill named
+        self.assertEqual(r['changes'],
+                         [{'skill': 'flink-velox-build-env-prepare', 'step': 'build-env-step',
+                           'action': 'installed', 'detail': 'flink-velox-build-env-prepare stub change'}])
+        perf = self.stub_path('flink-velox-performance-verify/scripts/performance_verify.py')
+        self.assertEqual(r['next_step'],
+                         'goal performance-verify is ready: run the benchmark: python3 %s run --yes' % perf)
+
+    # --- 6: a failing step stops the run, steps and changes are kept ----------
+    def test_apply_step_failure_stops_and_keeps_state(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:flink-dist',
+            'SETUP_STUB_RUNTIME_EXIT': '1',
+            'SETUP_STUB_RUNTIME_NEXT': 'fix the packages step (stub), then rerun'})
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertFalse(r['success'])
+        self.assertFalse(r['ready'])
+        self.assertEqual(len(r['steps']), 1)
+        step = r['steps'][0]
+        self.assertEqual(step['skill'], 'flink-velox-runtime-install')
+        self.assertEqual(step['status'], 'failed')
+        self.assertEqual(step['exit'], 1)
+        self.assertIn('fix the packages step (stub), then rerun', step['summary'])
+        # what the failed step already did is kept
+        self.assertEqual(r['changes'],
+                         [{'skill': 'flink-velox-runtime-install', 'step': 'runtime-step',
+                           'action': 'installed', 'detail': 'flink-velox-runtime-install stub change'}])
+        # next_step points at the fix and says the chain resumes
+        self.assertIn('fix the packages step (stub), then rerun', r['next_step'])
+        self.assertIn('apply --yes-chain', r['next_step'])
+        self.assertIn('resumes where it stopped', r['next_step'])
+        # the run stopped: one diagnosis, one step, nothing else
+        self.assertEqual(len(self.calls('env-check')), 1)
+        self.assertEqual(len(self.calls('runtime')), 1)
+        self.assertEqual([c['stub'] for c in self.calls()],
+                         ['env-check', 'runtime'])
+        human, _ = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], as_json=False, switches={
+            'SETUP_STUB_ROUND1': 'fail:flink-dist', 'SETUP_STUB_RUNTIME_EXIT': '1'})
+        self.assertIn('STOPPED:', human.stdout)
+
+    # --- 7: e2e-verify: the set is missing -> stack-build + switch, both sides handed off
+    def test_plan_e2e_gfv_missing_builds_and_switches(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'all-green'})
+        self.assertEqual(proc.returncode, 0)
+        r = payload[KEY]
+        self.assertEqual(r['diagnosis']['goal'], 'build')
+        self.assertFalse(r['ready'])  # a cold diagnosis never sees the banked set
+        self.assertEqual([s['skill'] for s in r['steps']],
+                         ['flink-velox-stack-build', 'flink-velox-cluster-switch'])
+        self.assertIn('GlutenFlink set', r['steps'][0]['why'])
+        self.assertIn('--to native', r['steps'][1]['command'])
+        # the hand-off preview carries both sides plus the diff, every command runnable
+        run_sql = self.stub_path('flink-velox-e2e-verify/scripts/run-sql.sh')
+        diff = self.stub_path('flink-velox-e2e-verify/scripts/changelog_diff.py')
+        switch = self.stub_path('flink-velox-install/flink-velox-cluster-switch/scripts/cluster_switch.py')
+        self.assertIn('bash %s native e2e/sql/NNN_intent.sql' % run_sql, r['next_step'])
+        self.assertIn('bash %s gfv e2e/sql/NNN_intent.sql' % run_sql, r['next_step'])
+        self.assertIn('python3 %s apply --yes --to gfv' % switch, r['next_step'])
+        self.assertIn('python3 %s e2e/out/NNN_intent.native.out' % diff, r['next_step'])
+        self.assertIn('apply --yes-chain', r['next_step'])
+
+    # --- 8: plan executes nothing and writes nothing ---------------------------
+    def test_plan_executes_nothing_and_writes_nothing(self):
+        self.build_tree()
+        (self.project / 'keep.txt').write_text('precious\n', encoding='utf-8')
+        before = sorted((str(p.relative_to(self.project)), p.stat().st_mtime)
+                       for p in self.project.rglob('*'))
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:jdk,fail:flink-dist,lib=gfv'})
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(len(payload[KEY]['steps']), 3)
+        # only the diagnosis ran: no install skill, no downstream skill
+        self.assertEqual([c['stub'] for c in self.calls()], ['env-check'])
+        after = sorted((str(p.relative_to(self.project)), p.stat().st_mtime)
+                       for p in self.project.rglob('*'))
+        self.assertEqual(after, before)  # zero writes outside --out (which was not given)
+        self.assertEqual((self.project / 'keep.txt').read_text(encoding='utf-8'), 'precious\n')
+
+    # --- 9: the --out guards, before anything runs -----------------------------
+    def test_out_guards(self):
+        self.build_tree()
+        outside = self.base / 'outside.json'
+        outside.write_text('precious\n', encoding='utf-8')
+        for out_args in (['--out', str(outside)],                   # outside the project
+                         ['--out', str(outside), '--overwrite']):   # still outside
+            proc, payload = self.run_tool(['plan', '--for', 'performance-verify'] + out_args)
+            self.assertEqual(proc.returncode, 2, out_args)
+            self.assertIn('must be a regular path inside the project directory', proc.stderr)
+            self.assertEqual(proc.stdout, '')
+            self.assertEqual(self.calls(), [])  # nothing was diagnosed either
+        self.assertEqual(outside.read_text(encoding='utf-8'), 'precious\n')
+        # a symlink inside the project is never written through
+        target = self.base / 'victim.json'
+        target.write_text('precious\n', encoding='utf-8')
+        link = self.project / 'link.json'
+        link.symlink_to(target)
+        proc, _ = self.run_tool(['plan', '--for', 'performance-verify', '--out', 'link.json'])
+        self.assertEqual(proc.returncode, 2)
+        self.assertTrue(os.path.islink(str(link)))
+        self.assertEqual(target.read_text(encoding='utf-8'), 'precious\n')
+        # an existing file is kept without --overwrite
+        kept = self.project / 'kept.json'
+        kept.write_text('keep me\n', encoding='utf-8')
+        proc, _ = self.run_tool(['plan', '--for', 'performance-verify', '--out', 'kept.json'])
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(kept.read_text(encoding='utf-8'), 'keep me\n')
+        # a fifo is never opened even with --overwrite
+        fifo = self.project / 'fifo.json'
+        os.mkfifo(str(fifo))
+        proc, _ = self.run_tool(['plan', '--for', 'performance-verify', '--out', 'fifo.json', '--overwrite'])
+        self.assertEqual(proc.returncode, 2)
+        self.assertTrue(stat.S_ISFIFO(os.stat(str(fifo)).st_mode))
+        # a fresh regular path is written with the same contract
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--out', 'result.json'])
+        self.assertEqual(proc.returncode, 0)
+        written = json.loads((self.project / 'result.json').read_text(encoding='utf-8'))
+        self.assertEqual(set(written[KEY]), RESULT_KEYS)
+        self.assertTrue(written[KEY]['success'])
+
+    # --- 10: the key set is constant, the aborted shape included --------------
+    def test_key_set_constant_including_refused_and_abort(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'])
+        self.assertEqual(set(payload[KEY]), RESULT_KEYS)
+        self.assertEqual(set(payload[KEY]['diagnosis']), DIAGNOSIS_KEYS)
+        for group in payload[KEY]['diagnosis']['groups']:
+            self.assertEqual(set(group), {'name', 'checks'})
+            for c in group['checks']:
+                self.assertEqual(set(c), {'name', 'skill', 'status', 'detail', 'next_step'}, c)
+        # a multi-step plan: the step entries carry the same key set
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'fail:jdk,lib=gfv'})
+        for s in payload[KEY]['steps']:
+            self.assertEqual(set(s), STEP_KEYS, s)
+        # refused: the same keys with empty observation slots
+        proc, payload = self.run_tool(['apply', '--for', 'e2e-verify'])
+        self.assertEqual(set(payload[KEY]), RESULT_KEYS)
+        self.assertEqual(payload[KEY]['steps'], [])
+        self.assertEqual(payload[KEY]['diagnosis']['groups'], [])
+        # aborted: the diagnosis crashed, the tool says so with the same keys
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'garbage'})
+        self.assertEqual(proc.returncode, 2)
+        r = payload[KEY]
+        self.assertTrue(r['error_message'].startswith('tool aborted:'))
+        self.assertIn('flink-velox-env-check produced no result', r['error_message'])
+        self.assertEqual(set(r), RESULT_KEYS)
+        self.assertEqual(r['diagnosis']['groups'], [])
+        self.assertFalse(r['success'])
+        human, _ = self.run_tool(['plan', '--for', 'performance-verify'], as_json=False,
+                                 switches={'SETUP_STUB_ROUND1': 'garbage'})
+        self.assertIn('TOOL ERROR: tool aborted:', human.stdout)
+
+    def test_a_refused_locator_is_reported_with_env_check_s_reason(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify',
+                                       '--flink-home', '/fh'],
+                                      switches={'SETUP_STUB_ROUND1': 'refuse'})
+        self.assertEqual(proc.returncode, 2)
+        r = payload[KEY]
+        self.assertTrue(r['error_message'].startswith('tool aborted:'))
+        self.assertIn('flink-velox-env-check produced no result (exit 2): env_check.py: '
+                      '--flink-home /fh has no bin/flink', r['error_message'])
+        self.assertIn('fix the path or leave the checks to its own discovery', r['error_message'])
+        self.assertEqual(set(r), RESULT_KEYS)
+        self.assertEqual(r['diagnosis']['groups'], [])
+        self.assertEqual(r['steps'], [])
+        human, _ = self.run_tool(['plan', '--for', 'performance-verify', '--flink-home', '/fh'],
+                                 as_json=False, switches={'SETUP_STUB_ROUND1': 'refuse'})
+        self.assertEqual(human.returncode, 2)
+        self.assertIn('TOOL ERROR: tool aborted:', human.stdout)
+        self.assertIn('has no bin/flink', human.stdout)
+
+    def test_diagnosis_timeout_kills_the_whole_process_group(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--timeout', '1'],
+                                      switches={'SETUP_STUB_ROUND1': 'hang-grandchild'}, timeout=60)
+        self.assertEqual(proc.returncode, 2)
+        r = payload[KEY]
+        self.assertTrue(r['error_message'].startswith('tool aborted:'))
+        self.assertIn('flink-velox-env-check did not finish within 1s', r['error_message'])
+        self.assertEqual(set(r), RESULT_KEYS)
+        self.assertEqual(r['diagnosis']['groups'], [])
+        self.assert_gone('env-check-grandchild')
+
+    def test_step_timeout_kills_the_whole_process_group(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify',
+                                       '--timeout', '1'],
+                                      switches={'SETUP_STUB_ROUND1': 'fail:jdk',
+                                                'SETUP_STUB_BUILD-ENV_MODE': 'hang-grandchild'},
+                                      timeout=60)
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertEqual([(s['skill'], s['status']) for s in r['steps']],
+                         [('flink-velox-build-env-prepare', 'failed')])
+        step = r['steps'][0]
+        self.assertIsNone(step['exit'])
+        self.assertEqual(step['summary'], 'flink-velox-build-env-prepare did not finish within 1s')
+        self.assertTrue(r['next_step'].startswith('see where it hangs: python3 '))
+        self.assertEqual(r['error_message'],
+                         'stopped at the flink-velox-build-env-prepare step (timeout)')
+        self.assertEqual(self.calls('build-env')[0]['argv'][:2], ['apply', '--yes'])
+        self.assert_gone('build-env-grandchild')
+
+    # --- 11: the locator pass-through ------------------------------------------
+    def test_locator_passthrough(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--flink-home', '/fh',
+                                       '--nexmark-home', '/nh', '--repos-dir', '/rd'], switches={
+            'SETUP_STUB_ROUND1': 'fail:jdk,fail:flink-dist,lib=gfv'})
+        self.assertEqual(proc.returncode, 0)
+        # the diagnosis got all three locators in its own CLI form
+        self.assertEqual(self.calls('env-check')[0]['argv'],
+                         ['--goal', 'native', '--flink-home', '/fh', '--nexmark-home', '/nh',
+                          '--repos-dir', '/rd', '--json'])
+        # each install step got exactly the locators its own CLI takes
+        cmds = {s['skill']: s['command'] for s in payload[KEY]['steps']}
+        self.assertIn('--repos-dir /rd', cmds['flink-velox-build-env-prepare'])
+        self.assertNotIn('--flink-home', cmds['flink-velox-build-env-prepare'])
+        self.assertNotIn('--nexmark-home', cmds['flink-velox-build-env-prepare'])
+        self.assertIn('--nexmark-home /nh', cmds['flink-velox-runtime-install'])
+        self.assertIn('--repos-dir /rd', cmds['flink-velox-runtime-install'])
+        self.assertNotIn('--flink-home', cmds['flink-velox-runtime-install'])
+        self.assertIn('--flink-home /fh', cmds['flink-velox-cluster-switch'])
+        self.assertNotIn('--repos-dir', cmds['flink-velox-cluster-switch'])
+        # the e2e goal: stack-build takes flink-home and repos-dir
+        self.capture.unlink()  # a fresh log: the round switches below count from one
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify', '--flink-home', '/fh',
+                                       '--nexmark-home', '/nh', '--repos-dir', '/rd'])
+        cmds = {s['skill']: s['command'] for s in payload[KEY]['steps']}
+        self.assertIn('--flink-home /fh', cmds['flink-velox-stack-build'])
+        self.assertIn('--repos-dir /rd', cmds['flink-velox-stack-build'])
+        self.assertNotIn('--nexmark-home', cmds['flink-velox-stack-build'])
+        # apply passes them through to the executed subprocess, as CLI only
+        self.capture.unlink()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify',
+                                       '--flink-home', '/fh', '--nexmark-home', '/nh',
+                                       '--repos-dir', '/rd'], switches={
+            'SETUP_STUB_ROUND1': 'fail:jdk', 'SETUP_STUB_ROUND2': 'all-green'})
+        self.assertEqual(proc.returncode, 0)
+        saw = self.calls('build-env')[0]
+        self.assertEqual(saw['argv'], ['apply', '--yes', '--repos-dir', '/rd', '--json'])
+        self.assertIsNone(saw['FLINK_HOME'])  # nothing is injected as an environment variable
+        self.assertIsNone(saw['NEXMARK_HOME'])
+        self.assertIsNone(saw['GFV_REPOS_DIR'])
+        # left to discovery: no locator anywhere, the ambient env untouched
+        self.capture.unlink()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'])
+        self.assertEqual(self.calls('env-check')[0]['argv'], ['--goal', 'native', '--json'])
+        self.assertIsNone(self.calls('env-check')[0]['FLINK_HOME'])
+        # the e2e hand-off carries a pinned FLINK_HOME as the env prefix run-sql.sh reads
+        self.capture.unlink()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'e2e-verify',
+                                       '--flink-home', '/fh'], switches={
+            'SETUP_STUB_ROUND1': 'all-green,lib=gfv', 'SETUP_STUB_ROUND2': 'all-green'})
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn('FLINK_HOME=/fh bash', payload[KEY]['next_step'])
+
+    # --- 12: the hand-off commands run exactly as printed ----------------------
+    def test_handoff_commands_run_as_printed(self):
+        self.build_tree()
+        # performance-verify: ready, the hand-off is one concrete command
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'])
+        cmd = re.search(r'run the benchmark: (python3 .+)$', payload[KEY]['next_step'])
+        self.assertIsNotNone(cmd, payload[KEY]['next_step'])
+        self.capture.unlink()
+        rerun = subprocess.run(['bash', '-c', cmd.group(1)], cwd=str(self.base),
+                               env=self.env(), capture_output=True, text=True, timeout=60)
+        self.assertEqual(rerun.returncode, 0, rerun.stdout + rerun.stderr)
+        self.assertEqual(self.calls('perf')[0]['argv'], ['run', '--yes'])
+        # e2e-verify: the chain (switch banks the set) ends ready with both sides handed off
+        self.capture.unlink()  # the apply's own diagnosis is round 1 again
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'e2e-verify'], switches={
+            'SETUP_STUB_ROUND1': 'all-green,lib=gfv', 'SETUP_STUB_ROUND2': 'all-green'})
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        r = payload[KEY]
+        self.assertTrue(r['ready'])
+        self.assertEqual([s['skill'] for s in r['steps']], ['flink-velox-cluster-switch'])
+        self.assertEqual(self.calls('switch')[0]['argv'], ['apply', '--yes', '--to', 'native', '--json'])
+        nxt = r['next_step']
+        native = re.search(r'runs first\): (.+?); after the native', nxt)
+        switch = re.search(r'user consent: (.+?); then the gfv', nxt)
+        gfv = re.search(r'the gfv side: (.+?); finally', nxt)
+        diff = re.search(r'the changelogs: (.+?) \(replace', nxt)
+        for found in (native, switch, gfv, diff):
+            self.assertIsNotNone(found, nxt)
+        for cmd_text in (native.group(1), switch.group(1), gfv.group(1), diff.group(1)):
+            ran = subprocess.run(['bash', '-c', cmd_text], cwd=str(self.base),
+                                 env=self.env(), capture_output=True, text=True, timeout=60)
+            self.assertEqual(ran.returncode, 0, cmd_text + ' -> ' + ran.stdout + ran.stderr)
+        self.assertEqual(self.calls('run-sql')[0]['argv'][:1], ['native'])
+        self.assertEqual(self.calls('run-sql')[1]['argv'][:1], ['gfv'])
+        self.assertEqual(self.calls('diff')[0]['argv'],
+                         ['e2e/out/NNN_intent.native.out', 'e2e/out/NNN_intent.gfv.out'])
+
+    # --- 13: a missing check skill is NOT VERIFIED, nothing guessed ------------
+    def test_missing_check_skill_is_not_verified(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'missing:flink-velox-jdk-check'})
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertFalse(r['success'])
+        self.assertFalse(r['ready'])
+        self.assertEqual(r['steps'], [])  # no chain from a diagnosis that did not run
+        self.assertIn('flink-velox-jdk-check', r['error_message'])
+        self.assertIn('install the missing check skill(s) (flink-velox-jdk-check)', r['next_step'])
+        # apply stops the same way, before executing anything
+        self.capture.unlink()  # a fresh log: the apply's own diagnosis is what counts
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'missing:flink-velox-jdk-check'})
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual([c['stub'] for c in self.calls()], ['env-check'])
+        # a missing install skill blocks the chain where its step would be
+        self.build_tree(drop=('flink-velox-cluster-switch',))
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'all-green,lib=gfv'})
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(payload[KEY]['steps'], [])  # the switch step cannot be listed unrunnable
+        self.assertIn('install the missing skill flink-velox-cluster-switch', payload[KEY]['next_step'])
+
+    # --- 14: a step whose gap stays: no progress, no loop ----------------------
+    def test_apply_stops_when_the_diagnosis_does_not_advance(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:flink-dist',
+            'SETUP_STUB_ROUND2': 'fail:flink-dist'})  # the step ran, the gap stayed
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertFalse(r['success'])
+        self.assertIn('no progress', r['error_message'])
+        self.assertIn('the diagnosis did not advance', r['next_step'])
+        self.assertIn('flink-dist stub work order', r['next_step'])  # the layer's own order, verbatim
+        self.assertEqual(len(self.calls('runtime')), 1)  # the step ran exactly once, no loop
+        self.assertEqual(len(self.calls('env-check')), 2)
+
+    # --- 15: the real tree holds the family this dispatches over --------------
+    def test_real_family_integrity(self):
+        # reads the real source tree only — no stubs, nothing executed
+        expected = {
+            'flink-velox-env/flink-velox-env-check/scripts/env_check.py',
+            'flink-velox-install/flink-velox-build-env-prepare/scripts/build_env_prepare.py',
+            'flink-velox-install/flink-velox-runtime-install/scripts/runtime_install.py',
+            'flink-velox-install/flink-velox-stack-build/scripts/stack_build.py',
+            'flink-velox-install/flink-velox-cluster-switch/scripts/cluster_switch.py',
+            'flink-velox-performance-verify/scripts/performance_verify.py',
+            'flink-velox-e2e-verify/scripts/run-sql.sh',
+            'flink-velox-e2e-verify/scripts/changelog_diff.py',
+        }
+        for rel in expected:
+            path = BIGDATA.joinpath(*rel.split('/'))
+            self.assertTrue(path.is_file(), rel)
+        skill_md = BIGDATA / 'flink-velox-setup' / 'SKILL.md'
+        self.assertTrue(skill_md.is_file())
+        text = skill_md.read_text(encoding='utf-8')
+        m = re.search(r'^name:\s*(\S+)', text, re.M)
+        self.assertTrue(m)
+        self.assertEqual(m.group(1), 'flink-velox-setup')
+
+
+if __name__ == '__main__':
+    unittest.main()
