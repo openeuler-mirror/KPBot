@@ -177,6 +177,50 @@ def run_cli_smoke(tmp, clean_path):
             raise AssertionError(f"CLI 报告缺章节: {sec}")
 
 
+def run_degenerate_inputs(tmp):
+    """P3 检视意见回归：字段齐全、格式合法但值非法的脏输入不得崩溃（走降级/跳过）。"""
+    path = os.path.join(tmp, "degenerate_prefill.log")
+    lines = [
+        "[KVC][M_STORE_GET] ts=1.000000 rank=0 req=1 keys=2 size_mb=21.41 cost_ms=1.0",   # 合法
+        "[KVC][M_STORE_GET] ts=1.000100 rank=0 req=2 keys=0 size_mb=0.00 cost_ms=0.1",    # keys=0 -> 跳过
+        "[KVC][LOOKUP] ts=1.000200 rank=0 req=1 key_tokens=128 key_bytes=12189696 nkeys=2",  # 合法
+        "[KVC][LOOKUP] ts=1.000300 rank=0 req=1 key_tokens=0 key_bytes=100 nkeys=1",     # key_tokens=0 -> 跳过
+        "[KVC][NEED_TO_LOAD] ts=1.000400 rank=0 req=1 tokens=0",                          # tokens=0 -> 保留（闭环归因用）
+        "[KVC][DELAYING_FREE] ts=1.000500 req=1 blocks=0 tokens=0",                       # blocks=0 合法对账
+        "[KVC][GET_TOKEN_LEN] ts=1.000000 rank=0 req=1 token_len_chunk=256 get_token_len=256",
+    ]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    # 不得抛异常（修复前：LOOKUP key_tokens=0 -> ZeroDivision；need tokens 全 0 -> 格式化 None -> TypeError）
+    files, rws, _ = az.load_inputs(path)
+    res = az.analyze(rws, files, OptsWithDefaults())
+    md = az.render_md(res, files, OptsWithDefaults())
+
+    def chk(cond, msg):
+        if not cond:
+            raise AssertionError("degenerate: " + msg)
+
+    ov = res["overview"]["counts"]
+    chk(ov["gets"] == 1 and ov["lookups"] == 1,
+        f"keys<=0 的 GET 与 key_tokens<=0 的 LOOKUP 应被跳过，实际 {ov}")
+    chk(ov["needs"] == 1, "tokens=0 的 NEED_TO_LOAD 应保留（闭环归因用）")
+    chk(res["rank_recon"]["expected"] == 0 and not res["rank_recon"]["closure_ok"],
+        "零 token need 应产生闭环失败（归因）而非崩溃")
+    chk("块填充开销" in md and "Σneed tokens = 0" in md,
+        "Σneed=0 时块填充应降级标注而非格式化 None 崩溃")
+    chk("已按跳过路径剔除" in md, "被跳过的非法行应在降级注明中可见")
+    chk("结构闭环对账表" in md and "方向口径注" in md, "报告应完整渲染")
+
+    # CLI 参数除零防护：--block-size 0 / --frame-bytes 0 应被参数门槛拒绝
+    for flag in ("--block-size", "--frame-bytes"):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(HERE, "analyze_structure.py"),
+             path, flag, "0", "-o", os.path.join(tmp, "bad.md")],
+            capture_output=True, text=True, encoding="utf-8")
+        if proc.returncode == 0:
+            raise AssertionError(f"degenerate: {flag}=0 应被拒绝（除零防护）")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="kvc_struct_regr_") as tmp:
         clean_path = run_clean(tmp)
@@ -185,6 +229,7 @@ def main():
         run_break_blocks(tmp)
         run_jitter_caliber(tmp)
         run_cli_smoke(tmp, clean_path)
+        run_degenerate_inputs(tmp)
     print("ALL REGRESSION CHECKS PASSED")
 
 

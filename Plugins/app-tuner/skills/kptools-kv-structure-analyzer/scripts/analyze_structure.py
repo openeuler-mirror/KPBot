@@ -90,9 +90,12 @@ def parse_log(path, rows):
             marker = m.group(1)
             counts[marker] += 1
             if marker == "M_STORE_GET":
+                # keys<=0 属"字段齐全但值非法"的脏输入：走与缺字段相同的跳过路径，
+                # 否则 per-key 口径样本除零（SKILL.md §4.1 降级契约）
                 if "ts" not in kv or "rank" not in kv or "keys" not in kv \
-                        or "size_mb" not in kv:
+                        or "size_mb" not in kv or kv["keys"] <= 0:
                     counts[marker] -= 1
+                    rows["_skipped"]["get_invalid"] += 1
                     continue
                 rows["gets"].append({
                     "ts": kv["ts"], "rank": int(kv["rank"]),
@@ -101,8 +104,11 @@ def parse_log(path, rows):
                     "cost_ms": kv.get("cost_ms"),
                 })
             elif marker == "LOOKUP":
-                if "key_tokens" not in kv or "key_bytes" not in kv or "nkeys" not in kv:
+                # key_tokens<=0 会使口径 B / 档识别多处除零，跳过
+                if "key_tokens" not in kv or "key_bytes" not in kv or "nkeys" not in kv \
+                        or kv["key_tokens"] <= 0:
                     counts[marker] -= 1
+                    rows["_skipped"]["lookup_invalid"] += 1
                     continue
                 rows["lookups"].append({
                     "ts": kv.get("ts"), "rank": int(kv["rank"]) if "rank" in kv else None,
@@ -141,7 +147,8 @@ def parse_log(path, rows):
 
 
 def load_inputs(path):
-    rows = {"gets": [], "lookups": [], "needs": [], "gtls": [], "dfrees": []}
+    rows = {"gets": [], "lookups": [], "needs": [], "gtls": [], "dfrees": [],
+            "_skipped": Counter()}
     files = []
     if os.path.isdir(path):
         files = sorted(glob.glob(os.path.join(path, "*.log")))
@@ -189,10 +196,20 @@ def analyze(rows, files, opts):
         block_tokens = max(classes)
     else:
         block_tokens = opts.block_size
-        res["degraded"].append("LOOKUP 缺失：传输块大小取 --block-size "
-                               f"({opts.block_size})，每 token 字节只剩口径 A 单栈，"
-                               "无本地分配粒度档识别")
+        if lookups:
+            res["degraded"].append("LOOKUP 行全部无效（key_tokens<=0，已跳过）："
+                                   f"传输块大小取 --block-size ({opts.block_size})，"
+                                   "每 token 字节只剩口径 A 单栈，无本地分配粒度档识别")
+        else:
+            res["degraded"].append("LOOKUP 缺失：传输块大小取 --block-size "
+                                   f"({opts.block_size})，每 token 字节只剩口径 A 单栈，"
+                                   "无本地分配粒度档识别")
     res["block_tokens"] = block_tokens
+    for kind, note in (("get_invalid", "M_STORE_GET 行 keys<=0"),
+                       ("lookup_invalid", "LOOKUP 行 key_tokens<=0")):
+        n = rows["_skipped"].get(kind, 0)
+        if n:
+            res["degraded"].append(f"{n} 条{note}（值非法），已按跳过路径剔除，不参与对账")
 
     # ---- 1. 层级还原 ----
     n_gets = len(gets)
@@ -200,7 +217,7 @@ def analyze(rows, files, opts):
     sum_size_mb = sum(g["size_mb"] for g in gets)
     sum_size_bytes = sum_size_mb * MIB
     per_key_a = sum_size_bytes / sum_keys if sum_keys else None
-    per_tok_a = per_key_a / block_tokens if per_key_a else None
+    per_tok_a = per_key_a / block_tokens if (per_key_a and block_tokens) else None
     nkeys_vals = [g["keys"] for g in gets]
     nkeys_counter = Counter(nkeys_vals)
     nkeys_mode = nkeys_counter.most_common(1)[0][0] if nkeys_counter else None
@@ -484,10 +501,13 @@ def analyze(rows, files, opts):
                 f"全部 {len(blk_rows)} 条 = ⌈tokens÷{block_tokens}⌉",
                 f"{res['block_recon']['n_ok']}/{len(blk_rows)} 条通过",
                 "✓" if res["block_recon"]["n_ok"] == len(blk_rows) else "✗")
-    if padding is not None:
+    if padding is not None and pad_pct is not None:
         add_row("块填充开销", "≥ 0 且 ≤ 5%",
                 f"{padding} token（{pad_pct:.1%}）",
                 "✓" if 0 <= pad_pct <= 0.05 else "✗")
+    elif padding is not None:
+        add_row("块填充开销", "≥ 0 且 ≤ 5%",
+                "Σneed tokens = 0，占比不可算", "—（降级）")
     res["closure_table"] = table
     return res
 
@@ -643,8 +663,12 @@ def render_md(res, files, opts):
     L.append("")
     pad = res["padding"]
     if pad["tokens"] is not None:
-        L.append(f"- 块填充开销：Σ⌈need÷{bt}⌉×{bt} − Σneed tokens = "
-                 f"{pad['tokens']:,} token（{pad['pct']:.1%}）——块对齐的固有尾部放大")
+        if pad["pct"] is not None:
+            L.append(f"- 块填充开销：Σ⌈need÷{bt}⌉×{bt} − Σneed tokens = "
+                     f"{pad['tokens']:,} token（{pad['pct']:.1%}）——块对齐的固有尾部放大")
+        else:
+            L.append("- 块填充开销：Σneed tokens = 0，占比不可计算（降级：对账表已标注，"
+                     "不参与 ✓/✗ 判定）")
     L.append(f"- 帧估算：Σ {hier['sum_size_mb'] / 1024:.1f} GiB ÷ "
              f"{opts.frame_bytes} B/帧 = {hier['total_frames']:,.0f} 帧")
     L.append("")
@@ -698,6 +722,11 @@ def main():
     ap.add_argument("--caliber-gap-tol", type=float, default=0.05)
     ap.add_argument("--constancy-tol", type=float, default=0.05)
     args = ap.parse_args()
+
+    if args.block_size < 1:
+        raise SystemExit("--block-size 必须 >= 1（除零防护）")
+    if args.frame_bytes < 1:
+        raise SystemExit("--frame-bytes 必须 >= 1（除零防护）")
 
     files, rows, _counts = load_inputs(args.input)
     res = analyze(rows, files, args)
