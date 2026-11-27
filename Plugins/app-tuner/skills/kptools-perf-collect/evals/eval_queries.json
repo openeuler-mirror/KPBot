@@ -1,0 +1,24 @@
+{
+  "skill_name": "kptools-perf-collect",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    { "id": "PC-01", "prompt": "对这个 vllm 进程做一次完整的运行期性能采集", "should_trigger": true },
+    { "id": "PC-02", "prompt": "一键采集性能数据，火焰图、热点函数、线程和 NPU 利用率都要", "should_trigger": true },
+    { "id": "PC-06", "prompt": "采磁盘、网络和 UB 带宽，做优化前后的对比", "should_trigger": true },
+    { "id": "PC-15", "prompt": "给这个服务做一次包含热点、线程、磁盘网络和 NPU 利用率的完整画像", "should_trigger": true },
+    { "id": "PC-16", "prompt": "优化前后各采一次全量运行期性能数据，输出可直接对比的目录", "should_trigger": true },
+    { "id": "PC-17", "prompt": "一键采集整机运行期性能数据，能采的采集项都采下来", "should_trigger": true },
+    { "id": "PC-03", "prompt": "采一下这个 Python 进程的 py-spy 火焰图", "should_trigger": false, "note": "只采 Python 栈，routes to kptools-py-spy" },
+    { "id": "PC-04", "prompt": "帮我采一份 NPU profiling，服务已经按 profiler 配置启动了", "should_trigger": false, "note": "只做 NPU profiling 控制/解析，routes to kptools-ascend-profiling" },
+    { "id": "PC-05", "prompt": "采集 CPU topdown 微架构指标", "should_trigger": false, "note": "单项 topdown，routes to kptools-devkit" },
+    { "id": "PC-07", "prompt": "采集进程热点函数和 CPU 火焰图", "should_trigger": false, "note": "单项热点采集，routes to kptools-devkit tuner hotspot" },
+    { "id": "PC-08", "prompt": "看看线程资源快照和线程 CPU 亲和性", "should_trigger": false, "note": "线程专项，routes to kptools-proc-collector / kptools-thread-affinity-collector" },
+    { "id": "PC-09", "prompt": "采集 30 秒系统 CPU、内存、磁盘 IO 和网络利用率趋势", "should_trigger": false, "note": "单项系统指标趋势，routes to kptools-nmon" },
+    { "id": "PC-10", "prompt": "采集这台机器的 BIOS 版本、CPU 型号和软件包清单", "should_trigger": false, "note": "静态环境信息，不属于运行期性能画像" },
+    { "id": "PC-11", "prompt": "分析这份已有的 trace_view.json，看 P1/P2/P3 和 Free 占比", "should_trigger": false, "note": "已有 trace 分析，routes to kptools-ascend-profiling-analysis" },
+    { "id": "PC-12", "prompt": "对比优化前后两份 profiling 的算子耗时变化", "should_trigger": false, "note": "routes to kptools-ascend-profiling-compare-hub" },
+    { "id": "PC-13", "prompt": "给我一个 MySQL 的 CPU 绑核优化方案", "should_trigger": false, "note": "优化动作，routes to kpbot-app-tuner cpu-affinity-optimization" },
+    { "id": "PC-14", "prompt": "查一下 NPU 设备的健康状态、温度和 HCCS 链路", "should_trigger": false, "note": "设备状态诊断，routes to kptools-ascend-smi / kptools-ascend-hccn" }
+  ]
+}
