@@ -326,7 +326,8 @@ def section_limits(records, notes):
     lines = ["## 限制与残留风险", ""]
     lines.append("- 基准只覆盖被改写的函数，不覆盖整机/整条流水线。")
     lines.append("- 交叉 + QEMU 档的计时是动态指令数，不含真实内存层次与分支预测效应。")
-    lines.append("- 性能门控阈值 1.05；低于该值的差异不作为收益。")
+    lines.append("- 性能门控阈值 1.05 是函数级 A/B 门槛，不是端到端收益；"
+                 "低于该值的差异不作为收益。")
     any_unverified = any(r.get("status") == "unverified" for r in records)
     if any_unverified:
         lines.append("- 存在未验证改动，未写回项目（见「未通过 / 未验证」）。")

@@ -23,11 +23,15 @@ from pathlib import Path
 MODES = {
     "C_NEON": ("C", "NEON"),
     "C_SVE": ("C", "SVE"),
+    "C_ASM(NEON)": ("C", "ASM(NEON)"),
+    "C_ASM(SVE)": ("C", "ASM(SVE)"),
     "NEON_SVE": ("NEON", "SVE"),
 }
 MODE_LABEL = {
     "C_NEON": "C → NEON",
     "C_SVE": "C → SVE",
+    "C_ASM(NEON)": "C → ASM(NEON)",
+    "C_ASM(SVE)": "C → ASM(SVE)",
     "NEON_SVE": "NEON → SVE",
 }
 TOC_START = "<!-- simd-methods:toc:start -->"
@@ -309,7 +313,9 @@ def rebuild_readme(summary: Path) -> None:
         count = 0
         if summary_md.exists():
             count = len(parse_summary(summary_md.read_text(encoding="utf-8")))
-        rows.append(f"| {title} | {count} | [summary.md](auto/{mode}/summary.md) |")
+        # Mode names such as C_ASM(NEON) contain parentheses; angle brackets
+        # keep the Markdown link destination intact.
+        rows.append(f"| {title} | {count} | [summary.md](<auto/{mode}/summary.md>) |")
 
     manual_files = []
     manual = summary / "manual"
@@ -346,6 +352,8 @@ def rebuild_readme(summary: Path) -> None:
         "    │   ├── summary.md     # 场景与规则索引",
         "    │   └── patterns/      # 每个方法的要点与代码示例",
         "    ├── C_SVE/",
+        "    ├── C_ASM(NEON)/",
+        "    ├── C_ASM(SVE)/",
         "    └── NEON_SVE/",
         "```",
         "",

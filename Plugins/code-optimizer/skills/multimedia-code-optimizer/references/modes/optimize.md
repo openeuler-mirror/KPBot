@@ -230,7 +230,8 @@ python3 <skill>/scripts/run_ab_bench.py --cmd "<运行命令>" --alt-cmd "<翻�
     --reps 5 --min-speedup 1.05 --label <fn>
 ```
 
-- 通过线 1.05。低于 5% 的差异在真实负载里会被访存和调度淹没。
+- **通过线 1.05，是函数级 A/B 门槛，不是端到端门槛。** 判定只比较目标函数在同一夹具、同一输入下的 ref 与 SIMD 两版，不代表整个应用或整条流水线快了 5%；端到端收益还取决于该函数在真实负载中的占比，需另行验证，不要把 `speedup` 写成应用级加速比。
+- 低于 5% 的函数级差异，放到真实调用场景里容易被访存、调度、缓存效应淹没；1.05 是经验下限，不是统计显著性阈值。
 - `run_ab_bench.py` 会强制有效轮数下限（默认 `min(reps, max(2, ceil(reps/2)))`）：
   不足时 `verdict: insufficient_measurements`、退出码 3；任一轮失败同样不给通过结论。
   墙钟口径（`--method wall`，或 `auto` 下测得非确定性）还要求 A/B 区间不重叠，
@@ -364,11 +365,12 @@ git -C <项目根> status --porcelain
 - `verify_method`：用户**选择**的验证方式，取值固定 `native` / `qemu`。它是用户决定，不是从 `profile` 推出来的；两者不一致说明选择不可行，`verification_feasible` 应为 `false` 并在 `blocked_reason` 里写清缺什么（不是 aarch64 Linux、没有 qemu、运行时 VL 不是 256 位）。
 - `verification_feasible`：所选方式在当前机器上是否真的能跑。为 `false` 时不得进入阶段 5 的两道门。
 - `status`：固定五值（只允许追加，不改已有含义）。
-  - `verified`：位精确通过、speedup ≥ 1.05、项目能编、已写回。
+  - `verified`：位精确通过、函数级 speedup ≥ 1.05、项目能编、已写回。
   - `validated`：两道门都通过，但按用户要求没有写回项目（验证性运行、只做评估、或项目是只读参考检出）。产物留在 `process/<fn>/proposed/`。
   - `correct_only`：位精确通过但性能未达标，已回滚。
   - `rejected`：试过、失败、已回滚，`rejected` 的具体原因写进 `reject_reason`。
   - `unverified`：没有可运行环境，只做了静态改写，未写回。
+- `performance.speedup` 与 `status: verified` 都是**函数级口径**：只说明目标函数在夹具里更快，不说明应用整体更快；端到端收益需另测或按函数占比投影，不能直接当成应用级提升。
 - `manual_gate`：仅在触发 5.6.1 时出现。`decision` 取 `retry` / `skip`；`outcome` 取 `verified` / `still_not_faster` / `correctness_failed` / `user_skipped`；`matched_count` 必须等于 `reference.manual_methods` 的长度。`outcome: verified` 只表示重做后两道门通过，最终是否写回看 `status`（`verified` 或 `validated`）。
 - `next_action`：固定四值，决定调用方下一步做什么。
   - `next_function`：自动模式，继续下一个。

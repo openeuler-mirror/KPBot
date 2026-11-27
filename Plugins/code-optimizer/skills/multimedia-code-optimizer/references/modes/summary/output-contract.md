@@ -35,7 +35,7 @@
 
 | 字段 | 必需 | 类型 | 规则 |
 | --- | --- | --- | --- |
-| `mode` | 是 | string | `C_NEON`、`C_SVE`、`NEON_SVE` 三选一，按代码实际 ISA 归类 |
+| `mode` | 是 | string | `C_NEON`、`C_SVE`、`C_ASM(NEON)`、`C_ASM(SVE)`、`NEON_SVE` 五选一，按代码实际 ISA 与形态归类；C 侧是 intrinsic 用前两个，是汇编用中间两个 |
 | `methods` | 是 | array | 非空；同一批可以有多个方法 |
 | `methods[].slug` | 是 | string | kebab-case，`^[a-z0-9]+(-[a-z0-9]+)*$`；跨批次稳定 |
 | `methods[].title` | 是 | string | 一句话说清手段；不带项目名/函数名 |
@@ -55,6 +55,7 @@
 - 同一方法有多个函数时，`examples` 放多个对象，不要只留一个“代表”。
 - 同一方法在不同批次重复提交是安全的：合并脚本按 `slug` 合并，按代码内容去重。
 - 不要把扫描器输出直接改写成 bundle；候选里的 `file`、`line`、`name` 不能出现在 bundle 的文本字段里。
+- C→汇编示例用 `before_lang: "c"`、`after_lang: "asm"`（或 `lang: "asm"` 只在两侧都是汇编时用）；`after` 是汇编指令序列，不是 C intrinsic。
 
 ## 2. 目录与文件格式
 
@@ -68,6 +69,10 @@ summary/
     │   └── patterns/
     │       └── <slug>.md
     ├── C_SVE/
+    │   └── ...
+    ├── C_ASM(NEON)/
+    │   └── ...
+    ├── C_ASM(SVE)/
     │   └── ...
     └── NEON_SVE/
         └── ...
@@ -138,7 +143,7 @@ int32_t sum = vaddvq_s32(vaddq_s32(a0, a1));
 
 ### 2.3 `summary/README.md`
 
-由脚本按三种模式的方法数和 `manual/` 下的文件重建。不要手工往里塞项目名、路径或性能数据；它只是导航。
+由脚本按五个模式的方法数和 `manual/` 下的文件重建。不要手工往里塞项目名、路径或性能数据；它只是导航。
 
 ## 3. 合并语义
 
@@ -177,7 +182,8 @@ int32_t sum = vaddvq_s32(vaddq_s32(a0, a1));
     "mode": "project",
     "paths": {"project": "<project-root>", "old": "", "new": ""},
     "scanned": {"files": 0, "functions": 0, "candidates": 0, "verified_pairs": 0},
-    "by_pair": {"C_NEON": 0, "C_SVE": 0, "NEON_SVE": 0},
+    "by_pair": {"C_NEON": 0, "C_SVE": 0, "C_ASM(NEON)": 0,
+                "C_ASM(SVE)": 0, "NEON_SVE": 0},
     "methods": {"added": 0, "merged": 0, "examples_added": 0},
     "summary_paths": ["summary/auto/C_NEON/summary.md"],
     "coverage": "complete",

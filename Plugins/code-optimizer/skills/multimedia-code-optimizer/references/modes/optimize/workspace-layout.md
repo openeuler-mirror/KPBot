@@ -159,6 +159,10 @@ simd_optimization_result/
 `performance.deterministic` 很重要：`-icount` 下为 `true`（数字可复现），墙钟为
 `false`（需要带离散度）。报告里会据此调整结论措辞。
 
+`performance.speedup` 与 `performance.verdict` 是**函数级 A/B** 口径：只比较目标
+函数在同一夹具、同一输入下的 ref 与 SIMD，不代表端到端或整机收益。报告里不得把
+它写成应用级加速比；端到端收益需要另测，或按函数占比投影。
+
 ## 每个函数的总结
 
 `process/<fn>/summary.md` 是给**这个函数**的一份小结，用户会直接读。模板：

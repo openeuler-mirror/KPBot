@@ -19,7 +19,7 @@
 }
 ```
 
-- `mode`：summary 模式的子模式，取 `project` 或 `different`。`project` 扫描一个项目内同一操作的 C / NEON / SVE 多份实现；`different` 对比修改前仓库与修改后仓库。
+- `mode`：summary 模式的子模式，取 `project` 或 `different`。`project` 扫描一个项目内同一操作的 C / NEON / SVE / NEON 汇编 / SVE 汇编多份实现；`different` 对比修改前仓库与修改后仓库。
 - `project_path`：`project` 子模式必填，指向项目根目录。
 - `old_path` / `new_path`：`different` 子模式必填，分别指向修改前、修改后的仓库根目录。
 - `scope`：可选，限定相对路径或目录（如 `src`），用于排除构建产物、测试和无关子项目。缺省扫描全部源码。
@@ -32,7 +32,7 @@
 ### 步骤 1：确认子模式与路径
 
 1. 先问子模式，选项描述要说明差异：
-   - `project`：一个项目里同时存在同一函数的 C / NEON / SVE 实现，总结它们之间的转换。
+   - `project`：一个项目里同时存在同一函数的 C / NEON / SVE / NEON 汇编 / SVE 汇编实现，总结它们之间的转换。
    - `different`：给出修改前和修改后两个仓库，总结前后函数的向量化转换。
 2. 再问路径（`project` 一个，`different` 两个）。用户已经给出时跳过对应提问。
 3. 校验：路径存在且是目录；`different` 的旧、新路径不能相同；不要把技能自己的 `summary/` 当作扫描目标。校验失败就停下来问，不要降级成猜路径。
@@ -69,7 +69,7 @@ python3 <skill>/scripts/scan_simd.py different \
 
 扫描器输出的是**候选**，不是结论：
 
-- `project`：按函数名基名和分发表字段（如 `p.cu[...].sad = ...`）把同一操作的多份实现分组，给出 `isa_pair`、`confidence`、`reason`。
+- `project`：按函数名基名和分发表字段（如 `p.cu[...].sad = ...`）把同一操作的多份实现分组，给出 `isa_pair`（`C_NEON` / `C_SVE` / `C_ASM(NEON)` / `C_ASM(SVE)` / `NEON_SVE`）、`confidence`、`reason`。
 - `different`：同一文件同名函数体变化的 `modified` 候选，以及新仓库新增向量实现并配对到 C/NEON 参考实现的 `added` 候选。
 - `stats` 里的 `by_pair` 是候选数量，不是方法数量。
 
@@ -80,10 +80,14 @@ python3 <skill>/scripts/scan_simd.py different \
 核心要求是**一个函数一对地读**，不是看文件级 diff 猜。对每个候选（建议每批 5～10 对）：
 
 1. 读修改前和修改后的完整函数体，而不是只看 hunk。确认它们做同一件事：输入输出语义、步长、边界、系数、数据类型一致。
-2. 确认这是目标方向的 SIMD 改写：修改前是标量 C，修改后使用 NEON/SVE；或修改前 NEON，修改后 SVE。按**代码实际使用的指令**归类，不要只看文件名或函数后缀。例如 `_sve.cpp` 里如果只有 NEON intrinsic，应归入 `C_NEON`，除非它确实使用了 SVE intrinsic 或 SVE 汇编。
+2. 确认这是目标方向的 SIMD 改写：修改前是标量 C，修改后使用 NEON/SVE intrinsic、NEON/SVE 独立汇编或内联汇编；或修改前 NEON，修改后 SVE。按**代码实际使用的指令与形态**归类，不要只看文件名或函数后缀：
+   - C 侧是 intrinsic（`vld1q_*`、`svld1*`）→ `C_NEON` / `C_SVE`；
+   - C 侧是独立 `.S`/`.s` 或内联 `asm`（`v0.16b`/`z0.s`、`ld1`/`ptrue`）→ `C_ASM(NEON)` / `C_ASM(SVE)`；
+   - NEON 实现改成 SVE 实现 → `NEON_SVE`。
+   例如 `_sve.cpp` 里如果只有 NEON intrinsic，应归入 `C_NEON`；`_sve.S` 里只有 NEON 汇编则归入 `C_ASM(NEON)`，除非它确实使用了 SVE 汇编。
 3. 排除以下候选：纯分发/包装函数、只改格式或修 bug、只改构建、只加 include、两边的块尺寸或重载不匹配、参考实现选错。
 4. 提炼“方法”：是什么变换让向量化成立（循环切分、谓词化、数据重排、扩宽/窄化、归约、查表、滑窗复用、指令选择、尾部处理、布局转换等）。方法名要描述**手段 + 解决的问题**，不要带项目名、函数名或指令流水号。
-5. 截取最小可读代码：修改前、修改后各 10～40 行，保留类型和 intrinsic，删掉与本方法无关的循环外壳、日志、断言。多个函数用了同一方法时，每个函数各保留一个例子，放在同一个 pattern 文件里。
+5. 截取最小可读代码：修改前、修改后各 10～40 行，保留类型、intrinsic 或汇编指令，删掉与本方法无关的循环外壳、日志、断言。汇编示例用 `asm` 围栏，保留寄存器/步长/对齐的语义注释，去掉 `PFX`、`function`/`endfunc` 等项目宏外壳。多个函数用了同一方法时，每个函数各保留一个例子，放在同一个 pattern 文件里。
 6. 去掉来源：不要写仓库名、库名、文件路径、行号、commit、作者、URL。代码里如果出现项目专有类型或宏，尽量换成通用写法，或在示例说明里写“类型别名按项目定义”，不要把路径留在注释里。
 7. 与已有总结比对：打开对应方向的 `summary.md` 和 `patterns/`，同一机制、同一类问题合并到已有 slug；机制或适用条件不同才新建。合并规则见 `references/modes/summary/method-taxonomy.md`。
 
@@ -141,6 +145,8 @@ python3 <skill>/scripts/validate_summary.py --skill-root <skill>
     "by_pair": {
       "C_NEON": 0,
       "C_SVE": 0,
+      "C_ASM(NEON)": 0,
+      "C_ASM(SVE)": 0,
       "NEON_SVE": 0
     },
     "methods": {
@@ -162,7 +168,7 @@ python3 <skill>/scripts/validate_summary.py --skill-root <skill>
 
 - `paths`：`project` 子模式只填 `project`；`different` 子模式填 `old` / `new`。
 - `scanned`：扫描器统计加人工核对结果；`verified_pairs` 是真正读过的函数对数，不是候选数。
-- `by_pair`：本次**确认**的三类转换各多少对，未确认的候选不计入。
+- `by_pair`：本次**确认**的五类转换各多少对，未确认的候选不计入。
 - `methods`：取合并脚本返回的 `methods_added`、`methods_merged`、`examples_added`。
 - `coverage`：允许值固定为 `complete` / `partial`。`complete` 表示扫描范围内所有候选都已核对；因上下文或时间分批而只做了一部分时必须是 `partial`，并在 `warnings` 里写清还剩哪些文件或目录。
 - 失败时 `success=false`，`error_message` 写具体原因（路径不存在、没有候选、bundle 校验失败、validate 未通过等），其余数组为空，`coverage` 为 `partial`。
@@ -177,7 +183,8 @@ python3 <skill>/scripts/validate_summary.py --skill-root <skill>
 - **合并只增不删。** 同一 slug 只追加场景/要点/示例；不要重排、覆盖或删除旧内容。方法确实写错时，在报告中说明并让用户确认，不要静默改历史。
 - **逐函数核对。** 没读过前后两个函数体的候选不能写进总结；文件级 diff、函数名后缀、扫描器置信度都不能替代阅读。
 - **宁缺毋滥。** 语义不等价、只是包装、只是重命名、只是换了编译分支的候选直接跳过，并在 `warnings` 里记一笔；不要为了凑数编造方法。
-- **按代码实际 ISA 归类。** 文件名带 `sve` 不代表函数体用了 SVE；以 intrinsic/汇编助记符为准。反过来，NEON 实现里的 SVE 桥接代码要单独判断。
+- **按代码实际 ISA 与形态归类。** 文件名带 `sve` 不代表函数体用了 SVE；以 intrinsic/汇编助记符为准。反过来，NEON 实现里的 SVE 桥接代码要单独判断。C 侧是 intrinsic 还是汇编决定进 `C_NEON`/`C_SVE` 还是 `C_ASM(NEON)`/`C_ASM(SVE)`，不要混放。
+- **汇编方法保留 ABI 与寄存器约定。** C→汇编的示例要写清参数寄存器、返回值、callee-saved 保存、对齐和步长；不要贴 `PFX`、`function`/`endfunc` 等项目宏外壳，用注释说明寄存器即可。
 - **方法名稳定可复用。** slug 用 kebab-case，语义化，不带项目名和版本号；同一方法在不同批次出现时沿用已有 slug，否则合并脚本会生成重复条目。
 
 ## 参考资料

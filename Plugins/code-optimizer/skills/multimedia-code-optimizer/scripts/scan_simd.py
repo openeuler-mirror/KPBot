@@ -6,6 +6,9 @@ each function with the instruction set it appears to use, and proposes
 same-operation pairs.  The agent still has to read both bodies and decide
 whether a proposal is a real vectorisation rewrite.
 
+Pair categories: C_NEON, C_SVE, NEON_SVE, plus C_ASM(NEON) / C_ASM(SVE) when
+the vector side is standalone or inline assembly rather than intrinsics.
+
 Usage:
     python3 scan_simd.py project --root /path/to/project --out /tmp/scan.json
     python3 scan_simd.py different --old /path/old --new /path/new --out /tmp/scan.json
@@ -137,6 +140,7 @@ class Function:
     end_line: int
     body: str
     lang: str = "c"          # c | asm
+    has_asm: bool = False    # inline asm inside a C function, or an .S body
     argc: int = 0
     signature: str = ""
     isa: str = "c"
@@ -152,6 +156,7 @@ class Function:
             "line": self.line,
             "end_line": self.end_line,
             "lang": self.lang,
+            "has_asm": self.has_asm,
             "argc": self.argc,
             "isa": self.isa,
             "neon_score": self.neon_score,
@@ -197,6 +202,27 @@ def classify_isa(text: str, lang: str = "c") -> tuple[str, int, int]:
     return "c", neon, sve
 
 
+def _asm_target_hint(rec: Function) -> str:
+    """Disambiguate mixed assembly: SVE bodies often contain NEON bridges.
+
+    Scores alone favour whichever side has more instructions, which is the
+    bridge rather than the target.  For assembly only, an ISA suffix in the
+    symbol or file name is a better hint; fall back to scores when both or
+    neither appear.
+    """
+    if not (rec.lang == "asm" or rec.has_asm):
+        return ""
+    name = rec.name.lower()
+    has_sve, has_neon = "sve" in name, "neon" in name
+    if has_sve != has_neon:
+        return "sve" if has_sve else "neon"
+    path = rec.file.lower()
+    has_sve, has_neon = "sve" in path, "neon" in path
+    if has_sve != has_neon:
+        return "sve" if has_sve else "neon"
+    return ""
+
+
 def target_isa(rec: Function) -> str:
     """Best guess at which instruction set an implementation is written in.
 
@@ -206,6 +232,9 @@ def target_isa(rec: Function) -> str:
     but that is safer than offering them as C references.
     """
     if rec.isa == "mixed":
+        hint = _asm_target_hint(rec)
+        if hint:
+            return hint
         return "sve" if rec.sve_score >= rec.neon_score else "neon"
     if rec.isa in ("sve", "neon"):
         return rec.isa
@@ -222,6 +251,12 @@ def pair_category(before: Function, after: Function) -> str | None:
     b, a = target_isa(before), target_isa(after)
     if b == a:
         return None
+    # A C function rewritten as standalone assembly or inline asm is a
+    # different method family from intrinsics: the reusable knowledge is the
+    # assembly sequence, ABI and register plan, not the C intrinsic spelling.
+    asm_after = after.lang == "asm" or after.has_asm
+    if b == "c" and asm_after:
+        return {"neon": "C_ASM(NEON)", "sve": "C_ASM(SVE)"}.get(a)
     mapping = {("c", "neon"): "C_NEON", ("c", "sve"): "C_SVE",
                ("neon", "sve"): "NEON_SVE"}
     return mapping.get((b, a))
@@ -408,6 +443,19 @@ def find_c_functions(text: str, rel_file: str) -> list[Function]:
         body = text[i:end + 1]
         body_masked = masked[i:end + 1]
         isa, neon, sve = classify_isa(body_masked, "c")
+        # Inline asm instructions live inside strings, so classify the original
+        # body as assembly too when the function contains an asm block.
+        has_asm = bool(re.search(r"\b(?:__asm__|asm)\b", body_masked))
+        if has_asm:
+            _, asm_neon, asm_sve = classify_isa(body, "asm")
+            neon += asm_neon
+            sve += asm_sve
+            if neon and sve:
+                isa = "mixed"
+            elif sve:
+                isa = "sve"
+            elif neon:
+                isa = "neon"
         funcs.append(Function(
             name=name.split("::")[-1],
             file=rel_file,
@@ -415,6 +463,7 @@ def find_c_functions(text: str, rel_file: str) -> list[Function]:
             end_line=_line_of(masked, end),
             body=body,
             lang="c",
+            has_asm=has_asm,
             argc=argc,
             signature=signature,
             isa=isa,
@@ -471,8 +520,8 @@ def find_asm_functions(text: str, rel_file: str) -> list[Function]:
             isa, neon, sve = classify_isa(body, "asm")
             funcs.append(Function(
                 name=name, file=rel_file, line=idx + 1, end_line=end_idx + 1,
-                body=body, lang="asm", isa=isa, neon_score=neon,
-                sve_score=sve, argc=0,
+                body=body, lang="asm", has_asm=True, isa=isa,
+                neon_score=neon, sve_score=sve, argc=0,
             ))
         return funcs
 
@@ -491,8 +540,8 @@ def find_asm_functions(text: str, rel_file: str) -> list[Function]:
             isa, neon, sve = classify_isa(body, "asm")
             funcs.append(Function(
                 name=pending, file=rel_file, line=idx + 1,
-                end_line=len(lines), body=body, lang="asm", isa=isa,
-                neon_score=neon, sve_score=sve,
+                end_line=len(lines), body=body, lang="asm", has_asm=True,
+                isa=isa, neon_score=neon, sve_score=sve,
             ))
             pending = None
     return funcs
