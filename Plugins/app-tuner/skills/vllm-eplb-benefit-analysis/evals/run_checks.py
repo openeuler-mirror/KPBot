@@ -176,6 +176,69 @@ def main():
             ["--md", md])
         check("markdown 报告生成并含收益公式",
               os.path.isfile(md) and "off - dynamic" in open(md).read())
+
+        # --- review regressions (PR #384) ---
+        # warm-up is dropped by original position, not after null filtering
+        rr, dd = run_meas("nullfirst", {"off": [None, 100, 101, 102],
+                                        "dynamic": [None, 90, 91, 92]})
+        check("首轮为 null 时按原始轮次位置剔预热（均值不被偏移）",
+              dd.get("groups", {}).get("off", {}).get("mean_ms") == 101.0
+              and dd.get("groups", {}).get("off", {}).get("rounds_kept") == 3
+              and dd.get("groups", {}).get("dynamic", {}).get("mean_ms") == 91.0,
+              str(dd.get("groups", {}).get("off")))
+
+        # --md must not crash on groups without a usable mean
+        def run_md(tag, groups):
+            mp = os.path.join(tmp, "m_%s.json" % tag)
+            json.dump({"groups": groups}, open(mp, "w"))
+            op = os.path.join(tmp, "o_%s.json" % tag)
+            mdp = os.path.join(tmp, "md_%s.md" % tag)
+            rr = subprocess.run([sys.executable, BENEFIT,
+                                 "--manifest", os.path.join(FIX, "manifest_dynamic.json"),
+                                 "--measurements", mp, "--out", op, "--md", mdp],
+                                capture_output=True, text=True)
+            return rr, mdp
+
+        rr, mdp = run_md("mdnull", {"off": [100, 100, 100, 100],
+                                    "dynamic": [None, None, None, None]})
+        check("--md: 全 null 组不崩溃且输出占位",
+              rr.returncode == 3 and os.path.isfile(mdp) and "—" in open(mdp).read())
+        rr, mdp = run_md("mdempty", {"off": [100, 100, 100, 100],
+                                     "dynamic": [80, 80, 80, 80], "force": []})
+        check("--md: 空 force 组不崩溃", rr.returncode == 0 and os.path.isfile(mdp))
+        rr, mdp = run_md("mdwarm", {"off": [100, 100, 100, 100],
+                                    "dynamic": [80, 80, 80, 80], "force": [3300.0]})
+        check("--md: 仅预热轮的 force 组不崩溃", rr.returncode == 0 and os.path.isfile(mdp))
+
+        # early-return report keeps the same schema as the normal path
+        rr, dd = run_meas("schema", {"off": [100, 100, 100, 100]})
+        check("缺组时 report schema 一致（benefit/headroom/stop_rule 仍存在）",
+              dd.get("decision") == "inconclusive" and "benefit" in dd
+              and "headroom" in dd and dd.get("stop_rule", {}).get("min_rounds_kept") == 2)
+
+        # "unbalanced" must not be classified as balanced
+        man_un = json.load(open(os.path.join(FIX, "manifest_dynamic.json")))
+        man_un["experiment"]["dataset"] = "unbalanced_50x50k.jsonl"
+        un_path = os.path.join(tmp, "manifest_unbalanced.json")
+        json.dump(man_un, open(un_path, "w"))
+        rr = subprocess.run([sys.executable, BENEFIT, "--manifest", un_path,
+                             "--measurements", os.path.join(FIX, "measure_imbalanced.json"),
+                             "--out", os.path.join(tmp, "o_unbalanced.json")],
+                            capture_output=True, text=True)
+        du = json.loads(rr.stdout) if rr.stdout.strip().startswith("{") else {}
+        check("推断: unbalanced 名称判为 imbalanced",
+              du.get("dataset_kind") == "imbalanced", str(du.get("dataset_kind")))
+
+        # balanced note must not contradict a keep_dynamic conclusion
+        rr, dd = run_meas("balok", {"off": [100, 100, 100, 100],
+                                    "dynamic": [80, 80, 80, 80]})
+        check("均衡流量收益达标时不再输出“不能据此上线”",
+              dd.get("decision") == "keep_dynamic"
+              and not any("不能据此上线" in n for n in dd.get("notes", [])))
+        r, db = run(os.path.join(tmp, "r_headroom.json"), "manifest_dynamic.json",
+                    "measure_imbalanced.json")
+        check("headroom 文案按 dynamic 为基（2.56%）",
+              any("2.56%" in n for n in db.get("notes", [])), str(db.get("notes")))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

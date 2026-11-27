@@ -22,7 +22,7 @@ metadata:
 ## 输入契约（manifest 可选）
 
 - `eplb_run_manifest.json`（可选）：`experiment.groups`、`experiment.rounds`、`experiment.drop_warmup_round`、参数。未提供时默认剔除首轮、轮数以实际为准。
-- 数据集类型：优先用 `--dataset-kind`；未显式指定时，脚本从 manifest 的 `experiment.dataset` 推断（含 `imbalanc`/`skew` → `imbalanced`，含 `balanced`/`online`/`mixed` → `balanced`）；仍无法推断则为 `unknown`。
+- 数据集类型：优先用 `--dataset-kind`；未显式指定时，脚本从 manifest 的 `experiment.dataset` 推断（含 `unbalanced`/`non-balanced`/`not_balanced`/`imbalanc`/`skew` → `imbalanced`；否则含 `balanced`/`online`/`mixed` → `balanced`）；仍无法推断则为 `unknown`。
 - `eplb_measurements.json`：
 
 ```json
@@ -31,8 +31,9 @@ metadata:
             "force": [3300.0, 3265.0, 3270.0, 3260.0]}}
 ```
 
-每组给逐轮原始 TTFT（越低越好），**不要预先求均值**。也可从 `benchmark_serving.py --save-result` 的
-结果目录归一化成上面的形态。
+每组给逐轮原始 TTFT（越低越好），**不要预先求均值**。也可从 `vllm bench serve --save-result`
+的结果目录归一化成上面的形态（上游 vLLM 0.32 起 `benchmarks/benchmark_serving.py` 已废弃为转发存根，
+直接运行会退出，`--save-result` 现在位于 `vllm bench serve`）。
 
 ## 收益口径（务必方向正确）
 
@@ -67,15 +68,15 @@ python3 <skill>/scripts/compute_benefit.py \
     --out eplb_benefit_report.json --md eplb_benefit_report.md
 ```
 
-脚本输出各组剔预热均值、绝对/相对收益、force 剩余空间、方差告警，以及 `decision`。报告里的结论必须
+脚本输出各组剔预热均值、绝对/相对收益、force 剩余空间、方差告警，以及 `decision`。`--md` 对无可用测量的组用 `—` 占位，不影响报告生成与退出码。报告里的结论必须
 能对回原始测量；不要在报告里补充脚本没观测到的数字。
 
 ## 参考结果（32 并发，vLLM 0.32.0，DeepSeek-V4.1-Flash P/D，剔首轮后 3 轮均值）
 
 | 数据集 | off | dynamic | force |
 |---|---|---|---|
-| 100 条 ~100k 重复长前缀（不均衡） | 3691.3 ms | 3350.6 ms（**收益 9.2%**） | 3265.8 ms（上限 11.5%） |
-| 230 请求在线混合形态（接近均衡） | 3036.6 ms | 3850.3 ms（劣化 26.8%，预期内） | 3005.6 ms（持平） |
+| 100 条 ~100k 重复长前缀（不均衡） | 3691.7 ms | 3350.7 ms（**收益 9.2%**） | 3265.0 ms（off−force 11.6%，dynamic−force 2.6%） |
+| 230 请求在线混合形态（接近均衡） | 3035.0 ms | 3851.7 ms（劣化 26.9%，预期内） | 3005.0 ms（持平） |
 
 ## 负收益排查
 

@@ -44,10 +44,18 @@ def load_json(path, what):
 
 
 
+NEGATED_BALANCED = ("unbalanced", "nonbalanced", "non-balanced",
+                    "not_balanced", "not-balanced")
+
+
 def infer_dataset_kind(manifest, override):
     if override and override != "unknown":
         return override
     ds = str((manifest.get("experiment") or {}).get("dataset") or "").lower()
+    # "unbalanced" contains "balanced"; check negations before the positive
+    # branch, otherwise a truly imbalanced dataset is classified as balanced.
+    if any(t in ds for t in NEGATED_BALANCED):
+        return "imbalanced"
     if "imbalanc" in ds or "skew" in ds:
         return "imbalanced"
     if "balanced" in ds or "online" in ds or "mixed" in ds:
@@ -57,26 +65,24 @@ def infer_dataset_kind(manifest, override):
 
 def group_mean(rounds, drop_warmup, expected_rounds=None):
     raw_all = list(rounds)
-    raw = [float(x) for x in rounds if x is not None]
+    # The warm-up round is the FIRST POSITION, even when that round is null.
+    # Filtering nulls first and then dropping raw[1] would silently discard the
+    # second real measurement and shift the group mean.
+    considered = raw_all[1:] if drop_warmup else raw_all
+    raw = [float(x) for x in considered if x is not None]
+    warmup_only = bool(drop_warmup and raw_all and raw_all[0] is not None and not raw)
     info = {"rounds_raw": raw_all, "valid_rounds": len(raw), "usable": False}
     if not raw:
         info.update({"rounds_kept": 0, "mean_ms": None, "mean_raw": None,
-                     "min_ms": None, "max_ms": None, "spread_ms": None, "spread_pct": None})
+                     "min_ms": None, "max_ms": None, "spread_ms": None,
+                     "spread_pct": None, "warmup_only": warmup_only})
         return info
 
     mismatched = expected_rounds is not None and len(raw) != expected_rounds
     info["rounds_expected"] = expected_rounds
     info["rounds_mismatch"] = mismatched
 
-    if drop_warmup and len(raw) <= 1:
-        # the only value is the warm-up round; there is no measurement left
-        info.update({"rounds_kept": 0, "mean_ms": None, "mean_raw": None,
-                     "min_ms": round(min(raw), 2), "max_ms": round(max(raw), 2),
-                     "spread_ms": round(max(raw) - min(raw), 2), "spread_pct": None,
-                     "warmup_only": True})
-        return info
-
-    kept = raw[1:] if drop_warmup else raw
+    kept = raw
     mean_raw = statistics.mean(kept)
     spread = max(kept) - min(kept)
     info.update({
@@ -130,10 +136,14 @@ def build_report(manifest, measurements, min_benefit_pct, dataset_kind):
             "schema_version": SCHEMA_VERSION,
             "decision": "inconclusive",
             "reason": "缺少可用的 off 或 dynamic 测量，无法计算收益",
+            "stop_rule": {"min_benefit_pct": min_benefit_pct, "drop_warmup_round": drop,
+                          "min_rounds_kept": 2, "max_spread_pct": 20},
+            "dataset_kind": dataset_kind,
+            "benefit": None,
+            "headroom": None,
             "groups": stats,
             "warnings": warnings,
             "notes": notes,
-            "dataset_kind": dataset_kind,
         }
 
     off = off_st["mean_raw"]
@@ -151,12 +161,13 @@ def build_report(manifest, measurements, min_benefit_pct, dataset_kind):
             "dynamic_minus_force_ms": round(dyn - force, 2),
             "off_minus_force_ms": round(off - force, 2),
             "headroom_pct_of_off": round((dyn - force) / off * 100, 2) if off else 0.0,
+            "headroom_pct_of_dynamic": round((dyn - force) / dyn * 100, 2) if dyn else 0.0,
         }
 
     participating = [off_st, dyn_st] + ([force_st] if force_st and force_st.get("usable") else [])
     unstable = any(st["rounds_kept"] < 2 or (st["spread_pct"] or 0) > 20 for st in participating)
 
-    if dataset_kind == "balanced":
+    if dataset_kind == "balanced" and benefit_pct_raw < min_benefit_pct:
         notes.append("数据集为接近均衡的在线流量：dynamic 变慢属预期，不能据此上线")
 
     has_headroom = bool(headroom and headroom["dynamic_minus_force_ms"] >= 0.02 * off)
@@ -169,7 +180,7 @@ def build_report(manifest, measurements, min_benefit_pct, dataset_kind):
         reason = "dynamic 相对 off 降低 %.2f%% TTFT，达到门槛 %.2f%%" % (benefit_pct_raw, min_benefit_pct)
         if has_headroom:
             notes.append("force 仍比 dynamic 快 %.2f%%：可回到参数分析加大冗余/调窗口再试"
-                         % headroom["headroom_pct_of_off"])
+                         % headroom["headroom_pct_of_dynamic"])
     elif benefit_pct_raw <= -min_benefit_pct:
         decision = "revert_off"
         reason = "dynamic 相对 off 升高 %.2f%% TTFT，负收益" % (-benefit_pct_raw)
@@ -177,9 +188,9 @@ def build_report(manifest, measurements, min_benefit_pct, dataset_kind):
             notes.append("负收益出现在均衡流量上属预期；请用不均衡数据集复测再判定")
     elif has_headroom:
         decision = "rerun_params"
-        reason = ("dynamic 收益 %.2f%% 不显著，但 force 仍有 %.2f%% 空间，"
+        reason = ("dynamic 收益 %.2f%% 不显著，但 force 仍比 dynamic 快 %.2f%%，"
                   "更像是参数未吃满而非 EPLB 无效"
-                  % (benefit_pct_raw, headroom["headroom_pct_of_off"]))
+                  % (benefit_pct_raw, headroom["headroom_pct_of_dynamic"]))
     else:
         decision = "inconclusive"
         reason = "dynamic 与 off 差异 %.2f%%，在噪声门槛 %.2f%% 内" % (benefit_pct_raw, min_benefit_pct)
@@ -220,8 +231,11 @@ def to_markdown(report):
     lines.append("| group | kept | mean ms | min | max |")
     lines.append("|---|---|---|---|---|")
     for name, st in (report.get("groups") or {}).items():
-        lines.append("| %s | %d | %.2f | %.2f | %.2f |"
-                     % (name, st["rounds_kept"], st["mean_ms"], st["min_ms"], st["max_ms"]))
+        def fmt(value):
+            return "%.2f" % value if isinstance(value, (int, float)) else "—"
+        lines.append("| %s | %d | %s | %s | %s |"
+                     % (name, st.get("rounds_kept", 0), fmt(st.get("mean_ms")),
+                        fmt(st.get("min_ms")), fmt(st.get("max_ms"))))
     b = report.get("benefit") or {}
     if b:
         lines.append("")
@@ -229,8 +243,10 @@ def to_markdown(report):
                      (b.get("absolute_ms", 0.0), b.get("relative_pct", 0.0)))
     if report.get("headroom"):
         h = report["headroom"]
-        lines.append("距 force 上限：`dynamic - force` = %.2f ms（%.2f%% of off）。" %
-                     (h["dynamic_minus_force_ms"], h["headroom_pct_of_off"]))
+        lines.append("距 force 上限：`dynamic - force` = %.2f ms（off 的 %.2f%%，"
+                     "dynamic 的 %.2f%%）。" %
+                     (h["dynamic_minus_force_ms"], h["headroom_pct_of_off"],
+                      h.get("headroom_pct_of_dynamic", 0.0)))
     if report.get("notes"):
         lines.append("")
         lines.append("## 建议")
