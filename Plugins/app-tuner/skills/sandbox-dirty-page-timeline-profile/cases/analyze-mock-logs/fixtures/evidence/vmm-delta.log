@@ -5,6 +5,9 @@ soft-dirty: clear_refs(4) took 25000 us (25.000 ms)
 Soft-dirty: tracker armed for next snapshot cycle
 restore non-shared map, speed up restore by share map memory file
 restore non-shared map, speed up restore by share map memory file
+Soft-dirty snapshot (anon ∩ soft-dirty): total=134217728 bytes (32768 pages), dirty=5242880 bytes (1280 pages), savings=96.1%
+Soft-dirty snapshot saved: 5242880 dirty bytes written to "/data/snap/sb-foreign-777/snapshot"
+soft-dirty: clear_refs(4) took 18000 us (18.000 ms)
 Soft-dirty: tracker not yet armed, writing full anon-page snapshot and attempting to arm soft-dirty for the next cycle
 PagemapAnon snapshot: total=268435456 bytes (65536 pages), anon=11010048 bytes (2688 pages), savings=95.9%
 PagemapAnon snapshot saved: 11010048 anon bytes written to "/data/snap/sb-dp-102/snapshot"

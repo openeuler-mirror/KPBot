@@ -2,7 +2,6 @@
 2026-01-01T00:00:01+08:00 SNAPSHOT_DIRTY_ROUND name=profile-dp-d10-n3 seq=1 dirty_mb_measured=10.5 snap_ms=40 create_ms=55
 2026-01-01T00:00:05+08:00 SNAPSHOT_DIRTY_ROUND name=profile-dp-d10-n3 seq=2 dirty_mb_measured=10.5 snap_ms=42 create_ms=60
 2026-01-01T00:00:09+08:00 SNAPSHOT_DIRTY_ROUND name=profile-dp-d10-n3 seq=3 dirty_mb_measured=10.5 snap_ms=38 create_ms=50
-2026-01-01T00:00:10+08:00 SNAPSHOT_DIRTY_END name=profile-dp-d10-n3 successful=3 errors=0
 2026-01-01T00:00:10+08:00 SNAPSHOT_DIRTY_BEGIN name=profile-dp-d100-n2 dirty_mb=100 rounds=2
 2026-01-01T00:00:11+08:00 SNAPSHOT_DIRTY_ROUND name=profile-dp-d100-n2 seq=1 dirty_mb_measured=105.0 snap_ms=380 create_ms=500
 2026-01-01T00:00:16+08:00 SNAPSHOT_DIRTY_ROUND name=profile-dp-d100-n2 seq=2 dirty_mb_measured=105.0 snap_ms=420 create_ms=540

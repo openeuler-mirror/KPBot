@@ -10,26 +10,37 @@
 #   BENCH_SCRIPT 必填，bench_snapshot_dirty.py 路径
 #   PYTHON_BIN   默认 python3（需已安装 cubesandbox SDK）
 #   CASE_MATRIX  默认三档脏页用例，每行: name dirty_mb rounds
-#   ALLOW_GLOBAL_CLEANUP  默认 0。=1 时额外删除 API 密钥可见的全部遗留沙箱
-#                （仅独占基准机时使用）
+#   ALLOW_GLOBAL_CLEANUP  默认 0。=1 时额外删除 API 密钥可见的全部既有沙箱
+#                （仅独占基准机时使用；基线获取失败时即使 =1 也不清理）
 #
 # 说明:
 #   bench_snapshot_dirty.py 单次调用只测一个脏页档位（-d MB），内部自建沙箱、
 #   注入 /dev/shm 脏页、打快照、暖机恢复 + 计时恢复，并在结束时自清理
 #   （沙箱 kill + 快照删除）。为拿到逐轮数据，本脚本对每个档位的每个测量轮
-#   单独调用一次 "-d MB -n 1 --no-header"，从 stdout 取最后一条可解析的数据行
-#   （write_MB dirty_MB_avg snap_avg snap_min snap_p95 snap_max create_avg
-#    create_min create_p95 create_max），-n 1 时 snap_avg/create_avg 即该轮
-#   的单轮 wall；dirty_MB_avg 为 vmm.log 实测脏页字节换算的 MiB（日志缺失时
-#   为 -1，视为无效样本并告警）。bench 非零退出或找不到可解析数据行即判定该轮
-#   失败：不计入成功轮、不写 raw、计入 errors 并使 bench_exit 非零。
-#   本脚本额外做基线差集清理兜底：删除本次基准新建且未被 bench 自清理的沙箱；
-#   既有遗留沙箱默认仅告警不删除，除非 ALLOW_GLOBAL_CLEANUP=1。
+#   单独调用一次 "-d MB -n 1 --no-header"（10 列输出，见 dirty_page_lib.sh 的
+#   parse_bench_row）；bench 非零退出或无
+#   可解析数据行即判定该轮失败：不计入成功轮、不写 raw、计入 errors。
+#   "vmm 证据缺失"（dirty_MB_avg == -1）单独计入 summary.missing_dirty_evidence
+#   告警计数，该轮仍按成功计，不算 errors。
+#
+# 清理语义（评审约定，SKILL.md 同步说明）:
+#   1. 只删除"本轮逐轮记录到的 created-ID"——每轮调用 bench 前后各取一次
+#      沙箱清单做差集，差集里的 ID 记入 evidence/created-sandboxes-<case>.txt，
+#      case 结束后仅对这些记录在案的 ID 做删除；归属不明的（清单获取失败、
+#      case 结束时才出现的）一律保留并报告，绝不按"可见即删"兜底。
+#   2. 清单获取失败（curl 超时/网络错误）≠ 清单为空：获取失败时跳过本轮
+#      created-ID 记录并在结束时报告"可能有未清理残留，未删（归属不明）"。
+#   3. bench 自身正常结束时已自清理（沙箱 kill + 快照删除），本脚本的
+#      created-ID 清理只兜 bench 崩溃/中断的底。
 #   每组用例向 run.log 写 SNAPSHOT_DIRTY_BEGIN/END 时间窗口标记与每轮
-#   SNAPSHOT_DIRTY_ROUND 标记，供 analyze_dirty_page_profile.mjs 按窗口把组件
-#   日志关联到对应档位、并把 vmm 快照周期与轮次按顺序对齐。
+#   SNAPSHOT_DIRTY_ROUND 标记，供 analyze_dirty_page_profile.mjs 按窗口把
+#   组件日志关联到对应档位。
 
 set -uo pipefail
+
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# shellcheck source=dirty_page_lib.sh
+source "$script_dir/dirty_page_lib.sh"
 
 WORKDIR=${WORKDIR:?set WORKDIR to the dirty-page result directory}
 TEMPLATE_ID=${TEMPLATE_ID:?set TEMPLATE_ID to the benchmark template ID}
@@ -44,6 +55,15 @@ LATENCY_DIR="$WORKDIR/dirty-page-latency"
 EVIDENCE_DIR="$WORKDIR/evidence"
 mkdir -p "$LATENCY_DIR" "$EVIDENCE_DIR"
 
+# 依赖前置检查：缺失时立刻给出可定位的错误，而不是在逐轮
+# raw 附加/清单解析处逐条静默失败
+for _dep in jq curl; do
+  if ! command -v "$_dep" >/dev/null 2>&1; then
+    printf 'error: %s is required by this runner (sandbox listing/parsing)\n' "$_dep" >&2
+    exit 2
+  fi
+done
+
 # API 密钥经 0600 临时配置文件传给 curl，避免出现在进程 argv
 # （同机用户可经 ps / /proc/<pid>/cmdline 读取 argv）
 curl_cfg=$(mktemp)
@@ -55,9 +75,24 @@ log() {
   printf '%s %s\n' "$(date -Is)" "$*" | tee -a "$WORKDIR/run.log"
 }
 
+# list_sandbox_ids: 成功时 stdout 为 ID 列表（可为空），失败时返回非 0。
+# 用返回码区分"清单为空"与"获取失败"——清理路径依赖该区分。
+# 注意不用 jq -e：空数组时 -e 会因"无输出"返回 4，把合法的空清单误判为失败。
 list_sandbox_ids() {
-  curl -fsS --max-time 15 -K "$curl_cfg" "$API_URL/sandboxes" 2>/dev/null |
-    jq -r '.[]? | .sandboxID // .sandbox_id // .id' 2>/dev/null || true
+  local out
+  if ! out=$(curl -fsS --max-time 15 -K "$curl_cfg" "$API_URL/sandboxes" 2>/dev/null); then
+    return 1
+  fi
+  # 非数组/坏 JSON → error() 非零退出 = 获取失败；空数组 → 无输出、退出 0。
+  # 三个候选字段全缺的元素跳过（// empty），不输出 "null" 伪 ID。
+  printf '%s' "$out" | jq -r 'if type == "array" then .[]? | (.sandboxID // .sandbox_id // .id // empty) else error("not an array") end' 2>/dev/null
+}
+
+list_sandbox_ids_sorted() {
+  local ids
+  ids=$(list_sandbox_ids) || return 1
+  [[ -n "$ids" ]] || return 0
+  printf '%s\n' "$ids" | sort -u
 }
 
 delete_sandbox_ids() { # stdin: 每行一个沙箱 ID
@@ -65,105 +100,100 @@ delete_sandbox_ids() { # stdin: 每行一个沙箱 ID
     -X DELETE -K "$curl_cfg" "$API_URL/sandboxes/{}" 2>/dev/null || true
 }
 
-snapshot_baseline_sandboxes() {
-  local ids
-  ids=$(list_sandbox_ids | sort -u | grep -v '^$' || true)
-  printf '%s' "$ids"
-}
-
-cleanup_created_sandboxes() { # $1 = case 开始时的基线 ID 列表（可空）
-  local baseline=$1 current created round
+# cleanup_recorded_sandboxes: $1 = created-ID 记录文件。
+# 只删除记录在案的 ID（本轮逐轮 before/after 差集），重试至清空或达上限；
+# 残留 ID 保留并报告，绝不扩大删除范围。
+cleanup_recorded_sandboxes() {
+  local record_file=$1 round recorded remaining ids
+  [[ -s "$record_file" ]] || return 0
+  recorded=$(sort -u "$record_file" | grep -v '^$' || true)
+  [[ -n "$recorded" ]] || return 0
   for round in $(seq 1 10); do
-    current=$(list_sandbox_ids | sort -u | grep -v '^$' || true)
-    [[ -n "$current" ]] || return 0
-    if [[ -n "$baseline" ]]; then
-      created=$(comm -13 <(printf '%s\n' "$baseline" | sort -u) <(printf '%s\n' "$current"))
+    printf '%s\n' "$recorded" | delete_sandbox_ids
+    remaining=""
+    if ids=$(list_sandbox_ids_sorted); then
+      remaining=$(comm -12 <(printf '%s\n' "$recorded") <(printf '%s\n' "$ids") || true)
     else
-      created=$current
+      remaining="$recorded"
     fi
-    [[ -n "$created" ]] || return 0
-    printf '%s\n' "$created" | delete_sandbox_ids
+    [[ -n "$remaining" ]] || return 0
     sleep 2
   done
-  current=$(list_sandbox_ids | sort -u | grep -v '^$' || true)
-  if [[ -n "$current" ]]; then
-    log "  WARNING: sandbox(es) created by this benchmark were not fully deleted:"
-    printf '%s\n' "$current" | tee -a "$EVIDENCE_DIR/undeleted-sandboxes.txt" >&2
-  fi
+  log "  WARNING: recorded sandbox(es) could not be deleted (left untouched):"
+  printf '%s\n' "$remaining" | tee -a "$EVIDENCE_DIR/undeleted-sandboxes.txt" >&2
 }
 
-stats() {
-  # stdin: 每行一个数值; 输出 JSON 字符串 {min,avg,p50,p95,max}
-  local values
-  values=$(grep -E '^-?[0-9]+(\.[0-9]+)?$' || true)
-  [ -n "$values" ] || { printf '{"min":null,"avg":null,"p50":null,"p95":null,"max":null}\n'; return; }
-  local sorted
-  sorted=$(printf '%s\n' "$values" | sort -n)
-  local n avg min max
-  n=$(printf '%s\n' "$sorted" | wc -l)
-  avg=$(printf '%s\n' "$sorted" | awk '{s+=$1} END{printf "%.3f", s/NR}')
-  min=$(printf '%s\n' "$sorted" | head -1)
-  max=$(printf '%s\n' "$sorted" | tail -1)
-  local p50 p95
-  p50=$(printf '%s\n' "$sorted" | awk -v n="$n" 'NR==int(n*0.50+0.999999){print; exit}')
-  p95=$(printf '%s\n' "$sorted" | awk -v n="$n" 'NR==int(n*0.95+0.999999){print; exit}')
-  printf '{"min":%s,"avg":%s,"p50":%s,"p95":%s,"max":%s}\n' \
-    "$min" "$avg" "${p50:-$min}" "${p95:-$max}" "$max"
+# report_unknown_sandboxes: $1 = case 开始时的基线 ID 列表（可空）。
+# case 结束时出现、且不在 created-ID 记录中的沙箱 = 归属不明（可能是并发
+# 外部任务所建）——保留资源并报告，不删除。
+report_unknown_sandboxes() {
+  local baseline=$1 ids unknown
+  ids=$(list_sandbox_ids_sorted) || { log "  WARNING: final sandbox listing failed; unknown leftovers not verified"; return 0; }
+  [[ -n "$ids" ]] || return 0
+  unknown=$ids
+  [[ -n "$baseline" ]] && unknown=$(comm -13 <(printf '%s\n' "$baseline" | sort -u) <(printf '%s\n' "$ids"))
+  [[ -n "$unknown" ]] || return 0
+  log "  WARNING: $(printf '%s\n' "$unknown" | wc -l) new sandbox(es) visible to this API key were NOT created in any recorded round;"
+  log "  left untouched (could belong to concurrent tasks):"
+  printf '%s\n' "$unknown" | tee -a "$EVIDENCE_DIR/unknown-new-sandboxes.txt" >&2
 }
 
 run_one_round() {
-  # $1=dirty_mb; 成功时输出 "dirty_mb snap_ms create_ms"，失败返回非 0
-  local dirty=$1 out row dirty_mb snap create
+  # $1=dirty_mb; 成功时输出 "dirty_mb snap_ms create_ms"（dirty_mb 可为 -1），
+  # 失败返回非 0
+  local dirty=$1 out parsed
   if ! out=$(CUBE_API_URL="$API_URL" CUBE_API_KEY="$API_KEY" CUBE_TEMPLATE_ID="$TEMPLATE_ID" \
     "${PYTHON_BIN}" "$BENCH_SCRIPT" -d "$dirty" -n 1 --no-header 2>/dev/null); then
     return 1
   fi
-  # 10 列: write_MB dirty_MB_avg snap_avg snap_min snap_p95 snap_max
-  #        create_avg create_min create_p95 create_max；-n 1 时 *_avg 即单轮值。
-  # 取最后一条 $2/$3/$7 均为纯数值的数据行（跳过告警/进度行）。
-  row=$(printf '%s' "$out" | awk \
-    'NF>=10 && $2 ~ /^[0-9]+([.][0-9]+)?$/ && $3 ~ /^[0-9]+([.][0-9]+)?$/ && $7 ~ /^[0-9]+([.][0-9]+)?$/ {line=$0} END {if (line != "") print line}')
-  dirty_mb=$(printf '%s' "$row" | awk '{print $2}')
-  snap=$(printf '%s' "$row" | awk '{print $3}')
-  create=$(printf '%s' "$row" | awk '{print $7}')
+  parsed=$(printf '%s' "$out" | parse_bench_row) || return 1
+  # snap/create 必须是非负数值；dirty_mb 允许 -1（vmm.log 证据缺失的降级标记）
+  local dirty_mb snap create
+  read -r dirty_mb snap create <<<"$parsed"
   [[ "$snap" =~ ^[0-9]+(\.[0-9]+)?$ ]] || return 1
   [[ "$create" =~ ^[0-9]+(\.[0-9]+)?$ ]] || return 1
-  # dirty_MB_avg 为 -1 表示 vmm.log 不可用或无匹配行（实测字节缺失）
-  if [[ "$dirty_mb" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
-    printf '%s %s %s\n' "$dirty_mb" "$snap" "$create"
-  else
-    printf '%s %s %s\n' -1 "$snap" "$create"
-  fi
-}
-
-is_valid_case_name() {
-  # 用例名参与构造输出路径，必须是单个文件名安全 token（不含 / 等目录分量）
-  [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]
+  printf '%s %s %s\n' "$dirty_mb" "$snap" "$create"
 }
 
 FAILED=0
 mapfile -t cases < <(printf '%s\n' "$CASE_MATRIX" | sed '/^[[:space:]]*$/d')
 for case_line in "${cases[@]}"; do
   read -r name dirty rounds <<<"$case_line"
-  dirty=${dirty:-10}; rounds=${rounds:-3}
-  if ! is_valid_case_name "$name"; then
-    log "invalid case name '$name' (must be a single filename-safe token), skipping"
+  dirty=${dirty:-}; rounds=${rounds:-}
+  # 档位参数校验：非法参数的档位标为失败（FAILED++），不采样、不清理
+  if ! is_valid_case_name "${name:-}"; then
+    log "invalid case name '${name:-}' (must be a single filename-safe token), marking case failed"
+    FAILED=$((FAILED + 1))
+    continue
+  fi
+  if ! is_valid_case_args "$dirty" "$rounds"; then
+    log "invalid case args for $name (dirty_mb '${dirty:-}' must be a non-negative integer, rounds '${rounds:-}' must be a positive integer), marking case failed"
     FAILED=$((FAILED + 1))
     continue
   fi
   log "SNAPSHOT_DIRTY_BEGIN name=${name} dirty_mb=${dirty} rounds=${rounds}"
 
-  baseline_sandboxes=$(snapshot_baseline_sandboxes)
-  if [[ -n "$baseline_sandboxes" ]]; then
-    leftover_count=$(printf '%s\n' "$baseline_sandboxes" | wc -l)
-    printf '%s\n' "$baseline_sandboxes" >"$EVIDENCE_DIR/pre-existing-sandboxes-${name}.txt"
-    if [[ "$ALLOW_GLOBAL_CLEANUP" == "1" ]]; then
-      log "  ALLOW_GLOBAL_CLEANUP=1: deleting ${leftover_count} pre-existing sandbox(es) visible to this API key"
-      printf '%s\n' "$baseline_sandboxes" | delete_sandbox_ids
-    else
-      log "  WARNING: ${leftover_count} pre-existing sandbox(es) visible to this API key are left untouched (set ALLOW_GLOBAL_CLEANUP=1 to remove them)"
+  baseline_sandboxes=""
+  if ids=$(list_sandbox_ids_sorted); then
+    baseline_sandboxes=$ids
+    if [[ -n "$baseline_sandboxes" ]]; then
+      printf '%s\n' "$baseline_sandboxes" >"$EVIDENCE_DIR/pre-existing-sandboxes-${name}.txt"
+      if [[ "$ALLOW_GLOBAL_CLEANUP" == "1" ]]; then
+        log "  ALLOW_GLOBAL_CLEANUP=1: deleting $(printf '%s\n' "$baseline_sandboxes" | wc -l) pre-existing sandbox(es) visible to this API key"
+        printf '%s\n' "$baseline_sandboxes" | delete_sandbox_ids
+      else
+        log "  WARNING: $(printf '%s\n' "$baseline_sandboxes" | wc -l) pre-existing sandbox(es) visible to this API key are left untouched (set ALLOW_GLOBAL_CLEANUP=1 to remove them)"
+      fi
     fi
+  else
+    # 基线获取失败 ≠ 基线为空：不执行任何按基线推断的清理/报告，
+    # 本 case 仍可测量，但结束时无法核对残留，显式记录该事实。
+    log "  WARNING: initial sandbox listing failed; baseline unknown for $name (created-ID recording still active)"
+    printf 'initial listing failed\n' >>"$EVIDENCE_DIR/baseline-listing-failures-${name}.txt"
   fi
+
+  created_record="$EVIDENCE_DIR/created-sandboxes-${name}.txt"
+  : >"$created_record"
 
   raw_file="$LATENCY_DIR/$name.json"
   summary_file="$LATENCY_DIR/$name.summary.json"
@@ -171,7 +201,16 @@ for case_line in "${cases[@]}"; do
   raw_json='{"case":"'"$name"'","dirty_mb":'"$dirty"',"rounds":'"$rounds"',"raw":[]}'
 
   snap_values=""; create_values=""; dirty_values=""; seq=0
+  missing_evidence=0
   for i in $(seq 1 "$rounds"); do
+    round_before=""
+    round_before_ok=0
+    if round_before=$(list_sandbox_ids_sorted); then
+      round_before_ok=1
+    else
+      log "  round $i: pre-round sandbox listing failed; cannot record created IDs for this round"
+      printf 'round %s listing failed\n' "$i" >>"$EVIDENCE_DIR/baseline-listing-failures-${name}.txt"
+    fi
     if ! out=$(run_one_round "$dirty"); then
       log "  round $i failed for $name (bench exited non-zero or produced no parseable data row)"
       sleep 1
@@ -190,12 +229,26 @@ for case_line in "${cases[@]}"; do
     if [[ "$dirty_mb" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
       printf -v dirty_values '%s\n%s' "$dirty_values" "$dirty_mb"
     else
-      log "  round $i: vmm.log dirty-bytes evidence missing for $name (dirty_MB_avg=-1)"
+      missing_evidence=$((missing_evidence + 1))
+      log "  round $i: vmm.log dirty-bytes evidence missing for $name (dirty_MB_avg=-1, counted as warning)"
     fi
+    # 记录本轮 bench 创建的沙箱 ID（bench 正常时自清理，此记录仅兜崩溃的底）
+    if [[ $round_before_ok -eq 1 ]]; then
+      if round_after=$(list_sandbox_ids_sorted); then
+        round_created=$(comm -13 <(printf '%s\n' "$round_before" | sort -u) \
+                              <(printf '%s\n' "$round_after") || true)
+        [[ -n "$round_created" ]] && printf '%s\n' "$round_created" >>"$created_record"
+      else
+        log "  round $i: post-round sandbox listing failed; created IDs for this round unrecorded"
+        printf 'round %s post-listing failed\n' "$i" >>"$EVIDENCE_DIR/baseline-listing-failures-${name}.txt"
+      fi
+    fi
+    # dirty_mb 经环境变量传入 jq（env.DMB|tonumber）：-1 之类带符号值不经过
+    # jq 选项解析，避免被误认为选项；其余恒为非负数值的字段用 --argjson
     new_raw=$(printf '%s' "$raw_json" | \
-      jq --argjson seq "$seq" --argjson write "$dirty" --argjson dmb "$dirty_mb" \
+      env DMB="$dirty_mb" jq --argjson seq "$seq" --argjson write "$dirty" \
          --argjson snap "$snap" --argjson create "$create" \
-         '.raw += [{"seq":$seq,"write_mb":$write,"dirty_mb":$dmb,"snap_ms":$snap,"create_ms":$create}]' 2>/dev/null || true)
+         '.raw += [{"seq":$seq,"write_mb":$write,"dirty_mb":(env.DMB|tonumber),"snap_ms":$snap,"create_ms":$create}]' 2>/dev/null || true)
     if [[ -n "$new_raw" ]] && printf '%s' "$new_raw" | jq -e . >/dev/null 2>&1; then
       raw_json=$new_raw
     else
@@ -204,7 +257,8 @@ for case_line in "${cases[@]}"; do
     sleep 1
   done
 
-  cleanup_created_sandboxes "$baseline_sandboxes"
+  cleanup_recorded_sandboxes "$created_record"
+  report_unknown_sandboxes "$baseline_sandboxes"
 
   successful=$seq
   errors=$((rounds - successful))
@@ -226,8 +280,8 @@ for case_line in "${cases[@]}"; do
   printf '{"case":"%s","dirty_mb":%s,"rounds":%s,"bench_exit":%s,' \
     "$name" "$dirty" "$rounds" "$bench_exit" \
     >"$summary_file"
-  printf '"successful":%s,"errors":%s,"success_rate":%s,"total_time_s":%s,"throughput_snap_s":%s,' \
-    "$successful" "$errors" "$success_rate" "$total_time_s" "$throughput_snap_s" \
+  printf '"successful":%s,"errors":%s,"missing_dirty_evidence":%s,"success_rate":%s,"total_time_s":%s,"throughput_snap_s":%s,' \
+    "$successful" "$errors" "$missing_evidence" "$success_rate" "$total_time_s" "$throughput_snap_s" \
     >>"$summary_file"
   printf '"snap_ms":%s,"create_ms":%s,"dirty_mb_measured":%s}\n' \
     "$snap_stats" "$create_stats" "$dirty_stats" \

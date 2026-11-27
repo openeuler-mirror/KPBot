@@ -64,6 +64,88 @@ fi
 stop_flag="$out_dir/.sampling-stop"
 rm -f "$stop_flag"
 
+# ── 采样进程管理 ─────────────────────────────────────────
+# sampler/bpftrace 由主 shell 直接启动并持有 pid；watcher 子 shell 只负责
+# 触发检测与进程快照。注册 EXIT/INT/TERM trap：主脚本在任意退出路径
+# （包括基准期间收到 TERM/INT）都会写停止标记并回收 watcher/sampler/tracer，
+# 避免后台采样泄漏（tracer 继续采样、进程快照继续写文件）。
+sampler_pid=""
+tracer_pid=""
+watcher_pid=""
+runner_pid=""
+watcher_rc_save=0
+
+sampling_stopped=0
+stop_sampling() {
+  (( sampling_stopped )) && return 0
+  sampling_stopped=1
+  : >"$stop_flag" 2>/dev/null || true
+  if [[ -n "$watcher_pid" ]]; then
+    # watcher 退出条件由停止标记驱动，最多等 10s，超时强杀兜底
+    local _i
+    for _i in $(seq 1 100); do
+      kill -0 "$watcher_pid" 2>/dev/null || break
+      sleep 0.1
+    done
+    kill "$watcher_pid" 2>/dev/null || true
+    watcher_rc_save=0
+    wait "$watcher_pid" 2>/dev/null || watcher_rc_save=$?
+  fi
+  if [[ -n "$sampler_pid" ]]; then
+    kill "$sampler_pid" 2>/dev/null || true
+    wait "$sampler_pid" 2>/dev/null || true
+  fi
+  if [[ -n "$tracer_pid" ]]; then
+    # bpftrace 收到 TERM 后会落盘并退出；wait 回收避免留下孤儿进程
+    kill "$tracer_pid" 2>/dev/null || true
+    wait "$tracer_pid" 2>/dev/null || true
+  fi
+  watcher_pid=""; sampler_pid=""; tracer_pid=""
+  return 0
+}
+
+# on_signal: 主脚本收到 INT/TERM 时立即回收采样进程（不等 runner 退出——
+# bash 会把 trap 延迟到前台命令结束，runner 必须后台运行 + wait 才能让
+# trap 及时生效），随后向 runner 转发信号并回收，最后经 EXIT trap 兜底。
+on_signal() {
+  local sig=$1 rc
+  stop_sampling
+  if [[ -n "${runner_pid}" ]]; then
+    kill -"$sig" "$runner_pid" 2>/dev/null || true
+    local _i runner_alive=1
+    for _i in $(seq 1 150); do
+      if ! kill -0 "$runner_pid" 2>/dev/null; then runner_alive=0; break; fi
+      sleep 0.1
+    done
+    if [[ $runner_alive -eq 1 ]]; then
+      kill -KILL "$runner_pid" 2>/dev/null || true
+    fi
+    wait "$runner_pid" 2>/dev/null || true
+  fi
+  rc=130; [[ "$sig" == "TERM" ]] && rc=143
+  exit "$rc"
+}
+trap 'stop_sampling' EXIT
+trap 'on_signal INT' INT
+trap 'on_signal TERM' TERM
+
+bash "$tools_dir/sample_host.sh" \
+  "$out_dir/evidence/host-samples.csv" 86400 0.1 &
+sampler_pid=$!
+
+# 脏页快照的 CPU 热点在 VMM（clear_refs 的内核态 PTE 遍历 + 脏页落盘 memcpy），
+# bpftrace 同时采 VMM 与组件进程
+bpftrace -o "$out_dir/evidence/bpftrace-profile.txt" -e '
+  profile:hz:19 /comm == "cubelet" || comm == "cubemaster" || comm == "network-agent"/ {
+    @service_kernel[comm, kstack] = count();
+    @service_user[comm, ustack] = count();
+  }
+  profile:hz:19 /comm == "vcpu0" || comm == "vcpu1" || comm == "cloud-hypervis" || comm == "cube-vmm"/ {
+    @vm_kernel[comm, kstack] = count();
+  }
+' >"$out_dir/evidence/bpftrace-launch.log" 2>&1 &
+tracer_pid=$!
+
 (
   grep_args=()
   for watch_name in "${trigger_names[@]}"; do
@@ -76,28 +158,14 @@ rm -f "$stop_flag"
         >"$out_dir/evidence/profile-trigger-error.txt"
       exit 1
     fi
+    # 触发等待期间也要响应停止标记（主脚本退出时 trap 已写入），避免泄漏
+    if [[ -f "$stop_flag" ]]; then
+      exit 0
+    fi
     sleep 0.05
   done
 
   date -Is >"$out_dir/evidence/profile-triggered-at.txt"
-  # 采样时长仅作上限保护，实际由 runner 退出后的 stop 标记停止
-  bash "$tools_dir/sample_host.sh" \
-    "$out_dir/evidence/host-samples.csv" 86400 0.1 &
-  sampler_pid=$!
-
-  # 脏页快照的 CPU 热点在 VMM（clear_refs 的内核态 PTE 遍历 + 脏页落盘 memcpy），
-  # bpftrace 同时采 VMM 与组件进程
-  bpftrace -o "$out_dir/evidence/bpftrace-profile.txt" -e '
-    profile:hz:19 /comm == "cubelet" || comm == "cubemaster" || comm == "network-agent"/ {
-      @service_kernel[comm, kstack] = count();
-      @service_user[comm, ustack] = count();
-    }
-    profile:hz:19 /comm == "vcpu0" || comm == "vcpu1" || comm == "cloud-hypervis" || comm == "cube-vmm"/ {
-      @vm_kernel[comm, kstack] = count();
-    }
-  ' >"$out_dir/evidence/bpftrace-launch.log" 2>&1 &
-  tracer_pid=$!
-
   second=0
   while [[ ! -f "$stop_flag" ]]; do
     {
@@ -110,25 +178,26 @@ rm -f "$stop_flag"
     second=$((second + 1))
     sleep 1
   done
-
-  kill "$sampler_pid" "$tracer_pid" 2>/dev/null || true
-  wait "$sampler_pid" 2>/dev/null || true
-  wait "$tracer_pid" 2>/dev/null || true
 ) &
 watcher_pid=$!
 
+# runner 后台运行 + wait：wait 可被 trap 及时打断，主脚本收到 INT/TERM 时
+# 能立刻回收采样进程并把信号转发给 runner（前台运行会让 trap 延迟到
+# runner 自然退出为止）
 set +e
 WORKDIR="$out_dir" \
 TEMPLATE_ID="$template_id" \
 CASE_MATRIX="$case_matrix" \
-  bash "$runner"
+  bash "$runner" &
+runner_pid=$!
+wait "$runner_pid"
 runner_rc=$?
+runner_pid=""
 set -e
 
-# 通知 watcher 停止采样并等待其退出
-: >"$stop_flag"
-watcher_rc=0
-wait "$watcher_pid" || watcher_rc=$?
+# 回收采样进程（正常路径与 trap 共用同一清理函数）
+stop_sampling
+watcher_rc=$watcher_rc_save
 rm -f "$stop_flag"
 
 curl -fsS "$metrics_url" >"$out_dir/evidence/metrics-after.prom" || true

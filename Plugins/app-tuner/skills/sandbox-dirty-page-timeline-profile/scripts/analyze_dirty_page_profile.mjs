@@ -11,11 +11,14 @@
 // 输出: stdout 为 analysis.json（顶层对应第一组档位，cases 字段为各档位分段统计）,
 //       同时生成 stage-latency.csv 与 dirty-page-details.jsonl
 //
-// vmm 快照周期对齐契约：vmm.log 行不带可解析时间戳，快照周期（一条
-// "snapshot saved: N bytes" 收尾的连续行组）与基准轮次按出现顺序一一配对
-//（每成功轮恰好一次打快照）；周期数多于成功轮次时，多出部分标记为
-// extra_cycle（不归因到任何轮次，保留在全局统计中），并在 association
-// 字段标注 count_mismatch，不静默丢弃证据。
+// vmm 快照周期归因契约：vmm.log 行不带可解析时间戳，周期（一条
+// "snapshot saved: N bytes" 收尾的连续行组）不做按序推断——按 "snapshot
+// saved" 行 target_path 中的沙箱实例 ID 锚定（官方 bench_snapshot_dirty.py
+// 即以该事实提取实测字节），实例经窗口内 cubelet snapshot-service root
+// 关联到档位，root 数与成功轮数一致时按时间序给出实例→轮次映射。
+// 未命中任何已知实例的周期（外部/维护快照）与同实例第 2+ 次周期一律
+// 单独计数（extra/additional），不参与档位统计——共享 vmm.log 上的外部
+// 快照不会把后续周期静默错位。
 
 import fs from "node:fs";
 import path from "node:path";
@@ -511,7 +514,9 @@ function buildSnapshotDetail(shimRequestRecords, ids, eventSource) {
 // ── 主流程 ─────────────────────────────────────────────────────────────
 // run.log 中 SNAPSHOT_DIRTY_BEGIN/END 标记给出每档位的采集时间窗，组件日志按窗口
 // 关联到对应档位（多档位互不混入；run.log 缺失时回退为不过滤）。
-// 档位执行顺序以 run.log BEGIN 出现顺序为准（vmm 周期对齐依赖它）。
+// 某档位缺 END 标记（runner 崩溃/被杀）时，窗口上界 clamp 到下一档位的
+// BEGIN（exclusive）——开放式窗口会把下一档位的记录一并吸收进来。
+// 档位执行顺序以 run.log BEGIN 出现顺序为准。
 const caseWindows = new Map();
 const caseOrder = [];
 const runLogFile = path.join(profileDir, "run.log");
@@ -521,25 +526,37 @@ if (fs.existsSync(runLogFile)) {
     if (match) {
       const begin = parseTimestamp(match[1]);
       if (begin != null && !caseWindows.has(match[2])) caseOrder.push(match[2]);
-      if (begin != null) caseWindows.set(match[2], { begin, end: null });
+      if (begin != null) caseWindows.set(match[2], { begin, end: null, end_clamped: false });
       continue;
     }
     match = line.match(/^(\S+)\s+SNAPSHOT_DIRTY_END name=(\S+)/);
     if (match) {
       const window = caseWindows.get(match[2]);
       const end = parseTimestamp(match[1]);
-      if (window && end != null) window.end = end;
+      if (window && end != null) {
+        window.end = end;
+        window.end_clamped = false;
+      }
+    }
+  }
+  // 缺 END 的窗口 clamp 到下一档位 BEGIN（exclusive）；最后一档缺 END 时保持
+  // 开放（无更晚档位可吸收，且 delta 已按偏移切割限定）
+  for (let index = 0; index < caseOrder.length - 1; index += 1) {
+    const window = caseWindows.get(caseOrder[index]);
+    if (window && window.end == null) {
+      window.end = caseWindows.get(caseOrder[index + 1]).begin;
+      window.end_clamped = true;
     }
   }
 }
 const orderedCases = caseOrder.length > 0 ? caseOrder : caseSummaries;
 
-// vmm 周期与基准轮次的全局顺序对齐
+// vmm 快照周期证据（全局解析；归因见下方 by_target_path 锚定）
 const vmmText = fs.existsSync(path.join(evidenceDir, "vmm-delta.log"))
   ? fs.readFileSync(path.join(evidenceDir, "vmm-delta.log"), "utf8")
   : "";
 const vmmParsed = parseVmmCycles(vmmText);
-const roundsByCase = new Map(); // case → 逐轮 {snap_ms, dirty_mb}
+const roundsByCase = new Map(); // case → 逐轮 {seq, snap_ms}
 for (const name of orderedCases) {
   const summaryFile = path.join(latencyDir, `${name}.summary.json`);
   if (!fs.existsSync(summaryFile)) continue;
@@ -551,29 +568,18 @@ for (const name of orderedCases) {
     rounds: (raw.raw ?? []).filter((round) => Number.isFinite(round.snap_ms)),
   });
 }
-// 成功轮的全局序列（跨档位按执行顺序），vmm 周期按此对齐
-const globalRounds = [];
-for (const [name, entry] of roundsByCase) {
-  for (const round of entry.rounds) {
-    globalRounds.push({ case: name, seq: round.seq, snap_ms: round.snap_ms });
-  }
-}
-const attributedCount = Math.min(vmmParsed.cycles.length, globalRounds.length);
-for (let index = 0; index < attributedCount; index += 1) {
-  vmmParsed.cycles[index].round_case = globalRounds[index].case;
-  vmmParsed.cycles[index].round_seq = globalRounds[index].seq;
-}
-const vmmAssociation = vmmParsed.cycles.length === globalRounds.length
-  ? "aligned"
-  : "count_mismatch";
 
 function analyzeCase(currentCaseName) {
   const analysisWindow = caseWindows.get(currentCaseName) ?? null;
   const inWindow = analysisWindow && analysisWindow.begin != null
     ? (record) => {
         const timestamp = parseTimestamp(record.Timestamp);
-        return timestamp != null && timestamp >= analysisWindow.begin &&
-          (analysisWindow.end == null || timestamp <= analysisWindow.end);
+        if (timestamp == null || timestamp < analysisWindow.begin) return false;
+        if (analysisWindow.end == null) return true;
+        // 真实 END 边界含端点；clamp 到下一 BEGIN 时用开区间（该时刻记录属于下一档）
+        return analysisWindow.end_clamped
+          ? timestamp < analysisWindow.end
+          : timestamp <= analysisWindow.end;
       }
     : () => true;
 
@@ -587,6 +593,7 @@ function analyzeCase(currentCaseName) {
     bench_exit: summary.bench_exit,
     successful: summary.successful,
     errors: summary.errors,
+    missing_dirty_evidence: summary.missing_dirty_evidence,
     success_rate: summary.success_rate,
     total_time_s: summary.total_time_s,
     throughput_snap_s: summary.throughput_snap_s,
@@ -647,17 +654,141 @@ function analyzeCase(currentCaseName) {
     );
   }
 
-  // 本档位归因的 vmm 周期 → vmm_stages + 脏页派生指标
-  const attributedCycles = vmmParsed.cycles.filter(
-    (cycle) => cycle.round_case === currentCaseName,
+  return {
+    section: {
+      case: currentCaseName,
+      benchmark,
+      benchmark_rounds: benchmarkRounds,
+      case_window: analysisWindow
+        ? { begin: analysisWindow.begin, end: analysisWindow.end,
+            end_clamped: analysisWindow.end_clamped }
+        : null,
+      correlated_instances: instanceIds.size,
+      cubelet_stages: groupStageStats(cubeletSnapshot, "Callee"),
+      shim_stages: groupStageStats(shimSnapshot, "CalleeAction"),
+      snapshot_detail: snapshotDetail.summary,
+      cubemaster_stages: masterStages,
+    },
+    details: snapshotDetail.details,
+    // 归因所需的窗口内证据（不进入最终 JSON）：
+    instanceIds,
+    // 每成功轮恰好一次 cubelet snapshot-service 调用；roots 按时间排序给出
+    // 实例 → 轮次的锚点。roots 数与成功轮数不符时（轮失败/root 缺失）锚点
+    // 不可靠，整档 seq 置空降级（周期仍归到档位，只是不做逐轮配对）。
+    instanceSeqAnchor: (() => {
+      const anchor = new Map();
+      const successfulRounds = (rawRounds ?? []).length;
+      const rootsByTime = [...snapshotRoots]
+        .map((record) => ({ instance: record.InstanceId, ts: parseTimestamp(record.Timestamp) }))
+        .filter((root) => root.instance && root.ts != null)
+        .sort((left, right) => left.ts - right.ts);
+      if (successfulRounds > 0 && rootsByTime.length === successfulRounds) {
+        rootsByTime.forEach((root, index) => {
+          if (!anchor.has(root.instance)) anchor.set(root.instance, index + 1);
+        });
+        return { anchor, reliable: true };
+      }
+      return { anchor, reliable: false };
+    })(),
+  };
+}
+
+const cases = {};
+const detailsByCase = {};
+const caseAnchors = new Map(); // case → { instanceIds, instanceSeqAnchor }
+for (const name of orderedCases) {
+  if (!roundsByCase.has(name)) continue;
+  const analysis = analyzeCase(name);
+  cases[name] = analysis.section;
+  detailsByCase[name] = analysis.details;
+  caseAnchors.set(name, {
+    instanceIds: analysis.instanceIds,
+    instanceSeqAnchor: analysis.instanceSeqAnchor,
+  });
+}
+
+// ── vmm 周期归因：by target_path 实例 ID 锚定 ──────────────────────────
+// "snapshot saved: N bytes written to <path>" 行的 path 含沙箱实例 ID
+// （官方 bench_snapshot_dirty.py 即以该事实从 vmm.log 提取实测字节）。
+// 周期按 path 命中的实例归因到档位与轮次；命中任何已知实例的额外周期
+// （同实例第 2+ 次快照）与未命中任何实例的外部周期都不做按序推断，
+// 单独计数——彻底避免共享 vmm.log 上的外部快照把后续周期静默错位。
+const instancesByCase = new Map();
+for (const [name, anchor] of caseAnchors) {
+  instancesByCase.set(name, [...anchor.instanceIds].map((id) => ({ case: name, id })));
+}
+const allInstanceRefs = [...instancesByCase.values()].flat();
+
+function matchInstanceRef(targetPath) {
+  if (typeof targetPath !== "string" || !targetPath) return null;
+  const matches = allInstanceRefs.filter((ref) => targetPath.includes(ref.id));
+  if (matches.length === 0) return null;
+  // 最长 ID 优先，避免前缀包含（sb-dp-1 vs sb-dp-11）误命中
+  matches.sort((left, right) => right.id.length - left.id.length);
+  return matches[0];
+}
+
+const occurrenceByInstance = new Map();
+const attributedCyclesByCase = new Map();
+let extraCycleCount = 0;      // 未命中任何已知实例（外部/维护快照）
+let additionalCycleCount = 0; // 已知实例的第 2+ 次快照（增量链等）
+let roundsWithoutCycle = 0;
+for (const cycle of vmmParsed.cycles) {
+  const ref = matchInstanceRef(cycle.target_path);
+  if (!ref) {
+    cycle.round_case = null;
+    cycle.round_instance = null;
+    cycle.round_seq = null;
+    cycle.attribution = "unmatched_instance";
+    extraCycleCount += 1;
+    continue;
+  }
+  const occurrence = (occurrenceByInstance.get(ref.id) ?? 0) + 1;
+  occurrenceByInstance.set(ref.id, occurrence);
+  const anchor = caseAnchors.get(ref.case);
+  const seq = anchor.instanceSeqAnchor.reliable
+    ? anchor.instanceSeqAnchor.anchor.get(ref.id) ?? null
+    : null;
+  if (occurrence > 1) {
+    cycle.round_case = ref.case;
+    cycle.round_instance = ref.id;
+    cycle.round_seq = seq;
+    cycle.attribution = "additional_snapshot_of_instance";
+    additionalCycleCount += 1;
+    continue;
+  }
+  cycle.round_case = ref.case;
+  cycle.round_instance = ref.id;
+  cycle.round_seq = seq;
+  cycle.attribution = seq != null ? "round" : "case_only";
+  if (!attributedCyclesByCase.has(ref.case)) attributedCyclesByCase.set(ref.case, []);
+  attributedCyclesByCase.get(ref.case).push(cycle);
+}
+for (const [name, anchor] of caseAnchors) {
+  const attributedSeqs = new Set(
+    (attributedCyclesByCase.get(name) ?? [])
+      .map((cycle) => cycle.round_seq)
+      .filter((seq) => seq != null),
   );
+  for (const round of roundsByCase.get(name).rounds) {
+    if (!attributedSeqs.has(round.seq)) roundsWithoutCycle += 1;
+  }
+}
+
+function enrichCaseWithVmm(section, caseName) {
+  // 本档位归因的 vmm 周期 → vmm_stages + 脏页派生指标。
+  // 只统计 occurrence-1 周期（基准每轮对每实例恰做一次首次快照）；
+  // 同实例后续增量周期与外部周期一律排除，避免污染档位指标。
+  const attributedCycles = attributedCyclesByCase.get(caseName) ?? [];
   const clearRefsValues = attributedCycles
     .map((cycle) => cycle.post_save_clear_refs_ms)
     .filter(Number.isFinite);
-  const snapByRound = new Map(rawRounds.map((round) => [round.seq, round.snap_ms]));
+  const snapByRound = new Map(
+    (roundsByCase.get(caseName).rounds ?? []).map((round) => [round.seq, round.snap_ms]),
+  );
   const residualValues = attributedCycles
     .filter((cycle) => Number.isFinite(cycle.post_save_clear_refs_ms) &&
-      Number.isFinite(snapByRound.get(cycle.round_seq)))
+      Number.isFinite(cycle.round_seq) && Number.isFinite(snapByRound.get(cycle.round_seq)))
     .map((cycle) => snapByRound.get(cycle.round_seq) - cycle.post_save_clear_refs_ms);
   const vmmStages = {
     clear_refs_ms: stats(clearRefsValues),
@@ -669,20 +800,21 @@ function analyzeCase(currentCaseName) {
     .filter(Number.isFinite);
   const mib = (bytes) => bytes / (1024 * 1024);
   const measuredMibStats = stats(writtenBytesValues.map(mib));
-  const snapAvg = benchmark.snap_ms?.avg;
+  const snapAvg = section.benchmark.snap_ms?.avg;
   const clearAvg = vmmStages.clear_refs_ms?.avg;
   const dirtyMetrics = {
-    dirty_mb_requested: benchmark.dirty_mb,
-    dirty_mb_measured_avg: measuredMibStats?.avg ?? benchmark.dirty_mb_measured?.avg ?? null,
+    dirty_mb_requested: section.benchmark.dirty_mb,
+    dirty_mb_measured_avg: measuredMibStats?.avg ?? section.benchmark.dirty_mb_measured?.avg ?? null,
     dirty_amplification: null,
     write_mib_per_ms: null,
     clear_refs_share: null,
     write_and_filter_residual_ms_avg: vmmStages.write_and_filter_residual_ms?.avg ?? null,
+    measured_bytes_count: writtenBytesValues.length,
   };
   if (Number.isFinite(dirtyMetrics.dirty_mb_measured_avg) &&
-      Number.isFinite(benchmark.dirty_mb) && benchmark.dirty_mb > 0) {
+      Number.isFinite(section.benchmark.dirty_mb) && section.benchmark.dirty_mb > 0) {
     dirtyMetrics.dirty_amplification =
-      dirtyMetrics.dirty_mb_measured_avg / benchmark.dirty_mb;
+      dirtyMetrics.dirty_mb_measured_avg / section.benchmark.dirty_mb;
   }
   if (Number.isFinite(dirtyMetrics.dirty_mb_measured_avg) && Number.isFinite(snapAvg) &&
       snapAvg > 0) {
@@ -691,51 +823,37 @@ function analyzeCase(currentCaseName) {
   if (Number.isFinite(clearAvg) && Number.isFinite(snapAvg) && snapAvg > 0) {
     dirtyMetrics.clear_refs_share = clearAvg / snapAvg;
   }
-
-  return {
-    section: {
-      case: currentCaseName,
-      benchmark,
-      benchmark_rounds: benchmarkRounds,
-      case_window: analysisWindow
-        ? { begin: analysisWindow.begin, end: analysisWindow.end }
-        : null,
-      correlated_instances: instanceIds.size,
-      cubelet_stages: groupStageStats(cubeletSnapshot, "Callee"),
-      shim_stages: groupStageStats(shimSnapshot, "CalleeAction"),
-      snapshot_detail: snapshotDetail.summary,
-      cubemaster_stages: masterStages,
-      vmm_stages: vmmStages,
-      dirty_metrics: dirtyMetrics,
-      attributed_vmm_cycles: attributedCycles.length,
-    },
-    details: snapshotDetail.details,
-  };
+  section.vmm_stages = vmmStages;
+  section.dirty_metrics = dirtyMetrics;
+  section.attributed_vmm_cycles = attributedCycles.length;
+  return section;
 }
 
-const cases = {};
-const detailsByCase = {};
-for (const name of orderedCases) {
-  if (!roundsByCase.has(name)) continue;
-  const analysis = analyzeCase(name);
-  cases[name] = analysis.section;
-  detailsByCase[name] = analysis.details;
+for (const name of Object.keys(cases)) {
+  enrichCaseWithVmm(cases[name], name);
 }
+
 // 顶层字段对第一组档位（沿用 stage-latency.csv / Excel 报表的口径）；
 // cases 字段携带每档位的分段统计
 const primaryCase = orderedCases.find((name) => cases[name]) ?? caseSummaries[0];
 const primary = cases[primaryCase];
 
-// 全局 vmm 汇总（跨档位；周期明细含轮次归因字段）
+// 全局 vmm 汇总（跨档位；周期明细含实例/轮次归因字段）
 const firstCycles = vmmParsed.cycles.filter((cycle) => cycle.path === "pagemap_anon");
 const deltaCycles = vmmParsed.cycles.filter((cycle) => cycle.path === "soft_dirty");
 const vmmSnapshot = {
   event_source: vmmText ? "evidence/vmm-delta.log" : null,
-  association: vmmAssociation,
+  // 归因方法：按 "snapshot saved" 行 target_path 中的实例 ID 锚定（官方
+  // bench 同款事实）；不做按序推断，外部/额外周期不会把后续周期错位。
+  association: "by_target_path",
   cycle_count: vmmParsed.cycles.length,
-  attributed_cycle_count: Math.min(vmmParsed.cycles.length, globalRounds.length),
-  extra_cycle_count: Math.max(0, vmmParsed.cycles.length - globalRounds.length),
-  unattributed_round_count: Math.max(0, globalRounds.length - vmmParsed.cycles.length),
+  attributed_cycle_count: [...attributedCyclesByCase.values()]
+    .reduce((sum, list) => sum + list.length, 0),
+  extra_cycle_count: extraCycleCount,
+  additional_cycle_count: additionalCycleCount,
+  rounds_without_cycle_count: roundsWithoutCycle,
+  round_anchor_reliable: [...caseAnchors.values()]
+    .every((anchor) => anchor.instanceSeqAnchor.reliable),
   first_snapshot_cycles: firstCycles.length,
   delta_cycles: deltaCycles.length,
   clear_refs_ms: stats(

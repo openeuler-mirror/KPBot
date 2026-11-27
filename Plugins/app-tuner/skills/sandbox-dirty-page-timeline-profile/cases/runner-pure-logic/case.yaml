@@ -1,0 +1,35 @@
+# 用例：tier A 纯逻辑单元 —— 对 dirty_page_lib.sh 的纯逻辑函数做断言
+#
+# 运行方法（人类可读）：
+#   bash Plugins/app-tuner/skills/sandbox-dirty-page-timeline-profile/cases/runner-pure-logic/run.sh
+#
+# 说明：tier A。不依赖 CubeSandbox 真机与网络——直接 source
+# scripts/tools/dirty_page_lib.sh，对 runner 的三块纯逻辑做 20 项断言：
+#   1. stats 百分位（3/5/单值/空输入/脏行跳过）；
+#   2. parse_bench_row 10 列数据行解析（含 dirty_MB_avg=-1 证据缺失
+#      降级行——评审回归锁：该轮不得被判失败；负 snap 拒绝、噪声行跳过、
+#      多行取最后一条）；
+#   3. 档位参数校验（rounds=0 必须拒绝——评审回归锁；路径穿越用例名拒绝）。
+# run_dirty_page_perf.sh 的网络/清理路径属 tier C，不在本用例覆盖。
+
+name: runner-pure-logic
+skill: sandbox-dirty-page-timeline-profile
+tier: A
+
+entrypoint: ["bash", "cases/runner-pure-logic/run.sh"]
+
+env_requires: []                        # 仅需 bash（lib 为纯 shell 逻辑）
+
+env_vars: {}
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: checks_total
+    expect: 20

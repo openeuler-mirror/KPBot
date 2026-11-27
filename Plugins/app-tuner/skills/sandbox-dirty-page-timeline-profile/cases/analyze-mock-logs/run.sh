@@ -91,25 +91,47 @@ check("write_mib_per_ms == 0.2625 (10.5/40)", approx(dm.get("write_mib_per_ms"),
 check("clear_refs_share == 0.625 (25/40)", approx(dm.get("clear_refs_share"), 0.625),
       dm.get("clear_refs_share"))
 
-# ── vmm 软脏页周期统计（8）──
+# ── vmm 软脏页周期统计（按 target_path 实例 ID 锚定归因）──
 vmm = analysis.get("vmm_snapshot", {})
-check("vmm cycle_count == 6", vmm.get("cycle_count") == 6, vmm.get("cycle_count"))
+check("vmm cycle_count == 7 (5 rounds + foreign + additional)", vmm.get("cycle_count") == 7,
+      vmm.get("cycle_count"))
 check("vmm attributed_cycle_count == 5", vmm.get("attributed_cycle_count") == 5,
       vmm.get("attributed_cycle_count"))
-check("vmm extra_cycle_count == 1", vmm.get("extra_cycle_count") == 1,
+check("vmm extra_cycle_count == 1 (foreign sb-foreign-777)", vmm.get("extra_cycle_count") == 1,
       vmm.get("extra_cycle_count"))
+check("vmm additional_cycle_count == 1 (2nd snapshot of sb-dp-202)",
+      vmm.get("additional_cycle_count") == 1, vmm.get("additional_cycle_count"))
+check("vmm rounds_without_cycle_count == 0", vmm.get("rounds_without_cycle_count") == 0,
+      vmm.get("rounds_without_cycle_count"))
+check("vmm round_anchor_reliable == true", vmm.get("round_anchor_reliable") is True,
+      vmm.get("round_anchor_reliable"))
+check("vmm association == by_target_path", vmm.get("association") == "by_target_path",
+      vmm.get("association"))
 check("vmm first_snapshot_cycles == 5", vmm.get("first_snapshot_cycles") == 5,
       vmm.get("first_snapshot_cycles"))
-check("vmm delta_cycles == 1", vmm.get("delta_cycles") == 1, vmm.get("delta_cycles"))
+check("vmm delta_cycles == 2 (foreign + sb-dp-202 delta)", vmm.get("delta_cycles") == 2,
+      vmm.get("delta_cycles"))
 check("vmm fast_restore_count == 9", vmm.get("fast_restore_count") == 9,
       vmm.get("fast_restore_count"))
 check("vmm slow_restore_count == 1", vmm.get("slow_restore_count") == 1,
       vmm.get("slow_restore_count"))
-check("vmm association == count_mismatch (6 cycles vs 5 rounds)",
-      vmm.get("association") == "count_mismatch", vmm.get("association"))
-check("vmm delta_written_bytes avg == 2097152",
-      approx((vmm.get("delta_written_bytes") or {}).get("avg"), 2097152),
+check("vmm delta_written_bytes count == 2 (both delta-path cycles kept)",
+      (vmm.get("delta_written_bytes") or {}).get("count") == 2, vmm.get("delta_written_bytes"))
+check("vmm delta_written_bytes min == 2097152 (sb-dp-202 delta)",
+      approx((vmm.get("delta_written_bytes") or {}).get("min"), 2097152),
       vmm.get("delta_written_bytes"))
+# 归因回归锁 1：插在 d10 轮 1/2 之间的外部周期（sb-foreign-777，18ms clear、
+# 5MiB 写入）不得错位污染 d10 的任何归因指标
+check("foreign mid-cycle excluded from d10 (amplification still 1.05)",
+      approx(dm.get("dirty_amplification"), 1.05), dm.get("dirty_amplification"))
+check("foreign cycle round_case is null",
+      next((c for c in vmm.get("cycles", []) if "sb-foreign-777" in str(c.get("target_path"))), {})
+      .get("round_case", "missing") is None,
+      [c.get("round_case") for c in vmm.get("cycles", [])])
+check("d10 cycle 1 attributed to sb-dp-101 round 1",
+      (vmm.get("cycles") or [{}])[0].get("round_instance") == "sb-dp-101" and
+      (vmm.get("cycles") or [{}])[0].get("round_seq") == 1,
+      (vmm.get("cycles") or [{}])[0])
 
 # ── 快照详细子阶段（shim_req 嵌入式时间戳，4）──
 detail = analysis.get("snapshot_detail", {})
@@ -126,7 +148,7 @@ check("snapshot_vm avg == 36",
 check("snapshot attempt count == 3 (primary case)",
       detail.get("snapshot_attempt_count") == 3, detail.get("snapshot_attempt_count"))
 
-# ── 第二档位（d100）分段统计（3）──
+# ── 第二档位（d100）分段统计 + 归因回归锁 2 ──
 case100 = analysis.get("cases", {}).get("profile-dp-d100-n2", {})
 check("case d100 snap_ms avg == 400",
       approx((case100.get("benchmark", {}) or {}).get("snap_ms", {}).get("avg"), 400),
@@ -137,6 +159,19 @@ check("case d100 clear_refs_share == 0.0775 (31/400)",
 check("case d100 snapshot_attempt_count == 2",
       (case100.get("snapshot_detail", {}) or {}).get("snapshot_attempt_count") == 2,
       (case100.get("snapshot_detail", {}) or {}).get("snapshot_attempt_count"))
+# 归因回归锁 2：sb-dp-202 的第 2 次快照（2MiB 增量）不得计入 d100 的实测脏页
+check("case d100 measured avg == 105.0 (2nd snapshot of sb-dp-202 excluded)",
+      approx((case100.get("dirty_metrics", {}) or {}).get("dirty_mb_measured_avg"), 105.0),
+      (case100.get("dirty_metrics", {}) or {}).get("dirty_mb_measured_avg"))
+
+# ── 时间窗 clamp（缺 END 标记不得开放式吸收下一档位记录）──
+check("d10 case_window end_clamped == true (END marker missing in fixture)",
+      (analysis.get("case_window") or {}).get("end_clamped") is True,
+      analysis.get("case_window"))
+check("d10 correlated_instances == 3 (clamped window excludes d100 records)",
+      analysis.get("correlated_instances") == 3, analysis.get("correlated_instances"))
+check("d100 correlated_instances == 2",
+      (case100.get("correlated_instances")) == 2, case100.get("correlated_instances"))
 
 # ── host 采样（1）──
 check("host sample_count == 4",

@@ -96,10 +96,13 @@ SnapshotVm、ResumeVm、persist-snapshot 等）。将这些子阶段耗时统计
 
 阶段 2: 阶段与机制统计 (analyze_dirty_page_profile.mjs)
   ├── 解析 run.log 的 SNAPSHOT_DIRTY_BEGIN/END 时间窗 → 按窗口关联组件日志
+  │   （缺 END 标记的档位窗口上界 clamp 到下一档位 BEGIN，不开放式吸收）
   ├── 读取 dirty-page-latency/*.summary.json → 每档位快照/恢复 wall 与实测脏页
   ├── 解析 vmm-delta.log → 快照周期状态机（PagemapAnon/Soft-dirty 路径、
-  │   写入字节、节省率、post-save clear_refs 停顿、恢复分支计数），
-  │   周期与基准轮次按出现顺序对齐（计数不符时降级为告警并保留未归因周期）
+  │   写入字节、节省率、post-save clear_refs 停顿、恢复分支计数）；
+  │   周期按 "snapshot saved" 行 target_path 中的实例 ID 锚定归因到档位与
+  │   轮次（官方 bench 同款事实），不做按序推断——外部周期/同实例增量
+  │   周期单独计数（extra/additional），不会把后续周期静默错位
   ├── 读取 cubelet_stat-delta.log → cubelet 各阶段 (groupStageStats by Callee)
   ├── 读取 shim_stat-delta.log → shim 各阶段 (groupStageStats by CalleeAction)
   ├── 读取 shim_req-delta.log → 快照详细子阶段（嵌入式时间戳解析，按快照尝试分段）
@@ -130,12 +133,58 @@ SnapshotVm、ResumeVm、persist-snapshot 等）。将这些子阶段耗时统计
 - **Soft-dirty 增量路径节省率低** → 窗口内 guest 写放大或 anon 集合漂移，结合回滚
   skill 的 `bench_rollback_concurrency.py -d` 复测。
 
+## 环境依赖
+
+| 依赖 | 用途 | 缺失时行为 |
+|---|---|---|
+| bash / coreutils | 采集与 runner | 必需 |
+| node ≥ 18 | analyze_dirty_page_profile.mjs | 分析阶段必需；tier-A 用例用它 |
+| python3 + openpyxl | export_to_excel.py / generate_excel_charts.py / gen_timeline.py | 报表阶段必需 |
+| python3 + matplotlib + numpy | generate_excel_charts.py 的 PNG 图表 | 缺失时 Excel 可生成但图表失败 |
+| python3 + cubesandbox SDK | bench_snapshot_dirty.py（经 `PYTHON_BIN` 调用） | 真机基准必需；tier-A 用例不需要 |
+| bpftrace | 采集期间 on-CPU 采样 | 缺失时跳过（bpftrace-launch.log 留痕），其余证据不受影响 |
+| curl + jq | runner 的 API 列表/清理/差集 | 列表失败时清理自动降级（见清理语义） |
+
+## 环境变量一览
+
+| 变量 | 消费脚本 | 默认 | 说明 |
+|---|---|---|---|
+| `BASE_DIR` | run_dirty_page_profile.sh | 必填 | CubeSandbox examples 目录（定位 bench 与输出） |
+| `TEMPLATE_ID` / `API_KEY` | 采集 + runner | 必填 | 模板 ID；API 密钥只经环境变量传递，不入 argv/结果文件 |
+| `OUT_DIR` / `LOG_DIR` / `METRICS_URL` / `API_LOG` | run_dirty_page_profile.sh | 见脚本头 | 结果目录、组件日志根、指标端点、CubeAPI 日志路径 |
+| `BENCH_SCRIPT` / `RUNNER` / `TOOLS_DIR` / `PYTHON_BIN` | run_dirty_page_profile.sh | 见脚本头 | bench 路径、执行器路径、tools 目录、python 解释器 |
+| `SHIM_PATTERN` / `VMM_PATTERN` | tools/sample_host.sh | 见脚本头 | host 采样的进程匹配模式 |
+| `API_URL` / `CASE_MATRIX` / `ALLOW_GLOBAL_CLEANUP` | tools/run_dirty_page_perf.sh | `http://127.0.0.1:3000` / 三档 10/100/1024 / `0` | API 端点；档位矩阵（每行 `name dirty_mb rounds`，rounds 必须为正整数）；是否允许删除既有沙箱 |
+| `CUBE_API_URL` / `CUBE_API_KEY` / `CUBE_TEMPLATE_ID` | bench_snapshot_dirty.py（SDK） | — | runner 按 `API_URL`/`API_KEY`/`TEMPLATE_ID` 自动注入 |
+
+## 清理语义
+
+- **只删除记录在案的 created-ID**：每轮调用 bench 前后各取一次沙箱清单做差集，
+  记入 `evidence/created-sandboxes-<case>.txt`，case 结束后仅删除这些 ID；
+  case 结束时才出现、不在记录中的沙箱视为归属不明（可能是并发外部任务所建），
+  **保留资源并报告**（`unknown-new-sandboxes.txt`），绝不按"对 API key 可见"兜底删除。
+  残余风险：恰好在单轮 bench 调用窗口（前后两次清单之间数秒）内由外部任务新建
+  的沙箱会被记入 created-ID 并在结束时删除——窗口极小且无 API 侧归属标签可
+  核验，属已知边界；无法接受时请独占基准机运行。
+- **清单获取失败 ≠ 清单为空**：curl 超时/jq 失败时跳过本轮 created-ID 记录并在
+  `baseline-listing-failures-<case>.txt` 留痕，结束时报告"可能有未清理残留，未删
+  （归属不明）"；即使 `ALLOW_GLOBAL_CLEANUP=1` 也不在获取失败时清理。
+- **`ALLOW_GLOBAL_CLEANUP=1`** 仅显式授权删除 API key 可见的既有沙箱（独占基准机时用）；
+  默认 0，既有沙箱只告警不动。
+- **脏页证据缺失降级**：bench 输出 `dirty_MB_avg=-1`（vmm.log 不可用/无匹配行）时，
+  该轮仍按成功计（snap/create 有效），仅缺实测脏页证据并记入
+  `summary.missing_dirty_evidence`；不因此判整档失败。
+- **主脚本信号回收**：runner 后台运行 + `wait`，主脚本收到 INT/TERM 时立即写停止
+  标记并回收 watcher/host 采样/bpftrace，再把信号转发给 runner 后退出；
+  采样进程不会泄漏。
+
 ## 脚本工具
 
 | 脚本 | 用途与用法 |
 |---|---|
 | `scripts/run_dirty_page_profile.sh` | 采集入口。必填 `BASE_DIR`（examples 目录）、`TEMPLATE_ID`、`API_KEY`；可选 `OUT_DIR/LOG_DIR/METRICS_URL/CASE_MATRIX/BENCH_SCRIPT`；输出 `evidence/` 增量日志与 host 采样 |
-| `scripts/tools/run_dirty_page_perf.sh` | 基准执行器。`CASE_MATRIX` 每行 `name dirty_mb rounds`，逐轮调用 `bench_snapshot_dirty.py -d N -n 1`，落盘 `dirty-page-latency/<case>.{json,summary.json}` 并写 run.log 时间窗标记 |
+| `scripts/tools/run_dirty_page_perf.sh` | 基准执行器。`CASE_MATRIX` 每行 `name dirty_mb rounds`（rounds 必须为正整数，非法档位标失败不采样），逐轮调用 `bench_snapshot_dirty.py -d N -n 1`，落盘 `dirty-page-latency/<case>.{json,summary.json}` 并写 run.log 时间窗标记；清理只针对记录在案的 created-ID（见「清理语义」） |
+| `scripts/tools/dirty_page_lib.sh` | runner 纯逻辑函数库（stats 百分位 / bench 10 列行解析含 -1 降级 / 档位参数校验），可独立 source 供 tier-A 用例断言 |
 | `scripts/tools/sample_host.sh` | host 100ms 采样（/proc/stat/loadavg/meminfo，含 Dirty/Writeback 列） |
 | `scripts/analyze_dirty_page_profile.mjs` | 阶段+软脏页机制统计，输出 analysis JSON 与 stage-latency.csv |
 | `scripts/gen_timeline.py` | 从 Excel/CSV 渲染 Gantt SVG（嵌套条形、父子拓扑缩放） |
@@ -153,11 +202,20 @@ SnapshotVm、ResumeVm、persist-snapshot 等）。将这些子阶段耗时统计
 ## 自检用例
 
 ```bash
-bash cases/analyze-mock-logs/run.sh
+bash cases/analyze-mock-logs/run.sh    # 61 项断言
+bash cases/runner-pure-logic/run.sh    # 20 项断言
 ```
 
-Tier-A 纯逻辑用例：用合成组件日志 + vmm.log（2 个脏页档位、5 个成功快照轮次、
-1 个未归因稳态增量周期、快速/慢速恢复分支）驱动分析器，对 stage-latency.csv 与
-analysis.json 做 50 项断言（阶段存在性、avg 手算值、父子拓扑、软脏页周期统计、
-脏页派生指标、周期-轮次对齐与超额周期处理）。阶段 1 数据采集需 CubeSandbox
-真机，属 Tier-C，不在本用例覆盖。
+两个 tier-A 纯逻辑用例均不依赖 CubeSandbox 真机：
+
+- **analyze-mock-logs**：合成组件日志 + vmm.log（2 个脏页档位、5 个成功快照轮次、
+  中间插入 1 个外部周期、1 个同实例增量周期、快速/慢速恢复分支、d10 档缺 END
+  标记），对 stage-latency.csv 与 analysis.json 做 61 项断言——阶段存在性、avg
+  手算值、父子拓扑、vmm 周期按 target_path 实例 ID 归因（外部周期不错位污染、
+  同实例第 2+ 次周期不进档位统计）、脏页派生指标、时间窗 clamp、shim_req
+  嵌入式时间戳子阶段。
+- **runner-pure-logic**：对 `dirty_page_lib.sh` 做 20 项断言——stats 百分位、
+  bench 10 列行解析（含 `dirty_MB_avg=-1` 证据缺失降级行、负值拒绝、噪声跳过）、
+  档位参数校验（rounds=0 拒绝、路径穿越用例名拒绝）。
+
+阶段 1 数据采集需 CubeSandbox 真机，属 Tier-C，不在本用例覆盖。

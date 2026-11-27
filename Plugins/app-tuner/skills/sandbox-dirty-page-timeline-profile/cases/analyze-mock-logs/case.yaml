@@ -6,14 +6,16 @@
 #
 # 说明：tier A。不依赖 CubeSandbox 真机——fixtures/ 下是手工合成的
 # cubelet/shim/master delta 日志、vmm.log 软脏页行与脏页扫描基准报告
-# （2 个档位 d10/d100 共 5 个成功快照轮次，耗时值已知；另含 1 个
-# 未归因到任何轮次的稳态增量（Soft-dirty）周期、9 次快速恢复与 1 次
-# 慢速恢复），驱动 analyze 脚本后对 stage-latency.csv 与 analysis.json
-# 做 50 项断言（阶段存在性、avg 手算值、父子拓扑、vmm 周期统计、
-# 脏页派生指标、shim_req 嵌入式时间戳子阶段、周期-轮次对齐与超额
-# 周期处理、第二档位分段统计）。
+# （2 个档位 d10/d100 共 5 个成功快照轮次，耗时值已知；另含敌意证据：
+# 插在 d10 轮 1/2 之间的外部周期 sb-foreign-777（归因回归锁：不得错位
+# 污染 d10 指标）、sb-dp-202 的第 2 次增量周期（不进档位统计）、
+# d10 档缺 END 标记（时间窗 clamp 回归锁：不得开放式吸收 d100 记录）、
+# 9 次快速恢复与 1 次慢速恢复），驱动 analyze 脚本后对 stage-latency.csv
+# 与 analysis.json 做 61 项断言（阶段存在性、avg 手算值、父子拓扑、
+# vmm 周期 target_path 归因、脏页派生指标、时间窗 clamp、shim_req
+# 嵌入式时间戳子阶段、超额周期处理）。
 # 阶段 1 数据采集（run_dirty_page_profile.sh）需 CubeSandbox 真机，
-# 属 tier C，不在本用例覆盖。
+# 属 tier C，不在本用例覆盖；runner 纯逻辑由 runner-pure-logic 用例覆盖。
 
 name: analyze-mock-logs
 skill: sandbox-dirty-page-timeline-profile
@@ -35,7 +37,7 @@ assert:
   - type: json_field
     file: results/result.json
     field: checks_passed
-    expect: 50
+    expect: 61
 
 # tier C（真机采集）待办：run_dirty_page_profile.sh 端到端用例需声明 CubeSandbox
 # 组件运行、bench_snapshot_dirty.py、bpftrace 等前置，按 case-spec「真机项可 SKIP」处理。
