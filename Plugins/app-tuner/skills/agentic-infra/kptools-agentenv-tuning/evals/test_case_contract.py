@@ -17,12 +17,14 @@ SPEC.loader.exec_module(SUPERVISOR)
 
 
 class CaseContractTests(unittest.TestCase):
-    def test_each_case_builds_from_plugin_root(self):
+    def test_each_docker_case_builds_from_plugin_root(self):
         cases = list(PACKAGE.rglob("case.yaml"))
         self.assertTrue(cases)
         for case in cases:
             with self.subTest(case=case):
                 text = case.read_text(encoding="utf-8")
+                if not re.search(r"(?m)^build:\s*$", text):
+                    continue
                 context_match = re.search(r"(?m)^  context:\s*(\S+)", text)
                 dockerfile_match = re.search(r"(?m)^  dockerfile:\s*(\S+)", text)
                 self.assertIsNotNone(context_match)
