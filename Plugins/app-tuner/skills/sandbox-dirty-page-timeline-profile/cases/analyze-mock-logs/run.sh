@@ -9,7 +9,8 @@ results_dir="$case_dir/results"
 mkdir -p "$results_dir"
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+work_dup=$(mktemp -d)
+trap 'rm -rf "$work" "$work_dup"' EXIT
 cp -r "$case_dir/fixtures/." "$work/"
 
 node "$analyze_script" "$work" \
@@ -17,7 +18,18 @@ node "$analyze_script" "$work" \
   --details-out "$work/dirty-page-details.jsonl" \
   > "$work/analysis.json"
 
-CASE_DIR="$case_dir" WORK="$work" RESULTS_DIR="$results_dir" python3 - <<'EOF'
+# ── 重复 BEGIN 回归 fixture（评审：同名档位 last-wins 覆盖曾把窗口起点拖到
+# 第二次执行，静默清零第一执行的阶段统计）。复现方式与评审探针一致：在
+# run.log 末尾追加一条同名 BEGIN 后重跑分析器——keep-first 语义下统计必须
+# 保持完整，且显式输出 duplicate_case_markers 告警。──
+work_dup=$(mktemp -d)
+cp -r "$case_dir/fixtures/." "$work_dup/"
+printf '%s\n' "2026-01-01T00:00:30+08:00 SNAPSHOT_DIRTY_BEGIN name=profile-dp-d10-n3 dirty_mb=10 rounds=3" \
+  >>"$work_dup/run.log"
+node "$analyze_script" "$work_dup" --csv-out "$work_dup/stage-latency.csv" \
+  > "$work_dup/analysis.json"
+
+CASE_DIR="$case_dir" WORK="$work" DUP_ANALYSIS="$work_dup/analysis.json" RESULTS_DIR="$results_dir" python3 - <<'EOF'
 import csv, json, os, sys
 
 work = os.environ["WORK"]
@@ -177,6 +189,20 @@ check("d100 correlated_instances == 2",
 check("host sample_count == 4",
       (analysis.get("host_summary") or {}).get("sample_count") == 4,
       analysis.get("host_summary"))
+
+# ── 重复 BEGIN 回归锁 ──
+with open(os.path.join(os.environ["DUP_ANALYSIS"])) as f:
+    analysis_dup = json.load(f)
+dup_markers = analysis_dup.get("duplicate_case_markers", [])
+check("duplicate BEGIN reported in duplicate_case_markers",
+      len(dup_markers) == 1 and dup_markers[0]["case"] == "profile-dp-d10-n3",
+      dup_markers)
+check("duplicate BEGIN keeps first window (correlated_instances still 3)",
+      analysis_dup.get("correlated_instances") == 3,
+      analysis_dup.get("correlated_instances"))
+check("duplicate BEGIN keeps d10 stage stats (snapshot-service avg still 40)",
+      approx((analysis_dup.get("cubelet_stages") or {}).get("snapshot-service", {}).get("avg"), 40),
+      (analysis_dup.get("cubelet_stages") or {}).get("snapshot-service"))
 
 passed = sum(1 for c in checks if c["pass"])
 result = {

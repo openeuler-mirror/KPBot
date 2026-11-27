@@ -55,3 +55,10 @@ is_valid_case_args() {
   [[ "$rounds" =~ ^[1-9][0-9]*$ ]] || return 1
   return 0
 }
+
+# find_duplicate_case_names: stdin 为 CASE_MATRIX 行（每行 name dirty rounds）；
+# stdout 输出出现次数 > 1 的档位名（去重）。raw/summary 文件按名字键控，
+# 分析器窗口表按名字关联——重名会让前一次执行的统计被静默覆盖，必须在上游拒绝。
+find_duplicate_case_names() {
+  awk 'NF {print $1}' | sort | uniq -d
+}

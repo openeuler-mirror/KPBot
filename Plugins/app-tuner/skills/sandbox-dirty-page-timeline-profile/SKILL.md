@@ -183,11 +183,11 @@ SnapshotVm、ResumeVm、persist-snapshot 等）。将这些子阶段耗时统计
 | 脚本 | 用途与用法 |
 |---|---|
 | `scripts/run_dirty_page_profile.sh` | 采集入口。必填 `BASE_DIR`（examples 目录）、`TEMPLATE_ID`、`API_KEY`；可选 `OUT_DIR/LOG_DIR/METRICS_URL/CASE_MATRIX/BENCH_SCRIPT`；输出 `evidence/` 增量日志与 host 采样 |
-| `scripts/tools/run_dirty_page_perf.sh` | 基准执行器。`CASE_MATRIX` 每行 `name dirty_mb rounds`（rounds 必须为正整数，非法档位标失败不采样），逐轮调用 `bench_snapshot_dirty.py -d N -n 1`，落盘 `dirty-page-latency/<case>.{json,summary.json}` 并写 run.log 时间窗标记；清理只针对记录在案的 created-ID（见「清理语义」） |
+| `scripts/tools/run_dirty_page_perf.sh` | 基准执行器。`CASE_MATRIX` 每行 `name dirty_mb rounds`（rounds 必须为正整数，非法档位标失败不采样；重复档位名 fail-fast 退出 2——raw/summary 与分析器窗口按名键控，重名会静默覆盖先前统计），逐轮调用 `bench_snapshot_dirty.py -d N -n 1`，落盘 `dirty-page-latency/<case>.{json,summary.json}` 并写 run.log 时间窗标记；清理只针对记录在案的 created-ID（见「清理语义」） |
 | `scripts/tools/dirty_page_lib.sh` | runner 纯逻辑函数库（stats 百分位 / bench 10 列行解析含 -1 降级 / 档位参数校验），可独立 source 供 tier-A 用例断言 |
 | `scripts/tools/sample_host.sh` | host 100ms 采样（/proc/stat/loadavg/meminfo，含 Dirty/Writeback 列） |
 | `scripts/analyze_dirty_page_profile.mjs` | 阶段+软脏页机制统计，输出 analysis JSON 与 stage-latency.csv |
-| `scripts/gen_timeline.py` | 从 Excel/CSV 渲染 Gantt SVG（嵌套条形、父子拓扑缩放） |
+| `scripts/gen_timeline.py` | 从 Excel/CSV 渲染 Gantt SVG（嵌套条形、父子拓扑缩放）。输入回退链：给定路径 → 同词干 .csv → 同目录 stage-latency.csv |
 | `scripts/generate_excel_charts.py` | 一键报表：调用分析器后写多 sheet Excel + PNG 图表（含脏页量-时延缩放曲线） |
 | `scripts/export_to_excel.py` | 将 analysis.json + stage-latency.csv 转为 Excel（Stage Latency + Summary） |
 
@@ -202,8 +202,8 @@ SnapshotVm、ResumeVm、persist-snapshot 等）。将这些子阶段耗时统计
 ## 自检用例
 
 ```bash
-bash cases/analyze-mock-logs/run.sh    # 61 项断言
-bash cases/runner-pure-logic/run.sh    # 20 项断言
+bash cases/analyze-mock-logs/run.sh    # 64 项断言
+bash cases/runner-pure-logic/run.sh    # 23 项断言
 ```
 
 两个 tier-A 纯逻辑用例均不依赖 CubeSandbox 真机：
@@ -212,10 +212,10 @@ bash cases/runner-pure-logic/run.sh    # 20 项断言
   中间插入 1 个外部周期、1 个同实例增量周期、快速/慢速恢复分支、d10 档缺 END
   标记），对 stage-latency.csv 与 analysis.json 做 61 项断言——阶段存在性、avg
   手算值、父子拓扑、vmm 周期按 target_path 实例 ID 归因（外部周期不错位污染、
-  同实例第 2+ 次周期不进档位统计）、脏页派生指标、时间窗 clamp、shim_req
-  嵌入式时间戳子阶段。
-- **runner-pure-logic**：对 `dirty_page_lib.sh` 做 20 项断言——stats 百分位、
+  同实例第 2+ 次周期不进档位统计）、脏页派生指标、时间窗 clamp、重复 BEGIN keep-first 回归锁、
+  shim_req 嵌入式时间戳子阶段。
+- **runner-pure-logic**：对 `dirty_page_lib.sh` 做 23 项断言——stats 百分位、
   bench 10 列行解析（含 `dirty_MB_avg=-1` 证据缺失降级行、负值拒绝、噪声跳过）、
-  档位参数校验（rounds=0 拒绝、路径穿越用例名拒绝）。
+  档位参数校验（rounds=0 拒绝、路径穿越用例名拒绝、重名档位检出）。
 
 阶段 1 数据采集需 CubeSandbox 真机，属 Tier-C，不在本用例覆盖。

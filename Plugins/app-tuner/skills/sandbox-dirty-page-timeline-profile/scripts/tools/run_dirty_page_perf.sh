@@ -157,6 +157,17 @@ run_one_round() {
 
 FAILED=0
 mapfile -t cases < <(printf '%s\n' "$CASE_MATRIX" | sed '/^[[:space:]]*$/d')
+
+# 重名档位 fail-fast：raw/summary 与分析器窗口表都按档位名键控，重名会让
+# 前一次执行的统计被静默覆盖/清零。配置错误必须在跑任何档位前拦截，
+# 不留半执行状态。
+duplicate_names=$(printf '%s\n' "$CASE_MATRIX" | sed '/^[[:space:]]*$/d' | find_duplicate_case_names)
+if [[ -n "$duplicate_names" ]]; then
+  log "invalid CASE_MATRIX: duplicate case name(s): $(printf '%s ' $duplicate_names)"
+  log "raw/summary files and analyzer windows are keyed by case name; duplicates silently overwrite earlier runs"
+  exit 2
+fi
+
 for case_line in "${cases[@]}"; do
   read -r name dirty rounds <<<"$case_line"
   dirty=${dirty:-}; rounds=${rounds:-}

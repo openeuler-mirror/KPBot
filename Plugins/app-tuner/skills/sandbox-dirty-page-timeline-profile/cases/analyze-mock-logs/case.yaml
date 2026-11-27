@@ -11,9 +11,9 @@
 # 污染 d10 指标）、sb-dp-202 的第 2 次增量周期（不进档位统计）、
 # d10 档缺 END 标记（时间窗 clamp 回归锁：不得开放式吸收 d100 记录）、
 # 9 次快速恢复与 1 次慢速恢复），驱动 analyze 脚本后对 stage-latency.csv
-# 与 analysis.json 做 61 项断言（阶段存在性、avg 手算值、父子拓扑、
+# 与 analysis.json 做 64 项断言（阶段存在性、avg 手算值、父子拓扑、
 # vmm 周期 target_path 归因、脏页派生指标、时间窗 clamp、shim_req
-# 嵌入式时间戳子阶段、超额周期处理）。
+# 嵌入式时间戳子阶段、超额周期处理、重复 BEGIN keep-first 回归锁）。
 # 阶段 1 数据采集（run_dirty_page_profile.sh）需 CubeSandbox 真机，
 # 属 tier C，不在本用例覆盖；runner 纯逻辑由 runner-pure-logic 用例覆盖。
 
@@ -37,7 +37,7 @@ assert:
   - type: json_field
     file: results/result.json
     field: checks_passed
-    expect: 61
+    expect: 64
 
 # tier C（真机采集）待办：run_dirty_page_profile.sh 端到端用例需声明 CubeSandbox
 # 组件运行、bench_snapshot_dirty.py、bpftrace 等前置，按 case-spec「真机项可 SKIP」处理。

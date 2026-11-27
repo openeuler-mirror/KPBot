@@ -92,6 +92,16 @@ if is_valid_case_args 10 -1; then bad "negative rounds accepted"; else ok; fi
 if is_valid_case_args abc 3; then bad "non-numeric dirty_mb accepted"; else ok; fi
 if is_valid_case_args 10 ""; then bad "empty rounds accepted"; else ok; fi
 
+# ── find_duplicate_case_names：重名档位必须被检出（评审修复回归锁）──
+out=$(printf 'a 10 3\nb 100 2\na 10 3\n' | find_duplicate_case_names)
+check_eq "duplicate case names detected" "a" "$out"
+
+out=$(printf 'a 10 3\nb 100 2\nc 1024 1\n' | find_duplicate_case_names)
+if [[ -z "$out" ]]; then ok; else bad "no-dup matrix reported duplicates: [$out]"; fi
+
+out=$(printf 'a 10 3\n\nb 100 2\na 10 1\na 10 2\n' | find_duplicate_case_names)
+check_eq "duplicates reported once (uniq -d) and empty lines skipped" "a" "$out"
+
 # ── 结果落盘 ──
 RESULTS_DIR="$results_dir" CHECKS="$checks" FAILED="$failed" python3 - <<'EOF'
 import json, os

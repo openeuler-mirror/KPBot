@@ -519,14 +519,24 @@ function buildSnapshotDetail(shimRequestRecords, ids, eventSource) {
 // 档位执行顺序以 run.log BEGIN 出现顺序为准。
 const caseWindows = new Map();
 const caseOrder = [];
+const duplicateCaseMarkers = [];
 const runLogFile = path.join(profileDir, "run.log");
 if (fs.existsSync(runLogFile)) {
   for (const line of fs.readFileSync(runLogFile, "utf8").split("\n")) {
     let match = line.match(/^(\S+)\s+SNAPSHOT_DIRTY_BEGIN name=(\S+)/);
     if (match) {
       const begin = parseTimestamp(match[1]);
-      if (begin != null && !caseWindows.has(match[2])) caseOrder.push(match[2]);
-      if (begin != null) caseWindows.set(match[2], { begin, end: null, end_clamped: false });
+      const name = match[2];
+      if (begin == null) continue;
+      if (!caseWindows.has(name)) {
+        caseOrder.push(name);
+        caseWindows.set(name, { begin, end: null, end_clamped: false });
+      } else {
+        // 重复 BEGIN：保留首个窗口。last-wins 覆盖会把窗口起点拖到第二次
+        // 执行（可能与下一档 BEGIN 倒挂），静默清零第一执行的阶段统计；
+        // 这里显式记录告警，由调用方修正矩阵后重跑。
+        duplicateCaseMarkers.push({ case: name, begin });
+      }
       continue;
     }
     match = line.match(/^(\S+)\s+SNAPSHOT_DIRTY_END name=(\S+)/);
@@ -938,6 +948,7 @@ const result = {
   benchmark: primary.benchmark,
   benchmark_rounds: primary.benchmark_rounds,
   case_window: primary.case_window,
+  duplicate_case_markers: duplicateCaseMarkers,
   correlated_instances: primary.correlated_instances,
   cubelet_stages: primary.cubelet_stages,
   shim_stages: primary.shim_stages,

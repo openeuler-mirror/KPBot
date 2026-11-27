@@ -13,7 +13,8 @@ Usage:
 
     If output.svg is omitted, it is written next to the input xlsx
     (not into this script's directory, to avoid polluting the skill checkout).
-    Falls back to stage-latency.csv in the same directory when no xlsx exists.
+    If the given xlsx does not exist, falls back to stage-latency.csv in the
+    same directory (the analyzer writes it next to analysis.json).
 """
 
 import csv
@@ -36,6 +37,23 @@ COMPONENT_COLORS = {
     "GuestAgent": "#DDA0DD",
     "Derived":    "#FFEAA7",
 }
+
+# ── input resolution ─────────────────────────────────────
+def resolve_source(source):
+    """Resolve the stage-latency input.
+
+    Candidate order: the exact path, the same-stem .csv, then
+    stage-latency.csv in the same directory (the analyzer's CSV output).
+    Returns None when none of the candidates exists.
+    """
+    source = Path(source)
+    if source.exists():
+        return source
+    candidates = [source.with_suffix(".csv"), source.parent / "stage-latency.csv"]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return None
 
 # ── data loading ──────────────────────────────────────────
 def load_data(source):
@@ -67,9 +85,8 @@ def load_data(source):
             }
 
     source = Path(source)
-    if source.suffix == ".csv" or (not source.exists() and source.with_suffix(".csv").exists()):
-        csv_path = source if source.suffix == ".csv" else source.with_suffix(".csv")
-        with open(csv_path, newline="", encoding="utf-8") as f:
+    if source.suffix == ".csv":
+        with open(source, newline="", encoding="utf-8") as f:
             feed(csv.DictReader(f))
         return stages
 
@@ -292,12 +309,12 @@ if __name__ == "__main__":
         candidates = sorted(script_dir.glob("dirty-page-profile-results-*.xlsx"))
         source = candidates[0] if candidates else script_dir / "dirty-page-profile-results.xlsx"
 
-    if not source.exists():
-        csv_fallback = source.with_suffix(".csv")
-        if not csv_fallback.exists():
-            print(f"ERROR: {source} not found")
-            sys.exit(1)
-        source = csv_fallback
+    source = resolve_source(source)
+    if source is None:
+        wanted = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("dirty-page-profile-results.xlsx")
+        print(f"ERROR: {wanted} not found (also tried "
+              f"{wanted.with_suffix('.csv')} and {wanted.parent / 'stage-latency.csv'})")
+        sys.exit(1)
 
     # 默认输出到输入文件同目录（skill 安装目录可能只读，也不应被产物污染）
     out = Path(sys.argv[2]) if len(sys.argv) > 2 else source.parent / "dirty-page-timeline.svg"
