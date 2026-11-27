@@ -1,0 +1,133 @@
+---
+name: kptools-kvc-engine-log-collect
+description: KVC 测试的引擎与存储层日志定向收集与打包（SSH 远程驱动：本机起命令，收远端 P/D 宿主机，tar.gz 回传本地）。P 侧收 prefill.log（TTFT_KVXFER put 七段、TTFT_DEBUG m_store_get/nkeys、BREAKDOWN、Delaying free）与 mooncake_master.log（池水位/LRU 驱逐/SSD 记账）；D 侧收 decode.log（传输段/NPU load/ttft）；P+D 两侧用自带脚本起 offload_watch（offload 文件数/字节轮询）与 diskstats（/proc/diskstats 盘计数轮询），静默判定收尾后按 kvc_<场景>_<机器标识>.tar.gz 约定打包。当用户提到收集 KVC 引擎日志、收 mooncake 日志、KVC/mooncake 打点日志回传、起 offload/磁盘监控轮询、压测后收数、打包 tar.gz 回传时必须使用本技能——即使只说"把这轮 KVC 压测日志收一下"。双侧必须同收（单侧=放弃对账）。环境快照走 kptools-ascend-pd-env；RoCE 计数器走 kvc-roce-counter-poll；TTFT 打点部署与生效排查走 kptools-tpsplit-log-trace；日志解析出表走 kptools-tpsplit-log-analysis。
+---
+
+# kptools-kvc-engine-log-collect：引擎与存储层日志收集打包
+
+只做"收集 + 过滤 + 完整性检查 + 打包回传"，不做解析、对账、结论。收集清单按下游跨源对账 skill 的输入需求反向定义——"下游"列就是每类日志的存在理由。
+
+执行模式：本机（Windows/PowerShell）通过 ssh 驱动远端 P/D 宿主机；脚本先 scp 上去再执行，避免 PowerShell 引号吞吃问题。
+
+## 收集清单（P/D 两侧都要收——对账前提）
+
+五类日志分两种时间模型，起止时机不同，直接决定流程顺序：
+
+| 日志 | 侧 | 时间模型 | 内容 | 下游 |
+| --- | --- | --- | --- | --- |
+| prefill.log（过滤后） | P | 引擎自写，压测后收 | TTFT_KVXFER put 七段、TTFT_DEBUG m_store_get/nkeys、BREAKDOWN、Delaying free | 结构/耗时分析 |
+| decode.log | D | 引擎自写，压测后收 | 传输段打点、NPU load、ttft | 耗时分析 |
+| mooncake_master.log | P | 引擎自写，压测后收 | 池水位、LRU 驱逐、SSD Storage 记账 | 跨源对账 |
+| offload_watch.log | P+D | **压测前起，静默后停** | offload 文件数/字节轮询（双写对账） | 跨源对账 |
+| diskstats_<盘>.log | P+D | **压测前起，静默后停** | /proc/diskstats 原始计数器（r/s w/s 由下游差分） | SSD 回读判定 |
+
+轮询日志起晚了数据缺失、停早了截尾——这是收集失败最常见的原因；引擎打点的冒烟确认同样必须在压测前段完成。
+
+## 目录与命名约定
+
+包名 `kvc_<场景>_<机器标识>.tar.gz`（如 kvc_s1_p102 / kvc_s2_p13 / kvc_s2_d102）。机器标识用 `<side><编号>`（p102/d102），场景标识由用户给定（s1/s2…）。解包布局：
+
+```
+log/
+├── <轮次>/                 # r1 / r2 / r2b —— 复用轮次必须分层，混目录会导致传输段数对账错误
+│   ├── prefill/            # 过滤后 prefill.filtered.log（P 侧）
+│   ├── decode/             # decode.log（D 侧）
+│   ├── master/             # mooncake_master.log（P 侧）
+│   ├── offload/            # offload_watch.log（两侧）
+│   ├── diskstats/          # diskstats_<盘>.log（两侧）
+│   └── roce/               # kvc-roce-counter-poll 的 CSV（有则并入）
+└── manifest_<轮次>.json     # 文件清单/MD5/原始件哈希/过滤命令/轮询间隔/覆盖告警
+```
+
+## 流程总览
+
+scripts/ 下五个脚本：poll_offload.sh / poll_diskstats.sh（轮询）、wait_settle.sh（静默判定）、collect_pack.sh（收集打包）、selftest.sh（自检）。先 scp 到目标机 /tmp/ 再用，各脚本用法、参数、输出格式见其头部注释。上真机前建议在目标机先跑一次 `bash /tmp/selftest.sh /tmp /tmp/kvc_selftest` 验证脚本行为与环境（本地 Git Bash 也能跑）。
+
+### 1. 压测前：起轮询
+
+```bash
+scp scripts/*.sh <user>@<host>:/tmp/
+# 盘名：lsblk 找 /data 所在物理盘；OFFLOAD_DIR：从 mooncake 部署配置/用户处确认
+ssh <user>@<host> "nohup bash /tmp/poll_offload.sh <OFFLOAD_DIR> 10 /data/offload_watch.log >/dev/null 2>&1 & echo started"
+ssh <user>@<host> "nohup bash /tmp/poll_diskstats.sh <盘名> 1 /data/diskstats_<盘名>.log >/dev/null 2>&1 & echo started"
+```
+
+起完 30 秒后回读一次输出文件确认在写（nohup 静默失败是常见坑）：
+
+```bash
+ssh <user>@<host> "tail -3 /data/offload_watch.log"
+```
+
+offload 目录文件数极大（>10 万）时 du 会变慢，适当放宽 offload 轮询间隔。
+
+### 2. 压测前段：打点冒烟
+
+打点确认用**日志格式冒烟**——不依赖环境变量名，直接验证打点行真的写出来了。压测开始 1~2 分钟（有真实流量后）在 P 侧执行：
+
+```bash
+ssh <user>@<host> "grep -m1 -E 'TTFT_KVXFER|TTFT_DEBUG|TTFT.*BREAKDOWN' <prefill.log路径>"
+```
+
+D 侧同理 grep decode.log 中传输段/NPU load 对应的打点前缀（按该部署实际打点名，先抽样看一眼）。冒烟不命中 → 停下来让用户检查打点部署（kptools-tpsplit-log-trace），不要带着缺口压完整轮。
+
+### 3. 压测后：等静默、停轮询
+
+第二轮 LRU 驱逐发生在压测后段——压测结束不立即收，用静默窗口判定收尾：
+
+```bash
+# 先抽样确认驱逐条目实际关键字（默认模式 evict/Evict/EVICT/驱逐/SSD，不符则作第 4 参传入）
+ssh <user>@<host> "grep -iE 'evict|ssd' <mooncake_master.log路径> | tail -5"
+ssh <user>@<host> "bash /tmp/wait_settle.sh <mooncake_master.log路径> 60"
+```
+
+静默通过后**先停轮询再收集**（否则收集时文件还在写）：
+
+```bash
+ssh <user>@<host> "pkill -f 'poll_offload.sh|poll_diskstats.sh'"
+```
+
+### 4. 收集打包
+
+先把原始件按约定名放入 stage 目录（collect_pack.sh 消费），再打包：
+
+```bash
+ssh <user>@<host> "mkdir -p /data/kvc_stage && cp <prefill.log> /data/kvc_stage/prefill.log && cp <mooncake_master.log> /data/kvc_stage/ && cp /data/offload_watch.log /data/diskstats_*.log /data/kvc_stage/"
+# 可选：写入压测起止时间窗（格式 'YYYY-MM-DD HH:MM:SS'，用于覆盖检查）
+ssh <user>@<host> "echo '2026-11-27 14:00:00 2026-11-27 14:30:00' > /data/kvc_stage/test_window"
+ssh <user>@<host> "bash /tmp/collect_pack.sh s1 p102 P /data/kvc_stage r1"
+scp <user>@<host>:/data/kvc_s1_p102.tar.gz <本地目录>/
+```
+
+RoCE CSV（kvc-roce-counter-poll 产物）若有，改名 `roce_*.csv` 放进 stage 根目录，collect_pack 会并入 log/<轮次>/roce/。
+
+**多轮压测（r1/r2/r2b）**：每轮重复"静默判定 → 停轮询 → 收集"，引擎日志按轮放入对应 log/<轮次>/；轮询日志每轮打包时各放一份快照副本（数据自带时间戳，冗余无害、缺失才致命）。若轮询全程未停，至少保证最后一轮包内有全程整份。同一 stage 多次调用 collect_pack 可把多轮累积进同一个包（manifest 按轮各一份）。
+
+### 5. 回传验收
+
+回传后本地核验再交付：包名符合命名约定、tar 可解、manifest_*.json 可解析、files 数组与解包文件数一致。
+
+## 完整性口径（collect_pack.sh 内置）
+
+- **硬失败（不产包，退出码 3）**：按侧别缺类（P 缺 prefill/master/offload/diskstats，D 缺 decode/offload/diskstats）、文件为空、prefill 过滤零命中（打点未生效）
+- **记 warn 照常打包**：轮询日志时间窗未覆盖压测起止（起晚了/停早了，部分数据仍有价值）
+- manifest_\<轮次\>.json 记录：文件清单（路径/字节数/MD5）、prefill 原始件哈希（原始件不进包）、过滤命令原样、轮询间隔（从日志头部自动提取）、覆盖告警
+
+## 陷阱
+
+- 只收单侧 = 放弃对账（线上放大、P/D 对称性全靠双侧）
+- master 的 SSD Storage 记账与 offload_watch 字节数是两个口径（实测 655.86GiB vs 351.3GB，差距远超 GiB/GB 换算差），都收、由对账 skill 判定；本 skill 不换算、不下结论
+- 复用轮次的日志要分目录（r2 / r2b），混目录会导致传输段数对账错误
+- prefill 过滤必须**多模式并集**（默认模式含 Delaying free）——单 grep 'TTFT_' 会丢这类 vLLM 原生行；过滤模式可用环境变量 KVC_FILTER_PAT 覆盖
+- nohup 起轮询后必须回读确认在写；静默通过后先 pkill 轮询再收集
+- offload_watch 数据行 bytes=-1 表示 du 失败（目录消失/权限），是对账时要单独标注的异常
+- 本机 PowerShell 的 ssh 内联复杂命令会被吃引号/`$`——统一走"scp 脚本上去再执行"
+
+## 姊妹 skill 分工
+
+| 需求 | Skill |
+| --- | --- |
+| 环境快照（内核/CANN/cgroup/包版本） | kptools-ascend-pd-env |
+| RoCE 计数器轮询 CSV | kvc-roce-counter-poll（规划中，落地前 roce/ 目录为空） |
+| TTFT 打点部署与生效排查 | kptools-tpsplit-log-trace |
+| TTFT 解析出表 | kptools-tpsplit-log-analysis |
+| TTFT 四件套采集（含 load_balance、压测端 dumpjsonl） | kptools-tpsplit-log-collector；与本 skill 的 prefill/decode 有重叠——两个都要时原始件只收一次、两边各取过滤口径 |
