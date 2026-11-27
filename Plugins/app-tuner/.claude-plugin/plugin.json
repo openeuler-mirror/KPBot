@@ -22,15 +22,24 @@
     "load-balancing",
     "dp",
     "llm-serving",
+    "mindie",
+    "motor",
+    "coordinator",
+    "lb",
+    "deployment",
     "profiling",
     "report",
     "precision",
     "accuracy",
     "regression",
-    "quantization"
+    "quantization",
+    "topdown",
+    "pmu",
+    "collection-quality"
   ],
   "platforms": [
     "claude",
-    "opencode"
+    "opencode",
+    "codex"
   ]
 }

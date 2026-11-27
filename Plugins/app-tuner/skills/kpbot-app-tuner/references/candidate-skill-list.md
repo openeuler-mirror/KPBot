@@ -42,11 +42,11 @@
 | 密码学/压缩算法热点 | `hotspot_function_rank` 中 AES/SM4/DES/SM3/SHA/MD5/HMAC/RSA/DH/deflate/inflate 等符号聚合占比达到阈值 | `uadk-accelerator-optimization`，与 `performance-library-selection` 的 crypto/compression 候选互斥竞争，按互斥方案全量验证选优 |
 | 网络相关热点高 | `hotspot_function_rank` 中 TCP/UDP/socket/epoll/softirq/NAPI/SKB/netfilter/NIC driver 等符号占比达到阈值 | `network-optimization` |
 | L1 icache miss 高 | topdown 或 perf stat 中 L1 icache miss 比例达到阈值 | `compiler-optimization`，重点分析 PGO/LTO、布局、内联、代码尺寸和目标架构选项 |
-| Go 微服务 GC/sync.Pool 颠簸 | pprof 热点含 `runtime.mallocgc`、`runtime.gcDrain`、`sync.(*Pool).Get`/`Put`；`alloc_space` 高而 `inuse_space` 低；GC 次数偏高；允许重编译 Go runtime | `microservice-go-syncpool-optimization`，按 Go 基线应用补丁并验证 `poolretain`/`poolprealloc` |
 | 线程切换高且 L3/LLC cache miss 高 | `context_switch_rate_per_sec` 高，且 L3/LLC miss 比例达到阈值 | `cpu-affinity-optimization`，重点分析绑核、NUMA、线程迁移和 IRQ 隔离 |
 | 数据库/应用内部状态解释瓶颈 | 连接池、队列、buffer/cache、锁等待、数据库状态可解释瓶颈 | `application-config-optimization` |
 | Ceph 存储场景 | 场景为 Ceph 存储集群（RBD/RGW/CephFS），或瓶颈/热点证据落在 OSD、MON、存储网络、PG 分布 | `ceph-optimization`，按需 `network-optimization`、`cpu-affinity-optimization`、`bios-optimization` |
-| OS/BIOS/硬件/加速卡证据命中 | 环境诊断或采集信息显示对应问题 | `os-optimization`、`bios-optimization`、`accelerator-optimization`、`hardware-upgrade-analysis` |
+| OS/BIOS/硬件证据命中 | 环境诊断或采集信息显示对应问题 | `os-optimization`、`bios-optimization`、`hardware-upgrade-analysis` |
+| HPRE/KAE 密码加速卡证据命中 | `/sys/class/uacce/hisi_hpre-*`、`uacce_mode`、HPRE 引擎证据 | `accelerator-optimization`（GPU/NPU 通用计算卡不走此 skill） |
 | 既有分类无法覆盖 | 证据明确存在异常但不属于现有专项 | `other-optimization` |
 
 默认阈值可由脚本参数覆盖：
@@ -162,6 +162,7 @@ Step 0 产出的物理拓扑:
 4. **执行顺序硬约束**：`candidate_skill_list` 的执行顺序是硬约束，不允许在 cpu-affinity-optimization 完成前跳到后续 skill。主 agent 必须在每次进入迭代轮次前校验当前 skill 是否为 `candidate_skill_list` 中第一个未完成的 skill，且 cpu-affinity-optimization 必须是第一个被执行的 skill。
 5. **性能库先于 OS 顺序规则**：当 `performance-library-selection` 与 `os-optimization` 同时进入候选列表（evidence_candidate 或 coverage 任一阶段）时，`performance-library-selection` 必须排在 `os-optimization` 之前。原因：tcmalloc/jemalloc 等库替换会改变 malloc 路径并影响 OS 侧大页/GLIBC_TUNABLES 调优的有效性；os-playbook 中 tcmalloc-hugepage 动作的 `precondition_skill=performance-library-selection` 已声明该依赖。主 agent 在生成 `candidate_skill_list` 时必须调整两者相对顺序，并在 `reason` 中注明"performance-library 先于 os"。`dynamic_workflow_manager.js` 的 `set-candidates` 会自动归一化该顺序。
 6. **编译优化排最后规则**：当 `compiler-optimization` 进入候选列表（evidence_candidate 或 coverage 任一阶段）时，它**必须排在候选列表最末位**，晚于其他所有证据候选与覆盖 skill。原因：编译级改造（PGO/LTO、重编译、融合策略调整）通常在应用配置、性能库、加速卡、OS 等运行时手段验证完毕后仍需要继续压测才能完成收益隔离，且重编译动作会重建二进制，干扰其他 skill 的现场 A/B 归因。主 agent 生成或调整 `candidate_skill_list` 时必须把 `compiler-optimization` 移动到列表尾部，并在 `reason` 中注明"compiler 排最后"。即使用户显式指定候选顺序，也按"compiler 最后"原则归一化（用户明确推翻该默认时以用户指令为准并在 trace 记录）。
+   **排最后 ≠ 低价值 ≠ 可跳过**：编译优化在 A+K hostbound 场景历史实测是**单 skill 最大收益来源**（Python LTO+PGO +71.6%，全链 +94.5%）；排最后仅是归因方法学要求。禁止把排最后解读为优先级低/可跳过/可直接拒绝——正收益证据的编译候选必须完整分析并保留（见 `subskills/compiler-optimization/SKILL.md`「候选排除纪律」），高成本候选上浮用户裁决。
 
 主优化 skill 覆盖集合：
 
@@ -170,14 +171,13 @@ Step 0 产出的物理拓扑:
 - `cpu-affinity-optimization`
 - `network-optimization`
 - `compiler-optimization`
-- `microservice-go-syncpool-optimization`
 - `os-optimization`
 - `bios-optimization`
 - `accelerator-optimization`
 - `hardware-upgrade-analysis`
 - `other-optimization`
 
-`io-optimization` 承担前置瓶颈预筛与磁盘/内存专项证据采集（系统参数动作由 os-optimization 唯一产出），预筛阶段不属于覆盖执行集合。`database-workload-analysis` 默认由 `application-config-optimization` 按需触发；当 `--database-workload` 明确给出时，可追加到覆盖集合。`vllm-ascend-profiling` 默认由 `accelerator-optimization` 按需引用（NPU + vLLM 场景的 Stage-1 环境诊断与 TTFT profiling 采集），证据命中下表信号时不进入主覆盖集合，在 `accelerator-optimization` 的执行序列内追加；脚本化派发已在 `create_subagent_tasks.py` 实现——TTFT 指标 / `trace_view.json` 等采集产物命中时生成独立证据任务包，否则该子技能以 `nested_subskills` 形式挂进 `accelerator-optimization` 任务包（证据已单独点名时不重复下发）。
+`io-optimization` 承担前置瓶颈预筛与磁盘/内存专项证据采集（系统参数动作由 os-optimization 唯一产出），预筛阶段不属于覆盖执行集合。`database-workload-analysis` 默认由 `application-config-optimization` 按需触发；当 `--database-workload` 明确给出时，可追加到覆盖集合。`vllm-ascend-profiling` 承接 NPU + vLLM 场景的 Stage-1 环境诊断与 TTFT profiling：`gpu_npu_bottleneck` 默认路由直接派发，`accelerator-optimization` 在 NPU+vLLM 委托场景下也按需引用。证据命中下表信号时不进入主覆盖集合，而作为专项 profiling 追加；脚本化派发已在 `create_subagent_tasks.py` 实现——TTFT 指标 / `trace_view.json` 等采集产物命中时生成独立证据任务包，否则该子技能以 `nested_subskills` 形式挂进对应任务包（证据已单独点名时不重复下发）。`accelerator-optimization` 自身只承接 HPRE/KAE 密码卸载（`crypto_accelerator_bottleneck`），不再承接 GPU/NPU 通用计算卡分析。
 
 ## 停止规则
 
