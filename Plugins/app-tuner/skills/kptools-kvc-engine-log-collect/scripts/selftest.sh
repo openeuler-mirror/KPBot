@@ -68,7 +68,8 @@ assert m["coverage"]["warnings"] == [], "covered window should have no warnings"
 PYEOF
   then ok "T1 时间窗解析正确且无告警"; else bad "T1 时间窗解析/告警误报"; fi
 fi
-tar -tzf "$BASE/kvc_s1_p102.tar.gz" | grep -q 'manifest_r1.json' && ok "T1 tar 含 manifest" || bad "T1 tar 缺 manifest"
+tar -tzf "$BASE/kvc_s1_p102.tar.gz" | grep -q '^manifest_r1.json' \
+  && ok "T1 manifest 位于归档根（与 log/ 平级）" || bad "T1 manifest 不在归档根"
 
 # ---------- TEST 2: r2 轮次累积 + 覆盖告警（不挡打包） ----------
 echo "2026-11-27 15:00:00 2026-11-27 15:30:00" > "$STAGE/test_window"   # 轮询日志(14:00-14:29) 不含该窗
@@ -140,6 +141,18 @@ RC=$?
 [ $RC -eq 0 ] && ok "T8 D 侧打包 rc=0" || { bad "T8 rc=$RC"; sed 's/^/    /' "$BASE/t8.err"; }
 tar -tzf "$BASE/kvc_s1_d102.tar.gz" | grep -q 'log/r1/decode/decode.log' \
   && ok "T8 包内含 decode" || bad "T8 缺 decode"
+
+# ---------- TEST 9: wait_settle 日志中途消失 fail-closed（rc=2，不得静默 SETTLED） ----------
+# 修复前：grep 读不到文件（轮转/删除）被 ${CUR:-0} 当作"0 条匹配"，0==LAST 持续累计
+# 静默秒后输出 SETTLED rc=0——最该报警的场景反而提前放行（P3 检视意见）
+VAN="$BASE/vanish.log"; echo "LRU evict batch=1" > "$VAN"
+bash "$SCRIPTS/wait_settle.sh" "$VAN" 3 1 'evict' 10 >"$BASE/t9.out" 2>"$BASE/t9.err" &
+WSPID=$!
+sleep 1.5
+rm -f "$VAN"
+wait "$WSPID"; RC=$?
+[ $RC -eq 2 ] && ok "T9 日志中途消失 fail-closed rc=2" || bad "T9 rc=$RC（期望 2，不得 SETTLED）"
+grep -q 'vanished' "$BASE/t9.err" && ok "T9 stderr 报 log vanished" || bad "T9 缺 vanished 报警"
 
 echo
 echo "==== selftest 结果: PASS=$PASS FAIL=$FAIL ===="

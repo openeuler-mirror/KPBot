@@ -29,14 +29,15 @@ description: KVC 测试的引擎与存储层日志定向收集与打包（SSH �
 
 ```
 log/
-├── <轮次>/                 # r1 / r2 / r2b —— 复用轮次必须分层，混目录会导致传输段数对账错误
-│   ├── prefill/            # 过滤后 prefill.filtered.log（P 侧）
-│   ├── decode/             # decode.log（D 侧）
-│   ├── master/             # mooncake_master.log（P 侧）
-│   ├── offload/            # offload_watch.log（两侧）
-│   ├── diskstats/          # diskstats_<盘>.log（两侧）
-│   └── roce/               # kvc-roce-counter-poll 的 CSV（有则并入）
-└── manifest_<轮次>.json     # 文件清单/MD5/原始件哈希/过滤命令/轮询间隔/覆盖告警
+└── <轮次>/                 # r1 / r2 / r2b —— 复用轮次必须分层，混目录会导致传输段数对账错误
+    ├── prefill/            # 过滤后 prefill.filtered.log（P 侧）
+    ├── decode/             # decode.log（D 侧）
+    ├── master/             # mooncake_master.log（P 侧）
+    ├── offload/            # offload_watch.log（两侧）
+    ├── diskstats/          # diskstats_<盘>.log（两侧）
+    └── roce/               # kvc-roce-counter-poll 的 CSV（有则并入）
+
+manifest_<轮次>.json         # 与 log/ 平级、位于归档根（tar 从 stage 根打包 log 与 manifest_*.json）：文件清单/MD5/原始件哈希/过滤命令/轮询间隔/覆盖告警
 ```
 
 ## 流程总览
@@ -83,8 +84,10 @@ ssh <user>@<host> "bash /tmp/wait_settle.sh <mooncake_master.log路径> 60"
 静默通过后**先停轮询再收集**（否则收集时文件还在写）：
 
 ```bash
-ssh <user>@<host> "pkill -f 'poll_offload.sh|poll_diskstats.sh'"
+ssh <user>@<host> "pkill -f 'poll_offload[.]sh|poll_diskstats[.]sh'"
 ```
+
+模式里的 `[.]` 防自匹配：`-f` 按完整命令行匹配，经 SSH 执行时承载命令的远端 shell（`bash -c "pkill -f 'poll_offload.sh|...'"`）自身命令行就含该模式串，不转义会把父 shell 一并 SIGTERM，导致 SSH 会话以被杀状态返回、退出码不可靠；同机其它命令串含这些脚本名（并行的 tail/grep 排查）也会被误杀。
 
 ### 4. 收集打包
 
