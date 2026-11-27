@@ -1,0 +1,192 @@
+# -*- coding: utf-8 -*-
+"""kptools-kv-structure-analyzer 回归自检：改动 analyze_structure.py 后必跑。
+
+夹具（gen_synth_logs.py 生成，锚例量级对齐）：
+  clean(replication)：精确闭环 99,840 = 3,120×32、每 rank 恒等、众数 49、
+                      两栈口径差 ~8.5% 各自恒定、block 对账全 ✓、本地粒度档 4:1、
+                      判定"复制"
+  sharding          ：各 rank need 互补（Σ = 实测 prompt）→ 判定"分片"，闭环仍精确
+  dirty             ：break-closure（闭环失败+归因）/ break-blocks（block ✗）/
+                      jitter-caliber（口径 B 恒定性失败）→ 必须检出，禁止给干净结论
+"""
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import analyze_structure as az  # noqa: E402
+import gen_synth_logs as gd  # noqa: E402
+
+
+class OptsWithDefaults:
+    def __init__(self, **kw):
+        self.block_size = 128
+        self.frame_bytes = 4096
+        self.nominal = "1024,4096,16384,32768"
+        self.caliber_gap_tol = 0.05
+        self.constancy_tol = 0.05
+        for k, v in kw.items():
+            setattr(self, k, v)
+
+
+def gen(path, extra=()):
+    sys.argv = ["x", path] + list(extra)
+    gd.main()
+    sys.argv = ["x"]
+
+
+def load_and_analyze(path, **opt_overrides):
+    files, rows, _ = az.load_inputs(path)
+    res = az.analyze(rows, files, OptsWithDefaults(**opt_overrides))
+    return res, az.render_md(res, files, OptsWithDefaults(**opt_overrides))
+
+
+def check(cond, msg):
+    if not cond:
+        raise AssertionError(msg)
+
+
+def run_clean(tmp):
+    path = os.path.join(tmp, "clean_prefill.log")
+    gen(path)
+    res, md = load_and_analyze(path)
+    hier, cal, rr = res["hierarchy"], res["calibers"], res["rank_recon"]
+
+    # 闭环：32 rank × 3,120 keys = 99,840 精确
+    check(rr["expected"] == 99840 and rr["observed"] == 99840,
+          f"闭环数值错误: exp={rr['expected']} obs={rr['observed']}")
+    check(rr["closure_ok"] and rr["closure_diff"] == 0, "闭环应精确（差 0）")
+    check(rr["verdict"].startswith("复制"), f"判定应为复制，实际 {rr['verdict']}")
+    check(rr["pattern"]["identical"] == 42 and rr["pattern"]["multi"] == 42,
+          f"need 模式应 46 个请求全部相同，实际 {rr['pattern']}")
+    # 每 rank 恒等
+    check(rr["rank_equal"], "每 rank Σkeys 应恒等")
+    per_rank = {rk: v["keys"] for rk, v in rr["rank_map"].items()}
+    check(len(per_rank) == 32 and all(v == 3120 for v in per_rank.values()),
+          f"每 rank Σkeys 应全为 3120，实际 {set(per_rank.values())}")
+    # nkeys 分布
+    check(hier["nkeys_mode"] == 49, f"众数应为 49，实际 {hier['nkeys_mode']}")
+    check(abs(res["nkeys"]["mean"] - 34.667) < 0.05,
+          f"均值应 ~34.67，实际 {res['nkeys']['mean']}")
+    check(hier["n_gets"] == 2880, f"get 数应 2880，实际 {hier['n_gets']}")
+    # 每 token 字节两栈口径
+    check(abs(hier["per_tok_a"] - 87750.0) / 87750.0 < 0.005,
+          f"口径 A 每 token 应 87750B，实际 {hier['per_tok_a']}")
+    check(abs(cal["per_tok_b"] - 95232.0) / 95232.0 < 0.005,
+          f"口径 B 每 token 应 95232B，实际 {cal['per_tok_b']}")
+    check(0.07 <= cal["gap"] <= 0.10, f"口径差应 ~8.5%，实际 {cal['gap']}")
+    check(cal["a_const"] and cal["b_const"], "两栈各自恒定性应通过")
+    # 本地分配粒度档
+    locals_ = [c for c in cal["classes"] if c["is_local_grain"]]
+    check(len(locals_) == 1 and locals_[0]["key_tokens"] == 32,
+          f"应识别出 32-token 本地粒度档，实际 {locals_}")
+    if locals_:
+        c = locals_[0]
+        check(abs(c["token_ratio"] - 4.0) < 1e-9 and abs(c["byte_ratio"] - 4.0) < 0.01,
+              f"聚合比应 4:1（token 与字节一致），实际 {c['token_ratio']}/{c['byte_ratio']}")
+    # get_token_len 全量性
+    check(res["nkeys"]["gtl"]["ratio"] == 1.0, "get_token_len 全量性应 100%")
+    # block 对账全过，锚例档值
+    br = res["block_recon"]
+    check(br["n_total"] == 42 and br["n_ok"] == 42,
+          f"block 对账应 46/46，实际 {br['n_ok']}/{br['n_total']}")
+    b1024 = br["buckets"][1024]
+    b16384 = br["buckets"][16384]
+    check(b1024["expected"] == 8 * 7 and b16384["expected"] == 12 * 109,
+          f"长度档 block 期望应 56/1308（1K→7、16K→109），实际 "
+          f"{b1024['expected']}/{b16384['expected']}")
+    # 块填充开销
+    check(0 <= res["padding"]["pct"] <= 0.05,
+          f"块填充应 0~5%，实际 {res['padding']['pct']}")
+    # 报告结构 + 方向口径注
+    for sec in ("层级还原", "nkeys 分布", "每 token 字节数", "rank 等量对账",
+                "block 对账", "结构闭环对账表", "结论", "方向口径注"):
+        check(sec in md, f"报告缺章节: {sec}")
+    check("不可跨方向外推" in md, "方向口径注缺关键句")
+    return path
+
+
+def run_sharding(tmp):
+    path = os.path.join(tmp, "shard_prefill.log")
+    gen(path, ["--mode", "sharding"])
+    res, md = load_and_analyze(path)
+    rr = res["rank_recon"]
+    check(rr["closure_ok"], f"分片模式闭环应精确，实际差 {rr['closure_diff']}")
+    check(rr["verdict"].startswith("分片"), f"判定应为分片，实际 {rr['verdict']}")
+    check(rr["pattern"]["complementary"] == 42 and rr["pattern"]["identical"] == 0,
+          f"need 模式应 46 个全部互补，实际 {rr['pattern']}")
+    check("分片" in md, "报告应含分片判定")
+    # 分片下 block 对账仍以整请求计（blocks = ceil(整请求 tokens/128)）
+    check(res["block_recon"]["n_ok"] == 42, "分片模式 block 对账应全过")
+
+
+def run_break_closure(tmp):
+    path = os.path.join(tmp, "brk_c_prefill.log")
+    gen(path, ["--break-closure", "0.3"])
+    res, md = load_and_analyze(path)
+    rr = res["rank_recon"]
+    check(not rr["closure_ok"], "闭环失败必须检出")
+    check(rr["closure_diff"] < 0, "丢 get 注入应为负差值")
+    check(rr["verdict"].startswith("证据不足"), f"闭环失败不给判定，实际 {rr['verdict']}")
+    check(rr["mismatch"], "闭环失败必须有归因表")
+    check(all(m[0] == 0 for m in rr["mismatch"]),
+          f"归因应全部指向 rank 0，实际 {set(m[0] for m in rr['mismatch'])}")
+    check(not rr["rank_equal"], "rank 0 丢行后每 rank Σkeys 不应恒等")
+    check("闭环失败" in md, "报告必须呈现闭环失败")
+
+
+def run_break_blocks(tmp):
+    path = os.path.join(tmp, "brk_b_prefill.log")
+    gen(path, ["--break-blocks", "3"])
+    res, md = load_and_analyze(path)
+    br = res["block_recon"]
+    check(br["n_ok"] == 39 and br["n_total"] == 42,
+          f"block 对账应 39/42，实际 {br['n_ok']}/{br['n_total']}")
+    check("✗" in md, "报告必须呈现 ✗ 行")
+    # block 破坏不影响 rank 闭环判定
+    check(res["rank_recon"]["verdict"].startswith("复制"), "block 破坏不影响闭环判定")
+
+
+def run_jitter_caliber(tmp):
+    path = os.path.join(tmp, "jit_prefill.log")
+    gen(path, ["--jitter-caliber"])
+    res, md = load_and_analyze(path)
+    cal = res["calibers"]
+    check(cal["b_const"] is False and cal["b_const_dev"] > 0.05,
+          f"口径 B 恒定性失败必须检出，实际 dev={cal['b_const_dev']}")
+    check(cal["a_const"], "口径 A 应仍恒定（注入只砸 lookup）")
+    check("✗" in md, "报告必须呈现口径 B 恒定性 ✗")
+
+
+def run_cli_smoke(tmp, clean_path):
+    out = os.path.join(tmp, "cli_report.md")
+    proc = subprocess.run(
+        [sys.executable, os.path.join(HERE, "analyze_structure.py"),
+         clean_path, "-o", out, "--nominal", "1024,4096,16384,32768"],
+        capture_output=True, text=True, encoding="utf-8")
+    if proc.returncode != 0:
+        raise AssertionError(f"CLI 退出码 {proc.returncode}: {proc.stderr[-500:]}")
+    with open(out, encoding="utf-8") as fh:
+        md = fh.read()
+    for sec in ("层级还原", "nkeys 分布", "每 token 字节数", "rank 等量对账",
+                "block 对账", "结构闭环对账表", "结论", "方向口径注"):
+        if sec not in md:
+            raise AssertionError(f"CLI 报告缺章节: {sec}")
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="kvc_struct_regr_") as tmp:
+        clean_path = run_clean(tmp)
+        run_sharding(tmp)
+        run_break_closure(tmp)
+        run_break_blocks(tmp)
+        run_jitter_caliber(tmp)
+        run_cli_smoke(tmp, clean_path)
+    print("ALL REGRESSION CHECKS PASSED")
+
+
+if __name__ == "__main__":
+    main()

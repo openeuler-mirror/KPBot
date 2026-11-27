@@ -1,0 +1,25 @@
+{
+  "skill_name": "kptools-kv-structure-analyzer",
+  "queries": [
+    {"id": "AQ-01", "prompt": "每 token 的 KV 到底有多大？传输栈和元数据栈报的字节数差了 9%，是数据被放大了吗", "should_trigger": true, "note": "核心场景：每 token 字节两栈口径（差是口径差不是膨胀）"},
+    {"id": "AQ-02", "prompt": "一次 get 里面装了多少 key？总共传了多少 key？", "should_trigger": true, "note": "nkeys 分布 + 总量"},
+    {"id": "AQ-03", "prompt": "P 从池里拉 KV 的时候，每个 rank 拉的是全量还是分片？我们的模型是 MLA，理论上应该全量复制，帮我验证", "should_trigger": true, "note": "复制 vs 分片判定（MLA 复制 / TP 分片）"},
+    {"id": "AQ-04", "prompt": "4KB 报文一次承载什么？一个 key 多大？", "should_trigger": true, "note": "层级还原 + 帧估算"},
+    {"id": "AQ-05", "prompt": "帮我核一下 prefill.log 里 Delaying free 的 block 数对不对得上", "should_trigger": true, "note": "block 对账（blocks == ceil(实测 tokens/128)，逐长度档）"},
+    {"id": "AQ-06", "prompt": "nkeys 分布什么样？众数多少、均值多少，是不是有固定上限", "should_trigger": true, "note": "nkeys 分布 + get_token_len 全量性"},
+    {"id": "AQ-07", "prompt": "这些结构数感觉对不上，帮我做一次闭环对账，把对不上的地方归因到 rank 和请求", "should_trigger": true, "note": "脏数据闭环对账 + 逐 (rank,req) 归因"},
+    {"id": "AQ-08", "prompt": "lookup 里怎么还有个 32-token、2.8MB 的档？是另一种更小的传输 key 吗", "should_trigger": true, "note": "本地分配粒度档识别（不是传输变体，4:1 聚合）"},
+    {"id": "AQ-09", "prompt": "Σnkeys 和 need_to_load 推出来的对不上，总量闭环差在哪", "should_trigger": true, "note": "Σnkeys 精确闭环 + 归因表"},
+    {"id": "AQ-10", "prompt": "这个 key 大小正常吗？帮我核一下这些结构数", "should_trigger": true, "note": "口语化兜底触发（即使没点名结构/闭环）"},
+    {"id": "NQ-01", "prompt": "把 TTFT 打点 patch 部署到远端 vLLM Ascend 容器并校验生效", "should_trigger": false, "note": "routes to kptools-tpsplit-log-trace（打点部署）"},
+    {"id": "NQ-02", "prompt": "去远端把这几轮压测的 prefill/decode/load_balance 日志采集下载回本地", "should_trigger": false, "note": "routes to kptools-tpsplit-log-collector（采集回传）"},
+    {"id": "NQ-03", "prompt": "解析这轮压测的 TTFT 日志，出 Excel 拆解表，看首 token 延迟耗在哪一环", "should_trigger": false, "note": "routes to kptools-tpsplit-log-analysis（TTFT 时延拆解，非 KV 结构）"},
+    {"id": "NQ-04", "prompt": "对比 TP 拆分前后的收益，出一份对比报告", "should_trigger": false, "note": "routes to kptools-tpsplit-report（收益对比）"},
+    {"id": "NQ-05", "prompt": "KVC 并发从 4 加到 64，单条 get 耗时会不会劣化？聚合吞吐封顶在多少并发", "should_trigger": false, "note": "routes to kvc-concurrency-analyzer（并发弹性分析，暂未随本仓库交付）"},
+    {"id": "NQ-06", "prompt": "RoCE 实收和 offload 双写对不上，帮我做四源总量对账", "should_trigger": false, "note": "routes to kvc-crosscheck-analyzer（跨源总量对账，暂未随本仓库交付）"},
+    {"id": "NQ-07", "prompt": "给 mooncake 传输层打点并编译成 .so 推到容器里", "should_trigger": false, "note": "routes to kptools-mooncake-instrumentation / kptools-mooncake-log-trace（mooncake 打点，非 KVC 引擎打点）"},
+    {"id": "NQ-08", "prompt": "帮我执行一轮压测验证优化效果，并发 16", "should_trigger": false, "note": "压测执行不在本技能范围（只消费已回传的打点日志）"},
+    {"id": "NQ-09", "prompt": "模型精度掉了，对比优化前后的准确率", "should_trigger": false, "note": "routes to model-precision-analysis"},
+    {"id": "NQ-10", "prompt": "抓一次 NPU profiling，看算子耗时和卡间通信", "should_trigger": false, "note": "routes to kptools-ascend-profiling（NPU 采集）"}
+  ]
+}

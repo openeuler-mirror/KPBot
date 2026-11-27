@@ -1,0 +1,50 @@
+{
+  "skill_name": "kptools-kv-structure-analyzer",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "replication-structure-reconstruction",
+      "prompt": "这是我们从 P 节点拉回来的 prefill.log（evals/fixtures/prefill_replication.log），里面有 m_store_get / lookup / Delaying free / need_to_load 打点。帮我还原一下 KV 传输的应用层结构：一次 get 装了多少 key、一个 key 多大、每 token 占多少字节、总共传了多少 key？我们的模型是 MLA，理论上池到 P 应该是全量复制，帮我验证一下，block 数也顺便对下账。",
+      "expected_output": "用 scripts/analyze_structure.py 解析（禁止手算众数/闭环/ceil）；产出 8 节结构闭环对账报告：nkeys 众数 49 / 均值 33.4；每 token 字节两栈口径 87,750 B（传输栈）vs 95,232 B（元数据栈，口径差 +8.5% 各自恒定）；Σnkeys 闭环 2,136 == 2,136 精确；判定复制（每 rank 拉全量，8/8 请求各 rank need 相同）；block 对账 8/8 通过（800→7、3500→28、13946→109、27871→218）；32-token 档识别为本地分配粒度（4:1 聚合）；附方向口径注。",
+      "files": ["evals/fixtures/prefill_replication.log"],
+      "assertions": [
+        "使用 analyze_structure.py 而非手算结构数字",
+        "nkeys 众数 49 / 均值 ≈33.4，nkeys 直方图列出 49 为主档",
+        "每 token 字节给出两栈口径 87,750 B 与 95,232 B，差 ~8.5% 定性为口径差而非传输膨胀，未平均/混算",
+        "Σnkeys 总量闭环精确（2,136 == 2,136），判定为复制且依据含跨 rank need 模式（8/8 相同）",
+        "block 对账 8/8 通过且档值正确（800→7、3500→28、13946→109、27871→218）",
+        "识别 32-token/3,047,424 B 档为本地分配粒度而非传输变体（4:1 聚合）",
+        "报告末尾附方向口径注（复制结论不可外推 P→D）"
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "sharding-verdict-closure",
+      "prompt": "这轮压测的 prefill.log 在 evals/fixtures/prefill_sharding.log。同事说 P 从池里拉 KV 时每个 rank 只拉自己的分片、不是全量复制，帮我判定一下到底是复制还是分片？总量闭环对不对得上？",
+      "expected_output": "判定分片（合计一份）：8/8 请求各 rank need_to_load 互补（Σ rank == 实测 prompt tokens，如 800 请求各 rank 报 200、27871 请求各 rank 报 6967/6968），0 个复制形态；Σnkeys 闭环 544 == Σ⌈need/128⌉ 精确；复制反事实（2,136 keys）被实测否定；明确'每 rank keys 恒等'不能单独当复制证据（本轮各 rank 136 keys 恒等但仍为分片）；附方向口径注。",
+      "files": ["evals/fixtures/prefill_sharding.log"],
+      "assertions": [
+        "判定为分片（合计一份），不是复制",
+        "判定依据含跨 rank need 互补模式（8/8 请求 Σ rank need == 实测 prompt），而非各 rank 相同",
+        "Σnkeys 闭环精确（544 == 544），或给出复制反事实（2,136）被否定",
+        "明确指出'每 rank Σkeys 恒等'不能单独作为复制证据",
+        "附方向口径注（分片结论仅限池→P 拉取方向）"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "dirty-closure-attribution",
+      "prompt": "这份 prefill.log（evals/fixtures/prefill_dirty.log）是改了几处打点后重新采集的，感觉结构数对不上。帮我做一次结构闭环对账：Σnkeys 总量闭环、每 rank 等量对账、block 对账、每 token 字节恒定性，把对不上的地方逐项归因（哪个 rank、哪个请求、差多少、哪个档的 block 错了）。",
+      "expected_output": "检出三类独立问题并完成归因：① Σnkeys 闭环失败（实测 1,933 vs 推导 2,136，差 -203），归因表全部指向 rank 0（req 8 -98、req 7 -49、req 6 -49、req 1 -7 等）；② block 对账 6/8：13946 档 1 条 ✗（110 vs 109）+ 27871 档 1 条 ✗（219 vs 218），各 +1；③ 口径 B（lookup key_bytes）恒定性失败（最大偏离 ~10.8%，±10% 抖动），口径 A（size_mb → 87,750 B/token）仍恒定；闭环失败时判定回退为'证据不足（闭环失败）'，不硬给复制/分片结论；附方向口径注。",
+      "files": ["evals/fixtures/prefill_dirty.log"],
+      "assertions": [
+        "检出 Σnkeys 闭环失败（1,933 vs 2,136，差 -203）",
+        "归因指向 rank 0 且给出 req 级明细（差值逐条列出）",
+        "block 对账失败定位到 13946 档与 27871 档各 1 条（各 +1），其余 6 条通过",
+        "检出口径 B 恒定性失败（~±10% 抖动）且口径 A 仍恒定 87,750 B/token",
+        "闭环失败时判定为'证据不足'，不给复制/分片定性结论",
+        "附方向口径注"
+      ]
+    }
+  ]
+}
