@@ -131,17 +131,21 @@ get（一次拉取）→ keys（每 key = block_size 个 token 的整块）→ t
 ### 5.3 rank 等量对账（复制 vs 分片判定）
 
 - 每 rank Σkeys 是否恒等（恒等 → 各 rank 行为对称）。
-- 每 req 的 need_to_load tokens 跨 rank 模式判别：
-  - 各 rank 报的 tokens **相同** → 每 rank 都要全量 KV → **复制**（每 rank 拉全量，
-    MLA 形态）
+- 每 req 的 need_to_load tokens 跨 rank 模式判别（**须有实测 prompt 参照**）：
+  - 各 rank 报的 tokens **相同**，且该 req 有 DELAYING_FREE 实测 tokens 佐证
+    "相同 = 全量" → 每 rank 都要全量 KV → **复制**（每 rank 拉全量，MLA 形态）。
+    **无实测参照时"相同"不构成复制证据**：各 rank 报相同 tokens 在数学上同样兼容
+    等分分片（每 rank need = 全量 ÷ rank 数，Σnkeys 闭环同样精确成立），此时只记
+    "相同-仅推断"，判"证据不足（缺实测 prompt 参照，相同≠全量）"
   - 各 rank 报的 tokens **互补**（Σ rank ≈ 该 req 实测 prompt tokens）→ **分片**
     （合计一份，TP 形态）
 - 总量精确闭环：Σnkeys vs Σ_(rank,req) ⌈need tokens ÷ 传输块 token 数⌉——精确相等
   才算闭环（锚例 2,720 次 get，Σnkeys = 3,120×32 = 99,840 精确闭环）。闭环失败时
-  给归因表（哪个 rank / 哪个 req 差多少），不硬给判定。
-- **判定三态**：复制 / 分片 / 证据不足（缺 NEED_TO_LOAD 或闭环失败）。禁止把
-  "每 rank keys 恒等"单独当作复制证据——分片时每 rank keys 也可以恒等，判别依据
-  是跨 rank 的 need 模式 + 闭环，不是单一恒等。
+  给归因表（哪个 rank / 哪个 req 差多少），不硬给判定。注意闭环对"复制 vs 等分
+  分片"无区分力（两种形态期望值都按各 rank need 推导），区分靠实测 prompt 参照。
+- **判定三态**：复制 / 分片 / 证据不足（缺 NEED_TO_LOAD、闭环失败或缺实测 prompt
+  参照）。禁止把"每 rank keys 恒等"单独当作复制证据——分片时每 rank keys 也可以
+  恒等，判别依据是跨 rank 的 need 模式 + 实测参照 + 闭环，不是单一恒等。
 
 ### 5.4 block 对账（Delaying free）
 

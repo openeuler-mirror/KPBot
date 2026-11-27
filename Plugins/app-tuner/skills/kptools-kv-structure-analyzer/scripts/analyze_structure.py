@@ -90,10 +90,12 @@ def parse_log(path, rows):
             marker = m.group(1)
             counts[marker] += 1
             if marker == "M_STORE_GET":
-                # keys<=0 属"字段齐全但值非法"的脏输入：走与缺字段相同的跳过路径，
-                # 否则 per-key 口径样本除零（SKILL.md §4.1 降级契约）
+                # keys<=0 / size_mb<=0 属"字段齐全但值非法"的脏输入：走与缺字段相同的
+                # 跳过路径，否则 per-key 口径样本除零、size_mb=0 使众数 get 字节为
+                # None 并在渲染层格式化崩溃（SKILL.md §4.1 降级契约）
                 if "ts" not in kv or "rank" not in kv or "keys" not in kv \
-                        or "size_mb" not in kv or kv["keys"] <= 0:
+                        or "size_mb" not in kv or kv["keys"] <= 0 \
+                        or kv["size_mb"] <= 0:
                     counts[marker] -= 1
                     rows["_skipped"]["get_invalid"] += 1
                     continue
@@ -205,7 +207,7 @@ def analyze(rows, files, opts):
                                    f"({opts.block_size})，每 token 字节只剩口径 A 单栈，"
                                    "无本地分配粒度档识别")
     res["block_tokens"] = block_tokens
-    for kind, note in (("get_invalid", "M_STORE_GET 行 keys<=0"),
+    for kind, note in (("get_invalid", "M_STORE_GET 行 keys<=0 或 size_mb<=0"),
                        ("lookup_invalid", "LOOKUP 行 key_tokens<=0")):
         n = rows["_skipped"].get(kind, 0)
         if n:
@@ -322,7 +324,8 @@ def analyze(rows, files, opts):
     for nd in needs:
         need_by_req[nd["req"]][nd["rank"]] = nd["tokens"]
     df_by_req = {d["req"]: d["tokens"] for d in dfrees if d["req"] is not None}
-    pat = {"identical": 0, "complementary": 0, "other": 0, "multi": 0}
+    pat = {"identical": 0, "identical_infer": 0, "complementary": 0,
+           "other": 0, "multi": 0}
     for req, rmap in need_by_req.items():
         if len(rmap) < 2:
             continue
@@ -339,10 +342,18 @@ def analyze(rows, files, opts):
             else:
                 pat["other"] += 1
         else:
+            # 无实测 prompt 参照："各 rank tokens 相同"同样兼容等分分片
+            # （每 rank need = 全量 ÷ rank 数，闭环同样精确成立），相同≠全量，
+            # 只记推断、不进复制/分片定性（SKILL.md §5.3 三态纪律）
             if len(set(toks)) == 1:
-                pat["identical"] += 1
+                pat["identical_infer"] += 1
             else:
                 pat["other"] += 1
+    if any(nd["req"] not in df_by_req for nd in needs
+           if nd["req"] in need_by_req and len(need_by_req[nd["req"]]) >= 2):
+        res["degraded"].append(
+            "存在缺 DELAYING_FREE 实测参照的 multi-rank 请求：各 rank tokens "
+            "相同在该形态下只记推断（identical_infer），不参与复制/分片定性")
 
     # Σnkeys 闭环（期望 = Σ_(rank,req) ceil(need ÷ block)）
     expected = None
@@ -388,6 +399,20 @@ def analyze(rows, files, opts):
                 verdict = "复制（每 rank 拉全量）"
             else:
                 verdict = "分片（合计一份）"
+            if pat["identical_infer"]:
+                verdict_evidence.append(
+                    f"{pat['identical_infer']} 个 multi-rank 请求缺 DELAYING_FREE "
+                    "实测参照（相同模式仅记推断，未计入上述定性）")
+        elif pat["multi"] >= 1 and pat["identical"] == 0 \
+                and pat["complementary"] == 0 \
+                and pat["identical_infer"] >= 0.8 * pat["multi"]:
+            # 全部 multi-rank 请求都无实测参照：相同（identical_infer）在数学上
+            # 同样兼容等分分片（每 rank need = 全量 ÷ rank 数，Σnkeys 闭环同样
+            # 精确成立），闭环不可区分两种形态——不给复制定性（三态纪律）
+            verdict = "证据不足（缺实测 prompt 参照，相同≠全量）"
+            verdict_evidence.append(
+                f"{pat['identical_infer']} 个 multi-rank 请求各 rank tokens 相同但无 "
+                "DELAYING_FREE 实测 tokens 参照——等分分片与复制在该形态下不可区分")
         elif dfrees and pat["multi"] == 0:
             full = sum(math.ceil(d["tokens"] / block_tokens) for d in dfrees)
             rk_med = median(list(rank_keys.values()))
@@ -402,7 +427,8 @@ def analyze(rows, files, opts):
         elif pat["multi"] >= 1:
             verdict = "混合/待查"
             verdict_evidence.append(
-                f"多 rank need 模式不一致：相同 {pat['identical']} / 互补 "
+                f"多 rank need 模式不一致：相同 {pat['identical']} / 相同-仅推断"
+                f"（缺 df 参照）{pat['identical_infer']} / 互补 "
                 f"{pat['complementary']} / 其他 {pat['other']}（multi-rank 请求 "
                 f"{pat['multi']} 个）")
     res["rank_recon"] = {
@@ -541,7 +567,8 @@ def render_md(res, files, opts):
     L.append(f"## 1. 层级还原（get → keys → token → 帧）\n")
     L.append(f"- 一次 get（众数）：**{hier['nkeys_mode']} keys** ≈ "
              f"{fmt_bytes(hier['mode_get_bytes'])} ≈ "
-             f"{hier['mode_get_frames']:,.0f} 个 {opts.frame_bytes//1024}KB 帧")
+             f"{fmt(hier['mode_get_frames'], ',.0f')} 个 "
+             f"{opts.frame_bytes//1024}KB 帧")
     L.append(f"- 1 个 key（传输档）= {bt} token × {fmt_bytes(hier['per_tok_a'])}/token"
              f" = {fmt_bytes(hier['per_key_a'])}/key")
     L.append(f"- 全量：{hier['n_gets']} 次 get，Σ {hier['sum_keys']:,} keys，"
@@ -606,6 +633,8 @@ def render_md(res, files, opts):
     if pat["multi"]:
         L.append(f"- 跨 rank need 模式（{pat['multi']} 个 multi-rank 请求）："
                  f"各 rank tokens 相同 {pat['identical']}（→ 复制形态）；"
+                 f"相同-仅推断（缺 DELAYING_FREE 参照，相同≠全量）"
+                 f"{pat['identical_infer']}；"
                  f"互补（Σ ≈ 实测 prompt）{pat['complementary']}（→ 分片形态）；"
                  f"其他 {pat['other']}")
     if rr["expected"] is not None:
@@ -678,7 +707,8 @@ def render_md(res, files, opts):
     concl = [
         f"- 层级：1 get（众数 {hier['nkeys_mode']} keys）→ 1 key = {bt} token "
         f"× {fmt_bytes(hier['per_tok_a'])}/token = {fmt_bytes(hier['per_key_a'])}"
-        f"→ 单 get ≈ {hier['mode_get_frames']:,.0f} 个 {opts.frame_bytes // 1024}KB 帧。",
+        f"→ 单 get ≈ {fmt(hier['mode_get_frames'], ',.0f')} 个 "
+        f"{opts.frame_bytes // 1024}KB 帧。",
         f"- nkeys：众数 {hier['nkeys_mode']} / 均值 {nk['mean']:.1f}；"
         + (f"get_token_len 全量性 {nk['gtl']['ratio']:.0%}。"
            if nk["gtl"] else "get_token_len 缺失。"),

@@ -61,7 +61,7 @@ def run_clean(tmp):
     check(rr["closure_ok"] and rr["closure_diff"] == 0, "闭环应精确（差 0）")
     check(rr["verdict"].startswith("复制"), f"判定应为复制，实际 {rr['verdict']}")
     check(rr["pattern"]["identical"] == 42 and rr["pattern"]["multi"] == 42,
-          f"need 模式应 46 个请求全部相同，实际 {rr['pattern']}")
+          f"need 模式应 42 个请求全部相同，实际 {rr['pattern']}")
     # 每 rank 恒等
     check(rr["rank_equal"], "每 rank Σkeys 应恒等")
     per_rank = {rk: v["keys"] for rk, v in rr["rank_map"].items()}
@@ -92,7 +92,7 @@ def run_clean(tmp):
     # block 对账全过，锚例档值
     br = res["block_recon"]
     check(br["n_total"] == 42 and br["n_ok"] == 42,
-          f"block 对账应 46/46，实际 {br['n_ok']}/{br['n_total']}")
+          f"block 对账应 42/42，实际 {br['n_ok']}/{br['n_total']}")
     b1024 = br["buckets"][1024]
     b16384 = br["buckets"][16384]
     check(b1024["expected"] == 8 * 7 and b16384["expected"] == 12 * 109,
@@ -117,7 +117,7 @@ def run_sharding(tmp):
     check(rr["closure_ok"], f"分片模式闭环应精确，实际差 {rr['closure_diff']}")
     check(rr["verdict"].startswith("分片"), f"判定应为分片，实际 {rr['verdict']}")
     check(rr["pattern"]["complementary"] == 42 and rr["pattern"]["identical"] == 0,
-          f"need 模式应 46 个全部互补，实际 {rr['pattern']}")
+          f"need 模式应 42 个全部互补，实际 {rr['pattern']}")
     check("分片" in md, "报告应含分片判定")
     # 分片下 block 对账仍以整请求计（blocks = ceil(整请求 tokens/128)）
     check(res["block_recon"]["n_ok"] == 42, "分片模式 block 对账应全过")
@@ -177,12 +177,43 @@ def run_cli_smoke(tmp, clean_path):
             raise AssertionError(f"CLI 报告缺章节: {sec}")
 
 
+def run_no_df_equal_split(tmp):
+    """P2 检视意见回归：缺 DELAYING_FREE 实测参照时，"各 rank tokens 相同"
+    同样兼容等分分片（每 rank need = 全量/rank 数，闭环同样精确成立），
+    不得判复制——相同≠全量，应判证据不足。"""
+    path = os.path.join(tmp, "nodf_equal_split.log")
+    lines = []
+    # 4 rank 等分分片：全量 10000 token，每 rank need 2500（= 全量/4）
+    for rank in range(4):
+        lines.append(f"[KVC][NEED_TO_LOAD] ts=1.0 rank={rank} req=1 tokens=2500")
+        lines.append(f"[KVC][M_STORE_GET] ts=1.1 rank={rank} req=1 keys=20 "
+                     "size_mb=2.20 cost_ms=1.0")
+    # 注意：无任何 DELAYING_FREE 行
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    res, md = load_and_analyze(path)
+    rr = res["rank_recon"]
+    # Σ⌈2500/128⌉×4 = 20×4 = 80 == Σkeys 80：闭环精确（这正是闭环无区分力的实证）
+    check(rr["closure_ok"] and rr["observed"] == 80,
+          f"等分分片闭环应精确（80==80），实际 {rr['observed']} vs {rr['expected']}")
+    check(rr["pattern"]["identical"] == 0 and rr["pattern"]["identical_infer"] == 1
+          and rr["pattern"]["multi"] == 1,
+          f"无 df 参照的相同模式应记 identical_infer 而非 identical，实际 {rr['pattern']}")
+    check(not rr["verdict"].startswith("复制"),
+          f"缺 df 参照不得判复制（等分分片同样满足相同+精确闭环），实际 {rr['verdict']}")
+    check("证据不足" in rr["verdict"] and "相同" in rr["verdict"],
+          f"判定应为证据不足（缺实测 prompt 参照，相同≠全量），实际 {rr['verdict']}")
+    check("相同-仅推断" in md and "缺 DELAYING_FREE 实测参照" in md,
+          "报告应呈现推断语义与降级注明，而非复制定性")
+
+
 def run_degenerate_inputs(tmp):
     """P3 检视意见回归：字段齐全、格式合法但值非法的脏输入不得崩溃（走降级/跳过）。"""
     path = os.path.join(tmp, "degenerate_prefill.log")
     lines = [
         "[KVC][M_STORE_GET] ts=1.000000 rank=0 req=1 keys=2 size_mb=21.41 cost_ms=1.0",   # 合法
         "[KVC][M_STORE_GET] ts=1.000100 rank=0 req=2 keys=0 size_mb=0.00 cost_ms=0.1",    # keys=0 -> 跳过
+        "[KVC][M_STORE_GET] ts=1.000150 rank=0 req=3 keys=5 size_mb=0.00 cost_ms=0.2",    # size_mb=0 -> 跳过（值非法，P3 检视意见）
         "[KVC][LOOKUP] ts=1.000200 rank=0 req=1 key_tokens=128 key_bytes=12189696 nkeys=2",  # 合法
         "[KVC][LOOKUP] ts=1.000300 rank=0 req=1 key_tokens=0 key_bytes=100 nkeys=1",     # key_tokens=0 -> 跳过
         "[KVC][NEED_TO_LOAD] ts=1.000400 rank=0 req=1 tokens=0",                          # tokens=0 -> 保留（闭环归因用）
@@ -202,7 +233,8 @@ def run_degenerate_inputs(tmp):
 
     ov = res["overview"]["counts"]
     chk(ov["gets"] == 1 and ov["lookups"] == 1,
-        f"keys<=0 的 GET 与 key_tokens<=0 的 LOOKUP 应被跳过，实际 {ov}")
+        f"keys<=0 与 size_mb<=0 的 GET、key_tokens<=0 的 LOOKUP 应被跳过，实际 {ov}")
+    chk("size_mb<=0" in md, "size_mb=0 跳过应在降级注明中可见（keys<=0 或 size_mb<=0）")
     chk(ov["needs"] == 1, "tokens=0 的 NEED_TO_LOAD 应保留（闭环归因用）")
     chk(res["rank_recon"]["expected"] == 0 and not res["rank_recon"]["closure_ok"],
         "零 token need 应产生闭环失败（归因）而非崩溃")
@@ -230,6 +262,7 @@ def main():
         run_jitter_caliber(tmp)
         run_cli_smoke(tmp, clean_path)
         run_degenerate_inputs(tmp)
+        run_no_df_equal_split(tmp)
     print("ALL REGRESSION CHECKS PASSED")
 
 

@@ -61,6 +61,7 @@ kpbot uninstall global codex
 
 技能计数区分三个口径，不能将清单条目数等同于递归可见的技能文档数。
 以下计数来自三次独立的空目录安装。主干 `e2a0de84` 已含 `kpbot-pr-maintainer`，`4e3a8b1a` 加入了 `kpbot-cannlab-webide`（`Plugins` 树 `27e5ab95`）。本 PR 在 `4e3a8b1a` 上加入绘图与 Host 验证两个技能。
+benchmark-webarena-protocol 合入时快照基线为 `f1fb981e plus benchmark-webarena-protocol`（357/404/467）；其后主干又合入了多个 skill PR（七个 CubeSandbox create-path、vllm-eplb-deploy-validate、四个 code-optimizer 拆分等），快照已陈旧。kvc-kv-structure-analyzer PR 作为后合入方，在 `618dc4ec` 基线上重新安装核对，当前快照实测为 `manifest_skills=370` / `installed_skill_documents=416` / `source_skill_documents_before_exclusions=479`（`618dc4ec` 加入 `kptools-kv-structure-analyzer` 后）。本批 kvc 技能 PR（!493/!495/!498/!499）同基线各 +1 技能、实测同一组计数；同批 PR 无论先后，最后合入的 PR 应按文末协议在新的目标基线上重新安装、核对三个计数。
 
 | 口径 | `e2a0de84` | `4e3a8b1a`（含 WebIDE） | 加入本 PR |
 | --- | ---: | ---: | ---: |

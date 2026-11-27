@@ -53,8 +53,12 @@ req= 可能冲突，跨节点请逐文件分析）。
 [KVC][NEED_TO_LOAD] ts=1.001100 rank=3 req=17 tokens=6272
 ```
 
-同一请求**每个 rank 各一行**。跨 rank 模式是判别依据：各 rank tokens 相同 → 复制；
-各 rank tokens 互补（Σ ≈ 实测 prompt tokens）→ 分片。
+同一请求**每个 rank 各一行**。跨 rank 模式是判别依据，但**须有实测 prompt 参照**
+（DELAYING_FREE 的 tokens）才能定性：各 rank tokens 相同且实测参照佐证"相同 = 全量"
+→ 复制；各 rank tokens 互补（Σ ≈ 实测 prompt tokens）→ 分片。**无实测参照时，
+"各 rank tokens 相同"不构成复制证据**——该形态同样兼容等分分片（每 rank
+need = 全量 ÷ rank 数，闭环同样精确成立），分析器此时只记"相同-仅推断"并判
+"证据不足（缺实测 prompt 参照，相同≠全量）"。
 
 ### 2.4 `[KVC][GET_TOKEN_LEN]` — 每 get 的实际获取范围（全量性检查）
 
