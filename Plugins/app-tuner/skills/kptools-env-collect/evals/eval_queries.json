@@ -1,0 +1,23 @@
+{
+  "skill_name": "kptools-env-collect",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    { "id": "EC-01", "prompt": "采集一下这台服务器的环境信息，做个完整基线", "should_trigger": true },
+    { "id": "EC-02", "prompt": "看看 CPU 型号、频率、缓存和 NUMA 拓扑", "should_trigger": true },
+    { "id": "EC-04", "prompt": "看一下磁盘设备、IO 调度器和 NVMe SMART 信息", "should_trigger": true },
+    { "id": "EC-07", "prompt": "采集软件包清单、Python 依赖和 CANN 版本", "should_trigger": true },
+    { "id": "EC-14", "prompt": "一次性导出整机硬件、OS、软件包和中断的基线快照", "should_trigger": true },
+    { "id": "EC-15", "prompt": "做环境快照，CPU、内存、磁盘、网卡、BIOS 全都要", "should_trigger": true },
+    { "id": "EC-16", "prompt": "采集服务器平台配置清单，用于调优前留档", "should_trigger": true },
+    { "id": "EC-03", "prompt": "检查 HugePages 和 THP 透明大页配置", "should_trigger": false, "note": "单一 OS 大页检查，routes to kptools-os-collector" },
+    { "id": "EC-05", "prompt": "查看网卡 RSS RPS 配置和中断绑核", "should_trigger": false, "note": "单一网络配置检查，routes to kptools-network-collector" },
+    { "id": "EC-06", "prompt": "查一下 BIOS 版本、Power Profile 和 SMT 状态", "should_trigger": false, "note": "单一 BIOS 检查，routes to kptools-bios-collector" },
+    { "id": "EC-08", "prompt": "看看网卡中断亲和性和 smp_affinity 分布", "should_trigger": false, "note": "单一中断亲和检查，routes to kptools-network-collector" },
+    { "id": "EC-09", "prompt": "采集 30 秒系统 CPU 利用率和磁盘 IO 趋势", "should_trigger": false, "note": "运行期时间序列，routes to kptools-nmon" },
+    { "id": "EC-10", "prompt": "看看进程线程在哪些核上运行、上下文切换多不多", "should_trigger": false, "note": "routes to kptools-proc-collector" },
+    { "id": "EC-11", "prompt": "查一下 NPU 实时利用率、温度和 HBM 占用", "should_trigger": false, "note": "routes to kptools-ascend-smi" },
+    { "id": "EC-12", "prompt": "采集这个 Python 进程的火焰图和热点函数", "should_trigger": false, "note": "运行期 profiling，不属于环境信息采集" },
+    { "id": "EC-13", "prompt": "分析这份 NPU profiling trace 的 Host 下发耗时", "should_trigger": false, "note": "routes to kptools-ascend-profiling-host-dispatch" }
+  ]
+}
