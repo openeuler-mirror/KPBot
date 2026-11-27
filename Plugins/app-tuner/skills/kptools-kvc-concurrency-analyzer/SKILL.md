@@ -18,7 +18,9 @@ compatibility: >
   本地 Windows/Linux，Python 3.8+ 纯标准库（无第三方依赖）；输入为已回传本地的
   扫参采集根目录（远端采集/打点部署不在本 skill 范围）；输入格式 v0 为推断格式，
   行级字段以打点部署（kptools-tpsplit-log-trace）与 kptools-kvc-engine-log-collect
-  定稿为准对齐（见 references/input-format.md）。
+  定稿为准对齐（见 references/input-format.md）。上游 kptools-kvc-engine-log-collect
+  为同批 MR !495——若本 MR 先合入，master 上该上游暂缺，采集入口等 !495 合入
+  后可见（合入顺序敏感，见 PR 描述声明）。
 metadata:
   skill_type: tool_assisted
   category: diagnostics
@@ -181,4 +183,6 @@ ROOT/                     # 一轮扫参的采集根目录
 数据从采集到本 skill 的典型链路：kptools-kvc-engine-log-collect 按并发档各收一轮
 （kvc_\<场景\>_\<机器标识\>.tar.gz，log/\<轮次\>/ 布局，prefill 过滤件含
 TTFT_DEBUG m_store_get/nkeys 打点行）→ 回传本地后按 `references/input-format.md`
-转成 conc\<N\>/ 多档目录 → 本 skill 出并发弹性报告。
+转成 conc\<N\>/ 多档目录 → 本 skill 出并发弹性报告。注：kptools-kvc-engine-log-collect
+为同批 MR !495，合入前 master 暂缺（合入顺序声明见 PR 描述；!495 未合入期间，
+按 references/input-format.md 的 v0 布局自备/自构数据不受影响）。

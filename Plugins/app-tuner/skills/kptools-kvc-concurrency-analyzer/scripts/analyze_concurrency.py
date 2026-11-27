@@ -348,29 +348,36 @@ def analyze_cross(levels, opts):
         f["verdict"] = "不成立"
 
     # --- 池化拟合 + 两工作区分界 ---
-    all_sizes, all_costs, all_keys, all_ranks_sizes = [], [], [], []
-    for lv in levels.values():
-        for r in lv["rows"]:
-            all_sizes.append(r["size_mb"])
-            all_costs.append(r["cost_ms"])
-            if r["keys"]:
-                all_keys.append(r["keys"])
+    # 池化 per-key 必须同源配对：keys 与 cost 若各自无条件汇集，任一行缺 keys 时
+    # zip 会把别的行的 cost 配到这行的 keys 上，斜率/分界静默失真——缺 keys 的行
+    # 整行剔除、同源配对，并在 warnings 注明降级（与单档 has_keys 同语义）
+    all_rows = [r for lv in levels.values() for r in lv["rows"]]
+    all_sizes = [r["size_mb"] for r in all_rows]
+    all_costs = [r["cost_ms"] for r in all_rows]
+    keys_rows = [r for r in all_rows if r["keys"]]
+    if keys_rows and len(keys_rows) < len(all_rows):
+        res["warnings"].append(
+            f"池化 per-key 拟合只用含 keys 字段的 {len(keys_rows)}/{len(all_rows)} 行"
+            "（缺 keys 的行不参与每 key 斜率与两工作区分界）")
     pooled = {}
     pfit = robust_fit(all_sizes, all_costs)
     if pfit:
         slope, intercept, r2, n_used = pfit
         pooled = {"bw": 1.0 / slope if slope > 0 else None,
                   "fixed": intercept, "r2": r2, "n": n_used}
-    kfit = robust_fit(all_keys, all_costs) if all_keys else None
-    if kfit:
-        pooled["perkey_slope"] = kfit[0]
-        pooled["perkey_fixed"] = kfit[1]
+    if keys_rows:
+        kfit = robust_fit([r["keys"] for r in keys_rows],
+                          [r["cost_ms"] for r in keys_rows])
+        if kfit:
+            pooled["perkey_slope"] = kfit[0]
+            pooled["perkey_fixed"] = kfit[1]
     res["pooled"] = pooled
 
     boundary = None
     if pooled.get("fixed") and pooled.get("perkey_slope"):
         b_keys = pooled["fixed"] / pooled["perkey_slope"]
-        perkey_mb_med = median([s / k for s, k in zip(all_sizes, all_keys)]) if all_keys else None
+        perkey_mb_med = median([r["size_mb"] / r["keys"] for r in keys_rows]) \
+            if keys_rows else None
         b_mb = b_keys * perkey_mb_med if perkey_mb_med else None
         boundary = {"keys": b_keys, "mb": b_mb, "perkey_mb_med": perkey_mb_med,
                     "fixed_ms": pooled["fixed"], "perkey_slope": pooled["perkey_slope"],
@@ -616,10 +623,15 @@ def render_md(root, levels, cross, opts):
         concl.append(f"公式{verdict}：先归因（见 §1 归因表）"
                      "——存在排队/拥塞/调度耦合，两工作区与封顶结论暂缓。")
     if tp["capped"]:
+        # 与 --max-streams 路径同款 None 过滤：streams 可为 None 的档不参与
+        # max()（float 与 None 比较抛 TypeError，单档坏数据不得在渲染期杀死整报告）
+        streams_vals = [lv["streams"] for lv in levels.values()
+                        if lv["streams"] is not None]
+        peak_txt = fmt(max(streams_vals)) if streams_vals else "-"
         concl.append(f"聚合吞吐封顶于 {tp['cap_level']}；在传流数峰值 "
-                     f"{fmt(max(lv['streams'] for lv in levels.values()))} —— "
-                     "与结构上限（活跃 rank × 每卡 1 流）对齐后再判断余量"
-                     "（结构上限需结构侧证据确认，rank 利用率表可佐证）。")
+                      f"{peak_txt} —— "
+                      "与结构上限（活跃 rank × 每卡 1 流）对齐后再判断余量"
+                      "（结构上限需结构侧证据确认，rank 利用率表可佐证）。")
     elif len(levels) >= 2:
         concl.append("聚合吞吐未封顶，继续加并发仍有收益空间。")
     if b and cross["formula"]["holds"]:

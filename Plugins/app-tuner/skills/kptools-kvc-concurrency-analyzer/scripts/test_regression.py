@@ -11,6 +11,10 @@
          计数入 warnings（检视 P3）
   probe-finegrained：细粒度档序 4,6,8,10 平台后 → 封顶必须判出（检视 P3，
          旧"并发翻倍"前置在此档序永不触发）
+  probe-mixed-keys：conc4 缺 keys + conc8 有 keys → 池化 per-key 必须同源配对，
+         错位 zip 的斜率/分界失真必须消除（检视 P2）
+  probe-streams-none：streams=None 档 + 封顶路径 → 渲染期 TypeError 必须消除
+         （检视 P3，与 --max-streams 路径同款 None 过滤）
 """
 import os
 import subprocess
@@ -121,7 +125,10 @@ def run_dirty(tmp):
     # 脏数据下报告仍可渲染，且结论含"先归因"字样
     md = ac.render_md(root, levels, cross, OptsWithDefaults())
     check("先归因" in md or "先修扫参设计" in md, "结论必须先归因，不直接给管道结论")
-    check("成立" not in md.split("## 6")[1].split("-")[0] or True, "")
+    # 措辞锚定完整短语"公式判定：成立"——"不成立/不可比/不可判定"均不含该子串，
+    # 不得用 `or True` 中性化本条守护（脏数据下报告不得给成立结论）
+    check("公式判定：成立" not in md,
+          "脏数据下报告不得输出『公式判定：成立』")
     return root
 
 
@@ -217,6 +224,64 @@ def run_probe_finegrained(tmp):
           f"应封顶于 conc8（其后 conc8→10 增长 <3%），实际 {tp['cap_level']}")
 
 
+def run_probe_mixed_keys(tmp):
+    """P2 探针（检视意见）：conc4 缺 keys、conc8 有 keys（真斜率 0.889 ms/key、
+    12 MB/key）→ 池化 per-key 必须同源配对——修复前 all_keys 与 all_costs 长度
+    不等、zip 把 conc4 的 cost 配到 conc8 的 keys 上（两档 cost 序列不同时斜率
+    静默失真），分界随之失真。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("mixed-keys: " + msg)
+
+    root = os.path.join(tmp, "mixed_keys")
+    # conc4 缺 keys，cost 序列与 conc8 刻意不同（5j+2），错位配对时斜率会变成 ~5
+    rows4 = [f"[KVC][M_STORE_GET] ts={i} rank={i} "
+             f"size_mb={100.0 + i * 10} cost_ms={5.0 * i + 2.0}"
+             for i in range(30)]
+    write_level(root, "conc4", rows4)   # 缺 keys 字段（目录按 conc 升序排在前面）
+    # conc8 有 keys：0.889 ms/key、12 MB/key（cost = 0.889*keys + 1.0）
+    rows8 = [f"[KVC][M_STORE_GET] ts={100 + i} rank={i} keys={i + 1} "
+             f"size_mb={12.0 * (i + 1)} cost_ms={0.889 * (i + 1) + 1.0}"
+             for i in range(30)]
+    write_level(root, "conc8", rows8)
+    levels, cross = ac.analyze(root, OptsWithDefaults())
+    pooled, b = cross["pooled"], cross["boundary"]
+    check(pooled.get("perkey_slope") is not None
+          and abs(pooled["perkey_slope"] - 0.889) / 0.889 < 0.05,
+          f"池化每 key 斜率应 ≈0.889（同源配对，错位配对会得到 ~5.0），"
+          f"实际 {pooled.get('perkey_slope')}")
+    check(b is not None and abs(b["perkey_mb_med"] - 12.0) < 0.01,
+          f"perkey_mb_med 应 ≈12 MB/key，实际 {b and b['perkey_mb_med']}")
+    warn = "\n".join(cross["warnings"])
+    check("池化 per-key 拟合只用含 keys 字段的 30/60 行" in warn,
+          f"缺 keys 行剔除必须进 warnings，实际: {warn}")
+    md = ac.render_md(root, levels, cross, OptsWithDefaults())
+    check("两工作区分界" in md, "mixed-keys 报告应完整渲染")
+
+
+def run_probe_streams_none_guard(tmp):
+    """P3 探针（检视意见）：封顶结论路径 max(streams) 带 None 过滤（与
+    --max-streams 路径对齐），streams=None 的档不得在渲染期 TypeError 杀死整报告。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("streams-none: " + msg)
+
+    root = os.path.join(tmp, "streams_none")
+    sys.argv = ["x", root, "--levels", "4,8", "--active-ranks", "3,5",
+                "--util", "0.90,0.995"]
+    gd.main()
+    sys.argv = ["x"]
+    levels, cross = ac.analyze(root, OptsWithDefaults())
+    cross["throughput"]["capped"] = True          # 强制走封顶结论路径
+    cross["throughput"]["cap_level"] = "conc4"
+    first = next(iter(levels.values()))
+    first["streams"] = None                      # 注入无 streams 档
+    md = ac.render_md(root, levels, cross, OptsWithDefaults())  # 不得抛 TypeError
+    check("在传流数峰值" in md, "封顶结论行必须存在")
+    peak_line = [ln for ln in md.splitlines() if "在传流数峰值" in ln][0]
+    check("-" in peak_line, f"全档 streams=None 时峰值应输出'-'，实际: {peak_line}")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="kvc_regr_") as tmp:
         clean_root = run_clean(tmp)
@@ -225,6 +290,8 @@ def main():
         run_probe_degenerate(tmp)
         run_probe_invalid_lines(tmp)
         run_probe_finegrained(tmp)
+        run_probe_mixed_keys(tmp)
+        run_probe_streams_none_guard(tmp)
     print("ALL REGRESSION CHECKS PASSED")
 
 
