@@ -1,0 +1,85 @@
+# 用例：tier A —— zipnn-bench-protocol 五个脚本的契约、静态纪律与桩驱动流程
+#
+# 覆盖（run.sh + test_scripts.py）：
+#   static  bash -n / ast.parse 语法；SKILL.md frontmatter 与目录一致、references
+#           链接可解析且无孤儿分册、scripts 全部在 SKILL.md 有登记；torch.load 固定
+#           weights_only=True（.pt 是 pickle，任意对象反序列化风险）；脚本内不得出现
+#           个人 home 路径与私网地址；argparse 不得内置绝对路径默认值；--synthetic
+#           必须显式选择（不得有默认值）；绑核与线程数两个口径都被处理；以及 10 项
+#           评审修复的回归看护（聚合平均带宽是速率不是秒、时延等效带宽为 MiB 口径、
+#           合成负载按 itemsize 换算并真正转 dtype、整型死路径不入分派表、无损门禁
+#           逐字节、worker 绑核在 try 内且父进程带超时收集、all-physical 与掩码取
+#           交集、聚合带宽来自同步窗口、type=0 回退按「流×块」统计）
+#   unit    bench_zipnn：dtype 别名归一化、整型死路径以退出码 2 拒绝、byte 路径无损
+#           判定不依赖 torch、位精确门禁（+0.0/−0.0 判失败、同位模式 NaN 判通过）、
+#           CLI 失败模式（缺负载 / .bin 未给 --dtype / 数据不存在）
+#           prepare_data：熵公式（均匀 8.0 / 单符号 0.0 / 二元 1.0）、
+#           reorder16/reorder32 与 C 侧位公式逐位对齐、平面分流可无损交织回去、
+#           DISPATCH 与 zipnn.py 分派一致（且不含整型死路径）、常值与均匀随机数据的
+#           逐 chunk 估算、type=0 回退按「流×块」粒度判定（近随机流每块回退而常值流
+#           不回退，按整块合计会漏报）
+#           parallel_bandwidth：CPU 规格展开（范围/列表/all/all-physical）、非法与
+#           不可用 CPU 报错、SMT 兄弟核冲突检测、all-physical 不含兄弟核且与 affinity
+#           掩码取交集（打桩 online_cpus/read_siblings，与本机亲和解耦）、驻留估算的
+#           副本系数（1 + 2×workers）
+#           lat_breakdown：p50/p90 分位、num_buf=1 header 解析契约
+#           （byte_reorder/bit_reorder/log2(chunk) 的 128KB 上限/original_len）
+#   loop    以桩 bench_zipnn.py 驱动 loop_bench.sh：单配置 N 轮与 JSON 聚合、
+#           A/B 模式 ABBA 平衡顺序、配对比值计算、在计时进程内校验 zipnn 与
+#           zipnn_core **两者**的来源（两树共用同一已安装 C 扩展时判 A/B 无效）、
+#           不含 zipnn 的 variant 必须 WARN 且非零退出、无损校验失败为硬门禁
+#           （非零退出 + 失败轮次排除出汇总与配对比值）、复用 -o 目录只汇总本次
+#           运行的轮次、参数错误路径（单个 variant / 3 个及以上 variant / 非数字 -r /
+#           缺 skill 目录 / 未知选项）
+#
+# 运行：
+#   bash skills/zipnn-bench-protocol/cases/script-contract/run.sh
+#   # 产物 results/result.json；退出码 0 = 全部通过
+#
+# 说明：tier A（纯逻辑/桩驱动，python3+bash 标准库；numpy 存在时加测熵与位重排，
+#       torch+zipnn 存在时加测端到端冒烟与位精确门禁，缺失自动 skip）。
+#       已在四种环境验证全绿：正常、taskset 受限 affinity、无 torch、无 numpy+torch
+#       （HAVE_* 用真实 import 判定，find_spec 会对"存在但导入失败"的包误判）。
+
+name: script-contract
+skill: zipnn-bench-protocol
+tier: A
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: static_ran
+    op: gte
+    expect: 24
+  - type: json_field
+    file: results/result.json
+    field: static_failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: unit_ran
+    op: gte
+    expect: 37
+  - type: json_field
+    file: results/result.json
+    field: unit_failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: loop_ran
+    op: gte
+    expect: 20
+  - type: json_field
+    file: results/result.json
+    field: loop_failures
+    expect: 0

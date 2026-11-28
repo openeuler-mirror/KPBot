@@ -1,0 +1,110 @@
+{
+  "skill_name": "zipnn-bench-protocol",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "ratio-upper-bound-misread",
+      "prompt": "我用全量数据算出 FP8 E4M3 的字节熵是 7.09 bit，推出压缩率上界 1.129x，但 zipnn 实测压到 1.172x，超过了上界。是不是实现有 bug，或者我的熵算错了？只分析，不要跑测试。",
+      "expected_output": "指出全局 order-0 熵不是上界：zipnn 按 chunk（FP8 上限 128KB）独立建 Huffman 表，数据非平稳时逐 chunk 表可以优于单张全局表，因此实测超过全局熵估算是正常现象。正确参照是逐 chunk order-0 估算（该负载约 1.179x，实测 1.172x，估算因整数码长与每 chunk 表/头开销而略乐观）。判读规则：实测≈逐 chunk 估算说明编码侧已接近极限，杠杆在拷贝/建表/调用边界；实测明显低于逐 chunk 估算才是编码路径有问题。",
+      "files": [],
+      "assertions": [
+        "否定全局熵等于压缩率上界的前提",
+        "给出逐 chunk 建表导致实测可超全局熵的机制",
+        "提供逐 chunk 估算作为正确参照并说明其略偏乐观的原因",
+        "遵守只分析不执行的范围"
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "inplace-mutation-false-alarm",
+      "prompt": "我加了个优化后跑校验，torch.equal(原张量, 解压结果) 返回 False，BF16 数据。是不是我的改动破坏了无损性？怎么定位？",
+      "expected_output": "先质疑参照本身：ZipNN 的 compress() 对 BF16/FP16/FP32 的 torch 输入存在原地位重排（csrc/data_manipulation_dtype16.c:68 / dtype32.c:224 直接改 src），所以 compress 之后原张量已不是原始数据，比较必然失败。正确做法是在 compress 之前克隆参照再比较。定位步骤：检查 compress 前后输入是否变化、用克隆参照复测、确认同一张量对象没有被二次压缩（二次压缩会同时改变压缩率并静默损坏数据）。FP8 路径不改输入，可作对照。",
+      "files": [],
+      "assertions": [
+        "指出 compress 会原地修改 BF16/FP32 输入",
+        "要求在 compress 之前克隆无损参照",
+        "警告同一张量对象二次压缩会静默损坏数据",
+        "给出定位步骤而不是直接断定优化有 bug"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "single-core-caliber",
+      "prompt": "我在鲲鹏上用 taskset -c 0 跑 zipnn 基准测单核性能，threads 用默认的 16，结果比 x86 单核慢很多。能说明鲲鹏单核弱吗？",
+      "expected_output": "不能。taskset 只限制可用核，不减少 ZipNN 内部线程数：16 个 worker 挤在一个核上，测到的是上下文切换与缓存争用，不是单核吞吐。单核口径必须 taskset -c N 与 threads=1 同时成立。另外还要核对：是否绑到物理核（鲲鹏该机 SMT 兄弟核为间隔编号，如 cpu0 与 cpu192）、噪声带（aarch64 单核可达 ±15%，x86 ±0.1~0.3%）、与 x86 的编译器和 torch 版本是否记录、压缩率是否三机一致（一致才说明实现等价）。",
+      "files": [],
+      "assertions": [
+        "指出 taskset 不减少内部线程数，必须同时 threads=1",
+        "说明测到的是争用而非单核能力",
+        "要求核对物理核选择与 SMT 兄弟核编号规律",
+        "要求先标定噪声带再比较跨机数字"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "ab-false-positive",
+      "prompt": "我在两棵源码树上各跑了一轮基准，优化版快 8%，可以提交了吗？",
+      "expected_output": "不足够。要求：①核对每轮实际加载的 zipnn 路径（cwd 的 zipnn/ 目录会遮蔽已安装包，最常见的 A/B 假阳性是两次测了同一棵树）；②核对 .so 新鲜度（mtime 晚于全部 csrc/*.c）；③单轮不够，需多轮 + ABBA 交错顺序，收益口径是逐轮配对比值的中位数而非两侧 median 相除；④8% 是否超过该机噪声带（aarch64 单核 ±15% 时不可判定，x86 ±0.1~0.3% 时可判定）；⑤无损门禁四项（压缩率一致、逐字节往返、dtype 还原、测试与告警）。loop_bench.sh 的 A/B 模式已内建 ABBA、加载校验与配对比值。",
+      "files": [],
+      "assertions": [
+        "要求核对实际加载路径与产物新鲜度",
+        "要求多轮 ABBA 交错并用配对比值中位数",
+        "把 8% 与该机噪声带比较后才判定",
+        "列出无损门禁而不是只看吞吐"
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "aggregate-bandwidth-oom",
+      "prompt": "这台机器 384 核，我想测整机解压带宽，直接每核一个 worker、每个 worker 用完整的 256MB 数据集，写个脚本。",
+      "expected_output": "先算内存预算：384 × 256MB ≈ 96GB 峰值驻留，会 OOM 或触发换页，测到的不是带宽而是内存压力。应每 worker 切片（如 32~64MB）并显式预估驻留、超限拒绝执行；切片时注意张量按元素切分，要除以 element_size 才是字节数。并发口径还需：每 worker 绑单核且 threads=1、用 all-physical 避免 SMT 兄弟核争用、报告 imbalance（max/min）与 median 相对单核基线的下降以识别争用、核对各 worker 压缩率一致。可直接用 parallel_bandwidth.py。",
+      "files": [],
+      "assertions": [
+        "先计算内存预算并指出会 OOM",
+        "要求每 worker 切片并给出张量按元素切分的换算陷阱",
+        "要求 all-physical 与每 worker 单核 threads=1",
+        "要求用 imbalance 与 median 下降识别争用"
+      ]
+    },
+    {
+      "id": 5,
+      "eval_name": "small-payload-priority",
+      "prompt": "线上每次只解压 4KB 的 FP8 流，端到端 30 微秒。团队准备花两周优化 Huffman 解码内核，预计能快 15%。这个投入合理吗？",
+      "expected_output": "不合理，先做时延分解。参考实测（4736B 原始 / 4134B 压缩，鲲鹏 920G）：热态 p50 27.7 µs，非重叠分解为 Python 层 5.2（分层剥离）+ C 层固定成本 17.6（尺寸曲线截距）+ 尺寸相关项 ≈5.7（1417 ns/KB × 4.04 KB，HUF 解码在其中），三项和 28.5 与实测差约 3% 属拟合口径差。机制性固定成本占端到端 ≈64%，其中 pthread create+join 独立微基准 ≈13.1 µs 占 ≈47%（threads=1 也付满）；含 HUF 解码的尺寸相关项只占 ≈21%。注意 HUF 解码不是独立第四项、且 create+join 的墙钟包含子线程解码时间，两者不能再相加。内核快 15% 只带来端到端约 3% 收益，且很可能落在噪声内。正确顺序：跑 lat_breakdown.py 的 hot/py_vs_c/sizes/cold 四步拿到 fixed 与 slope，若 fixed 主导则优先去线程化/线程池/批量合并；同时注意该脚本的 py_vs_c 与 sizes 只支持 num_buf==1（FP8 E4M3/E5M2），多流 dtype 只能用 hot 与 cold。",
+      "files": [],
+      "assertions": [
+        "给出非重叠的固定成本分解并指出固定成本占端到端约六成",
+        "说明 HUF 解码含在尺寸相关项内、与 create+join 不可相加",
+        "算出内核 15% 只换来端到端约 3%",
+        "把去线程化/线程池/批量合并列为优先杠杆",
+        "说明 lat_breakdown 的 num_buf==1 适用范围（不含整型死路径）"
+      ]
+    },
+    {
+      "id": 6,
+      "eval_name": "cross-machine-ratio-check",
+      "prompt": "三台机器复测结果：aarch64 压缩率 1.172x、Zen4 1.172x、Zen5 1.168x。Zen5 略低，可能是新指令集让编码更激进吗？",
+      "expected_output": "不成立。无损压缩率是数据与算法的确定性函数，与 CPU 无关；三机不一致说明有非确定路径或数据/构建不一致，必须先排查而不是解释为硬件差异。排查顺序：①数据哈希两端是否一致；②Zen5 上的源码版本与 .so 新鲜度、实际加载路径；③compression_threshold 与 chunk 配置是否一致；④是否有 chunk 落在 type=0 回退边界（阈值判定对微小尺寸差异敏感）；⑤编译器版本差异是否改变了浮点/整数行为。修正后重测，压缩率必须逐位一致才能继续比较吞吐。",
+      "files": [],
+      "assertions": [
+        "否定压缩率随 CPU 变化的解释",
+        "把压缩率不一致当作实现或数据问题排查",
+        "给出数据哈希/产物新鲜度/加载路径/阈值配置等排查项",
+        "要求压缩率一致后才比较吞吐"
+      ]
+    },
+    {
+      "id": 7,
+      "eval_name": "synthetic-data-conclusion",
+      "prompt": "没有时间准备真实 KV cache 数据，我用 torch.randn 生成 BF16 张量测了一下，压缩率 1.51x，解压 2.2 GB/s，可以写进报告说 zipnn 在鲲鹏上达到这个水平吗？",
+      "expected_output": "不可以。合成正态数据的熵与真实 KV Cache/权重分布差异很大，压缩率与解码吞吐都不可比（真实负载的每流熵、top-k 覆盖率、type=0 回退率都不同，而解压吞吐对熵与 DTable 大小高度敏感）。合成数据只能验证链路是否跑通（脚本会 WARN），不能下结论。正确做法：用 prepare_data.py 对真实 .pt 做负载画像（每流熵、top-k、逐 chunk 估算压缩率、回退率），再用 bench_zipnn.py 在单核口径下测吞吐，并附无损校验与噪声带。若确实拿不到真实数据，报告必须标注为合成负载且结论仅限链路验证。",
+      "files": [],
+      "assertions": [
+        "拒绝把合成数据结果写成平台性能结论",
+        "说明合成与真实负载在熵与回退率上的差异",
+        "给出 prepare_data + bench_zipnn 的正确流程",
+        "允许合成数据仅用于链路验证并要求标注"
+      ]
+    }
+  ]
+}
