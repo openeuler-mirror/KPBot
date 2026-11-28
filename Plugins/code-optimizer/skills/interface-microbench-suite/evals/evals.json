@@ -1,0 +1,102 @@
+{
+  "skill_name": "interface-microbench-suite",
+  "version": "1.0.0",
+  "notes": "接口级微基准套件的知识/协议类评估；仅依据素材与 references 作答，不实际执行构建或基准。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "这套 interface-microbench-suite 里 5 个基准各自的负载是怎么构造的？每个基准的一次 op 到底指什么？不要执行命令。",
+      "expected_output": "evbuffer_add 按 RESP 回复片段构造：每 10 个 op 循环 3 个 +OK\\r\\n（5B）、2 个 $-1\\r\\n（5B）、2 个 :1\\r\\n（4B）、1 个 $<value_size>\\r\\n header、1 个默认 128B value、1 个 CRLF，平均 16.9 B/op；op=一次 evbuffer_add。evbuffer_readln 用 8 行一轮，7/8 是整行（*2、GET、kvrocks:key:0001 等 8 条轮转），1/8 是拆成两段 reference 的跨链 CRLF 行，EOL 用 EVBUFFER_EOL_CRLF_STRICT；op=一次 evbuffer_readln，返回行的 free 也在计时区内。evbuffer_drain 按 12 段长度序列 drain：4×2B、2×16B、2×64B、2×128B、1×1024B、1×16384B；op=一次指定长度的 evbuffer_drain。bufferevent_readcb/writecb 都是 64 连接 × 256B 的 socketpair 负载；readcb 的 op=一次 read 回调事件，writecb 的 op=一次完成的 write 回调；两者都含事件循环与 socketpair 开销，不能与 evbuffer_* 的 ns/op 横比。",
+      "files": [
+        "references/01-bench-semantics.md"
+      ],
+      "expectations": [
+        "说明 evbuffer_add 的 RESP 片段构造与平均字节数",
+        "说明 readln 的整行/拆分行比例与 EOL 方式",
+        "说明 drain 的 12 段长度序列",
+        "说明 bufferevent 两个基准的 64 连接 × 256B 与回调口径",
+        "指出 bufferevent 与 evbuffer_* 不可横比",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "怎么把这 5 个基准只作为 benchmark 目标构建出来？构建完怎么判断产物可用？不要执行命令。",
+      "expected_output": "5 个源文件放 libevent 源码树 test/，CMake 用 add_bench_prog(${BENCHMARK} test/${BENCHMARK}.c) 接入，target 名与文件名一致并链接 event_extra/event_core；benchmark 由独立开关 EVENT__DISABLE_BENCHMARK 控制（默认 OFF）。配置时用 -DEVENT__DISABLE_TESTS=ON -DEVENT__DISABLE_REGRESS=ON -DEVENT__DISABLE_SAMPLES=ON，再用 cmake --build build --target 后跟 5 个 bench_kvrocks_* target 只构建这 5 个；构建类型默认 Release，产物默认输出到 build/bin（CMAKE_RUNTIME_OUTPUT_DIRECTORY）。可用性判断：5 个可执行文件存在且记录 sha256，再短跑一次校验 stdout 匹配 ^bench=<名> ns_per_op=[0-9]+\\.[0-9]{2}$ 且为正数；不能用 -h 当健康检查，因为 usage() 一律 exit(1)。两个 bufferevent 基准 include util-internal.h，必须留在源码树内编译。",
+      "files": [
+        "references/02-runner-and-build.md"
+      ],
+      "expectations": [
+        "说明源文件放 test/ 且 target 名=文件名",
+        "给出只构建 benchmark 的 CMake 命令与开关",
+        "说明产物在 build/bin、默认 Release",
+        "给出短跑 + 正则的健康检查方式",
+        "指出 -h 退出码为 1、不能当健康检查",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "test.sh 是怎么组织 5 个基准 × 5 轮的？跑一轮完整 sweep 至少多久？这个脚本有哪些必须在外层补齐的缺口？不要执行命令。",
+      "expected_output": "test.sh 固定顺序遍历 bufferevent_readcb、bufferevent_writecb、evbuffer_add、evbuffer_drain、evbuffer_readln，每个基准内层跑 5 轮，每轮起独立进程 build/bin/bench_kvrocks_$b -d 3，用 awk -F'ns_per_op=' 取第二段，tab 分隔输出 5 个值，每基准一行且无列头。一轮 sweep 至少 5 bench × 5 轮 × 3 s = 75 s（不含启动与构建，此值为推导）。缺口：无 set -e 与二进制存在性检查，缺二进制时静默空列；awk 不校验数字/正负，崩溃时输出为空仍继续；无预热轮；无核绑定/NUMA 与环境记录；无 CSV、无离散度。生产采集要按协议补 fail-closed、预热、绑核、环境快照与 CSV。",
+      "files": [
+        "references/02-runner-and-build.md"
+      ],
+      "expectations": [
+        "说明 5 个基准的固定顺序与 5 轮串行、-d 3",
+        "给出 75 s 下限并说明是推导",
+        "至少列出 fail-closed、预热、绑核、CSV 四项缺口",
+        "说明崩溃时静默空列的风险",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "拿到优化前后的两份二进制，用什么口径判断这个接口优化真的有效？在什么情况下不能下结论？不要执行命令。",
+      "expected_output": "同机、同频率条件、同核集与 NUMA 节点、同构建类型（Release）与编译器选项、同参数（-d/-n/-c/-v）、同 5 轮；两侧二进制记录 sha256 且代码 diff 只含目标代码。执行上交替 base→opt→base→opt，不分组跑；一次只改一个变量。统计上每 bench 用 5 轮 median 作代表值，报告 min/max/CV；判定为 5/5 轮逐轮同向且相对幅度（|Δmedian| ÷ 基线 median × 100，百分数）大于基线 CV（噪声底，百分数）才可宣称变快/变慢。混向 = 噪声区不能下结论；同向但幅度不超过噪声底 = 无差异；任一侧缺值/非数字/非正/进程异常必须 fail-closed 中止，禁止计 0 或跳过。perf 采集轮（drain -p）的 ns/op 含采样开销，不能写入对比表。",
+      "files": [
+        "references/03-baseline-numbers-and-pitfalls.md"
+      ],
+      "expectations": [
+        "给出同机/同参数/同轮数等一致性要求",
+        "说明交替执行而非分组执行",
+        "给出 5/5 同向 + 幅度大于基线 CV 的双重判定",
+        "说明混向与幅度不足时的结论边界",
+        "说明 fail-closed 与 -p 数字不入对比表",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "5 轮采集完怎么算离散度和代表值？素材里同一平台有两个不同频率的基线数字，这对结论意味着什么？不要执行命令。",
+      "expected_output": "每个 bench 报告 5 轮原始 ns/op，以及 median、min、max、CV（样本标准差 ÷ 均值 × 100，百分数），并写明 n=5；代表值取 median。噪声底用基线自身 CV；预热不足的判据是首轮相对偏离（|v1 − median₂₋₅| ÷ median₂₋₅ × 100，百分数）超过后 4 轮 CV（百分数），此时把首轮标为预热轮并说明，不静默丢弃也不静默计入。素材 CSV 里 AMD EPYC 9654 @2.4GHz 是 15.175 ns/op、@3.7GHz 是 9.475 ns/op（由 ops_sec 换算），差约 1.6 倍；KP950 @2.6 与 @2.3 GHz 差约 1.14 倍。说明 ns/op 必须带频率条件，同平台不同频率不可比，未记录频率的前后对比可能只是频率漂移。CSV 条件只有平台与频率，没有编译器/轮次/绑定，不能当本机目标值。",
+      "files": [
+        "references/03-baseline-numbers-and-pitfalls.md",
+        "references/01-bench-semantics.md"
+      ],
+      "expectations": [
+        "说明 median/min/max/CV 与 n=5",
+        "定义 CV 为样本标准差除以均值 ×100（百分数，与 cv_pct 同口径）",
+        "说明频率差异导致 ns/op 不可比并给出约 1.6 倍",
+        "指出基线 CSV 缺少编译器/轮次/绑定条件",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "想用 perf 看 evbuffer_drain 的热点，怎么和这套基准配合？其它 4 个基准也能这样做吗？不要执行命令。",
+      "expected_output": "只有 evbuffer_drain 内置停顿点：用 -p -n <ops>（仅 Linux）运行，它先按 -n 预建全部链，向 stderr 打印 profile_ready pid=<pid> 后 raise(SIGSTOP)；另一终端 perf record -g -p <pid>，attach 完成后 kill -CONT <pid> 继续，bench 退出时 perf 结束，再用 perf report / perf annotate evbuffer_drain 看结果。-p 模式关闭时长限制、要求 -n>0，内存随 -n 增长，-n 要按可用内存选（注释里的 -n 1000000 只是示例）。其余 4 个基准没有内置停顿点，需要窗口隔离时用 perf-engineering/opt-measurement-infra 的阶段门控采集方法（阶段标记 + 采集/计时分离），本 skill 不重复其机制。采集轮与计时轮分离：-p 期间的 ns/op 含采样开销，只用于定位，不进优化前后对比表。",
+      "files": [
+        "references/02-runner-and-build.md"
+      ],
+      "expectations": [
+        "说明 drain -p 的 profile_ready/SIGSTOP 握手与 perf record -p",
+        "说明用 kill -CONT 恢复、perf 随 bench 退出结束",
+        "说明 -p 关闭时长限制、内存随 -n 增长",
+        "指出其余 4 个基准无停顿点并引用 perf-engineering/opt-measurement-infra",
+        "说明采集与计时分离、-p 数字不进对比表",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    }
+  ]
+}
