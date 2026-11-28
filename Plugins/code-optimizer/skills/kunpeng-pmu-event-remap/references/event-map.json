@@ -7,7 +7,6 @@
       "model": "Kunpeng-920B",
       "aliases": ["鲲鹏920B", "鲲鹏 920B", "Kunpeng 920B"],
       "match": {
-        "cpu_implementer": "0x48",
         "cpu_part": null
       },
       "events": {
@@ -22,7 +21,7 @@
             "l1i_cache_miss_rate": "(R0001 - R102F) / R0014"
           },
           "source": "CPU 性能团队鲲鹏 920B 推荐采集口径（2026-11）",
-          "verification": "团队实测推荐口径"
+          "verification": "对照方法：① 构造已知 L1i 访问模式的微基准（代码足印远超 L1i 容量的循环），同窗口分别采集标准 L1-icache-load-misses 与 r0001/r102f/r0014 三事件，比较两口径 miss 率量级与趋势；② 以 arm-spe-analysis 的 SPE l1_miss 口径作独立证据交叉核对；③ 固定软件版本、绑核、交替复测。结论：CPU 性能团队 2026-11 实测认为标准口径与修正口径存在偏差，推荐按修正公式采集。"
         }
       }
     }

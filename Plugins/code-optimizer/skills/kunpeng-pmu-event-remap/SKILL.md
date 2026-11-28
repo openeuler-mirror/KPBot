@@ -49,7 +49,16 @@ lscpu
 grep -E "CPU implementer|CPU part" /proc/cpuinfo | sort -u
 ```
 
-以 `CPU implementer` / `CPU part` 与映射表 `match` 字段比对；无法确认时按未知型号处理。
+识别路径限制（如实声明）：
+
+- 当前仅支持 **lscpu Model name / 型号别名匹配**：将 `lscpu` 的 Model name 原样传给
+  `--model`，脚本做规范化包含匹配（大小写不敏感、忽略空格与连字符差异），
+  例如 `Kunpeng 920B`、`kunpeng-920b` 均可命中 `Kunpeng-920B` 条目。
+- `--cpu-part` 仅在条目填有 `match.cpu_part` 实值时可用；已收录条目该字段为
+  `null`（编码待确认）时，按 CPU part 查询会返回 `unknown_model`，属预期行为，
+  待编码确认回填后该路径自动生效。
+- **不得仅凭 `CPU implementer` 判定型号**：`0x48` 覆盖全部海思 SoC，无型号区分度。
+- 型号名也无法确认时按未知型号处理，不凭相近型号外推。
 
 ### 2. 查询修正映射
 

@@ -93,6 +93,37 @@ class TestQueryLogic(QueryTestBase):
         self.assertEqual(result["model"], "TEST-0xFFF")
         self.assertEqual(result["raw_encoding"], "0xff")
 
+    def test_alias_normalized_case_and_space(self):
+        for variant in ("test-alias", "TEST ALIAS", "Test_Alias"):
+            with self.subTest(variant=variant):
+                rc, out = self.run_main(["--model", variant, "--event", "cache-misses",
+                                         "--map", str(self.map_path), "--json"])
+                self.assertEqual(rc, 0)
+                self.assertEqual(json.loads(out)["model"], "TEST-0xFFF")
+
+    def test_lscpu_style_affixes_containment_hit(self):
+        rc, out = self.run_main(["--model", "HiSilicon TEST-0xFFF rev 2",
+                                 "--event", "cache-misses",
+                                 "--map", str(self.map_path), "--json"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(out)["model"], "TEST-0xFFF")
+
+    def test_prefix_only_query_does_not_hit(self):
+        # 查询串信息不足（仅为条目名前缀），不允许反向包含命中
+        rc, out = self.run_main(["--model", "TEST-0xFF", "--event", "cache-misses",
+                                 "--map", str(self.map_path), "--json"])
+        self.assertEqual(rc, 4)
+        self.assertEqual(json.loads(out)["status"], "unknown_model")
+
+    def test_null_cpu_part_never_matches(self):
+        data = json.loads(self.map_path.read_text(encoding="utf-8"))
+        data["models"][0]["match"]["cpu_part"] = None
+        self.map_path.write_text(json.dumps(data), encoding="utf-8")
+        rc, out = self.run_main(["--cpu-part", "0xfff", "--event", "cache-misses",
+                                 "--map", str(self.map_path), "--json"])
+        self.assertEqual(rc, 4)
+        self.assertEqual(json.loads(out)["status"], "unknown_model")
+
     def test_reliable_event_needs_no_remap(self):
         rc, out = self.run_main(["--model", "TEST-0xFFF", "--event", "LLC-load-misses",
                                  "--map", str(self.map_path), "--json"])
@@ -133,6 +164,34 @@ class TestShippedMap(unittest.TestCase):
 
     def setUp(self):
         self.data = q.load_map(SHIPPED_MAP)
+        self.human_doc = (SKILL_DIR / "references" / "pmu-event-map.md").read_text(encoding="utf-8")
+        self.skill_doc = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+
+    @staticmethod
+    def _squash(text):
+        return "".join(text.split())
+
+    def test_cross_document_consistency(self):
+        """公式三副本零漂移：JSON 中的 formula 与事件编码必须字面出现在
+        人读版 pmu-event-map.md 与 SKILL.md 当前收录表中（空白归一化后）。"""
+        human = self._squash(self.human_doc)
+        skill = self._squash(self.skill_doc)
+        for entry in self.data["models"]:
+            for event, record in entry.get("events", {}).items():
+                with self.subTest(model=entry["model"], event=event):
+                    for name, expr in record.get("formula", {}).items():
+                        self.assertIn(self._squash(expr), human,
+                                      "formula %s 未同步到 pmu-event-map.md" % name)
+                        self.assertIn(self._squash(expr), skill,
+                                      "formula %s 未同步到 SKILL.md 当前收录表" % name)
+                    for field in ("perf_event", "raw_encoding"):
+                        value = record.get("remap", {}).get(field)
+                        if not value:
+                            continue
+                        for token in str(value).split(","):
+                            token = token.strip()
+                            self.assertIn(token, self.human_doc,
+                                          "%s 的 %s 未出现在 pmu-event-map.md" % (field, token))
 
     def test_models_present(self):
         self.assertTrue(self.data["models"], "models 不能为空")

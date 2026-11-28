@@ -39,14 +39,44 @@ def load_map(path=MAP_PATH):
     return data
 
 
+def _normalize(text):
+    """型号名规范化：小写、去除空格/连字符/下划线，用于包含匹配。"""
+    return "".join(c for c in text.lower() if c not in " -_")
+
+
 def find_model(data, model=None, cpu_part=None):
-    for entry in data["models"]:
-        if model is not None:
-            if entry.get("model") == model or model in entry.get("aliases", []):
+    if cpu_part is not None:
+        for entry in data["models"]:
+            part = entry.get("match", {}).get("cpu_part")
+            if part is not None and part == cpu_part:
                 return entry
-        if cpu_part is not None and entry.get("match", {}).get("cpu_part") == cpu_part:
+        return None
+    if model is None:
+        return None
+    # 1) 精确匹配（model 或 aliases 全等）
+    for entry in data["models"]:
+        names = [entry.get("model", "")] + entry.get("aliases", [])
+        if model in names:
             return entry
-    return None
+    # 2) 规范化相等（大小写/空格/连字符差异）
+    query_norm = _normalize(model)
+    for entry in data["models"]:
+        names = [entry.get("model", "")] + entry.get("aliases", [])
+        if any(query_norm == _normalize(n) for n in names if n):
+            return entry
+    # 3) 规范化包含：条目名是查询串的子串（lscpu 输出带前后缀的场景）；
+    #    取最长命中（最具体），并列多个则 fail-closed 返回 None。
+    hits = []
+    for entry in data["models"]:
+        names = [entry.get("model", "")] + entry.get("aliases", [])
+        cand = [n for n in names if len(_normalize(n)) >= 4 and _normalize(n) in query_norm]
+        if cand:
+            hits.append((max(len(_normalize(n)) for n in cand), entry))
+    if not hits:
+        return None
+    longest = max(h[0] for h in hits)
+    best = [e for length, e in hits if length == longest]
+    return best[0] if len(best) == 1 else None
 
 
 def query(data, model=None, cpu_part=None, event=None):
