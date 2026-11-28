@@ -1,0 +1,20 @@
+{
+  "skill_name": "kptools-ascend-profiling-h2d-bottleneck",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {"id": "EQ-01", "prompt": "空闲时间是不是在等 H2D/D2H 拷贝", "should_trigger": true},
+    {"id": "EQ-02", "prompt": "每个 Free 窗口的 H2D/D2H 拷贝数量和带宽", "should_trigger": true},
+    {"id": "EQ-03", "prompt": "拷贝是同步还是异步，sync 占比多少", "should_trigger": true},
+    {"id": "EQ-04", "prompt": "H2D 和计算重叠吗，copy engine 排队吗", "should_trigger": true},
+    {"id": "EQ-05", "prompt": "哪些拷贝是 D2D，别误算成 H2D", "should_trigger": true},
+    {"id": "EQ-06", "prompt": "给 H2D/D2H 拷贝的 Top-N 和方向分布", "should_trigger": true},
+    {"id": "EQ-07", "prompt": "用 h2d sidecar 补拷贝 bytes 后算带宽", "should_trigger": true},
+    {"id": "EQ-08", "prompt": "这段 Free 应该归到 host_busy 还是 sync_wait", "should_trigger": false, "note": "routes to compare-free (T5-4)"},
+    {"id": "EQ-09", "prompt": "Free 前后是哪个算子", "should_trigger": false, "note": "routes to free-prev-op/next-op (T5-1/2)"},
+    {"id": "EQ-10", "prompt": "空闲时 host 在跑哪个模块", "should_trigger": false, "note": "routes to free-function-behavior (T5-5)"},
+    {"id": "EQ-11", "prompt": "优化前后两份 trace 的拷贝对比", "should_trigger": false, "note": "routes to compare-h2d-d2h / compare-hub"},
+    {"id": "EQ-12", "prompt": "HCCL 通信等待和 rank skew", "should_trigger": false, "note": "routes to comm-bottleneck (T5-8)"},
+    {"id": "EQ-13", "prompt": "这份 trace 有哪些 Free 窗口", "should_trigger": false, "note": "routes to free-windows (T5-0)"}
+  ]
+}
