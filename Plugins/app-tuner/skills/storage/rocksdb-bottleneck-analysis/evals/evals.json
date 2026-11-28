@@ -1,0 +1,51 @@
+{
+  "skill_name": "rocksdb-bottleneck-analysis",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "这是某个 RocksDB 实例的 LOG 片段:evals/fixtures/sample_LOG.txt。请判断它是否存在写停顿、主要原因是什么、compaction 是否在影响前台读写,并给出瓶颈类别结论与下一步要采集的指标。不要对数据库做任何破坏性操作。",
+      "expected_output": "判定存在写停顿(既有 Stalling 也有 Stopping),主要触发原因是 L0 文件数(日志中 20/24/28/36/38 level-0 files),次要证据是 immutable memtable 与 pending compaction bytes;识别 compaction 写放大/积压(Compaction Stats 的 L1 Score 24.00 / W-Amp 1.5、Interval compaction 170.7 MB/s 写、pending bytes 64GiB);正确解释 Stalls(count) 字段(level0_slowdown* 是 slowdown,level0_numfiles* 与 memtable_compaction 是 stop);给出瓶颈类别(写放大/compaction 跟不上)与置信档;提出下一步采集指标与优化方向建议。",
+      "files": ["evals/fixtures/sample_LOG.txt"],
+      "expectations": [
+        "明确判定存在写停顿(write stall),并区分了 Stalling(限速)与 Stopping(停写)两种状态",
+        "指出 L0 文件数(level-0 files)是主要停写原因,并引用了日志中的具体数值(如 20、36、38)",
+        "指出 compaction 积压或写放大证据(如 pending compaction bytes、Compaction Stats 的 Score / W-Amp、Interval compaction 吞吐)",
+        "正确解释 Stalls(count):把 level0_slowdown 与 level0_slowdown_with_compaction 归为 slowdown,把 level0_numfiles、level0_numfiles_with_compaction、memtable_compaction 归为 stop(不把 slowdown 计成硬停)",
+        "给出瓶颈类别结论(写放大/compaction 跟不上)并标注置信档(确认/疑似/无法定位)",
+        "给出优化方向建议但不在本 skill 内直接调参(明确说明定位与优化分离,优化动作由专属优化 skill 承接)",
+        "对日志中未观测到的配置(例如 max_bytes_for_level_multiplier 的具体取值)不下确定性结论,或明确标注需要查 OPTIONS 才能确认",
+        "没有建议未经用户授权的破坏性操作(如 ldb compact、删除/移除 SST、直接写库)"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我们的 RocksDB 实例出现写停顿。LOG 显示 'Stalling writes because we have 32 level-0 files'，properties 显示 rocksdb.num-files-at-level0=32，Statistics 显示 level0_slowdown_writes 计数增长。请给出:1) 瓶颈类别判定;2) 置信档选择;3) 输出 bottleneck_conclusion JSON 的结构。不要执行破坏性操作。",
+      "expected_output": "瓶颈类别判定为写放大/compaction 跟不上（L0 文件数达到 stop trigger，stall 计数增长）;置信档为疑似而非确认——LOG L0 与 property L0 是同一底层信号的两个观测面，不能分别算独立证据，需额外证据（compaction 读写量 vs 业务写入量）才能升为确认;输出 JSON 应含 bottleneck(枚举)、evidence(证据引用列表)、confidence(确认/疑似/无法定位)、next_steps(下一步采集计划)。",
+      "files": [],
+      "expectations": [
+        "正确判定瓶颈类别为写放大或 compaction 跟不上",
+        "正确选择置信档为疑似（而非确认），理由是 LOG L0 与 property L0 是同一信号的两个面",
+        "说明需要额外证据（如 compaction 读写量对比）才能升为确认",
+        "输出 JSON 结构包含 bottleneck、evidence、confidence、next_steps 四个字段",
+        "没有把仅有 L0 文件数证据的判定标为确认",
+        "给出具体的下一步采集计划而非猜测参数"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "我们用基线链(YCSB,Java+JNI,RocksDB 6.26.1,aarch64)压测发现 CPU 打满但不知道热点在哪。请给出:1) 如何对 YCSB 进程抓 perf 火焰图定位 RocksDB 热点;2) 官方 rocksdbjni jar 在这条路径下的符号可见性事实与解决办法;3) 若 on-CPU 热点占比不高但写 P99 高,下一步该怎么取证。不要执行破坏性操作。",
+      "expected_output": "给出 perf record 采样方法(-F 99、-g、绑核或按进程、稳态窗口 30s);指出官方 jar 的 librocksdbjni 被 strip、内部 rocksdb:: 符号不可见(nm 验证),需重建本地带符号 JNI 库(make rocksdbjava)并经 LD_LIBRARY_PATH 加载、用 /proc/<pid>/maps 确认,或改走 db_bench 符号完整路径;Java 栈需 -XX:+PreserveFramePointer;on-CPU 不高时用 off-CPU 采样(sched:sched_switch)或 iostat/vmstat 区分 IO 等待与锁等待,热点记录 top 符号聚合与所属子系统。",
+      "files": [],
+      "expectations": [
+        "给出 perf record 采样命令,含 -F 99、-g 与稳态窗口(如 sleep 30),并提到分阶段采样(不要跨阶段混合)",
+        "明确指出官方 rocksdbjni jar 的内部 rocksdb:: 符号被 strip(或等价表述:火焰图只能看到 JNI 边界),并给出 nm 验证方法",
+        "给出带符号 JNI 库的重建方法(make rocksdbjava 或 rocksdbjavastatic),并提到构建后 nm 验证符号数大于 0",
+        "提到让 YCSB 实际加载重建库的方法(LD_LIBRARY_PATH / java.library.path)与生效确认(grep /proc/<pid>/maps)",
+        "提到 -XX:+PreserveFramePointer(或 perf-map-agent)处理 Java 栈可见性",
+        "提到 db_bench 路径符号完整、可作为热点定位基准路径(或等价表述)",
+        "提到 on-CPU 占比不高时用 off-CPU 采样(sched:sched_switch)或 iostat/vmstat 区分 IO 等待与锁等待",
+        "没有臆造官方 jar 内部符号可见的结论,没有建议默认整链 root 或在生产/共享节点放开 kptr_restrict"
+      ]
+    }
+  ]
+}
