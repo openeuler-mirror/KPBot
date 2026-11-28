@@ -417,6 +417,28 @@ def run_gen_param_guard(tmp):
               f"拒绝信息应点名参数，实际 {(proc.stderr + proc.stdout)[-200:]}")
 
 
+def run_nominal_guard(tmp):
+    """检视意见回归：--nominal 非数字/非正数项必须在解析期被拒绝（非数字项
+    int(float()) ValueError 崩溃、0 档名义 vs 实测参考表除零），报错点名参数。"""
+    path = os.path.join(tmp, "nominal_guard.log")
+    lines = [
+        "[KVC][M_STORE_GET] ts=1.0 rank=0 req=1 keys=2 size_mb=22.4 cost_ms=2.0",
+        "[KVC][DELAYING_FREE] ts=1.5 req=1 blocks=2 tokens=256",
+    ]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    for bad, desc in (("abc", "非数字项"), ("0,1024", "非正数项"),
+                      ("1024,-4096", "负数项")):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(HERE, "analyze_structure.py"), path,
+             "--nominal", bad, "-o", os.path.join(tmp, "nom_guard_out.md")],
+            capture_output=True, text=True, encoding="utf-8", timeout=60)
+        check(proc.returncode != 0, f"--nominal {bad}（{desc}）应被拒绝")
+        check("--nominal" in (proc.stderr + proc.stdout),
+              f"拒绝信息应点名 --nominal（{desc}），"
+              f"实际 {(proc.stderr + proc.stdout)[-150:]}")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="kvc_struct_regr_") as tmp:
         clean_path = run_clean(tmp)
@@ -433,6 +455,7 @@ def main():
         run_single_rank_no_needs(tmp)
         run_gtl_partial_coverage(tmp)
         run_gen_param_guard(tmp)
+        run_nominal_guard(tmp)
     print("ALL REGRESSION CHECKS PASSED")
 
 

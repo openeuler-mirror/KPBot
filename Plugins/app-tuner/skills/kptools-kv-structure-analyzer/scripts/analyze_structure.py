@@ -513,8 +513,25 @@ def analyze(rows, files, opts):
     }
 
     # ---- 5. block 对账 ----
-    nominals = sorted(int(float(x)) for x in opts.nominal.split(",") if x.strip()) \
-        if opts.nominal else None
+    # --nominal 逐项校验正整数（检视意见）：非数字项 int(float()) 直接 ValueError
+    # 崩溃、0 档在"名义 vs 实测"参考表 med/bucket 除零——与 --block-size 同法拒绝
+    nominals = None
+    if opts.nominal:
+        nominals = []
+        for item in opts.nominal.split(","):
+            item = item.strip()
+            if not item:
+                continue
+            try:
+                val = int(float(item))
+            except ValueError:
+                raise SystemExit(f"--nominal 含非数字项 '{item}'（应为正整数逗号分隔，"
+                                 "如 1024,4096,16384,32768；仅进参考表，禁止用于对账）")
+            if val <= 0:
+                raise SystemExit(f"--nominal 含非正数项 {val}（必须为正整数；"
+                                 "0 档会使名义 vs 实测参考表除零）")
+            nominals.append(val)
+        nominals.sort()
     blk_rows = []
     n_ok = 0
     for d in dfrees:
