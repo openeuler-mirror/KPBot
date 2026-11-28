@@ -134,7 +134,7 @@ RoCE CSV（kvc-roce-counter-poll 产物）若有，改名 `roce_*.csv` 放进 st
 | 需求 | Skill |
 | --- | --- |
 | 环境快照（内核/CANN/cgroup/包版本） | kptools-ascend-pd-env |
-| RoCE 计数器轮询 CSV | kvc-roce-counter-poll（规划中，落地前 roce/ 目录为空） |
+| RoCE 计数器轮询 CSV | kvc-roce-counter-poll（规划中；roce/ 仅有 CSV 时才创建，落地前包内无该目录） |
 | TTFT 打点部署与生效排查 | kptools-tpsplit-log-trace |
 | TTFT 解析出表 | kptools-tpsplit-log-analysis |
 | TTFT 四件套采集（含 load_balance、压测端 dumpjsonl） | kptools-tpsplit-log-collector；与本 skill 的 prefill/decode 有重叠——两个都要时原始件只收一次、两边各取过滤口径 |
