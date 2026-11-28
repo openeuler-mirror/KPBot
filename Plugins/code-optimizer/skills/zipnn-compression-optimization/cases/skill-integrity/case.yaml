@@ -1,0 +1,75 @@
+# 用例：tier A —— zipnn-compression-optimization 知识型 skill 的完整性看护
+#
+# 覆盖（checks.py）：
+#   1. SKILL.md frontmatter：name 与目录一致、description 非空且声明「不适用」边界
+#   2. SKILL.md 章节骨架（When to use / Core findings / Methodology /
+#      Anti-patterns / References）——与压缩族 skill 保持一致
+#   3. references/*.md 链接全部可解析，且无未被 SKILL.md 引用的孤儿分册
+#   4. 关键方法论不变量仍在文档中（bytes_mode==10 与 numBuf==1 启用门、
+#      freeDeCompressedDataPtr 所有权标记、逐字节无损门禁、DRAM Bound 排除证据、
+#      128KB chunk 上限、taskset+threads=1 双约束、pthread create+join 固定成本、
+#      free/所有权移交后置 NULL 的 double free 教训、type=0 回退率对验证集的约束、
+#      时延分量不可盲目相加的口径纪律）；
+#      其中承载该不变量的分册另做文件级校验，避免别处提及掩盖本地改写
+#   5. 数值复算与承载位置校验（12 项），防止"改数字不改结论"：
+#      - 六项实测增益由原始基线/优化后数值复算（解压两项分别对均值基线与峰值
+#        基线各校验一次）；
+#      - 每项声明必须与它自己的基线值、首末轮次值**共现于同一行**，且在三个
+#        承载文件（SKILL.md / verified-levers.md / history-lessons.md）中都成立。
+#        仅做全语料或文件级子串检查是假绿：同一原始值可能在文件里出现多次
+#        （如 407.2 同时在 Core finding 7 与 finding 11），篡改一处另一处仍放行；
+#      - SKILL.md 开头的两个汇总区间（压缩 +11~23%、解压 +7~21%）由六项增益
+#        派生复算，防止汇总句被单点改写；
+#      - 四组跨机档差（BF16 +33%/+36%、FP32 +31%/+55%、E4M3 +27%/+35%、
+#        E5M2 +14%/+34%）由三机原始吞吐逐档复算；
+#      - 看护五条已知错误口径不再回流（+19~21% / +12~23% / +6~21% /
+#        +12%/持平 / +36%/档）
+#   6. 敏感内容扫描（私网 IP、凭据字面量、个人 home 路径、源仓库专有标识）
+#
+# 运行：
+#   bash skills/zipnn-compression-optimization/cases/skill-integrity/run.sh
+#   # 产物 results/result.json；退出码 0 = 全部通过
+#
+# 说明：tier A（纯逻辑，python3 标准库）。知识型 skill 无可执行脚本，
+#       agent 层用例（给定解压热点与 TMA 数据，验证 skill 引导出直写融合/
+#       排除预取等决策）待后续迭代补充。
+
+name: skill-integrity
+skill: zipnn-compression-optimization
+tier: A
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: links_checked
+    op: gte
+    expect: 4
+  - type: json_field
+    file: results/result.json
+    field: sections_found
+    op: gte
+    expect: 5
+  - type: json_field
+    file: results/result.json
+    field: anchors_found
+    op: gte
+    expect: 11
+  - type: json_field
+    file: results/result.json
+    field: gains_checked
+    op: gte
+    expect: 12
+  - type: json_field
+    file: results/result.json
+    field: sensitive_findings
+    expect: 0
