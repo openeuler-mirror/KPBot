@@ -87,6 +87,20 @@ claude plugins install --plugin-dir /path/to/KPBot/Plugins/code-optimizer
 
 ## 技能分类
 
+### 领域分组
+
+`skills/` 顶层仍是平铺 skill；按领域归并的 skill 收在 `skills/<域>/` 下，域目录带 `DOMAIN.md`（范围、成员登记、域内路由、reviewer）。安装时一律展开为 `<tool>/skills/<skill>/`，Claude Code 与 OpenCode 侧的可见性与平铺时完全一致。目录约定见 `docs/STANDARDS.md` 的「领域分组」。
+
+| 领域 | 目录 | 范围 | 当前成员 |
+|---|---|---|---|
+| 搜推（SRA） | [`skills/sra/`](skills/sra/DOMAIN.md) | 搜推 DAG 全栈优化方法总表 | `sra-dag-tuning` |
+| 向量数据库 / 检索 | [`skills/vectordb/`](skills/vectordb/DOMAIN.md) | ANN 索引与向量库（Faiss 子域已并入，DiskANN 陆续并入） | `vsag-rabitq-optimization`、`faiss/`（子域） |
+| Agentic Infra | [`skills/agentic-infra/`](skills/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径 | `cubesandbox-create-optimize` |
+| 微服务 | [`skills/microservice/`](skills/microservice/DOMAIN.md) | 服务进程性能（改实现侧；配置调优在 app-tuner 同名域） | `go-pprof-analysis` |
+| 存储 | [`skills/storage/`](skills/storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储（占位，0 成员） | — |
+
+新增 skill 请登记在所属域的 `DOMAIN.md`，不要改本文件的技能总表，也不要改 `skills/kpbot-code-optimizer/SKILL.md` 的全局路由表——共享行会让并行 PR 必然冲突。
+
 ### 分析类 (Analysis)
 | 技能 | 描述 |
 |------|------|
@@ -135,11 +149,11 @@ TF 历史报告中的绝对路径仅用于追溯原实验，不是 KPBot 的运�
 
 ### 向量数据库与向量检索
 
-`kpbot-code-optimizer` 将检索优化任务交给 [`vector-search-optimize`](skills/vector-search-optimize/SKILL.md)。该入口定义一套 [通用 CP0–CP7](skills/vector-search-optimize/references/cp0-cp7.md)，按实际库和执行层级路由。Faiss、DiskANN 复用各自的角色、构建入口和实验状态。其他引擎和数据库服务层可直接使用通用流程。
+`kpbot-code-optimizer` 将检索优化任务交给 [`vector-search-optimize`](skills/vector-search-optimize/SKILL.md)。该入口定义一套 [通用 CP0–CP7](skills/vector-search-optimize/references/cp0-cp7.md)，按实际库和执行层级路由。Faiss、DiskANN、pgvector 复用各自的角色、构建入口和实验状态。其他引擎和数据库服务层可直接使用通用流程。
 
 #### Faiss
 
-Faiss 专项由 [`faiss-optimize`](skills/faiss-optimize/SKILL.md) 编排。
+Faiss 专项由 [`faiss-optimize`](skills/vectordb/faiss/faiss-optimize/SKILL.md) 编排。
 
 | 技能 | 职责 |
 |------|------|
@@ -154,6 +168,8 @@ Faiss 专项由 [`faiss-optimize`](skills/faiss-optimize/SKILL.md) 编排。
 
 安装沿用现有 `install.sh`，同时注册五个 Faiss 角色。运行产物保存在独立目录；算法、版本、数据和资源限制由当前任务决定。
 
+Faiss 技能族收在 [`skills/vectordb/faiss/`](skills/vectordb/faiss/DOMAIN.md) 子域下；完整成员清单与路由见该子域的 `DOMAIN.md`，此处不逐项重复。
+
 #### DiskANN
 
 DiskANN 专项由 [`diskann-optimize`](skills/diskann-optimize/SKILL.md) 编排基线、候选实现和复验。安装器同时注册五个专业子 Agent。
@@ -166,10 +182,48 @@ DiskANN 专项由 [`diskann-optimize`](skills/diskann-optimize/SKILL.md) 编排�
 
 三个技能复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`。安装和运行方式见 [DiskANN 快速入门](skills/diskann-optimize/quickstart.md)。
 
+#### pgvector
+
+pgvector 专项由 [`pgvector-optimize`](skills/pgvector-optimize/SKILL.md) 编排，覆盖 HNSW/IVFFlat 索引、vector / halfvec / bit / sparsevec 距离内核与精确最近邻。安装器同时注册五个专业子 Agent。
+
+| 技能 | 职责 |
+|------|------|
+| [`pgvector-optimize`](skills/pgvector-optimize/SKILL.md) | CP0–CP7 编排、五角色交接与实验状态管理 |
+| `pgvector-analyzer` / `pgvector-profiler` | 源码取证、性能采样与基线与复验证据 |
+| `pgvector-candidate-planner` / `pgvector-implementer` / `pgvector-reviewer` | 候选计划、实现、构建测试与独立验收 |
+
+状态契约 `kpbot-pgvector-opt-run.v1` 由 `init_run` / `validate_state` / `validate_handoff` 校验。复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`，初始化与运行方式见 [pgvector 快速入门](skills/pgvector-optimize/references/quickstart.md)。
+
 ### 向量数据库 (Vector DB)
 | 技能 | 描述 |
 |------|------|
 | `vector-db-optimization-migration` | 向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA） |
+
+### Agent 记忆系统与图数据库 (Memory / Graph DB)
+| 技能 | 描述 |
+|------|------|
+| [`agent-memory-optimize`](skills/agent-memory-optimize/SKILL.md) | 编排入口：五阶段流程、职责边界与客户端运行时适配 |
+| [`agent-memory-workload-freeze`](skills/agent-memory-workload-freeze/SKILL.md) | 负载口径固化（写入/查询集、绑核、清库、预热、波动门限） |
+| [`llm-call-replay-cache`](skills/llm-call-replay-cache/SKILL.md) | 模型调用录制-回放缓存（record/replay/auto，含脚本与自测） |
+| [`llm-cache-canonicalization`](skills/llm-cache-canonicalization/SKILL.md) | 缓存 md5 定版、合并、漂移判定与跨机一致性 |
+| [`agent-memory-bench-gate`](skills/agent-memory-bench-gate/SKILL.md) | 门禁：0 miss + 图规模校验和 + 结果指纹等价 |
+| [`agent-memory-cost-attribution`](skills/agent-memory-cost-attribution/SKILL.md) | 框架/驱动/服务端三段归因与封闭轴声明 |
+| [`agent-memory-read-scale-curve`](skills/agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
+| [`agent-memory-topdown-analysis`](skills/agent-memory-topdown-analysis/SKILL.md) | 客户端 top-down（L1/L2/L3）与四象限判读 |
+| [`agent-memory-cache-miss-analysis`](skills/agent-memory-cache-miss-analysis/SKILL.md) | 跨级与指令侧缓存缺失率（含平台口径差异） |
+| [`graph-server-flamegraph`](skills/graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与三类热点占比 |
+| [`agent-memory-bottleneck-classification`](skills/agent-memory-bottleneck-classification/SKILL.md) | 瓶颈判定树、证据链与常见误判 |
+| [`agent-memory-payload-slimming`](skills/agent-memory-payload-slimming/SKILL.md) | L1 载荷瘦身：查询投影去掉不回传的大字段 |
+| [`bolt-decode-offload`](skills/bolt-decode-offload/SKILL.md) | L2 解码下沉：官方原生扩展替换纯 Python 反序列化 |
+| [`temporal-hydration-offload`](skills/temporal-hydration-offload/SKILL.md) | L3 水合下沉：类型转换挪到原生扩展并可控开关 |
+| [`agent-memory-read-scaling`](skills/agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
+| [`graph-store-readpath-patch`](skills/graph-store-readpath-patch/SKILL.md) | L5 服务端读路径补丁（累积版本 + 产物 md5） |
+| [`agent-memory-runtime-config`](skills/agent-memory-runtime-config/SKILL.md) | L6 运行配置：绑核、连接池、JDK、预热 |
+| [`agent-memory-retrieval-recipe`](skills/agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
+| [`agent-memory-bench-matrix`](skills/agent-memory-bench-matrix/SKILL.md) | 8 组矩阵复测、phase 判据与有效批次规则 |
+| [`agent-memory-negative-results`](skills/agent-memory-negative-results/SKILL.md) | 负结果台账：结构性无效、反转与测量陷阱 |
+
+服务端优化对象是 Neo4j 等图数据库的读路径与存储解码，不是向量索引库内部算法：索引库（Faiss/DiskANN/VSAG）内部优化仍走上面的向量检索入口。
 
 ### 媒体库优化 (Media)
 | 技能 | 描述 |
@@ -179,11 +233,12 @@ DiskANN 专项由 [`diskann-optimize`](skills/diskann-optimize/SKILL.md) 编排�
 支持指定函数、循环或局部代码片段优化，也可依据已有 Top-down／perf 报告确定优化目标。当前适配 Claude Code，可直接调用，或从 `kpbot-code-optimizer` 的“媒体库优化”进入。
 
 ### Pipeline 类 (Workflow)
+
+> `cubesandbox-create-optimize` 已归入 [Agentic Infra 域](skills/agentic-infra/DOMAIN.md)，成员与职责见该域 `DOMAIN.md`。
 | 技能 | 描述 |
 |------|------|
 | `kpbot-code-optimizer` | 优化 Pipeline 编排 |
 | `kpbot-code-optimizer-workflow` | 优化 Pipeline 工作流 |
-| [cubesandbox-create-optimize](skills/cubesandbox-create-optimize/SKILL.md) | 面向完整创建路径与多机制组合调优，自带修订参考补丁、实施手册与消融工具；单项仅作为组合实验臂，不作为单一症状的专项入口 |
 | `drive-claude-optimize-pipeline` | 驱动 Claude 执行优化 Pipeline |
 | `batch-drive-optimize-pipeline` | 批量驱动优化 Pipeline |
 | `interactive-optimizer` | 交互式优化器 |

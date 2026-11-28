@@ -37,10 +37,10 @@ skills/kpbot-app-tuner/
     performance-library-selection/SKILL.md + scripts/ + references/
     compiler-optimization/SKILL.md + scripts/ + references/
     application-config-optimization/SKILL.md + scripts/ + references/
-    accelerator-optimization/SKILL.md
+    accelerator-optimization/SKILL.md + scripts/ + references/ + evals/
     hardware-upgrade-analysis/SKILL.md
     other-optimization/SKILL.md
-    io-memory-network-bottleneck-analysis/SKILL.md
+    io-optimization/SKILL.md
     database-workload-analysis/SKILL.md
   scripts/                 ← 辅助脚本（环境备份、瓶颈检测等）
   agents/

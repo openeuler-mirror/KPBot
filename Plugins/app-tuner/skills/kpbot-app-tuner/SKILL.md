@@ -206,6 +206,7 @@ node scripts/dynamic_workflow_manager.js record-execution \
     - **`cpu-affinity-optimization` 始终作为第一优先级候选 skill**：无论采集信号是否命中，`cpu-affinity-optimization` 必须始终位于 `candidate_skill_list` 首位（`priority=highest`），在所有其他候选 skill 之前执行。它是唯一不受信号阈值约束的强制候选 skill。
     - **`performance-library-selection` 先于 `os-optimization`**：当两者同时进入候选列表（evidence_candidate 或 coverage）时，`performance-library-selection` 必须排在 `os-optimization` 之前。库替换会改变 malloc 路径，是 OS 大页/GLIBC_TUNABLES 调优的前置依赖；`scripts/dynamic_workflow_manager.js set-candidates` 会自动归一化该顺序，`references/candidate-skill-list.md` 执行顺序节也强制该规则。
     - 热点 DSO/so 中存在高占比第三方库时，把 `performance-library-selection` 加入候选列表。
+    - 密码学/压缩算法热点（AES/SM4/DES/SM3/SHA/MD5/HMAC/RSA/DH/deflate/inflate 等符号聚合占比 ≥0.5%）时，把 `uadk-accelerator-optimization` 加入候选列表；其候选动作与 `performance-library-selection` 的 crypto/compression 候选互斥，按互斥方案全量验证规则选优。
     - 网络相关热点函数占比高时，把 `network-optimization` 加入候选列表。
     - 场景为 Ceph 存储集群（RBD/RGW/CephFS）或瓶颈证据落在 OSD/存储集群路径（OSD 进程 CPU 高、PG 分布不均、存储 IO 瓶颈）时，把 `ceph-optimization` 加入候选列表。
     - topdown 或 perf stat 显示 L1 icache miss 高时，把 `compiler-optimization` 加入候选列表，重点分析 PGO/LTO。
@@ -227,7 +228,7 @@ node scripts/dynamic_workflow_manager.js record-execution \
    - **有效手段继承强制规则（Inheritance of Effective Changes）**：后续 skill/轮次必须在**上一轮有效配置**（含全部已 `accepted` 手段）之上叠加验证，禁止静默回退到原始基线。任何已生效手段，无论变更形态是持久配置还是 **runtime-only**（taskset 临时绑核、LD_PRELOAD、临时环境变量等，训练进程结束即失效），主 agent 在创建后续轮次执行任务包时，必须把该手段的重新应用命令/脚本写入任务包 `inherited_active_changes` 字段并下发 executor；executor 在本轮训练启动时**显式重新应用全部继承手段**，确保 before 基线 = 上一轮有效配置状态。因实际限制无法继承时，该轮收益必须标记 `attribution_degraded=true` 并说明原因，不得按独立基线静默计算。
    - **验证完整性门控（Skill Verification Completeness）**：任意 skill 标记为 `completed` 前，主 agent 必须执行 `node scripts/dynamic_workflow_manager.js verify-skill-completeness --state <workflow_state.json>`。该校验要求**该 skill 分析 subagent 输出的全部 `candidate_actions` 都有结论**：已执行并记录 `applied_changes`/`action_ids`、已显式拒绝并写入 `rejected_optimization_actions`、或在 `stopped`/`blocked` 时记录了 `stop_reason`/`block_reason`。`incomplete_skills` 非空时禁止标记 completed，必须先补齐未验证动作的结论。**禁止把"验证了部分推荐"当作 skill 完成**。
    - OpenCode 按 Dynamic Workflows 调度候选 skill：优先执行 `candidate_skill_list` 命中的 workflow，再进入未命中主优化 skill 的 coverage workflow；未进入当前候选或 coverage 阶段的 subskill 不得提前加载或执行。
-   - 基线确认后，不得对每个 skill 或每轮动作逐个询问用户是否继续。主 agent 只校验已确认的 `agent_action_mode`、`change_scope`、重启/重编译/远程执行/硬件建议等授权边界；若候选动作都在已确认边界内，直接串行下发执行验证 subagent。只有出现超出已确认边界的新动作、风险等级升级、需要新增权限、需要重启/重编译/硬件调整但未授权，或用户显式要求人工确认时，才返回用户确认门控。
+   - 基线确认后，不得对每个 skill 或每轮动作逐个询问用户是否继续。主 agent 只校验已确认的 `agent_action_mode`、`change_scope`、重启/重编译/远程执行/硬件建议等授权边界；若候选动作都在已确认边界内，直接串行下发执行验证 subagent。只有出现超出已确认边界的新动作、风险等级升级、**成本等级升级（正收益但实施成本高的候选——如源码重编译类——必须生成成本-收益卡片交用户裁决，不得以耗时或未现场验证的可行性假设静默排除）**、需要新增权限、需要重启/重编译/硬件调整但未授权，或用户显式要求人工确认时，才返回用户确认门控。
    - 真实危险动作仍必须处于 `approved_execute` 且有回退计划；但该批准应来自启动阶段或基线确认后的批量执行授权，不得退化为每个子 skill 的重复确认。
    - 每个 skill、每轮候选动作和每次验证都必须记录 `analysis_seconds`、`implementation_seconds`、`validation_seconds`、`total_seconds`，并写入 `optimization_timing`、`optimization_timing_details` 和 `timing_jsonl_path`。推荐使用 `scripts/record_timing.py`，也可生成等价 JSONL。
    - **单 skill 收益归因要求**：每个 skill 完成后必须记录其独立可量化的收益归因，写入 `per_skill_gain_summary`。归因必须包含 skill 名称、执行轮次、各轮阶段收益、累计收益、归因方法（`single_variable_round` / `baseline_reset` / `merged_unresolvable` / `confounded`）、证据路径和停止原因。合并轮次或无法隔离的收益必须标记为 `confounded` 并说明不可归因的原因。
@@ -315,14 +316,15 @@ node scripts/dynamic_workflow_manager.js record-execution \
 | BIOS 优化 skill | `subskills/bios-optimization/SKILL.md` |
 | OS 优化 skill | `subskills/os-optimization/SKILL.md` |
 | 编译优化 skill | `subskills/compiler-optimization/SKILL.md` |
-| GPU/NPU 等计算卡 skill | `subskills/accelerator-optimization/SKILL.md` |
+| 加速卡 skill（HPRE/KAE 密码卸载） | `subskills/accelerator-optimization/SKILL.md` |
+| UADK 硬件加速 skill | `subskills/uadk-accelerator-optimization/SKILL.md` |
 | 更换高规格硬件 | `subskills/hardware-upgrade-analysis/SKILL.md` |
 | Other 优化 skill | `subskills/other-optimization/SKILL.md` |
-| 非 CPU 瓶颈预筛 | `subskills/io-memory-network-bottleneck-analysis/SKILL.md` |
+| 非 CPU 瓶颈预筛与 IO/内存专项证据 | `subskills/io-optimization/SKILL.md` |
 | 数据库专项 | `subskills/database-workload-analysis/SKILL.md`，由应用配置 skill 按需引用 |
 | Ceph 存储调优 skill | `subskills/ceph-optimization/SKILL.md` |
-| vLLM Ascend NPU profiling | `subskills/vllm-ascend-profiling/SKILL.md`，由加速卡 skill 按需引用（NPU+vLLM 场景 Stage-1 环境诊断/TTFT profiling 采集） |
-| 模型精度验证 | `../model-precision-analysis/SKILL.md`，由加速卡/应用配置 skill 在量化、精度策略、图或算子变更后按需引用；不进入候选列表、不修改环境，只输出精度回归结论 |
+| vLLM Ascend NPU profiling | `subskills/vllm-ascend-profiling/SKILL.md`，由 `gpu_npu_bottleneck` 路由直接派发，或由加速卡 skill 在 NPU+vLLM 委托场景按需引用（Stage-1 环境诊断/TTFT profiling 采集） |
+| 模型精度验证 | `../model-precision-analysis/SKILL.md`，由应用配置 skill 在量化、精度策略、图或算子变更后按需引用；不进入候选列表、不修改环境，只输出精度回归结论 |
 
 ## Framework Ownership Boundary
 

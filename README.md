@@ -1,40 +1,19 @@
 # KPBot
 
 [![License: Mulan PSL v2](https://img.shields.io/badge/License-Mulan%20PSL%20v2-blue.svg)](LICENSE)
-[![Scenarios: 19](https://img.shields.io/badge/Scenarios-19-brightgreen.svg)](#optimization-scenarios)
+[![Scenarios: 18](https://img.shields.io/badge/Scenarios-18-brightgreen.svg)](#optimization-scenarios)
 
-面向鲲鹏/ARM 生态的性能优化Agent，为 Claude Code 和 OpenCode 提供专业的性能分析与优化插件。
+面向鲲鹏/ARM 生态的性能优化Agent，为 Claude Code、OpenCode、Codex 和 DSH 提供专业的性能分析与优化插件。
 
-## 📰 最新动态
 
-<!-- 按主线合入时间倒排；同一场景的多个 PR 合并展示，日期取最近一次相关合入。 -->
 
-- **2026/11/17** — **code-optimizer** 新增 `parallel-accumulator` SKILL，覆盖归约循环的串行累加器并行化：识别单累加器延迟绑定（低 IPC + 低 cache miss），用多个独立累加器重叠依赖链隐藏浮点延迟，附三级改写模板（纯 C 多累加器 / NEON 单累加器 / NEON 多累加器）、`accumulator_plan.py` 累加器数量脚本、tier-A 契约用例、agent 端到端 A/B 用例，对标 Intel performance-patterns 的 parallel-accumulator。
-- **2026/11/16** — **app-tuner** 新增 `kptools-jvmjit` SKILL，覆盖 JVM 进程 perf 采样符号化分析（libperf-jvmti + perf inject --jit）：方法级热点、JIT 代码指令级注解导出（源码+汇编+逐指令周期占比）、容器内采集（权限检测 + 宿主机 perf 工具注入），含 dump 刷盘语义与 [JIT] 残留处理纪律，与外部工具 arthas（免重启方法级交互）/ kptools-devkit java-perf（火焰图全景）分层互补。（[!143](https://gitcode.com/openeuler/KPBot/pull/143)）
-- **2026/11/16** — **app-tuner** 新增 `model-precision-analysis` SKILL，覆盖模型优化后的精度回归验证：读取精度评测工具 `opendatas/output` 合并结果，按数值/选项字母/文本归一化抽取答案（单位、千分位、`\text{}`、截断识别），输出准确率对比、“对→错”回归题定位与达标判定，存在回归即以退出码 1 作为精度门禁（`--fail-on-regression` 为兼容别名），并接入加速卡/应用配置 skill 的 `validation_plan`。
-- **2026/11/06** — **code-optimizer** 新增 `dpdk-optimization` SKILL，覆盖 DPDK 数据面热路径代码优化：worker 核 PMU 瓶颈建模（compute/访存延迟/带宽/同步四类判定）与分层代码杠杆库（热路径纪律、双循环预取、per-lcore 布局、查表解析、无锁统计、mbuf 复用），接入统一流水线场景路由，配套 app-tuner 的配置层调优。
-- **2026/11/06** — **app-tuner** 新增 `kptools-dpdk-tuning` SKILL，覆盖 DPDK 应用性能调优：现象驱动的分层诊断（PPS/时延/丢包/启动内存排查树）与硬件+场景驱动的分层配置建议（BIOS/内核/EAL/mbuf 内存池/PMD 网卡/功耗低时延），面向鲲鹏 920 + hns3/Hi1822 主场景，不修改业务源码。
-- **2026/11/05** — **app-tuner** 新增 `nginx-optimization` SKILL，覆盖鲲鹏平台 nginx 场景的 L1 环境层（IRQ 绑核/多队列）、L2 配置层（http/https × 长/短连接四场景模板）、L3 加速层（KAL OpenSSL/KAE/tcmalloc）分层调优，含火焰图热点对策与压测验证纪律。
-- **2026/11/05** — **code-optimizer** 新增 `allocation-path-optimization` SKILL：优化分配路径（分配下限与尺寸类通胀审计、仅元数据对象精确申请、短生命周期对象抖动合并、成对释放、分配器与内核回收成本归因），以实测每操作字节/次数与峰值活字节取证、要求所有权与生命周期不变量，附 tier-A 审计契约用例、tier-B 字节口径夹具，以及只应用本 SKILL 补丁的真实 libevent 端到端用例（申请字节按结构下降、drain 达到门槛）。
-- **2026/11/05** — **code-optimizer** 新增 `hot-path-overhead-elimination` SKILL：消除热点路径上与算法无关的机制开销（主导结果内联、叶子入口拆分、常量宽度拷贝替代通用例程调用、按实测值频率重排分派、无消费者记账跳过、拷贝后别名重载消除），以实测分布与反汇编取证、要求 guard 完备性与 fallback 保留，并附 tier-A 脚本契约用例、tier-B 三接口夹具 A/B 用例，以及只应用本 SKILL 补丁的真实 libevent 端到端用例（需外部源码树，未提供时 SKIP；提供后回归组通过、补丁不含分配路径改动；实测记录见用例 README）。
-- **2026/10/12** — **code-optimizer** 扩展 5 个知识型 SKILL 的 Rust 支持，覆盖 Rust 热点代码的操作融合、精度变换、特例快路径与性能分析等优化需求。（[!72](https://gitcode.com/openeuler/KPBot/pull/72)）
-- **2026/10/12** — **app-tuner** 新增昇腾 NPU 状态与 HCCN 网络采集 SKILL，并整合鲲鹏 + 昇腾场景的绑核、Host 内存分配、编译打包和应用配置经验，覆盖 vLLM 推理与 torchtitan-npu 训练调优。（[!68](https://gitcode.com/openeuler/KPBot/pull/68)、[!58](https://gitcode.com/openeuler/KPBot/pull/58)、[!56](https://gitcode.com/openeuler/KPBot/pull/56)、[!47](https://gitcode.com/openeuler/KPBot/pull/47)、[!27](https://gitcode.com/openeuler/KPBot/pull/27)）
-- **2026/10/12** — **app-tuner** 新增 nmon、进程与网络采集 SKILL，并扩展 DevKit Java 性能分析，覆盖服务器应用的 CPU、内存、I/O、网络及 Java 热点诊断。（[!60](https://gitcode.com/openeuler/KPBot/pull/60)、[!34](https://gitcode.com/openeuler/KPBot/pull/34)）
-- **2026/09/15** — **code-optimizer** 新增 `sra-dag-tuning` SKILL，覆盖鲲鹏搜索推荐链路中召回、排序、特征处理与 DAG 调度的全栈优化。（[!57](https://gitcode.com/openeuler/KPBot/pull/57)）
-- **2026/09/11** — **code-optimizer** 新增 `parallel-unique-pytorch` SKILL，覆盖 PyTorch Embedding lookup 的 Host 侧并行去重与支持 `torch.compile` 的自定义算子集成。（[!52](https://gitcode.com/openeuler/KPBot/pull/52)）
-- **2026/09/11** — **code-optimizer** 新增 ORT/KDNN Attention 与 TensorFlow 推理优化 SKILL，并整合 TF 专项工作流，覆盖 CPU 推理的子图融合、内核接入、线程调度与性能验证。（[!51](https://gitcode.com/openeuler/KPBot/pull/51)、[!41](https://gitcode.com/openeuler/KPBot/pull/41)、[!31](https://gitcode.com/openeuler/KPBot/pull/31)）
-- **2026/09/11** — **code-optimizer** 新增 `kunpeng-llama-cpp-tuning` SKILL，覆盖鲲鹏 CPU 上 llama.cpp Embedding 推理的 ggml 后端、权重转换缓存与点积热点优化。（[!55](https://gitcode.com/openeuler/KPBot/pull/55)）
-- **2026/09/11** — **code-optimizer** 新增 `brgemm-optimization` SKILL，覆盖 GEMM 在 oneDNN、ONNX Runtime 等框架集成中的权重预打包、内存布局、线程与缓存优化。（[!53](https://gitcode.com/openeuler/KPBot/pull/53)）
-- **2026/09/08** — **code-optimizer** 新增 `vsag-rabitq-optimization` SKILL，覆盖 ARM/SVE 上 VSAG HGraph RaBitQ 向量检索的并发查询组批、后端迁移与计算优化。（[!48](https://gitcode.com/openeuler/KPBot/pull/48)）
-- **2026/09/07** — **code-optimizer** 新增 `hashmap-optimization` SKILL，覆盖特征查表与 KV 查询中哈希表的计算、带宽和访问延迟瓶颈优化。（[!46](https://gitcode.com/openeuler/KPBot/pull/46)）
 
-<a id="optimization-scenarios"></a>
 
 ## 🎯 优化场景
 
 **app-tuner** 在不修改业务源码的前提下，通过系统与 OS 配置、运行环境、编译参数、性能库替换和应用参数进行调优；**code-optimizer** 通过修改源码优化算法、数据结构、算子和框架执行路径。两者可以围绕同一业务场景协同使用。
 
-当前按下表业务场景去重统计，共覆盖 **19 类场景**；场景数不等同于 SKILL 数，具体模型、硬件与验证范围以链接中的说明为准。
+当前按下表业务场景去重统计，共覆盖 **18 类场景**；场景数不等同于 SKILL 数，具体模型、硬件与验证范围以链接中的说明为准。
 
 <!-- 增删场景时同步更新顶部 Scenarios 徽章及上方场景数。 -->
 
@@ -48,8 +27,7 @@
 | [GEMM / BRGEMM 框架集成 @ 鲲鹏](Plugins/code-optimizer/skills/brgemm-optimization/SKILL.md) | **code-optimizer**：面向 oneDNN adapter、ONNX Runtime EP 与自研 runtime，优化 PackB/PrePack、blocked layout、scratch、parallel-K、分块和 primitive cache。 |
 | [PyTorch Embedding lookup @ ARM CPU](Plugins/code-optimizer/skills/parallel-unique-pytorch/SKILL.md) | **code-optimizer**：针对 raw_id → unique → hashmap → gather 链路，使用并行排序与 OpenMP 优化 Host 侧去重，并注册兼容 `torch.compile` 的自定义算子。 |
 | [向量数据库与向量检索](Plugins/code-optimizer/skills/vector-search-optimize/SKILL.md) | **code-optimizer**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
-| [VSAG HGraph RaBitQ 向量检索 @ ARM/SVE](Plugins/code-optimizer/skills/vsag-rabitq-optimization/SKILL.md) | **code-optimizer**：优化并发查询组批、worker 生命周期、OpenBLAS/CBLAS 后端与 SIMD/SVE lookup，并改进 L2 计算、数据布局及临时缓冲区。 |
-| [搜索推荐 DAG @ 鲲鹏](Plugins/code-optimizer/skills/sra-dag-tuning/SKILL.md) | **code-optimizer**：优化召回、粗排、精排和重排中的关键路径并行、批量打分、Top-K、特征缓存与锁竞争；可结合 **app-tuner** 完成绑核、系统配置和性能库调优。 |
+| [Agent 记忆系统 / 图数据库后端 @ 鲲鹏 / x86_64](Plugins/code-optimizer/skills/agent-memory-optimize/SKILL.md) | **code-optimizer**：以 LLM 缓存回放冻结确定性负载，把 ingest/search 耗时拆成客户端、驱动、服务端三段，再按 top-down 与缓存缺失率建模，分层实施载荷瘦身、解码下沉、读路径多副本扩展与服务端解码快路径；要求缓存 0 未命中 + 图规模校验和 + 结果等价，负结果入台账。 |
 | [哈希表与特征 / KV 查表 @ 鲲鹏](Plugins/code-optimizer/skills/hashmap-optimization/SKILL.md) | **code-optimizer**：从查询链路与负载特征出发，区分计算、带宽和延迟瓶颈，通过数据布局与查询实现等改动优化查表热点。 |
 | [MySQL / InnoDB OLTP @ 鲲鹏](Plugins/app-tuner/skills/kpbot-app-tuner/subskills/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
 | [Spark / Flink 大数据处理 @ ARM](Plugins/app-tuner/skills/kpbot-app-tuner/subskills/application-config-optimization/references/bigdata-playbook.md) | **app-tuner**：根据物理机或容器的 CPU、内存配额，调整 executor、TaskManager、并行度、内存与框架参数，并结合性能库选型优化运行环境。 |
@@ -60,11 +38,16 @@
 | [热点路径机制开销 @ 鲲鹏 / ARM](Plugins/code-optimizer/skills/hot-path-overhead-elimination/SKILL.md) | **code-optimizer**：针对"函数算法已足够短、成本来自调用与分派机制"的热点，用实测分布与反汇编证据消除调用边界开销、叶子入口栈帧、通用例程调用与无消费者的记账，并以 guard 完备性对照表约束 fallback。 |
 | [C/C++ 性能库与热点代码 @ 鲲鹏 / ARM](Plugins/code-optimizer/skills/kpbot-code-optimizer/SKILL.md) | **code-optimizer**：覆盖 NEON/SVE/SME 向量化、循环展开、分支消除、操作融合、预取、访存布局、精度变换与汇编优化；部分知识型 SKILL 已扩展 Rust 支持。 |
 
+> 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
+> [sra](Plugins/code-optimizer/skills/sra/DOMAIN.md) · [vectordb](Plugins/code-optimizer/skills/vectordb/DOMAIN.md) · [libco](Plugins/code-optimizer/skills/libco/DOMAIN.md) ·
+> [agentic-infra](Plugins/code-optimizer/skills/agentic-infra/DOMAIN.md) · [microservice](Plugins/code-optimizer/skills/microservice/DOMAIN.md) ·
+> [storage](Plugins/code-optimizer/skills/storage/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
+
 ## 🧩 插件列表
 
 | 插件 | 类别 | 描述 |
 |------|------|------|
-| **[code-optimizer](Plugins/code-optimizer/)** | performance | 鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，含 TF 与 ORT/KDNN 推理优化、向量检索优化、OpenZL 压缩内核与基准调优、DPDK 数据面热路径代码优化（102 skills） |
+| **[code-optimizer](Plugins/code-optimizer/)** | performance | 鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，含 TF 与 ORT/KDNN 推理优化、向量检索优化、OpenZL 压缩内核与基准调优、DPDK 数据面热路径代码优化（104 skills） |
 | **[app-tuner](Plugins/app-tuner/)** | performance | 应用级调优 — 针对具体应用场景的深度性能调优 |
 | **[openwiki-sync](Plugins/public/openwiki-sync/)** | documentation | OpenWiki 代码仓文档生成与同步 — 独立 wiki 仓托管 + commit 级联动更新 + 关联恢复，支持 GitCode/Gitee/GitHub |
 | **[kunpeng-knowledge](Plugins/public/kunpeng-knowledge/skills/kunpeng-knowledge/SKILL.md)** | documentation | 鲲鹏知识库只读查询 — 搜索 Wiki、读取页面并返回来源；在 OpenCode 中通过 WeKnora 账号授权 |
@@ -90,6 +73,8 @@ npm install -g @kunpengbot/kpbot
 
 # 安装 skills 到目标工具
 kpbot install global opencode      # 全局安装到 OpenCode
+kpbot install project codex        # 项目级安装到 Codex
+kpbot install global codex         # 全局安装到 Codex
 kpbot install project claude       # 项目级安装到 Claude Code
 kpbot install project opencode /path/to/project  # 指定路径
 ```
@@ -107,7 +92,7 @@ kpbot uninstall global opencode
 
 ### 方式二：git clone（开发者，获取最新 HEAD）
 
-KPBot 提供统一的安装脚本 `install.sh`，同时支持 Claude Code 和 OpenCode。
+从源码安装时，Linux 和 macOS 使用 `install.sh`，支持 Claude Code、OpenCode、Codex 和 DSH；Windows 原生 `install.ps1` 支持 Claude Code、OpenCode 和 DSH。Codex 的安装、卸载与 Windows 使用方式见 [Codex 指南](docs/codex.md)。
 
 ### 前置条件
 
@@ -125,24 +110,41 @@ install.sh [level] [tool] [install_path]
 | 参数 | 可选值 | 默认值 | 说明 |
 |------|--------|--------|------|
 | `level` | `project` / `global` | `project` | 安装级别：项目级或全局级 |
-| `tool` | `claude` / `opencode` | `claude` | 目标 AI 编码工具 |
-| `install_path` | 任意路径 | 当前目录 | 项目级安装的目标路径 |
+| `tool` | `claude` / `opencode` / `codex` / `dsh` | `claude` | 目标 AI 编码工具（Codex 使用 Bash/Python 入口） |
+| `install_path` | 任意路径 | 当前目录（项目级） | 项目根目录，或全局 DSH 安装目录 |
 
 ### 安装示例
 
 ```bash
 # 项目级安装（Claude Code，当前目录）
-/path/to/KPBot/install.sh
+bash /path/to/KPBot/install.sh project claude
 
 # 项目级安装（OpenCode，指定路径）
 cd /path/to/your-c-project
-/path/to/KPBot/install.sh project opencode
+bash /path/to/KPBot/install.sh project opencode
 
 # 全局安装（Claude Code）
-/path/to/KPBot/install.sh global claude
+bash /path/to/KPBot/install.sh global claude
 
 # 全局安装（OpenCode）
-/path/to/KPBot/install.sh global opencode
+bash /path/to/KPBot/install.sh global opencode
+```
+
+### Windows PowerShell 安装
+
+在 KPBot 仓库目录下，用 Windows PowerShell 5.1 或 PowerShell 7 运行。Claude Code 和 OpenCode 安装仅需 PowerShell。DSH 还需要 Node.js 18 或更新版本，并先在仓库目录运行 `npm ci --ignore-scripts`。
+
+Claude Code 和 OpenCode 的技能目录使用 Win32 扩展路径复制和清理，允许技能资源的绝对路径超过 260 个字符，无需修改系统的长路径设置。
+
+```powershell
+# 将 Claude Code 技能安装到指定项目
+.\install.ps1 project claude 'C:\Work\My Project'
+
+# 为当前用户安装 OpenCode 技能
+.\install.ps1 global opencode
+
+# 将 DSH 技能安装到指定项目（先安装 npm 依赖）
+.\install.ps1 project dsh 'C:\Work\My Project'
 ```
 
 ### 安装路径
@@ -151,15 +153,25 @@ cd /path/to/your-c-project
 |------|--------|------|
 | Claude Code | `.claude/skills/` + `CLAUDE.md` | `~/.claude/skills/` + `~/.claude/CLAUDE.md` |
 | OpenCode | `.opencode/skills/` + `AGENTS.md` | `~/.config/opencode/skills/` + `AGENTS.md` |
+| Codex | `.agents/skills/` | `~/.agents/skills/` |
+| DSH | `.dsh/skills/` | `$env:DSH_HOME/skills/` 或 `~/.dsh/skills/` |
+
+PowerShell 入口在设置了 `XDG_CONFIG_HOME` 时，将 OpenCode 全局技能装到该目录下的 `opencode/skills/`。
 
 ### 安装脚本自动完成
 
 1. **Skills 拷贝** — 将插件技能拷贝到目标工具的 skills 目录
-    - Claude Code：拷贝各插件的 skills（claude 格式）；其中 code-optimizer 包含 102 个技能
-    - OpenCode：先拷贝 skills 作基底，再用 `opencode/` 覆盖层替换工具差异文件，并按各插件 `opencode.exclude` 过滤；code-optimizer 跳过 2 个 claude-only skill，安装 100 个技能
+    - Claude Code：拷贝各插件的 skills（claude 格式）；其中 code-optimizer 包含其全部技能（数量随仓库演进，以安装生成的 `kpbot-manifest.json` 为准）
+    - OpenCode：先拷贝 skills 作基底，再用 `opencode/` 覆盖层替换工具差异文件，并按各插件 `opencode.exclude` 过滤；code-optimizer 跳过 3 个 claude-only skill，安装其余全部技能（数量以 `kpbot-manifest.json` 为准）
 2. **配置文件** — 当仓库根目录存在 `CLAUDE.md` 时生成 `CLAUDE.md`（Claude Code）或 `AGENTS.md`（OpenCode）；不存在则跳过
 3. **冲突处理** — 已有文件时支持覆盖/合并/跳过（全局模式交互选择）
 4. **健康检查** — 验证安装完整性并生成 `kpbot-manifest.json`
+
+Claude/OpenCode 安装的用户技能保留范围：新版生成的清单只记录 KPBot 管理的技能。
+旧版曾把用户自建目录一并写入清单，缺少归属信息；首次升级安装或卸载时，旧清单中名称合规的用户技能
+仍会按清单清理。升级前请备份安装目录并核对旧清单；如包含误记的用户技能，备份后移除
+`<配置目录>/kpbot-manifest.json` 再重装。名称含空格、中文等不合规条目会停止操作并给出具体恢复提示，
+不会自动删除清单。与当前 KPBot 技能同名的目录仍会被重装替换。
 
 ### 验证安装
 
@@ -181,13 +193,19 @@ bash tests/test_install_platform.sh
 
 - OpenCode 模式不安装 `opencode.exclude` 声明的 claude-only skill
 
+PowerShell 入口的安装和重装回归在临时目录运行。
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -File .\tests\test_install_platform.ps1
+```
+
 ---
 
 ## 🚀 使用指南
 
 ### 快速上手：一句话优化
 
-安装后直接在 Claude Code 或 OpenCode 中用自然语言描述你的优化需求：
+安装后直接在 Claude Code、OpenCode 或 Codex 中用自然语言描述你的优化需求：
 
 ```
 帮我优化 matrix_multiply 函数，目标平台是 Kunpeng-0xd01
@@ -229,7 +247,8 @@ bash tests/test_install_platform.sh
 
 ### 可用技能列表
 
-code-optimizer 在 Claude Code 中安装 **102 个** skill，在 OpenCode 中安装 **100 个**（跳过 2 个 claude-only）。
+code-optimizer 在 Claude Code 中安装其全部 skill，在 OpenCode 中跳过 3 个 claude-only skill；
+实际数量以安装后生成的 `kpbot-manifest.json` 为准（避免随仓库新增 skill 漂移）。
 
 <details>
 <summary>点击展开完整列表</summary>
@@ -259,11 +278,14 @@ code-optimizer 在 Claude Code 中安装 **102 个** skill，在 OpenCode 中安
 - `special-case-optimization` — 特例快路径
 - `compiler-flag-tuning` — 编译选项调优
 - `hashmap-optimization` — 哈希表四阶段优化流程（链路识别→瓶颈建模→仿真测试→杠杆实施）
+- `agent-memory-optimize` — Agent 记忆系统/图数据库后端优化技能族入口（20 个可独立使用的 skill：负载冻结、三段归因、瓶颈建模、7 个分层杠杆、矩阵复测、负结果）
 - `openzl-compression-tuning` — OpenZL 压缩内核调优（熵 codec 根表/位流优化、熵选型、无损逐字节门禁、归因方法论与负结果档案）
 - `openzl-bench-protocol` — OpenZL unitBench 基准协议（场景注册、KV 数据准备、多机部署复测、topdown 采集，含 3 个脚本）
 - `allocation-path-optimization` — 分配路径优化（分配下限/尺寸类审计、精确申请、抖动合并、分配器与内核成本归因）
 - `hot-path-overhead-elimination` — 热点路径机制开销消除（主导结果内联、叶子入口、值频率分派、无消费者记账跳过）
 - `parallel-accumulator` — 串行累加器并行化（多累加器展开、NEON 向量累加器，重叠依赖链隐藏浮点延迟）
+- `libco-aarch64-context-switch` — libco AArch64 上下文切换、32 槽布局、栈对齐与首次启动检查
+- `generic-timer-optimization` — 通用定时器时钟读取优化（cntvct_el0/cntfrq_el0 替换自旋循环内 Clock::now()/clock_gettime，锚点保域、tick 域比较、防溢出换算，含 tier-A 契约用例）
 
 **Pipeline/编排类**
 - `kpbot-code-optimizer` — 完整优化 Pipeline（Subagent 编排）
@@ -421,7 +443,7 @@ KPBot/
 ├── .claude-plugin/
 │   └── marketplace.json           # Claude Code Marketplace 索引
 ├── Plugins/
-│   ├── code-optimizer/            # 代码优化插件 (102 skills)
+│   ├── code-optimizer/            # 代码优化插件 (104 skills)
 │   │   ├── .claude-plugin/
 │   │   │   └── plugin.json        #   插件清单
 │   │   ├── skills/                #   技能源目录（claude 格式，单一源）
@@ -430,7 +452,8 @@ KPBot/
 │       ├── .claude-plugin/
 │       │   └── plugin.json
 │       └── skills/                #   技能源目录
-├── install.sh                     # 统一安装脚本（Claude Code + OpenCode）
+├── install.sh                     # Bash 安装脚本
+├── install.ps1                    # Windows PowerShell 安装脚本
 ├── README.md
 └── LICENSE
 ```

@@ -110,7 +110,7 @@ kpbot-app-tuner 4+1 视图
 | `application-config-optimization` | 应用层线程、连接池、缓存参数需要调整 |
 | `compiler-optimization` | 编译选项、LTO、PGO 需要评估和调整 |
 | `performance-library-selection` | 替换 malloc、memcpy 等性能库 |
-| `accelerator-optimization` | GPU/NPU 等计算卡瓶颈分析 |
+| `accelerator-optimization` | 密码加速卡瓶颈分析: HPRE/KAE 密码卸载（NPU+vLLM 场景委托 vllm-ascend-profiling） |
 | `hardware-upgrade-analysis` | 判断是否触达硬件规格上限 |
 | `other-optimization` | 已有 skill 无法覆盖的专项分析 |
 
@@ -139,7 +139,7 @@ kpbot-app-tuner 4+1 视图
   │    (采集 / 检查 / 任务包 / 报告)   │
   └──► subskills ─────────────────────┤
        │                              │
-       ├── io-memory-network-bottleneck-analysis
+       ├── io-optimization
         ├── cpu-affinity-optimization ──► scripts/ (诊断+策略+验证+回滚)
         ├── os-optimization
         ├── bios-optimization
@@ -247,7 +247,7 @@ kpbot-app-tuner 4+1 视图
 
 | 子 skill | 职责 | 特殊边界 |
 |---|---|---|
-| `io-memory-network-bottleneck-analysis` | 判断网络、磁盘、内存、CPU 等瓶颈并输出统一分类 | 性能采集层，不直接实施优化 |
+| `io-optimization` | 判断磁盘、内存、CPU 等瓶颈并输出统一分类；网络仅轻量判定并路由 | 预筛与专项证据采集层；系统参数候选动作由 os-optimization 唯一产出 |
 | `cpu-affinity-optimization` | 绑核、NUMA、内存绑定、线程 CPU 均衡、中断冲突 | 内置 scripts/ 诊断+策略+验证+回滚 |
 | `os-optimization` | Kernel、THP、HugePages、irqbalance、sysctl 等建议 | 区分在线、服务重启和系统重启动作 |
 | `bios-optimization` | Power Profile、SMT、C-State、NUMA BIOS 配置建议 | 默认只输出人工确认建议 |
@@ -256,7 +256,7 @@ kpbot-app-tuner 4+1 视图
 | `database-workload-analysis` | 数据库内部状态分析，MySQL/InnoDB 和 AHI 判断 | 仅供 application-config 按需引用 |
 | `compiler-optimization` | 编译器版本、架构选项、LTO、PGO、AutoFDO、向量化 | 内置 scripts/ perf热点采集 + references/ 编译选项playbook |
 | `performance-library-selection` | malloc、memcpy、压缩、加密、校验等性能库选型 | 内置 aarch64 全类别库检测（含 `references/optimization_kb.json` 知识库与 `scripts/` 检测脚本） |
-| `accelerator-optimization` | GPU/NPU 利用率、显存/内存、拷贝带宽和设备错误分析 | 无设备时标记 not_present |
+| `accelerator-optimization` | HPRE/KAE 密码卸载（UADK/ASF，含采集/使能/验证脚本）；NPU+vLLM 场景委托 vllm-ascend-profiling | 无设备时标记 not_present；使能默认 dry-run，真实执行需 approved_execute |
 | `hardware-upgrade-analysis` | 判断当前规格是否达到容量边界 | 只输出硬件建议，不执行采购或变更 |
 | `other-optimization` | 既有 skill 无法覆盖的专项分析 | 默认 analysis_only |
 
@@ -294,7 +294,7 @@ skills/kpbot-app-tuner/   # [唯一主源]
     executor.md                     # 统一执行验证 subagent
   references/                       # 22 个契约与流程文档
   scripts/                          # 22 个工具脚本
-  subskills/                        # 候选列表专项 subskill (13 个)
+  subskills/                        # 候选列表专项 subskill (14 个)
     application-config-optimization/
     accelerator-optimization/
     bios-optimization/
@@ -304,7 +304,7 @@ skills/kpbot-app-tuner/   # [唯一主源]
     compiler-optimization/          # 含 patches/ (MySQL LSE patch)
     cpu-affinity-optimization/
     database-workload-analysis/
-    io-memory-network-bottleneck-analysis/
+    io-optimization/
     network-optimization/
     performance-library-selection/
 
