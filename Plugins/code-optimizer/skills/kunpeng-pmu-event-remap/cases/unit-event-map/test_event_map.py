@@ -159,6 +159,50 @@ class TestQueryLogic(QueryTestBase):
         self.assertEqual(rc, 2)
 
 
+# source 可定位判据（与仓库信息来源规范及既有 skill 先例对齐）：
+# 仓内文档路径 / 《文档名》 / URL / 仓库@commit / 编号类关键词 /
+# 具体实测产物或方法锚点（输出、对拍、画像）。
+# "采集"、"实测记录"等泛化词本身不是锚点；仅"团队名＋日期"或
+# "团队名＋实测记录＋日期"的空泛描述均判为不可定位。
+LOCATABLE_MARKERS = (
+    "references/", "docs/", ".md", "《", "http://", "https://", "@",
+    "编号", "单号", "条目", "文档版本",
+    "输出", "对拍", "画像",
+)
+
+
+def is_locatable_source(source):
+    if not source or "TODO" in source:
+        return False
+    return any(marker in source for marker in LOCATABLE_MARKERS)
+
+
+class TestSourceLocatability(unittest.TestCase):
+    def test_vague_team_only_source_rejected(self):
+        self.assertFalse(is_locatable_source("CPU 性能团队鲲鹏 920B 推荐采集口径（2026-11）"))
+        self.assertFalse(is_locatable_source("CPU 性能团队鲲鹏 920B 实测记录（2026-11）"))
+
+    def test_empty_and_todo_rejected(self):
+        self.assertFalse(is_locatable_source(""))
+        self.assertFalse(is_locatable_source(None))
+        self.assertFalse(is_locatable_source("TODO"))
+
+    def test_repository_precedent_forms_accepted(self):
+        # 仓内既有 skill 的 source 先例形式均应通过
+        self.assertTrue(is_locatable_source(
+            "os-collector --governor 输出（E-A 真机，2026-11-02 A/B 对拍）"))
+        self.assertTrue(is_locatable_source(
+            "torchtitan-dsv4-hostbound 训练线程画像（threads_snapshot + perf 软件事件，2026-11-17）"))
+        self.assertTrue(is_locatable_source(
+            "agent-workload-benchmark-suite@673be52 artifacts/traces/agbench/import-manifest.json"))
+        self.assertTrue(is_locatable_source(
+            "《鲲鹏 Ceph 官方指南》（2025-06-30，系统调优与 Ceph 调优部分）"))
+
+    def test_shipped_source_form_accepted(self):
+        self.assertTrue(is_locatable_source(
+            "CPU 性能团队鲲鹏 920B 实测记录（2026-11；采集与对照方法见 references/pmu-event-map.md 验证状态段）"))
+
+
 class TestShippedMap(unittest.TestCase):
     """随包映射表结构完整性：字段、枚举、类型，不校验数值真伪。"""
 
@@ -210,6 +254,15 @@ class TestShippedMap(unittest.TestCase):
                     if record["status"] == "unreliable":
                         self.assertTrue(record["remap"].get("perf_event"),
                                         "unreliable 事件必须给出修正 perf_event")
+
+    def test_source_is_locatable(self):
+        """发布门禁级断言：每条收录事件的 source 必须含可定位锚点，
+        不允许"团队名＋日期"的空泛口径描述。"""
+        for entry in self.data["models"]:
+            for event, record in entry.get("events", {}).items():
+                with self.subTest(model=entry["model"], event=event):
+                    self.assertTrue(is_locatable_source(record.get("source")),
+                                    "source 不可定位：%s" % record.get("source"))
 
     @unittest.skipUnless(os.environ.get("KPBOT_RELEASE_GATE") == "1",
                          "发布门禁：KPBOT_RELEASE_GATE=1 时启用")

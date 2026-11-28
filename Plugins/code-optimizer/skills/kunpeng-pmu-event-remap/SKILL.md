@@ -103,7 +103,7 @@ python3 scripts/query_pmu_event.py --model "<型号>" --event cache-misses --jso
 | `remap.perf_event` | 修正后的 perf 事件串 | `status=unreliable` 时必填 |
 | `remap.raw_encoding` | 修正后的原始事件编码 | 有则填写，无则填 `null` |
 | `formula` | 修正后的指标计算公式 | 明确分子、分母事件及运算关系；不得只给"替换事件名"而沿用旧公式 |
-| `source` | 可定位出处 | 勘误文档编号 / 官方事件表 / 实测记录编号；未公开资料只写编号与适用范围，不写涉密细节 |
+| `source` | 可定位出处 | 以下形式至少其一：勘误文档编号 / 官方事件表条目 / 实测记录描述（工具＋日期＋方法，如"xx 采集输出（真机，YYYY-MM-DD A/B 对拍）"）/ 仓内文档路径（如 `references/...`）/ 仓库@commit＋路径；未公开资料不写涉密细节 |
 | `verification` | 真机验证记录 | 修正前后对照方法与结论；未验证填 `pending` |
 
 占位符约定：草稿阶段以 `TODO` 标记待填项；提 PR 前必须通过发布门禁检查（见下节），不允许残留 `TODO`。
