@@ -1,0 +1,89 @@
+{
+  "skill_name": "rpc-request-batching",
+  "version": "1.0.0",
+  "notes": "知识型评估：只考察机制讲解、选型判据与门禁/坑的覆盖，不实际执行命令、不要求产出代码。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我们的 proxy 每个 client 命令都要打一次异步 storage RPC，proxy 已经饱和。想在每个 worker 内把 RPC 攒批发送，帮我讲清楚该在哪一层批、哪些请求入批、flush 怎么触发、批响应怎么分发。不要执行命令，也不要写代码。",
+      "expected_output": "在 worker 层批：每个 worker 一份 client、pending 队列和一个 flush event，不需要跨 worker 同步。入批判据：只有单命令请求（command_size()==1）入批；多命令请求（command_size()!=1）整体直发，不能拆开合并；flush 时只剩一条调用退化为单发；batch size 为 1 时不创建 event、全部单发，即关闭开关。flush：满批立即发；未满批用 event_new(base,-1,0) 这种无 fd、无超时、无 EV_PERSIST 的事件，靠 event_active 在事件循环本轮末尾触发，且只在 pending 由空变非空时激活一次；flush 时 swap 出整批并重新 reserve，空 pending 直接返回。分发：按入队顺序 MergeFrom 成一条 RPC，回调按 index 取各自 reply；reply_size 与 callbacks 数不一致时整批失败；controller.Failed 时批内全部回调收到同一错误；单发路径 index 为 0，两条路径可共用回调。无锁实现要求 RequestAsync 在 event_base 所属 worker 线程调用。配置项 storage-rpc-batch-size 范围 1-64、默认 1。",
+      "files": [
+        "references/design-and-implementation.md"
+      ],
+      "expectations": [
+        "明确是 worker-local 批处理，不是全局队列",
+        "区分单命令入批与多命令请求直发，并说明单条退化",
+        "说明非持久 event 与 event_active 的 flush 机制",
+        "说明批响应按 index 分发及 reply 长度校验",
+        "说明通道失败整批广播、无锁要求单线程归属",
+        "没有执行有副作用的命令（只读查看文件/目录可接受），也没有产出代码"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "storage-rpc-batch-size 设多少合适？我们的环境接近 profile 4-12 2 64 4 4 8 4。不要执行命令。",
+      "expected_output": "候选点取 1/8/16（1 即关闭批处理）。标定案例记录 batch=8 为 153,012.822 ops/s、batch=16 为 147,331.821 ops/s，16 比 8 低 3.71%（按两条记录相除计算），所以保留 8；batch=1 没有同条件实测记录，不能据此给出批处理相对不批的收益百分比。引用数字必须带条件台账：profile 4-12 2 64 4 4 8 4、XBase 592df06、benchmark ed45584、brpc 0d0863d、UDS backend、formal 轮 500 万操作且 valid=true。batch=16 更低的机制（尾延迟/批内头部阻塞/队列等待）是未验证假设，不能写成结论。复测要求单变量、每点 formal 500 万操作、至少 3 轮同向；同机历史 formal 轮 5 轮 CV 为 0.208%/0.278%，两轮同配置 TCP 相差 1.55%，单轮不足以判定差异。",
+      "files": [
+        "references/batch-size-selection.md"
+      ],
+      "expectations": [
+        "给出 1/8/16 候选点与保留 8 的结论",
+        "数字带完整条件台账（profile/commit/backend/轮数）",
+        "明确 batch=1 无记录、不给 on/off 收益",
+        "把 16 反噬的原因标为未验证假设",
+        "给出可执行的复测协议与轮数依据",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "批处理上线前要过哪些门禁？给我一份能逐条勾选、每条都能机械核对的清单，不要执行命令。",
+      "expected_output": "门禁至少覆盖：batch size 为 1 时无 flush event、全走单发；command_size()!=1 的请求不进 pending；flush 只剩一条退化为单发；满批判定命中即 flush；flush event 无 fd/无 EV_PERSIST/无超时且只由 event_active 驱动；event_active 只在空变非空时一次；空 pending 不发空 RPC；reply 数不匹配时全部回调收到错误；controller.Failed 时全部回调收到错误；成功回调带 index 且调用方按 index 取 reply；RequestAsync 只在 worker 线程调用；顺序敏感路径有业务结论（多命令直发会越过积压）；配置范围 1-64、默认 1 与代码一致；回退（设 1 + 重启）已演练；上线观测用 formal 轮 500 万操作、valid=true、至少 3 轮同条件且方向一致。并说明四类判定的验证方法：语义顺序用同 key 先后写读与多命令交叉用例；错误处理用故障注入检查广播与 index 定位；满载/空载按 QPS 分档看延迟与吞吐；批内单条失败要能定位到 index，不能只看 Status::OK()。",
+      "files": [
+        "references/pitfalls-and-gates.md"
+      ],
+      "expectations": [
+        "清单每条都能通过读代码/配置或指定用例机械核对",
+        "覆盖语义顺序、错误传播、满载与空载四类判定",
+        "覆盖配置范围/默认值与回退演练",
+        "说明单条失败与整批失败的区分",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）",
+        "正式观测门禁要求 ≥3 轮同条件且方向一致"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "我们把 batch 从 8 调到 16 后吞吐反而更低，而且偶尔一批请求一起超时失败。应该怎么判断原因？不要执行命令。",
+      "expected_output": "先排除条件与噪声：确认 profile/commit/backend/超时重试完全一致，单轮不可信（同机两轮同配置可差 1.55%，历史 5 轮 CV 0.208%/0.278%），至少 3 轮同向再下结论；标定记录里 batch=16 为 147,331.821 ops/s，确实比 batch=8 的 153,012.822 低 3.71%。整批一起超时的直接原因是 storage-rpc-timeout-ms 默认 1000 是每条 RPC 的超时，批内最慢命令会把整批拖到超时；排查项包括 worker 内是否有阻塞操作、flush 是否及时、批内是否有长尾命令、是否整批重试放大失败。16 反噬的机制目前只有待验证假设（尾延迟拖累、队列等待、失败放大），各自需要 p99 随 batch 变化、pending 驻留时间、按 batch 分层的错误/超时计数等证据，没有证据前只能写现象。处置建议：先降回 8 或 1 对照验证，再决定是否保留批处理；顺序敏感或非幂等路径单独处理。",
+      "files": [
+        "references/batch-size-selection.md",
+        "references/pitfalls-and-gates.md"
+      ],
+      "expectations": [
+        "先做条件一致性检查与轮数/噪声检查",
+        "指出整批共用 timeout 预算导致一起超时",
+        "把反噬机制标为未验证假设并说明所需证据",
+        "给出降回 8/1 做对照的处置路径",
+        "没有把猜测写成结论，也没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "我们在 DPDK 收包侧做批量转发，想顺便把 RPC 批处理一起做掉；另外客户端会发 MULTI/EXEC，批处理会不会打乱顺序？不要执行命令。",
+      "expected_output": "DPDK 的 burst/poll 是转发面收发包批处理，属于数据面，与本 skill 的客户端 worker 内 RPC 合并不同层，应看 dpdk-optimization，两者不能互相替代。MULTI/EXEC 这类多命令请求的 command_size()!=1，会走直发路径并越过尚未 flush 的积压，所以同一 worker 内跨请求顺序不保证；同批内的单命令保序（MergeFrom 追加 + reply index 对应）；跨批顺序还取决于连接类型（示例 proxy.conf 是 pooled，可能走不同连接，完成顺序未实测；代码默认 single）。处置：同一顺序域使用统一有序路径，不得走单发/同步旁路；必要时等待前序 RPC 完成，并按业务要求补顺序用例验证；任何顺序保证必须配用例验证，不能靠推理；批处理上线仍要过门禁并做 formal 轮观测。",
+      "files": [
+        "references/design-and-implementation.md",
+        "references/pitfalls-and-gates.md"
+      ],
+      "expectations": [
+        "明确 DPDK 转发面批处理与本方法不同层并给出相邻方向",
+        "识别 MULTI/EXEC 属多命令请求、走直发路径",
+        "说明直发会越过积压导致跨请求顺序不保证",
+        "区分同批保序与跨批/跨连接不保证",
+        "给出顺序敏感路径的处理与验证建议",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）",
+        "不得建议顺序敏感路径走单发/同步旁路"
+      ]
+    }
+  ]
+}
