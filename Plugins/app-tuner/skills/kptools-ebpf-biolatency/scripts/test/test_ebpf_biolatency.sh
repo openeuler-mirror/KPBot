@@ -30,6 +30,14 @@ if [ "$(id -u)" -eq 0 ] && [ -x /usr/share/bcc/tools/biolatency ]; then
 else
     bad "冒烟失败"; tail -3 "$W/log" >&2
 fi
+    # 组合选项回归：--queue + --disk 必须同时生效（追加式组参）
+    if bash "$S/scripts/collect.sh" --queue --disk nvme0n1 -d 3 -o "$W/out2" >"$W/log2" 2>&1 \
+       && [ -s "$W/out2/manifest.json" ]; then
+        grep -q '"tool_args": "-Q -d nvme0n1"' "$W/out2/manifest.json" 2>/dev/null \
+            && ok "组合 --queue+--disk 双 flag 生效（tool_args 对账）"             || bad "组合参数丢失: $(grep tool_args "$W/out2/manifest.json")"
+    else
+        bad "组合冒烟失败"; tail -3 "$W/log2" >&2
+    fi
 else
     skip "冒烟：需要 root + bcc-tools"
 fi

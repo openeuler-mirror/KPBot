@@ -21,7 +21,7 @@ bash scripts/collect.sh --symbol vfs_read -d 5
 # 输出目录默认 ./ebpf-funclatency-evidence/<时间戳>/，含 raw.txt 与 manifest.json
 ```
 
-调用形态：**funclatency -d 5 -u SYMBOL（duration 型）**
+调用形态：**funclatency -d 5 SYMBOL（duration 型；符号为位置参数——bcc 0.31 的 -u 是无参的 --microseconds，误传符号会把直方图单位切到 µs）**
 
 退出码：0 成功；2 先决缺失（bcc 未装/权限）；3 参数错误；1 采集失败。
 
@@ -39,10 +39,10 @@ root（或 CAP_BPF/CAP_PERFMON）；内核 tracingfs 可达。BTF（/sys/kernel/
 缺失时 CO-RE 受限但 kprobe/tracepoint 场景通常仍可用。
 
 工程纪律（实测固化，collect.sh 已内置）：
-- - **timeout 兜底**：一切 bcc 调用包 `timeout`；流式工具被杀（退出码 124）= 正常收束（数据已实时打印）
-- - **PYTHONUNBUFFERED=1**：bcc 是 python 脚本，重定向到文件默认块缓冲，timeout 杀进程会丢输出尾（实测复现）
-- - 只读观测：写操作类 eBPF（sockmap/XDP 路由变更）不在范围，启用需走独立授权 A/B
-- - 容器场景：BPF 由内核全局共享，宿主机执行即可观测容器内目标（与 kptools-jvmjit 的"必须在容器内"相反）
+- **timeout 兜底**：一切 bcc 调用包 `timeout`；流式工具被杀（退出码 124）= 正常收束（数据已实时打印）
+- **PYTHONUNBUFFERED=1**：bcc 是 python 脚本，重定向到文件默认块缓冲，timeout 杀进程会丢输出尾（实测复现）
+- 只读观测：写操作类 eBPF（sockmap/XDP 路由变更）不在范围，启用需走独立授权 A/B
+- 容器场景：BPF 由内核全局共享，宿主机执行即可观测容器内目标（与 kptools-jvmjit 的"必须在容器内"相反）
 
 ## 参考
 

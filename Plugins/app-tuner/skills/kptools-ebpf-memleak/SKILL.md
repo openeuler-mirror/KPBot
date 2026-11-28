@@ -1,7 +1,7 @@
 ---
 name: kptools-ebpf-memleak
 description: >
-  使用 bcc memleak 追踪目标进程的 malloc/free 并输出 outstanding（未释放）分配栈排行，定位 C/C++ 内存泄漏的分配源头。当用户提到内存缓慢增长、泄漏在哪、RSS 涨不落时触发。Java 堆 → 外部工具 arthas；Python → 进程画像分析。
+  使用 bcc memleak 追踪目标进程的 malloc/free 并输出 outstanding（未释放）分配栈排行，定位 C/C++ 内存泄漏的分配源头。当用户提到内存缓慢增长、泄漏在哪、RSS 涨不落时触发。Java 堆 → 外部工具 arthas；Python → kptools-py-spy（进程级画像）。
 license: Apache-2.0
 compatibility: Linux 内核 5.x+；openEuler 24.03 + bcc 0.31 实测验证；root（或 CAP_BPF）
 metadata:
@@ -38,10 +38,10 @@ root（或 CAP_BPF/CAP_PERFMON）；内核 tracingfs 可达。BTF（/sys/kernel/
 缺失时 CO-RE 受限但 kprobe/tracepoint 场景通常仍可用。
 
 工程纪律（实测固化，collect.sh 已内置）：
-- - **timeout 兜底**：一切 bcc 调用包 `timeout`；流式工具被杀（退出码 124）= 正常收束（数据已实时打印）
-- - **PYTHONUNBUFFERED=1**：bcc 是 python 脚本，重定向到文件默认块缓冲，timeout 杀进程会丢输出尾（实测复现）
-- - 只读观测：写操作类 eBPF（sockmap/XDP 路由变更）不在范围，启用需走独立授权 A/B
-- - 容器场景：BPF 由内核全局共享，宿主机执行即可观测容器内目标（与 kptools-jvmjit 的"必须在容器内"相反）
+- **timeout 兜底**：一切 bcc 调用包 `timeout`；流式工具被杀（退出码 124）= 正常收束（数据已实时打印）
+- **PYTHONUNBUFFERED=1**：bcc 是 python 脚本，重定向到文件默认块缓冲，timeout 杀进程会丢输出尾（实测复现）
+- 只读观测：写操作类 eBPF（sockmap/XDP 路由变更）不在范围，启用需走独立授权 A/B
+- 容器场景：BPF 由内核全局共享，宿主机执行即可观测容器内目标（与 kptools-jvmjit 的"必须在容器内"相反）
 
 ## 参考
 

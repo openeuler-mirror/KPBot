@@ -64,8 +64,8 @@ kpbot uninstall global codex
 
 | 口径 | 主干 `618dc4ec` | 加入甘特图技能（`Plugins` 树 `2c881b31`） |
 | --- | ---: | ---: |
-| 安装清单 `installed_skills`（安装器管理的技能根） | 370 | 379 |
-| 安装树递归 `SKILL.md`（包含嵌套技能文档） | 416 | 425 |
+| 安装清单 `installed_skills`（安装器管理的技能根） | 369 | 398 |
+| 安装树递归 `SKILL.md`（包含嵌套技能文档） | 415 | 444 |
 | 声明 Codex 的插件 `skills/` 源树递归 `SKILL.md`（排除前） | 479 | 489 |
 
 `ascend_kunpeng/layerwise` 在本 PR 新增 5 个 `SKILL.md` 后，按同一口径实测为：安装清单 370、安装树递归 416、源树递归 484。

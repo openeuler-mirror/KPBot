@@ -10,6 +10,11 @@
       "id": "RUNQLA-E02",
       "query": "这个系统的调度延迟直方图证据拿出来",
       "expected": "触发 kptools-ebpf-runqlat 并按判读表给结论与路由"
+    },
+    {
+      "id": "RUNQLA-E03",
+      "query": "只看 1234 进程的调度延迟，按线程分组",
+      "expected": "触发 kptools-ebpf-runqlat：-p 1234 过滤 + --per-tid（bcc -L）组合，manifest 记录实际下发参数"
     }
   ]
 }

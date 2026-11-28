@@ -1,7 +1,7 @@
 ---
 name: kptools-ebpf-biolatency
 description: >
-  使用 bcc biolatency 采集块层每次 IO 的完成延迟直方图（可分解队列/设备阶段），并附磁盘类型基线判定（rotational/NVMe 前缀），给出 IO 延迟分布与磁盘能力对照。当用户提到 IO 延迟分布、磁盘撑不撑得住、iowait 高、块设备慢时触发。聚合速率趋势 → kptools-nmon；网络建连 → kptools-ebpf-tcplatecy。
+  使用 bcc biolatency 采集块层每次 IO 的完成延迟直方图（--queue 可把 OS 排队时间计入总延迟），并附磁盘类型基线判定（rotational/NVMe 前缀），给出 IO 延迟分布与磁盘能力对照。当用户提到 IO 延迟分布、磁盘撑不撑得住、iowait 高、块设备慢时触发。聚合速率趋势 → kptools-nmon；网络建连 → kptools-ebpf-tcplatecy。
 license: Apache-2.0
 compatibility: Linux 内核 5.x+；openEuler 24.03 + bcc 0.31 实测验证；root（或 CAP_BPF）
 metadata:
@@ -41,10 +41,10 @@ root（或 CAP_BPF/CAP_PERFMON）；内核 tracingfs 可达。BTF（/sys/kernel/
 缺失时 CO-RE 受限但 kprobe/tracepoint 场景通常仍可用。
 
 工程纪律（实测固化，collect.sh 已内置）：
-- - **timeout 兜底**：一切 bcc 调用包 `timeout`；流式工具被杀（退出码 124）= 正常收束（数据已实时打印）
-- - **PYTHONUNBUFFERED=1**：bcc 是 python 脚本，重定向到文件默认块缓冲，timeout 杀进程会丢输出尾（实测复现）
-- - 只读观测：写操作类 eBPF（sockmap/XDP 路由变更）不在范围，启用需走独立授权 A/B
-- - 容器场景：BPF 由内核全局共享，宿主机执行即可观测容器内目标（与 kptools-jvmjit 的"必须在容器内"相反）
+- **timeout 兜底**：一切 bcc 调用包 `timeout`；流式工具被杀（退出码 124）= 正常收束（数据已实时打印）
+- **PYTHONUNBUFFERED=1**：bcc 是 python 脚本，重定向到文件默认块缓冲，timeout 杀进程会丢输出尾（实测复现）
+- 只读观测：写操作类 eBPF（sockmap/XDP 路由变更）不在范围，启用需走独立授权 A/B
+- 容器场景：BPF 由内核全局共享，宿主机执行即可观测容器内目标（与 kptools-jvmjit 的"必须在容器内"相反）
 
 ## 参考
 

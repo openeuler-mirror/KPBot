@@ -40,10 +40,11 @@ root（或 CAP_BPF/CAP_PERFMON）；内核 tracingfs 可达。BTF（/sys/kernel/
 缺失时 CO-RE 受限但 kprobe/tracepoint 场景通常仍可用。
 
 工程纪律（实测固化，collect.sh 已内置）：
-- - **timeout 兜底**：一切 bcc 调用包 `timeout`；流式工具被杀（退出码 124）= 正常收束（数据已实时打印）
-- - **PYTHONUNBUFFERED=1**：bcc 是 python 脚本，重定向到文件默认块缓冲，timeout 杀进程会丢输出尾（实测复现）
-- - 只读观测：写操作类 eBPF（sockmap/XDP 路由变更）不在范围，启用需走独立授权 A/B
-- - 容器场景：BPF 由内核全局共享，宿主机执行即可观测容器内目标（与 kptools-jvmjit 的"必须在容器内"相反）
+- **timeout 兜底**：一切 bcc 调用包 `timeout`；流式工具被杀（退出码 124）= 正常收束（数据已实时打印）
+- **PYTHONUNBUFFERED=1**：bcc 是 python 脚本，重定向到文件默认块缓冲，timeout 杀进程会丢输出尾（实测复现）
+- 备选 bpftrace 边界（实测）：手写 wakeup→sched_switch 关联直方图受 tid 复用影响，会出现秒级伪延迟桶（实测 2-4s 假象桶）——本 skill 固定以 bcc runqlat 为准，不提供 bpftrace 等价单行
+- 只读观测：写操作类 eBPF（sockmap/XDP 路由变更）不在范围，启用需走独立授权 A/B
+- 容器场景：BPF 由内核全局共享，宿主机执行即可观测容器内目标（与 kptools-jvmjit 的"必须在容器内"相反）
 
 ## 参考
 

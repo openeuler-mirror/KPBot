@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kptools-ebpf-opensnoop collect.sh — %%title%%（bcc opensnoop）
+# kptools-ebpf-opensnoop collect.sh — 文件打开追踪（bcc opensnoop）
 # 退出码: 0 成功; 2 先决缺失; 3 参数错误; 1 采集失败
 # timeout 语义（实测固化）：有界工具自然退出；流式工具被 timeout 杀掉（124）为正常
 # PYTHONUNBUFFERED=1：python 块缓冲会在 timeout 杀进程时丢输出尾

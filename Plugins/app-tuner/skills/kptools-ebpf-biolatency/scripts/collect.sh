@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kptools-ebpf-biolatency collect.sh — %%title%%（bcc biolatency）
+# kptools-ebpf-biolatency collect.sh — 块层 IO 延迟直方图（bcc biolatency）
 # 退出码: 0 成功; 2 先决缺失; 3 参数错误; 1 采集失败
 # timeout 语义（实测固化）：有界工具自然退出；流式工具被 timeout 杀掉（124）为正常
 # PYTHONUNBUFFERED=1：python 块缓冲会在 timeout 杀进程时丢输出尾
@@ -8,7 +8,7 @@ umask 077  # 产物仅采集账号可读写（exec 参数等可能含敏感信�
 
 TOOL="/usr/share/bcc/tools/biolatency"
 DURATION=5
-PID=""; OUT=""; EXTRA=""
+PID=""; OUT=""; EXTRA=""; QUEUE=""; DISK=""
 
 USAGE='用法: collect.sh [-d 秒] [-o 目录] [--queue] [--disk sda]'
 
@@ -17,8 +17,9 @@ while [ $# -gt 0 ]; do
         -d) DURATION="$2"; shift 2 ;;
         -p) PID="$2"; shift 2 ;;
         -o) OUT="$2"; shift 2 ;;
-        --queue) EXTRA="-Q"; shift ;;
-        --disk) EXTRA="-d $2"; DISK="$2"; shift 2 ;;
+        # 追加式组参（单槽覆盖会让 --queue/--disk 组合静默丢失其中一个）
+        --queue) QUEUE="1"; EXTRA="${EXTRA:+$EXTRA }-Q"; shift ;;
+        --disk) DISK="$2"; EXTRA="${EXTRA:+$EXTRA }-d $2"; shift 2 ;;
         -h|--help) echo "$USAGE"; exit 0 ;;
         *) echo "未知参数: $1" >&2; exit 3 ;;
     esac
@@ -67,12 +68,13 @@ LINES=$(wc -l < "$OUT/raw.txt" 2>/dev/null || echo 0)
 } > "$OUT/disktype.txt"
 
 # manifest fail-closed（产物缺失禁止报成功）
-python3 - "$OUT" "$DURATION" "$PID" "$RC" <<'PY' || { echo "FAIL: manifest.json 生成失败" >&2; exit 1; }
+python3 - "$OUT" "$DURATION" "$PID" "$RC" "$EXTRA" "$DISK" "$QUEUE" <<'PY' || { echo "FAIL: manifest.json 生成失败" >&2; exit 1; }
 import json, sys, os, glob
-out, dur, pid, rc = sys.argv[1:5]
+out, dur, pid, rc, tool_args, disk, queue = sys.argv[1:8]
 manifest = {
     "skill": "kptools-ebpf-biolatency", "tool": "biolatency", "duration_s": int(dur),
     "pid": int(pid) if pid else None, "tool_rc": int(rc),
+    "queued": queue == "1", "disk": disk if disk else None, "tool_args": tool_args,
     "timeout_bounded": int(rc) == 124,
     "raw_lines": sum(1 for _ in open(os.path.join(out, "raw.txt"), errors="ignore")),
     "artifacts": sorted(os.path.basename(p) for p in glob.glob(os.path.join(out, "*")) if os.path.isfile(p)),

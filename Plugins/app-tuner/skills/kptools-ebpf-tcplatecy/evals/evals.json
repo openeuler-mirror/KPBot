@@ -10,6 +10,11 @@
       "id": "TCPLAT-E02",
       "query": "这个系统的TCP 建连延迟与重传证据拿出来",
       "expected": "触发 kptools-ebpf-tcplatecy 并按判读表给结论与路由"
+    },
+    {
+      "id": "TCPLAT-E03",
+      "query": "建连延迟阈值 200ms 以上才记录，重传一起看",
+      "expected": "触发 kptools-ebpf-tcplatecy：--min-latency-ms 200（阈值与时长分离；注意位置参数是阈值非时长）"
     }
   ]
 }

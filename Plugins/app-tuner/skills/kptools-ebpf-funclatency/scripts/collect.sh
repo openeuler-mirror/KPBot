@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kptools-ebpf-funclatency collect.sh — %%title%%（bcc funclatency）
+# kptools-ebpf-funclatency collect.sh — 内核函数延迟分布（bcc funclatency）
 # 退出码: 0 成功; 2 先决缺失; 3 参数错误; 1 采集失败
 # timeout 语义（实测固化）：有界工具自然退出；流式工具被 timeout 杀掉（124）为正常
 # PYTHONUNBUFFERED=1：python 块缓冲会在 timeout 杀进程时丢输出尾
@@ -41,7 +41,7 @@ PID_ARG=""; [ -n "$PID" ] && PID_ARG="-p $PID"
 
 echo "== ebpf-funclatency: 时长=${DURATION}s ${PID:+PID=$PID }=="
 # 有界工具 margin=60s 仅作编译慢的保险，正常应自然退出
-PYTHONUNBUFFERED=1 timeout $(( DURATION + 60 )) "$TOOL" $EXTRA $PID_ARG -d "$DURATION" -u "$SYMBOL" > "$OUT/raw.txt" 2>&1
+PYTHONUNBUFFERED=1 timeout $(( DURATION + 60 )) "$TOOL" $EXTRA $PID_ARG -d "$DURATION" "$SYMBOL" > "$OUT/raw.txt" 2>&1  # 符号走位置参数（bcc 0.31 的 -u 是无参 --microseconds）
 RC=$?
 # 有界工具（funclatency 为 duration/interval 型）应自然退出：124 = 未完成（编译慢或异常），不得计为成功
 if [ "$RC" -eq 124 ]; then

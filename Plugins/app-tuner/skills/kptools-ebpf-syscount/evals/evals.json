@@ -10,6 +10,11 @@
       "id": "SYSCOU-E02",
       "query": "这个系统的syscall 计数画像证据拿出来",
       "expected": "触发 kptools-ebpf-syscount 并按判读表给结论与路由"
+    },
+    {
+      "id": "SYSCOU-E03",
+      "query": "1234 进程的 syscall 统计，带上每次延迟",
+      "expected": "触发 kptools-ebpf-syscount：-p 1234 + --latency（bcc -L）"
     }
   ]
 }

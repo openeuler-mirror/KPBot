@@ -10,6 +10,11 @@
       "id": "OFFCPU-E02",
       "query": "这个系统的off-CPU 栈分析证据拿出来",
       "expected": "触发 kptools-ebpf-offcpu 并按判读表给结论与路由"
+    },
+    {
+      "id": "OFFCPU-E03",
+      "query": "进程 1234 的睡眠栈，折叠格式方便画火焰图",
+      "expected": "触发 kptools-ebpf-offcpu：-p 1234 + --folded（bcc -f）"
     }
   ]
 }

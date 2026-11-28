@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kptools-ebpf-tcplatecy collect.sh — %%title%%（bcc tcpconnlat）
+# kptools-ebpf-tcplatecy collect.sh — TCP 建连延迟与重传（bcc tcpconnlat）
 # 退出码: 0 成功; 2 先决缺失; 3 参数错误; 1 采集失败
 # timeout 语义（实测固化）：有界工具自然退出；流式工具被 timeout 杀掉（124）为正常
 # PYTHONUNBUFFERED=1：python 块缓冲会在 timeout 杀进程时丢输出尾
@@ -62,7 +62,7 @@ for r in "$RC1" "$RC2"; do
         tail -5 "$OUT/raw.txt" >&2; exit 1
     fi
 done
-[ "$RC" -eq 124 ] && echo "NOTICE: timeout 兜底结束（流式工具正常语义，事件已落盘）" >&2
+{ [ "$RC1" -eq 124 ] || [ "$RC2" -eq 124 ]; } && echo "NOTICE: timeout 收束（流式语义，数据已落盘：connlat_rc=$RC1, retrans_rc=$RC2）" >&2
 # 空输出 = 窗口内无连接/无重传（合法）
 
 

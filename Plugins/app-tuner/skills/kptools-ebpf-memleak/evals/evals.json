@@ -10,6 +10,11 @@
       "id": "MEMLEA-E02",
       "query": "这个系统的内存分配泄漏归因证据拿出来",
       "expected": "触发 kptools-ebpf-memleak 并按判读表给结论与路由"
+    },
+    {
+      "id": "MEMLEA-E03",
+      "query": "进程 1234 的内存泄漏分配栈",
+      "expected": "触发 kptools-ebpf-memleak：-p 1234 必填（系统级刻意不支持以控制 uprobe 开销）"
     }
   ]
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kptools-ebpf-execsnoop collect.sh — %%title%%（bcc execsnoop）
+# kptools-ebpf-execsnoop collect.sh — 短命进程追踪（bcc execsnoop）
 # 退出码: 0 成功; 2 先决缺失; 3 参数错误; 1 采集失败
 # timeout 语义（实测固化）：有界工具自然退出；流式工具被 timeout 杀掉（124）为正常
 # PYTHONUNBUFFERED=1：python 块缓冲会在 timeout 杀进程时丢输出尾
@@ -15,10 +15,11 @@ USAGE='用法: collect.sh [-d 秒] [--ppid PARENT_PID] [--name NAME] [--fails] [
 while [ $# -gt 0 ]; do
     case "$1" in
         -d) DURATION="$2"; shift 2 ;;
-        --ppid) PARENT_PID="$2"; EXTRA="-P $2"; shift 2 ;;  # bcc execsnoop：-P 为父进程过滤（无 -p 选项）
-        --fails) EXTRA="-x"; FAILS="1"; shift ;;
+        # 追加式组参（单槽覆盖会让组合选项静默丢失，评审确认的失真回执根因）
+        --ppid) PARENT_PID="$2"; EXTRA="${EXTRA:+$EXTRA }-P $2"; shift 2 ;;  # bcc execsnoop：-P 为父进程过滤（无 -p 选项）
+        --fails) FAILS="1"; EXTRA="${EXTRA:+$EXTRA }-x"; shift ;;
         -o) OUT="$2"; shift 2 ;;
-        --name) EXTRA="-n $2"; NAME_FILTER="$2"; shift 2 ;;
+        --name) NAME_FILTER="$2"; EXTRA="${EXTRA:+$EXTRA }-n $2"; shift 2 ;;
         -h|--help) echo "$USAGE"; exit 0 ;;
         *) echo "未知参数: $1" >&2; exit 3 ;;
     esac
@@ -51,12 +52,13 @@ fi
 
 
 # manifest fail-closed（产物缺失禁止报成功）
-python3 - "$OUT" "$DURATION" "$PARENT_PID" "$FAILS" "$RC" <<'PY' || { echo "FAIL: manifest.json 生成失败" >&2; exit 1; }
+python3 - "$OUT" "$DURATION" "$PARENT_PID" "$FAILS" "$RC" "$EXTRA" <<'PY' || { echo "FAIL: manifest.json 生成失败" >&2; exit 1; }
 import json, sys, os, glob
-out, dur, ppid, fails, rc = sys.argv[1:6]
+out, dur, ppid, fails, rc, tool_args = sys.argv[1:7]
 manifest = {
     "skill": "kptools-ebpf-execsnoop", "tool": "execsnoop", "duration_s": int(dur),
     "ppid": int(ppid) if ppid else None, "fails_included": bool(fails), "tool_rc": int(rc),
+    "tool_args": tool_args,
     "timeout_bounded": int(rc) == 124,
     "raw_lines": sum(1 for _ in open(os.path.join(out, "raw.txt"), errors="ignore")),
     "artifacts": sorted(os.path.basename(p) for p in glob.glob(os.path.join(out, "*")) if os.path.isfile(p)),

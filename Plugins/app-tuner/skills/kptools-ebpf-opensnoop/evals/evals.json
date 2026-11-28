@@ -10,6 +10,11 @@
       "id": "OPENSN-E02",
       "query": "这个系统的文件打开追踪证据拿出来",
       "expected": "触发 kptools-ebpf-opensnoop 并按判读表给结论与路由"
+    },
+    {
+      "id": "OPENSN-E03",
+      "query": "1234 进程的 open 调用流",
+      "expected": "触发 kptools-ebpf-opensnoop：-p 1234 过滤"
     }
   ]
 }
