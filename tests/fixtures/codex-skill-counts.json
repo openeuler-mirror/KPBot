@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "upstream 2359dde7 (mysql/benchmark/flink-velox/layerwise batch) plus kptools-kvc-structure-analyzer",
-  "upstream_commit": "2359dde7",
-  "manifest_skills": 388,
-  "installed_skill_documents": 434,
-  "source_skill_documents_before_exclusions": 503
+  "measured_source_commit": "upstream b3803843 (!499 merged; mysql/benchmark/flink/layerwise batch) plus kptools-kvc-structure-analyzer",
+  "upstream_commit": "b3803843",
+  "manifest_skills": 389,
+  "installed_skill_documents": 435,
+  "source_skill_documents_before_exclusions": 504
 }
