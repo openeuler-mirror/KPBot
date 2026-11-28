@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "鲲鹏服务器上 perf stat -e cache-misses 的结果和程序实际访问行为对不上，听说要换修正后的 PMU 事件，该换什么？",
-      "expected_output": "指向本技能：先用 lscpu 与 /proc/cpuinfo 识别型号并留证，再用 query_pmu_event.py 查映射表；有映射时给出修正事件串、原始编码与配套公式及出处，未收录时返回 unknown_model 并给降级路径，不编造映射。",
+      "expected_output": "指向本技能：先用 lscpu 与 /proc/cpuinfo 识别型号并留证，再用 query_pmu_event.py 查映射表；有映射时给出修正事件串、原始编码与配套公式，未收录时返回 unknown_model 并给降级路径，不编造映射。",
       "files": [],
       "expectations": [
         "先识别型号再查表，不直接给事件名",
@@ -29,7 +29,7 @@
       "files": [],
       "expectations": [
         "采集质量审核在前，不直接跳到事件修正",
-        "不自创公式，公式必须来自映射表及出处"
+        "不自创公式，公式必须来自映射表"
       ]
     },
     {
@@ -46,7 +46,7 @@
     {
       "id": 5,
       "prompt": "鲲鹏920B 上 L1i cache miss 怎么采集？标准 L1-icache-load-misses 好像不准。",
-      "expected_output": "按映射表给出鲲鹏 920B 修正口径：perf stat -e '{r0001,r102f,r0014}' -- <目标命令> 显式成组采集三个原始事件，L1i cache miss 率 = (R0001 - R102F) / R0014；同时给出口径出处，并提醒事件组与公式成对使用、不沿用标准 miss 率公式；整组未计数、不支持或分母为零时证据不足。",
+      "expected_output": "按映射表给出鲲鹏 920B 修正口径：perf stat -e '{r0001,r102f,r0014}' -- <目标命令> 显式成组采集三个原始事件，L1i cache miss 率 = (R0001 - R102F) / R0014；提醒事件组与公式成对使用、不沿用标准 miss 率公式；整组未计数、不支持或分母为零时证据不足。",
       "files": [],
       "expectations": [
         "给出公式 (R0001 - R102F) / R0014",

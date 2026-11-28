@@ -1,7 +1,6 @@
 {
   "schema_version": "1.0",
   "skill": "kunpeng-pmu-event-remap",
-  "source_policy": "每条映射必须附可定位出处（勘误文档编号/官方事件表条目/带工具、日期和方法的实测记录/仓内文档路径/仓库@commit＋路径）；未公开资料只写可公开的来源锚点与适用范围，不写涉密寄存器细节。草稿阶段以待填占位标记，提 PR 前不得残留。",
   "models": [
     {
       "model": "Kunpeng-920B",
@@ -21,8 +20,7 @@
           "formula": {
             "l1i_cache_miss_rate": "(R0001 - R102F) / R0014"
           },
-          "source": "CPU 性能团队鲲鹏 920B 实测记录（2026-11；采集与对照方法见 references/pmu-event-map.md 验证状态段）",
-          "verification": "对照方法：① 构造已知 L1i 访问模式的微基准（代码足印远超 L1i 容量的循环），同窗口分别采集标准 L1-icache-load-misses 与成组的 r0001/r102f/r0014 三事件，比较两口径 miss 率量级与趋势；② 固定软件版本、绑核、交替复测。整组出现 <not counted>、<not supported> 或分母 R0014 为零时，证据不足，不计算 miss 率；不使用 SPE l1_miss 验证 L1i，因其是 L1 数据缓存口径。结论：CPU 性能团队 2026-11 实测认为标准口径与修正口径存在偏差，推荐按修正公式采集。"
+          "verification": "复核方法：① 构造已知 L1i 访问模式的微基准（代码足印远超 L1i 容量的循环），同窗口分别采集标准 L1-icache-load-misses 与成组的 r0001/r102f/r0014 三事件，比较两口径 miss 率量级与趋势；② 固定软件版本、绑核、交替复测。整组出现 <not counted>、<not supported> 或分母 R0014 为零时，证据不足，不计算 miss 率；不使用 SPE l1_miss 验证 L1i，因其是 L1 数据缓存口径。验证范围：本 PR 未附真机对照原始计数，上述内容为复核方法；tier-A 仅验证查询契约，不据此声明硬件计数已验证。"
         }
       }
     }

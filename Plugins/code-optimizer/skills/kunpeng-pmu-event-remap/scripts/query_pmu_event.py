@@ -19,7 +19,7 @@ from pathlib import Path
 
 MAP_PATH = Path(__file__).resolve().parent.parent / "references" / "event-map.json"
 
-REQUIRED_EVENT_FIELDS = ("status", "issue", "remap", "formula", "source", "verification")
+REQUIRED_EVENT_FIELDS = ("status", "issue", "remap", "formula", "verification")
 VALID_STATUS = ("unreliable", "reliable")
 
 
@@ -64,8 +64,8 @@ def validate_map(data):
                 raise MapError("%s.status 非法" % loc)
             if not isinstance(record["issue"], str):
                 raise MapError("%s.issue 必须是字符串" % loc)
-            if not _nonempty_string(record["source"]):
-                raise MapError("%s.source 不能为空" % loc)
+            if "source" in record and not isinstance(record["source"], str):
+                raise MapError("%s.source 可选，但填写时必须是字符串" % loc)
             if not _nonempty_string(record["verification"]):
                 raise MapError("%s.verification 不能为空" % loc)
             remap = record["remap"]
@@ -162,7 +162,6 @@ def query(data, model=None, cpu_part=None, event=None):
               "event_status": record.get("status")}
     if record.get("status") == "reliable":
         result["message"] = "该型号此事件标准口径可信，无需修正。"
-        result["source"] = record.get("source")
     else:
         result.update({
             "issue": record.get("issue"),
@@ -170,9 +169,10 @@ def query(data, model=None, cpu_part=None, event=None):
             "perf_command": record.get("remap", {}).get("perf_command"),
             "raw_encoding": record.get("remap", {}).get("raw_encoding"),
             "formula": record.get("formula"),
-            "source": record.get("source"),
             "verification": record.get("verification"),
         })
+    if record.get("source"):
+        result["source"] = record["source"]
     return result
 
 

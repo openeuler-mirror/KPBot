@@ -16,15 +16,13 @@
   `match.cpu_part` 暂为 `null`，按 CPU part 查询返回 `unknown_model` 属预期行为，
   编码确认回填后该路径自动生效。不得仅凭 `CPU implementer = 0x48` 判定型号
   （该值覆盖全部海思 SoC，无型号区分度）。
-- 出处：CPU 性能团队鲲鹏 920B 实测记录（2026-11；采集与对照方法见本文件
-  "验证状态"段，与 `event-map.json` 的 `source` 字段一致）。
-- 验证状态：对照方法——① 构造已知 L1i 访问模式的微基准（代码足印远超 L1i
+- 验证状态：复核方法——① 构造已知 L1i 访问模式的微基准（代码足印远超 L1i
   容量的循环），同窗口分别采集标准 `L1-icache-load-misses` 与成组的
   `r0001/r102f/r0014` 三事件，比较两口径 miss 率量级与趋势；② 固定软件版本、
   绑核、交替复测。整组出现 `<not counted>`、`<not supported>` 或分母 `R0014`
   为零时，证据不足，不计算 miss 率；不使用 SPE `l1_miss` 验证 L1i，因其是
-  L1 数据缓存口径。结论——CPU 性能团队 2026-11 实测认为标准口径与修正口径存在
-  偏差，推荐按修正公式采集。
+  L1 数据缓存口径。验证范围——本 PR 未附真机对照原始计数，上述内容为复核方法；
+  tier-A 仅验证查询契约，不据此声明硬件计数已验证。
 
 ### L1-icache-load-misses（L1i cache miss）
 
@@ -57,12 +55,12 @@
   `<not counted>`、`<not supported>` 或分母 `R0014` 为零时，证据不足，
   不输出经 `<scaled>` 换算的 miss 率，需消除计数器复用后重新采集。
 
-- **验证方法**：见上方"验证状态"的对照方法与结论。
+- **验证方法**：见上方"验证状态"的复核方法与验证范围。
 
 ## 新增型号的填写步骤
 
 1. 在 `event-map.json` 的 `models` 中新增条目，先写 `match` 识别特征与 `aliases`；
-2. 每个事件按 `status / issue / remap / formula / source / verification` 填齐；
+2. 每个事件按 `status / issue / remap / formula / verification` 填齐，`source` 为可选字段；
 3. 本文件追加对应人读小节；
 4. 运行 `KPBOT_RELEASE_GATE=1 python3 cases/unit-event-map/test_event_map.py`
    确认无占位残留、字段完整。
