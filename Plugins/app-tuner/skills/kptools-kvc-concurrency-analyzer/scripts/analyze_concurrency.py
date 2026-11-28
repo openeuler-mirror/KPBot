@@ -664,8 +664,16 @@ def render_md(root, levels, cross, opts):
         L.append(f"注：{', '.join(no_win)} 档无有效窗口（单条记录或时间戳相同）——"
                  "该档聚合吞吐为 0、在传流数不可算（显示 '-'）。")
     tp = cross["throughput"]
+    # 封顶判定须同时满足：传输量恒定、各档口径一致、公式成立（检视意见 ×2：
+    # comparable 门控此前只盖 §6 且漏"不成立"——不可比/口径混用/公式不成立场景
+    # §3 仍打印封顶结论、§6 相邻 bullet 自相矛盾）；观测值（表 + 利用率）始终保留
+    cap_judgable = (cross["volume"]["constant"] and not cross.get("caliber_mixed")
+                    and cross["formula"]["holds"])
     L.append("")
-    if tp["capped"]:
+    if not cap_judgable:
+        L.append("封顶判定暂缓（传输量未恒定/口径不一致/公式未成立，见 §1）——"
+                 "聚合吞吐观测值见上表。")
+    elif tp["capped"]:
         L.append(f"**封顶判定：聚合吞吐封顶于 {tp['cap_level']}** —— 其后并发升高而增长 "
                  f"<{opts.cap_growth:.0%}，再加客户端并发无聚合收益。")
     elif tp.get("plateau_start"):
@@ -759,13 +767,14 @@ def render_md(root, levels, cross, opts):
     else:
         concl.append(f"公式{verdict}：先归因（见 §1 归因表）"
                      "——存在排队/拥塞/调度耦合或口径不一致，两工作区与封顶结论暂缓。")
-    # 不可比（传输量未恒定/口径混用）或公式不可判定时，保留吞吐观测值、
-    # 跳过封顶与"继续加并发"的判断（检视意见：不可比时仍追加封顶结论自相矛盾）
+    # 不可比（传输量未恒定/口径混用）或公式不可判定/不成立时，保留吞吐观测值、
+    # 跳过封顶与"继续加并发"的判断（检视意见：不可比时仍追加封顶结论自相矛盾；
+    # 不成立时相邻 bullet "封顶结论暂缓"+"封顶于 X" 并存——门控补 formula_ok）
     comparable = (cross["volume"]["constant"] and not cross.get("caliber_mixed")
-                  and verdict != "不可判定")
+                  and cross["formula"]["holds"])
     if not comparable:
-        concl.append("封顶与继续加并发的收益判断暂缓（本轮传输量未恒定/口径不一致/公式不可判定）"
-                     "——聚合吞吐观测值见 §3。")
+        concl.append("封顶与继续加并发的收益判断暂缓（本轮传输量未恒定/口径不一致/"
+                     "公式未成立）——聚合吞吐观测值见 §3。")
     elif tp["capped"]:
         # 与 --max-streams 路径同款 None 过滤：streams 可为 None 的档不参与
         # max()（float 与 None 比较抛 TypeError，单档坏数据不得在渲染期杀死整报告）

@@ -393,25 +393,47 @@ def run_probe_dual_partial(tmp):
 
 def run_probe_plateau(tmp):
     """P3 探针（检视意见）：吞吐 10→10.1→20 GB/s 时，第一段低于阈值即 break
-    会漏看其后接近翻倍的提升——封顶须核对候选档之后全部档位，恢复增长只报局部平台。"""
+    会漏看其后接近翻倍的提升——封顶须核对候选档之后全部档位，恢复增长只报局部平台。
+    构造保证公式成立（同请求集跨档复用、仅时间线不同 → agg 由窗口决定），
+    使局部平台判定可通过"公式成立才给封顶结论"的门控（检视意见 R4 后续）。"""
     def check(cond, msg):
         if not cond:
             raise AssertionError("plateau: " + msg)
 
     root = os.path.join(tmp, "plateau")
-    for name, scale in (("conc4", 1.0), ("conc8", 1.01), ("conc16", 2.0)):
-        rows = [f"[KVC][M_STORE_GET] ts={i * (10.0 / 60):.6f} rank={i % 4} "
-                f"keys={i + 1} size_mb={1700.0 * scale:.2f} cost_ms=0.5"
-                for i in range(60)]
+    n_rows = 60
+    base = []
+    for i in range(n_rows):
+        keys = i + 1
+        size = keys * 34.0            # 每 key 34 MB 恒定
+        cost = size / 13.5 + 0.0057  # 仿射：R²≈1，跨档拟合一致
+        base.append((keys, size, cost))
+    total_gb = sum(s for _, s, _ in base) / 1024.0
+    # 同请求集 + 同耗时，仅窗口不同：agg = total ÷ window → 10 : 10.1 : 20
+    for name, agg_target in (("conc4", 10.0), ("conc8", 10.1), ("conc16", 20.0)):
+        window = total_gb / agg_target
+        rows = [f"[KVC][M_STORE_GET] ts={i * (window / n_rows):.6f} rank={i % 4} "
+                f"keys={base[i][0]} size_mb={base[i][1]:.2f} cost_ms={base[i][2]:.3f}"
+                for i in range(n_rows)]
         write_level(root, name, rows)
     levels, cross = ac.analyze(root, OptsWithDefaults())
     tp = cross["throughput"]
+    check(cross["formula"]["holds"],
+          f"构造数据应公式成立（否则封顶判定被门控暂缓）：{cross['formula']['verdict']}")
     check(not tp["capped"], "10→10.1→20 不得判全局封顶")
     check(tp["plateau_start"] == "conc4",
           f"应识别局部平台起于 conc4，实际 {tp['plateau_start']}")
     md = ac.render_md(root, levels, cross, OptsWithDefaults())
     check("局部平台" in md and "不作全局封顶结论" in md, "报告必须只报局部平台")
     check("**封顶判定：聚合吞吐封顶于" not in md, "不得输出全局封顶判定")
+    # 公式不成立场景：封顶结论必须暂缓（检视意见：§3/§6 不得自相矛盾）
+    cross["formula"]["holds"] = False
+    md2 = ac.render_md(root, levels, cross, OptsWithDefaults())
+    check("封顶判定暂缓" in md2, "公式未成立时 §3 封顶判定必须暂缓")
+    concl2 = md2.split("## 6")[1]
+    check("封顶与继续加并发的收益判断暂缓" in concl2, "公式未成立时 §6 必须暂缓")
+    check("聚合吞吐封顶于" not in concl2 and "继续加并发仍有收益空间" not in concl2,
+          "公式未成立时 §6 不得输出封顶结论/加并发建议")
 
 
 def run_probe_zero_window(tmp):
