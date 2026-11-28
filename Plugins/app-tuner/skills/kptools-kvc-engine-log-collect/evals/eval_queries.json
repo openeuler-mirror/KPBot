@@ -16,7 +16,7 @@
     {"id": "NQ-03", "prompt": "把这轮压测的 TTFT 日志解析成 Excel 看首 token 延迟拆解", "should_trigger": false, "note": "routes to kptools-tpsplit-log-analysis（解析出表）"},
     {"id": "NQ-04", "prompt": "KVC 并发从 4 加到 64 会不会劣化聚合吞吐到哪封顶", "should_trigger": false, "note": "routes to kvc-concurrency-analyzer（并发弹性分析，不是收集）"},
     {"id": "NQ-05", "prompt": "RoCE 实收和 offload 双写总量对不上帮我跨源对账", "should_trigger": false, "note": "routes to kvc-crosscheck-analyzer（跨源对账，不是收集）"},
-    {"id": "NQ-06", "prompt": "从 prefill.log 还原 KV 传输的 get→key→token 结构并闭环对账", "should_trigger": false, "note": "routes to kptools-kv-structure-analyzer（结构分析，非收集）"},
+    {"id": "NQ-06", "prompt": "从 prefill.log 还原 KV 传输的 get→key→token 结构并闭环对账", "should_trigger": false, "note": "routes to kptools-kvc-structure-analyzer（结构分析，非收集）"},
     {"id": "NQ-07", "prompt": "采集这台机器的内核和 CANN 环境快照", "should_trigger": false, "note": "routes to kptools-ascend-pd-env（环境快照）"},
     {"id": "NQ-08", "prompt": "给 mooncake 源码插桩编译带日志的 .so", "should_trigger": false, "note": "routes to kptools-mooncake-instrumentation（打点编译）"},
     {"id": "NQ-09", "prompt": "轮询一下 NPU 的 RoCE 网卡计数器出 CSV", "should_trigger": false, "note": "routes to kvc-roce-counter-poll（RoCE 计数器采集，本 skill 只在收包时并入其 CSV）"},

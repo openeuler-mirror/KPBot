@@ -21,7 +21,7 @@
       "id": 2,
       "eval_name": "multi-round-and-prefill-filter-union",
       "prompt": "同一台 P 机要做 r1/r2 两轮 KVC 压测，每轮都收。另外下游结构分析说它需要 prefill 里的 m_store_get 结构打点行，但过滤后的文件里好像没有？",
-      "expected_output": "解释多轮流程：每轮重复'静默判定→停轮询→收集'，引擎日志按轮放 log/<轮次>/，同一 stage 多次调用 collect_pack 累积进同一个包（manifest 按轮各一份，以最大轮 manifest 为验收基准）。过滤问题：默认过滤模式是多模式并集，含 Delaying free 与 [KVC]（保留下游 kptools-kv-structure-analyzer 的五类 [KVC][...] 结构打点行）——若用户自定义 KVC_FILTER_PAT 覆盖时漏掉 [KVC] 会饿死下游，应检查自定义模式并补上。",
+      "expected_output": "解释多轮流程：每轮重复'静默判定→停轮询→收集'，引擎日志按轮放 log/<轮次>/，同一 stage 多次调用 collect_pack 累积进同一个包（manifest 按轮各一份，以最大轮 manifest 为验收基准）。过滤问题：默认过滤模式是多模式并集，含 Delaying free 与 [KVC]（保留下游 kptools-kvc-structure-analyzer 的五类 [KVC][...] 结构打点行）——若用户自定义 KVC_FILTER_PAT 覆盖时漏掉 [KVC] 会饿死下游，应检查自定义模式并补上。",
       "files": [],
       "assertions": [
         "多轮每轮独立执行'静默→停→收'并按轮次分层，未混目录",

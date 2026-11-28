@@ -63,7 +63,7 @@ F="$STAGE/log/r1/prefill/prefill.filtered.log"
 grep -q 'TTFT_KVXFER' "$F" && grep -q 'm_store_get' "$F" && grep -q 'BREAKDOWN' "$F" && grep -q 'Delaying free' "$F" \
   && ok "T1 过滤含四类打点（含 Delaying free）" || bad "T1 过滤丢打点"
 grep -q '\[KVC\]\[M_STORE_GET\]' "$F" && grep -q '\[KVC\]\[LOOKUP\]' "$F" \
-  && ok "T1 过滤保留 [KVC] 结构打点行（下游 kptools-kv-structure-analyzer 输入，零交集已消除）" || bad "T1 过滤丢 [KVC] 结构打点"
+  && ok "T1 过滤保留 [KVC] 结构打点行（下游 kptools-kvc-structure-analyzer 输入，零交集已消除）" || bad "T1 过滤丢 [KVC] 结构打点"
 [ "$(grep -c 'noise' "$F")" = "0" ] && ok "T1 noise 已滤除" || bad "T1 noise 泄漏"
 grep -q '"prefill_orig"' "$STAGE/manifest_r1.json" && ok "T1 原始件哈希入 manifest" || bad "T1 缺 prefill_orig"
 grep -q '"offload_watch_interval_s": 10' "$STAGE/manifest_r1.json" && ok "T1 轮询间隔自动提取" || bad "T1 轮询间隔提取失败"

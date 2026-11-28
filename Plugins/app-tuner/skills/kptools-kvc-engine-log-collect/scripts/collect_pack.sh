@@ -16,7 +16,7 @@
 #
 # 过滤模式默认 'TTFT_KVXFER|TTFT_DEBUG|TTFT.*BREAKDOWN|Delaying free|\[KVC\]'——
 # 单 grep 'TTFT_' 会丢 Delaying free 这类 vLLM 原生行；\[KVC\] 保留下游
-# kptools-kv-structure-analyzer v0 契约的五类 [KVC][...] 结构打点行（检视意见：
+# kptools-kvc-structure-analyzer v0 契约的五类 [KVC][...] 结构打点行（检视意见：
 # 此前与 [KVC] 标记零交集，过滤件会饿死下游结构分析）。可用环境变量 KVC_FILTER_PAT 覆盖
 set -uo pipefail
 
