@@ -1,0 +1,90 @@
+{
+  "skill_name": "kptools-ascend-profiling-comm-bottleneck",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "通信等待窗口在哪里，哪个 allreduce 等得最久",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "把 HCCL 的 wait / transit / sync 拆开看一下",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "rank 之间谁拖后腿，start skew 和 straggler 是哪个",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "通信和计算重叠了吗，暴露等待有多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "通信 group、algo、传输大小和带宽是多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "给我通信瓶颈 Top-N 窗口",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "多 rank 的通信起止时间对齐后 skew 多大",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "把 Free 窗口按 下发/通信/H2D/AICPU 五类统计占比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-free (T5-4)"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "先给我这份 trace 的 Free 窗口列表",
+      "should_trigger": false,
+      "note": "out of scope for T5-8; no Free-window skill in repo master"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "估算 host/device 时钟 offset、drift 和残差",
+      "should_trigger": false,
+      "note": "out of scope for T5-8; consumes --align-json but does not estimate clock offsets"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "把空窗前后算子串成因果链和关键路径",
+      "should_trigger": false,
+      "note": "out of scope for T5-8; no causal-chain skill in repo master"
+    },
+    {
+      "id": "EQ-12",
+      "prompt": "分析 H2D 拷贝方向、带宽和 copy engine 争用",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-h2d-d2h (T5-9)"
+    },
+    {
+      "id": "EQ-13",
+      "prompt": "下发延迟 p50/p95/p99 和阻塞点在哪里",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-host-dispatch (T5-10)"
+    },
+    {
+      "id": "EQ-14",
+      "prompt": "AICPU fallback 原因和 shape/dtype 分析",
+      "should_trigger": false,
+      "note": "out of scope for T5-8; no AICPU-bottleneck skill in repo master"
+    },
+    {
+      "id": "EQ-15",
+      "prompt": "优化前后两份 trace 的通信耗时对比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-hub"
+    }
+  ]
+}
