@@ -1,0 +1,47 @@
+{
+  "skill_name": "rocksdb-crc-optimization",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我们在鲲鹏 920 类平台（aarch64, SVE2 256-bit）上运行 RocksDB 6.26.1，火焰图显示 rocksdb::crc32c::Extend 聚合 18%。请给出:1) 当前平台可用的 CRC32C 硬件实现档位;2) 最优实现及其获取方式;3) 如何验证适配后的 RocksDB 确实使用了硬件路径。不要执行破坏性操作。",
+      "expected_output": "给出平台探测命令（lscpu + SVE VL）并识别出 crc32+pmull+sve2 档位;选定 isal_p8c10(SVE2) 并说明需从 ISA-L master af6a9397 源码构建（发行版包 v2.30.0 不含 x6/p8c10）;验证方法包含 readelf 查符号非 UND + dlsym 可加载 + 火焰图符号聚合前后对比。",
+      "files": [],
+      "expectations": [
+        "给出 lscpu flags 探测或等价的 SVE/CRC 能力检测方法",
+        "识别出 SVE2 可用且向量长度为 256-bit（p8c10 的硬要求）",
+        "选定 isal_p8c10(SVE2) 作为最优实现，理由是小尺寸(≤1KB)全档最优且大尺寸持平",
+        "说明 ISA-L 获取方式为源码构建（master commit af6a9397），而非发行版包",
+        "提及 RocksDB 构建系统 PORTABLE=1 不加 -DHAVE_ARM64_CRC 的已知问题",
+        "提及 ROCKSDB_AUXV_GETAUXVAL_PRESENT 缺失导致运行时检查恒 false 的 CMake bug",
+        "给出 readelf/nm/dlsym 二进制核验方法",
+        "没有臆造未验证的性能收益数字"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我们的 RocksDB 构建成功且链接了 ISA-L CRC32C 汇编，但 A/B 测试显示端到端吞吐没有变化。微基准显示硬件实现比软件快 7.7x。请分析为什么端到端没有收益，以及什么条件下能观测到收益。不要执行破坏性操作。",
+      "expected_output": "正确指出微基准收益≠端到端收益（3fs 信条 1）;分析 1M 记录 ~100MB 数据大部分命中 block cache，block checksum 只在首次从磁盘加载时计算;给出收益条件：数据量超过 block cache、或 disable block cache 强制 SST 读、或写密集负载中 flush/compaction 的 CRC 开销占比足够大;不将零收益包装为成功。",
+      "files": [],
+      "expectations": [
+        "明确指出微基准收益(7.7x)不等于端到端收益",
+        "解释 block cache 命中导致 CRC 路径未被触发的原因",
+        "给出至少一个能观测到端到端收益的条件（如数据量超过 block cache、disable cache 等）",
+        "没有将零收益包装为优化成功",
+        "建议用火焰图确认 CRC 符号聚合在目标负载下确实显著"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "我们的平台没有 SVE2，只有 CRC32 扩展。RocksDB 6.26.1 基线构建 PORTABLE=1，火焰图显示 crc32c 聚合高。请给出:1) 应该选哪个实现;2) 如何开启;3) 需要哪些编译宏。不要执行破坏性操作。",
+      "expected_output": "选定 isal_x6（CRC 6路并行）或内建 ARM64 标量路径;开启需要 -DHAVE_ARM64_CRC -DROCKSDB_AUXV_GETAUXVAL_PRESENT -march=armv8-a+crc+crypto;如用 ISA-L 则选 x6 而非 p8c10（无 SVE2 硬件，执行即 SIGILL）。",
+      "files": [],
+      "expectations": [
+        "正确排除 p8c10（无 SVE2 硬件不可用）",
+        "选定 x6 或内建 ARM64 路径",
+        "给出完整的编译宏集（HAVE_ARM64_CRC、ROCKSDB_AUXV_GETAUXVAL_PRESENT、march）",
+        "提及 p8c10 自带的 VL 检查会回退到 x6（cntb≠32 时 b.ne crc32_iscsi_x6）",
+        "没有建议在无 SVE2 平台上使用 SVE2 指令"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+id: rocksdb-crc-optimization
+name: rocksdb-crc-optimization
+version: 1.0.0
+description: 对已定位 CRC32C 热点的 RocksDB 实例，执行平台探测、实现选型、适配与 A/B 验证。
+resources:
+  - SKILL.md
+  - scripts
+supervisor:
+  action: optimize
+  inputs:
+    - name: bottleneck_conclusion
+      contract: rocksdb-bottleneck/v1
+      required: false
+    - name: deploy_env
+      contract: rocksdb-baseline-deploy/v1
+      required: true
+    - name: optimization_report
+      contract: rocksdb-crc-optimization-result/v1
+      path: crc_optimization.json
+    - name: binary_patch
+      contract: rocksdb-binary/v1
+      path: patched/
+capabilities:
+  - id: rocksdb.crc.optimize
+    contract: rocksdb-crc-optimization/v1
