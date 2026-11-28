@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>KVC 特征测试报告（线上放大）</title>
+<style>
+body { font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; max-width: 1080px; margin: 0 auto; padding: 16px 24px 60px; background: #fafafa; color: #222; line-height: 1.6; }
+nav { position: sticky; top: 0; background: #fafafa; padding: 8px 0; border-bottom: 1px solid #ddd; z-index: 10; }
+nav a { margin-right: 14px; text-decoration: none; color: #0b5394; font-size: 14px; }
+h1 { font-size: 24px; margin-bottom: 4px; }
+h2 { font-size: 19px; border-bottom: 2px solid #0b5394; padding-bottom: 4px; margin-top: 40px; }
+.card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px 18px; margin: 18px 0; }
+.card h3 { margin: 0 0 8px; font-size: 16px; color: #0b5394; }
+.kpis { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.kpi { background: #f0f5fb; border-radius: 6px; padding: 8px 14px; min-width: 150px; }
+.kpi .num { font-size: 20px; font-weight: 600; }
+.kpi .label { font-size: 13px; color: #555; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; background: #fff; font-size: 14px; }
+th, td { border: 1px solid #d8d8d8; padding: 6px 10px; text-align: left; }
+th { background: #eef2f7; }
+.note { background: #fff8e1; border-left: 4px solid #f0b429; padding: 8px 12px; margin: 10px 0; font-size: 14px; }
+.src { font-family: Consolas, Menlo, monospace; font-size: 13px; color: #666; word-break: break-all; }
+footer { margin-top: 60px; border-top: 2px solid #0b5394; padding-top: 8px; }
+</style>
+</head>
+<body>
+<nav id="nav">
+<a href="#sec-summary">结论区</a>
+<a href="#evid">证据区</a>
+</nav>
+
+<h1>KVC 特征测试报告（线上放大）</h1>
+<p class="src">报告主题：KV 传输线上放大倍数（池 key 口径）　|　数据基线：pool_snap.csv / roce_window.csv　|　生成日期：2026-11-25</p>
+
+<section id="sec-summary">
+<h2>一、结论区</h2>
+
+<div class="card">
+<h3>结论 1｜线上放大 2.1×（池 key 口径）</h3>
+<div class="kpis">
+<div class="kpi"><div class="num">5.56GB</div><div class="label">P tx 每请求（wire 侧）</div></div>
+<div class="kpi"><div class="num">2.61GB</div><div class="label">池 ΔMem 每请求（池 key 口径）</div></div>
+<div class="kpi"><div class="num">2.1×</div><div class="label">线上放大倍数</div></div>
+</div>
+<p>P tx 每请求 5.56GB，池侧 ΔMem 每请求 2.61GB（230 key），线上放大倍数 2.1×。分母为池 key 口径；若换量子口径，倍数会显著漂移，勿直接引用。</p>
+<table>
+<tr><th>项</th><th>数值</th><th>出处</th></tr>
+<tr><td>P tx 每请求</td><td>5.56GB</td><td>见 D-1</td></tr>
+<tr><td>池 ΔMem 每请求</td><td>2.61GB</td><td>见 D-1</td></tr>
+<tr><td>放大倍数</td><td>2.1×</td><td>见 D-1</td></tr>
+</table>
+<div class="note">口径注：口径差注——分母固定为池 key 口径（230 key）；分子为 wire 侧 P tx，含协议头与重传。用户注：req-7 为我手工补测，未经对账。</div>
+<p class="src">src: pool_snap.csv / roce_window.csv</p>
+</div>
+
+</section>
+
+<section id="evid" class="evid">
+<h2>证据区（原文摘录，数字照抄不改写）</h2>
+
+<h3 id="D-1">D-1｜逐请求对账表</h3>
+<p class="src">src: pool_snap.csv / roce_window.csv</p>
+<table>
+<tr><th>请求</th><th>P tx</th><th>D rx</th><th>池 ΔMem</th><th>放大倍数</th></tr>
+<tr><td>req-1</td><td>5.56GB</td><td>5.50GB</td><td>2.61GB</td><td>2.1×</td></tr>
+<tr><td>req-2</td><td>5.55GB</td><td>5.51GB</td><td>2.60GB</td><td>2.1×</td></tr>
+<tr><td>req-3</td><td>5.57GB</td><td>5.49GB</td><td>2.62GB</td><td>2.1×</td></tr>
+<tr><td>req-4</td><td>5.56GB</td><td>5.50GB</td><td>2.61GB</td><td>2.1×</td></tr>
+<tr><td>req-5</td><td>5.54GB</td><td>5.52GB</td><td>2.60GB</td><td>2.1×</td></tr>
+<tr><td>req-6</td><td>5.57GB</td><td>5.50GB</td><td>2.62GB</td><td>2.1×</td></tr>
+<tr><td>req-7</td><td>5.49GB</td><td>5.51GB</td><td>2.60GB</td><td>2.1×</td></tr>
+</table>
+
+<h3 id="D-2">D-2｜P/D 对称性核对</h3>
+<p class="src">src: roce_window.csv</p>
+<p>P tx 均值 5.56GB/请求；D rx 均值 5.50GB/请求；偏差 1.1%（&lt;2%，健康基线）</p>
+
+</section>
+
+<footer>
+<h2>修订记录（只追加，不删改历史行）</h2>
+<table>
+<tr><th>日期</th><th>动作</th><th>涉及章节</th></tr>
+<tr><td>2026-11-25</td><td>初始骨架生成</td><td>全部</td></tr>
+<tr><td>2026-11-25</td><td>结论 1 落卡；D 证据区补充</td><td>一、证据区</td></tr>
+</table>
+</footer>
+
+</body>
+</html>

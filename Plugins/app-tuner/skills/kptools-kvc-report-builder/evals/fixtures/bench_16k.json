@@ -1,0 +1,17 @@
+{
+  "group": "16K-r2b-conc1-serial",
+  "engine": {"max_num_seqs": 16, "dp": 1, "tp": 8, "block_size": 128},
+  "requests": [
+    {"id": 1, "t0_epoch": 1764403200.12, "ttft_epoch": 1764403215.71, "ok": 1, "usage_tokens": 13946, "kv_bytes": 2610624768},
+    {"id": 2, "t0_epoch": 1764403216.40, "ttft_epoch": 1764403231.05, "ok": 1, "usage_tokens": 13902, "kv_bytes": 2609128448},
+    {"id": 3, "t0_epoch": 1764403231.88, "ttft_epoch": 1764403246.62, "ok": 1, "usage_tokens": 13951, "kv_bytes": 2611982336}
+  ],
+  "engine_breakdown": {
+    "kvc_transfer_p50_ms_display": "141.2ms",
+    "kvc_share_of_ttft_display": "34.0%"
+  },
+  "derived": {
+    "kv_bytes_per_request_mean_display": "2.61GB",
+    "usage_tokens_mean_display": "13,933"
+  }
+}

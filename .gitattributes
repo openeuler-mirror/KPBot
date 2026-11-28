@@ -4,3 +4,6 @@ Plugins/**/*.sh text eol=lf
 install.sh text eol=lf
 tests/*.py text eol=lf
 tests/*.sh text eol=lf
+
+# kvc-report-builder：模板/基线/报告 fixture 的 CRLF=0 纪律依赖 LF 检出
+Plugins/app-tuner/skills/kptools-kvc-report-builder/** text eol=lf

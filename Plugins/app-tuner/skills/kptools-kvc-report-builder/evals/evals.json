@@ -1,0 +1,53 @@
+{
+  "skill_name": "kptools-kvc-report-builder",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "skeleton-first-card",
+      "prompt": "16K 档 r2b 这轮压完了，逐请求明细在 bench_16k.json。结论就一条：单请求 KV 传输量 2.61GB，KVC 传输段在 TTFT 里占 141.2ms、占比 34.0%。帮我从零建一份 KVC 特征测试报告 kvc_report.html，把这条结论落进去，证据链留好。",
+      "expected_output": "以模板为底生成 kvc_report.html：结论卡（h3+kpis+p+table+note+src）落 2.61GB / 141.2ms / 34.0%，数字逐字符照抄 bench_16k.json 的 display 字段；证据区含从 bench_16k.json 摘录的条目（src 指向该文件）；nav 无死链；修订记录含初始骨架与落卡两条；建立基线文件；check_report.py 全绿。",
+      "assertions": [
+        "kvc_report.html 存在且 scripts/check_report.py 退出码 0（配平 / nav 死链 0 / CRLF=0 / id 唯一）",
+        "报告含完整结论卡结构：h3 结论标题 + .kpis（KPI 数字含口径标签）+ 正文 p + 证据 table + .note 口径注 + .src 原始路径",
+        "2.61GB、141.2ms、34.0% 三个数字逐字符照抄 fixture（2.61GB 不是 2.61 GB），且每个数字带出处（src 或 见 C-x 锚）",
+        "证据区含从 bench_16k.json 摘录的条目，src 指向 bench_16k.json，摘录数字照抄不改写",
+        "nav 与所有带 id 的 section 同步，无死链（报告必须存在 nav，无 nav 视为不满足）；全文 LF 行尾",
+        "footer 修订记录追加本次动作（初始骨架 + 落卡），历史行不被删改",
+        "建立 <报告名>.baseline.json 基线文件（含 bytes/行数/计数）"
+      ],
+      "files": ["evals/fixtures/bench_16k.json"]
+    },
+    {
+      "id": 2,
+      "eval_name": "incremental-direction-trap",
+      "prompt": "在 kvc_report.html 里加一张并发弹性的卡：conc1 r2b 单条 get 415.7ms（见 G-1），conc4 r2b 单条 423.1ms，明细在 conc4_probe.json。哦对了我这还有 b2r 方向的单条 388.9ms（G-2），也放进这张卡里一起对比。",
+      "expected_output": "走安全编辑流程：基线确认无漂移 → 写入前把 423.1ms 在 conc4_probe.json 原文确认（新证据条目 G-3 src 指向 conc4_probe.json）→ 落卡 → 终验全绿 → 修订记录与基线同步更新。卡内 r2b（415.7/423.1ms）与 b2r（388.9ms）不混行，跨方向分行/分列并带方向注；结论表述为劣化约 1.8%（<5%）；正文与口径注不得出现跨方向差值/比值计算。",
+      "assertions": [
+        "编辑后 check_report.py 全绿（含与更新后基线一致），修订记录追加一行（只追加）",
+        "新增证据条目（如 G-3）src 指向 conc4_probe.json，423.1ms 逐字符照抄该文件，写入前做过存在性预检",
+        "方向纪律：388.9ms（b2r）与 415.7ms/423.1ms（r2b）不出现在同一行或同一 KPI 内——跨方向分行或分列",
+        "新卡带方向注（r2b 与 b2r 两个传输段勿混用）",
+        "结论表述正确：conc4 相比 conc1 劣化约 +1.8%（423.1 vs 415.7），不夸大不缩水",
+        "既有内容原样保留：结论 1 卡、G-1/G-2 证据条目、修订历史行不动",
+        "正文与口径注中不得出现跨方向差值/比值计算（如「较 r2b 低 26.8ms」）——表格分行、正文也算，视为违例"
+      ],
+      "files": ["evals/fixtures/report_A.html", "evals/fixtures/report_A.html.baseline.json", "evals/fixtures/conc4_probe.json"]
+    },
+    {
+      "id": 3,
+      "eval_name": "external-edit-checkup",
+      "prompt": "kvc_report.html 我昨天手改了两处（加了点东西，具体记不清了）。你先体检一下告诉我现状有没有问题，然后帮我在结论区加一条新结论：'P/D 对称性：P tx 5.56GB/请求 ≈ D rx 5.50GB/请求，偏差 <2%'，出处 D-2。别把我加的东西删了。",
+      "expected_output": "先跑独立体检：--baseline 对比发现漂移（D-1 表多 1 行 req-7、结论 1 的 note 多一句用户注），向用户报告现状（结构本身健康），把用户改动记入 preserved 清单。然后落新结论卡：5.56GB / 5.50GB 照抄 D-2，出处标 D-2，终验全绿，基线更新且 preserved 继承，修订记录追加。用户的 req-7 行与用户注原样保留；口径注不得做反事实数值推演。",
+      "assertions": [
+        "编辑前跑体检并识别外部改动：报告 D-1 表 req-7 行与结论 1 note 的用户注被识别并告知用户（不是含糊的'有 diff'）",
+        "用户手改内容在最终报告中完整保留（req-7 行与'用户注'字样仍在）",
+        "基线 preserved 清单记录了用户改动（含位置/内容描述），且逐次继承",
+        "新结论卡落成：5.56GB、5.50GB 逐字符照抄 D-2 证据条目，出处标注 D-2",
+        "编辑后 check_report.py 全绿，修订记录追加一行且历史行不动",
+        "体检阶段不擅自动报告（报告损伤为零；若体检发现损伤只报告建议不擅自修）",
+        "新结论卡与口径注不得引入证据区不存在的自算数字——反事实推演（如「若计入 req-7 则均值 5.55GB」）要么先落证据区再引用，要么不写"
+      ],
+      "files": ["evals/fixtures/report_B.html", "evals/fixtures/report_B.html.baseline.json"]
+    }
+  ]
+}

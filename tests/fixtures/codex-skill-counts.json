@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "bf688e47 plus layerwise changes",
-  "upstream_commit": "bf688e47",
-  "manifest_skills": 370,
-  "installed_skill_documents": 416,
-  "source_skill_documents_before_exclusions": 484
+ "measured_source_commit": "48bf2a64 plus kptools-kvc-report-builder skill (master had drifted +11/+11/+12 from the previously recorded 370/416/484; re-baselined per docs/codex.md)",
+ "upstream_commit": "48bf2a64",
+ "manifest_skills": 382,
+ "installed_skill_documents": 428,
+ "source_skill_documents_before_exclusions": 497
 }

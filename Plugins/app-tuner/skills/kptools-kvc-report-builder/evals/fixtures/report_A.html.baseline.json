@@ -1,0 +1,30 @@
+{
+  "bytes": 4560,
+  "lines": 95,
+  "sha256": "8f87b76f983e824f854801e5a59aef4ada3ef617b38923be8adcc1f54cb1e48a",
+  "counts": {
+    "id": 7,
+    "href": 2,
+    "div": 12,
+    "section": 2,
+    "h2": 3,
+    "h3": 5,
+    "a": 2,
+    "p": 11,
+    "table": 3,
+    "thead": 0,
+    "tbody": 0,
+    "tr": 11,
+    "th": 9,
+    "td": 24,
+    "ul": 0,
+    "ol": 0,
+    "li": 0,
+    "card": 1,
+    "kpi": 3,
+    "src": 6,
+    "note": 1
+  },
+  "preserved": [],
+  "updated_at": "2026-11-28T16:02:50"
+}
