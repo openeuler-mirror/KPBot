@@ -1,0 +1,78 @@
+{
+  "skill_name": "kptools-ascend-profiling-free-prev-op",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "每个 Free 窗口前面是哪个算子",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "空闲窗口前最后一个 compute 算子是什么",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "算子结束到 Free 起点之间的 gap 有多大",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "跨 stream 看，窗口起点前最近完成的算子",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "前序算子的 name/type/shape/耗时/stream 列出来",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "用 free_windows.json 把每个窗口的前一个算子对齐",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "这个空闲窗口前面是不是没有算子了",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "空闲后面第一个算子是什么，为什么没更早开始",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-next-op (T5-2)"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "Free 时间都花在哪了，帮我拆一下构成",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-free (T5-4 free-classify after merge)"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "这些空白 Free 是采样缺口还是时钟偏移",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-blank-free (T5-6)"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "优化前后两份 trace 的前序算子对比",
+      "should_trigger": false,
+      "note": "two-trace comparison routes to kptools-ascend-profiling-compare-hub"
+    },
+    {
+      "id": "EQ-12",
+      "prompt": "通信等待和 rank skew 是不是 Free 的主因",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-comm-bottleneck (T5-8)"
+    },
+    {
+      "id": "EQ-13",
+      "prompt": "这份 trace 有哪些 Free 窗口，先列出来",
+      "should_trigger": false,
+      "note": "window derivation routes to kptools-ascend-profiling-free-windows (T5-0)"
+    }
+  ]
+}
