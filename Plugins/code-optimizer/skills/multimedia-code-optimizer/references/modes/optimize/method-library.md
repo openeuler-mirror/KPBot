@@ -16,7 +16,7 @@
 <skill>/summary/
 ```
 
-三个自动方向目录：`auto/C_NEON/`、`auto/C_SVE/`、`auto/NEON_SVE/`。方法库由
+五个自动方向目录：`auto/C_NEON/`、`auto/C_SVE/`、`auto/C_ASM(NEON)/`、`auto/C_ASM(SVE)/`、`auto/NEON_SVE/`。方法库由
 summary 模式写入；optimize 模式只读，不修改其中的方法。
 
 ## 读取顺序（这是硬要求，不要跳过）
@@ -29,7 +29,7 @@ summary 模式写入；optimize 模式只读，不修改其中的方法。
    `python3 <skill>/scripts/list_manual_methods.py --skill-root <skill>` 拿到条目
    清单：每个 `.md` 的一级标题算一条，空文件不计；输出的 `count` 是全部条目数，
    命中的条数按 `reference.manual_methods` 另记。
-2. **自动区索引**：`summary/auto/<方向>/summary.md`。三个方向都读索引，
+2. **自动区索引**：`summary/auto/<方向>/summary.md`。五个方向都读索引，
    每个方向 20～40 行，成本很低。
 3. **按需展开**：只读与本次函数命中的 `patterns/<slug>.md`，不要把 `patterns/`
    全读一遍。

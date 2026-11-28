@@ -82,7 +82,7 @@ python3 <skill>/scripts/scan_simd.py different \
 1. 读修改前和修改后的完整函数体，而不是只看 hunk。确认它们做同一件事：输入输出语义、步长、边界、系数、数据类型一致。
 2. 确认这是目标方向的 SIMD 改写：修改前是标量 C，修改后使用 NEON/SVE intrinsic、NEON/SVE 独立汇编或内联汇编；或修改前 NEON，修改后 SVE。按**代码实际使用的指令与形态**归类，不要只看文件名或函数后缀：
    - C 侧是 intrinsic（`vld1q_*`、`svld1*`）→ `C_NEON` / `C_SVE`；
-   - C 侧是独立 `.S`/`.s` 或内联 `asm`（`v0.16b`/`z0.s`、`ld1`/`ptrue`）→ `C_ASM(NEON)` / `C_ASM(SVE)`；
+   - C 侧是独立 `.S`/`.s` 或内联 `asm`（`v0.16b`/`z0.s`、`ld1`/`ptrue`）→ `C_ASM(NEON)` / `C_ASM(SVE)`；只有编译器屏障（`asm volatile("" ::: "memory")`）的函数仍按 intrinsic 归类；
    - NEON 实现改成 SVE 实现 → `NEON_SVE`。
    例如 `_sve.cpp` 里如果只有 NEON intrinsic，应归入 `C_NEON`；`_sve.S` 里只有 NEON 汇编则归入 `C_ASM(NEON)`，除非它确实使用了 SVE 汇编。
 3. 排除以下候选：纯分发/包装函数、只改格式或修 bug、只改构建、只加 include、两边的块尺寸或重载不匹配、参考实现选错。

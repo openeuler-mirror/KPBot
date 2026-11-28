@@ -6,8 +6,10 @@
 #   merge    C_ASM(NEON) bundle 写入 pattern/summary，README 用尖括号链接，
 #            重复合并幂等
 #   scan     scan_simd 把 C→NEON/SVE 独立汇编与内联汇编识别为 C_ASM，
-#            不把 intrinsic 误判为汇编
-#   library  已落库的 C_ASM 索引/patterns、README 链接与 validate_summary
+#            不把 intrinsic 误判为汇编；空的 asm 屏障仍算 intrinsic；
+#            同一操作的 intrinsic 与汇编实现各自产出候选
+#   library  随技能发布的五方向骨架（空 summary.md + patterns/.gitkeep）、
+#            README 链接、递归 manual 清单与 validate_summary
 #   docs     summary.md / output-contract / taxonomy / playbook 均提及两个新方向
 #
 # 运行（在技能根目录下）：

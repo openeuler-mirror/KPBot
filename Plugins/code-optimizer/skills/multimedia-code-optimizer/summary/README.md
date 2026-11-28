@@ -10,14 +10,14 @@
 | --- | --- | --- |
 | C → NEON | 0 | [summary.md](<auto/C_NEON/summary.md>) |
 | C → SVE | 0 | [summary.md](<auto/C_SVE/summary.md>) |
-| C → ASM(NEON) | 4 | [summary.md](<auto/C_ASM(NEON)/summary.md>) |
-| C → ASM(SVE) | 4 | [summary.md](<auto/C_ASM(SVE)/summary.md>) |
+| C → ASM(NEON) | 0 | [summary.md](<auto/C_ASM(NEON)/summary.md>) |
+| C → ASM(SVE) | 0 | [summary.md](<auto/C_ASM(SVE)/summary.md>) |
 | NEON → SVE | 0 | [summary.md](<auto/NEON_SVE/summary.md>) |
 
 ## 手动总结
 
 - [manual/](manual/)：人工补充的总结，技能不会修改。
-- [manual/summary.md](manual/summary.md)
+- [manual/NEON_NEON/summary.md](<manual/NEON_NEON/summary.md>)
 
 ## 目录约定
 

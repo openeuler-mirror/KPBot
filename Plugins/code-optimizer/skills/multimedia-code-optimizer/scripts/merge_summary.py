@@ -320,9 +320,16 @@ def rebuild_readme(summary: Path) -> None:
     manual_files = []
     manual = summary / "manual"
     if manual.exists():
-        manual_files = sorted(p.name for p in manual.glob("*.md"))
+        # manual/ 允许按方向或主题建子目录（例如 manual/NEON_NEON/）。平铺的
+        # glob("*.md") 只看到顶层，会让有内容的手工经验在导航里消失，和
+        # list_manual_methods.py 的递归口径也对不上。
+        manual_files = sorted(
+            p.relative_to(summary).as_posix()
+            for p in manual.rglob("*.md")
+            if p.is_file() and p.stat().st_size > 0
+        )
     manual_lines = ["- [manual/](manual/)：人工补充的总结，技能不会修改。"]
-    manual_lines += [f"- [manual/{name}](manual/{name})" for name in manual_files]
+    manual_lines += [f"- [{path}](<{path}>)" for path in manual_files]
 
     readme = "\n".join([
         "# SIMD 向量化方法总结",

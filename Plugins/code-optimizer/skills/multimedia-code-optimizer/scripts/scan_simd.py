@@ -247,6 +247,19 @@ def target_isa(rec: Function) -> str:
     return "c"
 
 
+def impl_form(rec: Function) -> str:
+    """How the vector side is written: standalone/inline asm vs intrinsics.
+
+    The pairing key has to include this. A NEON intrinsic implementation and a
+    NEON assembly implementation of the same operation are two different method
+    families (C_NEON vs C_ASM(NEON)); grouping them under one ISA slot makes the
+    scan keep only one of the two conversions.
+    """
+    if rec.lang == "asm" or rec.has_asm:
+        return "asm"
+    return "intrin"
+
+
 def pair_category(before: Function, after: Function) -> str | None:
     b, a = target_isa(before), target_isa(after)
     if b == a:
@@ -324,6 +337,52 @@ def mask_comments_and_strings(text: str) -> str:
                     out[i] = " "
                 i += 1
     return "".join(out)
+
+
+INLINE_ASM_RE = re.compile(r"\b(?:__asm__|asm)\b")
+
+
+def inline_asm_text(body: str, masked: str) -> str:
+    """Return the parenthesised text of every inline-asm statement in a body.
+
+    `has_asm` must be decided from the assembly itself, not from the keyword:
+    an empty compiler barrier such as `asm volatile("" ::: "memory")` makes the
+    keyword present without making the function an assembly implementation.
+    """
+    chunks: list[str] = []
+    for match in INLINE_ASM_RE.finditer(masked):
+        i = match.end()
+        # Skip qualifiers (`volatile`, `__volatile__`, `goto`) up to the `(`.
+        while i < len(body) and body[i] not in "(":
+            if body[i] in ";}{":
+                i = -1
+                break
+            i += 1
+        if i < 0 or i >= len(body):
+            continue
+        depth = 0
+        start = i
+        quote = ""
+        j = i
+        while j < len(body):
+            ch = body[j]
+            if quote:
+                if ch == "\\":
+                    j += 2
+                    continue
+                if ch == quote:
+                    quote = ""
+            elif ch in "\"'":
+                quote = ch
+            elif ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0:
+                    chunks.append(body[start:j + 1])
+                    break
+            j += 1
+    return "\n".join(chunks)
 
 
 CONTROL_WORDS = {
@@ -443,11 +502,16 @@ def find_c_functions(text: str, rel_file: str) -> list[Function]:
         body = text[i:end + 1]
         body_masked = masked[i:end + 1]
         isa, neon, sve = classify_isa(body_masked, "c")
-        # Inline asm instructions live inside strings, so classify the original
-        # body as assembly too when the function contains an asm block.
-        has_asm = bool(re.search(r"\b(?:__asm__|asm)\b", body_masked))
+        # Inline asm lives inside string literals, so classify the asm blocks
+        # themselves instead of guessing from the keyword: a compiler barrier
+        # (`asm volatile("" ::: "memory")`) must not move an intrinsic
+        # implementation into the assembly method library.
+        asm_text = inline_asm_text(body, body_masked)
+        asm_neon = asm_sve = 0
+        if asm_text:
+            _, asm_neon, asm_sve = classify_isa(asm_text, "asm")
+        has_asm = bool(asm_neon or asm_sve)
         if has_asm:
-            _, asm_neon, asm_sve = classify_isa(body, "asm")
             neon += asm_neon
             sve += asm_sve
             if neon and sve:
@@ -734,54 +798,61 @@ def propose_project(funcs: list[Function]) -> list[dict]:
             "p", idx, "project", cat, before, after, confidence, reason, **extra))
 
     for key, members in sorted(groups.items()):
-        cats: dict[str, list[Function]] = defaultdict(list)
+        cats: dict[tuple[str, str], list[Function]] = defaultdict(list)
         for m in members:
-            cats[target_isa(m)].append(m)
-        isas = [i for i in ("c", "neon", "sve") if cats.get(i)]
+            cats[(target_isa(m), impl_form(m))].append(m)
+        isas = [i for i in ("c", "neon", "sve") if any(k[0] == i for k in cats)]
         if len(isas) < 2:
             continue
         for i in range(len(isas)):
             for j in range(i + 1, len(isas)):
                 left, right = isas[i], isas[j]
-                a_list, b_list = cats[left], cats[right]
-                best: tuple[float, Function, Function, bool] | None = None
-                for a in a_list:
-                    for b in b_list:
-                        similarity = _name_similarity(a, b)
-                        penalty, mismatch = _dimension_penalty(a, b)
-                        score = similarity * penalty
-                        if best is None or score > best[0]:
-                            best = (score, a, b, mismatch)
-                assert best is not None
-                score, a, b, mismatch = best
-                # C reference should be "before", vector code "after".
-                if right == "c":
-                    before, after = b, a
-                else:
-                    before, after = a, b
-                add(before, after, 0.55 + 0.4 * score,
-                    "base-name" + (":dimension-mismatch" if mismatch else ""),
-                    group=key, alternatives=len(members))
+                # One candidate per implementation form: a NEON intrinsic and a
+                # NEON assembly rewrite of the same operation are two methods,
+                # not two alternatives competing for a single slot.
+                for left_key in sorted(k for k in cats if k[0] == left):
+                    for right_key in sorted(k for k in cats if k[0] == right):
+                        a_list, b_list = cats[left_key], cats[right_key]
+                        best: tuple[float, Function, Function, bool] | None = None
+                        for a in a_list:
+                            for b in b_list:
+                                similarity = _name_similarity(a, b)
+                                penalty, mismatch = _dimension_penalty(a, b)
+                                score = similarity * penalty
+                                if best is None or score > best[0]:
+                                    best = (score, a, b, mismatch)
+                        assert best is not None
+                        score, a, b, mismatch = best
+                        # C reference should be "before", vector code "after".
+                        if right == "c":
+                            before, after = b, a
+                        else:
+                            before, after = a, b
+                        add(before, after, 0.55 + 0.4 * score,
+                            "base-name" + (":dimension-mismatch" if mismatch else ""),
+                            group=key, alternatives=len(members))
 
     # Dispatch-table groups catch renamed C/NEON/SVE implementations.
     field_groups = parse_dispatch(funcs)
     for lhs, members in sorted(field_groups.items()):
-        cats: dict[str, list[Function]] = defaultdict(list)
+        cats: dict[tuple[str, str], list[Function]] = defaultdict(list)
         for m in members:
-            cats[target_isa(m)].append(m)
-        isas = [i for i in ("c", "neon", "sve") if cats.get(i)]
+            cats[(target_isa(m), impl_form(m))].append(m)
+        isas = [i for i in ("c", "neon", "sve") if any(k[0] == i for k in cats)]
         if len(isas) < 2:
             continue
         for i in range(len(isas)):
             for j in range(i + 1, len(isas)):
                 left, right = isas[i], isas[j]
-                a, b = cats[left][0], cats[right][0]
-                if right == "c":
-                    before, after = b, a
-                else:
-                    before, after = a, b
-                add(before, after, 0.9, "dispatch-field",
-                    group=lhs, alternatives=len(members))
+                for left_key in sorted(k for k in cats if k[0] == left):
+                    for right_key in sorted(k for k in cats if k[0] == right):
+                        a, b = cats[left_key][0], cats[right_key][0]
+                        if right == "c":
+                            before, after = b, a
+                        else:
+                            before, after = a, b
+                        add(before, after, 0.9, "dispatch-field",
+                            group=lhs, alternatives=len(members))
 
     proposals.sort(key=lambda x: (-x["confidence"], x["after"]["file"],
                                   x["after"]["line"]))

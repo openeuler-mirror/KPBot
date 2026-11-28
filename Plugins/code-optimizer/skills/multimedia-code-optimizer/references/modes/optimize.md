@@ -67,7 +67,7 @@
 
 1. 方法库在 `<skill>/summary/`，由 summary 模式维护和增量融合；先确认它存在。
 2. 先读人工维护区：`summary/manual/`（若同时存在 `summary/user/` 也读）。先跑 `python3 <skill>/scripts/list_manual_methods.py --skill-root <skill>` 拿到 manual 条目清单（标题、相对路径、条数）；manual 经验按一级标题计条，空文件不计，目录为空时 `count=0` 不报错。
-3. 再读三个方向的索引：`summary/auto/C_NEON/summary.md`、`summary/auto/C_SVE/summary.md`、`summary/auto/NEON_SVE/summary.md`。
+3. 再读五个方向的索引：`summary/auto/C_NEON/summary.md`、`summary/auto/C_SVE/summary.md`、`summary/auto/C_ASM(NEON)/summary.md`、`summary/auto/C_ASM(SVE)/summary.md`、`summary/auto/NEON_SVE/summary.md`。
 4. 按当前函数命中的场景，展开对应的 `patterns/<slug>.md`。**不要**把 `patterns/` 全读一遍。
 
 优先级是 manual/user 先于 auto：人工维护的方法有人核对过，贴合度更高。
@@ -192,7 +192,7 @@ grep -rn "<函数基名>" <项目>/source/*/asm-primitives* <项目>/source/*aar
 **5.3 定方向、选手法**
 
 1. 先按「优化原则」算 `R` = 一行连续可读字节数，定下首选方向：`R > 16` 走 SVE，`R <= 16` 走 NEON。把 `R` 和选择写进 `record.json` 的 `analysis`，这是后面评审“为什么这么写”的依据。
-2. 按方向读对应目录：SVE 先读 `summary/auto/C_SVE/`，NEON 先读 `summary/auto/C_NEON/`。人工方法（`summary/manual/`）无论哪个方向都先看；命中 manual 时优先按它的修改要点实现，并记进 `reference.manual_methods`（即使评估后不用，也要记 `used: false` 并在 `reference.deviations` 写清原因）。
+2. 按方向读对应目录：SVE 先读 `summary/auto/C_SVE/`，NEON 先读 `summary/auto/C_NEON/`；目标是汇编实现时还要读 `summary/auto/C_ASM(NEON)/` 或 `summary/auto/C_ASM(SVE)/`。人工方法（`summary/manual/`）无论哪个方向都先看；命中 manual 时优先按它的修改要点实现，并记进 `reference.manual_methods`（即使评估后不用，也要记 `used: false` 并在 `reference.deviations` 写清原因）。
 3. 没有匹配时全网检索，**并把链接记进 `other/web-search/<fn>.md`**。manual 命中且自测无提升时，先走 5.6.1 咨询门，不要直接改用全网检索或自行设计。
 4. 仍然没有就自行设计。
 
@@ -247,7 +247,7 @@ python3 <skill>/scripts/run_ab_bench.py --cmd "<运行命令>" --alt-cmd "<翻�
 
 1. 正确性门 5.5 已 `pass`；
 2. `reference.manual_methods` 非空（本次函数匹配到至少一条 `summary/manual/` 或 `summary/user/` 经验）；
-3. 性能门结论是“没有实际提升”：`verdict` 为 `not_faster`（`speedup < 1.05`，或墙钟口径下区间重叠且未达到 1.10）。`insufficient_measurements`、超时、崩溃这类测量问题先修测量或夹具，不触发本门。
+3. 性能门结论是“没有实际提升”：`verdict` 为 `not_faster`（`speedup < 1.05`，或墙钟口径下区间重叠且未达到 1.10），且 `run_ab_bench.py` 的 `errors` 为空、退出码为 1。`insufficient_measurements`、超时、崩溃、`errors` 非空或退出码 3 都是测量问题，先修测量或夹具，不触发本门。
 
 判断前先核对 5.3 的 `reference.manual_methods`：如果本次读过 manual 条目、且适用条件成立却没记，先补记再判断；不要因为漏记而绕过咨询门。
 
@@ -262,11 +262,13 @@ python3 <skill>/scripts/run_ab_bench.py --cmd "<运行命令>" --alt-cmd "<翻�
    - 重新核对每条 manual 的前提；如果某条的前提在当前函数明确不成立，指出是哪条、哪个条件不成立，按“跳过”收口，不再问第二次。
    - 忠实重做后重新走 5.4 编译、5.5 正确性、5.6 性能（完整门，不跳过任何一项）。
    - 这次重做**不计入“2 种手法”预算**（它仍是同一手法），但每个函数最多一次；重做后仍不过就收口，不再问。
+   - 重做后的性能门如果因为测量问题（`insufficient_measurements`、超时、崩溃、`errors` 非空、退出码 3）没有给出 `faster`/`not_faster`，按测量失败处理：先修夹具或测量口径后重测，**不消耗**这次重做预算；修不好就按 `blocked` 收口（`manual_gate.outcome: blocked`，`reason` 写清测量失败原因），不得把测量失败写成 `still_not_faster`。
 4. 收口：
    - 用户选跳过 → `status: rejected`，`reject_reason` 写“manual 经验自测无提升，用户选择跳过（N 条）”，`manual_gate.outcome: user_skipped`。
    - 继续且通过 → 按 5.7 正常写回，`manual_gate.outcome: verified`。
    - 继续但仍无提升 → `status: correct_only`，回滚，`manual_gate.outcome: still_not_faster`，把重做后的 speedup 写进 `manual_gate.speedup_after`。
    - 继续但正确性失败 → `status: rejected`，`manual_gate.outcome: correctness_failed`，`reject_reason` 写清失败用例。
+   - 继续但测量失败且无法修复 → `status: unverified`，`manual_gate.outcome: blocked`，`reason` 写清 `insufficient_measurements`/超时/崩溃的具体原因。
 5. 同一个函数在同一次调用里只问一次；问过就把 `asked` 写进记录。同一次调用被中断后恢复时读 `record.json`，不再问；新的调用如果重新优化这个函数，按新记录重新判断（可以再问）。
 
 **5.7 写回与小节**

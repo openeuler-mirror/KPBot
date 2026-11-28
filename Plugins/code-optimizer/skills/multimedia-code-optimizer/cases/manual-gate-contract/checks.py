@@ -76,6 +76,9 @@ def main():
         ("user_skipped", "跳过后的 outcome 语义"),
         ("still_not_faster", "重做后仍无提升的 outcome 语义"),
         ("correctness_failed", "重做后正确性失败的 outcome 语义"),
+        ("不消耗", "重做轮测量失败不消耗重做预算"),
+        ("blocked", "测量失败无法修复时按 blocked 收口"),
+        ("不得把测量失败写成", "测量失败不得被记成 still_not_faster"),
     ]:
         check(phrase in gate_sec, "5.6.1 缺少: %s（%s）" % (phrase, why))
 
@@ -91,6 +94,10 @@ def main():
     check("manual 匹配但无提升：先问用户" in gates,
           "verification-gates.md 缺少 manual 分支")
     check("user_skipped" in gates, "verification-gates.md 缺少 user_skipped")
+    check("blocked" in gates,
+          "verification-gates.md 缺少测量失败的 blocked 收口")
+    check("不消耗" in gates,
+          "verification-gates.md 未写明重做轮测量失败不消耗重做预算")
     check("不能直接回滚" in gates, "verification-gates.md 未禁止直接回滚")
     check("manual_gate" in layout and "manual_methods" in layout,
           "workspace-layout.md 缺少 manual 字段")
@@ -105,7 +112,8 @@ def main():
     check(gate_tpl.get("decision") in ("retry", "skip"),
           "manual_gate.decision 取值必须是 retry/skip")
     check(gate_tpl.get("outcome") in ("verified", "still_not_faster",
-                                      "correctness_failed", "user_skipped"),
+                                      "correctness_failed", "user_skipped",
+                                      "blocked"),
           "manual_gate.outcome 取值不在约定 enum 内")
 
     # ------------------------------------------------- list_manual_methods（合成）

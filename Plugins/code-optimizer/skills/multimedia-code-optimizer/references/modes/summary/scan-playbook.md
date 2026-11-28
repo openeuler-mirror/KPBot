@@ -28,7 +28,7 @@
 }
 ```
 
-- `lang` 是 `c` 或 `asm`；`has_asm` 表示 C 函数体里含内联 `asm`。C 侧是 intrinsic（`lang: c`、`has_asm: false`）进 `C_NEON`/`C_SVE`，C 侧是独立或内联汇编（`lang: asm` 或 `has_asm: true`）进 `C_ASM(NEON)`/`C_ASM(SVE)`。
+- `lang` 是 `c` 或 `asm`；`has_asm` 表示 C 函数体里的汇编块**本身含向量指令**（NEON/SVE 助记符或向量寄存器）。空的编译器屏障（`asm volatile("" ::: "memory")`）不算汇编实现，仍按 intrinsic 归类。C 侧是 intrinsic（`lang: c`、`has_asm: false`）进 `C_NEON`/`C_SVE`，C 侧是独立或内联汇编（`lang: asm` 或 `has_asm: true`）进 `C_ASM(NEON)`/`C_ASM(SVE)`。
 - `isa` 是函数体的主导指令集（`c` / `neon` / `sve` / `mixed`），`neon_score` / `sve_score` 是独立证据计数。分数低但非零，通常说明这个函数只是调用了向量 helper，或者是一个分发包装；`mixed` 的汇编函数要按目标侧判断（见 3.4）。
 - `confidence` 只是配对启发式的置信度，不是“这是真实改写”的概率。`reason` 为 `base-name` 表示按去后缀的函数名配对，`dispatch-field` 表示按 `p.xxx = fn` 分发表字段配对，`same-name-modified` 表示同一文件同名函数体变化，`vector-impl-added` 表示新仓库新增向量实现后配到参考实现。
 - `before` / `after` 的 `file` / `line` 只用于本次扫描定位，**绝不能写进 summary**。
@@ -85,8 +85,8 @@
 C→汇编不是“换了指令拼写”，而是把 C 的逐元素/循环语义落成寄存器级序列。识别时先确认 `after` 是真正的汇编实现：
 
 - 独立 `.S`/`.s`/`.asm` 文件里的 `function`/`endfunc`、`.type ..., %function`，或 x265 风格的 `PFX(...)` 宏；
-- C 函数体里的 `__asm__`/`asm` 块（扫描器置 `has_asm: true`）；
-- `after` 必须是 `lang: asm` 或 `has_asm: true`，且 `before` 是标量 C，才进入 `C_ASM(NEON)`/`C_ASM(SVE)`。
+- C 函数体里的 `__asm__`/`asm` 块，且块内含向量指令（扫描器才置 `has_asm: true`；编译器屏障不算）；
+- `after` 必须是 `lang: asm` 或 `has_asm: true`，且 `before` 是标量 C，才进入 `C_ASM(NEON)`/`C_ASM(SVE)`；同一操作同时有 intrinsic 和汇编实现时，两条转换各自产出候选，不要只保留其中一个。
 
 三个常见陷阱：
 

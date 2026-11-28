@@ -230,17 +230,19 @@ def main():
         check(again.get("methods_added") == 0 and again.get("methods_merged") == 1,
               "asm mode merge is not idempotent")
 
-    # ------------------------------------------------------- shipped library
-    for mode in ("C_ASM(NEON)", "C_ASM(SVE)"):
-        index = SKILL_DIR / "summary" / "auto" / mode / "summary.md"
-        check(index.is_file(), "shipped %s/summary.md missing" % mode)
-        if index.is_file():
-            methods = merge_summary.parse_summary(index.read_text(encoding="utf-8"))
-            check(len(methods) >= 4, "%s should have at least 4 methods" % mode)
-            for method in methods:
-                check((SKILL_DIR / "summary" / "auto" / mode / "patterns"
-                       / (method["slug"] + ".md")).is_file(),
-                      "%s dangling pattern %s" % (mode, method["slug"]))
+    # ------------------------------------------------------- shipped skeleton
+    # The skill ships the five-direction skeleton only: method data lives in the
+    # user environment (see PR #185 design). Empty patterns/ dirs need a
+    # .gitkeep, otherwise the directory disappears and validate_summary fails.
+    auto_root = SKILL_DIR / "summary" / "auto"
+    for mode in ("C_NEON", "C_SVE", "C_ASM(NEON)", "C_ASM(SVE)", "NEON_SVE"):
+        mode_dir = auto_root / mode
+        check((mode_dir / "summary.md").is_file(),
+              "shipped %s/summary.md missing" % mode)
+        check((mode_dir / "patterns").is_dir(),
+              "shipped %s/patterns missing (empty dir needs .gitkeep)" % mode)
+        check(not list((mode_dir / "patterns").glob("*.md")),
+              "shipped %s/patterns must not carry method data" % mode)
 
     readme = (SKILL_DIR / "summary" / "README.md").read_text(encoding="utf-8")
     check("C → ASM(NEON)" in readme and "C → ASM(SVE)" in readme,
@@ -248,6 +250,67 @@ def main():
     check("<auto/C_ASM(NEON)/summary.md>" in readme
           and "<auto/C_ASM(SVE)/summary.md>" in readme,
           "shipped README asm links are not angle-bracketed")
+    check("manual/NEON_NEON/summary.md" in readme,
+          "README manual list is not recursive (nested manual/ files invisible)")
+    check("manual/summary.md" not in readme.replace("manual/NEON_NEON/summary.md", ""),
+          "README should not advertise empty manual placeholder files")
+
+    # ------------------------------------------------ has_asm and pair keys
+    with tempfile.TemporaryDirectory(prefix="asm-intrin-") as tmp:
+        root = Path(tmp)
+        (root / "refs.c").write_text(
+            "void foo(const unsigned char *a, unsigned char *b, int n)\n"
+            "{\n    for (int i = 0; i < n; i++) b[i] = a[i];\n}\n",
+            encoding="utf-8")
+        (root / "impl.c").write_text(
+            "#include <arm_neon.h>\n"
+            "void foo_neon(const unsigned char *a, unsigned char *b, int n)\n"
+            "{\n"
+            "    uint8x16_t v = vld1q_u8(a);\n"
+            '    asm volatile("" ::: "memory");\n'
+            "    vst1q_u8(b, v);\n"
+            "}\n",
+            encoding="utf-8")
+        out = root / "scan.json"
+        proc = run([PY, str(SKILL_DIR / "scripts/scan_simd.py"), "project",
+                    "--root", str(root), "--out", str(out)])
+        check(proc.returncode == 0, "scan_simd barrier project failed: %s" % proc.stderr)
+        data = read_json(out.read_text(encoding="utf-8"), "scan_simd barrier")
+        by_pair = (data.get("stats") or {}).get("by_pair") or {}
+        check(by_pair.get("C_NEON") == 1,
+              "intrinsics with an empty asm barrier must stay C_NEON: %r" % by_pair)
+        check("C_ASM(NEON)" not in by_pair,
+              "empty asm barrier must not create a C_ASM(NEON) candidate: %r" % by_pair)
+
+    with tempfile.TemporaryDirectory(prefix="asm-siblings-") as tmp:
+        root = Path(tmp)
+        (root / "refs.c").write_text(
+            "void foo(const unsigned char *a, unsigned char *b, int n)\n"
+            "{\n    for (int i = 0; i < n; i++) b[i] = a[i];\n}\n",
+            encoding="utf-8")
+        (root / "impl.c").write_text(
+            "#include <arm_neon.h>\n"
+            "void foo_neon(const unsigned char *a, unsigned char *b, int n)\n"
+            "{\n"
+            "    uint8x16_t v = vld1q_u8(a);\n"
+            "    vst1q_u8(b, v);\n"
+            "}\n",
+            encoding="utf-8")
+        (root / "impl.S").write_text(
+            "function PFX(foo_neon)\n"
+            "    ld1 {v0.16b}, [x0]\n"
+            "    st1 {v0.16b}, [x1]\n"
+            "    ret\n"
+            "endfunc\n",
+            encoding="utf-8")
+        out = root / "scan.json"
+        proc = run([PY, str(SKILL_DIR / "scripts/scan_simd.py"), "project",
+                    "--root", str(root), "--out", str(out)])
+        check(proc.returncode == 0, "scan_simd sibling project failed: %s" % proc.stderr)
+        data = read_json(out.read_text(encoding="utf-8"), "scan_simd siblings")
+        by_pair = (data.get("stats") or {}).get("by_pair") or {}
+        check(by_pair.get("C_NEON") == 1 and by_pair.get("C_ASM(NEON)") == 1,
+              "intrinsic and asm siblings must both be proposed: %r" % by_pair)
 
     summary_doc = (SKILL_DIR / "references/modes/summary.md").read_text(encoding="utf-8")
     output_doc = (SKILL_DIR / "references/modes/summary/output-contract.md").read_text(
@@ -267,7 +330,9 @@ def main():
     real_json = read_json(real.stdout, "validate_summary shipped")
     check(real_json.get("success") is True and not real_json.get("errors"),
           "shipped summary has validation errors")
-    check(real_json.get("methods", 0) >= 8, "shipped summary should contain 8+ methods")
+    check(real_json.get("methods") == 0,
+          "shipped skeleton must carry no auto methods, got %r"
+          % real_json.get("methods"))
 
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     result = {"success": not failures, "checks": checks,

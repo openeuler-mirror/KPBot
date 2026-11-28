@@ -38,6 +38,7 @@ MANUAL_OUTCOME_LABEL = {
     "still_not_faster": "重做后仍无提升",
     "correctness_failed": "重做后正确性失败",
     "user_skipped": "用户选择跳过",
+    "blocked": "测量失败，未能收口",
 }
 
 

@@ -9,7 +9,7 @@ manual 经验由用户维护，没有固定的 patterns 目录。本脚本把每
 用法:
     python3 list_manual_methods.py [--skill-root /path/to/skill]
 
-输出（一行 JSON）:
+输出（JSON，pretty-printed）:
     {"success": true, "count": 1,
      "methods": [{"title": "...", "path": "summary/manual/NEON_NEON/summary.md",
                   "line": 1, "section": "manual"}],

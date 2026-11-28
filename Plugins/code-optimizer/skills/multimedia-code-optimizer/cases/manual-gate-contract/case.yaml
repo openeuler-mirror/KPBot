@@ -2,7 +2,8 @@
 #
 # 覆盖：
 #   skill    optimize.md 5.6.1 的触发条件、两个选项（不得标推荐）、每函数一次、
-#            重做不计入两种手法预算、收口 status/outcome 映射，且位于 5.6 与 5.7 之间
+#            重做不计入两种手法预算、收口 status/outcome 映射（含测量失败的
+#            blocked）、且位于 5.6 与 5.7 之间
 #   skill    SKILL.md / verification-gates.md / workspace-layout.md 的同一契约
 #   scripts  list_manual_methods.py：一级标题计条、代码围栏里的 # 不计、空文件跳过、
 #            manual/user 递归、无 H1 文件回退、相对路径、非技能目录报错

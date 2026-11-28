@@ -140,9 +140,12 @@ A/B 夹具，不包含调用占比、调用方开销或其它模块；`speedup >
 3. 用户选跳过 → 回滚，`status: rejected`，`reject_reason` 写清“manual 无提升，
    用户选择跳过（N 条）”，`manual_gate.outcome: user_skipped`。
 4. 继续但仍无提升 → `correct_only`，回滚，`outcome: still_not_faster`；继续但正确性
-   失败 → `rejected`，`outcome: correctness_failed`。
+   失败 → `rejected`，`outcome: correctness_failed`；继续但测量失败且修不好 →
+   `unverified`，`outcome: blocked`，`reason` 写清测量失败原因。重做轮遇到测量失败
+   时先修夹具后重测，不消耗这次重做预算，也不得把测量失败写成 `still_not_faster`。
 
-`insufficient_measurements` / 超时 / 崩溃属于测量问题，先修测量，不触发咨询门。
+`insufficient_measurements` / 超时 / 崩溃 / `errors` 非空 / 退出码 3 属于测量问题，先修测量，
+不触发咨询门；只有 `errors` 为空且退出码为 1 的 `not_faster` 才算“没有实际提升”。
 
 ### 失败了怎么办
 

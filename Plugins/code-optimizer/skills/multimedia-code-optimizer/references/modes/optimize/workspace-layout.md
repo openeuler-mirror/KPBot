@@ -130,7 +130,8 @@ simd_optimization_result/
 命中但没用也要记 `used: false`。`manual_gate` 只在 optimize.md 5.6.1 触发时出现：
 `matched_count` 必须等于 `manual_methods` 的长度，`decision` 取 `retry` / `skip`，
 `outcome` 取 `verified` / `still_not_faster` / `correctness_failed` /
-`user_skipped`；`verified` 只表示重做后两道门通过，最终写回状态看 `status`。
+`user_skipped` / `blocked`；`verified` 只表示重做后两道门通过，最终写回状态看 `status`；
+`blocked` 表示重做轮因测量问题没有结论、且修不好，`reason` 必须写清原因。
 没有触发就省略，不要写 `asked: false` 的空壳。
 
 `attempts[].source` 取 `initial`（首轮）、`manual_retry`（用户选继续后的忠实重做）
