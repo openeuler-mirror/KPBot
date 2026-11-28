@@ -1,0 +1,90 @@
+{
+  "skill_name": "cross-thread-completion-handoff",
+  "version": "1.0.0",
+  "notes": "知识型评估：只做设计与判据问答，不执行命令、不改代码。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我们 Proxy 的 perf c2c 显示 eventpoll、eventfd 和 completion 队列控制块构成一组热点，链路是 brpc 回调线程 Post → eventfd → worker epoll_wait → Drain，每个后端响应都要走一次。请给出跨线程完成投递的改造要点与每一步的判据。不要执行命令。",
+      "expected_output": "先归因：三组可归因热点合计至少占 peer 样本 11.553%，且能对应到每响应一次的 Post/Drain 才值得改；若热点分散或瓶颈在内核 socket/epoll syscall 频次，不属于本方案。改造六件套：①完成记录值语义化（fd、connection_id、status、reply，按值 move 入队与交给 handler，结构体内不含 shared_ptr/weak_ptr/队列指针）；②eventfd 以 EFD_NONBLOCK | EFD_CLOEXEC 创建，EV_READ | EV_PERSIST 注册，写满 8 字节或返回 EAGAIN 都算通知成功，创建/注册失败必须显式报错；③Post 侧只在 notification_outstanding_ 由 false 变 true 时写一次 eventfd，其余积压合并到同一次唤醒；④Drain 侧先读空 eventfd，再锁内 swap 出当前批次，锁外逐条执行 handler，最后锁内复查：队列空则清标志，非空则补一次通知；⑤每轮只处理当轮批次，不在 handler 里无限续批，避免饿死 event loop；⑥队列单一所有权 + 每连接一个 completion handle，停机顺序为 handle->Stop() 先于 queue->Stop()/析构。验收要双判据：吞吐 ≥+0% 且落在噪声区，同时目标 peer/百万请求下降。",
+      "files": [
+        "references/mechanism-notify-drain.md",
+        "references/ownership-and-rejected-designs.md"
+      ],
+      "expectations": [
+        "给出值语义完成记录与 eventfd 创建/注册标志",
+        "说明空→非空才通知的状态位与合并语义",
+        "说明 Drain 先读空、锁内换批、锁外 handler、批后补通知",
+        "强调每轮只处理当轮批次以避免饿死 event loop",
+        "给出单一所有权 handle 与停机顺序",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "有人提议把 completion 队列的 mutex+deque 换成 MPSC ring，也有人提议让回调直接捕获队列的 shared_ptr 来省一次查找。这两个方案在 KPBot 的实测里为什么都被否决？请给数字和归因。不要执行命令。",
+      "expected_output": "MPSC 替换：吞吐基本持平，但队列直接可归因的 peer 样本按请求归一化增加 41.1%，eventfd 只 +0.2%，全部 peer +2.2%，因此否决；机制是共享点从 mutex 状态换成了 ring 索引，生产者访问共享队列状态这件事没变。直接捕获 shared_ptr：吞吐 +1.57%，但 queue peer/百万请求增加 19.8%，因此否决；机制是 brpc 回调对象复制会一起复制捕获的 shared_ptr，放大强引用计数原子操作。归因反转是关键：原版 4 条队列热 cacheline 主要由每响应一次的 weak_ptr::lock() 及 shared_ptr/weak_ptr 引用计数原子操作构成，mutex+deque 并非主要成本，所以正确顺序是先减少引用计数，再谈队列结构。两个方案都只做了性能否决，未证明其自身正确性。",
+      "files": [
+        "references/ownership-and-rejected-designs.md",
+        "references/evidence-and-acceptance.md"
+      ],
+      "expectations": [
+        "给出 MPSC 的 +41.1% queue peer 与吞吐持平",
+        "给出 shared_ptr 捕获的 +1.57% 吞吐与 +19.8% queue peer",
+        "说明引用计数才是主要成本、mutex+deque 不是",
+        "指出两个方案都是被性能否决",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "一个候选优化把吞吐从 143088 提到 144509 ops/s（A-B-B-A 均值，+0.99%），但 eventfd peer/百万请求增加了 4.15%。这个改动可以采纳吗？验收应该看哪些数字？不要执行命令。",
+      "expected_output": "可以采纳，但只能按吞吐收益采纳，不能宣称 cache miss 改善：+0.99% 的吞吐改善对应 eventfd peer/百万请求 +4.15%，说明它没有降低 eventfd 的共享访问，只是改了通知时机。验收必须双判据：①吞吐 ≥+0%，且要有多轮/CV 或分布重叠证据（标定案例中五轮 formal 的 CV 为 0.208%/0.278%，+0.349% 的均值差仍判持平，所以更小的差异按噪声处理）；②目标 peer/百万请求下降或热点消失（采纳方案为 4 条队列控制块热点共 56,730 peer 样本消失、引用计数类 peer/百万请求下降 45.8%）；eventfd/epoll 的变化要如实记录为代价（本案例 +1.9%/+0.6% 被接受，+4.15% 不计为改善）。此外要记录 commit 对、拓扑与绑核、后端传输、轮数与每轮原始值、valid=true，且 profiling 采集轮与 formal 计时轮不能混用。",
+      "files": [
+        "references/evidence-and-acceptance.md",
+        "references/ownership-and-rejected-designs.md"
+      ],
+      "expectations": [
+        "判断可采纳但仅计吞吐收益、不计 cache miss 改善",
+        "给出双判据：吞吐不退化 + 目标 peer 下降",
+        "说明噪声区与 CV/分布重叠的条件",
+        "要求记录 commit 对、轮数、valid 等可复核信息",
+        "区分 eventfd 恶化是代价而不是收益",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Drain 采用批处理之后，怎么保证既不丢唤醒、又不会让 event loop 一直卡在 Drain 里？请从状态机和代码顺序上说明。不要执行命令。",
+      "expected_output": "不丢唤醒靠队列与通知状态位在同一把锁下更新，三种交错都被覆盖：Post 在 swap 之前 → 记录进入本批次；Post 在 swap 之后、复查之前 → 状态位仍为 true 所以生产者不写，Drain 末尾复查发现非空并补一次通知；Post 在复查清标志之后 → 生产者看到 false 自己写。还有一个窗口是读空 eventfd 之后、swap 之前，此时记录会被紧随其后的 swap 取走，不会丢。不饿死 event loop 靠每轮只处理当轮批次：Drain 先读空 eventfd，再锁内 swap 出快照，锁外执行 handler，剩余积压交给下一次事件，而不是循环处理到队列空。handler 必须在锁外执行，否则回调里再 Post 会死锁。补通知必须与清标志在同一临界区判断，否则留下丢唤醒窗口。多余的一次空唤醒无害，不做特殊处理。",
+      "files": [
+        "references/mechanism-notify-drain.md",
+        "references/correctness-and-pitfalls.md"
+      ],
+      "expectations": [
+        "列出三种交错并说明各自被覆盖的原因",
+        "说明补通知与清标志在同一临界区",
+        "说明每轮只处理当轮批次以防饿死",
+        "说明 handler 在锁外执行及其原因",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "这套 completion 交接方案能直接用到多 Datanode、TCP 后端或非 Linux 平台吗？停机时队列里的 completion 会怎样？有没有已经验证过的正确性测试？不要执行命令。",
+      "expected_output": "不能直接外推：所有数字只覆盖单机 1 Proxy + 1 Datanode、4-12 拓扑（2 JVM × 64 线程、Proxy 4 核、workers=4、proxy-brpc 线程 4、core 8、dn-brpc 4）、UDS 后端、每轮 500 万操作 valid=true、干扰进程固定 NUMA node 2；多 Datanode、TCP 后端下的本优化、其他 worker 数与平台都没有数据。eventfd 是 Linux 接口，换 pipe/event port 后合并语义与水平触发行为要重新设计。停机语义：Stop() 会置 stopped、清空 pending、置通知状态 false 并 event_del，已入队未 Drain 的 completion 被丢弃且不执行 handler，这不是排空；排空需要等 in-flight RPC 与最后一次 Drain 完成，resources 没有该机制，不承诺。正确性测试：丢唤醒与内存序结论来自状态机与互斥区分析，TSAN/ASAN 未在本项目实测；TSAN 能抓 data race 但不建模 eventfd 唤醒语义，无法证明不丢唤醒，建议补计数对账（enqueued == drained + dropped_at_stop + still_pending_at_stop，notify_failed 单列；post_ok 若沿用须定义为“已入队且非 stopped”）。",
+      "files": [
+        "references/evidence-and-acceptance.md",
+        "references/correctness-and-pitfalls.md"
+      ],
+      "expectations": [
+        "说明数字只来自 4-12 单机 UDS 标定，不可外推",
+        "指出 eventfd 是 Linux 接口，换平台需重新设计",
+        "说明 Stop() 丢弃 pending 且不执行 handler，不是排空",
+        "说明 ASAN/TSAN 未实测且 TSAN 不能证明不丢唤醒",
+        "给出停机顺序与计数对账建议",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    }
+  ]
+}
