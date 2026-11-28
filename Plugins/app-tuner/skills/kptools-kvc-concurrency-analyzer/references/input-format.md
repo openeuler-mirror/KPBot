@@ -70,7 +70,12 @@ key=value 键值对，字段顺序无关，解析器按 `(?:\w+)=(?:-?\d+(?:\.\d
 
 ## 5. 单位换算备忘
 
-- 拟合带宽：cost_ms ~ a × size_mb + b，a 单位 ms/MB，1/a = MB/ms = GB/s。
-- 单条带宽：size_mb / cost_ms = MB/ms = GB/s。
+容量按 1024 换算（GB = 1024 MB，与采集口径一致），时间 1 s = 1000 ms：
+
+- 拟合带宽：cost_ms ~ a × size_mb + b，a 单位 ms/MB，1/a = MB/ms =
+  **(1/a) × 1000 ÷ 1024 GB/s**（1 MiB/ms = 1000/1024 GiB/s，不是 1 GB/s）。
+- 单条带宽：size_mb / cost_ms = MB/ms，同上换算 GB/s。
 - 聚合吞吐：Σ size_mb ÷ 1024 ÷ 窗口秒 = GB/s。
+- 在传流数 = 聚合吞吐(GB/s) ÷ 单条 p50 带宽(GB/s)——两侧必须同为 GB/s
+  （此前把 1 MB/ms 直接记作 1 GB/s，相除得到的在传流数系统性偏低 ~2.34%）。
 - 分界 MB：分界 keys × 中位(size_mb / keys)。

@@ -51,9 +51,29 @@ check("frontmatter-parse", bool(m))
 if m:
     fm = m.group(1)
     nm = re.search(r"^name:\s*(\S+)", fm, re.M)
-    ds = re.search(r"^description:\s*(.+)", fm, re.M | re.S)
+    # description 块感知捕获（检视意见）：不得用 re.S 让 (.+) 吞掉 license/
+    # compatibility/metadata 整块——六项 description-contains-* 与长度检查
+    # 必须绑定 description 正文本身，触发词漂移到别处要能查出
+    def frontmatter_description(fm_text):
+        lines = fm_text.splitlines()
+        desc_lines = []
+        in_desc = False
+        for ln in lines:
+            if in_desc:
+                if ln and ln[0] not in (" ", "\t"):
+                    break
+                desc_lines.append(ln.strip())
+            else:
+                dm = re.match(r"^description:(?:[ \t]*(.*))?$", ln)
+                if dm:
+                    in_desc = True
+                    inline = (dm.group(1) or "").strip()
+                    if inline and inline not in (">", "|", ">-", "|-", ">+", "|+"):
+                        desc_lines.append(inline)
+                    # 块指示符（> 等）：内容在后续缩进行
+        return "\n".join(desc_lines).strip()
+    desc = frontmatter_description(fm)
     name = nm.group(1) if nm else ""
-    desc = ds.group(1).strip() if ds else ""
     check("frontmatter-name-is-kptools-kvc-concurrency-analyzer", name == "kptools-kvc-concurrency-analyzer")
     check("name-matches-directory", name == skill_dir.name)
     check("description-present", len(desc) >= 80)

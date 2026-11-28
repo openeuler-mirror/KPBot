@@ -132,6 +132,9 @@ def main():
     ap.add_argument("--drift-slope", default="", help="如 conc64=0.75")
     ap.add_argument("--drift-volume", default="", help="如 conc16=1.25")
     ap.add_argument("--drift-fixed", default="", help="如 conc32=3,conc64=3")
+    ap.add_argument("--force", action="store_true",
+                    help="允许覆盖已存在的打点日志（默认拒绝——目录名/文件名与真实采集相同，"
+                         "误指到真实扫参结果会静默截断替换原始数据）")
     args = ap.parse_args()
 
     levels = [int(x) for x in args.levels.split(",")]
@@ -145,6 +148,29 @@ def main():
 
     reqs = build_request_set(args.total_gb, args.mb_per_key, args.seed)
     total_mb = sum(s for _, s in reqs) / 1024.0
+
+    # 写入前检查全部目标（检视意见）：输出目录/文件名与真实采集一致，指向已有
+    # 扫参结果时会截断替换原始 m_store_get.log / load_kv.log——默认拒绝覆盖
+    existing = []
+    for lv in levels:
+        d = os.path.join(args.out_dir, f"conc{lv}")
+        for fn in ("m_store_get.log", "load_kv.log"):
+            if os.path.isfile(os.path.join(d, fn)):
+                existing.append(f"conc{lv}/{fn}")
+    if existing and not args.force:
+        raise SystemExit(
+            "refusing to overwrite existing capture logs (default): "
+            + ", ".join(existing)
+            + " —— 输出目录疑似真实扫参结果；确认要覆盖请加 --force，"
+              "或换一个空目录输出")
+    os.makedirs(args.out_dir, exist_ok=True)
+    # 合成标记：下游/操作者可凭此区分合成数据与真实采集（检视意见）
+    marker = os.path.join(args.out_dir, "SYNTHETIC_DATA.txt")
+    with open(marker, "w", encoding="utf-8") as f:
+        f.write("本目录由 gen_synth_data.py 生成的合成数据，非真实采集。\n"
+                f"生成参数: levels={args.levels} seed={args.seed} "
+                f"bw={args.bw} fixed_ms={args.fixed_ms} "
+                f"mb_per_key={args.mb_per_key}\n")
 
     for idx, lv in enumerate(levels):
         name = f"conc{lv}"

@@ -14,7 +14,21 @@
   probe-mixed-keys：conc4 缺 keys + conc8 有 keys → 池化 per-key 必须同源配对，
          错位 zip 的斜率/分界失真必须消除（检视 P2）
   probe-streams-none：streams=None 档 + 封顶路径 → 渲染期 TypeError 必须消除
-         （检视 P3，与 --max-streams 路径同款 None 过滤）
+         （检视 P3，与 --max-streams 路径同款 None 过滤；全档 None 时兜底
+         分支必须真实执行且峰值段精确为 '-'——ggboom2 突变验证）
+  probe-low-r2：cost 与 size 无关的高离散数据（R²≈0）→ 公式判不可判定、
+         分界推导暂停（检视：R² 接近零仍宣告成立并算分界）
+  probe-no-pair：基线主桶在其他档均不足 3 条 → 不劣化结论标不可判定，
+         不得用基线除以自身得 1.00（检视）
+  probe-dual-partial：load_kv 漏收一半条目 → 按 (ts, rank) 配对后开销比
+         仍 ≈1.10，覆盖缺口可见（检视：Σ 相除误报负开销）
+  probe-plateau：10→10.1→20 GB/s → 只报局部平台、不作全局封顶结论（检视）
+  probe-zero-window：各档单条记录 + --max-streams → max() 空序列不抛错、
+         峰值计算跳过并注明（检视）
+  probe-mixed-calibers：conc4=m_store_get、conc8=load_kv → 逐档显示来源、
+         判不可比、跨档判定暂停（检视）
+  probe-gen-overwrite：生成器指向已有捕获日志默认拒绝（--force 覆盖）、
+         正常输出落 SYNTHETIC_DATA.txt 合成标记（检视）
 """
 import os
 import subprocess
@@ -41,6 +55,7 @@ class OptsWithDefaults:
         self.degrade_tol = 1.10
         self.volume_tol = 0.05
         self.cap_growth = 0.03
+        self.r2_tol = 0.5
         self.mb_per_token = None
         self.max_streams = None
         for k, v in kw.items():
@@ -129,6 +144,12 @@ def run_dirty(tmp):
     # 不得用 `or True` 中性化本条守护（脏数据下报告不得给成立结论）
     check("公式判定：成立" not in md,
           "脏数据下报告不得输出『公式判定：成立』")
+    # 不可比（传输量漂移）时不得追加封顶结论或"继续加并发"建议（检视意见）
+    concl_txt = md.split("## 6")[1]
+    check("封顶与继续加并发的收益判断暂缓" in concl_txt,
+          "不可比时封顶/加并发判断必须暂缓")
+    check("聚合吞吐封顶于" not in concl_txt, "不可比时不得输出封顶结论")
+    check("继续加并发仍有收益空间" not in concl_txt, "不可比时不得建议继续加并发")
     return root
 
 
@@ -149,10 +170,10 @@ def run_cli_smoke(tmp, clean_root):
             raise AssertionError(f"报告缺章节: {sec}")
 
 
-def write_level(root, name, lines):
+def write_level(root, name, lines, fname="m_store_get.log"):
     d = os.path.join(root, name)
     os.makedirs(d, exist_ok=True)
-    with open(os.path.join(d, "m_store_get.log"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, fname), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
 
@@ -261,7 +282,9 @@ def run_probe_mixed_keys(tmp):
 
 def run_probe_streams_none_guard(tmp):
     """P3 探针（检视意见）：封顶结论路径 max(streams) 带 None 过滤（与
-    --max-streams 路径对齐），streams=None 的档不得在渲染期 TypeError 杀死整报告。"""
+    --max-streams 路径对齐），streams=None 的档不得在渲染期 TypeError 杀死整报告；
+    全档 None 时兜底分支必须真实执行并输出 '-'（ggboom2 突变验证：原断言
+    '-' in peak_line 被 bullet 前缀 '- ' 恒真命中，兜底分支从未被覆盖）。"""
     def check(cond, msg):
         if not cond:
             raise AssertionError("streams-none: " + msg)
@@ -275,11 +298,194 @@ def run_probe_streams_none_guard(tmp):
     cross["throughput"]["capped"] = True          # 强制走封顶结论路径
     cross["throughput"]["cap_level"] = "conc4"
     first = next(iter(levels.values()))
-    first["streams"] = None                      # 注入无 streams 档
+    # 场景 A：单档 None（TypeError 路径守护：max() 不得与 None 比较）
+    first["streams"] = None
     md = ac.render_md(root, levels, cross, OptsWithDefaults())  # 不得抛 TypeError
     check("在传流数峰值" in md, "封顶结论行必须存在")
+    # 场景 B：全档 None（兜底分支必须真实走到，且峰值段精确等于 '-'）
+    for lv in levels.values():
+        lv["streams"] = None
+    md = ac.render_md(root, levels, cross, OptsWithDefaults())  # 不得抛 TypeError
     peak_line = [ln for ln in md.splitlines() if "在传流数峰值" in ln][0]
-    check("-" in peak_line, f"全档 streams=None 时峰值应输出'-'，实际: {peak_line}")
+    peak_seg = peak_line.split("在传流数峰值 ")[1].split(" ——")[0].strip()
+    check(peak_seg == "-",
+          f"全档 streams=None 时峰值段应精确为'-'，实际 {peak_seg!r}（整行：{peak_line!r}）")
+
+
+def run_probe_low_r2(tmp):
+    """P2/P3 探针（检视意见）：两档同一批高度离散数据（cost 与 size 无关）时
+    拟合参数可完全一致但 R²≈0——跨档一致性检查前先看拟合优度，公式判不可判定、
+    分界推导暂停，不得宣告成立并算分界。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("low-r2: " + msg)
+
+    import random as _random
+    root = os.path.join(tmp, "low_r2")
+    rng = _random.Random(7)
+    for name in ("conc4", "conc8"):
+        rows = [f"[KVC][M_STORE_GET] ts={i * 0.1:.6f} rank={i % 4} keys={i + 1} "
+                f"size_mb={100.0 + i * 50} cost_ms={rng.uniform(1.0, 500.0):.3f}"
+                for i in range(60)]
+        write_level(root, name, rows)
+    levels, cross = ac.analyze(root, OptsWithDefaults())
+    f = cross["formula"]
+    check(f["verdict"] == "不可判定", f"R²≈0 应判不可判定，实际 {f['verdict']}")
+    check(f["r2_low"], "r2_low 必须点名低拟合优度档")
+    check(any("拟合优度" in a for a in f["attribution"]),
+          "归因必须点名拟合优度不足")
+    check(cross["boundary"] is None, "低 R² 时分界推导必须暂停（boundary=None）")
+    md = ac.render_md(root, levels, cross, OptsWithDefaults())
+    check("分界暂停推导" in md or "无法计算分界" in md, "报告必须呈现分界暂停")
+
+
+def run_probe_no_pair(tmp):
+    """P2 探针（检视意见）：基线主桶有 5 条、其他档该桶都不足 3 条时，基线除以
+    自身恒得 1.00——须至少一个更高档有可比样本，缺档列出、结论标不可判定。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("no-pair: " + msg)
+
+    root = os.path.join(tmp, "no_pair")
+    rows4 = [f"[KVC][M_STORE_GET] ts={i * 0.5:.6f} rank={i % 4} keys={i + 1} "
+             f"size_mb={100.0 + i} cost_ms={10.0 + i * 0.1}" for i in range(10)]
+    rows8 = [f"[KVC][M_STORE_GET] ts={i * 0.5:.6f} rank={i % 4} keys={i + 1} "
+             f"size_mb={900.0 + i * 7} cost_ms={20.0 + i * 0.2}" for i in range(10)]
+    write_level(root, "conc4", rows4)
+    write_level(root, "conc8", rows8)
+    levels, cross = ac.analyze(root, OptsWithDefaults())
+    deg = cross["degradation"]
+    check(not deg["any_paired"], "无可比样本时 any_paired 必须为 False")
+    check(deg["primary"] is None, "无配对桶时 primary 必须为 None")
+    md = ac.render_md(root, levels, cross, OptsWithDefaults())
+    check("单条不劣化检验不可判定" in md, "缺配对桶时结论必须标不可判定")
+    check("排除时延/同步在单条层面的主导" not in md,
+          "不得宣布不劣化（基线除以自身恒得 1.00 是假结论）")
+
+
+def run_probe_dual_partial(tmp):
+    """P3 探针（检视意见）：load_kv 漏收一半等耗时条目时，两批 Σ 直接相除得
+    0.55 之类的负调度开销——按 (ts, rank) 配对后只用可比样本，并报告覆盖缺口。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("dual-partial: " + msg)
+
+    root = os.path.join(tmp, "dual_partial")
+    sys.argv = ["x", root, "--levels", "4,8", "--active-ranks", "3,5",
+                "--util", "0.90,0.995"]
+    gd.main()
+    sys.argv = ["x"]
+    # conc8 漏收一半 load_kv 条目（模拟上层打点丢行）
+    lk_path = os.path.join(root, "conc8", "load_kv.log")
+    with open(lk_path, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    with open(lk_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines[::2]) + "\n")
+    levels, cross = ac.analyze(root, OptsWithDefaults())
+    lv8 = levels["conc8"]
+    check(lv8["dual_paired"] is not None and lv8["dual_paired"] < len(lv8["rows"]),
+          f"漏收条目必须表现为配对缺口，实际 paired={lv8['dual_paired']}")
+    check(1.06 <= lv8["dual_ratio"] <= 1.14,
+          f"配对耗时比应 ≈1.10（Σ 相除会得 ~0.55），实际 {lv8['dual_ratio']}")
+    md = ac.render_md(root, levels, cross, OptsWithDefaults())
+    check("配对覆盖缺口" in md and "未配对" in md, "报告必须呈现配对覆盖缺口")
+
+
+def run_probe_plateau(tmp):
+    """P3 探针（检视意见）：吞吐 10→10.1→20 GB/s 时，第一段低于阈值即 break
+    会漏看其后接近翻倍的提升——封顶须核对候选档之后全部档位，恢复增长只报局部平台。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("plateau: " + msg)
+
+    root = os.path.join(tmp, "plateau")
+    for name, scale in (("conc4", 1.0), ("conc8", 1.01), ("conc16", 2.0)):
+        rows = [f"[KVC][M_STORE_GET] ts={i * (10.0 / 60):.6f} rank={i % 4} "
+                f"keys={i + 1} size_mb={1700.0 * scale:.2f} cost_ms=0.5"
+                for i in range(60)]
+        write_level(root, name, rows)
+    levels, cross = ac.analyze(root, OptsWithDefaults())
+    tp = cross["throughput"]
+    check(not tp["capped"], "10→10.1→20 不得判全局封顶")
+    check(tp["plateau_start"] == "conc4",
+          f"应识别局部平台起于 conc4，实际 {tp['plateau_start']}")
+    md = ac.render_md(root, levels, cross, OptsWithDefaults())
+    check("局部平台" in md and "不作全局封顶结论" in md, "报告必须只报局部平台")
+    check("**封顶判定：聚合吞吐封顶于" not in md, "不得输出全局封顶判定")
+
+
+def run_probe_zero_window(tmp):
+    """P3 探视意见探针：各档只有一条记录时窗口为零、streams 全为 None/0——
+    --max-streams 下 max() 空序列不得抛错，无可用流数时跳过峰值计算并注明。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("zero-window: " + msg)
+
+    root = os.path.join(tmp, "zero_window")
+    for name in ("conc4", "conc8"):
+        write_level(root, name, [
+            "[KVC][M_STORE_GET] ts=1.0 rank=0 keys=5 size_mb=100.0 cost_ms=10.0"])
+    levels, cross = ac.analyze(root, OptsWithDefaults(max_streams=16.0))
+    check("streams_util" not in cross["throughput"],
+          "无可用流数时必须跳过利用率计算（不得 max() 空序列）")
+    check(all(lv["streams"] is None for lv in levels.values()),
+          "零窗口档 streams 必须为 None 而非误导性的 0")
+    md = ac.render_md(root, levels, cross, OptsWithDefaults(max_streams=16.0))
+    check("无有效窗口" in md, "报告必须注明零窗口档")
+    check("利用率计算跳过" in md, "峰值利用率跳过必须可见")
+
+
+def run_probe_mixed_calibers(tmp):
+    """P2 探针（检视意见）：conc4 用 m_store_get、conc8 仅 load_kv 时，两档
+    分别是传输耗时与含上层调度的耗时——口径不一致不得作跨档判定，逐档显示来源。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("mixed-calibers: " + msg)
+
+    root = os.path.join(tmp, "mixed_calibers")
+    rows4 = [f"[KVC][M_STORE_GET] ts={i * 0.5:.6f} rank={i % 4} keys={i + 1} "
+             f"size_mb={100.0 + i * 40} cost_ms={15.0 + i}" for i in range(40)]
+    rows8 = [f"[KVC][LOAD_KV] ts={i * 0.5:.6f} rank={i % 5} keys={i + 1} "
+             f"size_mb={100.0 + i * 40} cost_ms={16.5 + i}" for i in range(40)]
+    write_level(root, "conc4", rows4)
+    write_level(root, "conc8", rows8, fname="load_kv.log")
+    levels, cross = ac.analyze(root, OptsWithDefaults())
+    check(cross["caliber_mixed"], "口径混用必须被识别")
+    check(cross["formula"]["verdict"] == "不可比",
+          f"口径混用应判不可比，实际 {cross['formula']['verdict']}")
+    md = ac.render_md(root, levels, cross, OptsWithDefaults())
+    check("各档不一致" in md and "跨档判定暂停" in md, "§0 必须逐档点名口径不一致")
+    check("conc4=m_store_get" in md and "conc8=load_kv" in md,
+          "逐档显示数据来源（§0/§1）")
+
+
+def run_probe_gen_overwrite_guard(tmp):
+    """P3 探针（检视意见）：生成器与真实采集同名，输出指向已有扫参结果时默认
+    拒绝覆盖并提示 --force；正常输出须落合成标记 SYNTHETIC_DATA.txt。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("gen-overwrite: " + msg)
+
+    root = os.path.join(tmp, "gen_guard")
+    sys.argv = ["x", root, "--levels", "4", "--active-ranks", "3", "--util", "0.9"]
+    gd.main()
+    sys.argv = ["x"]
+    check(os.path.isfile(os.path.join(root, "SYNTHETIC_DATA.txt")),
+          "生成目录必须落合成标记 SYNTHETIC_DATA.txt")
+    # 再次生成同一目录：已有 m_store_get.log 必须被拒绝
+    proc = subprocess.run(
+        [sys.executable, os.path.join(HERE, "gen_synth_data.py"), root,
+         "--levels", "4", "--active-ranks", "3", "--util", "0.9"],
+        capture_output=True, text=True, encoding="utf-8", timeout=60)
+    check(proc.returncode != 0, "已有捕获日志的目录默认必须拒绝覆盖")
+    check("refusing to overwrite" in (proc.stderr + proc.stdout),
+          "拒绝信息必须说明覆盖目标")
+    # --force 允许覆盖
+    proc = subprocess.run(
+        [sys.executable, os.path.join(HERE, "gen_synth_data.py"), root,
+         "--levels", "4", "--active-ranks", "3", "--util", "0.9", "--force"],
+        capture_output=True, text=True, encoding="utf-8", timeout=60)
+    check(proc.returncode == 0, "--force 应允许覆盖")
 
 
 def main():
@@ -292,6 +498,13 @@ def main():
         run_probe_finegrained(tmp)
         run_probe_mixed_keys(tmp)
         run_probe_streams_none_guard(tmp)
+        run_probe_low_r2(tmp)
+        run_probe_no_pair(tmp)
+        run_probe_dual_partial(tmp)
+        run_probe_plateau(tmp)
+        run_probe_zero_window(tmp)
+        run_probe_mixed_calibers(tmp)
+        run_probe_gen_overwrite_guard(tmp)
     print("ALL REGRESSION CHECKS PASSED")
 
 

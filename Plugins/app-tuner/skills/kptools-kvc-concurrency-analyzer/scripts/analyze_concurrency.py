@@ -32,6 +32,14 @@ LINE_KV_RE = re.compile(r"(\w+)=(-?\d+(?:\.\d+)?)")
 MARKER_RE = re.compile(r"\[KVC\]\[(M_STORE_GET|LOAD_KV)\]")
 
 GB = 1024.0  # MB per GB（与采集口径一致，二进制 MB）
+MS_PER_S = 1000.0
+
+
+def mb_ms_to_gbps(v_mb_per_ms):
+    """MB/ms → GB/s：× 1000 ÷ 1024（检视意见单位统一：1 MiB/ms = 1000/1024 GiB/s，
+    与聚合吞吐的 1024 换算一致；此前把 1 MB/ms 直接记作 1 GB/s，在传流数
+    系统性偏低 ~2.34%）。"""
+    return v_mb_per_ms * MS_PER_S / GB
 
 
 # ---------- 基础统计 ----------
@@ -197,7 +205,7 @@ def analyze_level(name, info):
     n_fit = n
     if fit:
         slope, intercept, r2, n_fit = fit
-        bw = 1.0 / slope if slope > 0 else None  # ms/MB -> GB/s
+        bw = mb_ms_to_gbps(1.0 / slope) if slope > 0 else None  # ms/MB -> GB/s
         fixed = intercept
 
     has_keys = all(r["keys"] not in (None, 0) for r in rows) and n > 0
@@ -209,8 +217,14 @@ def analyze_level(name, info):
             perkey_slope, perkey_fixed, _, _ = kfit
         perkey_med = median([c / k for c, k in zip(costs, keys)])
 
-    p50_bw = median([s / c for s, c in zip(sizes, costs) if c > 0])
-    streams = agg / p50_bw if p50_bw else None
+    # 单条 p50 带宽（MB/ms）统一换算 GB/s：streams = 聚合吞吐 ÷ 单条带宽，
+    # 两侧必须同单位（此前 1 MB/ms 记作 1 GB/s，在传流数系统性偏低 ~2.34%）
+    p50_bw = mb_ms_to_gbps(median([s / c for s, c in zip(sizes, costs) if c > 0])) \
+        if any(c > 0 for c in costs) else None
+    # 无有效窗口（单条记录/时间戳相同）的档：window_s=0 会使 agg/streams 归零
+    # 误导解读，标记 no_window 并把 streams 置 None（检视意见）
+    window_ok = n >= 2 and window_s > 0
+    streams = agg / p50_bw if (p50_bw and window_ok) else None
 
     # rank 利用率（结构证据：活跃 rank 数 × 每卡 1 流）
     ranks = None
@@ -222,23 +236,44 @@ def analyze_level(name, info):
         ranks = sorted((rk, sum(cs) / 1000.0 / window_s) for rk, cs in by_rank.items())
         active_ranks = sum(1 for _, u in ranks if u >= 0.05)
 
-    # 双口径
-    dual_ratio = dual_count_ratio = None
+    # 双口径：按 (ts, rank) 配对后只用可比样本（检视意见：load_kv 漏收一半
+    # 条目时，两批 Σ 直接相除会得 0.55 之类的"负调度开销"——漏收误读为开销）
+    dual_ratio = dual_count_ratio = dual_paired = dual_missing_lk = dual_missing_msg = None
     if rows_lk:
-        sum_lk = sum(r["cost_ms"] for r in rows_lk)
-        sum_msg = sum(costs)
-        if sum_msg > 0:
-            dual_ratio = sum_lk / sum_msg
+        msg_by_key = {}
+        for r in rows:
+            msg_by_key.setdefault((r["ts"], r["rank"]), []).append(r["cost_ms"])
+        used = {}
+        lk_sum = msg_sum = 0.0
+        paired = 0
+        for r in rows_lk:
+            key = (r["ts"], r["rank"])
+            lst = msg_by_key.get(key)
+            if lst:
+                j = used.get(key, 0)
+                if j < len(lst):
+                    used[key] = j + 1
+                    lk_sum += r["cost_ms"]
+                    msg_sum += lst[j]
+                    paired += 1
+        dual_paired = paired
+        dual_missing_lk = len(rows_lk) - paired
+        dual_missing_msg = n - paired
+        if paired and msg_sum > 0:
+            dual_ratio = lk_sum / msg_sum
         dual_count_ratio = len(rows_lk) / n if n else None
 
     return {
         "name": name, "conc": info["conc"], "n": n, "n_fit": n_fit,
         "total_gb": total_gb, "window_s": window_s, "agg": agg,
+        "no_window": not window_ok,
         "fit_bw": bw, "fit_fixed": fixed, "fit_r2": r2,
         "perkey_slope": perkey_slope, "perkey_fixed": perkey_fixed,
         "perkey_med": perkey_med, "p50_single_bw": p50_bw, "streams": streams,
         "ranks": ranks, "active_ranks": active_ranks,
         "dual_ratio": dual_ratio, "dual_count_ratio": dual_count_ratio,
+        "dual_paired": dual_paired, "dual_missing_lk": dual_missing_lk,
+        "dual_missing_msg": dual_missing_msg,
         "rows": rows, "primary_name": info["primary_name"],
     }
 
@@ -256,6 +291,12 @@ def analyze_cross(levels, opts):
     concs = [lv["conc"] for lv in levels.values()]
     if len(levels) < 2:
         res["warnings"].append("仅 1 个并发档，跨档对比无意义（扫参需 ≥2 档）")
+    # 各档主口径必须一致（检视意见）：m_store_get（传输耗时）与 load_kv（含上层
+    # 调度耗时）混用时，跨档斜率/固定项比较无意义
+    caliber_by_level = {lv["name"]: lv["primary_name"] for lv in levels.values()}
+    caliber_mixed = len(set(caliber_by_level.values())) > 1
+    res["caliber_mixed"] = caliber_mixed
+    res["caliber_by_level"] = caliber_by_level
 
     # --- 传输量恒定（控制变量） ---
     totals = [lv["total_gb"] for lv in levels.values()]
@@ -279,10 +320,15 @@ def analyze_cross(levels, opts):
     pk_dev, _ = rel_dev(pk_meds, pk_med)
     fit_missing = [lv["name"] for lv in levels.values()
                    if not (lv["fit_bw"] and lv["fit_fixed"])]
+    # 拟合优度门槛（检视意见）：两档同批高度离散数据可拟合出完全一致的参数，
+    # 但 R²≈0 说明模型解释不了单条耗时——跨档比较前先检查各档 R²
+    r2_low = [lv["name"] for lv in levels.values()
+              if lv["fit_r2"] is not None and lv["fit_r2"] < opts.r2_tol]
     has_keys_any = bool(pk_meds)
     pk_missing = [lv["name"] for lv in levels.values() if lv["perkey_med"] is None] \
         if has_keys_any else []
-    fits_complete = (n_levels >= 2 and not fit_missing and not pk_missing)
+    fits_complete = (n_levels >= 2 and not fit_missing and not pk_missing
+                     and not r2_low)
     res["formula"] = {
         "bw_list": bws, "bw_median": bw_med, "bw_spread": bw_dev,
         "bw_consistent": bw_dev is not None and bw_dev <= opts.bw_tol,
@@ -290,7 +336,7 @@ def analyze_cross(levels, opts):
         "fixed_consistent": fixed_dev is not None and fixed_dev <= opts.stable_tol,
         "pk_list": pk_meds, "pk_median": pk_med, "pk_spread": pk_dev,
         "pk_consistent": pk_dev is not None and pk_dev <= opts.stable_tol,
-        "fit_missing": fit_missing, "pk_missing": pk_missing,
+        "fit_missing": fit_missing, "pk_missing": pk_missing, "r2_low": r2_low,
         "fits_complete": fits_complete, "pk_required": has_keys_any,
     }
 
@@ -303,6 +349,18 @@ def analyze_cross(levels, opts):
             f"传输量未恒定：{names[worst_i]} Σ={totals[worst_i]:.1f} GB，"
             f"偏离均值 {abs(totals[worst_i] - mean_gb) / mean_gb:.1%}（阈值 {opts.volume_tol:.0%}）"
             f"——未控制变量的扫参，斜率/斜率带宽不可比，先修扫参设计")
+    if caliber_mixed:
+        attribution.append(
+            "各档主口径不一致："
+            + "、".join(f"{nm}={caliber_by_level[nm]}" for nm in names)
+            + "——m_store_get（传输耗时）与 load_kv（含上层调度耗时）不可比，"
+              "跨档斜率/固定项判定暂停，先核对每档的数据来源")
+    if r2_low:
+        attribution.append(
+            f"拟合优度不足（R² < {opts.r2_tol}）："
+            + "、".join(f"{lv['name']} R²={lv['fit_r2']:.3f}" for lv in levels.values()
+                        if lv["name"] in r2_low)
+            + "——模型无法解释单条耗时，跨档一致性检查与分界推导暂停")
     if not fits_complete:
         if fit_missing:
             attribution.append(
@@ -333,7 +391,7 @@ def analyze_cross(levels, opts):
                 f"偏离中位 {abs(lv['perkey_med'] - pk_med) / pk_med:.1%}"
                 f"（阈值 {opts.stable_tol:.0%}）→ 固定项膨胀/调度耦合")
     f["attribution"] = attribution
-    if not res["volume"]["constant"]:
+    if not res["volume"]["constant"] or caliber_mixed:
         f["holds"] = False
         f["verdict"] = "不可比"
     elif not fits_complete:
@@ -375,13 +433,20 @@ def analyze_cross(levels, opts):
 
     boundary = None
     if pooled.get("fixed") and pooled.get("perkey_slope"):
-        b_keys = pooled["fixed"] / pooled["perkey_slope"]
-        perkey_mb_med = median([r["size_mb"] / r["keys"] for r in keys_rows]) \
-            if keys_rows else None
-        b_mb = b_keys * perkey_mb_med if perkey_mb_med else None
-        boundary = {"keys": b_keys, "mb": b_mb, "perkey_mb_med": perkey_mb_med,
-                    "fixed_ms": pooled["fixed"], "perkey_slope": pooled["perkey_slope"],
-                    "tokens": b_mb / opts.mb_per_token if (b_mb and opts.mb_per_token) else None}
+        if r2_low:
+            # 模型解释不了单条耗时（R² 低于门槛）时分界推导暂停（检视意见）：
+            # 分界 = 固定项 ÷ 每 key 斜率，两个输入都来自低解释力拟合
+            res["warnings"].append(
+                f"两工作区分界暂停推导：{', '.join(r2_low)} 档 R² < {opts.r2_tol}，"
+                "模型无法解释单条耗时")
+        else:
+            b_keys = pooled["fixed"] / pooled["perkey_slope"]
+            perkey_mb_med = median([r["size_mb"] / r["keys"] for r in keys_rows]) \
+                if keys_rows else None
+            b_mb = b_keys * perkey_mb_med if perkey_mb_med else None
+            boundary = {"keys": b_keys, "mb": b_mb, "perkey_mb_med": perkey_mb_med,
+                        "fixed_ms": pooled["fixed"], "perkey_slope": pooled["perkey_slope"],
+                        "tokens": b_mb / opts.mb_per_token if (b_mb and opts.mb_per_token) else None}
     res["boundary"] = boundary
 
     # --- 单条不劣化（同传输量桶 p50 跨档） ---
@@ -393,6 +458,7 @@ def analyze_cross(levels, opts):
              and len(ss) >= 0.05 * base["n"]}
     table = []
     degraded_buckets = []
+    no_pair_buckets = []
     for bk in sorted(major, key=lambda b: -len(buckets_map[b])):
         per_level = {}
         for lv in levels.values():
@@ -402,21 +468,32 @@ def analyze_cross(levels, opts):
         if base["name"] not in per_level:
             continue
         base_p50 = per_level[base["name"]]
-        ratio = max(per_level.values()) / base_p50 if base_p50 else None
+        # 可比样本：至少一个更高档在该桶有样本（检视意见：基线主桶有 5 条、
+        # 其他档都不足 3 条时，用基线除以自身恒得 1.00，"不劣化"是假结论）
+        paired = [n_ for n_ in per_level if n_ != base["name"]]
+        ratio = max(per_level[n_] for n_ in paired) / base_p50 \
+            if (paired and base_p50) else None
         row = {"bucket": bk,
                "size_mb_med": median(buckets_map[bk]),
                "n_base": len(buckets_map[bk]),
                "share": len(buckets_map[bk]) / base["n"],
                "p50": per_level, "ratio": ratio,
+               "paired_levels": paired,
+               "missing_levels": [n_ for n_ in names
+                                  if n_ != base["name"] and n_ not in per_level],
                "degraded": bool(ratio and ratio > opts.degrade_tol)}
         table.append(row)
-        if row["degraded"]:
+        if not paired:
+            no_pair_buckets.append(row)
+        elif row["degraded"]:
             degraded_buckets.append(row)
         if len(table) >= 5:
             break
     res["degradation"] = {
         "buckets": table,
-        "primary": table[0] if table else None,
+        "primary": next((r for r in table if r["paired_levels"]), None),
+        "any_paired": any(r["paired_levels"] for r in table),
+        "no_pair_buckets": no_pair_buckets,
         "degraded": bool(degraded_buckets),
         "degraded_buckets": degraded_buckets,
     }
@@ -425,22 +502,42 @@ def analyze_cross(levels, opts):
     # 封顶判据：并发升高而聚合吞吐增长 < 阈值（百分比）即封顶于前一档。
     # 不设"并发翻倍"前置——细粒度档序（如 4→6→8→10）下翻倍条件永不满足，
     # 会把已平台的曲线误报成"未封顶仍在爬升"。
+    # 封顶还须核对候选档之后的全部有效档位（检视意见）：10→10.1→20 GB/s 时
+    # 第一段低于阈值不代表封顶，其后恢复增长只报局部平台、不作全局封顶结论。
     aggs = [lv["agg"] for lv in levels.values()]
     growth = [None] + [aggs[i] / aggs[i - 1] - 1 if aggs[i - 1] else None
                        for i in range(1, len(aggs))]
     cap_level = None
     capped = False
+    plateau_start = None
+    plateau_resumed = None
     for i in range(1, len(levels)):
         if growth[i] is not None and growth[i] < opts.cap_growth \
                 and concs[i] > concs[i - 1]:
-            cap_level = names[i - 1]
-            capped = True
+            later = [g for g in growth[i + 1:] if g is not None]
+            if all(g < opts.cap_growth for g in later):
+                cap_level = names[i - 1]
+                capped = True
+            else:
+                plateau_start = names[i - 1]
+                resumed = [g for g in growth[i + 1:]
+                           if g is not None and g >= opts.cap_growth]
+                plateau_resumed = resumed[0] if resumed else None
             break
     res["throughput"] = {"agg": aggs, "growth": growth, "cap_level": cap_level,
-                         "capped": capped}
+                         "capped": capped, "plateau_start": plateau_start,
+                         "plateau_resumed_growth": plateau_resumed}
     if opts.max_streams:
-        max_streams = max(lv["streams"] for lv in levels.values() if lv["streams"])
-        res["throughput"]["streams_util"] = max_streams / opts.max_streams
+        # 只统计有有效窗口/有效流数的档（检视意见：零窗口档使 streams=0 被当作
+        # 空 seq，max() 抛错杀死整报告）；无任何可用流数时跳过并注明
+        streams_vals = [lv["streams"] for lv in levels.values()
+                        if lv["streams"] is not None]
+        if streams_vals:
+            res["throughput"]["streams_util"] = max(streams_vals) / opts.max_streams
+        else:
+            res["warnings"].append(
+                "全部档位无有效窗口（单条记录/时间戳相同）——在传流数峰值与 "
+                "--max-streams 利用率计算跳过")
 
     return res
 
@@ -454,26 +551,34 @@ def fmt(v, spec=".2f"):
 def render_md(root, levels, cross, opts):
     L = []
     names = [lv["name"] for lv in levels.values()]
-    primary = next(iter(levels.values()))["primary_name"]
+    primary_names = {lv["primary_name"] for lv in levels.values()}
     dual_avail = any(lv["rows_lk"] for lv in levels.values())
 
     L.append("# KVC 传输并发弹性分析报告\n")
     L.append(f"- 输入根目录：`{root}`")
     L.append(f"- 并发档：{', '.join(names)}（共 {len(names)} 档，升序）")
-    L.append(f"- 主口径：{primary}（传输器）；" +
-             ("对照口径：load_kv（上层）" if dual_avail else "对照口径：缺失（无双口径自洽）"))
+    if len(primary_names) > 1:
+        L.append("- 主口径：**各档不一致**（"
+                 + "、".join(f"{lv['name']}={lv['primary_name']}" for lv in levels.values())
+                 + "）——m_store_get（传输耗时）与 load_kv（含上层调度耗时）不可比，"
+                   "跨档判定暂停，逐档数据来源见 §1 表")
+    else:
+        primary = next(iter(levels.values()))["primary_name"]
+        L.append(f"- 主口径：{primary}（传输器）；" +
+                 ("对照口径：load_kv（上层）" if dual_avail else "对照口径：缺失（无双口径自洽）"))
     L.append(f"- 判定阈值：斜率重合 ±{opts.bw_tol:.0%}，每 key 中位稳定 ±{opts.stable_tol:.0%}，"
              f"不劣化 {opts.degrade_tol:.2f}，传输量恒定 ±{opts.volume_tol:.0%}，封顶增长 <{opts.cap_growth:.0%}")
     L.append("")
 
     # 1 公式验证
     L.append("## 1. 公式验证（单条耗时 = 传输量 ÷ 有效带宽 + 固定项）\n")
-    L.append("| 并发档 | n | 拟合带宽(GB/s) | 固定项(ms) | R² | 每 key 斜率(ms/key) | 每 key 耗时中位(ms) |")
-    L.append("| --- | --- | --- | --- | --- | --- | --- |")
+    L.append("| 并发档 | n | 数据来源 | 拟合带宽(GB/s) | 固定项(ms) | R² | 每 key 斜率(ms/key) | 每 key 耗时中位(ms) |")
+    L.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for lv in levels.values():
-        L.append(f"| {lv['name']} | {lv['n']} | {fmt(lv['fit_bw'])} | {fmt(lv['fit_fixed'], '.2f')} "
-                  f"| {fmt(lv['fit_r2'], '.4f')} | {fmt(lv['perkey_slope'], '.3f')} "
-                  f"| {fmt(lv['perkey_med'], '.3f')} |")
+        L.append(f"| {lv['name']} | {lv['n']} | {lv['primary_name']} | {fmt(lv['fit_bw'])} "
+                 f"| {fmt(lv['fit_fixed'], '.2f')} "
+                 f"| {fmt(lv['fit_r2'], '.4f')} | {fmt(lv['perkey_slope'], '.3f')} "
+                 f"| {fmt(lv['perkey_med'], '.3f')} |")
     f = cross["formula"]
 
     def _spread_txt(x):
@@ -519,8 +624,12 @@ def render_md(root, levels, cross, opts):
         pr = deg["primary"]
         if pr:
             L.append(f"主桶 ~{pr['size_mb_med']:.0f} MB（占比 {pr['share']:.0%}）："
-                     f"p50 最大/最低档 = {fmt(pr['ratio'], '.2f')}（阈值 {opts.degrade_tol:.2f}）"
-                     f"→ {'不劣化' if not pr['degraded'] else '劣化'}")
+                      f"p50 最大/最低档 = {fmt(pr['ratio'], '.2f')}（阈值 {opts.degrade_tol:.2f}）"
+                      f"→ {'不劣化' if not pr['degraded'] else '劣化'}")
+        else:
+            L.append("无可比桶：主桶在其他档均不足 3 条样本"
+                     f"（缺档：{', '.join(sorted({m for r in deg['buckets'] for m in r['missing_levels']}))}）"
+                     "——单条不劣化检验不可判定")
         if deg["degraded"]:
             for row in deg["degraded_buckets"]:
                 worst = max(row["p50"], key=row["p50"].get)
@@ -528,7 +637,10 @@ def render_md(root, levels, cross, opts):
                          f"{row['p50'][worst]:.1f} ms（最大/最低档 {fmt(row['ratio'], '.2f')}）"
                          f"→ 并发升高引入排队/同步/调度耦合")
         else:
-            L.append("并发升高后固定传输量条目耗时不变 → **排除时延/同步在单条层面的主导**（管道弹性成立）。")
+            if deg["any_paired"]:
+                L.append("并发升高后固定传输量条目耗时不变 → **排除时延/同步在单条层面的主导**（管道弹性成立）。")
+            else:
+                L.append("单条不劣化检验不可判定：所有主桶均无更高档可比样本（见上）。")
     else:
         L.append("（无可比桶：跨档传输量桶未对齐——请求集不同，本检验失效）")
     L.append("")
@@ -547,11 +659,19 @@ def render_md(root, levels, cross, opts):
     L.append("")
     L.append("注：在传流数 = 聚合吞吐 ÷ 单条 p50 带宽 —— **不是 ÷ 并发数**"
              "（并发数 ≠ 同时在传的流数，单 rank get 严格串行、每卡同时 1 流）。")
+    no_win = [lv["name"] for lv in levels.values() if lv.get("no_window")]
+    if no_win:
+        L.append(f"注：{', '.join(no_win)} 档无有效窗口（单条记录或时间戳相同）——"
+                 "该档聚合吞吐为 0、在传流数不可算（显示 '-'）。")
     tp = cross["throughput"]
     L.append("")
     if tp["capped"]:
         L.append(f"**封顶判定：聚合吞吐封顶于 {tp['cap_level']}** —— 其后并发升高而增长 "
                  f"<{opts.cap_growth:.0%}，再加客户端并发无聚合收益。")
+    elif tp.get("plateau_start"):
+        L.append(f"未封顶：{tp['plateau_start']} 后出现**局部平台**（增长 <{opts.cap_growth:.0%}），"
+                 f"其后恢复增长（+{tp['plateau_resumed_growth']:.1%}）——只报局部平台，"
+                 "不作全局封顶结论，核对候选封顶档之后的全部档位。")
     else:
         last_g = tp["growth"][-1] if tp["growth"] else None
         if last_g is not None:
@@ -559,6 +679,8 @@ def render_md(root, levels, cross, opts):
     if "streams_util" in tp:
         L.append(f"在传流数峰值 ÷ 结构上限（--max-streams {opts.max_streams}）= "
                  f"{tp['streams_util']:.0%}。")
+    elif opts.max_streams:
+        L.append("在传流数峰值：无可用样本（各档无有效窗口），利用率计算跳过。")
     L.append("")
 
     # 4 两工作区分界
@@ -587,21 +709,34 @@ def render_md(root, levels, cross, opts):
     L.append("")
 
     # 5 双口径
-    L.append("## 5. 双口径自洽（上层 load_kv Σ ÷ 传输器 m_store_get Σ）\n")
+    L.append("## 5. 双口径自洽（上层 load_kv ÷ 传输器 m_store_get，按 (ts, rank) 配对）\n")
     duals = [(lv["name"], lv["dual_ratio"], lv["dual_count_ratio"])
              for lv in levels.values() if lv["dual_ratio"]]
     if duals:
-        L.append("| 并发档 | Σ耗时比 | 条目数比 |")
-        L.append("| --- | --- | --- |")
-        for nm, r, c in duals:
-            L.append(f"| {nm} | {r:.3f} | {fmt(c, '.3f')} |")
+        L.append("| 并发档 | 配对耗时比 | 配对覆盖（lk/msg） | 条目数比 |")
+        L.append("| --- | --- | --- | --- |")
+        for lv in levels.values():
+            if not lv["dual_ratio"]:
+                continue
+            cov_txt = (f"{lv['dual_paired']}/{len(lv['rows'])}"
+                       + (f"（lk 未配对 {lv['dual_missing_lk']} 条）"
+                          if lv["dual_missing_lk"] else ""))
+            L.append(f"| {lv['name']} | {lv['dual_ratio']:.3f} | {cov_txt} "
+                     f"| {fmt(lv['dual_count_ratio'], '.3f')} |")
         vals = [r for _, r, _ in duals]
         med = median(vals)
         L.append("")
         L.append(f"均值/中位 ≈ {med:.3f} → 上层调度开销 ≈ {(med - 1):.0%}，"
                  f"各档{'稳定' if (max(vals) - min(vals)) / med < 0.05 else '漂移'}。")
+        gap = [(lv["name"], lv["dual_paired"], len(lv["rows"]),
+                lv["dual_missing_lk"]) for lv in levels.values()
+               if lv["dual_ratio"] and (lv["dual_missing_lk"] or lv["dual_missing_msg"])]
+        if gap:
+            L.append(f"配对覆盖缺口（只按可比样本计算，未配对条目不计入开销比）："
+                     + "、".join(f"{nm} {p}/{m}（load_kv 未配对 {u} 条）"
+                                 for nm, p, m, u in gap) + "。")
     else:
-        L.append("（load_kv 对照口径缺失，跳过双口径自洽）")
+        L.append("（load_kv 对照口径缺失或无 (ts, rank) 可配对样本，跳过双口径自洽）")
     L.append("")
 
     # 6 结论
@@ -611,18 +746,27 @@ def render_md(root, levels, cross, opts):
     if cross["formula"]["holds"]:
         concl.append(f"管道为仿射两段式（{fmt(cross['pooled'].get('bw'))} GB/s + "
                      f"{fmt(cross['pooled'].get('fixed'), '.2f')} ms），公式成立。")
-        if not cross["degradation"]["degraded"]:
+        if cross["degradation"]["any_paired"] and not cross["degradation"]["degraded"]:
             concl.append(f"并发 {names[0]}→{names[-1]} 单条不劣化 → 是『管道×并发』弹性，"
                          "不是时延/同步主导。")
-        else:
+        elif cross["degradation"]["degraded"]:
             concl.append("但存在劣化桶（见 §2）——并发升高引入耦合，见归因。")
+        else:
+            concl.append("单条不劣化检验不可判定：主桶在其他档均无可比样本（见 §2）。")
     elif verdict == "不可判定":
-        concl.append("公式不可判定：存在档位拟合失败/数据不足（见 §1 点名档位）——"
+        concl.append("公式不可判定：存在档位拟合失败/数据不足/拟合优度不足（见 §1 点名档位）——"
                      "先补数据或修打点，两工作区与封顶结论暂缓。")
     else:
         concl.append(f"公式{verdict}：先归因（见 §1 归因表）"
-                     "——存在排队/拥塞/调度耦合，两工作区与封顶结论暂缓。")
-    if tp["capped"]:
+                     "——存在排队/拥塞/调度耦合或口径不一致，两工作区与封顶结论暂缓。")
+    # 不可比（传输量未恒定/口径混用）或公式不可判定时，保留吞吐观测值、
+    # 跳过封顶与"继续加并发"的判断（检视意见：不可比时仍追加封顶结论自相矛盾）
+    comparable = (cross["volume"]["constant"] and not cross.get("caliber_mixed")
+                  and verdict != "不可判定")
+    if not comparable:
+        concl.append("封顶与继续加并发的收益判断暂缓（本轮传输量未恒定/口径不一致/公式不可判定）"
+                     "——聚合吞吐观测值见 §3。")
+    elif tp["capped"]:
         # 与 --max-streams 路径同款 None 过滤：streams 可为 None 的档不参与
         # max()（float 与 None 比较抛 TypeError，单档坏数据不得在渲染期杀死整报告）
         streams_vals = [lv["streams"] for lv in levels.values()
@@ -632,6 +776,9 @@ def render_md(root, levels, cross, opts):
                       f"{peak_txt} —— "
                       "与结构上限（活跃 rank × 每卡 1 流）对齐后再判断余量"
                       "（结构上限需结构侧证据确认，rank 利用率表可佐证）。")
+    elif tp.get("plateau_start"):
+        concl.append(f"聚合吞吐未封顶（{tp['plateau_start']} 后为局部平台、其后恢复增长，见 §3），"
+                     "继续加并发前先核对平台成因。")
     elif len(levels) >= 2:
         concl.append("聚合吞吐未封顶，继续加并发仍有收益空间。")
     if b and cross["formula"]["holds"]:
@@ -684,6 +831,9 @@ def main():
     ap.add_argument("--degrade-tol", type=float, default=1.10)
     ap.add_argument("--volume-tol", type=float, default=0.05)
     ap.add_argument("--cap-growth", type=float, default=0.03)
+    ap.add_argument("--r2-tol", type=float, default=0.5,
+                    help="各档拟合优度门槛：R² 低于该值的档视为『模型无法解释单条耗时』，"
+                         "跨档一致性检查与分界推导暂停")
     ap.add_argument("--mb-per-token", type=float, default=None)
     ap.add_argument("--max-streams", type=float, default=None)
     args = ap.parse_args()
