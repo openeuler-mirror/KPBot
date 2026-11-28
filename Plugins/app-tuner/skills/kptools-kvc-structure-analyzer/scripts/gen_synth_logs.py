@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""kptools-kv-structure-analyzer 合成数据生成器（演示 / 回归测试 / 口径演示用）。
+"""kptools-kvc-structure-analyzer 合成数据生成器（演示 / 回归测试 / 口径演示用）。
 
 按锚例量级生成结构打点日志 prefill.log（v0 推断格式，详见 references/input-format.md）：
 

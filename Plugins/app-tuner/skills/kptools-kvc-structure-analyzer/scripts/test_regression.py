@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""kptools-kv-structure-analyzer 回归自检：改动 analyze_structure.py 后必跑。
+"""kptools-kvc-structure-analyzer 回归自检：改动 analyze_structure.py 后必跑。
 
 夹具（gen_synth_logs.py 生成，锚例量级对齐）：
   clean(replication)：精确闭环 99,840 = 3,120×32、每 rank 恒等、众数 49、

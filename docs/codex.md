@@ -62,7 +62,7 @@ kpbot uninstall global codex
 技能计数区分三个口径，不能将清单条目数等同于递归可见的技能文档数。
 以主干 `618dc4ec` 为基线，将两个版本分别安装到空项目。安装清单中唯一新增的技能是 `kpbot-milestone-gantt`。
 
-| 口径 | 主干 `618dc4ec` | 加入甘特图技能（`Plugins` 树 `2c881b31`） | 本 PR（`kptools-kv-structure-analyzer`）合并树实测 |
+| 口径 | 主干 `618dc4ec` | 加入甘特图技能（`Plugins` 树 `2c881b31`） | 本 PR（`kptools-kvc-structure-analyzer`）合并树实测 |
 | --- | ---: | ---: | ---: |
 | 安装清单 `installed_skills`（安装器管理的技能根） | 369 | 370 | 388 |
 | 安装树递归 `SKILL.md`（包含嵌套技能文档） | 415 | 416 | 434 |

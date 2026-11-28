@@ -1,4 +1,4 @@
-# 输入格式 v0 契约（kptools-kv-structure-analyzer）
+# 输入格式 v0 契约（kptools-kvc-structure-analyzer）
 
 > **v0 = 推断格式**：本契约由结构分析需求反推定义，kvc-engine-log-collect 定稿后需以其
 > 实际产物为准对齐（对齐方式见文末）。分析器 `analyze_structure.py` 以本契约为准。

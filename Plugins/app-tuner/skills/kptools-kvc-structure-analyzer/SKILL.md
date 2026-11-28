@@ -1,5 +1,5 @@
 ---
-name: kptools-kv-structure-analyzer
+name: kptools-kvc-structure-analyzer
 description: >
   从引擎打点还原 KV 传输应用层结构：get→key→token 层级、nkeys 分布与 get_token_len 全量性、
   每 token 字节数与两栈口径、rank 等量对账（MLA 复制 vs TP 分片判定）、block 对账闭环、
@@ -25,7 +25,7 @@ metadata:
   version: "0.1.0"
 ---
 
-# kptools-kv-structure-analyzer：KV 传输应用层结构还原
+# kptools-kvc-structure-analyzer：KV 传输应用层结构还原
 
 本 skill 回答一类问题：**从打点数字还原 KV 传输在应用层的结构**——一次 get 里面装了
 什么、一个 key 多大、一个 token 占多少字节、传了多少个 key、每个 rank 拉的是全量

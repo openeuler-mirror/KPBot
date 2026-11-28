@@ -1,5 +1,5 @@
 {
-  "skill_name": "kptools-kv-structure-analyzer",
+  "skill_name": "kptools-kvc-structure-analyzer",
   "queries": [
     {"id": "AQ-01", "prompt": "每 token 的 KV 到底有多大？传输栈和元数据栈报的字节数差了 9%，是数据被放大了吗", "should_trigger": true, "note": "核心场景：每 token 字节两栈口径（差是口径差不是膨胀）"},
     {"id": "AQ-02", "prompt": "一次 get 里面装了多少 key？总共传了多少 key？", "should_trigger": true, "note": "nkeys 分布 + 总量"},
