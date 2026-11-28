@@ -26,7 +26,6 @@ class OptsWithDefaults:
         self.block_size = 128
         self.frame_bytes = 4096
         self.nominal = "1024,4096,16384,32768"
-        self.caliber_gap_tol = 0.05
         self.constancy_tol = 0.05
         for k, v in kw.items():
             setattr(self, k, v)
@@ -219,6 +218,31 @@ def run_no_df_equal_split(tmp):
           "报告应呈现推断语义与降级注明，而非复制定性")
 
 
+def run_single_rank_needs_no_df(tmp):
+    """检视意见回归：needs 在场、闭环精确，但每个请求仅单 rank 的 need 行且无
+    DELAYING_FREE 时，判定链不得停在 None——判"证据不足（无跨 rank need
+    参照）"，数值对账保留。"""
+    path = os.path.join(tmp, "single_rank_needs.log")
+    lines = [
+        "[KVC][NEED_TO_LOAD] ts=1.0 rank=0 req=1 tokens=256",
+        "[KVC][M_STORE_GET] ts=1.1 rank=0 req=1 keys=2 size_mb=22.4 cost_ms=2.0",
+        "[KVC][NEED_TO_LOAD] ts=2.0 rank=0 req=2 tokens=128",
+        "[KVC][M_STORE_GET] ts=2.1 rank=0 req=2 keys=1 size_mb=11.2 cost_ms=1.0",
+    ]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    res, md = load_and_analyze(path)
+    rr = res["rank_recon"]
+    check(rr["closure_ok"] and rr["observed"] == 3,
+          f"单 rank needs 闭环应精确（2+1=3），实际 {rr['observed']} vs {rr['expected']}")
+    check(rr["verdict"] is not None, "verdict 不得为 None（判定链必须有尾分支）")
+    check("无跨 rank need 参照" in rr["verdict"],
+          f"应判证据不足（无跨 rank need 参照），实际 {rr['verdict']}")
+    check("判定：None" not in md and "None" not in md.split("## 5")[0].split("## 1")[1],
+          "报告不得出现 None 字面量")
+    check(rr["pattern"]["multi"] == 0, "单 rank needs 不构成 multi-rank 请求")
+
+
 def run_degenerate_inputs(tmp):
     """P3 检视意见回归：字段齐全、格式合法但值非法的脏输入不得崩溃（走降级/跳过）。"""
     path = os.path.join(tmp, "degenerate_prefill.log")
@@ -226,11 +250,18 @@ def run_degenerate_inputs(tmp):
         "[KVC][M_STORE_GET] ts=1.000000 rank=0 req=1 keys=2 size_mb=21.41 cost_ms=1.0",   # 合法
         "[KVC][M_STORE_GET] ts=1.000100 rank=0 req=2 keys=0 size_mb=0.00 cost_ms=0.1",    # keys=0 -> 跳过
         "[KVC][M_STORE_GET] ts=1.000150 rank=0 req=3 keys=5 size_mb=0.00 cost_ms=0.2",    # size_mb=0 -> 跳过（值非法，P3 检视意见）
+        "[KVC][M_STORE_GET] ts=1.000160 req=9 keys=3 size_mb=5.0 cost_ms=0.3",            # 缺 rank -> 跳过（缺字段）
         "[KVC][LOOKUP] ts=1.000200 rank=0 req=1 key_tokens=128 key_bytes=12189696 nkeys=2",  # 合法
         "[KVC][LOOKUP] ts=1.000300 rank=0 req=1 key_tokens=0 key_bytes=100 nkeys=1",     # key_tokens=0 -> 跳过
+        "[KVC][LOOKUP] ts=1.000350 rank=0 req=1 key_tokens=128 key_bytes=0 nkeys=2",     # key_bytes=0 -> 跳过（渲染层 gap 崩溃源头）
+        "[KVC][LOOKUP] ts=1.000360 rank=0 req=1 key_tokens=128 key_bytes=12189696 nkeys=-49",  # nkeys 负值对消 -> 跳过
+        "[KVC][LOOKUP] ts=1.000370 rank=0 req=1 nkeys=1",                                 # 缺字段 -> 跳过
         "[KVC][NEED_TO_LOAD] ts=1.000400 rank=0 req=1 tokens=0",                          # tokens=0 -> 保留（闭环归因用）
-        "[KVC][DELAYING_FREE] ts=1.000500 req=1 blocks=0 tokens=0",                       # blocks=0 合法对账
+        "[KVC][NEED_TO_LOAD] ts=1.000410 rank=0 req=2",                                   # 缺 tokens -> 跳过（缺字段注明）
         "[KVC][GET_TOKEN_LEN] ts=1.000000 rank=0 req=1 token_len_chunk=256 get_token_len=256",
+        "[KVC][GET_TOKEN_LEN] ts=1.000010 rank=0 req=1 token_len_chunk=256",              # 缺 get_token_len -> 跳过并注明
+        "[KVC][DELAYING_FREE] ts=1.000500 req=1 blocks=0 tokens=0",                       # blocks=0 合法对账
+        "[KVC][DELAYING_FREE] ts=1.000510 req=2 tokens=10",                               # 缺 blocks -> 跳过并注明
     ]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
@@ -245,8 +276,18 @@ def run_degenerate_inputs(tmp):
 
     ov = res["overview"]["counts"]
     chk(ov["gets"] == 1 and ov["lookups"] == 1,
-        f"keys<=0 与 size_mb<=0 的 GET、key_tokens<=0 的 LOOKUP 应被跳过，实际 {ov}")
+        f"缺字段/值非法的 GET 与 LOOKUP 应被跳过，实际 {ov}")
+    chk(ov["needs"] == 1 and ov["gtls"] == 1 and ov["dfrees"] == 1,
+        f"缺字段行应被跳过且计数递减，实际 {ov}")
     chk("size_mb<=0" in md, "size_mb=0 跳过应在降级注明中可见（keys<=0 或 size_mb<=0）")
+    chk("缺 ts/rank/keys/size_mb 字段（缺字段）" in md,
+        "缺字段跳过必须与值非法区分注明（GET）")
+    chk("key_bytes/nkeys<=0" in md,
+        "LOOKUP key_bytes=0 / nkeys 负值必须按值非法跳过并注明（渲染层 gap 崩溃/口径 B 静默消失的源头）")
+    chk("缺 key_tokens/key_bytes/nkeys 字段（缺字段）" in md, "LOOKUP 缺字段须注明")
+    chk("缺 rank/req/tokens 字段（缺字段）" in md, "NEED_TO_LOAD 缺字段须注明")
+    chk("缺 token_len_chunk/get_token_len 字段（缺字段）" in md, "GET_TOKEN_LEN 缺字段须注明")
+    chk("缺 blocks/tokens 字段（缺字段）" in md, "DELAYING_FREE 缺字段须注明")
     chk(ov["needs"] == 1, "tokens=0 的 NEED_TO_LOAD 应保留（闭环归因用）")
     chk(res["rank_recon"]["expected"] == 0 and not res["rank_recon"]["closure_ok"],
         "零 token need 应产生闭环失败（归因）而非崩溃")
@@ -386,6 +427,7 @@ def main():
         run_cli_smoke(tmp, clean_path)
         run_degenerate_inputs(tmp)
         run_no_df_equal_split(tmp)
+        run_single_rank_needs_no_df(tmp)
         run_mixed_modes(tmp)
         run_group_misallocation(tmp)
         run_single_rank_no_needs(tmp)

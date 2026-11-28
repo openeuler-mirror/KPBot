@@ -9,15 +9,17 @@
 按文件顺序合并解析，并在报告注明合并了几个文件（**仅限同节点同轮产物**；跨节点
 req= 可能冲突，跨节点请逐文件分析）。
 
-行格式 key=value 键值对，字段顺序无关，解析器按 `(?:\w+)=(?:-?\d+(?:\.\d+)?)`
-提取（与仓内 kptools-* 日志解析 skill 同一提取规则），marker 按行内 `[KVC][<MARKER>]` 判别。
+行格式 key=value 键值对，字段顺序无关。解析器**仅提取十进制数值字段**（`(\w+)=(-?\d+(?:\.\d+)?)`，
+数值前缀负号、小数可选；与仓内其他 kptools-* 解析 skill 的规则并不相同——真实产物若含
+科学计数（如 ts=1.0e-4）或字符串字段值会被静默丢弃、整行按缺字段剔除，对齐前先抽样核对），
+marker 按行内 `[KVC][<MARKER>]` 判别。
 
 ## 2. 五类 marker 与字段语义
 
 ### 2.1 `[KVC][M_STORE_GET]` — 传输器 get（主口径）
 
 ```
-[KVC][M_STORE_GET] ts=1.002037 rank=3 req=17 keys=49 size_mb=550.40 cost_ms=41.97
+[KVC][M_STORE_GET] ts=1.002037 rank=3 req=17 keys=49 size_mb=524.87 cost_ms=41.97
 ```
 
 | 字段 | 单位 | 必填 | 语义 |
@@ -26,26 +28,28 @@ req= 可能冲突，跨节点请逐文件分析）。
 | `rank` | 编号 | 是 | 产生该条 get 的 rank |
 | `req` | id | 建议 | 关联请求 id（用于逐请求对账） |
 | `keys` | 个 | 是 | 该条 get 的 key 数（nkeys） |
-| `size_mb` | MB | 是 | 该条 get 传输量（二进制 MB，1024 MB = 1 GB） |
-| `cost_ms` | ms | 建议 | 该条 get 耗时（结构分析不依赖，缺则计时分析跳过） |
+| `size_mb` | MB | 是 | 该条 get 传输量（**二进制 MB，1024 MB = 1 GB**；示例 49 keys × 11,232,000 B = 550,368,000 B = 524.87 二进制 MB，与生成器/fixture 同口径——十进制 550.4 与本字段单位定义不符） |
+| `cost_ms` | ms | 建议 | 该条 get 耗时（**v0 分析器不消费，仅随行保留**；结构分析不依赖该字段） |
 
-缺 `ts`/`rank`/`keys`/`size_mb` 任一项的行被跳过。
+缺 `ts`/`rank`/`keys`/`size_mb` 任一项的行被跳过（注明"缺字段"）；字段齐但值非法
+（keys<=0 / size_mb<=0）同样跳过（注明"值非法"）。
 
 ### 2.2 `[KVC][LOOKUP]` — key 元数据（每 key 字节口径）
 
 ```
-[KVC][LOOKUP] ts=1.001998 rank=3 req=17 key_tokens=128 key_bytes=11223040 nkeys=49
-[KVC][LOOKUP] ts=1.001999 rank=3 req=17 key_tokens=32 key_bytes=2805760 nkeys=196
+[KVC][LOOKUP] ts=1.001998 rank=3 req=17 key_tokens=128 key_bytes=12189696 nkeys=49
+[KVC][LOOKUP] ts=1.001999 rank=3 req=17 key_tokens=32 key_bytes=3047424 nkeys=196
 ```
 
 | 字段 | 单位 | 必填 | 语义 |
 | --- | --- | --- | --- |
 | `key_tokens` | token | 是 | 该档 key 的 token 数（传输档=传输块大小；小于它的档=本地分配粒度） |
-| `key_bytes` | B | 是 | 该档单个 key 的字节数 |
+| `key_bytes` | B | 是 | 该档单个 key 的字节数（示例为口径 B 锚例：95,232 B/token × 128 = 12,189,696；本地档 × 32 = 3,047,424，与 fixture/evals 同口径） |
 | `nkeys` | 个 | 是 | 该批该档 key 的数量 |
 
 同一请求可出现多档（key_tokens=128 传输档 + key_tokens=32 本地档）。每 token
-字节口径 B = Σ(key_bytes×nkeys) ÷ Σ(key_tokens×nkeys)。
+字节口径 B = Σ(key_bytes×nkeys) ÷ Σ(key_tokens×nkeys)。key_bytes<=0 或
+nkeys<=0 的行按"值非法"跳过（负值/零值会使口径 B 出假健康结论或静默消失）。
 
 ### 2.3 `[KVC][NEED_TO_LOAD]` — 每 rank 每请求的待加载 token（复制/分片判别依据）
 

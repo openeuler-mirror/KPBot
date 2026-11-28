@@ -94,8 +94,11 @@ def parse_log(path, rows):
                 # 跳过路径，否则 per-key 口径样本除零、size_mb=0 使众数 get 字节为
                 # None 并在渲染层格式化崩溃（SKILL.md §4.1 降级契约）
                 if "ts" not in kv or "rank" not in kv or "keys" not in kv \
-                        or "size_mb" not in kv or kv["keys"] <= 0 \
-                        or kv["size_mb"] <= 0:
+                        or "size_mb" not in kv:
+                    counts[marker] -= 1
+                    rows["_skipped"]["get_missing"] += 1
+                    continue
+                if kv["keys"] <= 0 or kv["size_mb"] <= 0:
                     counts[marker] -= 1
                     rows["_skipped"]["get_invalid"] += 1
                     continue
@@ -106,9 +109,16 @@ def parse_log(path, rows):
                     "cost_ms": kv.get("cost_ms"),
                 })
             elif marker == "LOOKUP":
-                # key_tokens<=0 会使口径 B / 档识别多处除零，跳过
-                if "key_tokens" not in kv or "key_bytes" not in kv or "nkeys" not in kv \
-                        or kv["key_tokens"] <= 0:
+                # key_bytes<=0 / nkeys<=0 同属"值非法"（检视意见：key_bytes=0 使
+                # per_tok_b 为 falsy→gap None 渲染崩溃；负值拿到假健康结论；
+                # nkeys 对消可使口径 B 静默消失且谎称"无 LOOKUP 行"）
+                if "key_tokens" not in kv or "key_bytes" not in kv \
+                        or "nkeys" not in kv:
+                    counts[marker] -= 1
+                    rows["_skipped"]["lookup_missing"] += 1
+                    continue
+                if kv["key_tokens"] <= 0 or kv["key_bytes"] <= 0 \
+                        or kv["nkeys"] <= 0:
                     counts[marker] -= 1
                     rows["_skipped"]["lookup_invalid"] += 1
                     continue
@@ -121,6 +131,7 @@ def parse_log(path, rows):
             elif marker == "NEED_TO_LOAD":
                 if "rank" not in kv or "req" not in kv or "tokens" not in kv:
                     counts[marker] -= 1
+                    rows["_skipped"]["need_missing"] += 1
                     continue
                 rows["needs"].append({
                     "ts": kv.get("ts"), "rank": int(kv["rank"]),
@@ -129,6 +140,7 @@ def parse_log(path, rows):
             elif marker == "GET_TOKEN_LEN":
                 if "token_len_chunk" not in kv or "get_token_len" not in kv:
                     counts[marker] -= 1
+                    rows["_skipped"]["gtl_missing"] += 1
                     continue
                 rows["gtls"].append({
                     "ts": kv.get("ts"),
@@ -140,6 +152,7 @@ def parse_log(path, rows):
             elif marker == "DELAYING_FREE":
                 if "blocks" not in kv or "tokens" not in kv:
                     counts[marker] -= 1
+                    rows["_skipped"]["df_missing"] += 1
                     continue
                 rows["dfrees"].append({
                     "ts": kv.get("ts"), "req": int(kv["req"]) if "req" in kv else None,
@@ -168,7 +181,7 @@ def load_inputs(path):
 # ---------- 分析 ----------
 
 def analyze(rows, files, opts):
-    res = {"warnings": [], "degraded": []}
+    res = {"degraded": []}
     gets, lookups, needs, gtls, dfrees = (
         rows["gets"], rows["lookups"], rows["needs"], rows["gtls"], rows["dfrees"])
 
@@ -207,11 +220,19 @@ def analyze(rows, files, opts):
                                    f"({opts.block_size})，每 token 字节只剩口径 A 单栈，"
                                    "无本地分配粒度档识别")
     res["block_tokens"] = block_tokens
-    for kind, note in (("get_invalid", "M_STORE_GET 行 keys<=0 或 size_mb<=0"),
-                       ("lookup_invalid", "LOOKUP 行 key_tokens<=0")):
+    for kind, note in (
+            ("get_missing", "M_STORE_GET 行缺 ts/rank/keys/size_mb 字段"),
+            ("get_invalid", "M_STORE_GET 行 keys<=0 或 size_mb<=0"),
+            ("lookup_missing", "LOOKUP 行缺 key_tokens/key_bytes/nkeys 字段"),
+            ("lookup_invalid", "LOOKUP 行 key_tokens/key_bytes/nkeys<=0"),
+            ("need_missing", "NEED_TO_LOAD 行缺 rank/req/tokens 字段"),
+            ("gtl_missing", "GET_TOKEN_LEN 行缺 token_len_chunk/get_token_len 字段"),
+            ("df_missing", "DELAYING_FREE 行缺 blocks/tokens 字段")):
         n = rows["_skipped"].get(kind, 0)
         if n:
-            res["degraded"].append(f"{n} 条{note}（值非法），已按跳过路径剔除，不参与对账")
+            res["degraded"].append(
+                f"{n} 条{note}（{'缺字段' if kind.endswith('_missing') else '值非法'}），"
+                "已按跳过路径剔除，不参与对账")
 
     # ---- 1. 层级还原 ----
     n_gets = len(gets)
@@ -283,10 +304,8 @@ def analyze(rows, files, opts):
     cal["a_const"] = cal["a_const_dev"] <= opts.constancy_tol
     if per_tok_a and per_tok_b:
         cal["gap"] = per_tok_b / per_tok_a - 1.0
-        cal["gap_within_tol"] = abs(cal["gap"]) <= opts.caliber_gap_tol
     else:
         cal["gap"] = None
-        cal["gap_within_tol"] = None
 
     # 档识别：传输档 vs 本地分配粒度档
     class_infos = []
@@ -475,6 +494,14 @@ def analyze(rows, files, opts):
                 f"（缺 df 参照）{pat['identical_infer']} / 互补 "
                 f"{pat['complementary']} / 其他 {pat['other']}（multi-rank 请求 "
                 f"{pat['multi']} 个）")
+        else:
+            # needs 在场使 Σ 闭环可算且精确，但无 multi-rank 请求、也无
+            # DELAYING_FREE 时四个分支全不命中——verdict 不得停在 None
+            # （单 rank 正常采集即中此形态），数值对账保留、结构判定不适用
+            verdict = "证据不足（无跨 rank need 参照，复制/分片判定不适用）"
+            verdict_evidence.append(
+                "每个请求仅单 rank 的 NEED_TO_LOAD、无 DELAYING_FREE——Σnkeys "
+                "数值对账成立，但缺跨 rank 行为证据，复制/分片判定不适用")
     res["rank_recon"] = {
         "rank_map": dict(sorted(rank_map.items())),
         "rank_equal": rank_equal,
@@ -577,8 +604,9 @@ def analyze(rows, files, opts):
     else:
         add_row("每 token 字节恒定（口径 B）", "—", "无 LOOKUP 行", "—（降级）")
     if cal["gap"] is not None:
-        add_row("两栈口径差", f"≤ ±{opts.caliber_gap_tol:.0%}（口径差非故障，"
-                "各自恒定即健康）", f"{cal['gap']:+.1%}", "口径差（参考）")
+        add_row("两栈口径差", "口径差非故障（两栈口径差 ~9% 属锚例形态，"
+                "各自恒定即健康，无固定上限判定）", f"{cal['gap']:+.1%}",
+                "口径差（参考）")
     if class_infos:
         locals_ = [c for c in class_infos if c["is_local_grain"]]
         if locals_:
@@ -821,9 +849,6 @@ def render_md(res, files, opts):
     L.append("## 8. 方向口径注（必附）\n")
     L.append(DIRECTION_NOTE)
     L.append("")
-    if res["warnings"]:
-        for w in res["warnings"]:
-            L.append(f"- ⚠️ {w}")
     return "\n".join(L)
 
 
@@ -843,7 +868,6 @@ def main():
     ap.add_argument("--nominal", default="",
                     help="名义长度档（逗号分隔，如 1024,4096,16384,32768；仅进参考表，"
                          "禁止用于对账）")
-    ap.add_argument("--caliber-gap-tol", type=float, default=0.05)
     ap.add_argument("--constancy-tol", type=float, default=0.05)
     args = ap.parse_args()
 
