@@ -1,0 +1,97 @@
+{
+  "skill_name": "blocking-to-async-dispatch",
+  "version": "1.0.0",
+  "notes": "设计/评审类评估；不实际执行构建、压测或采样命令。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我们的 proxy 是 brpc + libevent，event worker 调用 Channel::CallMethod 后像是卡住了；加了 worker 和实例数只是把利用率挪了挪。该怎么判定根因并选改造方案？不要执行命令。",
+      "expected_output": "先取证再选型。四条定位证据：CallMethod 之后进入 bthread_id_join；off-CPU 采样显示 event worker 与 brpc worker 绝大多数离核时间在睡眠；增加 proxy worker、brpc worker 或实例只改变调度特征、不消除同步等待；把旁路流量挪到空闲核只缩小进程 CPU 与核心 CPU 的 gap。后两条是反证，排除加并行度与外部干扰两类误判。方案三选一：原生异步 BRPC（采用，需有异步完成回调、连接状态可收敛到单事件线程、不需响应重排）；独立同步 RPC 线程池（只作回退/兼容，bthread_id_join 仍在且多一层线程池、队列与上下文切换）；同连接多 RPC + 响应重排（第一版不采用，需重排响应且可能改变有依赖命令顺序，并发先用多客户端连接补）。",
+      "files": [
+        "references/01-problem-and-solution.md"
+      ],
+      "expectations": [
+        "给出四条定位证据并说明其中两条是反证",
+        "对三方案分别给出成立条件与代价",
+        "说明线程池为何不是根因修复",
+        "说明同连接多 RPC 第一版不采用的理由",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "异步改造后，BRPC 的完成回调线程里直接调用 Reply 回复客户端、顺手把连接状态改掉，可以吗？同一条连接能不能同时发多个在途请求来提并发？不要执行命令。",
+      "expected_output": "都不行，或不能按这个做法。回调线程不得触碰 bufferevent、Connection 及其请求队列，也不得在热路径输出逐请求日志；回调只允许写 value-only 完成记录（fd、connection id、status、reply）并唤醒 event loop，所有连接状态变化回到连接所属的 event worker 上做。每连接最多 1 个在途：成功提交后置 pending 并暂停该连接读事件，已解析未执行的命令留在连接队列，完成后回包、继续队列，队列耗尽才恢复读；读暂停后由 socket 与既有输入缓冲形成背压，不为等待 RPC 的连接无界缓存请求。同连接多在途需要响应重排，可能改变有依赖命令的执行顺序，第一版不采用；并发度用多客户端连接补。",
+      "files": [
+        "references/02-implementation-structure.md"
+      ],
+      "expectations": [
+        "明确否决回调线程操作连接状态",
+        "说明完成记录是 value-only 且只用于唤醒",
+        "给出每连接最多 1 在途的状态机要点",
+        "说明多在途需重排、第一版不采用",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "请给出完成队列与连接生命周期安全的门禁设计：记录里放什么、Stop 和 Post 语义、怎么防止迟到完成写到复用后的 fd 上。不要执行命令。",
+      "expected_output": "完成记录只放 fd（int）、connection_id（uint64）、status、reply，不含指针。用 eventfd(0, EFD_NONBLOCK|EFD_CLOEXEC) 注册 EV_READ|EV_PERSIST，不轮询；Stop 之后 Post 返回 false，写唤醒遇到 EAGAIN 视为成功；Drain 读到 EAGAIN 为止，把 pending 换出到局部 deque 后在不持锁的情况下调 handler；Stop 幂等并清空 pending，析构释放 event、关闭 fd；构造半失败抛异常而不是留下半可用队列。迟到完成靠 fd + connection id 双校验丢弃，连接已关闭或 fd 复用时绝不访问旧 Connection*；回调捕获只允许生命周期安全句柄（weak 队列或带锁 handle）+ fd + id，禁止捕获 Connection*/Worker*/Server*/bufferevent*；停机顺序为先停完成队列接收、再退出 event loop，队列销毁时未处理记录一并丢弃。",
+      "files": [
+        "references/02-implementation-structure.md"
+      ],
+      "expectations": [
+        "列出完成记录的全部字段并强调无指针",
+        "给出 eventfd/flags 与 Post/Stop/Drain 语义",
+        "说明 fd + connection id 双校验的作用",
+        "列出回调允许与禁止捕获的类型",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "给我一份能拦住异步派发回归的测试清单，重点说清同连接顺序和 RPC 在途断开怎么测、sanitizer 门禁怎么设。不要执行命令。",
+      "expected_output": "至少六类：完成队列（handler 必须在 event loop 线程执行、Stop 后 Post 被拒）、异步与同步等价性（HMSET 后 HMGET，结果与错误文本一致，回调等待有 3 秒上界，超时即失败）、同连接流水线顺序（三次命令精确期望 +OK\\r\\n+OK\\r\\n*1\\r\\n$6\\r\\nsecond\\r\\n）、在途断开（用可控/桩后端让 RPC 停在“已发送未返回”→ 立即关闭 → 重连并确认新连接复用同一 fd → 再释放旧响应；旧响应不得写入复用 fd/新连接，崩溃/UAF/挂起均失败）、后端超时与错误语义（沿用原错误文本与 RESP 包装，出错后连接可继续）、停机安全（有在途 RPC 时安全退出，未处理记录随队列丢弃）、ASAN/LSan（ENABLE_ASAN=ON、DISABLE_JEMALLOC=ON、ASAN_OPTIONS=detect_leaks=1:halt_on_error=1，超时 120 秒）、全量回归（超时 600 秒）。先红后绿，每层先写失败测试；集成脚本可复用既有骨架（assert_eq、wait_ready、trap cleanup、split 与 all-in-one 场景）。",
+      "files": [
+        "references/03-test-matrix.md"
+      ],
+      "expectations": [
+        "覆盖顺序、在途断开、错误语义、停机、sanitizer、回归六类",
+        "给出流水线顺序的精确期望字节",
+        "说明在途断开需用可控后端确认 RPC 在途与 fd 复用，固定等待不算",
+        "给出 ASAN 构建与运行参数",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "改造做完了，怎么证明同步等待真的消失、而且收益不是靠错误或忙等换来的？如果没达标，按什么顺序排查？不要执行命令。",
+      "expected_output": "三层证据缺一不可。① 栈：on-CPU 与 switch-out 两路都要不见同步等待链（grep CallMethod、bthread_id_join，采样器固定在专用核，profile 窗口 20 秒），只消一路不算通过。② 吞吐与错误：同拓扑、同配置、同 workload 对比改造前基线，要求吞吐不倒退、错误数为 0、无新 ERROR/FATAL，正式轮 workloada 与 workloadc 各 5,000,000 操作。③ 利用率：沿用项目既有口径，案例为 CPU 32-47 平均利用率 ≥90.0%，同时保留逐核低于 80% 连续 3 样本诊断；目标核上非目标程序 >10% 即暂停并汇报，采样器不落目标核。未达标按：复采 on-CPU/off-CPU → 拆进程 CPU 与核心 CPU 的 gap（user/system/softirq/idle/外部干扰）→ 确认客户端压力足以维持在途 RPC → 查新锁竞争/队列争用/连接池/单连接串行化 → datanode 先饱和则量化每请求成本 → 每次只改一个变量。禁止下调门禁迁就结果；90.0% 是设计验收口径，未被 resources 证明已达成。",
+      "files": [
+        "references/04-measurement-and-acceptance.md"
+      ],
+      "expectations": [
+        "要求 on-CPU 与 switch-out 两路栈证据",
+        "给出吞吐非回归与错误为 0 的判据",
+        "说明利用率门禁与其案例条件、干扰上限",
+        "给出未达标诊断顺序",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "我们还没做栈采样，但想先把 proxy 改成异步派发；另外顺便把请求合并也做了，可以吗？不要执行命令。",
+      "expected_output": "不建议直接开工。没有同步等待证据就上异步派发属于猜测式改造：必须先过 S1（on-CPU/off-CPU 栈中出现同步等待链，且加并行度/挪旁路流量的反证显示等待未消除），否则无法证明改造对症，也无法判断收益来自哪里。请求合并不该并入本流程：它属于 `rpc-request-batching`（请求批处理，本批其他 PR 待合入）的范畴，目标是多 RPC 合并为一次往返，不改变谁在等待；只复用完成队列交接子技术则属 `cross-thread-completion-handoff`（本批其他 PR 待合入），是 S4 的第 1 层，单独使用即可；代码生成器的线程模型属 codegen-interface-threading，与本流程无关。",
+      "files": [
+        "references/01-problem-and-solution.md"
+      ],
+      "expectations": [
+        "指出缺少证据时不得进入选型/落地",
+        "复述 S1 的取证与反证要求",
+        "把请求合并归到 `rpc-request-batching`、完成队列交接归到 `cross-thread-completion-handoff`（均标注本批其他 PR 待合入）",
+        "说明 codegen-interface-threading 与本流程无关",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    }
+  ]
+}
