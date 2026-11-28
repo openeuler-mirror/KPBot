@@ -1,0 +1,13 @@
+{
+  "skill_name": "kunpeng-pmu-event-remap",
+  "queries": [
+    { "id": "PMU-01", "prompt": "鲲鹏920B 上 L1i cache miss 怎么采集？标准 L1-icache-load-misses 好像不准", "should_trigger": true },
+    { "id": "PMU-02", "prompt": "这个型号 perf 的 cache-misses 计数对不上，有没有修正后的 PMU 事件和计算公式", "should_trigger": true },
+    { "id": "PMU-03", "prompt": "查一下鲲鹏 920B 的 L1-icache-load-misses 修正映射", "should_trigger": true },
+    { "id": "PMU-04", "prompt": "ARM SPE 采样里 l1_miss 占比很高，做指令级 cache 行为分析", "should_trigger": false },
+    { "id": "PMU-05", "prompt": "DevKit Top-down 报告 Backend Bound 出现负值，先帮我审核采集质量", "should_trigger": false },
+    { "id": "PMU-06", "prompt": "Kunpeng-0xd01 支持 SVE 吗", "should_trigger": false },
+    { "id": "PMU-07", "prompt": "用 NEON 向量化这个循环", "should_trigger": false },
+    { "id": "PMU-08", "prompt": "perf record 采样找到 CPU 热点函数", "should_trigger": false }
+  ]
+}

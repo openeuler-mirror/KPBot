@@ -1,0 +1,25 @@
+# 验证 tier-A 用例：kunpeng-pmu-event-remap 事件映射查询契约
+#
+# 验证内容：
+#   query          查询契约回归（合成映射表驱动 scripts/query_pmu_event.py）：
+#                  命中（unreliable/reliable）、别名命中、cpu_part 命中、
+#                  no_mapping、unknown_model、坏表输入退出码
+#   schema         随包 event-map.json 结构完整性（必填字段、status 枚举、
+#                  formula 为 dict、unreliable 必须有 perf_event）
+#   release-gate   发布门禁（KPBOT_RELEASE_GATE=1 时启用）：映射表无占位残留
+#
+# 运行（在技能根目录下）：
+#   python3 cases/unit-event-map/test_event_map.py
+#   # 或完整入口：bash cases/unit-event-map/run.sh
+#   # 发布门禁：KPBOT_RELEASE_GATE=1 bash cases/unit-event-map/run.sh
+#
+# 说明：tier-A，仅依赖 python3 标准库；合成数据不代表真机 PMU 计数正确性。
+
+name: unit-event-map
+skill: kunpeng-pmu-event-remap
+tier: A
+
+entrypoint: ["bash", "cases/unit-event-map/run.sh"]
+assert:
+  - type: exit_code
+    expect: 0

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill": "kunpeng-pmu-event-remap",
+  "source_policy": "每条映射必须附可定位出处（勘误文档编号/官方事件表/团队实测记录编号）；未公开资料只写编号与适用范围，不写涉密寄存器细节。草稿阶段以待填占位标记，提 PR 前不得残留。",
+  "models": [
+    {
+      "model": "Kunpeng-920B",
+      "aliases": ["鲲鹏920B", "鲲鹏 920B", "Kunpeng 920B"],
+      "match": {
+        "cpu_implementer": "0x48",
+        "cpu_part": null
+      },
+      "events": {
+        "L1-icache-load-misses": {
+          "status": "unreliable",
+          "issue": "鲲鹏 920B 上标准 L1-icache-load-misses 事件统计口径不准，L1i cache miss 指标需改用修正后的 PMU 寄存器组合采集计算。",
+          "remap": {
+            "perf_event": "r0001,r102f,r0014",
+            "raw_encoding": "R0001,R102F,R0014"
+          },
+          "formula": {
+            "l1i_cache_miss_rate": "(R0001 - R102F) / R0014"
+          },
+          "source": "CPU 性能团队鲲鹏 920B 推荐采集口径（2026-11）",
+          "verification": "团队实测推荐口径"
+        }
+      }
+    }
+  ]
+}
