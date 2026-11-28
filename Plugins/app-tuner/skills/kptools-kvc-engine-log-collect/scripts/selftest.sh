@@ -10,6 +10,10 @@ if command -v cygpath >/dev/null 2>&1; then
   SCRIPTS=$(cygpath -u "$SCRIPTS" 2>/dev/null || echo "$SCRIPTS")
   BASE=$(cygpath -u "$BASE" 2>/dev/null || echo "$BASE")
 fi
+# 本次自检独占子目录（P3 检视意见）：复用已有基目录时，rm -rf 只允许发生在
+# mktemp -d 新建的独占目录内——基目录下同名 kvc_stage 等目录中的原始日志不会丢失
+ORIG_BASE=$BASE
+BASE=$(mktemp -d "$BASE/kvc-selftest.XXXXXX") || { echo "ERROR: mktemp under $ORIG_BASE failed" >&2; exit 2; }
 PASS=0
 FAIL=0
 ok()  { echo "[PASS] $1"; PASS=$((PASS+1)); }
@@ -70,6 +74,20 @@ PYEOF
 fi
 tar -tzf "$BASE/kvc_s1_p102.tar.gz" | grep -q '^manifest_r1.json' \
   && ok "T1 manifest 位于归档根（与 log/ 平级）" || bad "T1 manifest 不在归档根"
+# P 侧包不得混入 D 侧/空目录（目录按侧别建）
+TL1=$(tar -tzf "$BASE/kvc_s1_p102.tar.gz")
+echo "$TL1" | grep -q 'log/r1/decode' && bad "T1 P 侧包不应含 decode 目录" || ok "T1 P 侧无 decode 目录"
+echo "$TL1" | grep -q 'log/r1/roce' && bad "T1 无 CSV 不应建 roce/ 目录" || ok "T1 roce/ 按需不建"
+# 回传验收口径：log/ 树内文件数 == 最新轮 manifest files 数组长度（ggboom2 实测口径）
+LOG_COUNT1=$(echo "$TL1" | grep '^log/' | grep -v '/$' | wc -l)
+if [ -n "$PY" ]; then
+  if "$PY" - "$STAGE/manifest_r1.json" "$LOG_COUNT1" <<'PYEOF'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+assert len(m["files"]) == int(sys.argv[2]), (len(m["files"]), sys.argv[2])
+PYEOF
+  then ok "T1 回传验收口径成立（log/ 文件数 == manifest files 数）"; else bad "T1 回传验收口径不成立"; fi
+fi
 
 # ---------- TEST 2: r2 轮次累积 + 覆盖告警（不挡打包） ----------
 echo "2026-11-27 15:00:00 2026-11-27 15:30:00" > "$STAGE/test_window"   # 轮询日志(14:00-14:29) 不含该窗
@@ -83,10 +101,20 @@ echo "$TL" | grep -q 'manifest_r1.json' && echo "$TL" | grep -q 'manifest_r2.jso
 if [ -n "$PY" ]; then
   if "$PY" - "$STAGE/manifest_r2.json" <<'PYEOF'
 import json, sys
-m = json.load(open(sys.argv[1], encoding='utf-8'))
+m = json.load(open(sys.argv[1], encoding="utf-8"))
 assert m["coverage"]["warnings"], "coverage warnings empty"
 PYEOF
   then ok "T2 manifest warnings 非空"; else bad "T2 warnings 空"; fi
+fi
+# 多轮回传验收口径：以最大轮 manifest 为准
+LOG_COUNT2=$(tar -tzf "$BASE/kvc_s1_p102.tar.gz" | grep '^log/' | grep -v '/$' | wc -l)
+if [ -n "$PY" ]; then
+  if "$PY" - "$STAGE/manifest_r2.json" "$LOG_COUNT2" <<'PYEOF'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+assert len(m["files"]) == int(sys.argv[2]), (len(m["files"]), sys.argv[2])
+PYEOF
+  then ok "T2 多轮回传验收口径成立（最大轮 manifest == log/ 文件数）"; else bad "T2 多轮验收口径不成立"; fi
 fi
 
 # ---------- TEST 3: 缺类硬失败（rc=3，不产新包） ----------
@@ -111,17 +139,21 @@ kill "$GPID" 2>/dev/null
 
 # ---------- TEST 6: poll_offload 实采 ----------
 rm -rf "$BASE/offload_dir"; mkdir -p "$BASE/offload_dir"; echo x > "$BASE/offload_dir/f1"
+rm -f "$BASE/ow_test.log.pid"
 timeout 3 bash "$SCRIPTS/poll_offload.sh" "$BASE/offload_dir" 1 "$BASE/ow_test.log" >/dev/null 2>&1
 L=$(grep -c 'files=' "$BASE/ow_test.log" || true)
 [ "${L:-0}" -ge 2 ] && ok "T6 offload 轮询 >=2 采样" || bad "T6 采样数=${L:-0}"
+[ -f "$BASE/ow_test.log.pid" ] && ok "T6 启动时落 pidfile" || bad "T6 缺 pidfile（PID 精确停轮询的前提）"
 
 # ---------- TEST 7: poll_diskstats（有 /proc/diskstats 则实采，否则验参数守卫） ----------
 if [ -r /proc/diskstats ]; then
   DEV=$(awk '$3 ~ /^(sd|nvme|vd)[a-z0-9]*$/ {print $3; exit}' /proc/diskstats)
   if [ -n "$DEV" ]; then
+    rm -f "$BASE/ds_test.log.pid"
     timeout 3 bash "$SCRIPTS/poll_diskstats.sh" "$DEV" 1 "$BASE/ds_test.log" >/dev/null 2>&1
     L=$(grep -c "$DEV" "$BASE/ds_test.log" || true)
     [ "${L:-0}" -ge 2 ] && ok "T7 diskstats 实采 >=2 行 ($DEV)" || bad "T7 采样数=${L:-0}"
+    [ -f "$BASE/ds_test.log.pid" ] && ok "T7 启动时落 pidfile" || bad "T7 缺 pidfile"
   else
     echo "[SKIP] T7 无 sd/nvme/vd 设备"
   fi
@@ -141,6 +173,9 @@ RC=$?
 [ $RC -eq 0 ] && ok "T8 D 侧打包 rc=0" || { bad "T8 rc=$RC"; sed 's/^/    /' "$BASE/t8.err"; }
 tar -tzf "$BASE/kvc_s1_d102.tar.gz" | grep -q 'log/r1/decode/decode.log' \
   && ok "T8 包内含 decode" || bad "T8 缺 decode"
+TL8=$(tar -tzf "$BASE/kvc_s1_d102.tar.gz")
+echo "$TL8" | grep -q 'log/r1/prefill' && bad "T8 D 侧包不应含 prefill 目录" || ok "T8 D 侧无 prefill 目录"
+echo "$TL8" | grep -q 'log/r1/master' && bad "T8 D 侧包不应含 master 目录" || ok "T8 D 侧无 master 目录"
 
 # ---------- TEST 9: wait_settle 日志中途消失 fail-closed（rc=2，不得静默 SETTLED） ----------
 # 修复前：grep 读不到文件（轮转/删除）被 ${CUR:-0} 当作"0 条匹配"，0==LAST 持续累计
@@ -153,6 +188,52 @@ rm -f "$VAN"
 wait "$WSPID"; RC=$?
 [ $RC -eq 2 ] && ok "T9 日志中途消失 fail-closed rc=2" || bad "T9 rc=$RC（期望 2，不得 SETTLED）"
 grep -q 'vanished' "$BASE/t9.err" && ok "T9 stderr 报 log vanished" || bad "T9 缺 vanished 报警"
+
+# ---------- TEST 10: 含反斜杠/双引号的过滤模式不得破坏 manifest JSON ----------
+STAGE_F="$BASE/kvc_stage_filter"
+rm -rf "$STAGE_F"; mkdir -p "$STAGE_F"
+cp "$STAGE/prefill.log" "$STAGE_F/"
+cp "$STAGE/mooncake_master.log" "$STAGE_F/" 2>/dev/null \
+  || printf '%s\n' "pool watermark high" > "$STAGE_F/mooncake_master.log"
+cp "$STAGE/offload_watch.log" "$STAGE_F/"
+cp "$STAGE/diskstats_sda.log" "$STAGE_F/"
+KVC_FILTER_PAT='\[TTFT_KVXFER|"[0-9]"' bash "$SCRIPTS/collect_pack.sh" s1 p103 P "$STAGE_F" r1 \
+  >/dev/null 2>"$BASE/t10.err"
+RC=$?
+[ $RC -eq 0 ] && ok "T10 含反斜杠/双引号过滤模式打包 rc=0" || { bad "T10 rc=$RC"; sed 's/^/    /' "$BASE/t10.err"; }
+if [ -n "$PY" ]; then
+  if "$PY" -m json.tool "$STAGE_F/manifest_r1.json" >/dev/null 2>&1; then
+    ok "T10 manifest JSON 合法"
+  else
+    bad "T10 manifest JSON 非法"
+  fi
+  if "$PY" - "$STAGE_F/manifest_r1.json" <<'PYEOF'
+import json, sys
+m = json.load(open(sys.argv[1], encoding="utf-8"))
+assert m["filter_pattern"] == '\\[TTFT_KVXFER|"[0-9]"', m["filter_pattern"]
+PYEOF
+  then ok "T10 filter_pattern 原样保留"; else bad "T10 filter_pattern 转义失真"; fi
+fi
+
+# ---------- TEST 11: 只写表头的轮询日志（无采样行）应硬失败 ----------
+STAGE_H="$BASE/kvc_stage_hdr"
+rm -rf "$STAGE_H"; mkdir -p "$STAGE_H"
+printf '%s\n' "[TTFT_KVXFER] put seg=1" > "$STAGE_H/prefill.log"
+printf '%s\n' "pool watermark high" > "$STAGE_H/mooncake_master.log"
+echo "# poll_offload start 2026-11-27 14:00:00 dir=/data/offload interval=10s" > "$STAGE_H/offload_watch.log"
+echo "# poll_diskstats start 2026-11-27 14:00:05 dev=sda interval=1s" > "$STAGE_H/diskstats_sda.log"
+bash "$SCRIPTS/collect_pack.sh" s1 p104 P "$STAGE_H" r1 >/dev/null 2>"$BASE/t11.err"
+RC=$?
+[ $RC -eq 3 ] && ok "T11 无采样行轮询硬失败 rc=3" || bad "T11 rc=$RC（期望 3）"
+grep -q 'without sample lines' "$BASE/t11.err" && ok "T11 报错点名无采样文件" || bad "T11 缺 without sample lines 提示"
+
+# ---------- TEST 12: wait_settle 参数须为正整数（间隔 0 死循环防护） ----------
+bash "$SCRIPTS/wait_settle.sh" "$STAGE/prefill.log" 2 0 'TTFT' 10 >/dev/null 2>"$BASE/t12.err"
+[ $? -eq 2 ] && ok "T12 检查间隔 0 被拒绝 rc=2" || bad "T12 间隔 0 未被拒绝"
+bash "$SCRIPTS/wait_settle.sh" "$STAGE/prefill.log" 0 1 'TTFT' 10 >/dev/null 2>&1
+[ $? -eq 2 ] && ok "T12 静默秒 0 被拒绝 rc=2" || bad "T12 静默秒 0 未被拒绝"
+bash "$SCRIPTS/wait_settle.sh" "$STAGE/prefill.log" 2 1 'TTFT' 1.5 >/dev/null 2>&1
+[ $? -eq 2 ] && ok "T12 非整数被拒绝 rc=2" || bad "T12 非整数未被拒绝"
 
 echo
 echo "==== selftest 结果: PASS=$PASS FAIL=$FAIL ===="

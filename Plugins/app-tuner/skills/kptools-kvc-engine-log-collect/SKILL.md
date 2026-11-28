@@ -30,15 +30,17 @@ description: KVC 测试的引擎与存储层日志定向收集与打包（SSH �
 ```
 log/
 └── <轮次>/                 # r1 / r2 / r2b —— 复用轮次必须分层，混目录会导致传输段数对账错误
-    ├── prefill/            # 过滤后 prefill.filtered.log（P 侧）
-    ├── decode/             # decode.log（D 侧）
-    ├── master/             # mooncake_master.log（P 侧）
+    ├── prefill/            # 过滤后 prefill.filtered.log（仅 P 侧有此目录）
+    ├── decode/             # decode.log（仅 D 侧有此目录）
+    ├── master/             # mooncake_master.log（仅 P 侧有此目录）
     ├── offload/            # offload_watch.log（两侧）
     ├── diskstats/          # diskstats_<盘>.log（两侧）
-    └── roce/               # kvc-roce-counter-poll 的 CSV（有则并入）
+    └── roce/               # RoCE CSV（仅有 CSV 时才建此目录）
 
 manifest_<轮次>.json         # 与 log/ 平级、位于归档根（tar 从 stage 根打包 log 与 manifest_*.json）：文件清单/MD5/原始件哈希/过滤命令/轮询间隔/覆盖告警
 ```
+
+**目录按侧别存在**（P 侧含 prefill/master，D 侧含 decode，两侧都有 offload/diskstats，roce/ 有 CSV 才建）——空目录不进包，下游按文件名定位；"按目录存在性判类"的核对不得把缺目录读成"类存在但文件缺失"。
 
 ## 流程总览
 
@@ -52,6 +54,8 @@ scp scripts/*.sh <user>@<host>:/tmp/
 ssh <user>@<host> "nohup bash /tmp/poll_offload.sh <OFFLOAD_DIR> 10 /data/offload_watch.log >/dev/null 2>&1 & echo started"
 ssh <user>@<host> "nohup bash /tmp/poll_diskstats.sh <盘名> 1 /data/diskstats_<盘名>.log >/dev/null 2>&1 & echo started"
 ```
+
+轮询脚本启动时把自身 PID 写到 `<输出log>.pid`（如 `/data/offload_watch.log.pid`）——停轮询按 PID 精确停、杀前核对进程身份，同账号在同一主机**并行采集两组测试**时互不干扰。
 
 起完 30 秒后回读一次输出文件确认在写（nohup 静默失败是常见坑）：
 
@@ -81,13 +85,13 @@ ssh <user>@<host> "grep -iE 'evict|ssd' <mooncake_master.log路径> | tail -5"
 ssh <user>@<host> "bash /tmp/wait_settle.sh <mooncake_master.log路径> 60"
 ```
 
-静默通过后**先停轮询再收集**（否则收集时文件还在写）：
+静默通过后**先停轮询再收集**（否则收集时文件还在写）。按 PID 精确停——只结束**本次启动**的轮询进程（启动时写入 `<输出log>.pid`），杀前用 ps 核对进程身份（args 含 poll_ 才杀），同账号并行采集的另一组轮询不受影响：
 
 ```bash
-ssh <user>@<host> "pkill -f 'poll_offload[.]sh|poll_diskstats[.]sh'"
+ssh <user>@<host> 'for p in /data/offload_watch.log.pid /data/diskstats_*.log.pid; do [ -f "$p" ] || continue; pid=$(cat "$p"); ps -o args= -p "$pid" 2>/dev/null | grep -q poll_ && kill "$pid" && rm -f "$p" || echo "skip stale pidfile $p"; done'
 ```
 
-模式里的 `[.]` 防自匹配：`-f` 按完整命令行匹配，经 SSH 执行时承载命令的远端 shell（`bash -c "pkill -f 'poll_offload.sh|...'"`）自身命令行就含该模式串，不转义会把父 shell 一并 SIGTERM，导致 SSH 会话以被杀状态返回、退出码不可靠；同机其它命令串含这些脚本名（并行的 tail/grep 排查）也会被误杀。
+（外层用单引号：PowerShell 双引号串会吞 `$`，与"scp 脚本上去再执行"是同一类引号陷阱；远程侧 `$` 需原样传给 bash。）无 pidfile 的历史进程兜底可用 `pkill -f 'poll_offload[.]sh|poll_diskstats[.]sh'`——模式里的 `[.]` 防自匹配（`-f` 按完整命令行匹配，不转义会连带 SIGTERM 承载命令的远端 shell），但按模式杀会波及并行采集的其它组，仅限确认无并行时使用。
 
 ### 4. 收集打包
 
@@ -107,11 +111,11 @@ RoCE CSV（kvc-roce-counter-poll 产物）若有，改名 `roce_*.csv` 放进 st
 
 ### 5. 回传验收
 
-回传后本地核验再交付：包名符合命名约定、tar 可解、manifest_*.json 可解析、files 数组与解包文件数一致。
+回传后本地核验再交付：包名符合命名约定、tar 可解、manifest_*.json 可解析，并按**逐轮口径**对账文件数：`log/` 树内文件数（manifest_*.json 自身与空目录不计入）== 轮次名最大的 manifest_<轮次>.json 的 `files` 数组长度——多轮包每轮打包登记的是当时已累积的全部 log 文件，故以最大轮次的 manifest 为准（该等式对单轮包同样成立）。
 
 ## 完整性口径（collect_pack.sh 内置）
 
-- **硬失败（不产包，退出码 3）**：按侧别缺类（P 缺 prefill/master/offload/diskstats，D 缺 decode/offload/diskstats）、文件为空、prefill 过滤零命中（打点未生效）
+- **硬失败（不产包，退出码 3）**：按侧别缺类（P 缺 prefill/master/offload/diskstats，D 缺 decode/offload/diskstats）、文件为空、必需轮询无采样行（只写表头就退出）、prefill 过滤零命中（打点未生效）、复制失败/打包前核对缺件（源不可读等）、manifest JSON 不可解析
 - **记 warn 照常打包**：轮询日志时间窗未覆盖压测起止（起晚了/停早了，部分数据仍有价值）
 - manifest_\<轮次\>.json 记录：文件清单（路径/字节数/MD5）、prefill 原始件哈希（原始件不进包）、过滤命令原样、轮询间隔（从日志头部自动提取）、覆盖告警
 

@@ -28,6 +28,19 @@ FILTER_PAT=${KVC_FILTER_PAT:-'TTFT_KVXFER|TTFT_DEBUG|TTFT.*BREAKDOWN|Delaying fr
 
 die() { echo "ERROR: $1" >&2; exit "${2:-3}"; }
 
+# JSON 字符串转义（P3 检视意见）：KVC_FILTER_PAT 可为含反斜杠/双引号的合法
+# grep 表达式，直接拼入 manifest 会破坏 JSON——动态字段一律先转义再写入
+json_escape() { local s=$1; s=${s//\\/\\\\}; s=${s//\"/\\\"}; printf '%s' "$s"; }
+
+# 复制并核验（P3 检视意见）：前置大小检查通过但复制失败（不可读/目标失败）时
+# 不得继续——否则 tar 归档剩余文件仍报 OK，交付包缺必收件
+cpv() {
+  local src=$1 dst=$2
+  cp "$src" "$dst" || die "copy failed: $src -> $dst（源不可读/磁盘满？）"
+  if [ -d "$dst" ]; then dst="$dst/$(basename "$src")"; fi
+  [ -s "$dst" ] || die "copied file empty: $dst"
+}
+
 case "$SIDE" in
   P|D) ;;
   *) die "side must be P or D, got: $SIDE" 2 ;;
@@ -51,26 +64,54 @@ shopt -u nullglob
 [ ${#DISKSTATS[@]} -gt 0 ] || MISSING+=("diskstats_*.log")
 for f in "${DISKSTATS[@]}"; do need "$f"; done
 [ ${#MISSING[@]} -eq 0 ] || die "missing/empty files:${MISSING[*]}"
+# 必需轮询须含有效采样行（P3 检视意见）：只写表头就退出的文件过得了非空检查，
+# 但没有采样行——覆盖检查无意义，按缺类硬失败
+NO_SAMPLE=()
+for f in "$STAGE/offload_watch.log" "${DISKSTATS[@]}"; do
+  n=$(grep -vc '^#' "$f" 2>/dev/null || true)
+  [ "${n:-0}" -gt 0 ] || NO_SAMPLE+=("$(basename "$f")")
+done
+[ ${#NO_SAMPLE[@]} -eq 0 ] || die "poll logs without sample lines:${NO_SAMPLE[*]}（只写表头，无任何采样行）"
 
-# ---- 2. 组装 log/<轮次>/<类别>/ ----
+# ---- 2. 组装 log/<轮次>/<类别>/（目录按侧别建，不建空目录）----
 LOGROOT="$STAGE/log/$ROUND"
-mkdir -p "$LOGROOT/prefill" "$LOGROOT/decode" "$LOGROOT/master" "$LOGROOT/offload" "$LOGROOT/diskstats" "$LOGROOT/roce"
+mkdir -p "$LOGROOT/offload" "$LOGROOT/diskstats"
+if [ "$SIDE" = "P" ]; then
+  mkdir -p "$LOGROOT/prefill" "$LOGROOT/master"
+else
+  mkdir -p "$LOGROOT/decode"
+fi
+# roce/ 仅在有 CSV 时建（P3 检视意见：不向包里塞固定的空目录）
+shopt -s nullglob
+ROCES=("$STAGE"/roce_*.csv)
+shopt -u nullglob
+[ ${#ROCES[@]} -gt 0 ] && mkdir -p "$LOGROOT/roce"
 
 ORIG_JSON=null
 if [ "$SIDE" = "P" ]; then
   if ! grep -E "$FILTER_PAT" "$STAGE/prefill.log" > "$LOGROOT/prefill/prefill.filtered.log"; then
     die "filter matched nothing in prefill.log (pattern: $FILTER_PAT) — 打点可能未生效"
   fi
+  [ -s "$LOGROOT/prefill/prefill.filtered.log" ] || die "prefill.filtered.log empty after filter"
   OMD5=$(md5sum "$STAGE/prefill.log" | cut -d' ' -f1)
   OBYTES=$(stat -c %s "$STAGE/prefill.log")
   ORIG_JSON='{"path": "prefill.log", "bytes": '"$OBYTES"', "md5": "'"$OMD5"'"}'
-  cp "$STAGE/mooncake_master.log" "$LOGROOT/master/mooncake_master.log"
+  cpv "$STAGE/mooncake_master.log" "$LOGROOT/master/mooncake_master.log"
 else
-  cp "$STAGE/decode.log" "$LOGROOT/decode/decode.log"
+  cpv "$STAGE/decode.log" "$LOGROOT/decode/decode.log"
 fi
-cp "$STAGE/offload_watch.log" "$LOGROOT/offload/offload_watch.log"
-for f in "${DISKSTATS[@]}"; do cp "$f" "$LOGROOT/diskstats/"; done
-for f in "$STAGE"/roce_*.csv; do [ -e "$f" ] && cp "$f" "$LOGROOT/roce/"; done
+cpv "$STAGE/offload_watch.log" "$LOGROOT/offload/offload_watch.log"
+for f in "${DISKSTATS[@]}"; do cpv "$f" "$LOGROOT/diskstats/"; done
+for f in "${ROCES[@]}"; do cpv "$f" "$LOGROOT/roce/"; done
+
+# 打包前核对：期望文件必须真实落位（复制核验的兜底，缺任一即硬失败）
+EXPECT_FILES=("$LOGROOT/offload/offload_watch.log")
+[ "$SIDE" = "P" ] && EXPECT_FILES+=("$LOGROOT/prefill/prefill.filtered.log" "$LOGROOT/master/mooncake_master.log")
+[ "$SIDE" = "D" ] && EXPECT_FILES+=("$LOGROOT/decode/decode.log")
+for f in "${DISKSTATS[@]}"; do EXPECT_FILES+=("$LOGROOT/diskstats/$(basename "$f")"); done
+for f in "${EXPECT_FILES[@]}"; do
+  [ -s "$f" ] || die "archive incomplete before tar: $f missing/empty"
+done
 
 # ---- 3. 轮询参数（从日志头部自动提取）----
 OFF_INT=$(sed -n 's/^# poll_offload start .*interval=\([0-9]*\)s.*/\1/p' "$STAGE/offload_watch.log" | head -1)
@@ -109,7 +150,7 @@ if [ -n "$W_END" ]; then
   done
   if [ ${#WARNINGS[@]} -gt 0 ]; then
     WJ=""
-    for w in "${WARNINGS[@]}"; do WJ+='    "'"${w}"'",'$'\n'; done
+    for w in "${WARNINGS[@]}"; do WJ+='    "'"$(json_escape "$w")"'",'$'\n'; done
     WJ=$(printf '%s' "$WJ" | sed '$ s/,$//')
     COV_JSON='{"window": ["'"$W_START"'", "'"$W_END"'"], "warnings": [
 '"$WJ"'
@@ -124,7 +165,8 @@ fi
 ENTRIES=()
 while IFS= read -r f; do
   rel=${f#"$STAGE"/}
-  ENTRIES+=('    {"path": "'"${rel}"'", "bytes": '"$(stat -c %s "$f")"', "md5": "'"$(md5sum "$f" | cut -d' ' -f1)"'"}')
+  rel_json=$(json_escape "$rel")
+  ENTRIES+=('    {"path": "'"$rel_json"'", "bytes": '"$(stat -c %s "$f")"', "md5": "'"$(md5sum "$f" | cut -d' ' -f1)"'"}')
 done < <(find "$STAGE/log" -type f | sort)
 FILES_JSON=""
 for i in "${!ENTRIES[@]}"; do
@@ -134,18 +176,24 @@ for i in "${!ENTRIES[@]}"; do
 done
 
 # ---- 6. manifest + tar ----
+# 动态字段全部经 json_escape 后写入（含反斜杠/双引号的合法 grep 表达式不得破坏 JSON）
+SCENE_JSON=$(json_escape "$SCENE")
+HOST_JSON=$(json_escape "$HOST")
+ROUND_JSON=$(json_escape "$ROUND")
+FILTER_PAT_JSON=$(json_escape "$FILTER_PAT")
+FILTER_CMD_JSON=$(json_escape "grep -E '$FILTER_PAT' prefill.log > prefill.filtered.log")
 PKG="kvc_${SCENE}_${HOST}.tar.gz"
 MANIFEST="$STAGE/manifest_${ROUND}.json"
 cat > "$MANIFEST" <<EOF
 {
   "package": "$PKG",
-  "scene": "$SCENE",
-  "host": "$HOST",
+  "scene": "$SCENE_JSON",
+  "host": "$HOST_JSON",
   "side": "$SIDE",
-  "round": "$ROUND",
+  "round": "$ROUND_JSON",
   "collected_at": "$(date '+%F %T')",
-  "filter_pattern": "$FILTER_PAT",
-  "filter_cmd": "grep -E '$FILTER_PAT' prefill.log > prefill.filtered.log",
+  "filter_pattern": "$FILTER_PAT_JSON",
+  "filter_cmd": "$FILTER_CMD_JSON",
   "prefill_orig": $ORIG_JSON,
   "polling": {"offload_watch_interval_s": $OFF_JSON, "diskstats_interval_s": $DS_JSON},
   "coverage": $COV_JSON,
@@ -153,6 +201,19 @@ cat > "$MANIFEST" <<EOF
 $FILES_JSON  ]
 }
 EOF
+
+# 生成归档前验证 manifest 可解析（P3 检视意见：转义或拼接失败必须挡在打包前）；
+# python 探活后再用——Windows 商店 stub 会通过 command -v 却无法执行
+if command -v python >/dev/null 2>&1 && python -c "pass" >/dev/null 2>&1; then VALIDATE_PY=python
+elif command -v python3 >/dev/null 2>&1 && python3 -c "pass" >/dev/null 2>&1; then VALIDATE_PY=python3
+else VALIDATE_PY=""
+fi
+if [ -n "$VALIDATE_PY" ]; then
+  "$VALIDATE_PY" -m json.tool "$MANIFEST" >/dev/null 2>&1 \
+    || die "manifest JSON invalid: $MANIFEST（动态字段转义失败，已阻止打包）"
+else
+  echo "WARN: python 不可用，跳过 manifest JSON 验证" >&2
+fi
 
 ( cd "$STAGE" && tar -czf "$OUTDIR/$PKG" log manifest_*.json ) || die "tar failed"
 NFILES=$(find "$STAGE/log" -type f | wc -l)

@@ -101,9 +101,16 @@ SELFTEST_OUT="$(bash "$SKILL_DIR/scripts/selftest.sh" "$SKILL_DIR/scripts" "$TMP
 SELFTEST_RC=$?
 RAN="$(printf '%s\n' "$SELFTEST_OUT" | grep -c '^\[PASS\]' || true)"
 FAILED="$(printf '%s\n' "$SELFTEST_OUT" | grep -c '^\[FAIL\]' || true)"
+# case.yaml 声明的 "PASS >= 20" 必须真实断言（P3 检视意见）：自检项被静默删减时，
+# 只要剩余项全 PASS 且 rc=0 也不得通过——防契约断言与实现脱节的假绿
 if [ "$SELFTEST_RC" -eq 0 ] && [ "${FAILED:-1}" -eq 0 ]; then
-  log "ok selftest-all-green (pass=${RAN:-0} fail=${FAILED:-0} rc=$SELFTEST_RC)"
-  FUNC_PASS=1; FUNC_FAIL=0
+  if [ "${RAN:-0}" -ge 20 ]; then
+    log "ok selftest-all-green (pass=${RAN:-0} fail=${FAILED:-0} rc=$SELFTEST_RC)"
+    FUNC_PASS=1; FUNC_FAIL=0
+  else
+    log "bad selftest-min-checks (pass=${RAN:-0} < 20——自检项疑似被静默删减)"
+    FUNC_PASS=0; FUNC_FAIL=1
+  fi
 else
   log "bad selftest-all-green (pass=${RAN:-0} fail=${FAILED:-0} rc=$SELFTEST_RC)"
   FUNC_PASS=0; FUNC_FAIL=1

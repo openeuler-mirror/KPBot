@@ -12,6 +12,13 @@ CHECK=${3:-10}
 PAT=${4:-evict|Evict|EVICT|驱逐|SSD}
 MAX_SEC=${5:-1800}
 [ -f "$LOG" ] || { echo "ERROR: log not found: $LOG" >&2; exit 2; }
+# 参数须为正整数（P3 检视意见）：间隔 0 使 sleep 立即返回、ELAPSED/QUIET 永不
+# 增加，脚本不停重扫日志且最长等待时间失效；静默/超时时长同理校验
+is_pos_int() { case "$1" in ''|*[!0-9]*) return 1;; esac; [ "$1" -gt 0 ]; }
+for arg_name in QUIET_SEC CHECK MAX_SEC; do
+  val=${!arg_name}
+  is_pos_int "$val" || { echo "ERROR: $arg_name must be a positive integer, got: '$val'" >&2; exit 2; }
+done
 QUIET=0
 LAST=-1
 ELAPSED=0

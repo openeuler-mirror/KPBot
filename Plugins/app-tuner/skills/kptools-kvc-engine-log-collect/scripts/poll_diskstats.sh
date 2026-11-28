@@ -8,6 +8,9 @@ INTERVAL=${2:-1}
 OUT=${3:-diskstats_${DEV}.log}
 awk -v d="$DEV" '$3==d' /proc/diskstats | grep -q . || { echo "ERROR: device not in /proc/diskstats: $DEV" >&2; exit 2; }
 echo "# poll_diskstats start $(date '+%F %T') dev=$DEV interval=${INTERVAL}s" >> "$OUT"
+# 自身 PID 写到 <输出log>.pid：停轮询按 PID 精确停、杀前核对进程身份，
+# 避免同账号并行采集两组测试时 pkill 按模式误杀另一组（SKILL.md §3）
+echo $$ > "$OUT.pid"
 while true; do
   echo "$(date '+%F %T') $(awk -v d="$DEV" '$3==d' /proc/diskstats)" >> "$OUT"
   sleep "$INTERVAL"

@@ -9,6 +9,9 @@ INTERVAL=${2:-10}
 OUT=${3:-offload_watch.log}
 [ -d "$OFFLOAD_DIR" ] || { echo "ERROR: offload dir not found: $OFFLOAD_DIR" >&2; exit 2; }
 echo "# poll_offload start $(date '+%F %T') dir=$OFFLOAD_DIR interval=${INTERVAL}s" >> "$OUT"
+# 自身 PID 写到 <输出log>.pid：停轮询按 PID 精确停、杀前核对进程身份，
+# 避免同账号并行采集两组测试时 pkill 按模式误杀另一组（SKILL.md §3）
+echo $$ > "$OUT.pid"
 while true; do
   CNT=$(find "$OFFLOAD_DIR" -type f 2>/dev/null | wc -l)
   BYTES=$(du -sb "$OFFLOAD_DIR" 2>/dev/null | cut -f1)
