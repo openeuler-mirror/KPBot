@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "upstream b3803843 (!499 merged; mysql/benchmark/flink/layerwise batch) plus kptools-kvc-engine-log-collect",
-  "upstream_commit": "b3803843",
-  "manifest_skills": 389,
-  "installed_skill_documents": 435,
-  "source_skill_documents_before_exclusions": 504
+  "measured_source_commit": "upstream edac937f (sra batch; !499 in master) plus kptools-kvc-engine-log-collect",
+  "upstream_commit": "edac937f",
+  "manifest_skills": 390,
+  "installed_skill_documents": 436,
+  "source_skill_documents_before_exclusions": 505
 }
