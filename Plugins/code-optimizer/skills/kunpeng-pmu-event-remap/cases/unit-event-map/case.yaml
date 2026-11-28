@@ -2,10 +2,10 @@
 #
 # 验证内容：
 #   query          查询契约回归（合成映射表驱动 scripts/query_pmu_event.py）：
-#                  命中（unreliable/reliable）、别名命中、cpu_part 命中、
-#                  no_mapping、unknown_model、坏表输入退出码
+#                  命中（unreliable/reliable）、别名与完整型号边界、cpu_part 命中、
+#                  no_mapping、unknown_model、坏表结构统一退出码 2
 #   schema         随包 event-map.json 结构完整性（必填字段、status 枚举、
-#                  formula 为 dict、unreliable 必须有 perf_event）
+#                  formula 为 dict、unreliable 必须有 perf_event/perf_command/公式）
 #   release-gate   发布门禁（KPBOT_RELEASE_GATE=1 时启用）：映射表无占位残留
 #
 # 运行（在技能根目录下）：

@@ -13,6 +13,7 @@
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -26,6 +27,66 @@ class MapError(Exception):
     pass
 
 
+def _nonempty_string(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def validate_map(data):
+    """在查询前验证完整映射表，损坏输入统一由调用方报告为退出码 2。"""
+    if not isinstance(data, dict):
+        raise MapError("映射表根节点必须是 JSON 对象")
+    models = data.get("models")
+    if not isinstance(models, list):
+        raise MapError("映射表缺少 models 数组")
+    for index, entry in enumerate(models):
+        where = "models[%d]" % index
+        if not isinstance(entry, dict):
+            raise MapError("%s 必须是对象" % where)
+        if not _nonempty_string(entry.get("model")):
+            raise MapError("%s 缺少有效 model" % where)
+        aliases = entry.get("aliases", [])
+        if not isinstance(aliases, list) or any(not isinstance(n, str) for n in aliases):
+            raise MapError("%s.aliases 必须是字符串数组" % where)
+        match = entry.get("match")
+        if not isinstance(match, dict) or "cpu_part" not in match:
+            raise MapError("%s.match 必须包含 cpu_part" % where)
+        events = entry.get("events")
+        if not isinstance(events, dict):
+            raise MapError("%s.events 必须是对象" % where)
+        for event, record in events.items():
+            loc = "%s.events[%s]" % (where, event)
+            if not isinstance(record, dict):
+                raise MapError("%s 必须是对象" % loc)
+            for field in REQUIRED_EVENT_FIELDS:
+                if field not in record:
+                    raise MapError("%s 缺少字段 %s" % (loc, field))
+            if record["status"] not in VALID_STATUS:
+                raise MapError("%s.status 非法" % loc)
+            if not isinstance(record["issue"], str):
+                raise MapError("%s.issue 必须是字符串" % loc)
+            if not _nonempty_string(record["source"]):
+                raise MapError("%s.source 不能为空" % loc)
+            if not _nonempty_string(record["verification"]):
+                raise MapError("%s.verification 不能为空" % loc)
+            remap = record["remap"]
+            formula = record["formula"]
+            if not isinstance(remap, dict):
+                raise MapError("%s.remap 必须是对象" % loc)
+            if not isinstance(formula, dict):
+                raise MapError("%s.formula 必须是对象" % loc)
+            if any(not _nonempty_string(name) or not _nonempty_string(expr)
+                   for name, expr in formula.items()):
+                raise MapError("%s.formula 含空指标名或公式" % loc)
+            if record["status"] == "unreliable":
+                if not _nonempty_string(remap.get("perf_event")):
+                    raise MapError("%s 缺少修正 perf_event" % loc)
+                if not _nonempty_string(remap.get("perf_command")):
+                    raise MapError("%s 缺少成组采集 perf_command" % loc)
+                if not formula:
+                    raise MapError("%s 缺少修正公式" % loc)
+    return data
+
+
 def load_map(path=MAP_PATH):
     try:
         with open(path, encoding="utf-8") as f:
@@ -34,14 +95,21 @@ def load_map(path=MAP_PATH):
         raise MapError("映射表不存在：%s" % path)
     except json.JSONDecodeError as exc:
         raise MapError("映射表 JSON 损坏：%s" % exc)
-    if not isinstance(data.get("models"), list):
-        raise MapError("映射表缺少 models 数组")
-    return data
+    except (OSError, UnicodeError) as exc:
+        raise MapError("映射表读取失败：%s" % exc)
+    return validate_map(data)
 
 
 def _normalize(text):
-    """型号名规范化：小写、去除空格/连字符/下划线，用于包含匹配。"""
+    """型号名规范化：小写、去除空格/连字符/下划线，用于相等匹配。"""
     return "".join(c for c in text.lower() if c not in " -_")
+
+
+def _name_pattern(name):
+    """允许名称内部及描述前后缀有分隔符，但型号两侧不得邻接字母或数字。"""
+    parts = re.split(r"[ _-]+", name.strip())
+    body = r"[ _-]*".join(re.escape(part) for part in parts)
+    return re.compile(r"(?<![A-Za-z0-9])" + body + r"(?![A-Za-z0-9])", re.IGNORECASE)
 
 
 def find_model(data, model=None, cpu_part=None):
@@ -64,12 +132,14 @@ def find_model(data, model=None, cpu_part=None):
         names = [entry.get("model", "")] + entry.get("aliases", [])
         if any(query_norm == _normalize(n) for n in names if n):
             return entry
-    # 3) 规范化包含：条目名是查询串的子串（lscpu 输出带前后缀的场景）；
+    # 3) 带完整型号边界的包含匹配：支持 lscpu 的厂商前缀与描述后缀，
+    #    但 Kunpeng-920B2 / 920BX 等相邻字母数字后缀不得命中 920B。
     #    取最长命中（最具体），并列多个则 fail-closed 返回 None。
     hits = []
     for entry in data["models"]:
         names = [entry.get("model", "")] + entry.get("aliases", [])
-        cand = [n for n in names if len(_normalize(n)) >= 4 and _normalize(n) in query_norm]
+        cand = [n for n in names
+                if len(_normalize(n)) >= 4 and _name_pattern(n).search(model)]
         if cand:
             hits.append((max(len(_normalize(n)) for n in cand), entry))
     if not hits:
@@ -83,7 +153,7 @@ def query(data, model=None, cpu_part=None, event=None):
     entry = find_model(data, model=model, cpu_part=cpu_part)
     if entry is None:
         return {"status": "unknown_model",
-                "hint": "型号未收录，不编造映射；按 SKILL.md 第 4 步降级（限制声明 / SPE 独立证据 / 回填实测记录）。"}
+                "hint": "型号未收录，不编造映射；按 SKILL.md 第 4 步降级（限制声明 / 适用口径的独立证据 / 回填实测记录）。"}
     record = entry.get("events", {}).get(event)
     if record is None:
         return {"status": "no_mapping", "model": entry.get("model"), "event": event,
@@ -97,6 +167,7 @@ def query(data, model=None, cpu_part=None, event=None):
         result.update({
             "issue": record.get("issue"),
             "perf_event": record.get("remap", {}).get("perf_event"),
+            "perf_command": record.get("remap", {}).get("perf_command"),
             "raw_encoding": record.get("remap", {}).get("raw_encoding"),
             "formula": record.get("formula"),
             "source": record.get("source"),
@@ -108,7 +179,7 @@ def query(data, model=None, cpu_part=None, event=None):
 def render_text(result):
     lines = ["status: %s" % result["status"]]
     for key in ("model", "event", "event_status", "message", "issue",
-                "perf_event", "raw_encoding", "source", "verification", "hint"):
+                "perf_event", "perf_command", "raw_encoding", "source", "verification", "hint"):
         if key in result:
             lines.append("%s: %s" % (key, result[key]))
     if "formula" in result:

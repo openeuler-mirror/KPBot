@@ -37,7 +37,11 @@ MOCK_MAP = {
                 "cache-misses": {
                     "status": "unreliable",
                     "issue": "synthetic issue for contract test",
-                    "remap": {"perf_event": "test_pmu/event=0xff/", "raw_encoding": "0xff"},
+                    "remap": {
+                        "perf_event": "test_pmu/event=0xff/",
+                        "perf_command": "perf stat -e 'test_pmu/event=0xff/' -- <target>",
+                        "raw_encoding": "0xff",
+                    },
                     "formula": {"cache_miss_rate": "test_miss / test_access"},
                     "source": "synthetic-test-entry",
                     "verification": "synthetic-verified",
@@ -76,6 +80,7 @@ class TestQueryLogic(QueryTestBase):
                                  "--map", str(self.map_path)])
         self.assertEqual(rc, 0)
         self.assertIn("test_pmu/event=0xff/", out)
+        self.assertIn("perf stat -e 'test_pmu/event=0xff/' -- <target>", out)
         self.assertIn("cache_miss_rate = test_miss / test_access", out)
         self.assertIn("synthetic-test-entry", out)
 
@@ -107,6 +112,14 @@ class TestQueryLogic(QueryTestBase):
                                  "--map", str(self.map_path), "--json"])
         self.assertEqual(rc, 0)
         self.assertEqual(json.loads(out)["model"], "TEST-0xFFF")
+
+    def test_adjacent_alnum_suffix_does_not_hit(self):
+        for variant in ("TEST-0xFFF2", "TEST-0xFFFX", "HiSilicon TEST-0xFFF2 rev 2"):
+            with self.subTest(variant=variant):
+                rc, out = self.run_main(["--model", variant, "--event", "cache-misses",
+                                         "--map", str(self.map_path), "--json"])
+                self.assertEqual(rc, 4)
+                self.assertEqual(json.loads(out)["status"], "unknown_model")
 
     def test_prefix_only_query_does_not_hit(self):
         # 查询串信息不足（仅为条目名前缀），不允许反向包含命中
@@ -157,6 +170,47 @@ class TestQueryLogic(QueryTestBase):
         rc, _ = self.run_main(["--model", "TEST-0xFFF", "--event", "cache-misses",
                                "--map", str(bad)])
         self.assertEqual(rc, 2)
+
+    def test_non_object_root_is_input_error(self):
+        self.map_path.write_text("[]", encoding="utf-8")
+        rc, _ = self.run_main(["--model", "TEST-0xFFF", "--event", "cache-misses",
+                               "--map", str(self.map_path)])
+        self.assertEqual(rc, 2)
+
+    def test_malformed_model_and_event_records_are_input_error(self):
+        cases = []
+
+        bad_model = json.loads(json.dumps(MOCK_MAP))
+        bad_model["models"][0] = []
+        cases.append(("model_not_object", bad_model))
+
+        bad_events = json.loads(json.dumps(MOCK_MAP))
+        bad_events["models"][0]["events"] = []
+        cases.append(("events_not_object", bad_events))
+
+        missing_status = json.loads(json.dumps(MOCK_MAP))
+        del missing_status["models"][0]["events"]["cache-misses"]["status"]
+        cases.append(("missing_status", missing_status))
+
+        missing_remap = json.loads(json.dumps(MOCK_MAP))
+        missing_remap["models"][0]["events"]["cache-misses"]["remap"] = {}
+        cases.append(("missing_remap_fields", missing_remap))
+
+        empty_formula = json.loads(json.dumps(MOCK_MAP))
+        empty_formula["models"][0]["events"]["cache-misses"]["formula"] = {}
+        cases.append(("empty_formula", empty_formula))
+
+        bad_status = json.loads(json.dumps(MOCK_MAP))
+        bad_status["models"][0]["events"]["cache-misses"]["status"] = "unknown"
+        cases.append(("bad_status", bad_status))
+
+        for label, data in cases:
+            with self.subTest(case=label):
+                self.map_path.write_text(json.dumps(data), encoding="utf-8")
+                rc, out = self.run_main(["--model", "TEST-0xFFF", "--event", "cache-misses",
+                                         "--map", str(self.map_path), "--json"])
+                self.assertEqual(rc, 2)
+                self.assertEqual(out, "")
 
 
 # source 可定位判据（与仓库信息来源规范及既有 skill 先例对齐）：
@@ -228,6 +282,10 @@ class TestShippedMap(unittest.TestCase):
                                       "formula %s 未同步到 pmu-event-map.md" % name)
                         self.assertIn(self._squash(expr), skill,
                                       "formula %s 未同步到 SKILL.md 当前收录表" % name)
+                    command = record.get("remap", {}).get("perf_command")
+                    if command:
+                        self.assertIn(command, self.human_doc,
+                                      "perf_command 未同步到 pmu-event-map.md")
                     for field in ("perf_event", "raw_encoding"):
                         value = record.get("remap", {}).get(field)
                         if not value:
@@ -254,6 +312,24 @@ class TestShippedMap(unittest.TestCase):
                     if record["status"] == "unreliable":
                         self.assertTrue(record["remap"].get("perf_event"),
                                         "unreliable 事件必须给出修正 perf_event")
+                        self.assertTrue(record["remap"].get("perf_command"),
+                                        "unreliable 事件必须给出成组采集 perf_command")
+
+    def test_shipped_l1i_uses_perf_group(self):
+        record = self.data["models"][0]["events"]["L1-icache-load-misses"]
+        remap = record["remap"]
+        self.assertEqual(remap["perf_event"], "{r0001,r102f,r0014}")
+        self.assertEqual(remap["perf_command"],
+                         "perf stat -e '{r0001,r102f,r0014}' -- <目标命令>")
+        self.assertIn("分母为零", self.skill_doc)
+        self.assertIn("<not counted>", self.skill_doc)
+        self.assertIn("<not supported>", self.skill_doc)
+        result = q.query(self.data, model="Kunpeng-920B",
+                         event="L1-icache-load-misses")
+        self.assertEqual(result["perf_command"], remap["perf_command"])
+        result = q.query(self.data, model="Kunpeng-920B2",
+                         event="L1-icache-load-misses")
+        self.assertEqual(result["status"], "unknown_model")
 
     def test_source_is_locatable(self):
         """发布门禁级断言：每条收录事件的 source 必须含可定位锚点，
