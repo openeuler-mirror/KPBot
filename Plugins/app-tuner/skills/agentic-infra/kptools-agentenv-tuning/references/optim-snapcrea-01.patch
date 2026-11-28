@@ -1,0 +1,34 @@
+diff --git a/src/overlaybd/compact.rs b/src/overlaybd/compact.rs
+index 1b7f5ca..7e5b50b 100644
+--- a/src/overlaybd/compact.rs
++++ b/src/overlaybd/compact.rs
+@@ -5,13 +5,17 @@ use anyhow::{Context, Result};
+ use overlaybd::backend::local::LocalFile;
+ use overlaybd::config::LayerConfig;
+ use overlaybd::index_file::{merge_files_ro, CommitArgs};
+-use overlaybd::virtual_file::VirtualFile;
++use overlaybd::virtual_file::{VirtualFile, VirtualFileWriter};
+ use overlaybd::zfile::{CompressArgs, CompressOptions, ZFileCompactWriter};
+ use tracing::debug;
+ use uuid::Uuid;
+ 
+ use crate::cfg::{OverlaybdCompressionAlgorithm, SnapshotPublishCompressionConfig};
+ 
++/// Buffer size for raw compact output. Batches the ~49 MiB sandbox memory
++/// layer into ~50 1 MiB pwrites instead of ~1574 32 KiB pwrites.
++const RAW_COMPACT_BUFFER_BYTES: usize = 1024 * 1024;
++
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ pub(crate) enum OverlaybdCompactOutput {
+     Raw,
+@@ -49,7 +53,9 @@ pub(crate) async fn create_commit_args(
+     concurrency: usize,
+ ) -> Result<CommitArgs> {
+     let mut args = match mode {
+-        OverlaybdCompactOutput::Raw => CommitArgs::new(output),
++        OverlaybdCompactOutput::Raw => CommitArgs::from_writer(Arc::new(
++            VirtualFileWriter::with_buffer_size(output, RAW_COMPACT_BUFFER_BYTES),
++        )),
+         OverlaybdCompactOutput::ZFile { algorithm, workers } => {
+             let algorithm = match algorithm {
+                 OverlaybdCompressionAlgorithm::Lz4 => CompressOptions::LZ4,

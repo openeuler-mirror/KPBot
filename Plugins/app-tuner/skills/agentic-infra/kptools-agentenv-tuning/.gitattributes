@@ -1,0 +1,2 @@
+# Keep reference patch bytes consistent across platforms.
+references/*.patch text eol=lf

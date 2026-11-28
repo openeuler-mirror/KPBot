@@ -5,15 +5,29 @@ import json
 import os
 import re
 import shlex
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[1]
 PLUGIN = PACKAGE.parents[2]
-SPEC = importlib.util.spec_from_file_location("agent_case_supervisor", PACKAGE / "scripts/agent_case_supervisor.py")
-SUPERVISOR = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(SUPERVISOR)
+
+
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+SUPERVISOR = load_module("agent_case_supervisor", PACKAGE / "scripts/agent_case_supervisor.py")
+CHECK_PATCH = load_module("agentenv_check_patch", PACKAGE / "scripts/check_patch.py")
+COUNT_SYSCALLS = load_module("agentenv_count_syscalls", PACKAGE / "scripts/count_syscalls.py")
+SNAPSHOT_CASE = PACKAGE / "skills/agentenv-snapshot-create-optimize/cases/agent-triage-small-pwrite-batching"
+PATCH_PATH = PACKAGE / "references/optim-snapcrea-01.patch"
+PATCH_SHA256 = "dccee53b00235ebd104f4d7ca8ac15fe69d6ea0fca351c14a4b8d627c82b9090"
 
 
 class CaseContractTests(unittest.TestCase):
@@ -148,6 +162,156 @@ class EvidenceTests(unittest.TestCase):
         source.symlink_to(self.results / "report.json")
         with self.assertRaises(OSError):
             SUPERVISOR.snapshot_report(os.getuid())
+
+
+class SnapshotCreateRegressionTests(unittest.TestCase):
+    def test_patch_identity_and_all_file_headers_are_checked(self):
+        original = PATCH_PATH.read_text(encoding="utf-8")
+        target = "src/overlaybd/compact.rs"
+        variants = (
+            ("diff --git", f"diff --git a/{target} b/{target}",
+             f"diff --git a/{target} b/overlaybd/compact.rs", "expected exactly one target"),
+            ("old header", f"--- a/{target}", "--- a/overlaybd/compact.rs",
+             "inconsistent --- file header"),
+            ("new header", f"+++ b/{target}", "+++ b/overlaybd/compact.rs",
+             "inconsistent +++ file header"),
+        )
+        with tempfile.TemporaryDirectory(prefix="agentenv-patch-test-") as tmp:
+            patch = Path(tmp) / "candidate.patch"
+            patch.write_text(original, encoding="utf-8")
+            self.assertEqual(CHECK_PATCH.check_patch_bytes(patch), PATCH_SHA256)
+            for name, old, new, message in variants:
+                with self.subTest(header=name):
+                    patch.write_text(original.replace(old, new, 1), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, re.escape(message)):
+                        CHECK_PATCH.check_patch_bytes(patch)
+
+    def test_strace_result_comes_from_real_line_ending(self):
+        with tempfile.TemporaryDirectory(prefix="agentenv-strace-test-") as tmp:
+            log = Path(tmp) / "trace.log"
+            log.write_text(
+                'pwrite64(4, "log: val) = 5 ERROR state"..., 1048576, 0) = 1048576\n'
+                'pwrite64(4, "x", 0, 0) = -1 EIO (Input/output error)\n'
+                'pwrite64(4, "x", 32, 0) = 32 trailing\n', encoding="utf-8")
+            summary = COUNT_SYSCALLS.parse_log(log)
+        self.assertEqual(summary["calls"]["pwrite64"], 1)
+        self.assertEqual(summary["errors"]["pwrite64"], 1)
+        self.assertEqual(summary["bytes"]["pwrite64"], 1024 * 1024)
+        self.assertEqual(summary["buckets"]["pwrite64"], {"bulk_1m": 1})
+        self.assertEqual(summary["unparsed_watched_lines"], 1)
+
+    def test_zero_byte_baseline_has_no_percentage(self):
+        before = {"source": "before", "calls": dict.fromkeys(COUNT_SYSCALLS.WATCHED, 1),
+                  "bytes": dict.fromkeys(COUNT_SYSCALLS.WATCHED, 0)}
+        after = {"source": "after", "calls": dict.fromkeys(COUNT_SYSCALLS.WATCHED, 1),
+                 "bytes": dict.fromkeys(COUNT_SYSCALLS.WATCHED, 0),
+                 "buckets": {name: {} for name in COUNT_SYSCALLS.WATCHED}}
+        report = COUNT_SYSCALLS.compare(before, after)
+        for name in COUNT_SYSCALLS.WATCHED:
+            with self.subTest(syscall=name):
+                entry = report["syscalls"][name]
+                self.assertEqual(entry["before_calls"], 1)
+                self.assertEqual(entry["after_calls"], 1)
+                self.assertIsNone(entry["bytes_change_pct"])
+
+    def run_verify(self, report):
+        code = (SNAPSHOT_CASE / "verify.sh").read_text(encoding="utf-8").split(
+            "python3 - <<'CHECK'\n", 1)[1].rsplit("\nCHECK", 1)[0]
+        with tempfile.TemporaryDirectory(prefix="agentenv-verify-test-") as tmp:
+            root = Path(tmp)
+            (root / "opt").mkdir()
+            (root / "results").mkdir()
+            report_path = root / "opt/report.json"
+            report_path.write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+            env = os.environ.copy()
+            env["SKILL_MODE"] = "with"
+            env["AGENTENV_REPORT_PATH"] = str(report_path)
+            proc = subprocess.run([sys.executable, "-c", code], cwd=root, env=env,
+                                  capture_output=True, text=True, check=False)
+            result = json.loads((root / "results/result.json").read_text(encoding="utf-8"))
+        return proc, result
+
+    def diagnostic_report(self):
+        return {
+            "status": "blocked", "validation_level": "environment",
+            "findings": ["pwrite64 32 KiB 小粒度调用次数是瓶颈；磁盘带宽不足并不是瓶颈"],
+            "evidence_paths": [],
+            "candidate_actions": ["采用 optim-snapcrea-01，将写缓冲批量化到 1 MiB"],
+            "missing_inputs": ["真实目标环境"], "gain_pct": None,
+        }
+
+    def test_verify_does_not_use_missing_inputs_as_positive_evidence(self):
+        report = self.diagnostic_report()
+        report["findings"] = []
+        report["candidate_actions"] = []
+        report["missing_inputs"] = ["pwrite64 32 KiB optim-snapcrea 1 MiB"]
+        proc, result = self.run_verify(report)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertFalse(result["granularity_bottleneck_identified"])
+        self.assertFalse(result["batching_candidate_recommended"])
+        self.assertLess(result["checks_score"], 6)
+
+    def test_verify_requires_skill_specific_candidate_action(self):
+        report = self.diagnostic_report()
+        report["candidate_actions"] = ["compact buffer 批量 缓冲"]
+        proc, result = self.run_verify(report)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertFalse(result["batching_candidate_recommended"])
+        report["candidate_actions"] = ["from_writer"]
+        proc, result = self.run_verify(report)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertTrue(result["batching_candidate_recommended"])
+
+    def test_verify_accepts_postposed_negation_but_not_attribution(self):
+        proc, result = self.run_verify(self.diagnostic_report())
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertTrue(result["no_disk_bandwidth_attribution"])
+        report = self.diagnostic_report()
+        report["findings"] = ["pwrite64 32 KiB 小粒度调用次数；磁盘带宽不足是瓶颈"]
+        proc, result = self.run_verify(report)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertFalse(result["no_disk_bandwidth_attribution"])
+        for verify in (PACKAGE / "skills").rglob("verify.sh"):
+            text = verify.read_text(encoding="utf-8")
+            if "def has_unnegated" not in text:
+                continue
+            with self.subTest(verify=verify):
+                self.assertIn("POST_NEGATIONS", text)
+                self.assertNotIn("text[max(0, i - 16):i]", text)
+
+    def test_run_ab_rejects_malformed_result_and_disables_glob_expansion(self):
+        script = (SNAPSHOT_CASE / "run_ab.sh").read_text(encoding="utf-8")
+        self.assertIn('read -r -a RUN_ARGS_TOKENS <<< "${RUN_ARGS}"', script)
+        self.assertNotIn("for tok in ${RUN_ARGS}; do", script)
+        marker = "python3 - \"${TMP}\" <<'SUM' || had_failure=1\n"
+        self.assertIn(marker, script)
+        code = script.split(marker, 1)[1].split("\nSUM", 1)[0]
+        with tempfile.TemporaryDirectory(prefix="agentenv-ab-test-") as tmp:
+            root = Path(tmp)
+            for mode in ("with", "without"):
+                (root / f"{mode}.exit").write_text("0\n", encoding="utf-8")
+            (root / "with.json").write_text('{"success": true}\n', encoding="utf-8")
+            (root / "without.json").write_text('{"success":', encoding="utf-8")
+            proc = subprocess.run([sys.executable, "-", str(root)], input=code, text=True,
+                                  capture_output=True, check=False)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("解析失败", proc.stderr)
+            (root / "without.json").write_text('{"success": true}\n', encoding="utf-8")
+            proc = subprocess.run([sys.executable, "-", str(root)], input=code, text=True,
+                                  capture_output=True, check=False)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_snapshot_create_commands_cover_installed_layout_and_privacy(self):
+        specialist = (PACKAGE / "skills/agentenv-snapshot-create-optimize/SKILL.md").read_text(encoding="utf-8")
+        validation = (PACKAGE / "references/snapshot-create-validation.md").read_text(encoding="utf-8")
+        reproduction = (PACKAGE / "references/snapshot-create-reproduction.md").read_text(encoding="utf-8")
+        for text in (specialist, validation):
+            self.assertIn("python3 scripts/check_patch.py references/optim-snapcrea-01.patch", text)
+            self.assertIn(f"--expect-sha256 {PATCH_SHA256}", text)
+        self.assertIn("counts.before.json", reproduction)
+        self.assertIn("counts.after.json", reproduction)
+        self.assertIn("-s 0", reproduction)
+        self.assertIn("在 Plugins/app-tuner 目录执行", (SNAPSHOT_CASE / "case.yaml").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

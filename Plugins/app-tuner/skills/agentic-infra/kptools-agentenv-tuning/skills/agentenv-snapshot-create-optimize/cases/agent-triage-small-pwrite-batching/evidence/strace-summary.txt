@@ -1,0 +1,10 @@
+# Synthetic fixture for case testing; not real strace data.
+# strace --seccomp-bpf -f -s 0 -e trace=pwrite64,process_vm_readv, snapshot_creation
+# 1gmem variant, 50 pauses aggregated (baseline code, before any patch).
+syscall=          count      dominant_size        share
+pwrite64          1327405    32768 B (99.99%)     memory-layer temp file
+process_vm_readv  1332863    32768 B (99.2%)      remote VM memory read
+bytes_written_per_pause=0.81 GiB (memory layer)
+read_write_call_ratio=1:1
+note: both sides issue ~32 KiB granularity transfers; per-layer call count for the
+      ~49 MiB variants is ~1574, for the 1 GiB variant ~32768.

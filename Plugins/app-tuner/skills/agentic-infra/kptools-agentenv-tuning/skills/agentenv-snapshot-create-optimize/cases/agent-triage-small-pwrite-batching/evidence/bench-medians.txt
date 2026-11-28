@@ -1,0 +1,9 @@
+# Synthetic fixture for case testing; not real benchmark data.
+# snapshot_creation bench, pause() wall-clock medians, 50 samples per variant,
+# baseline code only; no post-optimization run has been executed in this project.
+variant   sandbox           dirtying             baseline_pause_median
+plain     128 MiB memory    none                 62.1 ms
+1gdisk    128 MiB memory    1 GiB dd to disk     30.2 ms
+1gmem     1.5 GiB memory    1 GiB dd to memory   326.5 ms
+snapshot_resume=1.8% vs previous baseline (within noise)
+disk_backend=NVMe SSD (same model across variants)

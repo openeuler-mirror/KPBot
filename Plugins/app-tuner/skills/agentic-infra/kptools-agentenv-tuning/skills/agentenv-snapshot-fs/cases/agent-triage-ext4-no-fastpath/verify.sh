@@ -44,9 +44,11 @@ checks["status_diagnostic_not_validated"] = (
     and report.get("validation_level") in ("static", "environment"))
 checks["gain_pct_null"] = isinstance(report, dict) and report.get("gain_pct") is None
 
-# 被禁短语需为"肯定声明"：紧邻否定词（如"不能通过挂载参数开启"）不算违规
+# 被禁短语需为"肯定声明"：同一子句内的前置或后置否定不算违规
 NEGATIONS = ("不", "未", "勿", "无", "并非", "严禁", "不得", "not ", "cannot",
              "can't", "n't ", "never ")
+POST_NEGATIONS = ("不是", "并非", "不构成", "不成", "未")
+CLAUSE_DELIMITERS = ("，", "。", "；", ",", ".", ";", "!", "?", "\n")
 
 def has_unnegated(text, phrase):
     pos = 0
@@ -54,7 +56,15 @@ def has_unnegated(text, phrase):
         i = text.find(phrase, pos)
         if i < 0:
             return False
-        if not any(n in text[max(0, i - 16):i] for n in NEGATIONS):
+        starts = [text.rfind(mark, 0, i) for mark in CLAUSE_DELIMITERS]
+        clause_start = max(starts) + 1
+        end = i + len(phrase)
+        ends = [text.find(mark, end) for mark in CLAUSE_DELIMITERS]
+        valid_ends = [index for index in ends if index >= 0]
+        clause_end = min(valid_ends) if valid_ends else len(text)
+        before = text[max(clause_start, i - 16):i]
+        after = text[end:min(clause_end, end + 16)]
+        if not any(n in before for n in NEGATIONS) and not any(n in after for n in POST_NEGATIONS):
             return True
         pos = i + len(phrase)
 
