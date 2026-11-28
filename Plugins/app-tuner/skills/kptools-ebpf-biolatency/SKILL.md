@@ -17,11 +17,12 @@ metadata:
 
 ```bash
 bash scripts/collect.sh -d 5                 # 全设备 5 秒
-bash scripts/collect.sh --queue -d 10   # 阶段分解
+bash scripts/collect.sh --queue -d 10   # 含排队时间的总延迟
+bash scripts/collect.sh --disk sda -d 10   # 限定单设备
 # 输出目录默认 ./ebpf-biolatency-evidence/<时间戳>/，含 raw.txt 与 manifest.json
 ```
 
-调用形态：**biolatency 5 1（interval+count 型；--queue 加阶段分解 -Q）**
+调用形态：**biolatency 5 1（interval+count 型；--queue 对应 bcc -Q = 把 OS 排队时间计入总延迟，非独立分解；无 PID 过滤——按设备用 --disk）**
 
 退出码：0 成功；2 先决缺失（bcc 未装/权限）；3 参数错误；1 采集失败。
 

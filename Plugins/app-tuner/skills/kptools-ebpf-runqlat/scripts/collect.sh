@@ -4,6 +4,7 @@
 # timeout 语义（实测固化）：有界工具自然退出；流式工具被 timeout 杀掉（124）为正常
 # PYTHONUNBUFFERED=1：python 块缓冲会在 timeout 杀进程时丢输出尾
 set -uo pipefail
+umask 077  # 产物仅采集账号可读写（exec 参数等可能含敏感信息）
 
 TOOL="/usr/share/bcc/tools/runqlat"
 DURATION=5
@@ -16,7 +17,7 @@ while [ $# -gt 0 ]; do
         -d) DURATION="$2"; shift 2 ;;
         -p) PID="$2"; shift 2 ;;
         -o) OUT="$2"; shift 2 ;;
-        --per-tid) EXTRA="-P"; shift ;;
+        --per-tid) EXTRA="-L"; shift ;;  # bcc runqlat：-L 为 per-thread 直方图
         -h|--help) echo "$USAGE"; exit 0 ;;
         *) echo "未知参数: $1" >&2; exit 3 ;;
     esac
@@ -30,20 +31,25 @@ done
 [ -x "$TOOL" ] || { echo "FAIL: $TOOL 不可用（openEuler: yum install bcc-tools）" >&2; exit 2; }
 [ "$(id -u)" -eq 0 ] || echo "WARN: 非 root，探针 attach 可能失败" >&2
 
-TS=$(date +%Y%m%d_%H%M%S)
+TS=$(date +%Y%m%d_%H%M%S)_$$
 OUT="${OUT:-./ebpf-runqlat-evidence/$TS}"
-mkdir -p "$OUT"
+# 独占创建：目录已存在（同秒碰撞或复用 -o 重试）即报错，避免截断既有证据
+[ ! -e "$OUT" ] || { echo "FAIL: 输出目录已存在（复用会截断既有证据）: $OUT" >&2; exit 3; }
+mkdir -m 700 "$OUT"
 
-PID_ARG=""; [ -n "$PID" ] && PID_ARG="-P $PID"
+PID_ARG=""; [ -n "$PID" ] && PID_ARG="-p $PID"  # bcc runqlat：-p 过滤进程（-P 是无参 per-PID 直方图开关）
 
 echo "== ebpf-runqlat: 时长=${DURATION}s ${PID:+PID=$PID }=="
 # 有界工具 margin=60s 仅作编译慢的保险，正常应自然退出
 PYTHONUNBUFFERED=1 timeout $(( DURATION + 60 )) "$TOOL" $EXTRA $PID_ARG "$DURATION" 1 > "$OUT/raw.txt" 2>&1  # interval+count 型（count=1 有界）
 RC=$?
-if [ "$RC" -ne 0 ] && [ "$RC" -ne 124 ]; then
+# 有界工具（runqlat 为 duration/interval 型）应自然退出：124 = 未完成（编译慢或异常），不得计为成功
+if [ "$RC" -eq 124 ]; then
+    echo "FAIL: runqlat 未在窗口内自然退出（timeout 兜底，可能未完成采集）——重试或加大超时" >&2; exit 1
+fi
+if [ "$RC" -ne 0 ]; then
     echo "FAIL: runqlat 异常退出（rc=$RC），检查参数与权限" >&2; tail -5 "$OUT/raw.txt" >&2; exit 1
 fi
-[ "$RC" -eq 124 ] && echo "NOTICE: timeout 兜底结束（流式工具正常语义，事件已落盘）" >&2
 LINES=$(wc -l < "$OUT/raw.txt" 2>/dev/null || echo 0)
 [ "$LINES" -gt 0 ] || { echo "FAIL: 输出为空（观测窗口无数据或探针未命中）" >&2; exit 1; }
 

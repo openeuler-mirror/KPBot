@@ -4,6 +4,7 @@
 # timeout 语义（实测固化）：有界工具自然退出；流式工具被 timeout 杀掉（124）为正常
 # PYTHONUNBUFFERED=1：python 块缓冲会在 timeout 杀进程时丢输出尾
 set -uo pipefail
+umask 077  # 产物仅采集账号可读写（exec 参数等可能含敏感信息）
 
 TOOL="/usr/share/bcc/tools/opensnoop"
 DURATION=10
@@ -30,9 +31,11 @@ done
 [ -x "$TOOL" ] || { echo "FAIL: $TOOL 不可用（openEuler: yum install bcc-tools）" >&2; exit 2; }
 [ "$(id -u)" -eq 0 ] || echo "WARN: 非 root，探针 attach 可能失败" >&2
 
-TS=$(date +%Y%m%d_%H%M%S)
+TS=$(date +%Y%m%d_%H%M%S)_$$
 OUT="${OUT:-./ebpf-opensnoop-evidence/$TS}"
-mkdir -p "$OUT"
+# 独占创建：目录已存在（同秒碰撞或复用 -o 重试）即报错，避免截断既有证据
+[ ! -e "$OUT" ] || { echo "FAIL: 输出目录已存在（复用会截断既有证据）: $OUT" >&2; exit 3; }
+mkdir -m 700 "$OUT"
 
 PID_ARG=""; [ -n "$PID" ] && PID_ARG="-p $PID"
 

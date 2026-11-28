@@ -18,10 +18,12 @@ metadata:
 ```bash
 bash scripts/collect.sh -d 10                 # 10 秒事件流
 bash scripts/collect.sh --name python -d 10
+bash scripts/collect.sh --ppid 1234 -d 10   # 只看该父进程的子进程
+bash scripts/collect.sh --fails -d 10           # 含失败 exec 事件（RET 列判读需此开关）
 # 输出目录默认 ./ebpf-execsnoop-evidence/<时间戳>/，含 raw.txt 与 manifest.json
 ```
 
-调用形态：**execsnoop（无界流式：靠 timeout 收束，被杀退出码 124 为正常）**
+调用形态：**execsnoop（无界流式：靠 timeout 收束，124 为正常；--ppid 过滤父进程对应 bcc -P，--fails 启用失败事件对应 bcc -x；无 -p 目标 PID 选项）**
 
 退出码：0 成功；2 先决缺失（bcc 未装/权限）；3 参数错误；1 采集失败。
 

@@ -64,9 +64,9 @@ kpbot uninstall global codex
 
 | 口径 | 主干 `618dc4ec` | 加入甘特图技能（`Plugins` 树 `2c881b31`） |
 | --- | ---: | ---: |
-| 安装清单 `installed_skills`（安装器管理的技能根） | 369 | 370 |
-| 安装树递归 `SKILL.md`（包含嵌套技能文档） | 415 | 416 |
-| 声明 Codex 的插件 `skills/` 源树递归 `SKILL.md`（排除前） | 478 | 479 |
+| 安装清单 `installed_skills`（安装器管理的技能根） | 370 | 379 |
+| 安装树递归 `SKILL.md`（包含嵌套技能文档） | 416 | 425 |
+| 声明 Codex 的插件 `skills/` 源树递归 `SKILL.md`（排除前） | 479 | 489 |
 
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”

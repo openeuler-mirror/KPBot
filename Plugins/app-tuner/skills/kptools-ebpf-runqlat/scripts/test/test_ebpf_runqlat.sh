@@ -28,6 +28,13 @@ if [ "$(id -u)" -eq 0 ] && [ -x /usr/share/bcc/tools/runqlat ]; then
 else
     bad "冒烟失败"; tail -3 "$W/log" >&2
 fi
+    # -p 过滤冒烟（bcc runqlat：-p PID；评审曾误映射无参开关 -P 致 argparse 退出）
+    if bash "$S/scripts/collect.sh" -p 1 -d 5 -o "$W/out2" >"$W/log2" 2>&1 \
+       && [ -s "$W/out2/manifest.json" ]; then
+    ok "冒烟 -p PID 过滤（小写 -p 映射正确）"
+else
+    bad "冒烟 -p 失败"; tail -3 "$W/log2" >&2
+fi
 else
     skip "冒烟：需要 root + bcc-tools"
 fi

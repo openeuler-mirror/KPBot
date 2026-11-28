@@ -17,11 +17,12 @@ metadata:
 
 ```bash
 bash scripts/collect.sh -d 5            # 5 秒窗口
-bash scripts/collect.sh --per-tid -d 5   # 按线程分别统计
+bash scripts/collect.sh -p 1234 -d 5    # 过滤目标进程
+bash scripts/collect.sh --per-tid -d 5   # 按线程分别统计（bcc -L）
 # 输出目录默认 ./ebpf-runqlat-evidence/<时间戳>/，含 raw.txt 与 manifest.json
 ```
 
-调用形态：**runqlat 5 1（interval+count 型：每 5s 一份直方图、共 1 份，自然退出）**
+调用形态：**runqlat -p <PID> 5 1（interval+count 型：每 5s 一份直方图、共 1 份，自然退出；-p 过滤目标进程，--per-tid 映射 -L 按线程分组）**
 
 退出码：0 成功；2 先决缺失（bcc 未装/权限）；3 参数错误；1 采集失败。
 

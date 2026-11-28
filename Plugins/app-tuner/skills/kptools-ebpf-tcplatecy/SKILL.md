@@ -16,11 +16,12 @@ metadata:
 ## 采集（非交互）
 
 ```bash
-bash scripts/collect.sh -d 10            # 建连 10s + 重传并行 10s
+bash scripts/collect.sh -d 10                     # 建连 + 重传同窗口并行 10s
+bash scripts/collect.sh -d 10 --min-latency-ms 100  # 只记录 ≥100ms 的建连
 # 输出目录默认 ./ebpf-tcplatecy-evidence/<时间戳>/，含 raw.txt 与 manifest.json
 ```
 
-调用形态：**tcpconnlat 5000（毫秒位置参数！）+ tcpretrans（无界，timeout 收束）并行**
+调用形态：**建连与重传同窗口并行流式采集（timeout 收束，124 为正常）。注意 bcc 0.31 陷阱：tcpconnlat 位置参数是「最小建连延迟阈值（ms）」而非运行时长——经 --min-latency-ms 显式传递（默认 0 不过滤）；tcpretrans 无 PID 过滤，本 skill 不提供 -p（避免全机重传被误标 PID）**
 
 退出码：0 成功；2 先决缺失（bcc 未装/权限）；3 参数错误；1 采集失败。
 

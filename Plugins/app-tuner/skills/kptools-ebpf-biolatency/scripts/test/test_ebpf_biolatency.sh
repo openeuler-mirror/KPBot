@@ -18,6 +18,8 @@ for e in evals.json eval_queries.json; do
     python3 -c "import json;json.load(open('$S/evals/$e'))" 2>/dev/null && ok "$e 有效" || bad "$e 无效"
 done
 bash "$S/scripts/collect.sh" -d 8s >/dev/null 2>&1; [ $? -eq 3 ] && ok "拒绝 -d 8s" || bad "未拒绝 -d 8s"
+OUT=$(bash "$S/scripts/collect.sh" -d 5 -p 123 2>&1 || true)
+echo "$OUT" | grep -q "不支持 -p" && ok "拒绝 -p（块层无进程作用域）" || bad "未拒绝 -p"
 
 
 if [ "$(id -u)" -eq 0 ] && [ -x /usr/share/bcc/tools/biolatency ]; then
