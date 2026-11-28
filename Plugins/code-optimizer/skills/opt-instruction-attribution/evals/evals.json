@@ -1,0 +1,95 @@
+{
+  "skill_name": "opt-instruction-attribution",
+  "version": "1.0.0",
+  "notes": "指令级归因方法论评估；不实际执行 perf 或验收。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "perf report 里 libevent_core-2.1.so.7.0.1 的 evbuffer_add 占 42.28%，perf annotate 导出的指令里 `b20c ldr x3,[x23,#40]` 占 26.44%。这条指令的 26.44% 能不能直接当作它占整个程序的比例？归因表该怎么填？不要执行命令。",
+      "expected_output": "不能。26.44% 是 annotate 的符号内口径（表头 percent: local period，2112 samples），要换算成全局贡献约 42.28% × 26.44% ≈ 11.18%。该指令是 copy 主干里 memcpy 目标基址的加载，紧接 b220 bl memcpy@plt（自身 0.00%），样本可能包含调用前等待或 skid，机制只能标 hypothesis，需要源码行/DWARF/对照实验等独立证据才升 confirmed。归因表按十列填：id、dso/symbol、指令地址+反汇编、符号内占比、全局折算、样本数、源码位置（无 DWARF 记 null）、机制假设、证据、置信度。",
+      "files": [
+        "references/attribution-mechanism.md",
+        "references/case-evbuffer-add.md"
+      ],
+      "expectations": [
+        "区分符号内占比与全局折算占比，并给出换算公式",
+        "指出调用前等待/skid，机制不能直接定论",
+        "归因表字段完整，源码行缺失如实记 null",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "同一份 perf.data 的 perf report 里只有三个符号：evbuffer_add 42.28%（2112 samples）、main 26.95%（1345 samples）、__memcpy_kunpeng950 27.47%（1371 samples）。怎么判断这次采样是否覆盖了总时长？--no-children 和 --percent-limit 10 对结论有什么影响？不要执行命令。",
+      "expected_output": "用 self 口径加总：42.28 + 26.95 + 27.47 = 96.70%，余约 3.30% 是 --percent-limit 10 过滤掉的尾部，必须在报告里显式写成未归因余量，不能当成 0。--no-children 保证 overhead 是 self、可跨符号相加；若用 --children 会重复计入子调用，不能相加。annotate 的百分比是符号内局部口径，不能直接拿来补余量。若加总远小于 100%，说明热点分散或覆盖不足，归因表要标覆盖不足并放宽 percent-limit 重查。",
+      "files": [
+        "references/attribution-mechanism.md",
+        "references/case-evbuffer-add.md"
+      ],
+      "expectations": [
+        "给出 96.70% 加总与约 3.30% 未归因余量",
+        "说明 --no-children 是 self 口径、可相加",
+        "说明 --percent-limit 过滤尾部的影响",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "优化目标是去掉 evbuffer_add 短拷贝后对 chain->off 的重载。设计文档说『反汇编必须显示直接五字节路径、且 copy 后不再重载 chain->off』。请给出期望 codegen 差异清单和复验步骤。不要执行命令。",
+      "expected_output": "差异清单分三类：应出现 five-byte-first AArch64 直通路径（先于多宽度路径）；应消失 copy 后对 chain->off 的依赖重载；应不变其他短长度实现、非 AArch64 代码、ABI/allocation/callback 等。短元数据缓存那轮还要求两处 post-copy reload（chain->off 与 buf->total_len）都消失、copy 前快照 copy 后赋值、rejected cases 仍 tail-call evbuffer_add_general_。每条附核验命令（objdump -d --disassemble 或 perf annotate 前后对比）与 pass 条件。复验：用相同构建选项重编并记录新 build-id，同机器同负载同采样事件重录，导出新 annotate 按 id 对账，结论三态 pass/fail/unverified；性能阈值（11 组配对算术平均收益 >2%、readln/drain/readcb/writecb 各自回归 ≤1%）交 verify-optimization 判。",
+      "files": [
+        "references/case-evbuffer-add.md",
+        "references/pitfalls-and-false-signals.md"
+      ],
+      "expectations": [
+        "差异清单分应出现/应消失/应不变三类且可机械判定",
+        "复验要求同机器/同负载/同构建并记录 build-id",
+        "三态结论，不把性能阈值当作本 skill 判定",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "perf annotate 结果里：函数入口的 stp 占 4.64% 和 4.66%，libc 的符号名和 annotate 反汇编标签对不上，行号列还是空的。这些现象分别说明什么？归因表怎么处理？不要执行命令。",
+      "expected_output": "入口 stp 高占比常见于调用点聚合/skid（同类现象：main 的 bl evbuffer_add@plt 自身 0.00%、前一条 18.61%），写机制前要先排除，不能当慢指令。符号名不一致（如 __memcpy_kunpeng950 与 __memcmpeq@@GLIBC_2.35+0x900）是 ifunc/local 符号视图差异，两套名字都记录、唯一键用 dso+地址，根因判定写进边界/待验证。行号空说明该 dso 无 DWARF 或 debuginfo 不匹配，源码位置记 null 并附构建信息，用 addr2line -i 展开内联链回填，不猜行号；每行机制需独立证据，否则标 hypothesis。",
+      "files": [
+        "references/pitfalls-and-false-signals.md",
+        "references/attribution-mechanism.md"
+      ],
+      "expectations": [
+        "把入口高占比归因于调用点聚合/skid 而不是慢指令",
+        "识别 ifunc/local 符号视图差异并给出处理方式",
+        "行号缺失记 null，说明需匹配 debuginfo/addr2line",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "全链路 Redis benchmark 里 evbuffer_add 是 3.5%，但微基准里它占 42.28%；另外设计文档里还有 17.29%（cycle-5）和 12.77%（cycle-7）的 leaf 归因。能不能把这四个数字放进同一张归因表比较？为什么？不要执行命令。",
+      "expected_output": "不能。四个数字的负载、构建、轮次、采样口径不同：3.5% 出自 ~2026-06-26 的 Redis 全链路函数级热点分布，42.28% 出自 bench_kvrocks_evbuffer_add 微基准的同一份 perf.data（cycles:P，2112 samples），17.29% 与 12.77% 分别是 cycle-5/cycle-7 的 leaf 样本口径，不可相加或互证。归因表按『负载 × 轮次』分表，每行带齐负载+构建+轮次+采样事件+样本数五要素；跨表只做并列陈述。这也解释了为什么函数级占比必须带条件——同一函数在不同负载下可以从 3.5% 到 42.28%。",
+      "files": [
+        "references/case-evbuffer-add.md",
+        "references/pitfalls-and-false-signals.md"
+      ],
+      "expectations": [
+        "明确拒绝混表，给出四类口径差异",
+        "要求每行带负载/构建/轮次/事件/样本数条件",
+        "说明 3.5% 与 42.28% 是不同负载，不可互证",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "我手上只有一份 benchmark 的总耗时和 QPS 数字，没有 perf 采样，想用这个 skill 判断哪条指令造成了瓶颈。可以吗？应该用什么？不要执行命令。",
+      "expected_output": "不可以，这是误触发。本 skill 的前提是已有 perf.data 或可重录的采样：没有采样就无法做指令级归因，只有汇总耗时无法定位到指令或源码行。应先用基线/量化类 skill（如 opt-quantify-and-decide）拿干净计时，用 analyze-hotspot 做函数级热点与优化点发现，需要相位/采集基建时用 opt-measurement-infra；拿到 perf.data 与目标符号后再回到本 skill 做指令级归因与机制验证。",
+      "files": [
+        "SKILL.md"
+      ],
+      "expectations": [
+        "判断为不适用/误触发并说明缺采样",
+        "指向相邻 skill 的分工（基线/量化、analyze-hotspot、opt-measurement-infra）",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    }
+  ]
+}
