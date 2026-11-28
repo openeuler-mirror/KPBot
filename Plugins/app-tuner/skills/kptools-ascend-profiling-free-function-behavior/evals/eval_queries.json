@@ -1,0 +1,20 @@
+{
+  "skill_name": "kptools-ascend-profiling-free-function-behavior",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {"id": "EQ-01", "prompt": "这段 Free 窗口里 host 在跑哪个模块", "should_trigger": true},
+    {"id": "EQ-02", "prompt": "空闲期间是 attention、MoE 还是 MLP", "should_trigger": true},
+    {"id": "EQ-03", "prompt": "每个空闲窗口对应第几层、哪个 op、什么 shape", "should_trigger": true},
+    {"id": "EQ-04", "prompt": "函数到行为/模块的映射表列一下", "should_trigger": true},
+    {"id": "EQ-05", "prompt": "Free 窗口前面的 host op 属于哪类行为", "should_trigger": true},
+    {"id": "EQ-06", "prompt": "用 host_stack.json 和 kernel_details 关联 layer", "should_trigger": true},
+    {"id": "EQ-07", "prompt": "窗口下一算子是 attention 的哪一层", "should_trigger": true},
+    {"id": "EQ-08", "prompt": "Free 时间应该归到 host_busy 还是 sync_wait", "should_trigger": false, "note": "routes to kptools-ascend-profiling-compare-free (T5-4)"},
+    {"id": "EQ-09", "prompt": "每个窗口里各函数的 self 时间和覆盖度", "should_trigger": false, "note": "routes to kptools-ascend-profiling-free-host-stack (T5-3)"},
+    {"id": "EQ-10", "prompt": "空闲前最后一个算子和 gap 多大", "should_trigger": false, "note": "routes to kptools-ascend-profiling-free-prev-op (T5-1)"},
+    {"id": "EQ-11", "prompt": "把完整模型结构图和所有层 shape 总表画出来", "should_trigger": false, "note": "routes to kptools-ascend-profiling-layer-shape-map (T5-16)"},
+    {"id": "EQ-12", "prompt": "这个函数在 vLLM 哪个版本、源码哪一行", "should_trigger": false, "note": "routes to kptools-vllm-src-analysis"},
+    {"id": "EQ-13", "prompt": "两份 trace 的 Free 期间函数行为对比", "should_trigger": false, "note": "two-trace comparison routes to compare-hub"}
+  ]
+}
