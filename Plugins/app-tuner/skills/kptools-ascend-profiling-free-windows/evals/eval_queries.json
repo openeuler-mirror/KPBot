@@ -1,0 +1,78 @@
+{
+  "skill_name": "kptools-ascend-profiling-free-windows",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "这份 trace 里有哪些 Free 窗口，帮我列出来",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "把设备空闲区间按 step 导成窗口列表",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "给我空闲时间轴上的窗口边界和时长",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "先算出 Free 窗口的 JSON，后面再做空闲原因分析",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "每个 step 的空闲片段有哪些，start/end 是多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "看某个 stream 上的空闲窗口",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "这份 Free 窗口列表能复用给后续画像分析吗",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "Free 时间都花在哪了，帮我拆一下构成",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-free (T5-4 free-classify after merge)"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "这个空闲窗口前面是哪个算子",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-prev-op (T5-1，同批 PR 交付；合入前暂用本 skill + kptools-ascend-profiling-analysis-nostack)"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "空闲后面第一个算子是什么，为什么没更早开始",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-next-op (T5-2，同批 PR 交付；合入前暂用本 skill + kptools-ascend-profiling-analysis-nostack)"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "这些空白 Free 是采样缺口还是时钟偏移",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-blank-free (T5-6，同批 PR 交付；合入前暂用本 skill 的窗口列表)"
+    },
+    {
+      "id": "EQ-12",
+      "prompt": "优化前后两份 trace 的 Free 占比对比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-hub"
+    },
+    {
+      "id": "EQ-13",
+      "prompt": "分析这份 trace 的 step 耗时和四分类",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-analysis / -analysis-nostack"
+    }
+  ]
+}
