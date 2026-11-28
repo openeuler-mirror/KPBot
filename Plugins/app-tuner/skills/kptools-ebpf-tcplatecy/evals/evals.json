@@ -1,0 +1,15 @@
+{
+  "skill_name": "kptools-ebpf-tcplatecy",
+  "evals": [
+    {
+      "id": "TCPLAT-E01",
+      "query": "采 5 秒看看TCP 建连延迟与重传",
+      "expected": "触发 kptools-ebpf-tcplatecy：先决检查 → collect.sh 有界采集 → 按判读表归因"
+    },
+    {
+      "id": "TCPLAT-E02",
+      "query": "这个系统的TCP 建连延迟与重传证据拿出来",
+      "expected": "触发 kptools-ebpf-tcplatecy 并按判读表给结论与路由"
+    }
+  ]
+}

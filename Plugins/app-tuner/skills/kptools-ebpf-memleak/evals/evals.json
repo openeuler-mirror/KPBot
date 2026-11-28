@@ -1,0 +1,15 @@
+{
+  "skill_name": "kptools-ebpf-memleak",
+  "evals": [
+    {
+      "id": "MEMLEA-E01",
+      "query": "采 5 秒看看内存分配泄漏归因",
+      "expected": "触发 kptools-ebpf-memleak：先决检查 → collect.sh 有界采集 → 按判读表归因"
+    },
+    {
+      "id": "MEMLEA-E02",
+      "query": "这个系统的内存分配泄漏归因证据拿出来",
+      "expected": "触发 kptools-ebpf-memleak 并按判读表给结论与路由"
+    }
+  ]
+}
