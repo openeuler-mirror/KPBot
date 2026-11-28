@@ -1,7 +1,7 @@
 {
- "measured_source_commit": "48bf2a64 plus kptools-kvc-report-builder skill (master had drifted +11/+11/+12 from the previously recorded 370/416/484; re-baselined per docs/codex.md)",
- "upstream_commit": "48bf2a64",
- "manifest_skills": 382,
- "installed_skill_documents": 428,
- "source_skill_documents_before_exclusions": 497
+  "measured_source_commit": "upstream edac937f (sra batch; !499 in master) plus kptools-kvc-report-builder",
+  "upstream_commit": "edac937f",
+  "manifest_skills": 390,
+  "installed_skill_documents": 436,
+  "source_skill_documents_before_exclusions": 505
 }
