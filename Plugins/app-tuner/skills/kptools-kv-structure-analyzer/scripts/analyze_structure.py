@@ -241,9 +241,18 @@ def analyze(rows, files, opts):
     gtl_full = sum(1 for t in gtls if t["gtl"] == t["chunk"])
     gtl = None
     if gtls:
+        # 打点覆盖率：全量结论只对"全部 GET 都有可关联打点"成立（P2 检视意见：
+        # 100 次 GET 只有 1 条 GTL 且整段时，不得据此写"每次整段拉取"）
+        coverage = len(gtls) / n_gets if n_gets else None
         gtl = {"n": len(gtls), "full": gtl_full,
                "ratio": gtl_full / len(gtls),
+               "gets_total": n_gets, "coverage": coverage,
                "distinct": Counter(t["gtl"] for t in gtls).most_common(3)}
+        if coverage is not None and coverage < 1.0:
+            res["degraded"].append(
+                f"GET_TOKEN_LEN 打点覆盖不全：{len(gtls)}/{n_gets} 次 get"
+                f"（{coverage:.0%}），未观测 {n_gets - len(gtls)} 次——"
+                "全量性结论只覆盖已观测部分，不得外推为每次整段拉取")
     else:
         res["degraded"].append("GET_TOKEN_LEN 缺失：全量性检查跳过")
     res["nkeys"] = {
@@ -369,9 +378,11 @@ def analyze(rows, files, opts):
     closure_ok = (expected is not None and observed == expected)
     closure_diff = observed - expected if expected is not None else None
 
-    # 闭环失败归因：逐 (rank,req) 对账
+    # 分组对账：逐 (rank,req) 实测 vs 期望——Σ 级闭环相等但组内分布错位
+    # （如各应取 2、实取 1+3，Σ 恰好抵消）在总量检查下不可见，存在错组即暂停定性
     mismatch = []
-    if expected is not None and not closure_ok:
+    n_gets_no_req = sum(1 for g in gets if g["req"] is None)
+    if needs:
         get_keys_map = defaultdict(int)
         for g in gets:
             if g["req"] is not None:
@@ -384,6 +395,10 @@ def analyze(rows, files, opts):
             if obs_k != exp_k:
                 mismatch.append((key[0], key[1], obs_k, exp_k, obs_k - exp_k))
         mismatch.sort(key=lambda t: -abs(t[4]))
+        if n_gets_no_req:
+            res["degraded"].append(
+                f"{n_gets_no_req} 条 GET 缺 req 字段，(rank,req) 分组对账覆盖不全"
+                "——组级差异仅供参考，仅 Σ 级闭环参与判定")
 
     # 判定
     verdict = None
@@ -393,12 +408,33 @@ def analyze(rows, files, opts):
         verdict_evidence.append("缺 NEED_TO_LOAD 与 DELAYING_FREE，无闭环参照")
     elif not closure_ok:
         verdict = "证据不足（闭环失败）"
+    elif mismatch and not n_gets_no_req:
+        # Σ 恰好相等掩盖了组内错位：存在 (rank,req) 级差异即暂停定性
+        verdict = "证据不足（分组对账失败）"
+        verdict_evidence.append(
+            f"{len(mismatch)} 个 (rank,req) 组实测与期望不一致（Σnkeys 总量恰好"
+            "抵消组内错位，见归因表）——复制/分片定性暂停")
     else:
         if pat["multi"] >= 1 and (pat["identical"] + pat["complementary"]) >= 0.8 * pat["multi"]:
-            if pat["identical"] >= pat["complementary"]:
+            if pat["identical"] > 0 and pat["complementary"] > 0:
+                # 实测请求呈现两种模式：分别报告支持率与数量，不按多数票归并
+                verdict = "混合模式（复制形态、分片形态并存）"
+                verdict_evidence.append(
+                    f"复制形态 {pat['identical']}/{pat['multi']}"
+                    f"（{pat['identical'] / pat['multi']:.0%}）、分片形态 "
+                    f"{pat['complementary']}/{pat['multi']}"
+                    f"（{pat['complementary'] / pat['multi']:.0%}）——两种模式均有"
+                    "实测支持，分别报告各自数量，不归并成单一形态")
+            elif pat["identical"] >= pat["complementary"]:
                 verdict = "复制（每 rank 拉全量）"
+                verdict_evidence.append(
+                    f"复制形态支持率 {pat['identical']}/{pat['multi']}"
+                    f"（{pat['identical'] / pat['multi']:.0%}），无分片形态实测支持")
             else:
                 verdict = "分片（合计一份）"
+                verdict_evidence.append(
+                    f"分片形态支持率 {pat['complementary']}/{pat['multi']}"
+                    f"（{pat['complementary'] / pat['multi']:.0%}），无复制形态实测支持")
             if pat["identical_infer"]:
                 verdict_evidence.append(
                     f"{pat['identical_infer']} 个 multi-rank 请求缺 DELAYING_FREE "
@@ -417,7 +453,15 @@ def analyze(rows, files, opts):
             full = sum(math.ceil(d["tokens"] / block_tokens) for d in dfrees)
             rk_med = median(list(rank_keys.values()))
             ratio = rk_med / full if full else None
-            if ratio is not None and 0.98 <= ratio <= 1.02:
+            if len(rank_keys) < 2:
+                # 单 rank 视角：输入看不到其他 rank 的行为，数值对账保留、
+                # 结构判定证据不足（缺跨 rank 证据，不可判复制/分片）
+                verdict = "证据不足（单 rank 视角，缺跨 rank 行为证据）"
+                verdict_evidence.append(
+                    f"仅观测到 {len(rank_keys)} 个 rank 的 GET 且无跨 rank "
+                    "NEED_TO_LOAD 模式——该 rank 的数值对账（block 对账/Σ 比值）"
+                    "见表，复制/分片不可判")
+            elif ratio is not None and 0.98 <= ratio <= 1.02:
                 verdict = "复制（每 rank 拉全量；delaying_free 推断）"
             elif ratio is not None and len(rank_keys) > 1 \
                     and 0.9 / len(rank_keys) <= ratio <= 1.1 / len(rank_keys):
@@ -495,13 +539,34 @@ def analyze(rows, files, opts):
                 f"✗（差 {closure_diff}）")
     else:
         add_row("Σnkeys 总量闭环", "缺参照", f"{observed}", "—（降级）")
+    if needs:
+        if mismatch:
+            add_row("逐 (rank,req) 分组对账", "各组实测 == ⌈need÷块⌉",
+                    f"{len(mismatch)} 组不一致（Σ 恰好抵消掩盖错位）",
+                    "✗（定性暂停）")
+        elif n_gets_no_req:
+            add_row("逐 (rank,req) 分组对账", "各组实测 == ⌈need÷块⌉",
+                    f"覆盖不全（{n_gets_no_req} 条 GET 缺 req）", "—（降级）")
+        else:
+            add_row("逐 (rank,req) 分组对账", "各组实测 == ⌈need÷块⌉",
+                    "全部组一致", "✓")
     add_row("每 rank Σkeys 恒等", f"{len(rank_keys)} rank 全恒等" if rank_equal
             else "各 rank 相等", "各 rank Σkeys 唯一值数 = "
             f"{len(set(rank_keys.values()))}", "✓" if rank_equal else "✗")
     if gtl:
-        add_row("get_token_len 全量性（整段拉取）", "100%",
-               f"{gtl['ratio']:.1%}（{gtl['full']}/{gtl['n']}）",
-               "✓" if gtl["ratio"] == 1.0 else "✗")
+        if (gtl.get("coverage") or 0) == 1.0:
+            add_row("get_token_len 全量性（整段拉取）", "100%",
+                    f"{gtl['ratio']:.1%}（{gtl['full']}/{gtl['n']}）",
+                    "✓" if gtl["ratio"] == 1.0 else "✗")
+        elif gtl["ratio"] == 1.0:
+            add_row("get_token_len 全量性（整段拉取）", "100% 且打点全覆盖",
+                    f"观测内 {gtl['ratio']:.1%}（{gtl['full']}/{gtl['n']}），"
+                    f"覆盖率 {gtl['n']}/{gtl['gets_total']}（{gtl['coverage']:.0%}），"
+                    f"未观测 {gtl['gets_total'] - gtl['n']} 次", "—（降级：打点覆盖不全）")
+        else:
+            add_row("get_token_len 全量性（整段拉取）", "100% 且打点全覆盖",
+                    f"{gtl['ratio']:.1%}（{gtl['full']}/{gtl['n']}），"
+                    f"覆盖率 {gtl['coverage']:.0%}", "✗")
     else:
         add_row("get_token_len 全量性", "100%", "无 GET_TOKEN_LEN 行", "—（降级）")
     add_row("每 token 字节恒定（口径 A 传输栈）", f"±{opts.constancy_tol:.0%}",
@@ -587,9 +652,15 @@ def render_md(res, files, opts):
     L.append("")
     gtl = nk["gtl"]
     if gtl:
-        verdict_txt = ("**每次整段拉取**（get_token_len 恒等于 token_len_chunk）"
-                       if gtl["ratio"] == 1.0 else
-                       f"存在截短 get：全量占比 {gtl['ratio']:.1%}")
+        cov = gtl.get("coverage")
+        if gtl["ratio"] == 1.0 and cov == 1.0:
+            verdict_txt = "**每次整段拉取**（get_token_len 恒等于 token_len_chunk）"
+        elif gtl["ratio"] == 1.0:
+            verdict_txt = (f"观测内全量，但打点覆盖 {gtl['n']}/{gtl['gets_total']}"
+                           f"（{cov:.0%}），未观测 {gtl['gets_total'] - gtl['n']} 次 get"
+                           "——未知部分不计入全量结论")
+        else:
+            verdict_txt = f"存在截短 get：全量占比 {gtl['ratio']:.1%}"
         L.append(f"- get_token_len 全量性：{gtl['full']}/{gtl['n']} 行整段 → {verdict_txt}")
         L.append(f"- get_token_len 取值分布（top）：{', '.join(f'{v}×{c}' for v, c in gtl['distinct'])}")
     L.append("")
@@ -638,14 +709,16 @@ def render_md(res, files, opts):
                  f"互补（Σ ≈ 实测 prompt）{pat['complementary']}（→ 分片形态）；"
                  f"其他 {pat['other']}")
     if rr["expected"] is not None:
-        if rr["closure_ok"]:
+        if rr["closure_ok"] and not rr["mismatch"]:
             closure_txt = "**精确闭环**"
+        elif rr["closure_ok"]:
+            closure_txt = "**Σ 精确闭环，但分组对账失败**（组内错位被 Σ 抵消）"
         else:
             closure_txt = f"**闭环失败**（差 {rr['closure_diff']:+,}）"
         L.append(f"- Σnkeys 闭环：实测 {rr['observed']:,} vs 推导 {rr['expected']:,}"
                  f"（{rr['expected_src']}）→ {closure_txt}")
         if rr["mismatch"]:
-            L.append("  - 闭环失败归因（top 10，rank/req/实测/推导/差值）：")
+            L.append("  - 分组归因（top 10，rank/req/实测/推导/差值）：")
             for rk, req, obs_k, exp_k, diff in rr["mismatch"]:
                 L.append(f"    - rank {rk} req {req}：{obs_k} vs {exp_k}（差 {diff:+d}）")
     else:
@@ -704,19 +777,40 @@ def render_md(res, files, opts):
 
     # 7 结论
     L.append("## 7. 结论\n")
+    # 每 token 字节结论文案：用已算出的恒定性判定，哪个口径超限点名哪个
+    if cal["per_tok_b"] is None:
+        calib_concl = "（单口径降级）"
+    else:
+        viol = []
+        if not cal["a_const"]:
+            viol.append(f"传输栈恒定性超限（最大偏离 {cal['a_const_dev']:.1%}）")
+        if not cal["b_const"]:
+            viol.append(f"元数据栈恒定性超限（最大偏离 {cal['b_const_dev']:.1%}）")
+        if viol:
+            calib_concl = (f"（口径差 {cal['gap']:+.1%}；{'；'.join(viol)}"
+                           "——恒定性失败须先归因，口径差本身非故障）")
+        else:
+            calib_concl = f"（口径差 {cal['gap']:+.1%}，各自恒定）"
+    if nk["gtl"]:
+        gtl_concl = f"get_token_len 全量性 {nk['gtl']['ratio']:.0%}"
+        if (nk["gtl"].get("coverage") or 0) < 1.0:
+            gtl_concl += (f"（打点覆盖 {nk['gtl']['n']}/{nk['gtl']['gets_total']}，"
+                          f"未观测 {nk['gtl']['gets_total'] - nk['gtl']['n']} 次）")
+        gtl_concl += "。"
+    else:
+        gtl_concl = "get_token_len 缺失。"
     concl = [
         f"- 层级：1 get（众数 {hier['nkeys_mode']} keys）→ 1 key = {bt} token "
         f"× {fmt_bytes(hier['per_tok_a'])}/token = {fmt_bytes(hier['per_key_a'])}"
         f"→ 单 get ≈ {fmt(hier['mode_get_frames'], ',.0f')} 个 "
         f"{opts.frame_bytes // 1024}KB 帧。",
-        f"- nkeys：众数 {hier['nkeys_mode']} / 均值 {nk['mean']:.1f}；"
-        + (f"get_token_len 全量性 {nk['gtl']['ratio']:.0%}。"
-           if nk["gtl"] else "get_token_len 缺失。"),
+        f"- nkeys：众数 {hier['nkeys_mode']} / 均值 {nk['mean']:.1f}；" + gtl_concl,
         f"- 每 token 字节：传输栈 {fmt_bytes(hier['per_tok_a'])}"
-        + (f" / 元数据栈 {fmt_bytes(cal['per_tok_b'])}（口径差 {cal['gap']:+.1%}，各自恒定）"
-           if cal["per_tok_b"] is not None else "（单口径降级）") + "。",
+        + (f" / 元数据栈 {fmt_bytes(cal['per_tok_b'])}{calib_concl}"
+           if cal["per_tok_b"] is not None else calib_concl) + "。",
         f"- rank 对账判定：**{rr['verdict']}**（Σnkeys "
-        + (f"精确闭环 {rr['observed']:,}" if rr["closure_ok"] else "闭环失败") + "）。",
+        + (f"精确闭环 {rr['observed']:,}" if rr["closure_ok"] else "闭环失败")
+        + ("，分组对账失败" if rr["mismatch"] else "") + "）。",
     ]
     if br["n_total"]:
         concl.append(f"- block 对账：{br['n_ok']}/{br['n_total']} 条通过"

@@ -89,6 +89,7 @@ def run_clean(tmp):
               f"聚合比应 4:1（token 与字节一致），实际 {c['token_ratio']}/{c['byte_ratio']}")
     # get_token_len 全量性
     check(res["nkeys"]["gtl"]["ratio"] == 1.0, "get_token_len 全量性应 100%")
+    check(res["nkeys"]["gtl"]["coverage"] == 1.0, "clean 打点覆盖率应 100%")
     # block 对账全过，锚例档值
     br = res["block_recon"]
     check(br["n_total"] == 42 and br["n_ok"] == 42,
@@ -106,6 +107,9 @@ def run_clean(tmp):
                 "block 对账", "结构闭环对账表", "结论", "方向口径注"):
         check(sec in md, f"报告缺章节: {sec}")
     check("不可跨方向外推" in md, "方向口径注缺关键句")
+    per_tok_line = [ln for ln in md.split("## 7. 结论")[1].splitlines()
+                    if "每 token 字节" in ln][0]
+    check("各自恒定" in per_tok_line, "clean §7 两栈恒定时应写各自恒定")
     return path
 
 
@@ -159,6 +163,14 @@ def run_jitter_caliber(tmp):
           f"口径 B 恒定性失败必须检出，实际 dev={cal['b_const_dev']}")
     check(cal["a_const"], "口径 A 应仍恒定（注入只砸 lookup）")
     check("✗" in md, "报告必须呈现口径 B 恒定性 ✗")
+    # 检视意见回归：§7 结论须用已算出的 a_const/b_const，点名超限口径，
+    # 不得只要有口径 B 就写"各自恒定"
+    per_tok_line = [ln for ln in md.split("## 7. 结论")[1].splitlines()
+                    if "每 token 字节" in ln][0]
+    check("元数据栈恒定性超限" in per_tok_line,
+          f"§7 应点名元数据栈恒定性超限，实际 {per_tok_line}")
+    check("各自恒定" not in per_tok_line,
+          f"口径 B 超限时 §7 不得写各自恒定，实际 {per_tok_line}")
 
 
 def run_cli_smoke(tmp, clean_path):
@@ -253,6 +265,117 @@ def run_degenerate_inputs(tmp):
             raise AssertionError(f"degenerate: {flag}=0 应被拒绝（除零防护）")
 
 
+def run_mixed_modes(tmp):
+    """检视意见回归：复制形态与分片形态各有实测支持时，分别报告两种模式的
+    支持率与数量、判混合模式，不按多数票（更不按相等票优先复制）归并单一形态。"""
+    path = os.path.join(tmp, "mixed_mode_prefill.log")
+    lines = []
+    # req1：复制形态（各 rank need 相同 == df tokens）
+    for rank in (0, 1):
+        lines.append(f"[KVC][NEED_TO_LOAD] ts=1.0 rank={rank} req=1 tokens=256")
+        lines.append(f"[KVC][M_STORE_GET] ts=1.1 rank={rank} req=1 keys=2 "
+                     "size_mb=22.4 cost_ms=2.0")
+    lines.append("[KVC][DELAYING_FREE] ts=1.2 req=1 blocks=2 tokens=256")
+    # req2：分片形态（互补，Σ rank need == df tokens）
+    lines.append("[KVC][NEED_TO_LOAD] ts=1.3 rank=0 req=2 tokens=250")
+    lines.append("[KVC][M_STORE_GET] ts=1.4 rank=0 req=2 keys=2 size_mb=22.4 cost_ms=2.0")
+    lines.append("[KVC][NEED_TO_LOAD] ts=1.3 rank=1 req=2 tokens=262")
+    lines.append("[KVC][M_STORE_GET] ts=1.4 rank=1 req=2 keys=3 size_mb=33.6 cost_ms=3.0")
+    lines.append("[KVC][DELAYING_FREE] ts=1.5 req=2 blocks=4 tokens=512")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    res, md = load_and_analyze(path)
+    rr = res["rank_recon"]
+    check(rr["closure_ok"], f"混合两请求应精确闭环，实际差 {rr['closure_diff']}")
+    check(rr["pattern"]["identical"] == 1 and rr["pattern"]["complementary"] == 1,
+          f"两形态应各 1 票，实际 {rr['pattern']}")
+    check(rr["verdict"].startswith("混合模式"),
+          f"两形态并存应判混合模式，实际 {rr['verdict']}")
+    check("复制形态 1/2" in md and "分片形态 1/2" in md,
+          "报告应分别呈现两种模式的支持率与数量")
+
+
+def run_group_misallocation(tmp):
+    """检视意见回归：Σ 恰好抵消的组内错位（应取 2+2、实取 1+3）不得静默通过
+    总量闭环判复制——逐 (rank,req) 分组对账失败即暂停定性并归因。"""
+    path = os.path.join(tmp, "group_mis_prefill.log")
+    lines = [
+        "[KVC][NEED_TO_LOAD] ts=1.0 rank=0 req=1 tokens=256",
+        "[KVC][NEED_TO_LOAD] ts=1.0 rank=1 req=1 tokens=256",
+        # 组内错位：rank0 实取 1、rank1 实取 3，Σ = 4 == 期望 2+2
+        "[KVC][M_STORE_GET] ts=1.1 rank=0 req=1 keys=1 size_mb=11.2 cost_ms=1.0",
+        "[KVC][M_STORE_GET] ts=1.2 rank=1 req=1 keys=3 size_mb=33.6 cost_ms=3.0",
+        "[KVC][DELAYING_FREE] ts=1.5 req=1 blocks=2 tokens=256",
+    ]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    res, md = load_and_analyze(path)
+    rr = res["rank_recon"]
+    check(rr["closure_ok"] and rr["observed"] == 4,
+          "Σ 级闭环应恰好通过（4==4，错位被 Σ 抵消的形态）")
+    check(len(rr["mismatch"]) == 2,
+          f"(rank,req) 分组对账应列出 2 组不一致，实际 {rr['mismatch']}")
+    check("分组对账失败" in rr["verdict"],
+          f"组内错位应判证据不足（分组对账失败），实际 {rr['verdict']}")
+    check(not rr["verdict"].startswith("复制"), "组内错位不得判复制")
+    check("分组归因" in md and "Σ 精确闭环，但分组对账失败" in md,
+          "报告应呈现分组失败与归因表")
+
+
+def run_single_rank_no_needs(tmp):
+    """检视意见回归：单 rank GET + 该请求 DELAYING_FREE、缺 NEED_TO_LOAD 时，
+    数值对账保留，结构判定证据不足（缺跨 rank 行为证据），不判复制。"""
+    path = os.path.join(tmp, "single_rank_prefill.log")
+    lines = [
+        "[KVC][M_STORE_GET] ts=1.0 rank=0 req=1 keys=2 size_mb=22.4 cost_ms=2.0",
+        "[KVC][DELAYING_FREE] ts=1.5 req=1 blocks=2 tokens=256",
+    ]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    res, md = load_and_analyze(path)
+    rr = res["rank_recon"]
+    check(rr["closure_ok"] and rr["observed"] == 2,
+          "单 rank Σ 对账（delaying_free × 1 rank）应通过")
+    check(rr["verdict"].startswith("证据不足") and "单 rank" in rr["verdict"],
+          f"单 rank 视角应判证据不足，实际 {rr['verdict']}")
+    check("block 对账" in md, "该 rank 的数值对账（block 对账）应保留呈现")
+
+
+def run_gtl_partial_coverage(tmp):
+    """检视意见回归：GET_TOKEN_LEN 打点覆盖不全（2 次 GET、1 条打点）时，
+    观测内全量不得外推为"每次整段拉取"，全量性降级标注已观测/未观测量。"""
+    path = os.path.join(tmp, "gtl_partial_prefill.log")
+    lines = [
+        "[KVC][M_STORE_GET] ts=1.0 rank=0 req=1 keys=1 size_mb=11.2 cost_ms=1.0",
+        "[KVC][M_STORE_GET] ts=1.1 rank=0 req=2 keys=1 size_mb=11.2 cost_ms=1.0",
+        "[KVC][GET_TOKEN_LEN] ts=1.0 rank=0 req=1 token_len_chunk=128 get_token_len=128",
+    ]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    res, md = load_and_analyze(path)
+    gtl = res["nkeys"]["gtl"]
+    check(gtl and gtl["ratio"] == 1.0 and abs(gtl["coverage"] - 0.5) < 1e-9,
+          f"观测内全量但覆盖率应 1/2，实际 {gtl}")
+    check("**每次整段拉取**" not in md, "覆盖不全不得给全量结论")
+    check("未观测 1 次 get" in md, "报告应标注未观测数量")
+    check("降级：打点覆盖不全" in md, "对账表应降级标注覆盖率")
+    check("打点覆盖 1/2" in md, "结论应呈现覆盖率")
+
+
+def run_gen_param_guard(tmp):
+    """检视意见回归：--max-keys-per-get<=0 必须在进入生成循环前被拒绝
+    （0 使 chunk_keys 死循环、负数使剩余 key 数不减反增）。"""
+    for bad in ("0", "-3"):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(HERE, "gen_synth_logs.py"),
+             os.path.join(tmp, f"bad_gen_{bad.replace('-', 'n')}.log"),
+             "--max-keys-per-get", bad],
+            capture_output=True, text=True, encoding="utf-8", timeout=30)
+        check(proc.returncode != 0, f"--max-keys-per-get {bad} 应被拒绝")
+        check("max-keys-per-get" in (proc.stderr + proc.stdout),
+              f"拒绝信息应点名参数，实际 {(proc.stderr + proc.stdout)[-200:]}")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="kvc_struct_regr_") as tmp:
         clean_path = run_clean(tmp)
@@ -263,6 +386,11 @@ def main():
         run_cli_smoke(tmp, clean_path)
         run_degenerate_inputs(tmp)
         run_no_df_equal_split(tmp)
+        run_mixed_modes(tmp)
+        run_group_misallocation(tmp)
+        run_single_rank_no_needs(tmp)
+        run_gtl_partial_coverage(tmp)
+        run_gen_param_guard(tmp)
     print("ALL REGRESSION CHECKS PASSED")
 
 

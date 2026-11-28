@@ -93,6 +93,16 @@ def main():
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
+    # chunk_keys 以 keys>0 为循环终止条件：max-keys-per-get<=0 时剩余 key 数
+    # 不减反增，列表持续扩展直至内存耗尽——进生成循环前必须校验（检视意见）
+    if args.max_keys_per_get < 1:
+        raise SystemExit("--max-keys-per-get 必须为正整数（>=1）：0 使 chunk_keys "
+                         "死循环、负数使剩余 key 数不减反增")
+    if args.block_tokens < 1 or args.local_tokens < 1:
+        raise SystemExit("--block-tokens/--local-tokens 必须为正整数（>=1，除零防护）")
+    if args.ranks < 1:
+        raise SystemExit("--ranks 必须为正整数（>=1）")
+
     rng = random.Random(args.seed)
     bt = args.block_tokens
     per_key_a = args.per_tok_a * bt           # 口径 A 每 key 字节
