@@ -215,6 +215,7 @@ def run_probe_invalid_lines(tmp):
     rows.append("[KVC][M_STORE_GET] ts=9 rank=0 keys=3 size_mb=0 cost_ms=5.0")
     rows.append("[KVC][M_STORE_GET] ts=10 rank=1 keys=3 size_mb=-5.0 cost_ms=5.0")
     rows.append("[KVC][M_STORE_GET] ts=11 rank=2 keys=3 size_mb=90.0 cost_ms=0")
+    rows.append("[KVC][M_STORE_GET] ts=12 rank=3 keys=-3 size_mb=90.0 cost_ms=5.0")
     write_level(root, "conc4", rows)
     write_level(root, "conc8", rows)
     levels, cross = ac.analyze(root, OptsWithDefaults())  # 不得抛 ValueError
@@ -222,6 +223,7 @@ def run_probe_invalid_lines(tmp):
         check(lv["n"] == 6, f"{lv['name']} 有效行应为 6，实际 {lv['n']}")
     warn = "\n".join(cross["warnings"])
     check("跳过" in warn and "非法打点" in warn, f"warnings 必须记录跳过行: {warn}")
+    check("keys ≤ 0" in warn, f"负 keys 跳过必须进 warnings（检视意见：负值喂假绿）: {warn}")
     md = ac.render_md(root, levels, cross, OptsWithDefaults())
     check("跳过" in md, "报告必须显示跳过提示")
 
@@ -267,17 +269,21 @@ def run_probe_mixed_keys(tmp):
     write_level(root, "conc8", rows8)
     levels, cross = ac.analyze(root, OptsWithDefaults())
     pooled, b = cross["pooled"], cross["boundary"]
+    # 核心断言：池化 per-key 同源配对（错位配对会得到 ~5.0）
     check(pooled.get("perkey_slope") is not None
           and abs(pooled["perkey_slope"] - 0.889) / 0.889 < 0.05,
           f"池化每 key 斜率应 ≈0.889（同源配对，错位配对会得到 ~5.0），"
           f"实际 {pooled.get('perkey_slope')}")
-    check(b is not None and abs(b["perkey_mb_med"] - 12.0) < 0.01,
-          f"perkey_mb_med 应 ≈12 MB/key，实际 {b and b['perkey_mb_med']}")
+    # 本构造的池化固定项为负（conc4 截距 -48 与 conc8 混合）——符号护栏
+    # 应把分界标记为不适用，而不是渲染负值分界（检视意见 R5）
+    check(b is not None and b.get("inapplicable"),
+          f"负池化固定项时分界应标记不适用（模型不收敛为两段式），实际 {b}")
     warn = "\n".join(cross["warnings"])
     check("池化 per-key 拟合只用含 keys 字段的 30/60 行" in warn,
           f"缺 keys 行剔除必须进 warnings，实际: {warn}")
     md = ac.render_md(root, levels, cross, OptsWithDefaults())
     check("两工作区分界" in md, "mixed-keys 报告应完整渲染")
+    check("分界不适用" in md, "负固定项分界必须降级呈现")
 
 
 def run_probe_streams_none_guard(tmp):
@@ -510,6 +516,35 @@ def run_probe_gen_overwrite_guard(tmp):
     check(proc.returncode == 0, "--force 应允许覆盖")
 
 
+def run_probe_negative_boundary(tmp):
+    """P3 探针（检视意见）：负截距是线性拟合常态（非脏数据），此时分界 =
+    固定项 ÷ 每 key 斜率为负——不得渲染「分界 ≈ -39.9 keys ≈ -16 MB」垃圾结论，
+    §4 降级"分界不适用"、§6 不输出两工作区区间。"""
+    def check(cond, msg):
+        if not cond:
+            raise AssertionError("neg-boundary: " + msg)
+
+    root = os.path.join(tmp, "neg_boundary")
+    for name in ("conc4", "conc8"):
+        rows = [f"[KVC][M_STORE_GET] ts={i * 0.5:.6f} rank={i % 4} keys={i + 1} "
+                 f"size_mb={(i + 1) * 20.0:.2f} cost_ms={0.5 * (i + 1) * 20.0 - 8:.3f}"
+                for i in range(60)]
+        write_level(root, name, rows)
+    levels, cross = ac.analyze(root, OptsWithDefaults())
+    check(cross["formula"]["holds"],
+          f"构造数据应公式成立（负截距不影响公式本身），实际 {cross['formula']['verdict']}")
+    b = cross["boundary"]
+    check(b is not None and b.get("inapplicable"),
+          f"负固定项分界应标记不适用，实际 {b}")
+    md = ac.render_md(root, levels, cross, OptsWithDefaults())
+    check("分界不适用" in md, "§4 必须降级为分界不适用")
+    check("分界 = 固定项" not in md, "不得渲染分界公式行（负值分界）")
+    check("大批量区（单条 > -" not in md, "不得出现负值区间边界")
+    concl_txt = md.split("## 6")[1]
+    check("带宽敏感还是时延敏感" not in concl_txt,
+          "§6 不得基于不适用分界输出两工作区结论")
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="kvc_regr_") as tmp:
         clean_root = run_clean(tmp)
@@ -527,6 +562,7 @@ def main():
         run_probe_zero_window(tmp)
         run_probe_mixed_calibers(tmp)
         run_probe_gen_overwrite_guard(tmp)
+        run_probe_negative_boundary(tmp)
     print("ALL REGRESSION CHECKS PASSED")
 
 

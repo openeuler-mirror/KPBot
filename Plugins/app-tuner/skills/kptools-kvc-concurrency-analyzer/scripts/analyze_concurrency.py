@@ -108,7 +108,9 @@ def rel_dev(vals, center):
 
 def parse_log_file(path):
     """解析打点行。size_mb/cost_ms 必须为正（log 桶与带宽除法的前提），
-    非法行跳过并计数（返回 (rows, skipped)），不让单行脏数据杀死全分析。"""
+    keys 字段在场时也必须为正（检视意见：负 keys 会喂出负 per-key 中位的
+    「公式判定：成立」假绿），非法行跳过并计数（返回 (rows, skipped)），
+    不让单行脏数据杀死全分析。"""
     rows = []
     skipped = 0
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -117,6 +119,9 @@ def parse_log_file(path):
             if "ts" not in kv or "size_mb" not in kv or "cost_ms" not in kv:
                 continue
             if not (kv["size_mb"] > 0 and kv["cost_ms"] > 0):
+                skipped += 1
+                continue
+            if "keys" in kv and kv["keys"] <= 0:
                 skipped += 1
                 continue
             rows.append({
@@ -432,13 +437,23 @@ def analyze_cross(levels, opts):
     res["pooled"] = pooled
 
     boundary = None
-    if pooled.get("fixed") and pooled.get("perkey_slope"):
+    if pooled.get("fixed") is not None and pooled.get("perkey_slope") is not None:
         if r2_low:
             # 模型解释不了单条耗时（R² 低于门槛）时分界推导暂停（检视意见）：
             # 分界 = 固定项 ÷ 每 key 斜率，两个输入都来自低解释力拟合
             res["warnings"].append(
                 f"两工作区分界暂停推导：{', '.join(r2_low)} 档 R² < {opts.r2_tol}，"
                 "模型无法解释单条耗时")
+        elif pooled["fixed"] <= 0 or pooled["perkey_slope"] <= 0:
+            # 符号护栏（检视意见）：负截距/负斜率是线性拟合常态（非脏数据），
+            # 此时"固定项 ÷ 每 key 斜率"无物理意义——不得渲染成
+            # 「分界 ≈ -39.9 keys ≈ -16 MB」类垃圾结论
+            reason = (f"固定项 {pooled['fixed']:.2f} ms / 每 key 斜率 "
+                      f"{pooled['perkey_slope']:.3f} ms/key 非正——模型不收敛为"
+                      "两段式（负截距时大批量区同样随传输量线性增长），"
+                      "分界不适用")
+            boundary = {"inapplicable": reason}
+            res["warnings"].append("两工作区分界不适用：" + reason)
         else:
             b_keys = pooled["fixed"] / pooled["perkey_slope"]
             perkey_mb_med = median([r["size_mb"] / r["keys"] for r in keys_rows]) \
@@ -694,7 +709,12 @@ def render_md(root, levels, cross, opts):
     # 4 两工作区分界
     L.append("## 4. 两工作区分界\n")
     b = cross["boundary"]
-    if b:
+    if b and b.get("inapplicable"):
+        # 符号护栏（检视意见）：负固定项/负斜率时分界无物理意义——
+        # 不得渲染出「分界 ≈ -39.9 keys」类负值区间结论
+        L.append(f"（两工作区分界不适用：{b['inapplicable']}——本节跳过，"
+                 "不得把负值分界当作区间边界解读）")
+    elif b:
         toks = f" ≈ {b['tokens']:.0f} token" if b["tokens"] else ""
         L.append(f"分界 = 固定项 {fmt(b['fixed_ms'], '.2f')} ms ÷ 每 key 斜率 "
                  f"{fmt(b['perkey_slope'], '.3f')} ms/key ≈ **{b['keys']:.1f} keys**"
@@ -790,7 +810,7 @@ def render_md(root, levels, cross, opts):
                      "继续加并发前先核对平台成因。")
     elif len(levels) >= 2:
         concl.append("聚合吞吐未封顶，继续加并发仍有收益空间。")
-    if b and cross["formula"]["holds"]:
+    if b and not b.get("inapplicable") and cross["formula"]["holds"]:
         toks = f" ≈ {b['tokens']:.0f} token" if b["tokens"] else ""
         concl.append(f"带宽敏感还是时延敏感：**大批量区（> {b['mb']:.0f} MB{toks}）带宽敏感；"
                      f"小批量区（< {b['mb']:.0f} MB）固定项主导**——两工作区分开说话。")
@@ -823,7 +843,7 @@ def analyze(root, opts):
     cross = analyze_cross({k: v for k, v in levels.items()}, opts)
     for name, cnt in skipped_total.items():
         cross["warnings"].append(
-            f"{name} 跳过 {cnt} 行非法打点（size_mb/cost_ms ≤ 0），不参与任何统计")
+            f"{name} 跳过 {cnt} 行非法打点（size_mb/cost_ms/keys ≤ 0），不参与任何统计")
     return levels, cross
 
 
