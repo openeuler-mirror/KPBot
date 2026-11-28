@@ -1,0 +1,20 @@
+{
+  "skill_name": "kptools-ascend-profiling-timeline-align",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {"id": "EQ-01", "prompt": "host 和 device 的时间戳差多少", "should_trigger": true},
+    {"id": "EQ-02", "prompt": "这两个时钟有没有漂移，drift 多少 ppm", "should_trigger": true},
+    {"id": "EQ-03", "prompt": "把多个 rank 的时间轴对齐到 rank0", "should_trigger": true},
+    {"id": "EQ-04", "prompt": "对齐后的残差和置信度是多少", "should_trigger": true},
+    {"id": "EQ-05", "prompt": "对齐前后 Free 窗口覆盖会变吗", "should_trigger": true},
+    {"id": "EQ-06", "prompt": "用 profiler_info 的 syscnt 偏移校验时间轴", "should_trigger": true},
+    {"id": "EQ-07", "prompt": "dequeue 到设备任务开始的延迟分布", "should_trigger": true},
+    {"id": "EQ-08", "prompt": "每个 Free 窗口的前一个算子是什么", "should_trigger": false, "note": "routes to free-prev-op (T5-1)"},
+    {"id": "EQ-09", "prompt": "Free 时间应该归到 host_busy 还是 sync_wait", "should_trigger": false, "note": "routes to compare-free (T5-4)"},
+    {"id": "EQ-10", "prompt": "这段空闲时 host 在跑哪个模块", "should_trigger": false, "note": "routes to free-function-behavior (T5-5)"},
+    {"id": "EQ-11", "prompt": "多流和多个 rank 的 straggler 分析", "should_trigger": false, "note": "routes to multi-rank-stream (T5-14)"},
+    {"id": "EQ-12", "prompt": "优化前后两份 trace 的 Free 对比", "should_trigger": false, "note": "two-trace comparison routes to compare-hub"},
+    {"id": "EQ-13", "prompt": "这份 trace 有哪些 Free 窗口", "should_trigger": false, "note": "routes to free-windows (T5-0)"}
+  ]
+}
