@@ -1,0 +1,23 @@
+id: rocksdb-tcmalloc-optimization
+name: rocksdb-tcmalloc-optimization
+version: 1.0.0
+description: 对已定位 malloc/free 热点的 RocksDB 实例，执行 tcmalloc 安装、LD_PRELOAD 注入、A/B 验证与回退。
+resources:
+  - SKILL.md
+  - scripts
+  - evals
+supervisor:
+  action: optimize
+  inputs:
+    - name: bottleneck_conclusion
+      contract: rocksdb-bottleneck/v1
+      required: false
+    - name: target_pid
+      required: false
+  outputs:
+    - name: optimization_report
+      contract: rocksdb-tcmalloc-optimization-result/v1
+      path: tcmalloc_optimization.json
+capabilities:
+  - id: rocksdb.malloc.optimize
+    contract: rocksdb-tcmalloc-optimization/v1
