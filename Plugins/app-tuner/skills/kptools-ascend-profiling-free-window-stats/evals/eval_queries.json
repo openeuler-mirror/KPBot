@@ -1,0 +1,90 @@
+{
+  "skill_name": "kptools-ascend-profiling-free-window-stats",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "Free 窗口的时长分布和 p50/p95/p99 是多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "按五分类分别统计 Free 窗口的时长分布",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "Free 时长直方图和长短窗口占比",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "Free 窗口有没有周期性，做一下自相关",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "把 Free 窗口按时长聚类，看看有几种形态",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "Free 的 Pareto 集中度和 Gini 是多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "最长的那批 Free 窗口 Top-N 是哪些",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "把 Free 窗口归类成下发/通信/H2D/AICPU/else 并解释原因",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-classify (T5-4)"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "先给我这份 trace 的 Free 窗口列表",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-windows (T5-0)"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "这些空白 Free 是采样缺口还是时钟偏移",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-blank-free (T5-6)"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "分析 HCCL wait/transit/sync 和 rank skew",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-comm-bottleneck (T5-8)"
+    },
+    {
+      "id": "EQ-12",
+      "prompt": "下发延迟 p95 和 acl_thread 阻塞点",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-dispatch-bottleneck (T5-10)"
+    },
+    {
+      "id": "EQ-13",
+      "prompt": "H2D 拷贝带宽和 copy engine 争用",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-h2d-bottleneck (T5-9)"
+    },
+    {
+      "id": "EQ-14",
+      "prompt": "优化前后两份 trace 的 Free 分布对比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-hub"
+    },
+    {
+      "id": "EQ-15",
+      "prompt": "把空窗前后算子串成因果链和关键路径",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-causal-chain (T5-13)"
+    }
+  ]
+}
