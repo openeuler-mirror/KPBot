@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "upstream bf688e47 (kpbot-milestone-gantt merged) plus kptools-kvc-engine-log-collect",
-  "upstream_commit": "bf688e4702e1257008b365ea4c3e7257c28a4a71",
-  "manifest_skills": 371,
-  "installed_skill_documents": 417,
-  "source_skill_documents_before_exclusions": 480
+  "measured_source_commit": "upstream d5731d17 (mysql/gaia/sandbox/layerwise batch) plus kptools-kvc-engine-log-collect",
+  "upstream_commit": "d5731d17",
+  "manifest_skills": 384,
+  "installed_skill_documents": 430,
+  "source_skill_documents_before_exclusions": 499
 }
