@@ -145,15 +145,73 @@ function csvValue(value) {
 // ── CubeVmm 软脏页证据解析 ─────────────────────────────────────────────
 // 证据行来自 hypervisor/vmm/src/soft_dirty.rs 与 memory_manager.rs（措辞见
 // SKILL.md 契约表）；regex 不锚定行首，容忍时间戳/级别等行前缀。
+// clear_refs 行不带实例 ID 与时间戳（vmm 日志器只写消息体），其归属采用
+// "save→clear_refs 一一配对"假设 + 交错序守卫：相邻 save 之间出现 ≥2 条
+// clear_refs 即判定外部周期插进了 save→clear_refs 敞口（clear_refs 的 PTE
+// 遍历本身耗时数十至数百 ms），撤销暂挂、把涉事周期标记 contaminated
+//（clear 指标降级不计入）、交错值计入 advisory——绝不静默 LIFO 错挂。
 function parseVmmCycles(vmmText) {
   const lines = vmmText.split("\n");
   const cycles = [];
+  const contaminated = new Set();
+  const interleavedClearRefs = [];
   let open = null;
   let sawNotArmed = true; // 首个周期之前没有 armed 证据，默认按未武装处理
   let fallbackDisarmCount = 0;
   let fastRestoreCount = 0;
   let slowRestoreCount = 0;
-  let orphanClearRefsUs = [];
+  let orphanClearRefsMs = [];
+  // 交错守卫窗口状态：自最近一次 save 收尾以来的 clear 值与暂挂目标
+  let windowClears = [];
+  let windowGuardFired = false;
+  let tentativeTarget = null;
+
+  const markContaminated = (cycle) => {
+    if (cycle != null) contaminated.add(cycle);
+  };
+
+  const closeWindow = () => {
+    // 新 save 收尾即开新窗口；上一窗口若只有单条 clear，其暂挂视为确认
+    //（良构流每 save 恰跟一条 clear）
+    windowClears = [];
+    windowGuardFired = false;
+    tentativeTarget = null;
+  };
+
+  const handleClearLine = (ms) => {
+    if (windowClears.length === 0) {
+      windowClears.push(ms);
+      // 暂挂到最近一个 post_save 为空的已收尾周期；若交错守卫随后触发再撤销
+      for (let index = cycles.length - 1; index >= 0; index -= 1) {
+        if (cycles[index].post_save_clear_refs_ms == null) {
+          tentativeTarget = cycles[index];
+          break;
+        }
+      }
+      if (tentativeTarget) tentativeTarget.post_save_clear_refs_ms = ms;
+      else orphanClearRefsMs.push(ms);
+      return;
+    }
+    // 守卫触发：相邻 save 之间出现第二条 clear —— 无法区分两条各属哪个周期
+    if (!windowGuardFired) {
+      windowGuardFired = true;
+      if (tentativeTarget) {
+        tentativeTarget.post_save_clear_refs_ms = null;
+        markContaminated(tentativeTarget);
+        // 两条 clear 可能分属"暂挂目标"与其前一个已收尾周期，两者都标记
+        const index = cycles.indexOf(tentativeTarget);
+        if (index > 0) markContaminated(cycles[index - 1]);
+      } else {
+        // 首条进了 orphan（无可挂周期）：涉事面为最近两个已收尾周期
+        if (cycles.length > 0) markContaminated(cycles[cycles.length - 1]);
+        if (cycles.length > 1) markContaminated(cycles[cycles.length - 2]);
+      }
+      // 撤销的第一条同样计入 advisory
+      interleavedClearRefs.push(windowClears[0]);
+    }
+    interleavedClearRefs.push(ms);
+    tentativeTarget = null;
+  };
 
   const newCycle = (path, statsLine) => {
     open = {
@@ -167,6 +225,7 @@ function parseVmmCycles(vmmText) {
       written_bytes: null,
       target_path: null,
       post_save_clear_refs_ms: null,
+      contaminated: false,
     };
   };
 
@@ -213,28 +272,26 @@ function parseVmmCycles(vmmText) {
       open.target_path = saved[2].trim().replace(/^"|"$/g, "");
       cycles.push(open);
       open = null;
+      closeWindow();
       continue;
     }
 
     const clear = line.match(/soft-dirty: clear_refs\(4\) took (\d+) us/);
     if (clear) {
-      const ms = Number(clear[1]) / 1000;
-      // clear_refs 发生在 save 之后（首个周期为 arm、稳态为 re-arm）：
-      // 归属到最近一次已收尾的周期；周期尚未开始时记为孤儿样本
-      if (cycles.length > 0 && cycles[cycles.length - 1].post_save_clear_refs_ms == null) {
-        cycles[cycles.length - 1].post_save_clear_refs_ms = ms;
-      } else {
-        orphanClearRefsUs.push(ms);
-      }
+      handleClearLine(Number(clear[1]) / 1000);
     }
   }
+
+  for (const cycle of contaminated) cycle.contaminated = true;
 
   return {
     cycles,
     fast_restore_count: fastRestoreCount,
     slow_restore_count: slowRestoreCount,
     fallback_disarm_count: fallbackDisarmCount,
-    orphan_clear_refs_ms: orphanClearRefsUs,
+    orphan_clear_refs_ms: orphanClearRefsMs,
+    interleaved_clear_refs_ms: interleavedClearRefs,
+    contaminated_cycle_count: contaminated.size,
   };
 }
 
@@ -885,6 +942,10 @@ const vmmSnapshot = {
   slow_restore_count: vmmParsed.slow_restore_count,
   fallback_disarm_count: vmmParsed.fallback_disarm_count,
   orphan_clear_refs_ms: vmmParsed.orphan_clear_refs_ms,
+  // 交错序守卫信号：相邻 save 之间出现 ≥2 条 clear_refs 时，涉事周期标记
+  // contaminated（clear 指标降级不计入），交错值进 advisory——不静默 LIFO 错挂
+  interleaved_clear_refs_ms: vmmParsed.interleaved_clear_refs_ms,
+  contaminated_cycle_count: vmmParsed.contaminated_cycle_count,
   cycles: vmmParsed.cycles,
 };
 

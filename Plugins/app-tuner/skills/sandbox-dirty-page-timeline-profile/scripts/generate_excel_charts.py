@@ -175,6 +175,8 @@ def write_vmm_sheet(wb, data):
         ("slow_restore_count", vmm.get("slow_restore_count", "")),
         ("fallback_disarm_count", vmm.get("fallback_disarm_count", "")),
         ("orphan_clear_refs_ms", vmm.get("orphan_clear_refs_ms", [])),
+        ("interleaved_clear_refs_count", len(vmm.get("interleaved_clear_refs_ms") or [])),
+        ("contaminated_cycle_count", vmm.get("contaminated_cycle_count", "")),
         ("", ""),
         ("bpftrace clear_refs kernel samples", (data.get("bpftrace") or {}).get("clear_refs_kernel_samples", "")),
     ]

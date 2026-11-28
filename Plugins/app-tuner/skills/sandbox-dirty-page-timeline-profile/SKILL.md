@@ -36,8 +36,8 @@ SnapshotVm、ResumeVm、persist-snapshot 等）。将这些子阶段耗时统计
 本 skill 是 `sandbox-timeline-profile`（创建）与 `sandbox-rollback-timeline-profile`
 （回滚）的脏页快照孪生版本：
 
-- **采集机制相同**：日志偏移切割（offsets-before/after + `tail -c +offset`）、host 100ms
-  采样、bpftrace、进程快照。
+- **采集机制相同**：字节偏移切割（offsets-before/after + `dd iflag=skip_bytes,count_bytes`，
+  增量精确截断到字节）、host 100ms 采样、bpftrace、进程快照。
 - **基准不同**：创建用 cube-bench（并发 create）；回滚用
   `bench_rollback_concurrency.py`（并发 rollback，`-d` 脏页注入）；本 skill 用
   `bench_snapshot_dirty.py`（单沙箱脏页量扫描：建沙箱 → guest 写 N MB 到 /dev/shm →
@@ -56,7 +56,7 @@ SnapshotVm、ResumeVm、persist-snapshot 等）。将这些子阶段耗时统计
 
 | vmm.log 行（节选） | 含义 | 归因用途 |
 |---|---|---|
-| `soft-dirty: clear_refs(4) took N us` | 写 `/proc/self/clear_refs` 遍历全部 PTE | 固定停顿，与脏页量无关，大 guest 上是快照停顿主项 |
+| `soft-dirty: clear_refs(4) took N us` | 写 `/proc/self/clear_refs` 遍历全部 PTE | 固定停顿，与脏页量无关，大 guest 上是快照停顿主项；该行不带实例 ID，按 save→clear 一一配对归属，相邻 save 之间出现 ≥2 条 clear 时判定交错序：涉事周期标记 contaminated（clear 指标降级）、交错值计入 advisory，不静默 LIFO 错挂 |
 | `Soft-dirty: tracker not yet armed, ...` | 本窗口未武装 → 走 PagemapAnon 全量 anon 路径 | 区分首次/全量快照 |
 | `PagemapAnon snapshot: total=… anon=… savings=S%` | anon(CoW) 页过滤统计 | 实测"脏"字节（含运行期脏页）与节省率 |
 | `PagemapAnon snapshot saved: N anon bytes written to <path>` | 实际写入字节与目标 | 脏页放大系数的分母真源 |
@@ -79,7 +79,7 @@ SnapshotVm、ResumeVm、persist-snapshot 等）。将这些子阶段耗时统计
 | 参数 | 必需 | 说明 |
 |------|------|------|
 | profile_dir | 是 | 基准输出目录，包含 evidence/ 与 dirty-page-latency/ 子目录 |
-| bench_script | 否 | 采集脚本路径，默认使用项目内的 run_dirty_page_profile.sh |
+| BENCH_SCRIPT（环境变量） | 否 | 基准脚本路径，默认 `examples/snapshot-rollback-clone/bench_snapshot_dirty.py`；采集入口本身是 `scripts/run_dirty_page_profile.sh` |
 | out_dir | 否 | 时序图与报表输出目录，默认为 profile_dir 同级 |
 
 ## 整体流程
@@ -202,7 +202,7 @@ SnapshotVm、ResumeVm、persist-snapshot 等）。将这些子阶段耗时统计
 ## 自检用例
 
 ```bash
-bash cases/analyze-mock-logs/run.sh    # 64 项断言
+bash cases/analyze-mock-logs/run.sh    # 69 项断言
 bash cases/runner-pure-logic/run.sh    # 23 项断言
 ```
 
@@ -213,7 +213,8 @@ bash cases/runner-pure-logic/run.sh    # 23 项断言
   标记），对 stage-latency.csv 与 analysis.json 做 61 项断言——阶段存在性、avg
   手算值、父子拓扑、vmm 周期按 target_path 实例 ID 归因（外部周期不错位污染、
   同实例第 2+ 次周期不进档位统计）、脏页派生指标、时间窗 clamp、重复 BEGIN keep-first 回归锁、
-  shim_req 嵌入式时间戳子阶段。
+  clear_refs 交错序守卫回归锁（外部周期插入 save→clear_refs 敞口时涉事周期降级
+  并计 advisory，不错挂不丢样）、shim_req 嵌入式时间戳子阶段。
 - **runner-pure-logic**：对 `dirty_page_lib.sh` 做 23 项断言——stats 百分位、
   bench 10 列行解析（含 `dirty_MB_avg=-1` 证据缺失降级行、负值拒绝、噪声跳过）、
   档位参数校验（rounds=0 拒绝、路径穿越用例名拒绝、重名档位检出）。

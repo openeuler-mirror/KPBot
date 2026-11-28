@@ -10,7 +10,8 @@ mkdir -p "$results_dir"
 
 work=$(mktemp -d)
 work_dup=$(mktemp -d)
-trap 'rm -rf "$work" "$work_dup"' EXIT
+work_int=$(mktemp -d)
+trap 'rm -rf "$work" "$work_dup" "$work_int"' EXIT
 cp -r "$case_dir/fixtures/." "$work/"
 
 node "$analyze_script" "$work" \
@@ -29,7 +30,36 @@ printf '%s\n' "2026-01-01T00:00:30+08:00 SNAPSHOT_DIRTY_BEGIN name=profile-dp-d1
 node "$analyze_script" "$work_dup" --csv-out "$work_dup/stage-latency.csv" \
   > "$work_dup/analysis.json"
 
-CASE_DIR="$case_dir" WORK="$work" DUP_ANALYSIS="$work_dup/analysis.json" RESULTS_DIR="$results_dir" python3 - <<'EOF'
+# ── 交错序守卫回归 fixture（评审：外部周期插入 save→clear_refs 敞口时，
+# 纯位置 LIFO 锚定会把 clear_refs 静默错挂/丢样）。在 d10 轮 1 的 saved 与
+# clear 之间插入一个外部周期（sb-ext-888）的 save，随后两条连续 clear——
+# 守卫必须撤销暂挂、标记涉事周期 contaminated、交错值计入 advisory。──
+work_int=$(mktemp -d)
+cp -r "$case_dir/fixtures/." "$work_int/"
+python3 - "$work_int/evidence/vmm-delta.log" <<'EOF'
+import sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+anchor = 'PagemapAnon snapshot saved: 11010048 anon bytes written to "/data/snap/sb-dp-101/snapshot"\n'
+insert = (
+    'Soft-dirty snapshot (anon \u2229 soft-dirty): total=134217728 bytes (32768 pages), '
+    'dirty=4194304 bytes (1024 pages), savings=96.9%\n'
+    'Soft-dirty snapshot saved: 4194304 dirty bytes written to "/data/snap/sb-ext-888/snapshot"\n'
+)
+extra_clear = "soft-dirty: clear_refs(4) took 18000 us (18.000 ms)\n"
+assert anchor in text
+# 外部 save 插到 dp-101 的 saved 之后（其 clear 25 之前）
+text = text.replace(anchor, anchor + insert, 1)
+# 在原有的 clear 25 之后补一条外部 clear 18，形成"相邻 save 之间两条 clear"
+marker = "soft-dirty: clear_refs(4) took 25000 us (25.000 ms)\n"
+assert marker in text
+text = text.replace(marker, marker + extra_clear, 1)
+open(path, "w", encoding="utf-8").write(text)
+EOF
+node "$analyze_script" "$work_int" --csv-out "$work_int/stage-latency.csv" \
+  > "$work_int/analysis.json"
+
+CASE_DIR="$case_dir" WORK="$work" DUP_ANALYSIS="$work_dup/analysis.json" INT_ANALYSIS="$work_int/analysis.json" RESULTS_DIR="$results_dir" python3 - <<'EOF'
 import csv, json, os, sys
 
 work = os.environ["WORK"]
@@ -203,6 +233,26 @@ check("duplicate BEGIN keeps first window (correlated_instances still 3)",
 check("duplicate BEGIN keeps d10 stage stats (snapshot-service avg still 40)",
       approx((analysis_dup.get("cubelet_stages") or {}).get("snapshot-service", {}).get("avg"), 40),
       (analysis_dup.get("cubelet_stages") or {}).get("snapshot-service"))
+
+# ── 交错序守卫回归锁 ──
+with open(os.path.join(os.environ["INT_ANALYSIS"])) as f:
+    analysis_int = json.load(f)
+vmm_int = analysis_int.get("vmm_snapshot", {})
+check("interleaved clears recorded as advisory [25, 18]",
+      vmm_int.get("interleaved_clear_refs_ms") == [25, 18],
+      vmm_int.get("interleaved_clear_refs_ms"))
+check("contaminated_cycle_count == 2 (dp-101 + sb-ext-888)",
+      vmm_int.get("contaminated_cycle_count") == 2,
+      vmm_int.get("contaminated_cycle_count"))
+check("global clear_refs excludes interleaved value 25 (count 6 of 7)",
+      (vmm_int.get("clear_refs_ms") or {}).get("count") == 6,
+      vmm_int.get("clear_refs_ms"))
+check("d10 clear stats degraded to 2 samples (round-1 clear excluded)",
+      (analysis_int.get("vmm_stages") or {}).get("clear_refs_ms", {}).get("count") == 2,
+      analysis_int.get("vmm_stages"))
+check("cycles[0] (sb-dp-101) marked contaminated",
+      (vmm_int.get("cycles") or [{}])[0].get("contaminated") is True,
+      (vmm_int.get("cycles") or [{}])[0].get("contaminated"))
 
 passed = sum(1 for c in checks if c["pass"])
 result = {

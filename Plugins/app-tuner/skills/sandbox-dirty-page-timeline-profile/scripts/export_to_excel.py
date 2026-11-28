@@ -123,6 +123,8 @@ items = [
     ("Fast restore count", vmm.get("fast_restore_count", "")),
     ("Slow restore count", vmm.get("slow_restore_count", "")),
     ("clear_refs disarm fallback", vmm.get("fallback_disarm_count", "")),
+    ("Interleaved clear_refs (advisory)", len(vmm.get("interleaved_clear_refs_ms") or [])),
+    ("Contaminated cycles (clear degraded)", vmm.get("contaminated_cycle_count", "")),
     ("", ""),
     ("Max Runnable", host.get("max_runnable", "n/a")),
     ("Max Shims", host.get("max_shims", "n/a")),
