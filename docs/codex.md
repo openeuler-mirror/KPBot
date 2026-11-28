@@ -60,14 +60,15 @@ kpbot uninstall global codex
 ## 验证
 
 技能计数区分三个口径，不能将清单条目数等同于递归可见的技能文档数。
-以下计数来自三次独立的空目录安装。主干 `e2a0de84` 已含 `kpbot-pr-maintainer`，`4e3a8b1a` 加入了 `kpbot-cannlab-webide`（`Plugins` 树 `27e5ab95`）。下表第三列为**历史 PR**（在 `4e3a8b1a` 上加入绘图与 Host 验证两个技能）的快照，非本 PR 计数。
-benchmark-webarena-protocol 合入时快照基线为 `f1fb981e plus benchmark-webarena-protocol`（357/404/467）；其后主干又合入了多个 skill PR（七个 CubeSandbox create-path、vllm-eplb-deploy-validate、四个 code-optimizer 拆分等），快照已陈旧。本 PR（加入 `kptools-kv-structure-analyzer`）作为后合入方，在 `618dc4ec` 基线上重新安装核对，当前快照实测为 `manifest_skills=370` / `installed_skill_documents=416` / `source_skill_documents_before_exclusions=479`，见下表第四列。本批 kvc 技能 PR（!493/!495/!498/!499）同基线各 +1 技能、实测同一组计数；同批 PR 无论先后，最后合入的 PR 应按文末协议在新的目标基线上重新安装、核对三个计数。
+以主干 `618dc4ec` 为基线，将两个版本分别安装到空项目。安装清单中唯一新增的技能是 `kpbot-milestone-gantt`。
 
-| 口径 | `e2a0de84` | `4e3a8b1a`（含 WebIDE） | 加入绘图/Host PR（历史快照） | 本 PR（`kptools-kv-structure-analyzer`）实测 |
-| --- | ---: | ---: | ---: | ---: |
-| 安装清单 `installed_skills`（安装器管理的技能根） | 356 | 357 | 356 | 370 |
-| 安装树递归 `SKILL.md`（包含嵌套技能文档） | 403 | 404 | 402 | 416 |
-| 声明 Codex 的插件 `skills/` 源树递归 `SKILL.md`（排除前） | 466 | 467 | 465 | 479 |
+| 口径 | 主干 `618dc4ec` | 加入甘特图技能（`Plugins` 树 `2c881b31`） | 本 PR（`kptools-kv-structure-analyzer`）合并树实测 |
+| --- | ---: | ---: | ---: |
+| 安装清单 `installed_skills`（安装器管理的技能根） | 369 | 370 | 371 |
+| 安装树递归 `SKILL.md`（包含嵌套技能文档） | 415 | 416 | 417 |
+| 声明 Codex 的插件 `skills/` 源树递归 `SKILL.md`（排除前） | 478 | 479 | 480 |
+
+本 PR 在合并上游 `bf688e47`（加入 `kpbot-milestone-gantt`）后的候选合并树上重新安装核对：当前快照实测为 `manifest_skills=371` / `installed_skill_documents=417` / `source_skill_documents_before_exclusions=480`（`618dc4ec` + 甘特图 + `kptools-kv-structure-analyzer`），见上表第四列。本批 kvc 技能 PR（!493/!495/!498/!499）同基线各 +1 技能，fixture 与本文按各 PR 的候选合并树逐个重测维护；同批 PR 无论先后，最后合入的 PR 应按文末协议在新的目标基线上重新安装、核对三个计数。
 
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”
