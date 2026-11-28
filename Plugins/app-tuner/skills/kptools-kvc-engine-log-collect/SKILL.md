@@ -1,6 +1,6 @@
 ---
 name: kptools-kvc-engine-log-collect
-description: KVC 测试的引擎与存储层日志定向收集与打包（SSH 远程驱动：本机起命令，收远端 P/D 宿主机，tar.gz 回传本地）。P 侧收 prefill.log（TTFT_KVXFER put 七段、TTFT_DEBUG m_store_get/nkeys、BREAKDOWN、Delaying free）与 mooncake_master.log（池水位/LRU 驱逐/SSD 记账）；D 侧收 decode.log（传输段/NPU load/ttft）；P+D 两侧用自带脚本起 offload_watch（offload 文件数/字节轮询）与 diskstats（/proc/diskstats 盘计数轮询），静默判定收尾后按 kvc_<场景>_<机器标识>.tar.gz 约定打包。当用户提到收集 KVC 引擎日志、收 mooncake 日志、KVC/mooncake 打点日志回传、起 offload/磁盘监控轮询、压测后收数、打包 tar.gz 回传时必须使用本技能——即使只说"把这轮 KVC 压测日志收一下"。双侧必须同收（单侧=放弃对账）。环境快照走 kptools-ascend-pd-env；RoCE 计数器走 kvc-roce-counter-poll；TTFT 打点部署与生效排查走 kptools-tpsplit-log-trace；日志解析出表走 kptools-tpsplit-log-analysis。
+description: KVC 测试的引擎与存储层日志定向收集与打包（SSH 远程驱动：本机起命令，收远端 P/D 宿主机，tar.gz 回传本地）。P 侧收 prefill.log（TTFT_KVXFER put 七段、TTFT_DEBUG m_store_get/nkeys、BREAKDOWN、Delaying free）与 mooncake_master.log（池水位/LRU 驱逐/SSD 记账）；D 侧收 decode.log（传输段/NPU load/ttft）；P+D 两侧用自带脚本起 offload_watch（offload 文件数/字节轮询）与 diskstats（/proc/diskstats 盘计数轮询），静默判定收尾后按 kvc_<场景>_<机器标识>.tar.gz 约定打包。当用户提到收集 KVC 引擎日志、收 mooncake 日志、KVC/mooncake 打点日志回传、起 offload/磁盘监控轮询、压测后收数、打包 tar.gz 回传时必须使用本技能——即使只说"把这轮 KVC 压测日志收一下"。双侧必须同收（单侧=放弃对账）。消歧边界：TTFT 四件套采集（load_balance/proxy/压测端 dumpjsonl）与 TTFT 打点部署走 kptools-tpsplit-log-collector / kptools-tpsplit-log-trace；KVC/mooncake 引擎与存储层日志（mooncake master、offload_watch、diskstats 轮询及 prefill/decode 引擎件）的打包回传走本 skill——重叠的 prefill/decode 原始件只收一次、两边各取过滤口径。环境快照走 kptools-ascend-pd-env；RoCE 计数器走 kvc-roce-counter-poll；TTFT 打点部署与生效排查走 kptools-tpsplit-log-trace；日志解析出表走 kptools-tpsplit-log-analysis。
 ---
 
 # kptools-kvc-engine-log-collect：引擎与存储层日志收集打包
@@ -15,7 +15,7 @@ description: KVC 测试的引擎与存储层日志定向收集与打包（SSH �
 
 | 日志 | 侧 | 时间模型 | 内容 | 下游 |
 | --- | --- | --- | --- | --- |
-| prefill.log（过滤后） | P | 引擎自写，压测后收 | TTFT_KVXFER put 七段、TTFT_DEBUG m_store_get/nkeys、BREAKDOWN、Delaying free | 结构/耗时分析 |
+| prefill.log（过滤后） | P | 引擎自写，压测后收 | TTFT_KVXFER put 七段、TTFT_DEBUG m_store_get/nkeys、BREAKDOWN、Delaying free、[KVC] 结构打点行（下游 kptools-kv-structure-analyzer 的五类输入） | 结构/耗时分析 |
 | decode.log | D | 引擎自写，压测后收 | 传输段打点、NPU load、ttft | 耗时分析 |
 | mooncake_master.log | P | 引擎自写，压测后收 | 池水位、LRU 驱逐、SSD Storage 记账 | 跨源对账 |
 | offload_watch.log | P+D | **压测前起，静默后停** | offload 文件数/字节轮询（双写对账） | 跨源对账 |
@@ -124,7 +124,7 @@ RoCE CSV（kvc-roce-counter-poll 产物）若有，改名 `roce_*.csv` 放进 st
 - 只收单侧 = 放弃对账（线上放大、P/D 对称性全靠双侧）
 - master 的 SSD Storage 记账与 offload_watch 字节数是两个口径（实测 655.86GiB vs 351.3GB，差距远超 GiB/GB 换算差），都收、由对账 skill 判定；本 skill 不换算、不下结论
 - 复用轮次的日志要分目录（r2 / r2b），混目录会导致传输段数对账错误
-- prefill 过滤必须**多模式并集**（默认模式含 Delaying free）——单 grep 'TTFT_' 会丢这类 vLLM 原生行；过滤模式可用环境变量 KVC_FILTER_PAT 覆盖
+- prefill 过滤必须**多模式并集**（默认模式含 Delaying free 与 `\[KVC\]`）——单 grep 'TTFT_' 会丢 Delaying free 这类 vLLM 原生行；不含 `[KVC]` 会丢下游 kptools-kv-structure-analyzer v0 契约的五类结构打点行（过滤件饿死下游结构分析）；过滤模式可用环境变量 KVC_FILTER_PAT 覆盖
 - nohup 起轮询后必须回读确认在写；静默通过后先 pkill 轮询再收集
 - offload_watch 数据行 bytes=-1 表示 du 失败（目录消失/权限），是对账时要单独标注的异常
 - 本机 PowerShell 的 ssh 内联复杂命令会被吃引号/`$`——统一走"scp 脚本上去再执行"

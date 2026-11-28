@@ -36,6 +36,8 @@ rm -rf "$STAGE"; mkdir -p "$STAGE"
   echo "[TTFT_DEBUG] m_store_get nkeys=3 t=0.05ms"
   echo "[TTFT][BREAKDOWN] total=123ms"
   echo "INFO Delaying free of blocks"
+  echo "[KVC][M_STORE_GET] ts=1.002037 rank=3 req=17 keys=49 size_mb=524.87 cost_ms=41.97"
+  echo "[KVC][LOOKUP] ts=1.001998 rank=3 req=17 key_tokens=128 key_bytes=12189696 nkeys=49"
   for i in $(seq 1 50); do echo "INFO more noise $i"; done
 } > "$STAGE/prefill.log"
 printf '%s\n' "pool watermark high" "LRU evict batch=100" "SSD storage put 655.86GiB" > "$STAGE/mooncake_master.log"
@@ -60,6 +62,8 @@ fi
 F="$STAGE/log/r1/prefill/prefill.filtered.log"
 grep -q 'TTFT_KVXFER' "$F" && grep -q 'm_store_get' "$F" && grep -q 'BREAKDOWN' "$F" && grep -q 'Delaying free' "$F" \
   && ok "T1 过滤含四类打点（含 Delaying free）" || bad "T1 过滤丢打点"
+grep -q '\[KVC\]\[M_STORE_GET\]' "$F" && grep -q '\[KVC\]\[LOOKUP\]' "$F" \
+  && ok "T1 过滤保留 [KVC] 结构打点行（下游 kptools-kv-structure-analyzer 输入，零交集已消除）" || bad "T1 过滤丢 [KVC] 结构打点"
 [ "$(grep -c 'noise' "$F")" = "0" ] && ok "T1 noise 已滤除" || bad "T1 noise 泄漏"
 grep -q '"prefill_orig"' "$STAGE/manifest_r1.json" && ok "T1 原始件哈希入 manifest" || bad "T1 缺 prefill_orig"
 grep -q '"offload_watch_interval_s": 10' "$STAGE/manifest_r1.json" && ok "T1 轮询间隔自动提取" || bad "T1 轮询间隔提取失败"

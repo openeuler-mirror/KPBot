@@ -14,8 +14,10 @@
 # 退出码: 0 成功; 2 参数/stage 错; 3 完整性硬失败（缺类/空文件/过滤零命中，不产包）
 # 时间窗不覆盖只记 manifest warn、照常打包（部分数据仍有价值，缺类才是致命的）
 #
-# 过滤模式默认 'TTFT_KVXFER|TTFT_DEBUG|TTFT.*BREAKDOWN|Delaying free'——
-# 单 grep 'TTFT_' 会丢 Delaying free 这类 vLLM 原生行；可用环境变量 KVC_FILTER_PAT 覆盖
+# 过滤模式默认 'TTFT_KVXFER|TTFT_DEBUG|TTFT.*BREAKDOWN|Delaying free|\[KVC\]'——
+# 单 grep 'TTFT_' 会丢 Delaying free 这类 vLLM 原生行；\[KVC\] 保留下游
+# kptools-kv-structure-analyzer v0 契约的五类 [KVC][...] 结构打点行（检视意见：
+# 此前与 [KVC] 标记零交集，过滤件会饿死下游结构分析）。可用环境变量 KVC_FILTER_PAT 覆盖
 set -uo pipefail
 
 SCENE=${1:?usage: collect_pack.sh <scene> <host_tag> <P|D> <stage_dir> [round] [out_dir]}
@@ -24,7 +26,7 @@ SIDE=${3:?side missing: P or D}
 STAGE=${4:?stage_dir missing}
 ROUND=${5:-r1}
 OUTDIR=${6:-$(dirname "$STAGE")}
-FILTER_PAT=${KVC_FILTER_PAT:-'TTFT_KVXFER|TTFT_DEBUG|TTFT.*BREAKDOWN|Delaying free'}
+FILTER_PAT=${KVC_FILTER_PAT:-'TTFT_KVXFER|TTFT_DEBUG|TTFT.*BREAKDOWN|Delaying free|\[KVC\]'}
 
 die() { echo "ERROR: $1" >&2; exit "${2:-3}"; }
 
@@ -93,8 +95,11 @@ if [ "$SIDE" = "P" ]; then
     die "filter matched nothing in prefill.log (pattern: $FILTER_PAT) — 打点可能未生效"
   fi
   [ -s "$LOGROOT/prefill/prefill.filtered.log" ] || die "prefill.filtered.log empty after filter"
+  # 工具失败判空（检视意见：md5sum/stat 失败→manifest 出现空值→非法 JSON 但 rc=0）
   OMD5=$(md5sum "$STAGE/prefill.log" | cut -d' ' -f1)
   OBYTES=$(stat -c %s "$STAGE/prefill.log")
+  [ -n "$OMD5" ] || die "md5sum failed on prefill.log（prefill_orig 哈希缺失）"
+  [ -n "$OBYTES" ] || die "stat failed on prefill.log（prefill_orig 字节数缺失）"
   ORIG_JSON='{"path": "prefill.log", "bytes": '"$OBYTES"', "md5": "'"$OMD5"'"}'
   cpv "$STAGE/mooncake_master.log" "$LOGROOT/master/mooncake_master.log"
 else
@@ -166,7 +171,12 @@ ENTRIES=()
 while IFS= read -r f; do
   rel=${f#"$STAGE"/}
   rel_json=$(json_escape "$rel")
-  ENTRIES+=('    {"path": "'"$rel_json"'", "bytes": '"$(stat -c %s "$f")"', "md5": "'"$(md5sum "$f" | cut -d' ' -f1)"'"}')
+  bytes=$(stat -c %s "$f" 2>/dev/null) || true
+  md5=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1)
+  # 工具失败判空（检视意见：任一条目缺值都会让 manifest 非法，必须 fail-closed）
+  [ -n "$bytes" ] || die "stat failed: $f（manifest 条目缺 bytes，不产包）"
+  [ -n "$md5" ] || die "md5sum failed: $f（manifest 条目缺 md5，不产包）"
+  ENTRIES+=('    {"path": "'"$rel_json"'", "bytes": '"$bytes"', "md5": "'"$md5"'"}')
 done < <(find "$STAGE/log" -type f | sort)
 FILES_JSON=""
 for i in "${!ENTRIES[@]}"; do
