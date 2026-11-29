@@ -1,0 +1,4 @@
+interface:
+  display_name: "4+1 Architecture"
+  short_description: "Create evidence-backed Kruchten 4+1 architecture analyses"
+  default_prompt: "Use $kpbot-4plus1-architecture to analyze this system and keep all five views consistent."
