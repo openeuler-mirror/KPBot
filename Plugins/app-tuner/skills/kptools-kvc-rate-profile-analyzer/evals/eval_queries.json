@@ -1,0 +1,125 @@
+{
+  "skill_name": "kptools-kvc-rate-profile-analyzer",
+  "queries": [
+    {
+      "id": "AQ-01",
+      "prompt": "压测回传了 4 个源节点的 RoCE 计数器采集目录和 bench json，帮我看看 KVC 传输的带宽利用率多高，网络跑满了吗",
+      "should_trigger": true,
+      "note": "完整速率剖面分析（双口径 + 利用率 + 封顶判读）"
+    },
+    {
+      "id": "AQ-02",
+      "prompt": "KVC 压测的时间平均每芯片才 2.9 MB/s，但有人抓到过 1s 窗口 2,634 MB/s 的读数，差了一千倍，链路到底有没有问题",
+      "should_trigger": true,
+      "note": "双口径裁决：间歇度/供给间歇 vs 链路问题"
+    },
+    {
+      "id": "AQ-03",
+      "prompt": "我们这轮 KVC 的突发形态是什么样的？每个请求是一次性传完还是分几段传？突发间隔跟请求周期有没有关系",
+      "should_trigger": true,
+      "note": "突发检测与请求归属（间隔=请求周期）"
+    },
+    {
+      "id": "AQ-04",
+      "prompt": "conc16 之后聚合吞吐就封在 150~180 GB/s 上不去了，但每芯片利用率才 10%，瓶颈在哪",
+      "should_trigger": true,
+      "note": "封顶点定位 + 判别据 + 低利用率解读边界"
+    },
+    {
+      "id": "AQ-05",
+      "prompt": "KVC 传输的峰值带宽是多少？报个能写进容量规划文档的数",
+      "should_trigger": true,
+      "note": "峰值样本（必须标注采样下界，禁止当持续带宽）"
+    },
+    {
+      "id": "AQ-06",
+      "prompt": "这是 kvc-roce-counter-poll 轮询回传的 chip CSV 目录，帮我把速率时间线和带宽利用率出个剖面",
+      "should_trigger": true,
+      "note": "chip CSV 输入直接要求速率剖面"
+    },
+    {
+      "id": "AQ-07",
+      "prompt": "网络监控看到 KVC 压测时段网卡流量一会儿有一会儿没有，锯齿一样，这是流控在削峰吗？PFC 有没有触发",
+      "should_trigger": true,
+      "note": "桶剖面锯齿与 PFC 交叉判读"
+    },
+    {
+      "id": "AQ-08",
+      "prompt": "低利用率是不是说明我们传输层是时延敏感的，加并发也没用？压测数据都在，帮我下个结论",
+      "should_trigger": true,
+      "note": "结论边界：低利用率的正确解读（供给端论证）"
+    },
+    {
+      "id": "AQ-09",
+      "prompt": "bw_timeline 里有每芯片的速率读数，帮我核一下这个速率正不正常，占空比多少",
+      "should_trigger": true,
+      "note": "bw_timeline 备选输入 + 采样粒度/非零占比"
+    },
+    {
+      "id": "AQ-10",
+      "prompt": "给我从计数器差分算一下这轮压测每个窗口传了多少 GB，平均速率多少",
+      "should_trigger": true,
+      "note": "窗口总量与时间平均（口径铁律前半）；触发词'平均速率'"
+    },
+    {
+      "id": "AQ-11",
+      "prompt": "帮我看看这个 KVC 报文多大、是不是满 MTU 切片，RX 是不是纯控制流",
+      "should_trigger": false,
+      "note": "报文特征分析（相邻技能职责），不是速率剖面"
+    },
+    {
+      "id": "AQ-12",
+      "prompt": "KVC 传输总量对不上：RoCE 收到的比引擎记账多了快一倍，帮我核一下这笔账",
+      "should_trigger": false,
+      "note": "跨源总量对账（相邻技能职责），不是速率时间线分析"
+    },
+    {
+      "id": "AQ-13",
+      "prompt": "KVC get 打点日志有四个并发档，帮我拟合一下单条耗时和传输量的关系，看看是带宽敏感还是时延敏感",
+      "should_trigger": false,
+      "note": "并发弹性/仿射管道分析（相邻技能职责）；本技能只给传输层表现值，不做管道拟合"
+    },
+    {
+      "id": "AQ-14",
+      "prompt": "帮我把远端 P/D 两台的 KVC 引擎日志和 mooncake 日志收集回来打包",
+      "should_trigger": false,
+      "note": "日志采集（上游技能职责），不是分析"
+    },
+    {
+      "id": "AQ-15",
+      "prompt": "从 prefill.log 里还原一下每个 key 多大、传了多少 key、是复制还是分片",
+      "should_trigger": false,
+      "note": "应用层批量结构还原（相邻技能职责）"
+    },
+    {
+      "id": "AQ-16",
+      "prompt": "帮我在两台机器上部署 KVC 压测，跑 16K 档 conc1/conc4/conc16 三轮，窗口要对齐计数器采集",
+      "should_trigger": false,
+      "note": "压测矩阵执行（上游技能职责）；本技能只消费其产物"
+    },
+    {
+      "id": "AQ-17",
+      "prompt": "vLLM 的 TTFT 长尾落在哪一环？帮我采集 prefill/decode/proxy 日志解析一下 tokenize/queue/forward 各段耗时",
+      "should_trigger": false,
+      "note": "TTFT 拆解（相邻技能职责），不是速率剖面"
+    },
+    {
+      "id": "AQ-18",
+      "prompt": "设备侧利用率一直上不去，帮我看下是算子热点还是通信等待",
+      "should_trigger": false,
+      "note": "设备侧 profiling（其他域），与传输层速率剖面无关"
+    },
+    {
+      "id": "AQ-19",
+      "prompt": "帮我把这轮压测的 RoCE 报文 pcap 抓包解析一下协议分布",
+      "should_trigger": false,
+      "note": "pcap 解析不在本技能输入面（chip CSV/bw_timeline/bench epoch）"
+    },
+    {
+      "id": "AQ-20",
+      "prompt": "写一个通用的网卡带宽监控脚本，长期采集所有机器的流量趋势",
+      "should_trigger": false,
+      "note": "采集工具开发（上游采集职责），不是对已有采集产物做速率剖面分析"
+    }
+  ]
+}
