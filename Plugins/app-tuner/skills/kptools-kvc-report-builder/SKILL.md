@@ -27,7 +27,7 @@ metadata:
 | kptools-kvc-bench-matrix | bench_\<标签\>.json（逐请求 epoch/ok/usage_tokens + 组级 wall） | src 引用；名义 vs 实测 token 差异进粒度注 |
 | kptools-kvc-roce-counter-poll | log/roce_\<标签\>/chip\<N\>.csv（差分就绪 + WINDOW 标记） | src 引用；采样间隔进粒度注（峰值仅为下界） |
 | kptools-kvc-engine-log-collect | kvc_\<场景\>_\<机器标识\>.tar.gz → log/\<轮次\>/{prefill,decode,master,offload,diskstats,roce} | src 引用（轮次 r1/r2/r2b 分层，跨轮勿混） |
-| kptools-kvc-kv-structure-analyzer | kvc_structure_report.md（8 节固定结构） | 结论落卡，引用其 § 节号；其"方向口径注"转为方向注 |
+| kptools-kvc-structure-analyzer | kvc_structure_report.md（8 节固定结构） | 结论落卡，引用其 § 节号；其"方向口径注"转为方向注 |
 | kptools-kvc-concurrency-analyzer | kvc_concurrency_report.md（6 节固定结构） | 结论落卡（公式判定/封顶/两工作区），引用其 § 节号 |
 | kptools-kvc-crosscheck-analyzer | 对账报告（6 节固定结构） | 对账矩阵/量级区间/放大倍数落卡；口径纪律同源 |
 | kptools-kvc-packet-size-analyzer | kvc_packet_size_report.md（9 节固定结构） | 报文证据落卡；其"两注必附"（方向口径注/总量放大豁免注）转为口径注 |
@@ -52,6 +52,10 @@ nav（锚点目录，粘顶）
 └─ 证据区（section）：原始数据摘录，条目为带 id 的 h3（如 id="C-2"）
 └─ footer 修订记录：日期/动作/涉及章节三列表格，只追加，不删改历史行
 ```
+
+**新建报告时**：模板中所有 `___` 占位（报告主题 / 生成日期 / 修订记录首行日期等）
+须当场填入实际值——修订记录首行的日期即报告实际生成日期，模板不再预置固定日期
+（防止新报告继承旧日期）。
 
 锚点规范：
 
@@ -93,7 +97,7 @@ nav（锚点目录，粘顶）
 
 ### 4. 改后终验（写盘后）
 
-- `python scripts/check_report.py <报告> --baseline <基线> [--refs ... --anchors ...]`，全绿才算完成。硬检查覆盖：标签配平（div/h2/h3/a/section/table/tr/p/th/td 等）、nav 死链 0、CRLF=0、UTF-8 可解码、id 唯一、引用数字存在、章节锚存在
+- `python scripts/check_report.py <报告> --baseline <基线> [--refs ... --anchors ...]`，全绿才算完成。硬检查覆盖：必需区块（非空 + 结论区/证据区/修订记录）、标签配平（div/h2/h3/a/section/table/tr/p/th/td 等）、nav 死链 0、CRLF=0、UTF-8 可解码、id 唯一（data-* 属性不误认）、引用数字存在（基准 = 证据区可见摘录，只出现在结论区/注释里的数字不算存在）、章节锚存在（id 与标题文本 token 匹配，C-2 不误配 C-21）
 - 有红 → 修复或回滚（改动前内容在编辑上下文里，直接反向恢复），不带病收尾
 - 修订记录追加一行（只追加）；`--write-baseline` 更新基线，preserved 清单继承
 

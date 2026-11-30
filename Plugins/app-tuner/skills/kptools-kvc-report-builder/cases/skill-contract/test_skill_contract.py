@@ -14,10 +14,9 @@
   1. 仓库 CHANGELOG.md 按 ITS 文首声明只记录 npm 包（`kpbot`）发布相关的变更，
      技能注册不走 CHANGELOG，因此本套件不含 CHANGELOG 条目检查。
   2. 技能的安装/发现注册面由 tests/test_codex_install.py 的计数回归守护
-     （tests/fixtures/codex-skill-counts.json 三口径计数）。增删本技能时须在候选
-     合并树重测并更新该 fixture；docs/ 目录为仓库级公共说明文档，由仓库统一
-     生成维护、技能 PR 不修改（与 !493/!495/!498 等当前 open PR 的口径一致），
-     因此本套件不含 docs/codex.md 同步检查。
+     （tests/fixtures/codex-skill-counts.json 三口径计数）。增删本技能时按
+     docs/codex.md「验证」节协议在候选合并树重测，fixture 与 docs/codex.md
+     计数段落成对更新（!499 先例）；同批多 PR 时后合入者在新基线重测。
 
 运行：
   bash Plugins/app-tuner/skills/kptools-kvc-report-builder/cases/skill-contract/run.sh
@@ -59,6 +58,11 @@ DANGLING_REFS = (
 
 # 本技能声明为 tool_assisted，随包交付的交付物必须存在
 DELIVERED_RESOURCES = ("scripts/check_report.py", "assets/report_template.html")
+
+# 家族姊妹技能 canonical 名单（上游输入表引用）；旧名 kptools-kvc-kv-structure-analyzer
+# 是 !493 改名前的历史名，防漂移：任何文件里再出现旧名即失败
+CANONICAL_SIBLING = "kptools-kvc-structure-analyzer"
+LEGACY_SIBLING = "kptools-kvc-kv-structure-analyzer"
 
 
 def read(path):
@@ -228,8 +232,25 @@ class TestSelfContained(unittest.TestCase):
                         "check_report.py 引入了非标准库依赖: %s" % (imports - allowed))
 
 
+class TestFamilyNames(unittest.TestCase):
+    """家族姊妹名防漂移（检视意见：上游输入表曾写 kptools-kvc-kv-structure-analyzer
+    ——!493 改名后的旧名，两 MR 任一先后合入都会让路由指向不存在的名字）。"""
+
+    def test_canonical_sibling_referenced(self):
+        text = read(SKILL_DIR / "SKILL.md")
+        self.assertIn(CANONICAL_SIBLING, text,
+                      "SKILL.md 上游输入表应引用 canonical 名 %s" % CANONICAL_SIBLING)
+
+    def test_no_legacy_sibling_name_anywhere(self):
+        hits = []
+        for path in scanned_files():
+            if LEGACY_SIBLING in read(path):
+                hits.append(str(path.relative_to(SKILL_DIR)))
+        self.assertEqual(hits, [], "发现旧名 %s: %s" % (LEGACY_SIBLING, hits))
+
+
 class TestScriptContract(unittest.TestCase):
-    """脚本真实可用：全绿模板必须过，CRLF 破坏样本必须被抓出。"""
+    """脚本真实可用：全绿模板必须过，破坏样本必须被抓出。"""
 
     def test_template_passes_checker(self):
         rc, doc = run_checker([str(SKILL_DIR / "assets" / "report_template.html")])
@@ -244,6 +265,110 @@ class TestScriptContract(unittest.TestCase):
             rc, doc = run_checker([str(broken)])
             self.assertEqual(rc, 1, "CRLF 破坏样本未被 check_report.py 抓出")
             self.assertTrue(doc and not doc["checks"]["crlf"]["ok"])
+
+    def test_checker_rejects_empty_report(self):
+        """空报告：所有开闭计数为 0、默认检查全绿——必须被必需区块硬门拦下，
+        不得建基线（检视意见）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            empty = Path(tmp) / "empty.html"
+            empty.write_bytes(b"")
+            rc, doc = run_checker([str(empty), "--write-baseline",
+                                   str(Path(tmp) / "b.json")])
+            self.assertEqual(rc, 1, "空报告应硬失败")
+            self.assertTrue(doc and not doc["checks"]["required_sections"]["ok"])
+            self.assertTrue(doc["checks"]["required_sections"]["empty"])
+            self.assertFalse(Path(tmp, "b.json").exists(), "空报告不得建基线")
+
+    def test_checker_rejects_report_missing_sections(self):
+        """有内容但缺证据区/修订记录：仍应硬失败（非空 ≠ 结构完整）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            partial = Path(tmp) / "partial.html"
+            partial.write_text("<html><body><p>只有结论没有证据区</p></body></html>",
+                               encoding="utf-8")
+            rc, doc = run_checker([str(partial)])
+            self.assertEqual(rc, 1)
+            self.assertTrue(doc and not doc["checks"]["required_sections"]["ok"])
+
+    def test_checker_anchor_prefix_collision(self):
+        """锚存在性 token 匹配：报告里只有 C-21 时，--anchors C-2 必须判缺失
+        （旧子串匹配会绿放被删锚点的悬空引用）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Path(tmp) / "a.html"
+            rep.write_text(
+                '<section id="evid"><h3 id="C-21">C-21｜条目</h3></section>'
+                "<footer><h2>修订记录</h2></footer>", encoding="utf-8")
+            rc, doc = run_checker([str(rep), "--anchors", "C-2"])
+            self.assertFalse(doc["checks"]["anchors"]["ok"], "C-2 不得被 C-21 前缀绿放")
+            self.assertIn("C-2", doc["checks"]["anchors"]["missing"])
+            rc2, doc2 = run_checker([str(rep), "--anchors", "C-21"])
+            self.assertTrue(doc2["checks"]["anchors"]["ok"], "C-21 本身应判存在")
+
+    def test_checker_data_id_not_an_anchor_id(self):
+        """data-id 属性不得进 id 集（旧正则 \bid 会把 PHANTOM-9 判存在、
+        虚增 id_unique 口径并掩盖真死链）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Path(tmp) / "a.html"
+            rep.write_text(
+                '<section id="evid"><div data-id="PHANTOM-9">x</div></section>'
+                "<footer><h2>修订记录</h2></footer>", encoding="utf-8")
+            rc, doc = run_checker([str(rep), "--anchors", "PHANTOM-9"])
+            self.assertFalse(doc["checks"]["anchors"]["ok"],
+                             "data-id 值不得当锚点 id")
+
+    def test_checker_refs_comment_only_not_found(self):
+        """引用串只出现在 HTML 注释里：不算存在（防打错预检被注释幽灵绕过）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Path(tmp) / "a.html"
+            rep.write_text(
+                '<section id="evid"><p>证据区没有该数字</p></section>'
+                "<!-- 141.2ms --><footer><h2>修订记录</h2></footer>", encoding="utf-8")
+            rc, doc = run_checker([str(rep), "--ref", "141.2ms"])
+            self.assertFalse(doc["checks"]["refs"]["ok"], "注释命中不得放行")
+            self.assertIn("141.2ms", doc["checks"]["refs"]["outside_evidence"])
+
+    def test_checker_refs_conclusion_only_not_found(self):
+        """引用串只出现在结论区正文、证据区没有：不算存在（结论里的数字必须有
+        证据区摘录或 --refs-in 原始文件支撑）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = Path(tmp) / "a.html"
+            rep.write_text(
+                '<section id="sec-summary"><p>结论 2.61GB</p></section>'
+                '<section id="evid"><p>证据区原文摘录</p></section>'
+                "<footer><h2>修订记录</h2></footer>", encoding="utf-8")
+            rc, doc = run_checker([str(rep), "--ref", "2.61GB"])
+            self.assertFalse(doc["checks"]["refs"]["ok"], "仅结论区出现不得放行")
+            self.assertIn("2.61GB", doc["checks"]["refs"]["outside_evidence"])
+            raw = Path(tmp) / "raw.txt"
+            raw.write_text("total 2.61GB", encoding="utf-8")
+            rc2, doc2 = run_checker([str(rep), "--ref", "2.61GB", "--refs-in", str(raw)])
+            self.assertTrue(doc2["checks"]["refs"]["ok"],
+                            "--refs-in 原始文件命中应放行")
+
+    def test_checker_bad_baseline_degrades(self):
+        """坏基线 JSON：注明损坏跳过对比，不裸崩（检视意见：独立体检工具对自身
+        配置文件零容错）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            rep = SKILL_DIR / "assets" / "report_template.html"
+            bad = Path(tmp) / "b.json"
+            bad.write_text('{"bytes": 12', encoding="utf-8")
+            rc, doc = run_checker([str(rep), "--baseline", str(bad)])
+            self.assertEqual(rc, 0, "坏基线是信息性跳过，不应影响硬检查退出码")
+            self.assertIn("损坏", doc["baseline"]["error"])
+
+    def test_checker_missing_path_args_exit_2(self):
+        """--refs/--refs-in/--baseline 指向不存在文件：单行错误 + exit 2
+        （检视意见：路径打错字母即未捕获 FileNotFoundError，工作流中断且不可读）。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = str(Path(tmp) / "nope.txt")
+            rep = str(SKILL_DIR / "assets" / "report_template.html")
+            for extra in (["--refs", missing], ["--refs-in", missing],
+                          ["--baseline", missing]):
+                cmd = [sys.executable, str(SKILL_DIR / "scripts" / "check_report.py"),
+                       rep] + extra
+                r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+                self.assertEqual(r.returncode, 2, "%s 应 exit 2: %s" % (extra, r.stderr))
+                self.assertTrue(r.stderr.strip(), "应给单行错误信息")
+                self.assertNotIn("Traceback", r.stderr, "不得裸 traceback")
 
 
 class TestTriggerSurface(unittest.TestCase):
