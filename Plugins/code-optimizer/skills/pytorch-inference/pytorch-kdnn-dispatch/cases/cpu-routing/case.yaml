@@ -1,0 +1,8 @@
+name: cpu-routing
+skill: pytorch-kdnn-dispatch
+tier: B
+env_requires: ["CPU PyTorch with torch.library"]
+entrypoint: ["python3", "cases/cpu-routing/run.py"]
+assert:
+  - {type: exit_code, expect: 0}
+  - {type: json_field, file: cases/cpu-routing/results/result.json, field: success, expect: true}
