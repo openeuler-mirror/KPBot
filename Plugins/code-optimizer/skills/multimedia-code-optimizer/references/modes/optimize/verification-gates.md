@@ -108,10 +108,17 @@ speedup = median(ref_ns) / median(simd_ns)
 - **通过**：`speedup >= 1.05`。
 - **墙钟口径附加条件**：A、B 两组的中位数区间不重叠（或重叠但加速比 >= 1.10）。
   重叠说明抖动比收益大，不能下"更快"的结论。
-- **未通过**：`speedup < 1.05`。此时不允许写回，回到手法选择重做。
+- **未通过**：`speedup < 1.05`。此时不允许写回，回到手法选择重做；如果本次匹配了
+  manual 经验（`reference.manual_methods` 非空），先按 optimize.md 5.6.1 问用户，
+  不能直接回滚。
 
-1.05 不是随便定的：低于 5% 的差异在真实负载里会被访存、调度、缓存效应淹没，留下
-一份更难维护的代码换不到可感知的收益，不划算。
+**这是函数级门槛，不是端到端门槛。** `ref_ns` / `simd_ns` 只来自目标函数的
+A/B 夹具，不包含调用占比、调用方开销或其它模块；`speedup >= 1.05` 只说明
+“这个函数在夹具里快了 5%”。端到端加速比约为 `1 / ((1-s) + s/S)`（`s` 为函数
+占比，`S` 为函数级加速比），需用项目自己的端到端 benchmark 另行验证。
+
+1.05 不是随便定的：低于 5% 的**函数级**差异，放到真实调用场景里会被访存、调度、
+缓存效应淹没，留下一份更难维护的代码换不到可感知的收益，不划算。
 
 `run_ab_bench.py` 会强制执行上面的条件和样本量要求：
 
@@ -120,11 +127,32 @@ speedup = median(ref_ns) / median(simd_ns)
 - 墙钟口径（`--method wall`，或 `auto` 下各轮离散度超过 0.1%）要求 A/B 的
   `[min, max]` 区间不重叠，否则加速比必须 >= 1.10 才算 `faster`。
 - 任何一轮失败（超时、崩溃、没有 `TIME` 行、VL 不匹配）都不给通过结论。
+- 没有任何 `CORRECT` 行：没比较过就是没比过，给 `verdict: harness_error`、
+  `correctness_verdict: not_run` 并以退出码 3 结束，不能记成“正确性通过”。
+
+### manual 匹配但无提升：先问用户
+
+如果这次实现匹配了 manual 经验（`summary/manual/` 或 `summary/user/`，
+`reference.manual_methods` 非空），且性能门结论是 `verdict: not_faster`，
+不要直接回滚：
+
+1. 按 optimize.md 5.6.1 用 `ask_user_question` 问用户：按 manual 经验继续，还是跳过。
+2. 用户选继续 → 重新逐条读 manual 条目，按修改要点/代码示例忠实重做一次；重跑
+   正确性和性能门。这次重做不计入下面的“2 种手法”预算，但每函数最多一次。
+3. 用户选跳过 → 回滚，`status: rejected`，`reject_reason` 写清“manual 无提升，
+   用户选择跳过（N 条）”，`manual_gate.outcome: user_skipped`。
+4. 继续但仍无提升 → `correct_only`，回滚，`outcome: still_not_faster`；继续但正确性
+   失败 → `rejected`，`outcome: correctness_failed`；继续但测量失败且修不好 →
+   `unverified`，`outcome: blocked`，`reason` 写清测量失败原因。重做轮遇到测量失败
+   时先修夹具后重测，不消耗这次重做预算，也不得把测量失败写成 `still_not_faster`。
+
+`insufficient_measurements` / 超时 / 崩溃 / `errors` 非空 / 退出码 3 属于测量问题，先修测量，
+不触发咨询门；只有 `errors` 为空且退出码为 1 的 `not_faster` 才算“没有实际提升”。
 
 ### 失败了怎么办
 
-同一函数最多试 **2 种不同手法**（例如先试谓词单循环，再试去交织 + 宽运算）。仍然
-不过就：
+没有 manual 命中时，同一函数最多试 **2 种不同手法**（例如先试谓词单循环，
+再试去交织 + 宽运算）。仍然不过就：
 
 1. 恢复项目里的原函数（用 `process/<fn>/ref/` 的内容）。
 2. 在 `record.json` 里把 `status` 记为 `rejected`，写清 `reject_reason` 和两次尝试的
@@ -174,6 +202,9 @@ speedup = median(ref_ns) / median(simd_ns)
 | `correct_only` | 位精确但性能未提升或未达标 |
 | `rejected` | 试过、失败、已回滚 |
 | `unverified` | 没有可用的运行环境（缺 qemu/缺工具链/缺数据），只做了静态改写 |
+
+触发过 5.6.1 的函数在 `manual_gate.outcome` 里记录询问结果；`status` 仍按上表，
+不要为新分支新增状态值。
 
 `unverified` 的产物**不写回项目**，只放在 `process/<fn>/proposed/` 里，并在最终报告
 里单独列出，说明缺什么才能验收。

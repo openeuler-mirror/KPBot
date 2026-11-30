@@ -32,6 +32,8 @@ DONE
 
 `ok=0` 时夹具直接 `SYS_EXIT(1)`，不会进入计时。
 
+每一轮都必须有 `CORRECT` 行：只打 `TIME` 的输出会被判为 `harness_error`（退出码 3）——没有比较过就不能算“正确性通过”。
+
 ## 五个坑
 
 这五个都是实际踩到并验证过的，跳过任何一个都会得到错误结论。
@@ -100,7 +102,7 @@ TB 复用）。加 `-icount shift=0` 后虚拟时间按访客指令数推进，�
   不要用它做门控判定。
 
 在真实 aarch64 Linux 上不要用这套夹具，直接用 `clock_gettime`/`perf stat`，
-计时才有微架构意义。见 `references/toolchain-and-run.md`。
+计时才有微架构意义。见 `references/modes/optimize/toolchain-and-run.md`。
 
 ## 已知限制
 

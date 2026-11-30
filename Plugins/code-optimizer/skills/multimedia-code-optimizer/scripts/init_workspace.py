@@ -90,6 +90,7 @@ def main(argv=None):
             "hotspot_source": "",
             "verify_method": "",
             "answers": {},
+            "manual_gate": {},
             "queue": [],
             "cursor": 0,
             "completed": [],
