@@ -86,7 +86,7 @@ rustc 的 `-C` 旗标控制代码生成；cargo 经 profile 字段 / RUSTFLAGS �
 - **读取 Part ID**：`grep -m1 'CPU part' /proc/cpuinfo`（与 compiler-flag-tuning 同姿势）。
 - **现场核对 CPU 名**：`rustc --print target-cpus --target aarch64-unknown-linux-gnu`——tsv110 在列（rustc 1.85 实测）；hip09/hip10/hip11/hip12 这类内部代号不在列。
 - **交叉核对**：`--print target-cpus` 从任意 host 都能查目标架构的名单（本机 x86_64 host 查 aarch64 列表，tsv110 在列）——CI 上也能做这个核对。
-- **喂内部代号的下场**：rustc 1.85 实测为告警 `not a recognized processor (ignoring processor)` 并忽略——代码退回通用基线，提级静默失效（PR #472 round-1 评审实证该路不可行）；无论报错还是忽略，结论一样：绝不写进配置。
+- **喂内部代号的下场**：rustc 1.85 实测为告警 `not a recognized processor (ignoring processor)` 并忽略——代码退回通用基线，提级静默失效；无论报错还是忽略，结论一样：绝不写进配置。
 - **0xd06 上 native 不保证更快**：native 会启用 SVE2 自动向量化（`--print cfg` 实证 sve2/sve/dotprod/fp16 在列），本技能基准实测自动归约点积慢 34-35%、手工 16 路展开点积持平（见文末实测数据表）——决策表只回答「该用哪个名字」，提速与否必须 A/B 实测。
 - **SIGILL 分发边界**：native / 显式型号编译的二进制发到更低机型会 SIGILL——目标机型单一或按机型分发才可提级；分发混杂只可保持通用基线，或按机型出构建矩阵。
 - **特性门控**：`std::arch::is_aarch64_feature_detected!("sve2")` 接的是特性名 token（非 HWCAP 名）；SVE/SVE2 等特性可在机型确认支持时以 `-C target-feature=+sve2` 显式开：
