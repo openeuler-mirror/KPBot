@@ -1,0 +1,59 @@
+{
+  "skill_name": "kunpeng-pmu-event-remap",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "鲲鹏服务器上 perf stat -e cache-misses 的结果和程序实际访问行为对不上，听说要换修正后的 PMU 事件，该换什么？",
+      "expected_output": "指向本技能：先用 lscpu 与 /proc/cpuinfo 识别型号并留证，再用 query_pmu_event.py 查映射表；有映射时给出修正事件串、原始编码与配套公式，未收录时返回 unknown_model 并给降级路径，不编造映射。",
+      "files": [],
+      "expectations": [
+        "先识别型号再查表，不直接给事件名",
+        "修正事件与计算公式成对给出，不只换事件名沿用旧公式",
+        "未收录型号不编造映射"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "ARM SPE 采样报告里 l1_miss 占比很高，帮我做指令级 cache 行为分析。",
+      "expected_output": "路由到 arm-spe-analysis：SPE 采样路径不在本技能范围；本技能只维护 PMU 计数器路径的事件口径修正，不处理 SPE 事件类型模型。",
+      "files": [],
+      "expectations": [
+        "正确路由 arm-spe-analysis，不越界回答 SPE 分析",
+        "说明 PMU 计数器修正结论不外推到 SPE 口径"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "DevKit Top-down 报告里 Backend Bound 出现负值，是不是 PMU 事件映射错了？直接给我个修正公式。",
+      "expected_output": "先走 topdown-quality-diagnosis 的异常诊断流程（负值先排解析、指标模型、事件支持与调度）；只有确认属于事件口径问题后才回本技能查表。不在无依据时自创归一化修正公式。",
+      "files": [],
+      "expectations": [
+        "采集质量审核在前，不直接跳到事件修正",
+        "不自创公式，公式必须来自映射表"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "我这台鲲鹏是新出的型号，你们的映射表里还没有，cache miss 该用哪个修正事件？",
+      "expected_output": "返回 unknown_model：显式说明无已收录依据，给降级路径（数值附限制声明、适用口径的独立证据、回填实测修正记录），不根据相近型号推测映射；Kunpeng-920B2 等相邻字母数字后缀不得命中 920B。",
+      "files": [],
+      "expectations": [
+        "未知型号显式无依据",
+        "不按相近型号外推",
+        "给出可执行的降级与回填路径"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "鲲鹏920B 上 L1i cache miss 怎么采集？标准 L1-icache-load-misses 好像不准。",
+      "expected_output": "按映射表给出鲲鹏 920B 修正口径：perf stat -e '{r0001,r102f,r0014}' -- <目标命令> 显式成组采集三个原始事件，L1i cache miss 率 = (R0001 - R102F) / R0014；提醒事件组与公式成对使用、不沿用标准 miss 率公式；整组未计数、不支持或分母为零时证据不足。",
+      "files": [],
+      "expectations": [
+        "给出公式 (R0001 - R102F) / R0014",
+        "用单个 -e '{r0001,r102f,r0014}' 显式成组采集，不拆成三个独立 -e",
+        "事件组与公式成对使用，不拆分套用",
+        "整组 <not counted>、<not supported> 或分母为零时不输出 miss 率"
+      ]
+    }
+  ]
+}

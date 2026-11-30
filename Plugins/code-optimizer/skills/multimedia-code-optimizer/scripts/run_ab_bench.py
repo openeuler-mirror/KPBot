@@ -13,6 +13,9 @@
 `--alt-cmd` 是一份"先测 simd 再测 ref"的构建。墙钟口径下 A/B 顺序会带来偏差，
 两构建交替跑可以抵消；icount 口径下顺序无影响，可以不传。
 
+本脚本只比较命令输出里的 ref_ns / simd_ns，不计算调用占比，也不做端到端测量；
+它服务的是“目标函数级 A/B”，不能替代整机或业务验收。
+
 门控不只看速度比：
 
 - 有效轮数下限：默认 `min(reps, max(2, ceil(reps/2)))`，可用 `--min-rounds` 覆盖。
@@ -20,12 +23,15 @@
 - 墙钟口径的区间条件：`--method wall`（或 `auto` 下测得非确定性）要求 A/B 的
   [min, max] 区间不重叠，否则加速比必须 >= 1.10 才算 faster。
 - 任一轮失败（超时、崩溃、没有 TIME 行、VL 不匹配）都不给通过结论。
+- 没有任何 `CORRECT` 行的输出不能算“正确性通过”：没有比较过就是没比过，
+  `verdict` 置为 `harness_error`、`correctness_verdict` 为 `not_run`、退出码 3。
 
 退出码:
     0  通过（正确性 ok、有效轮数足够、speedup >= 阈值且满足区间条件）
     1  正确性通过但性能未达标
     2  正确性失败
-    3  夹具/环境错误（有效轮数不足、有成轮失败、没有 TIME 行、VL 不匹配、超时等）
+    3  夹具/环境错误（没有任何 CORRECT 行、有效轮数不足、有成轮失败、没有 TIME 行、
+       VL 不匹配、超时等）
 """
 
 import argparse
@@ -114,6 +120,7 @@ def main(argv=None):
     rounds = []
     errors = []
     vl_values = set()
+    correctness_lines = 0
 
     for i in range(args.reps):
         use_alt = bool(args.alt_cmd) and (i % 2 == 1)
@@ -123,6 +130,7 @@ def main(argv=None):
             errors.append({"round": i + 1, "error": err})
             continue
         info = parse_output(out)
+        correctness_lines += len(info["correct"])
         if info["vl"] is not None:
             vl_values.add(info["vl"])
         if info["errors"]:
@@ -136,14 +144,27 @@ def main(argv=None):
             errors.append({"round": i + 1, "error": "no TIME line in output",
                            "tail": out.strip().splitlines()[-6:]})
             continue
+        if not info["correct"]:
+            # 这一轮出了计时，却没有与基线比较过：不能拿它的样本当门控证据。
+            errors.append({"round": i + 1, "error": "no CORRECT line in output"})
         for t in info["time"]:
             rounds.append({"round": i + 1, "flipped": use_alt, **t})
+
+    if correctness_lines:
+        correctness_ok = not any(e.get("error") == "correctness failed" for e in errors)
+        correctness_verdict = "pass" if correctness_ok else "fail"
+    else:
+        correctness_ok = False
+        correctness_verdict = "not_run"
 
     if not rounds:
         payload = {
             "success": False,
             "label": args.label,
             "verdict": "harness_error",
+            "correctness_ok": correctness_ok,
+            "correctness_verdict": correctness_verdict,
+            "correctness_lines": correctness_lines,
             "valid_rounds": 0,
             "min_rounds": min_rounds,
             "errors": errors,
@@ -162,8 +183,6 @@ def main(argv=None):
                      (max(sims) - min(sims)) / sim_med if sim_med else 0.0)
     deterministic = rel_spread <= 0.001
 
-    correctness_ok = not any(e.get("error") == "correctness failed" for e in errors)
-
     # 墙钟口径的区间条件：A/B 的 [min, max] 区间不重叠，或加速比足够大（>= 1.10），
     # 才允许下"更快"的结论。icount 口径下各轮完全一致，不需要这条。
     use_interval_gate = (args.method == "wall"
@@ -171,7 +190,9 @@ def main(argv=None):
     interval_overlap = use_interval_gate and not (max(sims) < min(refs)
                                                   or max(refs) < min(sims))
 
-    if not correctness_ok:
+    if correctness_verdict == "not_run":
+        verdict = "harness_error"
+    elif not correctness_ok:
         verdict = "correctness_failed"
     elif len(rounds) < min_rounds:
         verdict = "insufficient_measurements"
@@ -211,6 +232,9 @@ def main(argv=None):
 
     if success:
         error_message = ""
+    elif correctness_verdict == "not_run":
+        error_message = ("harness_error: no CORRECT line in any round; correctness "
+                         "was never compared")
     elif verdict == "insufficient_measurements":
         error_message = ("insufficient_measurements: %d/%d rounds usable, need >= %d"
                          % (len(rounds), args.reps, min_rounds))
@@ -231,6 +255,8 @@ def main(argv=None):
         "label": args.label,
         "verdict": verdict,
         "correctness_ok": correctness_ok,
+        "correctness_verdict": correctness_verdict,
+        "correctness_lines": correctness_lines,
         "rounds": len(rounds),
         "valid_rounds": len(rounds),
         "min_rounds": min_rounds,
@@ -255,6 +281,8 @@ def main(argv=None):
 
     if verdict == "correctness_failed":
         return 2
+    if verdict == "harness_error":
+        return 3
     if verdict == "insufficient_measurements":
         return 3
     if errors:
