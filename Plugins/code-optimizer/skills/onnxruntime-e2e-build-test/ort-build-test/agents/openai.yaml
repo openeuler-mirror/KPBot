@@ -1,0 +1,4 @@
+interface:
+  display_name: "ONNX Runtime 编译与测试"
+  short_description: "Build ONNX Runtime and verify tests and code style"
+  default_prompt: "Use $ort-build-test to build this ONNX Runtime checkout, run the relevant tests, and check changed-file formatting."
