@@ -1,0 +1,20 @@
+{
+  "skill_name": "kptools-ascend-profiling-aicpu-bottleneck",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {"id": "EQ-01", "prompt": "AICPU 为什么这么多，是 AI Core fallback 吗", "should_trigger": true},
+    {"id": "EQ-02", "prompt": "每个 step 的 AICPU 任务数量和执行时间", "should_trigger": true},
+    {"id": "EQ-03", "prompt": "AICPU 排队和通信等待分别多久", "should_trigger": true},
+    {"id": "EQ-04", "prompt": "AICPU 和 AI Core 同族算子差多少", "should_trigger": true},
+    {"id": "EQ-05", "prompt": "Free 窗口里是不是还在跑 AICPU", "should_trigger": true},
+    {"id": "EQ-06", "prompt": "dynamic shape 和 small shape 导致的 AICPU fallback", "should_trigger": true},
+    {"id": "EQ-07", "prompt": "allreduceAicpuKernel 的 wait/sync/transit 分解", "should_trigger": true},
+    {"id": "EQ-08", "prompt": "这段 Free 应该归到 host_busy 还是 sync_wait", "should_trigger": false, "note": "routes to compare-free (T5-4)"},
+    {"id": "EQ-09", "prompt": "HCCL 通信等待和 rank skew", "should_trigger": false, "note": "routes to comm-bottleneck (T5-8)"},
+    {"id": "EQ-10", "prompt": "空闲时 host 在跑哪个模块", "should_trigger": false, "note": "routes to free-function-behavior (T5-5)"},
+    {"id": "EQ-11", "prompt": "H2D/D2H 拷贝带宽和同步占比", "should_trigger": false, "note": "routes to h2d-bottleneck (T5-9)"},
+    {"id": "EQ-12", "prompt": "优化前后两份 trace 的 AICPU 对比", "should_trigger": false, "note": "routes to compare-hub / compare-stack"},
+    {"id": "EQ-13", "prompt": "这份 trace 有哪些 Free 窗口", "should_trigger": false, "note": "routes to free-windows (T5-0)"}
+  ]
+}
