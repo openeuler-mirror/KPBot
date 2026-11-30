@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "Plugins tree b296f5d100b6c2f4f8e56fd65a1cf58abc3f44e0",
-  "upstream_commit": "8024e406178422bdaa0b90605e5698ec23a28b74",
-  "manifest_skills": 392,
-  "installed_skill_documents": 439,
-  "source_skill_documents_before_exclusions": 508
+  "measured_source_commit": "Plugins tree 3ac5ce1f3d5f0ac7cbfd0c88edf009c097c8899f",
+  "upstream_commit": "635987e050f6fc4e744b22baa74daecdc218c7f3",
+  "manifest_skills": 398,
+  "installed_skill_documents": 445,
+  "source_skill_documents_before_exclusions": 514
 }
