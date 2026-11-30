@@ -158,6 +158,15 @@ def load_inputs(path):
     return chips, notes
 
 
+def sanitize_window_name(name):
+    """窗口名最小消毒（检视意见：--window / # WINDOW 均为用户可控字符串，未转义
+    直插 Markdown 标题与表格——| 拆列、换行伪造行）。strip + 管道/换行替换。"""
+    s = str(name).strip()
+    for ch in ("|", "\n", "\r"):
+        s = s.replace(ch, "_")
+    return s
+
+
 def resolve_windows(chips, cli_windows):
     """合并窗口标记（文件内 + CLI）→ (windows, notes)。
 
@@ -169,6 +178,10 @@ def resolve_windows(chips, cli_windows):
     merged = {}
     for cid in sorted(chips):
         for w in chips[cid]["windows"]:
+            raw = w["name"]
+            w = dict(w, name=sanitize_window_name(raw))
+            if w["name"] != str(raw).strip():
+                notes.append(f"窗口名 '{raw}' 含特殊字符（|/换行），已消毒为 '{w['name']}'")
             if w["name"] in merged:
                 if (merged[w["name"]]["start"], merged[w["name"]]["end"]) != (w["start"], w["end"]):
                     notes.append(f"窗口 {w['name']} 在不同文件中边界冲突，取首个（降级）")
@@ -176,12 +189,15 @@ def resolve_windows(chips, cli_windows):
                 merged[w["name"]] = w
     for cw in cli_windows or []:
         name, st, en = cw[0], parse_ts(cw[1]), parse_ts(cw[2])
+        sname = sanitize_window_name(name)
+        if sname != str(name).strip():
+            notes.append(f"窗口名 '{name}' 含特殊字符（|/换行），已消毒为 '{sname}'")
         if st is None or en is None or en <= st:
-            notes.append(f"--window {name} 时间解析失败或区间非法，忽略")
+            notes.append(f"--window {sname} 时间解析失败或区间非法，忽略")
             continue
-        if name in merged:
-            notes.append(f"--window {name} 与文件内标记同名，取 CLI 值")
-        merged[name] = {"name": name, "start": st, "end": en}
+        if sname in merged:
+            notes.append(f"--window {sname} 与文件内标记同名，取 CLI 值")
+        merged[sname] = {"name": sname, "start": st, "end": en}
     if merged:
         windows = [merged[k] for k in merged]
         windows.sort(key=lambda w: w["start"])
@@ -197,10 +213,18 @@ def resolve_windows(chips, cli_windows):
 
 
 def load_summary(path):
+    """读 summary.json → (data, note)。检视意见：文件存在但坏 JSON（截断/手改坏）
+    时 json.load 裸抛 JSONDecodeError、main 未捕获 → 整报告无产物，违背"始终
+    产出报告"契约。与 chip CSV 侧同级容错：坏文件降级为 None + note，交叉对账
+    降级为仅报实测总量。"""
     if not path or not os.path.isfile(path):
-        return None
-    with open(path, encoding="utf-8-sig", errors="replace") as f:
-        return json.load(f)
+        return None, None
+    try:
+        with open(path, encoding="utf-8-sig", errors="replace") as f:
+            return json.load(f), None
+    except ValueError as e:
+        return None, (f"summary.json 解析失败（{e}）→ 交叉对账降级为仅报实测总量，"
+                      "请检查该文件是否被截断/手改坏")
 
 
 # ---------- 窗口差分 ----------
@@ -344,10 +368,13 @@ def _analyze_window(chips, win, opts, sum_wins):
         per_chip_raw[cid] = deltas
 
     err_nonzero = []
+    err_cov = {d: {"have": [], "missing": []} for d in ("tx", "rx")}
     w["pfc"] = {}
+    w["pfc_cov"] = {}
     for d in ("tx", "rx"):
         oct_c, pkt_c, err_c, pfc_c = DIR_OF[d]
         per_chip, tot_oct, tot_pkt, pfc_sum = {}, 0, 0, 0
+        pfc_have = []
         for cid, deltas in per_chip_raw.items():
             if reset_map.get(cid) and (reset_map[cid] & set(DIR_OF[d])):
                 continue  # 该方向计数器已复位污染，剔除该方向
@@ -357,23 +384,47 @@ def _analyze_window(chips, win, opts, sum_wins):
                 tot_oct += blk["octets"]
                 tot_pkt += blk["packets"] or 0
             e = deltas.get(err_c)
-            if e and e > 0:
-                err_nonzero.append({"chip": cid, "dir": d, "delta": e})
-            pfc_sum += deltas.get(pfc_c) or 0
-        w["pfc"][d] = pfc_sum
+            if e is None:
+                # 检视意见：输入允许省略 tx_err/rx_err——两列缺失时差分为空，
+                # 不能记成"零错包"，按方向记录覆盖情况
+                err_cov[d]["missing"].append(cid)
+            else:
+                err_cov[d]["have"].append(cid)
+                if e > 0:
+                    err_nonzero.append({"chip": cid, "dir": d, "delta": e})
+            p = deltas.get(pfc_c)
+            if p is not None:
+                pfc_have.append(cid)
+                pfc_sum += p
+        # 检视意见：PFC 列全缺时缺测 ≠ 0——全缺记未知（None）并注明覆盖芯片
+        w["pfc"][d] = pfc_sum if pfc_have else None
+        w["pfc_cov"][d] = {"have": pfc_have,
+                           "missing": sorted(c for c in per_chip if c not in pfc_have)}
+        # 检视意见：合计均值只用"字节数与包数差分均有效"的同一组芯片——缺包数
+        # 的芯片字节进分子、包数按零进分母会把合计均值与 MTU 判定推高；可用字节
+        # 总量（对账口径）仍计全部有字节数的芯片，缺项另列
+        valid = sorted(c for c, b in per_chip.items()
+                       if b["octets"] is not None and b["packets"])
+        v_oct = sum(per_chip[c]["octets"] for c in valid)
+        v_pkt = sum(per_chip[c]["packets"] for c in valid)
+        agg_avg = v_oct / v_pkt if v_pkt else None
+        missing_pkt = sorted(c for c, b in per_chip.items()
+                             if b["octets"] is not None and not b["packets"])
         avgs = [b["avg"] for b in per_chip.values() if b["avg"] is not None]
         spread = None
-        if avgs:
-            mu = sum(avgs) / len(avgs)
-            sd = (sum((a - mu) ** 2 for a in avgs) / len(avgs)) ** 0.5
-            agg_avg = tot_oct / tot_pkt if tot_pkt else mu
-            dev_chip = max(per_chip, key=lambda c: per_chip[c]["avg"] or mu) if per_chip else None
+        if avgs and agg_avg is not None:
+            sd = (sum((a - agg_avg) ** 2 for a in avgs) / len(avgs)) ** 0.5
+            # 检视意见：最大偏离芯片按 |均值−合计均值| 绝对偏差选取（此前按均值
+            # 最大值选点，4000/4000/100 三芯片会错选 4000 而非偏离最大的 100），
+            # 偏差方向保留正负号
+            dev_chip = max((c for c in per_chip if per_chip[c]["avg"] is not None),
+                           key=lambda c: abs(per_chip[c]["avg"] - agg_avg))
             spread = {"min": min(avgs), "max": max(avgs), "stddev": sd,
                       "max_dev_chip": dev_chip,
-                      "max_dev": (per_chip[dev_chip]["avg"] or mu) - agg_avg}
+                      "max_dev": per_chip[dev_chip]["avg"] - agg_avg}
         w[d] = {"per_chip": per_chip,
-                "agg": {"octets": tot_oct, "packets": tot_pkt,
-                        "avg": tot_oct / tot_pkt if tot_pkt else None},
+                "agg": {"octets": tot_oct, "packets": tot_pkt, "avg": agg_avg,
+                        "avg_chips": valid, "missing_packets": missing_pkt},
                 "spread": spread,
                 "bytes": tot_oct}
 
@@ -408,8 +459,25 @@ def _analyze_window(chips, win, opts, sum_wins):
             rows.append({"small": s, "alpha": alpha if 0 <= alpha <= 1 else None})
         w["mixture"]["dirs"][d] = {"mean": mean_val, "rows": rows}
 
-    # 错包
-    w["err"] = {"all_zero": not err_nonzero, "nonzero": err_nonzero}
+    # 错包：按方向记录覆盖情况（检视意见：err 列缺失时差分为空 → 旧实现
+    # all_zero=true 假绿；仅在所需芯片均有有效差分且全为零时才给通过结论）
+    def _err_status(d):
+        nz = [e for e in err_nonzero if e["dir"] == d]
+        if nz:
+            return "nonzero"
+        if not err_cov[d]["have"]:
+            return "unknown"
+        if err_cov[d]["missing"]:
+            return "partial"
+        return "zero"
+
+    w["err"] = {"dirs": {d: {"status": _err_status(d),
+                             "chips_with_data": err_cov[d]["have"],
+                             "chips_missing": err_cov[d]["missing"]}
+                          for d in ("tx", "rx")},
+                "nonzero": err_nonzero}
+    w["err"]["all_zero"] = all(w["err"]["dirs"][d]["status"] == "zero"
+                               for d in ("tx", "rx"))
 
     # 总量 + summary 交叉（仅当 summary 含该窗口条目时可用）
     w["totals"] = {"tx_bytes": w["tx"]["bytes"], "rx_bytes": w["rx"]["bytes"]}
@@ -419,14 +487,23 @@ def _analyze_window(chips, win, opts, sum_wins):
         act = w["totals"][f"{d}_bytes"]
         if exp is None or act is None:
             cross[key] = {"expect": exp, "actual": act, "rel": None, "ok": None}
+        elif exp == 0:
+            # 检视意见：预期为 0 时直接比较实测是否为 0（0 vs 0 应 ✓ 而非
+            # 相对差 None 被当 ✗）；相对差单独标不适用
+            cross[key] = {"expect": exp, "actual": act, "rel": None,
+                          "ok": act == 0, "rel_na": "预期为 0，相对差不适用"}
         else:
-            rel = abs(act - exp) / exp if exp else None
+            rel = abs(act - exp) / exp
             cross[key] = {"expect": exp, "actual": act, "rel": rel,
-                          "ok": rel is not None and rel <= opts.cross_tol}
+                          "ok": rel <= opts.cross_tol}
     exp_dur = sum_wins.get(w["name"], {}).get("duration_s")
-    cross["duration"] = {"expect": exp_dur, "actual": w["duration_s"],
-                         "ok": (exp_dur is not None
-                                and abs(w["duration_s"] - exp_dur) <= max(1.0, 0.005 * exp_dur))}
+    if exp_dur is None:
+        # 检视意见：summary 缺 duration_s 时旧实现 ok=False 假 ✗——缺字段
+        # 是 N/A 不是对账失败
+        cross["duration"] = {"expect": None, "actual": w["duration_s"], "ok": None}
+    else:
+        cross["duration"] = {"expect": exp_dur, "actual": w["duration_s"],
+                             "ok": abs(w["duration_s"] - exp_dur) <= max(1.0, 0.005 * exp_dur)}
     w["summary_cross"] = cross
     return w
 
@@ -439,6 +516,13 @@ def _ts_str(t):
     return datetime.fromtimestamp(t).strftime("%H:%M:%S")
 
 
+def _ok_mark(v):
+    """对账判定三态渲染（检视意见：缺字段 ok=None 被渲染成假 ✗，误导排查方向）。"""
+    if v is None:
+        return "N/A"
+    return "✓" if v else "✗"
+
+
 def _chip_table(w, d):
     lines = [f"### 窗口 {w['name']} — {DIR_LABEL[d]}", "",
              "| 芯片 | Δoctets | Δpackets | 平均报文 (B) |",
@@ -448,14 +532,20 @@ def _chip_table(w, d):
         lines.append(f"| chip{cid} | {fmt(b['octets'])} | {fmt(b['packets'])} | {fmt_avg(b['avg'])} |")
     agg = w[d]["agg"]
     n = len(w[d]["per_chip"])
+    n_valid = len(agg.get("avg_chips") or [])
     lines.append(f"| **合计（{n} 芯片）** | {fmt(agg['octets'])} | {fmt(agg['packets'])} | "
                  f"**{fmt_avg(agg['avg'])}** |")
+    if n_valid != n:
+        lines.append("")
+        lines.append(f"注：合计均值由字节数与包数差分均有效的 {n_valid}/{n} 颗芯片计算"
+                     f"（缺包数差分：chip{', chip'.join(str(c) for c in agg.get('missing_packets', []))}"
+                     "——其字节数仍计入总量对账，但不进均值）。")
     sp = w[d]["spread"]
     if sp:
         lines.append("")
         lines.append(f"离散度：min {fmt_avg(sp['min'])} / max {fmt_avg(sp['max'])} / "
                      f"σ {sp['stddev']:.1f}；最大偏离 chip{sp['max_dev_chip']}"
-                     f"（{sp['max_dev']:+,.1f} B vs 合计）")
+                     f"（{sp['max_dev']:+,.1f} B vs 合计均值）")
     return "\n".join(lines)
 
 
@@ -509,10 +599,19 @@ def _conclusions(w, opts):
         out.append(f"- **前提异常（{name}）**：{chips} 计数器负增量（复位/回绕），涉及方向"
                    f"已剔除（另一方向若计数器未复位仍有效）——先归因复位原因再引用该"
                    f"芯片总量结论。")
+    # 检视意见：窗口质量（错包非零 / 计数器复位）异常时，只要余下数据能拟合 MTU
+    # 就照常写"满 MTU 数据帧"定性——应先检查窗口质量，异常时保留测量值和受影响
+    # 方向、暂缓定性
+    affected = {e["dir"] for e in w["err"]["nonzero"]}
+    for r in w["reset"]:
+        affected.add(r["counter"].split("_")[0])
     tx, rx = w["tx"]["agg"], w["rx"]["agg"]
     tm = w["mtu"]["tx"]
     if tx["avg"] is not None:
-        if tm["fits"]:
+        if "tx" in affected:
+            out.append(f"- **TX（{name}）**：平均 {fmt_avg(tx['avg'])} B（测量值保留；该方向"
+                       f"窗口质量异常——错包非零/计数器复位，暂缓定性，先归因再引用）。")
+        elif tm["fits"]:
             f = max(tm["fits"], key=lambda x: x["payload"])
             out.append(f"- **TX（{name}）**：平均 {fmt_avg(tx['avg'])} B ≈ MTU 净荷 "
                        f"{f['payload']:,} B + 残差 {f['residual']:.0f} B → 满 MTU 数据帧："
@@ -521,10 +620,23 @@ def _conclusions(w, opts):
         else:
             out.append(f"- **TX（{name}）**：平均 {fmt_avg(tx['avg'])} B，未命中满帧档"
                        f"（{tm['verdict']}）。")
-        out.append(f"- **jumbo（{name}）**：{'命中 ≥8192 净荷档，有 jumbo 证据' if any(m['jumbo'] for m in w['mtu'].values()) else '非 jumbo（≥8192 净荷档未命中，均值量级远低于 jumbo 净荷）'}。")
+        if "tx" in affected or "rx" in affected:
+            out.append(f"- **jumbo（{name}）**：窗口质量异常（错包非零/复位），jumbo 判定"
+                       f"暂缓——先归因窗口质量再定性。")
+        elif any(m["jumbo"] for m in w["mtu"].values()):
+            out.append(f"- **jumbo（{name}）**：命中 ≥8192 净荷档，有 jumbo 证据。")
+        else:
+            # 检视意见：均值未命中 8192 档 ≠ 排除大帧存在（8256+128 各一帧均值
+            # 4192 的样本确实含大帧）——未命中表述为均值未拟合该档，排除大帧需
+            # 包长分布或逐帧证据
+            out.append(f"- **jumbo（{name}）**：未命中 jumbo 档（均值口径未拟合 ≥8192 "
+                       f"净荷——不能据此排除个别大帧；排除大帧需包长分布或逐帧证据）。")
     rmix = w["mixture"]["dirs"].get("rx")
     if rx["avg"] is not None:
-        if rmix:
+        if "rx" in affected:
+            out.append(f"- **RX（{name}）**：平均 {fmt_avg(rx['avg'])} B（测量值保留；该方向"
+                       f"窗口质量异常——错包非零/计数器复位，暂缓定性，先归因再引用）。")
+        elif rmix:
             vals = [r for r in rmix["rows"] if r["alpha"] is not None]
             if vals:
                 lo = min(r["alpha"] for r in vals)
@@ -538,31 +650,59 @@ def _conclusions(w, opts):
                            f"非纯控制流。方向业务含义是推测（见方向口径注）。")
             else:
                 out.append(f"- **RX（{name}）**：平均 {fmt_avg(rx['avg'])} B，全部小帧假设下"
-                           f"混合比无解——先复核 F 与均值口径。")
+                            f"混合比无解——先复核 F 与均值口径。")
         else:
             out.append(f"- **RX（{name}）**：平均 {fmt_avg(rx['avg'])} B。")
     err = w["err"]
     if err["all_zero"]:
-        out.append(f"- **错包（{name}）**：窗口内 Δerr 全 0（零错包前提满足，结论可信）。")
+        out.append(f"- **错包（{name}）**：Δerr 全 0（零错包前提满足，结论可信）。")
     else:
-        items = ", ".join(f"chip{e['chip']} {e['dir'].upper()} +{e['delta']}" for e in err["nonzero"])
-        out.append(f"- **错包（{name}）**：非零（{items}）→ 该窗口全部包长结论降级：先归因"
-                   f"错包来源（链路质量/计数器口径），归因清楚前不下定性结论。")
+        parts = []
+        for d in ("tx", "rx"):
+            st = err["dirs"][d]
+            label = d.upper()
+            if st["status"] == "nonzero":
+                items = ", ".join(f"chip{e['chip']} +{e['delta']}"
+                                  for e in err["nonzero"] if e["dir"] == d)
+                parts.append(f"{label} 非零（{items}）")
+            elif st["status"] == "unknown":
+                parts.append(f"{label} 未知（全部芯片缺 {d}_err 列差分）")
+            elif st["status"] == "partial":
+                parts.append(f"{label} 未全覆盖（chip{', chip'.join(str(c) for c in st['chips_missing'])}"
+                             " 缺 err 列差分，其余为零）")
+            else:
+                parts.append(f"{label} Δerr 全 0")
+        out.append(f"- **错包（{name}）**：{'；'.join(parts)}→ 零错包前提未满足的窗口/方向"
+                    f"结论降级：先归因错包来源（链路质量/计数器口径），归因清楚前"
+                    f"不下定性结论。")
     pfc = w["pfc"]
-    out.append(f"- **PFC（{name}）**：TX Δ{fmt(pfc['tx'])} 帧 / RX Δ{fmt(pfc['rx'])} 帧"
+    pfc_parts = []
+    pfc_any_nonzero = False
+    for d in ("tx", "rx"):
+        v = pfc[d]
+        cov = w["pfc_cov"][d]
+        if v is None:
+            pfc_parts.append(f"{d.upper()} 未知（全部芯片缺 pfc_{d}_frames 列差分）")
+        elif cov["missing"]:
+            pfc_parts.append(f"{d.upper()} Δ{fmt(v)} 帧（有数据芯片 {len(cov['have'])} 颗，"
+                             f"chip{', chip'.join(str(c) for c in cov['missing'])} 缺列）")
+        else:
+            pfc_parts.append(f"{d.upper()} Δ{fmt(v)} 帧")
+            if v:
+                pfc_any_nonzero = True
+    out.append(f"- **PFC（{name}）**：{' / '.join(pfc_parts)}"
                + ("（非零：流控已触发，供 kvc-rate-profile-analyzer 交叉）"
-                  if (pfc["tx"] or pfc["rx"]) else "（无增量）") + "。")
+                  if pfc_any_nonzero else "") + "。")
     tot = w["totals"]
     cross = w["summary_cross"]
     cross_txt = ""
     if cross["available"]:
-        okt = cross["tx"]["ok"]
-        okr = cross["rx"]["ok"]
-        cross_txt = ("；summary 交叉：TX " + ("✓" if okt else "✗") + " / RX " + ("✓" if okr else "✗")
+        okt, okr = cross["tx"]["ok"], cross["rx"]["ok"]
+        cross_txt = ("；summary 交叉：TX " + _ok_mark(okt) + " / RX " + _ok_mark(okr)
                      + ("（对不上先查两侧窗口边界定义是否一致，不是先怀疑数据）"
-                        if not (okt and okr) else ""))
+                        if (okt is False or okr is False) else ""))
     out.append(f"- **总量（{name}）**：TX {fmt_bytes(tot['tx_bytes'])} / RX "
-               f"{fmt_bytes(tot['rx_bytes'])} / {w['duration_s']:,.0f} s{cross_txt}。")
+                f"{fmt_bytes(tot['rx_bytes'])} / {w['duration_s']:,.0f} s{cross_txt}。")
     return out
 
 
@@ -615,19 +755,43 @@ def render_md(results, opts=None):
         L += ["## 5. RX 混合比估计（满帧占比）", "", _mixture_section(w, opts), ""]
 
         L += ["## 6. 错包校验", ""]
-        if w["err"]["all_zero"]:
-            L.append(f"窗口 {w['name']}：Δerr 全 0 ✓（全部包长结论的可信前提满足）。")
-        else:
-            L.append(f"窗口 {w['name']}：错包非零——")
-            for e in w["err"]["nonzero"]:
-                L.append(f"- chip{e['chip']} {e['dir'].upper()} +{e['delta']}")
-            L.append("错包非零 = 计数器口径可能已污染，该窗口包长结论降级（先归因）。")
+        for d in ("tx", "rx"):
+            st = w["err"]["dirs"][d]
+            label = d.upper()
+            if st["status"] == "zero":
+                L.append(f"窗口 {w['name']} {label}：Δerr 全 0 ✓（全部芯片均有有效差分）。")
+            elif st["status"] == "nonzero":
+                L.append(f"窗口 {w['name']} {label}：错包非零——")
+                for e in w["err"]["nonzero"]:
+                    if e["dir"] == d:
+                        L.append(f"- chip{e['chip']} {label} +{e['delta']}")
+                L.append("错包非零 = 计数器口径可能已污染，该方向包长结论降级（先归因）。")
+            elif st["status"] == "unknown":
+                L.append(f"窗口 {w['name']} {label}：未知（全部芯片缺 {d}_err 列差分，"
+                         "零错包前提无法核验）。")
+            else:
+                L.append(f"窗口 {w['name']} {label}：未全覆盖（chip"
+                         + ", chip".join(str(c) for c in st["chips_missing"])
+                         + " 缺 err 列差分，有数据芯片均为零）——零错包前提未全覆盖。")
         L += [""]
 
-        L += ["## 7. PFC 帧增量", "",
-              f"窗口 {w['name']}：TX Δ{fmt(w['pfc']['tx'])} 帧 / RX Δ{fmt(w['pfc']['rx'])} 帧"
-              + ("→ 流控活跃证据，供 kvc-rate-profile-analyzer 交叉" if (w["pfc"]["tx"] or w["pfc"]["rx"]) else "")
-              + "。", ""]
+        L += ["## 7. PFC 帧增量", ""]
+        pfc_parts = []
+        for d in ("tx", "rx"):
+            v = w["pfc"][d]
+            cov = w["pfc_cov"][d]
+            if v is None:
+                pfc_parts.append(f"{d.upper()} 未知（全部芯片缺 pfc_{d}_frames 列差分）")
+            elif cov["missing"]:
+                pfc_parts.append(
+                    f"{d.upper()} Δ{fmt(v)} 帧（有数据芯片 {len(cov['have'])} 颗：chip"
+                    + ", chip".join(str(c) for c in cov["have"]) + "；chip"
+                    + ", chip".join(str(c) for c in cov["missing"]) + " 缺列）")
+            else:
+                pfc_parts.append(f"{d.upper()} Δ{fmt(v)} 帧"
+                                 + ("→ 流控活跃证据，供 kvc-rate-profile-analyzer 交叉" if v else ""))
+        L.append(f"窗口 {w['name']}：" + " / ".join(pfc_parts) + "。")
+        L += [""]
 
         L += ["## 8. 窗口总量与对账", "",
               f"窗口 {w['name']}（实测 = 逐芯片差分求和）：",
@@ -639,15 +803,24 @@ def render_md(results, opts=None):
             L += ["| 项 | 采集器 summary | 本报告差分 | 相对差 | 判定 |", "| --- | --- | --- | --- | --- |"]
             for key in ("tx", "rx"):
                 c = cross[key]
-                rel = f"{c['rel']:.4%}" if c["rel"] is not None else "-"
+                if c["rel"] is not None:
+                    rel = f"{c['rel']:.4%}"
+                elif c.get("rel_na"):
+                    rel = c["rel_na"]
+                else:
+                    rel = "-"
+                ok_txt = _ok_mark(c["ok"]) + ("（缺字段）" if c["ok"] is None else "")
                 L.append(f"| {key.upper()} bytes | {fmt(c['expect'])} | {fmt(c['actual'])} | "
-                         f"{rel} | {'✓' if c['ok'] else '✗'} |")
+                          f"{rel} | {ok_txt} |")
             cd = cross["duration"]
             L.append(f"| duration (s) | {fmt(cd['expect'])} | {fmt(cd['actual'])} | - | "
-                     f"{'✓' if cd['ok'] else '✗'} |")
-            if not all(cross[k]["ok"] for k in ("tx", "rx")):
+                     f"{_ok_mark(cd['ok'])}{'（缺字段）' if cd['ok'] is None else ''} |")
+            if any(cross[k]["ok"] is False for k in ("tx", "rx")):
                 L += ["", "对不上先查两侧窗口边界定义是否一致（采集器合计可能含窗口外"
                       "尾巴 / 复位芯片被剔除），不是先怀疑数据。"]
+            if any(cross[k]["ok"] is None for k in ("tx", "rx", "duration")):
+                L += ["", "N/A = summary 缺该字段（字段缺失是数据不齐，不是对账失败——"
+                      "两侧窗口边界定义核查建议同上）。"]
         else:
             L.append("无 summary 交叉数据（无 summary.json，或其中无该窗口条目）→ "
                      "交叉对账降级为仅报实测总量。")
@@ -682,6 +855,20 @@ def _parse_csv_ints(s, flag):
     return out
 
 
+def _guard_output_paths(input_paths, output_paths):
+    """家族 guard 惯例（检视意见：-o 指向 chip0.csv 实测直接销毁 16 份原始计数
+    数据；--json 指向 summary.json 同理可毁对账基准）——输出与输入文件集冲突
+    即拒绝，写前失败给出可读错误。"""
+    def norm(p):
+        return os.path.normcase(os.path.abspath(p))
+    input_set = {norm(p) for p in input_paths}
+    for p in output_paths:
+        if p and norm(p) in input_set:
+            raise SystemExit(
+                f"错误：输出路径与输入文件冲突（{p}）——拒绝覆盖输入数据，"
+                f"请指定新的输出文件（-o/--json 不要指向 chip*.csv 或 summary.json）")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(
         description="KVC RoCE chip 计数器差分分析（报文大小特征）")
@@ -704,8 +891,17 @@ def main(argv=None):
 
     chips, notes = load_inputs(args.input)
     windows, wnotes = resolve_windows(chips, args.window)
-    summary = load_summary(args.summary or (
-        os.path.join(args.input, "summary.json") if os.path.isdir(args.input) else None))
+    summary_path = args.summary or (
+        os.path.join(args.input, "summary.json") if os.path.isdir(args.input) else None)
+    summary, sum_note = load_summary(summary_path)
+    if sum_note:
+        notes.append(sum_note)
+    # 输出覆盖守卫：输入文件集 = 全部 chip CSV（含单文件输入）+ summary.json
+    input_paths = [chips[c]["path"] for c in chips]
+    if summary_path and os.path.isfile(summary_path):
+        input_paths.append(summary_path)
+    _guard_output_paths(input_paths, [args.output, args.json_out])
+
     res = analyze(chips, windows, opts, summary)
     res["input"]["notes"] = notes + wnotes
 
@@ -716,11 +912,17 @@ def main(argv=None):
         except Exception:
             pass
     print(md)
-    with open(args.output, "w", encoding="utf-8", newline="\n") as f:
-        f.write(md + "\n")
+    try:
+        with open(args.output, "w", encoding="utf-8", newline="\n") as f:
+            f.write(md + "\n")
+    except OSError as e:
+        raise SystemExit(f"错误：报告写入失败（{args.output}）: {e}")
     if args.json_out:
-        with open(args.json_out, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(res, f, ensure_ascii=False, indent=2, default=str)
+        try:
+            with open(args.json_out, "w", encoding="utf-8", newline="\n") as f:
+                json.dump(res, f, ensure_ascii=False, indent=2, default=str)
+        except OSError as e:
+            raise SystemExit(f"错误：JSON 结果写入失败（{args.json_out}）: {e}")
     print(f"\n[report] {args.output}" + (f" / [json] {args.json_out}" if args.json_out else ""),
           file=sys.stderr)
     return 0

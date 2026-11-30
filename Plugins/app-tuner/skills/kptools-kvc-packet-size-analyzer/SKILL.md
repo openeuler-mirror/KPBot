@@ -7,16 +7,17 @@ description: >
   平均包长多少 / 是不是满 MTU 切片 / 是不是 jumbo / RX 是不是纯控制流 / 包长正不正常"、
   需要报文大小结论、为报告落卡准备报文证据，或给出 chip CSV（kvc-roce-counter-poll
   产物）要求做报文特征分析时，必须使用本技能——即使只问"这个平均包长正常吗"或
-  "帮我核一下报文数"。输入为 kvc-roce-counter-poll 的 chip CSV（v0 推断格式见
-  references/input-format.md）；速率/利用率/突发分析走 kvc-rate-profile-analyzer；
-  应用层批量结构走 kptools-kvc-structure-analyzer；跨源总量对账走
-  kptools-kvc-crosscheck-analyzer。
+  "帮我核一下报文数"。输入为 kvc-roce-counter-poll 的 chip CSV（同批开放 MR !545
+  交付，合并后生效；v0 推断格式见 references/input-format.md）；速率/利用率/突发
+  分析走 kvc-rate-profile-analyzer（同批开放 MR !543 交付，合并后生效）；
+  应用层批量结构走 kptools-kvc-structure-analyzer（!493 已合入 master）；
+  跨源总量对账走 kptools-kvc-crosscheck-analyzer（!499 已合入 master）。
 license: MulanPSL-2.0
 compatibility: >
   本地 Windows/Linux，Python 3.8+ 纯标准库（无第三方依赖）；输入为已回传本地的
-  chip CSV（远端 RoCE 计数器轮询归上游 kvc-roce-counter-poll，规划中，不在本 skill
-  范围）；输入格式 v0 为推断格式，kvc-roce-counter-poll 定稿后需对齐（见
-  references/input-format.md）。
+  chip CSV（远端 RoCE 计数器轮询归上游 kvc-roce-counter-poll，同批开放 MR !545
+  交付，合并后生效，不在本 skill 范围）；输入格式 v0 为推断格式，kvc-roce-counter-poll
+  定稿后需对齐（见 references/input-format.md）。
 metadata:
   skill_type: tool_assisted
   category: diagnostics
@@ -32,9 +33,10 @@ metadata:
 采集器汇总对不对得上。**全部差分与拟合计算由 `scripts/analyze_packet_size.py`
 完成**：Δ/Δ 比值、MTU 残差、混合比这类算术 LLM 手算必然出错且无法回归，必须脚本化。
 
-不做的事：RoCE 计数器采集（上游 kvc-roce-counter-poll，规划中）、速率/利用率/突发
-形态（kvc-rate-profile-analyzer，规划中）、应用层批量结构 get→key→token 层级
-（kptools-kvc-structure-analyzer）、跨源总量对账（kptools-kvc-crosscheck-analyzer）。
+不做的事：RoCE 计数器采集（上游 kvc-roce-counter-poll，同批开放 MR !545，合并后
+生效）、速率/利用率/突发形态（kvc-rate-profile-analyzer，同批开放 MR !543，合并后
+生效）、应用层批量结构 get→key→token 层级（kptools-kvc-structure-analyzer，!493 已
+合入 master）、跨源总量对账（kptools-kvc-crosscheck-analyzer，!499 已合入 master）。
 本 skill 是**报文层**：只回答"线上的帧长什么样"，不回答"谁发的、为什么"。
 
 ## 1. 核心方法：窗口差分
@@ -87,8 +89,11 @@ metadata:
    - chip CSV 齐且列名符合 v0 → 全部分析项可算
    - 无窗口标记且未给 `--window` → 降级为"整文件单窗口"，报告注明（窗口口径变宽，
      结论仍可用但跨度含窗口外流量）
-   - 无 summary.json → §8 交叉对账降级为"仅报实测总量"
-   - 某芯片无 pfc 列 → §7 该芯片 PFC 记缺
+   - 无 summary.json → §8 交叉对账降级为"仅报实测总量"；summary 存在但坏 JSON →
+     同样降级并注明解析失败
+   - 某芯片缺 pfc 列 → §7 该芯片 PFC 记缺测（全缺记未知，不按 0 计）
+   - 某方向缺 err 列 → 零错包前提按方向记未知/未全覆盖，不给通过结论
+   - 输出路径（-o/--json）与输入文件冲突 → 分析器拒绝执行（防误毁原始数据）
 2. **可选参数**：
    - `--mtu-candidates 1024,1500,4096,8192,16384`：MTU 净荷候选档
    - `--header-tol 64`：满帧判定的残差容忍上限（B）
@@ -132,10 +137,11 @@ RX 方向结论**必须注明方向含义推测的边界**（见 §9 方向口�
 
 均值 − MTU 净荷 = 残差（协议头量级估计；锚例 4,101 − 4,096 ≈ 5 B）。残差落在
 0…header_tol 内 → "均值 ≈ 该净荷 + 头"→ 满帧证据；均值显著低于全部候选净荷 →
-混合流（走 §5.3）；对照 jumbo：候选 8192 档命中才有 jumbo 证据，均值 4.1K 量级
-在 MTU 8192 口径下明确非 jumbo。注意：残差是**计数器口径下的头开销**（计数器对
-octets 的记法可能是净荷口径或含部分链路头），物理协议栈头更大；残差主要作拟合
-判据，不作协议栈解剖。
+混合流（走 §5.3）；对照 jumbo：候选 8192 档命中才有 jumbo 证据，均值未命中
+8192 档只能表述为"均值口径未拟合该档"，**不能据此排除个别大帧的存在**（如
+8256 B 与 128 B 各一帧的样本均值 4,192——排除大帧需包长分布或逐帧证据）。
+注意：残差是**计数器口径下的头开销**（计数器对 octets 的记法可能是净荷口径或
+含部分链路头），物理协议栈头更大；残差主要作拟合判据，不作协议栈解剖。
 
 ### 5.3 RX 混合比（满帧占比）
 
@@ -152,12 +158,16 @@ octets 的记法可能是净荷口径或含部分链路头），物理协议栈�
 
 ### 5.5 错包校验（结论可信前提）
 
-窗口内 Δerr 全 0 才可下包长结论。任一芯片任一方向错包非零 → 该窗口全部结论降级
-（先归因错包来源：链路质量/计数器口径/复位），报告显式给出错包芯片清单。
+窗口内 Δerr 全 0 才可下包长结论，且"全 0"以**覆盖情况**判定：err 列缺失的芯片
+按方向记缺测——全部芯片缺列记"未知"、部分缺记"未全覆盖"，均不等于零错包通过。
+任一芯片任一方向错包非零 → 该方向结论降级（先归因错包来源：链路质量/计数器
+口径/复位），报告显式给出错包芯片清单；错包非零或复位的窗口，TX/RX/jumbo
+定性结论暂缓（测量值保留、受影响方向点名）。
 
 ### 5.6 PFC 帧增量
 
-窗口 PFC 帧增量单独统计（分方向、分窗口）。非零 = 流控已触发的证据，供
+窗口 PFC 帧增量单独统计（分方向、分窗口），按有数据的芯片合计并注明缺测芯片；
+全部芯片缺 pfc 列时记"未知"，不按 0 计。非零 = 流控已触发的证据，供
 kvc-rate-profile-analyzer 交叉（PFC 活跃通常伴随速率画像里的吞吐压制段）。
 
 ### 5.7 窗口总量对账
@@ -200,7 +210,7 @@ kvc-rate-profile-analyzer 交叉（PFC 活跃通常伴随速率画像里的吞�
 | --- | --- |
 | TX 平均报文 | 16 芯片合计 4,101 B / chip0 4,107 B（≈ 4096 净荷 + ~5 B 残差 → 满 MTU 数据帧） |
 | RX 平均报文 | 2,822 B，满帧占比 ~67%（小帧假设 ~225 B）→ 非纯控制流 |
-| jumbo 判定 | 非 jumbo（MTU 8192 口径下均值远低于 8192 净荷） |
+| jumbo 判定 | 未命中 jumbo 档（均值 4.1K 远低于 8192 净荷——均值口径未拟合，不据此排除个别大帧） |
 | 窗口总量 | s1b：TX 83.2 GB / 1811 s（与采集器 summary 交叉 ✓） |
 | PFC | RX 方向有增量（流控活跃证据） |
 | 错包 | Δerr 全 0（全部结论可信前提满足） |

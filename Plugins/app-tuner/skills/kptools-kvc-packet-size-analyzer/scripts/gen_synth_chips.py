@@ -34,6 +34,19 @@ def _distribute(total, buckets):
     return [q + (1 if i < r else 0) for i in range(buckets)]
 
 
+def _preflight_outputs(out, chips):
+    """检视意见：--out 指向已有采集目录时会用合成数据覆盖同名 chipN.csv 和
+    summary.json——写第一份文件前检查全部输出路径，发现冲突即停止。"""
+    targets = [os.path.join(out, f"chip{c}.csv") for c in range(chips)]
+    targets.append(os.path.join(out, "summary.json"))
+    existing = [t for t in targets if os.path.exists(t)]
+    if existing:
+        raise SystemExit(
+            "错误：输出目录已存在同名文件（拒绝覆盖，防误毁真实采集数据）：\n  "
+            + "\n  ".join(existing)
+            + "\n请使用新的输出目录（--out 指向空目录）")
+
+
 def generate(out, chips=16, interval=5,
              start="2026-11-27 10:00:00", win_name="s1b", win_duration=1811,
              pre_seconds=10, tail_seconds=40,
@@ -45,6 +58,7 @@ def generate(out, chips=16, interval=5,
               err_chip=None, err_count=5, reset_chip=None,
               reset_regrow_chip=None, no_window_markers=False):
     os.makedirs(out, exist_ok=True)
+    _preflight_outputs(out, chips)
     t0 = datetime.strptime(start, "%Y-%m-%d %H:%M:%S")
     win_start_t = pre_seconds
     win_end_t = pre_seconds + win_duration
