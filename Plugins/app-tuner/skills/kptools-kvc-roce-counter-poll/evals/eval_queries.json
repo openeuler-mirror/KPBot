@@ -1,0 +1,113 @@
+{
+  "skill_name": "kptools-kvc-roce-counter-poll",
+  "queries": [
+    {
+      "id": "AQ-01",
+      "prompt": "跑 KVC 压测前帮我把 RoCE 计数器监控挂上，要 chip 级的，P 和 D 两台都要",
+      "should_trigger": true,
+      "note": "双侧起采集的标准入口（stat 档 + 窗口标记）"
+    },
+    {
+      "id": "AQ-02",
+      "prompt": "这轮压测的网卡数收一下，我要看每个 chip 发了多少字节",
+      "should_trigger": true,
+      "note": "口语化触发（把网卡数收一下 = chip 级计数器采集）"
+    },
+    {
+      "id": "AQ-03",
+      "prompt": "KVC 压测窗口的 RoCE 计数起止 epoch 帮我记下来，后面要对账",
+      "should_trigger": true,
+      "note": "窗口标记/差分对账依据诉求"
+    },
+    {
+      "id": "AQ-04",
+      "prompt": "16 卡的机器怎么采 RoCE 的 tx/rx 字节数和包数？1 秒一轮就行",
+      "should_trigger": true,
+      "note": "stat 档全窗口总量采集"
+    },
+    {
+      "id": "AQ-05",
+      "prompt": "做突发解析，RoCE 计数要用亚秒粒度，0.2 秒采一次",
+      "should_trigger": true,
+      "note": "fast_stat 档（每 chip 独立进程并行）"
+    },
+    {
+      "id": "AQ-06",
+      "prompt": "压测的时候 PFC 帧有没有涨？帮我盯着 RoCE 的 PFC 计数",
+      "should_trigger": true,
+      "note": "PFC 帧计数采集"
+    },
+    {
+      "id": "AQ-07",
+      "prompt": "新环境第一次用这套 RoCE 采集脚本，先本地自检一下能不能跑",
+      "should_trigger": true,
+      "note": "selftest 入口（mock hccn_tool 全链路）"
+    },
+    {
+      "id": "AQ-08",
+      "prompt": "报文大小分析需要平均包长，RoCE 侧的收发包数怎么采",
+      "should_trigger": true,
+      "note": "为报文大小/速率分析准备数据（oct/pkt 计数）"
+    },
+    {
+      "id": "AQ-09",
+      "prompt": "压测期间 RoCE 错包有没有？把 err 那列也盯上",
+      "should_trigger": true,
+      "note": "错包计数列采集与校验（err 恒 0 三查）"
+    },
+    {
+      "id": "AQ-10",
+      "prompt": "RoCE 链路状态是不是 UP？两台机器的 MTU 一致吗",
+      "should_trigger": false,
+      "note": "一次性链路健康检查走 kptools-ascend-hccn（前置），不是周期轮询采集"
+    },
+    {
+      "id": "AQ-11",
+      "prompt": "帮我测一下两台机器之间的 RoCE 带宽和时延，打个流验证下",
+      "should_trigger": false,
+      "note": "主动打流测试走 kptools-ascend-hccn（roce_test），本 skill 只做只读轮询"
+    },
+    {
+      "id": "AQ-12",
+      "prompt": "把这轮压测的 prefill/decode/mooncake 日志收集打包回传",
+      "should_trigger": false,
+      "note": "引擎日志收集打包走 kptools-kvc-engine-log-collect（本 skill 产物只是其 roce/ 目录的输入）"
+    },
+    {
+      "id": "AQ-13",
+      "prompt": "跑一轮 KVC 压测，16K 输入档、并发 4，要记录每请求的 epoch",
+      "should_trigger": false,
+      "note": "压测执行与逐请求 epoch 落盘走 kptools-kvc-bench-matrix（本 skill 只挂采集）"
+    },
+    {
+      "id": "AQ-14",
+      "prompt": "RoCE 实收 601GB，offload 双写 704GB，master 记账 655GiB，帮我对一下账放大几倍",
+      "should_trigger": false,
+      "note": "总量跨源对账走 kptools-kvc-crosscheck-analyzer（消费本 skill 的 CSV 差分）"
+    },
+    {
+      "id": "AQ-15",
+      "prompt": "采集两台机器的环境快照，内核版本、CANN 版本和 cgroup 配额",
+      "should_trigger": false,
+      "note": "环境快照走 kptools-ascend-pd-env，不是 RoCE 计数器轮询"
+    },
+    {
+      "id": "AQ-16",
+      "prompt": "普通 Linux 服务器的 ethtool 网卡统计怎么看？不是 NPU 那个 RoCE",
+      "should_trigger": false,
+      "note": "通用网卡统计排查不属 KVC 传输测试场景；本 skill 面向 NPU 驱动级 hccn_tool 计数器"
+    },
+    {
+      "id": "AQ-17",
+      "prompt": "TTFT 太高了，帮我解析 prefill 日志看各阶段耗时拆解",
+      "should_trigger": false,
+      "note": "TTFT 解析出表走 kptools-tpsplit-log-analysis，与 RoCE 计数器采集无关"
+    },
+    {
+      "id": "AQ-18",
+      "prompt": "RoCE CSV 已经采回来了，帮我按 0.2 秒桶画速率剖面找突发",
+      "should_trigger": false,
+      "note": "已采回数据的速率剖面分析属下游分析侧；本 skill 只负责采集与差分就绪格式"
+    }
+  ]
+}

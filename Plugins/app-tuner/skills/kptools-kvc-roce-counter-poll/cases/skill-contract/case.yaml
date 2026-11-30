@@ -1,0 +1,54 @@
+# 用例：tier A — kptools-kvc-roce-counter-poll skill 契约单测 + 脚本自检回归
+#
+# 覆盖：
+#   SKILL.md       frontmatter（name 与目录一致、description 含触发词、metadata 完整、
+#                  side_effect_free=false 与采集行为一致）
+#   资源完整性     evals/evals.json、evals/eval_queries.json（>=9 正例 + >=8 负例）
+#   内容卫生       无工号、无个人绝对路径、LF 行尾（SKILL.md + evals/ + scripts/；
+#                  行尾以 git 索引为准，Windows autocrlf 检出不算失败；
+#                  独立拷贝无 git 时回退原始字节检查）
+#   自包含         SKILL.md 引用的 *.sh 必须随技能交付于 scripts/；
+#                  tool_assisted 采集技能必须携带 scripts/ 目录
+#   触发面         description 覆盖采集场景高频说法与口语化变体（欠触发防护）
+#   脚本回归       scripts/selftest.sh（mock hccn_tool 全链路）FAIL=0
+#
+# 与 kptools-kvc-crosscheck-analyzer 契约套件的两处差异（有意为之）：
+#   1. 不检查厂商/型号词——本技能为采集层工具，RoCE/hccn_tool 为其领域本体，
+#      与已合入的 kptools-ascend-hccn 同类；纯分析技能才要求厂商中立。
+#   2. 增加 scripts/ 扫描与脚本自检回归组——本技能携带 5 个可执行脚本，
+#      脚本行为由 mock 驱动的 selftest 守护。
+#
+# 不含（有意为之，见 test_skill_contract.py 头部注册说明）：
+#   - CHANGELOG 条目检查：仓库 CHANGELOG.md 按文首声明只记录 npm 包发布变更
+#   - 安装/发现注册面由仓库 tests/test_codex_install.py 计数回归守护（增删技能须同步
+#     tests/fixtures/codex-skill-counts.json 与 docs/codex.md 计数段落——按 docs/codex.md
+#     「验证」节协议成对更新，!499 先例；后合入的 PR 在新基线重测）
+#
+# 运行：
+#   bash Plugins/app-tuner/skills/kptools-kvc-roce-counter-poll/cases/skill-contract/run.sh
+#   产物 results/result.json；退出码 0 = 全部通过
+
+name: skill-contract
+skill: kptools-kvc-roce-counter-poll
+tier: A
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: requires_live_service
+    expect: false
+  - type: json_field
+    file: results/result.json
+    field: checks_ran
+    op: gte
+    expect: 10
+  - type: json_field
+    file: results/result.json
+    field: failures
+    expect: 0

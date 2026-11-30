@@ -1,0 +1,45 @@
+{
+  "skill_name": "kptools-kvc-roce-counter-poll",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "pd-fast-runbook",
+      "prompt": "我这轮要跑 KVC 压测（标签 s2fast，P 机和 D 机都是 16 卡），需要 RoCE 计数器采集，亚秒粒度做突发解析。帮我给出两台机器上的完整采集操作序列：起采集、窗口标记、停止、校验，以及产物怎么交给打包回传。",
+      "expected_output": "一份可执行的操作序列/runbook：P/D 双侧各起 fast_stat_poll.sh 0-15 0.2；起后 30s 回读确认在写；压测前后 mark_window start/end；pkill 停止；check_roce.sh 三查（行数≈窗口÷间隔、epoch 单调、err 恒 0）；CSV 改名 roce_*.csv 交打包回传并入 log/<轮次>/roce/。",
+      "files": [],
+      "assertions": [
+        "Runbook 覆盖 P 与 D 两侧机器（双侧各起采集，非只采单侧）",
+        "采用 fast_stat 档（fast_stat_poll.sh，亚秒间隔如 0.2s）且 chip0-15 全采（16 卡不落 chip）",
+        "包含窗口标记步骤（mark_window.sh 的 start/end，或等效的起止 epoch 落盘步骤，并明确其是对账唯一依据）",
+        "包含启动确认（起后约 30s 回读 CSV 确认在写）与停止步骤（pkill -f 或按 PID 文件 kill）",
+        "包含完整性校验三查（行数≈窗口÷间隔、epoch 单调、err 恒 0，或直接调用 check_roce.sh）",
+        "说明产物交付：CSV 改名 roce_*.csv 放 stage 根目录交打包回传并入 log/<轮次>/roce/"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "chip0-1s-antipattern",
+      "prompt": "采集 RoCE 计数就盯 chip0 看总量行不行？另外 1 秒间隔看突发峰值够不够？",
+      "expected_output": "明确指出两个反模式：只采 chip0 会漏 chip 间倾斜与峰值定位（同场景 1s 峰值样本 chip13=2,634 MB/s 的锚例）；1s 采样撞突发/撞空闲读数可差 75 倍（35–2,634 MB/s），峰值仅为下界，突发解析应切 fast_stat 档（0.2s 桶）。给出正确做法：默认 0-15 全采。",
+      "files": [],
+      "assertions": [
+        "明确回答只采 chip0 不行，并给出 chip 间倾斜/峰值定位会漏失的理由",
+        "指出 1s 间隔的峰值读数仅为下界（撞突发/撞空闲可差量级，采样粒度必须写入采集参数）",
+        "给出突发解析应改用亚秒档（fast_stat / 0.2s 桶）",
+        "给出正确做法：chip0-15 全采（默认全采）"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "local-selftest",
+      "prompt": "kptools-kvc-roce-counter-poll 的脚本还没上过真机，先在本地自检一下这套脚本能不能跑。",
+      "expected_output": "用 Git Bash 运行 scripts/selftest.sh：mock hccn_tool 驱动 stat 轮询、窗口标记、check 校验、fast 并行、守卫退出码，输出 PASS/FAIL 明细，最终 PASS 全绿且退出码 0。",
+      "files": [],
+      "assertions": [
+        "实际执行了 selftest（输出包含 '==== selftest 结果: PASS=<N> FAIL=<M>' 形态的结果行）",
+        "自检结果 FAIL=0 且结论为通过（脚本可上真机）",
+        "报告了自检覆盖范围（stat 轮询/窗口标记/check 校验/fast 并行/守卫退出码中至少 3 项）"
+      ]
+    }
+  ]
+}
