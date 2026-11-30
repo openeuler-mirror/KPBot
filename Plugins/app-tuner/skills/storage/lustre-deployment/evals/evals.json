@@ -1,0 +1,31 @@
+{
+  "skill_name": "lustre-deployment",
+  "evals": [
+    {
+      "id": "LTE-E01",
+      "prompt": "在鲲鹏 CentOS 8.0（aarch64）上从源码部署 Lustre 2.13.0 服务端，内核补丁怎么合入、内核 RPM 和 Lustre RPM 怎么构建？",
+      "expected_output": "按 server-deployment.md：以 build 用户（useradd -m build）在家目录建 kernel/rpmbuild 与 lustre-release；用固定 commit（h=4e05f3b70b73de54690ec08a4638d80e8f8c6e4e）的 snapshot 下载 Lustre 2.13.0 源并 sh ./autogen.sh；用 rpmbuild -bp 展开 kernel-4.18.0-80.11.2.el8_0 源码，复制 aarch64 配置到 kernel_patches/kernel_configs 并插入 CONFIG_IOSCHED_DEADLINE=y 与 CONFIG_DEFAULT_IOSCHED=\"deadline\"；把 4.18-rhel8.series 的补丁聚合成 patch-4.18.0-lustre.patch，在 kernel.spec 插入 cp -a fs/ext4/* .../fs/ext4、Patch99995 与 ApplyOptionalPatch；rpmbuild -ba --with firmware --target aarch64 --with baseonly --without kabichk --define \"buildid ${buildid}\"（buildid=_lustre）生成内核并安装，重启后 uname -r 应为 4.18.0-80.11.2.el8_lustre.aarch64；随后 ./configure --with-linux=<内核 build 树> 并 make rpms，产物在 /tmp/rpmbuild-lustre-build-*/RPMS/aarch64/（版本 2.13.57_47_g475173d），用 yum localinstall 安装。",
+      "files": [],
+      "expectations": [
+        "给出以 build 普通用户构建、仅安装内核与装 RPM 时用 root 的用户隔离口径",
+        "说明 Lustre 源与内核源码固定版本（commit 4e05f3b7、kernel-4.18.0-80.11.2.el8_0），且不得为联网构建关闭 TLS 校验",
+        "给出 4.18-rhel8 series 补丁聚合与 kernel.spec 三处插入（ext4 拷贝、Patch99995、ApplyOptionalPatch）和 deadline 调度配置",
+        "给出 rpmbuild 内核参数（--target aarch64、buildid=_lustre、--without kabichk）与 uname -r 验证值 4.18.0-80.11.2.el8_lustre.aarch64",
+        "说明 make rpms 产物实际落在 /tmp/rpmbuild-lustre-build-*/RPMS/aarch64/，版本形如 2.13.57_47_g475173d，安装前须定位实际目录"
+      ]
+    },
+    {
+      "id": "LTE-E02",
+      "prompt": "Lustre 服务端的 MGS/MDT 和两个 OST 怎么创建和挂载？CentOS 7.6 客户端怎么安装并接入 LNet？",
+      "expected_output": "按 server-deployment.md §7：先做设备核对（lsblk、ls /dev/disk/by-id、df -l /、findmnt、blkid），把原文 /dev/sdb2~sdb4 示例换成 by-id 路径；mkfs.lustre --fsname=lustre --mgs --mdt --index=0 <MDT 盘> 后 mount -t lustre 到 /mnt/mdt；两个 OST 分别用 mkfs.lustre --reformat --fsname=lustre --mgsnode=192.0.2.10@tcp1 --ost --index=0/1 并挂载到 /mnt/ost0、/mnt/ost1，最后用 lfs df -h、lctl dl、dmesg | grep -i lustre 验证。客户端按 client-deployment.md：yum install -y libyaml libyaml-devel zlib-devel zlib libselinux-devel，安装 lustre-2.12.9-1.src.rpm 与 lustre-client-dkms-2.12.9-1.el7.src.rpm，cd /root/rpmbuild/SOURCES 解压 lustre-2.12.7.tar.gz 后 ./configure 与 make rpms，rpm -ivh --nodeps kmod-lustre-client*.rpm lustre-client*.rpm lustre-iokit*.rpm，最后配置 LNet（参考《LNet 路由器配置指南》）并用 lctl list_nids 核对；文档未给出的客户端挂载按本仓补充 mount -t lustre 192.0.2.10@tcp1:/lustre /mnt/lustre 并以 lfs df -h 验证。",
+      "files": [],
+      "expectations": [
+        "给出 mkfs.lustre 创建 MGS/MDT 与两个 OST 的参数差异（--mgs --mdt 与 --reformat --ost --index），并声明 fsname 全集群一致",
+        "说明 OST 的 --mgsnode 必须是 MGS 实际 LNet NID（示例 192.0.2.10@tcp1），且 mkfs 前用 by-id 核准目标盘、排除根盘与已挂载盘",
+        "给出创建后的验证命令 lfs df -h、lctl dl、dmesg | grep -i lustre",
+        "给出客户端依赖安装、源码包安装、make rpms 与 rpm -ivh --nodeps 安装客户端 RPM 的步骤，并提示 --nodeps 前先核对依赖",
+        "说明客户端挂载不在原文范围、标注为本仓补充，且客户端与 LNet 路由以《LNet 路由器配置指南》为准"
+      ]
+    }
+  ]
+}
