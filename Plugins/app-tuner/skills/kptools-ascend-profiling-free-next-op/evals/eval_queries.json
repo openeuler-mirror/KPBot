@@ -1,0 +1,90 @@
+{
+  "skill_name": "kptools-ascend-profiling-free-next-op",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "这个空闲窗口后面是哪个计算算子",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "Free 结束后第一个 Computing 算子是谁，隔了多久",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "帮我列出每个 Free 窗口后面的那个 AI Core 算子",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "空闲区间结束到下一个计算算子开始有多长时间",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "这份 trace 的 free 后面那个 kernel 是哪个",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "后序算子清单，带 gap，只要 computing 的",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "某个空闲窗口之后第一个计算算子在哪个 stream、哪个 step",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "这个空闲窗口前面是哪个算子",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-prev-op (T5-1)"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "先给我这份 trace 的 Free 窗口列表",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-windows (T5-0)"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "Free 时间都花在哪了，帮我拆一下构成和占比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-free / free-classify (T5-4)"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "这些空白 Free 是采样缺口还是时钟偏移",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-blank-free (T5-6)"
+    },
+    {
+      "id": "EQ-12",
+      "prompt": "把 prev 算子、依赖边一路串成因果链和关键路径",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-causal-chain (T5-13)"
+    },
+    {
+      "id": "EQ-13",
+      "prompt": "优化前后两份 trace 的 Free 占比对比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-hub"
+    },
+    {
+      "id": "EQ-14",
+      "prompt": "定位一下这个窗口里的通信瓶颈和 rank skew",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-comm-bottleneck (T5-8)"
+    },
+    {
+      "id": "EQ-15",
+      "prompt": "估算 host 和 device 的时钟 offset 和残差",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-timeline-align (T5-7)"
+    }
+  ]
+}
