@@ -1,0 +1,8 @@
+name: mixed-graph
+skill: pytorch-kdnn-compile
+tier: B
+env_requires: ["CPU PyTorch >= 2.2 with working Inductor and a C++ compiler"]
+entrypoint: ["python3", "cases/mixed-graph/run.py"]
+assert:
+  - {type: exit_code, expect: 0}
+  - {type: json_field, file: cases/mixed-graph/results/result.json, field: success, expect: true}
