@@ -1,0 +1,49 @@
+# 验证 tier-A 用例：rust-compiler-tuning 知识卡的完整性契约
+#
+# 验证内容：
+#   frontmatter  SKILL.md 自身格式（frontmatter name 与目录一致、description
+#                折叠块续行拼接后计长且 ≤1024 字符）
+#   links        SKILL.md 的 markdown 链接与相对路径引用指向的文件必须在磁盘
+#                上存在（references/flag-matrix.md 必须被引用；
+#                cases/skill-integrity/ 用例三件与 evals/ 两 JSON 必须在）
+#   anchors      方法论不变量锚点仍在语料中（release 默认值论断 opt-level=3 /
+#                strip=debuginfo / codegen-units = 1；鲲鹏映射 tsv110 /
+#                RUSTC_CPU_MAP 一致性 / --print target-cpus；LTO 与 panic 只走
+#                profile 字段；实测纪律 cargo build --release -v / 一次一变量 /
+#                无实测不给；边界 line-tables-only / build-std / SIGILL /
+#                llvm-profdata——共 15 条，宁精勿滥）
+#   forbidden    禁止反形态缺席（内部代号 hip09~hip12 当 CPU 名写入
+#                -C target-cpu、经 RUSTFLAGS 传 -C lto 绕过 cargo 协调，均不得
+#                出现）；语料不含 cases/ 下文件（检查器自身携带这些形态用于
+#                负向自检，属预期而非违例）
+#   numeric      flag-matrix.md 两张表逐行解析复算：cargo profile 默认值总表
+#                对照内置基准（opt-level 0/3/3；lto 三列 false；
+#                codegen-units 256/16/16，单元格含括号注记取首个整数；panic
+#                三列 unwind；overflow-checks 与 debug-assertions
+#                true/false/false）；鲲鹏 Part ID 决策表（0xd01→tsv110、
+#                0xd03→native、0xd06→native）；SKILL.md 决策表行交叉核对
+#                （0xd01 与 tsv110 同现、0xd03/0xd06 与 native 同现）；解析前
+#                逐行长度上限 5000 字符（超限判 fail 不崩溃）
+#   negative     六项负向自检（frontmatter 改名 / 锚点删除 / forbidden 注入 /
+#                表格单元格变异两种各测一次 / 链接断裂 / 敏感串注入——破坏
+#                必须全部被捕获，漏检即检查空洞）
+#   sensitive    敏感内容看护（私网 IP 含回环段 / 凭据形态 / 个人家目录路径，
+#                覆盖 Linux、macOS 与 Windows 双斜杠形态；扫描面含 SKILL.md、
+#                references/*.md 与 cases/ 下全部脚本——含本检查器自身；
+#                提交前脱敏防线）
+#
+# 运行（在技能根目录下）：
+#   bash cases/skill-integrity/run.sh
+#   # 等价：python3 cases/skill-integrity/checks.py
+#   # 产出 cases/skill-integrity/results/result.json；退出码 0 = 正向全过 +
+#   # 负向全部被捕获；任何异常 fail-closed 记 success=false 并退出 1
+#
+# 说明：tier-A，仅依赖 python3 标准库；不需要 Rust 工具链。
+#       判定链 fail-closed（R15）：判定文件先重置（预置 result.json 无法
+#       伪造通过）、全部检查包 catch-all、退出码门兜底。
+
+name: skill-integrity
+skill: rust-compiler-tuning
+tier: A
+
+entrypoint: ["bash", "cases/skill-integrity/run.sh"]

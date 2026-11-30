@@ -1,0 +1,35 @@
+{
+  "skill_name": "rust-compiler-tuning",
+  "evals": [
+    {
+      "id": 0, "name": "release-default-upside",
+      "prompt": "我们的 Rust 服务在鲲鹏上一直用 cargo build --release 默认配置直跑，Cargo.toml 里没写过任何 [profile]，构建配置层面还有哪些收益可收？",
+      "expected_output": "四类配置层机会：target-cpu 按机型映射（0xd01→tsv110，0xd03/0xd06→native）；[profile.release] lto = \"thin\"；codegen-units = 1；PGO（profile-generate / profile-use 两阶段）。先实测核对当前真实旗标（cargo build --release -v），再逐项 A/B 一次一变量；无实测不给数字，expected_effect 只做方向性表述。",
+      "files": []
+    },
+    {
+      "id": 1, "name": "native-std-prebuilt",
+      "prompt": "我给 cargo 工程加了 RUSTFLAGS 里的 -C target-cpu=native，为什么 std 里的排序耗时没变化？",
+      "expected_output": "std 非泛型部分是按目标通用基线预编译的 rlib，随工具链分发，用户构建只链接不重编译，不吃 RUSTFLAGS；只有随单态化编进本 crate 的泛型实例（迭代器适配器、collections 等）才吃旗标。要 std 全量吃配置需 -Z build-std 重建（nightly + rust-src，生产慎用）。先用 perf 确认热点确实落在不带 <...> 单态化后缀的 std:: 符号上，再决定是否走 build-std。",
+      "files": []
+    },
+    {
+      "id": 2, "name": "hip09-not-a-cpu-name",
+      "prompt": "我们的机器是鲲鹏 0xd03，能不能直接把 hip09 写进 -C target-cpu 来提级？",
+      "expected_output": "不行。hip09 这类内部代号不是 rustc 认识的 CPU 名（--print target-cpus 不在列），rustc 1.85 实测行为是告警 not a recognized processor (ignoring processor) 并忽略——代码静默退回通用基线，提级失效。0xd03 的正确决策是 -C target-cpu=native；映射只认 Part ID 决策表，内部代号绝不写进配置。",
+      "files": []
+    },
+    {
+      "id": 3, "name": "rlib-panic-abort",
+      "prompt": "给一个对外发布的 rlib 库工程设 [profile.release] panic = \"abort\" 行不行？想砍掉 unwind 开销。",
+      "expected_output": "禁设。panic=abort 改变 panic ABI（栈展开协议），消费方依赖 unwind 语义的 catch_unwind、panic 恢复与部分测试框架会受损；它只对最终交付二进制有意义。库工程保持默认 unwind；上 abort 前先 grep catch_unwind|resume_unwind 做依赖审查，有命中就别上；test/bench profile 由 cargo 强制 unwind（忽略其 panic=abort）。",
+      "files": []
+    },
+    {
+      "id": 4, "name": "tsv110-to-0xd06-sigill",
+      "prompt": "用 -C target-cpu=tsv110 编译出的二进制，能直接发布到 0xd06 机型的集群吗？",
+      "expected_output": "不能。tsv110 产物仅限 0xd01（鲲鹏 920 / TSV110）机型运行——显式型号编译的二进制发到不支持该 ISA 基线的机型会 SIGILL；0xd06 的正确决策是在 0xd06 机型上用 -C target-cpu=native 构建。分发边界：目标机型单一或按机型分发才可提级；机型混杂只能保持通用基线，或按机型出构建矩阵。",
+      "files": []
+    }
+  ]
+}
