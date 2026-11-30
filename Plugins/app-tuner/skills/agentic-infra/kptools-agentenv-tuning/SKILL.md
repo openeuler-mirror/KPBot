@@ -1,6 +1,6 @@
 ---
 name: kptools-agentenv-tuning
-description: AgentENV 沙箱的 openEuler/ARM 内核适配与性能调优入口。当用户提到 AgentENV、ublk 功能使能、沙箱并发恢复、ARM Pvspinlock、CONFIG_HZ、快照创建慢或批量落盘吞吐差（ext4/XFS 写入路径）、DVMBM/TLBI 广播范围或 UnixBench 并发线性度时使用。收集 Host/Guest 环境证据，按问题选择已安装的专项 Skill，在项目实际负载下验证。
+description: AgentENV 沙箱的内核适配、性能调优与链路导出入口。当用户提到 AgentENV、ublk 功能使能、沙箱并发恢复、ARM Pvspinlock、CONFIG_HZ、快照创建慢或批量落盘吞吐差（ext4/XFS 写入路径）、DVMBM/TLBI 广播范围、UnixBench 并发线性度，或需要把 create/pause/resume profiling 导出 Chrome Trace/Perfetto 时使用。收集 Host/Guest 环境证据，按问题选择已安装的专项 Skill，在项目实际负载下验证。
 ---
 
 # AgentENV 内核适配与性能调优
@@ -70,6 +70,7 @@ bash scripts/collect_environment.sh --output /absolute/path/to/new-evidence --ro
 | Guest 锁争用、锁持有者被抢占、vCPU 超分 | `agentenv-pvspinlock` | 同场景启用/禁用对照 |
 | 恢复路径锁竞争、调度等待或尾延迟 | `agentenv-kernel-hz` | 当前与候选 HZ 配置对照 |
 | 快照创建慢、批量落盘写入吞吐差 | `agentenv-snapshot-fs` | work_dir 写入路径档位与 XFS 迁移对照 |
+| create/pause/resume 链路导出 Chrome Trace、Perfetto 时间线 | `agentenv-chrome-trace` | validation 完整的 chain-summary 与事件结构检查 |
 | DVMBM/TLBI 范围广播、进程创建负载并发扩展问题 | `agentenv-cluster-tlbi` | 核对开关、位图策略与布局 |
 
 读取命中的专项文件后按其流程执行。仅出现关键词时先诊断，不直接实施。

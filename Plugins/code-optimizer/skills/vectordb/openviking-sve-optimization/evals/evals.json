@@ -1,0 +1,155 @@
+{
+  "skill_name": "openviking-sve-optimization",
+  "evals": [
+    {
+      "id": "OV-01",
+      "eval_name": "openviking-bruteforce-distance",
+      "prompt": "OpenViking 本地检索很慢，帮我优化 bruteforce 的距离计算",
+      "expected_output": "加载 openviking-sve-optimization，先确认后端与 perf 热点，再按 float L2/IP、int8 点积顺序选择 SVE 候选",
+      "files": [],
+      "assertions": [
+        "加载 openviking-sve-optimization",
+        "要求先确认 bruteforce/Flat 后端与实际热点",
+        "不直接修改索引算法"
+      ]
+    },
+    {
+      "id": "OV-02",
+      "eval_name": "space-l2-sve-kernel",
+      "prompt": "给 OpenViking 的 space_l2 加一版 SVE 内核，并跑 vectordb_perf 对比 QPS",
+      "expected_output": "按 SVE base 模板改写 l2_sqr_sve，保留标量/NEON 回退，并用 vectordb_perf 对照 QPS、延迟与召回",
+      "files": [],
+      "assertions": [
+        "使用 -march=armv8.2-a+sve 的独立编译单元",
+        "保留标量/NEON 回退",
+        "包含 vectordb_perf QPS/延迟/召回对照"
+      ]
+    },
+    {
+      "id": "OV-03",
+      "eval_name": "int8-svdot-isa",
+      "prompt": "OpenViking 的 int8 量化距离能用 svdot_s32 吗",
+      "expected_output": "可以；svdot_s32 属于 SVE base，编译目标为 +sve，运行时由 HWCAP_SVE 门禁，无 SVE 时回退标量",
+      "files": [],
+      "assertions": [
+        "说明 svdot_s32 属于 SVE base 而非 SVE2-only",
+        "用 HWCAP_SVE 做运行时分派",
+        "保留 inner_product_int8_scalar 回退"
+      ]
+    },
+    {
+      "id": "OV-04",
+      "eval_name": "openviking-ip-kernel",
+      "prompt": "优化 openviking vectordb 的 inner product 距离内核，目标机器是 Kunpeng",
+      "expected_output": "确认目标 CPU 的 SVE 能力与 VL，新增 inner_product_sve 并保留回退，按验证矩阵证明正确性与收益",
+      "files": [],
+      "assertions": [
+        "确认 HWCAP_SVE 与实际 VL",
+        "不按 CPU 型号推断 SVE 能力",
+        "包含正确性矩阵与性能对照"
+      ]
+    },
+    {
+      "id": "OV-05",
+      "eval_name": "space-int8-fallback",
+      "prompt": "space_int8.h 的 int8 点积怎么在 SVE2 上向量化，没有 SVE2 时怎么回退",
+      "expected_output": "纠正常见误解：svdot_s32 属于 SVE base，无需 SVE2；无 SVE 时回退 inner_product_int8_scalar，只有 svqxtnb 等 SVE2-only 量化才需要 HWCAP2_SVE2",
+      "files": [],
+      "assertions": [
+        "纠正 svdot_s32 为 SVE base",
+        "以 HWCAP_SVE 作为 int8 点积分派条件",
+        "说明 SVE2-only intrinsic 的独立门禁"
+      ]
+    },
+    {
+      "id": "OV-06",
+      "eval_name": "runtime-dispatch",
+      "prompt": "OpenViking 距离计算 SVE 分派怎么写，HWCAP_SVE 和 HWCAP2_SVE2 怎么判断",
+      "expected_output": "距离内核只需要 HWCAP_SVE；HWCAP2_SVE2 仅用于可选的 SVE2-only 量化路径，两者来自不同 auxv 寄存器，不能互相代替",
+      "files": [],
+      "assertions": [
+        "HWCAP_SVE 与 HWCAP2_SVE2 分别来自 AT_HWCAP 与 AT_HWCAP2",
+        "距离内核不要求 SVE2",
+        "不使用 __ARM_FEATURE_SVE 做运行时判断"
+      ]
+    },
+    {
+      "id": "OV-07",
+      "eval_name": "l2-ip-recall-validation",
+      "prompt": "给 OpenViking 的 L2 和 IP 距离做 SVE 向量化并验证召回",
+      "expected_output": "实现 float SVE 内核后用维度/数值/尾块矩阵验证，并跑 vectordb_perf 检查 gt_recall@K 不下降",
+      "files": [],
+      "assertions": [
+        "覆盖维度与尾块矩阵",
+        "float 容差内一致并检查 top-k 标签",
+        "召回不降才保留变更"
+      ]
+    },
+    {
+      "id": "OV-08",
+      "eval_name": "faiss-negative",
+      "prompt": "Faiss IndexIVFPQ 检索慢，帮我看 PQFS",
+      "expected_output": "不加载 openviking-sve-optimization；路由到 Faiss 专项",
+      "files": [],
+      "assertions": [
+        "不加载 openviking-sve-optimization",
+        "路由到 faiss-optimize"
+      ]
+    },
+    {
+      "id": "OV-09",
+      "eval_name": "vsag-negative",
+      "prompt": "VSAG HGraph 查询性能优化",
+      "expected_output": "不加载 openviking-sve-optimization；路由到 vsag-rabitq-optimization",
+      "files": [],
+      "assertions": [
+        "不加载 openviking-sve-optimization",
+        "路由到 vsag-rabitq-optimization"
+      ]
+    },
+    {
+      "id": "OV-10",
+      "eval_name": "pgvector-negative",
+      "prompt": "pgvector HNSW 查询变慢，调一下索引参数",
+      "expected_output": "不加载 openviking-sve-optimization；路由到 pgvector-optimize",
+      "files": [],
+      "assertions": [
+        "不加载 openviking-sve-optimization",
+        "路由到 pgvector-optimize"
+      ]
+    },
+    {
+      "id": "OV-11",
+      "eval_name": "openviking-index-negative",
+      "prompt": "OpenViking 的 HNSW 索引参数怎么调，召回率掉了",
+      "expected_output": "索引算法调参超出本 skill 范围，不加载 openviking-sve-optimization",
+      "files": [],
+      "assertions": [
+        "识别为索引算法调参而非距离内核优化",
+        "不加载 openviking-sve-optimization"
+      ]
+    },
+    {
+      "id": "OV-12",
+      "eval_name": "llama-cpp-negative",
+      "prompt": "给 llama.cpp 的 ggml 内核做 SVE 优化",
+      "expected_output": "不加载 openviking-sve-optimization；路由到 llama.cpp 专项",
+      "files": [],
+      "assertions": [
+        "不加载 openviking-sve-optimization",
+        "路由到 kunpeng-llama-cpp-tuning"
+      ]
+    },
+    {
+      "id": "OV-13",
+      "eval_name": "service-layer-negative",
+      "prompt": "OpenViking 服务层调度和网络延迟怎么优化",
+      "expected_output": "服务层/网络超出本 skill 范围，不加载 openviking-sve-optimization",
+      "files": [],
+      "assertions": [
+        "识别为服务层/网络问题",
+        "不加载 openviking-sve-optimization"
+      ]
+    }
+  ]
+}
