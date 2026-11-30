@@ -1,0 +1,34 @@
+{
+  "skill_name": "kptools-kvc-engine-log-collect",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "full-round-collect-and-pack",
+      "prompt": "刚在 10.0.0.1（P 侧）和 10.0.0.2（D 侧）跑完一轮 KVC 压测（场景 s1），mooncake master 日志和 offload 目录都有了。帮我把两侧的引擎和存储层日志收集打包回传，压测窗口 14:00:00 到 14:30:00。",
+      "expected_output": "按本 skill 流程执行：双侧先起 offload_watch / diskstats 轮询（nohup + pidfile）、确认在写；压测后先抽样确认 mooncake_master.log 驱逐关键字再用 wait_settle.sh 等静默；静默后按 pidfile 精确停轮询（杀前 ps 核对进程身份）；两侧各自 cp 原始件入 stage（P：prefill.log/mooncake_master.log/offload/diskstats，D：decode.log/offload/diskstats），写 test_window，collect_pack.sh s1 p102 P / s1 d102 D 各打包一次，双侧同收（单侧=放弃对账），scp 回传后按逐轮口径验收（log/ 树文件数 == 最大轮 manifest files 数）。",
+      "files": [],
+      "assertions": [
+        "双侧（P 与 D）都执行了收集打包，未只收单侧",
+        "轮询在压测前启动且启动后回读确认在写；停止按 pidfile 精确停而非 pkill 模式杀",
+        "静默判定使用了 wait_settle.sh 且先抽样确认实际驱逐关键字",
+        "stage 文件按侧别齐备：P 含 prefill/mooncake_master，D 含 decode，两侧都含 offload/diskstats",
+        "test_window 写入了压测起止时间供覆盖检查",
+        "包名符合 kvc_s1_p102 / kvc_s1_d102 命名约定",
+        "回传验收使用逐轮口径（manifest 与空目录不计入）"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "multi-round-and-prefill-filter-union",
+      "prompt": "同一台 P 机要做 r1/r2 两轮 KVC 压测，每轮都收。另外下游结构分析说它需要 prefill 里的 m_store_get 结构打点行，但过滤后的文件里好像没有？",
+      "expected_output": "解释多轮流程：每轮重复'静默判定→停轮询→收集'，引擎日志按轮放 log/<轮次>/，同一 stage 多次调用 collect_pack 累积进同一个包（manifest 按轮各一份，以最大轮 manifest 为验收基准）。过滤问题：默认过滤模式是多模式并集，含 Delaying free 与 [KVC]（保留下游 kptools-kvc-structure-analyzer 的五类 [KVC][...] 结构打点行）——若用户自定义 KVC_FILTER_PAT 覆盖时漏掉 [KVC] 会饿死下游，应检查自定义模式并补上。",
+      "files": [],
+      "assertions": [
+        "多轮每轮独立执行'静默→停→收'并按轮次分层，未混目录",
+        "指出默认过滤模式为多模式并集（TTFT_* + Delaying free + [KVC]）",
+        "识别自定义 KVC_FILTER_PAT 漏 [KVC] 标记会丢下游结构分析输入的风险",
+        "同一 stage 多次打包的验收以轮次名最大的 manifest 为准"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "skill_name": "kptools-kvc-engine-log-collect",
+  "queries": [
+    {"id": "AQ-01", "prompt": "把这轮 KVC 压测的 mooncake master 日志和 offload 监控收一下打包回传", "should_trigger": true, "note": "引擎/存储层日志收集打包主场景"},
+    {"id": "AQ-02", "prompt": "P 侧和 D 侧的引擎日志都要收，压测结束了", "should_trigger": true, "note": "双侧同收是本 skill 的对账前提"},
+    {"id": "AQ-03", "prompt": "压测后怎么确认 LRU 驱逐已经写完再收 master 日志", "should_trigger": true, "note": "wait_settle 静默判定"},
+    {"id": "AQ-04", "prompt": "offload 目录的文件数和字节数要轮询记录，压测前帮我起好", "should_trigger": true, "note": "poll_offload 起轮询"},
+    {"id": "AQ-05", "prompt": "kvc_s1_p102.tar.gz 这个包回传后怎么验收对不对", "should_trigger": true, "note": "回传验收（逐轮口径）"},
+    {"id": "AQ-06", "prompt": "同一台机器 r1 r2 两轮 KVC 测试的日志都要收进一个包", "should_trigger": true, "note": "多轮累积打包（manifest 按轮各一份）"},
+    {"id": "AQ-07", "prompt": "收集时 diskstats 和 offload_watch 停早了数据会缺吗", "should_trigger": true, "note": "轮询时间模型与停早截尾陷阱"},
+    {"id": "AQ-08", "prompt": "KVC 测试的存储层日志怎么收集打包成 tar.gz 回来", "should_trigger": true, "note": "收集打包核心触发"},
+    {"id": "AQ-09", "prompt": "收 KVC 引擎日志前轮询进程怎么只停我这次的、不影响同机另一组采集", "should_trigger": true, "note": "pidfile 精确停轮询"},
+    {"id": "AQ-10", "prompt": "prefill 过滤后的包里怎么保证 Delaying free 和 [KVC] 结构打点行都在", "should_trigger": true, "note": "过滤多模式并集陷阱"},
+    {"id": "NQ-01", "prompt": "把 TTFT 打点 patch 部署到远端 vLLM Ascend 容器里", "should_trigger": false, "note": "routes to kptools-tpsplit-log-trace（打点部署）"},
+    {"id": "NQ-02", "prompt": "去远端把这几个的 TTFT 压测 prefill/decode/load_balance 日志采集回本地", "should_trigger": false, "note": "routes to kptools-tpsplit-log-collector（TTFT 四件套采集）"},
+    {"id": "NQ-03", "prompt": "把这轮压测的 TTFT 日志解析成 Excel 看首 token 延迟拆解", "should_trigger": false, "note": "routes to kptools-tpsplit-log-analysis（解析出表）"},
+    {"id": "NQ-04", "prompt": "KVC 并发从 4 加到 64 会不会劣化聚合吞吐到哪封顶", "should_trigger": false, "note": "routes to kvc-concurrency-analyzer（并发弹性分析，不是收集）"},
+    {"id": "NQ-05", "prompt": "RoCE 实收和 offload 双写总量对不上帮我跨源对账", "should_trigger": false, "note": "routes to kvc-crosscheck-analyzer（跨源对账，不是收集）"},
+    {"id": "NQ-06", "prompt": "从 prefill.log 还原 KV 传输的 get→key→token 结构并闭环对账", "should_trigger": false, "note": "routes to kptools-kvc-structure-analyzer（结构分析，非收集）"},
+    {"id": "NQ-07", "prompt": "采集这台机器的内核和 CANN 环境快照", "should_trigger": false, "note": "routes to kptools-ascend-pd-env（环境快照）"},
+    {"id": "NQ-08", "prompt": "给 mooncake 源码插桩编译带日志的 .so", "should_trigger": false, "note": "routes to kptools-mooncake-instrumentation（打点编译）"},
+    {"id": "NQ-09", "prompt": "轮询一下 NPU 的 RoCE 网卡计数器出 CSV", "should_trigger": false, "note": "routes to kvc-roce-counter-poll（RoCE 计数器采集，本 skill 只在收包时并入其 CSV）"},
+    {"id": "NQ-10", "prompt": "帮我把 TTFT 打点日志的耗时拆解做成收益对比报告", "should_trigger": false, "note": "routes to kptools-tpsplit-report（收益报告）"}
+  ]
+}
