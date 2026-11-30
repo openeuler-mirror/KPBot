@@ -1,0 +1,35 @@
+{
+  "skill_name": "lustre-deployment",
+  "queries": [
+    {
+      "id": "LQ-01",
+      "prompt": "鲲鹏 CentOS 8.0 从源码部署 Lustre 2.13.0 服务端，4.18 内核补丁和 kernel RPM 怎么构建",
+      "should_trigger": true,
+      "note": "服务端源码编译：内核补丁 + kernel RPM + Lustre RPM"
+    },
+    {
+      "id": "LQ-02",
+      "prompt": "Lustre 服务端 mkfs.lustre 创建 MGS/MDT 和 OST 后怎么挂载，客户端 CentOS 7.6 怎么装 kmod-lustre-client",
+      "should_trigger": true,
+      "note": "文件系统创建挂载与客户端安装"
+    },
+    {
+      "id": "NQ-01",
+      "prompt": "Ceph CephFS 文件存储的 MDS 部署和 ceph fs new 怎么做",
+      "should_trigger": false,
+      "note": "routes to ceph-file-storage-deployment（Ceph 文件存储部署）"
+    },
+    {
+      "id": "NQ-02",
+      "prompt": "Ceph RBD 块存储集群部署和 rbd map 映射怎么做",
+      "should_trigger": false,
+      "note": "routes to ceph-block-storage-deployment（Ceph 块存储部署）"
+    },
+    {
+      "id": "NQ-03",
+      "prompt": "Lustre 运行期 ldlm 锁超时和 RPC 队列参数怎么调优",
+      "should_trigger": false,
+      "note": "routes to 暂无对应 skill（运行期调优未覆盖，不得套用 Ceph 参数）"
+    }
+  ]
+}

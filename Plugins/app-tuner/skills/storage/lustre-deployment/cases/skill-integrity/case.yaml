@@ -1,0 +1,54 @@
+# 用例：tier A —— lustre-deployment skill 契约与部署知识单测
+#
+# 覆盖：
+#   SKILL.md       frontmatter（name 与目录一致、description 触发语、metadata.category=deployment、
+#                  metadata.domain=distributed_storage、license 对齐域内惯例 MulanPSL-2.0）
+#   引用完整性     references/server-deployment.md 与 client-deployment.md 存在，含
+#                  "来源 + 文档版本 01" 标注，关键内容抽查（mkfs.lustre、--mgs --mdt、
+#                  --ost --index、mount -t lustre、make rpms、lctl list_nids）
+#   安全守卫       只读探测先行、内核替换保留旧内核且可 grubby 回退、uname -r 验证
+#                  4.18.0-80.11.2.el8_lustre.aarch64、写盘前 by-id 核准（lsblk / df -l / / findmnt /
+#                  blkid）、原文 /dev/sdbN 仅示例、Lustre 源固定 commit（40 位，反向断言 39 位
+#                  变体不存在）、TLS 不关闭、fsname 与 @tcp1 NID 一致、kernel.spec 三处插入与
+#                  Patch99995、buildid=_lustre/--target aarch64、版本口径偏差（2.14.53 / 2.13.57）、
+#                  回退小节（内核/umount/yum remove/fstab/SELinux 恢复）、客户端挂载标注为
+#                  「本仓补充，非原文」
+#   评审修复守卫   内核可并存包 rpm -ivh 并行安装 + 单实例配套包单独 -Uvh、SELinux 改前备份
+#                  config.bak 与 getenforce、源码树 ln -sfn 统一 ~/lustre-release、mkfs 前
+#                  建 /mnt/mdt 等挂载点、服务端验收用 findmnt/lctl dl 而容量核对后移客户端、
+#                  LNet 写为前置条件并 lctl ping、客户端源码 sha256 与按实际归档解压
+#   边界表         姊妹 skill ceph-* 路由、外部《LNet 路由器配置指南》、运行期调优暂无对应 skill、
+#                  表格管道平衡、输出契约章节齐全
+#   evals 契约     evals.json（LTE-E 前缀、expectations ≥4 且全中文、禁乱码、禁命令注入模式）、
+#                  eval_queries.json（正例/负例矩阵，负例 note 含 routes to）
+#
+# 运行：
+#   bash Plugins/app-tuner/skills/storage/lustre-deployment/cases/skill-integrity/run.sh
+#   # 产物 results/result.json；退出码 0 = 全部通过
+#
+# 说明：tier A（纯逻辑/静态，python3+bash 标准库，无真机依赖）。
+
+name: skill-integrity
+skill: lustre-deployment
+tier: A
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: integrity_ran
+    op: gte
+    expect: 25
+  - type: json_field
+    file: results/result.json
+    field: static_failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: integrity_failures
+    expect: 0
