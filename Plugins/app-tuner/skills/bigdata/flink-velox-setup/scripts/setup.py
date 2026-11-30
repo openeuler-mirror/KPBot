@@ -24,7 +24,10 @@ file. apply --yes-chain delegates the chain one step at a time and re-diagnoses
 after every step, so the chain follows the machine: a gap an earlier step
 satisfied is skipped, a gap that stays after its own step ran is reported as no
 progress instead of looping, and the first failing step stops the run with
-steps / changes kept and next_step pointing at the fix. The e2e-verify goal ends
+steps / changes kept, the diagnosis re-taken after that step and next_step
+pointing at the fix; Ctrl-C and SIGTERM kill the delegation in flight the same
+way a timeout does (the step recorded as interrupted, exit 2, the full contract
+shape). The e2e-verify goal ends
 with the cluster switched to the native build (the double run starts there) and
 the GlutenFlink set banked by that same switch into <lib>.gfv-backup — which the
 check family cannot see, so the chain rebuilds the set whenever lib holds the
@@ -32,8 +35,10 @@ native build, and only a switch that ran marks it banked.
 
 The consent gate: the sub-skills' own --yes flags are the user-consent records
 of the install family; apply refuses without --yes-chain, the one explicit
-consent that covers every step of the chain (plan lists them all — what it
-listed is what runs; nothing is ever consented silently).
+consent that covers every step of the chain (plan lists them all; apply takes
+the chain its own first diagnosis spells out as the ceiling — a step only a
+later diagnosis asks for stops the run for a new consent; a bare --yes is not
+accepted, it is the sub-skills' flag; nothing is ever consented silently).
 
 Usage:
   setup.py plan --for {performance-verify,e2e-verify} [--flink-home DIR] [--nexmark-home DIR]
@@ -43,9 +48,9 @@ Usage:
 Exit codes: plan 0 the chain was produced (ready or not), 1 the diagnosis is not
 verifiable or a needed install skill is not installed; apply 0 the goal is
 reached (the final diagnosis is green and on the native side), 1 the run stopped
-(failed step, no progress, not verifiable); both 2 a refused --out, apply without
---yes-chain, or a tool error (JSON in the full contract shape, error_message
-"tool aborted: ...").
+(failed step, a step outside the consented chain, no progress, not verifiable);
+both 2 a refused --out, apply without --yes-chain, an interrupted run, or a tool
+error (JSON in the full contract shape, error_message "tool aborted: ...").
 
 Test seam, used by the tier-A case only: SETUP_SKILLS_ROOT points at the skills
 root to resolve every sibling skill from (authoritative — nothing else searched).
@@ -153,6 +158,12 @@ def kill_group(proc):
         pass
 
 
+def raise_interrupt(signum, frame):
+    """SIGTERM takes the path Ctrl-C takes: the delegation in flight is killed
+    as a whole process group instead of outliving this tool."""
+    raise KeyboardInterrupt()
+
+
 def run_delegated(argv, timeout):
     """One delegated skill: a subprocess in its own session with stdout / stderr
     captured. One that does not finish within the timeout is killed as a whole
@@ -162,8 +173,8 @@ def run_delegated(argv, timeout):
                             start_new_session=True)
     try:
         out, err = proc.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        kill_group(proc)
+    except (subprocess.TimeoutExpired, KeyboardInterrupt):
+        kill_group(proc)  # Ctrl-C / SIGTERM do not reach a child in its own session: take it down here
         proc.communicate()  # reap; the group is dead, so the pipes close
         raise
     return subprocess.CompletedProcess(argv, proc.returncode, out, err)
@@ -194,6 +205,8 @@ def diagnose(opts):
         proc = run_delegated(diagnose_argv(opts), opts['timeout'])
     except subprocess.TimeoutExpired:
         raise ToolError('flink-velox-env-check did not finish within %ss' % opts['timeout'])
+    except KeyboardInterrupt:
+        raise ToolError('flink-velox-env-check was interrupted — killed as a whole process group')
     except OSError as exc:
         raise ToolError('flink-velox-env-check did not run: %s' % (exc.strerror or exc))
     try:
@@ -432,11 +445,23 @@ def run_plan(opts):
     if ready:
         next_step, error = handoff(opts), ''
     else:
-        next_step = ('run %s to execute the chain (--yes-chain consents to exactly the commands '
-                     'listed above); when the goal is ready, the hand-off is: %s'
+        next_step = ('run %s to execute the chain (--yes-chain consents to this chain: apply derives '
+                     'it again from its first diagnosis and never runs a step outside it); when '
+                     'the goal is ready, the hand-off is: %s'
                      % (command_line(opts, 'apply --yes-chain'), handoff(opts)))
         error = 'the goal is not ready: %d step(s) in the chain' % len(steps)
     return result(opts, 'plan', True, d, steps, [], next_step, error, ready), 0
+
+
+def rediagnose(d, opts):
+    """The diagnosis after a step that stopped the chain: what the machine looks
+    like now that the step ran, timed out or died — the diagnosis from before the
+    step is not the state the caller is left with. The one from before is kept
+    when the re-diagnosis itself fails: the step's own failure is the primary fact."""
+    try:
+        return digest(diagnose(opts))
+    except ToolError:
+        return d
 
 
 # --- apply --------------------------------------------------------------------
@@ -448,6 +473,7 @@ def run_apply(opts):
     steps, changes = [], []
     d = empty_digest(GOALS[opts['for_']])
     gfv_banked = False
+    consented = None
     try:
         while True:
             d = digest(diagnose(opts))  # re-diagnosed after every step: the chain follows the machine
@@ -459,10 +485,21 @@ def run_apply(opts):
                               'not verified: %d check skill(s) not installed: %s'
                               % (len(missing), ', '.join(c['skill'] for c in missing)), False), 1
             gaps = gap_list(d, opts, gfv_banked)
+            if consented is None:
+                # --yes-chain consents to the chain the first diagnosis spells out; a step
+                # only a later diagnosis asks for is a new consent, never run silently
+                consented = {gap['skill'] for gap in gaps}
             if not gaps:
                 break
             gap = gaps[0]
             skill = gap['skill']
+            if skill not in consented:
+                return result(opts, 'apply', False, d, steps, changes,
+                              'a step outside the chain --yes-chain consented to is now needed: %s — '
+                              'rerun %s to see the current chain, then rerun %s to consent to it'
+                              % (skill, command_line(opts, 'plan'), command_line(opts, 'apply --yes-chain')),
+                              'stopped before %s: not in the chain --yes-chain consented to' % skill,
+                              False), 1
             path = skill_path(skill)
             if path is None:
                 return result(opts, 'apply', False, d, steps, changes,
@@ -479,18 +516,23 @@ def run_apply(opts):
                               False), 1
             try:
                 proc = run_delegated(step_argv(skill, gap['extra'], opts, path), opts['timeout'])
+            except KeyboardInterrupt:
+                steps.append({'skill': skill, 'command': command, 'why': gap['why'],
+                              'status': 'failed', 'exit': None,
+                              'summary': 'interrupted — killed as a whole process group'})
+                raise
             except subprocess.TimeoutExpired:
                 steps.append({'skill': skill, 'command': command, 'why': gap['why'],
                               'status': 'failed', 'exit': None,
                               'summary': '%s did not finish within %ss' % (skill, opts['timeout'])})
-                return result(opts, 'apply', False, d, steps, changes,
+                return result(opts, 'apply', False, rediagnose(d, opts), steps, changes,
                               'see where it hangs: %s' % command,
                               'stopped at the %s step (timeout)' % skill, False), 1
             except OSError as exc:
                 steps.append({'skill': skill, 'command': command, 'why': gap['why'],
                               'status': 'failed', 'exit': None,
                               'summary': '%s did not run: %s' % (skill, exc.strerror or exc)})
-                return result(opts, 'apply', False, d, steps, changes,
+                return result(opts, 'apply', False, rediagnose(d, opts), steps, changes,
                               "see the skill's own error: %s" % command,
                               'stopped at the %s step (did not run)' % skill, False), 1
             parsed = parse_sub(proc)
@@ -508,18 +550,24 @@ def run_apply(opts):
                           'summary': summary})
             if not ok:
                 fix = parsed['note'] if parsed else "see the skill's own error: %s" % command
-                return result(opts, 'apply', False, d, steps, changes,
+                return result(opts, 'apply', False, rediagnose(d, opts), steps, changes,
                               '%s; after the fix, rerun %s — the chain resumes where it stopped'
                               % (fix, command_line(opts, 'apply --yes-chain')),
                               'stopped at the %s step (exit %s)' % (skill, proc.returncode), False), 1
             if skill == 'flink-velox-cluster-switch' and 'native' in gap['extra']:
                 gfv_banked = True  # --to native banks every gluten/velox jar into <lib>.gfv-backup
     except ToolError as exc:
-        # a re-diagnosis that did not happen keeps what already ran: steps and
-        # changes are facts, only the diagnosis is empty
+        # keeps what already ran: steps, changes and the last diagnosis before the
+        # abort are facts — only a first-round abort (nothing has run yet) has them empty
         return result(opts, 'apply', False, d, steps, changes,
                       'fix the tool error first (see error_message), then rerun',
                       'tool aborted: %s' % exc, False), 2
+    except KeyboardInterrupt:
+        return result(opts, 'apply', False, d, steps, changes,
+                      'interrupted; check what the last step left behind, then rerun %s — the chain '
+                      'resumes where it stopped' % command_line(opts, 'apply --yes-chain'),
+                      'tool aborted: interrupted — the step running at that moment was killed as a '
+                      'whole process group', False), 2
     ready = ready_state(d, opts, gfv_banked)
     next_step = handoff(opts) if ready else \
         'the goal is still not ready (%s); fix it, then rerun %s' % (
@@ -531,8 +579,9 @@ def run_apply(opts):
 def refused(opts):
     message = ('apply needs --yes-chain — show the user the plan first (%s); every step of the '
                'chain carries its own --yes, and --yes-chain is the one explicit consent that '
-               'covers them (what the plan listed is what runs; nothing is consented silently)'
-               % command_line(opts, 'plan'))
+               'covers them (the chain as the first diagnosis spells it out — what plan lists '
+               'from the same machine state; a step outside it is never run; nothing is '
+               'consented silently)' % command_line(opts, 'plan'))
     return result(opts, 'apply', False, empty_digest(GOALS[opts['for_']]), [], [],
                   message, 'refused: ' + message, False), 2
 
@@ -622,7 +671,8 @@ def render(res):
 def main(argv=None):
     parser = argparse.ArgumentParser(description='The goal-driven thin dispatcher over the flink-velox '
                                                  'family: diagnose once, translate the gaps into the '
-                                                 'install chain, delegate it with --yes-chain.')
+                                                 'install chain, delegate it with --yes-chain.',
+                                     allow_abbrev=False)  # --yes (a sub-skill's own flag) must never reach --yes-chain
     parser.add_argument('command', nargs='?', default='plan', choices=('plan', 'apply'),
                         help='plan (the default) prints the chain and executes nothing; apply delegates it')
     parser.add_argument('--for', dest='for_', required=True, choices=('performance-verify', 'e2e-verify'),
@@ -635,7 +685,7 @@ def main(argv=None):
                                            '(passed through)')
     parser.add_argument('--yes-chain', action='store_true',
                         help='apply: the one explicit consent that covers every step of the chain '
-                             '(plan lists them all; what it listed is what runs)')
+                             '(the chain plan lists; a step outside it is never run)')
     parser.add_argument('--timeout', type=int, help='per-subprocess timeout in seconds (default %d)' % DEFAULT_TIMEOUT)
     parser.add_argument('--out', help='also write the JSON result to this file (inside the project '
                                       'directory; an existing file is kept unless --overwrite)')
@@ -662,8 +712,12 @@ def main(argv=None):
     if args.command == 'apply' and not args.yes_chain:
         res, code = refused(opts)
     else:
+        signal.signal(signal.SIGTERM, raise_interrupt)
         try:
             res, code = run_apply(opts) if args.command == 'apply' else run_plan(opts)
+        except KeyboardInterrupt:
+            res, code = aborted('interrupted — the delegation in flight was killed as a whole '
+                                'process group', opts)
         except Exception as exc:  # a tool bug must never be reported as "ready"
             res, code = aborted(exc, opts)
     if args.out:

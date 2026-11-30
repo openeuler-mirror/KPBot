@@ -347,6 +347,10 @@ class SetupContractCase(unittest.TestCase):
                    self.capture.read_text(encoding='utf-8').splitlines() if line.strip()]
         return [c for c in entries if stub is None or c['stub'] == stub]
 
+    def status_of(self, r, name):
+        return next(c['status'] for g in r['diagnosis']['groups'] for c in g['checks']
+                    if c['name'] == name)
+
     def assert_gone(self, stub):
         """The grandchild a hung stub left behind is gone from /proc, or a
         zombie waiting to be reaped — the group kill took the whole session
@@ -448,6 +452,18 @@ class SetupContractCase(unittest.TestCase):
         self.assertIn('REFUSED:', human.stdout)
         self.assertIn('apply needs --yes-chain', human.stdout)
 
+    def test_a_bare_yes_is_not_the_chain_consent(self):
+        # --yes is the sub-skills' own flag; argparse would abbreviate it (and --y)
+        # to the only --yes-* option, so the consent must never come by prefix
+        self.build_tree()
+        for bare in ('--yes', '--y'):
+            proc, payload = self.run_tool(['apply', '--for', 'e2e-verify', bare],
+                                          switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+            self.assertEqual(proc.returncode, 2, bare)
+            self.assertIsNone(payload, bare)
+            self.assertIn('unrecognized arguments: %s' % bare, proc.stderr)
+        self.assertEqual(self.calls(), [])  # the chain (cluster restart included) never started
+
     # --- 5: apply executes in order and re-diagnoses after every step ---------
     def test_apply_yes_chain_rediagnoses_and_skips_satisfied_gaps(self):
         self.build_tree()
@@ -503,14 +519,82 @@ class SetupContractCase(unittest.TestCase):
         self.assertIn('fix the packages step (stub), then rerun', r['next_step'])
         self.assertIn('apply --yes-chain', r['next_step'])
         self.assertIn('resumes where it stopped', r['next_step'])
-        # the run stopped: one diagnosis, one step, nothing else
-        self.assertEqual(len(self.calls('env-check')), 1)
+        # the run stopped: one step, nothing else, and the diagnosis re-taken after it
+        self.assertEqual(len(r['steps']), 1)
         self.assertEqual(len(self.calls('runtime')), 1)
         self.assertEqual([c['stub'] for c in self.calls()],
-                         ['env-check', 'runtime'])
+                         ['env-check', 'runtime', 'env-check'])
         human, _ = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], as_json=False, switches={
             'SETUP_STUB_ROUND1': 'fail:flink-dist', 'SETUP_STUB_RUNTIME_EXIT': '1'})
         self.assertIn('STOPPED:', human.stdout)
+
+    def test_the_diagnosis_of_a_stopped_run_is_taken_after_the_failed_step(self):
+        # the step changed the machine before it failed: the reported diagnosis
+        # is the machine as the failed step left it, not as it was before the step
+        self.build_tree()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:flink-dist', 'SETUP_STUB_ROUND2': 'fail:jdk',
+            'SETUP_STUB_RUNTIME_EXIT': '1'})
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertEqual(self.status_of(r, 'flink-dist'), 'ok')
+        self.assertEqual(self.status_of(r, 'jdk'), 'fail')
+        self.assertIn('jdk', r['diagnosis']['next_step'])
+        self.assertEqual([s['skill'] for s in r['steps']], ['flink-velox-runtime-install'])
+        self.assertEqual(len(self.calls('env-check')), 2)
+
+    def test_a_stopped_run_keeps_the_earlier_diagnosis_when_the_retake_itself_fails(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:flink-dist', 'SETUP_STUB_ROUND2': 'garbage',
+            'SETUP_STUB_RUNTIME_EXIT': '1'})
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertEqual(r['error_message'], 'stopped at the flink-velox-runtime-install step (exit 1)')
+        self.assertEqual(self.status_of(r, 'flink-dist'), 'fail')
+
+    def test_apply_stops_before_a_step_outside_the_consented_chain(self):
+        # plan, and apply's own first diagnosis, list build-env-prepare only; after
+        # it runs the re-diagnosis asks for the cluster switch — a step the user
+        # never consented to: it is not run, the run stops for a new plan
+        self.build_tree()
+        plan, p = self.run_tool(['plan', '--for', 'performance-verify'],
+                                switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+        self.assertEqual([s['skill'] for s in p[KEY]['steps']], ['flink-velox-build-env-prepare'])
+        self.capture.unlink()  # apply starts from the state plan saw
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:jdk', 'SETUP_STUB_ROUND2': 'lib=gfv'})
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertEqual([(s['skill'], s['status']) for s in r['steps']],
+                         [('flink-velox-build-env-prepare', 'done')])
+        self.assertEqual(r['error_message'],
+                         'stopped before flink-velox-cluster-switch: not in the chain --yes-chain consented to')
+        self.assertIn('a step outside the chain --yes-chain consented to is now needed: '
+                      'flink-velox-cluster-switch', r['next_step'])
+        self.assertIn('plan --for performance-verify', r['next_step'])
+        self.assertEqual(self.calls('switch'), [])  # the cluster restart never ran
+        self.assertEqual(len(self.calls('env-check')), 2)  # before the step and after it, no more
+        self.assertEqual(set(r), RESULT_KEYS)
+        self.assertFalse(r['ready'])
+
+    def test_a_mid_chain_abort_keeps_what_ran(self):
+        # the re-diagnosis after a done step crashes: steps, changes and the last
+        # diagnosis before the abort are facts and stay (only a first-round abort
+        # has them empty)
+        self.build_tree()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:jdk', 'SETUP_STUB_ROUND2': 'garbage'})
+        self.assertEqual(proc.returncode, 2)
+        r = payload[KEY]
+        self.assertTrue(r['error_message'].startswith('tool aborted:'))
+        self.assertIn('produced no result', r['error_message'])
+        self.assertEqual([(s['skill'], s['status']) for s in r['steps']],
+                         [('flink-velox-build-env-prepare', 'done')])
+        self.assertEqual(len(r['changes']), 1)
+        self.assertEqual(len(r['diagnosis']['groups']), 6)  # the diagnosis from before the abort
+        self.assertEqual(self.status_of(r, 'jdk'), 'fail')
+        self.assertEqual(set(r), RESULT_KEYS)
 
     # --- 7: e2e-verify: the set is missing -> stack-build + switch, both sides handed off
     def test_plan_e2e_gfv_missing_builds_and_switches(self):
@@ -678,6 +762,39 @@ class SetupContractCase(unittest.TestCase):
                          'stopped at the flink-velox-build-env-prepare step (timeout)')
         self.assertEqual(self.calls('build-env')[0]['argv'][:2], ['apply', '--yes'])
         self.assert_gone('build-env-grandchild')
+
+    def test_ctrl_c_and_sigterm_kill_the_whole_process_group_and_report_the_contract(self):
+        # a child in its own session never sees the terminal's Ctrl-C: the tool
+        # must take the group down itself and still answer in the contract shape
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(sig=sig):
+                self.build_tree()
+                if self.capture.exists():
+                    self.capture.unlink()
+                call = [sys.executable, str(SCRIPT), '--json', 'apply', '--yes-chain',
+                        '--for', 'performance-verify', '--timeout', '60']
+                proc = subprocess.Popen(call, cwd=str(self.project), env=self.env({
+                    'SETUP_STUB_ROUND1': 'fail:jdk',
+                    'SETUP_STUB_BUILD-ENV_MODE': 'hang-grandchild'}),
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                deadline = time.time() + 30
+                while not self.calls('build-env-grandchild') and proc.poll() is None:
+                    self.assertLess(time.time(), deadline, 'the stub never hung behind its grandchild')
+                    time.sleep(0.1)
+                self.addCleanup(kill_if_alive, self.calls('build-env-grandchild')[0]['pid'])
+                proc.send_signal(sig)
+                out, err = proc.communicate(timeout=30)
+                self.assertEqual(proc.returncode, 2, err)
+                r = json.loads(out)[KEY]
+                self.assertEqual(set(r), RESULT_KEYS)
+                self.assertTrue(r['error_message'].startswith('tool aborted: interrupted'), r['error_message'])
+                self.assertIn('killed as a whole process group', r['error_message'])
+                self.assertEqual([(s['skill'], s['status']) for s in r['steps']],
+                                 [('flink-velox-build-env-prepare', 'failed')])
+                self.assertIn('interrupted', r['steps'][0]['summary'])
+                self.assertIn('resumes where it stopped', r['next_step'])
+                self.assertNotIn('Traceback', err)
+                self.assert_gone('build-env-grandchild')
 
     # --- 11: the locator pass-through ------------------------------------------
     def test_locator_passthrough(self):
