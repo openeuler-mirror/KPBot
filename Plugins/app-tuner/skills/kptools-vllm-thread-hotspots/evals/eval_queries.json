@@ -1,0 +1,72 @@
+{
+  "skill_name": "kptools-vllm-thread-hotspots",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "TH-01",
+      "prompt": "从这份 perf.data 里只看 VLLM::EngineCor 线程的热点函数",
+      "should_trigger": true
+    },
+    {
+      "id": "TH-02",
+      "prompt": "把 acl_thread 和 release_thread 的热点单独提出来，重新算占比",
+      "should_trigger": true
+    },
+    {
+      "id": "TH-03",
+      "prompt": "按 vLLM 关键线程拆分 perf 热点，输出函数和库两份报告",
+      "should_trigger": true
+    },
+    {
+      "id": "TH-04",
+      "prompt": "perf 抓到了同核其他线程，帮我过滤出 vllm_worker 的热点",
+      "should_trigger": true
+    },
+    {
+      "id": "TH-05",
+      "prompt": "只看 rt_recycle 线程的热点，不要调用栈",
+      "should_trigger": true
+    },
+    {
+      "id": "TH-06",
+      "prompt": "用自定义线程列表 my_worker*,scheduler 生成线程热点报告",
+      "should_trigger": true
+    },
+    {
+      "id": "TH-07",
+      "prompt": "给这份 perf.data 生成整进程火焰图，同时输出 EngineCore 热点",
+      "should_trigger": true
+    },
+    {
+      "id": "TH-08",
+      "prompt": "采集这个进程的 perf 热点和火焰图",
+      "should_trigger": false,
+      "note": "进程级采集，routes to kptools-perf-collect perf_hotspot（同批 PR 交付；合入前暂用 kptools-devkit）"
+    },
+    {
+      "id": "TH-09",
+      "prompt": "看一下线程的 %CPU、%MEM 和状态快照",
+      "should_trigger": false,
+      "note": "routes to kptools-perf-collect ps_threads（同批 PR 交付；合入前暂用 kptools-proc-collector）"
+    },
+    {
+      "id": "TH-10",
+      "prompt": "分析这份 trace_view.json 的 P1/P2/P3 和 Free 占比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-analysis"
+    },
+    {
+      "id": "TH-11",
+      "prompt": "提取 vllm 源码里的线程和调度器特征",
+      "should_trigger": false,
+      "note": "routes to kptools-vllm-src-analysis"
+    },
+    {
+      "id": "TH-12",
+      "prompt": "采集 CPU topdown 指标并解读瓶颈",
+      "should_trigger": false,
+      "note": "routes to kptools-perf-collect topdown / kptools-devkit（同批 PR 交付；合入前暂用 kptools-devkit）"
+    }
+  ]
+}
