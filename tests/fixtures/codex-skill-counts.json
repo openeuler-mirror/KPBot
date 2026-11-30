@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "Plugins tree be574587b6deeb6d77b6e7d3b1dc1857f7092024",
-  "upstream_commit": "edac937f571b031aa41d59fc8acc41ccc2107e73",
-  "manifest_skills": 390,
-  "installed_skill_documents": 436,
-  "source_skill_documents_before_exclusions": 505
+  "measured_source_commit": "upstream 8024e406 (!493 + Chrome Trace + OpenViking SVE in master) plus kptools-kvc-bench-matrix",
+  "upstream_commit": "8024e406",
+  "manifest_skills": 392,
+  "installed_skill_documents": 439,
+  "source_skill_documents_before_exclusions": 508
 }
