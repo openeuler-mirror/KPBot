@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "upstream edac937f (sra batch; !499 in master) plus kptools-kvc-packet-size-analyzer",
-  "upstream_commit": "edac937f",
-  "manifest_skills": 390,
-  "installed_skill_documents": 436,
-  "source_skill_documents_before_exclusions": 505
+  "measured_source_commit": "upstream 8024e406 (!493 + Chrome Trace + OpenViking SVE in master) plus kptools-kvc-packet-size-analyzer",
+  "upstream_commit": "8024e406",
+  "manifest_skills": 392,
+  "installed_skill_documents": 439,
+  "source_skill_documents_before_exclusions": 508
 }
