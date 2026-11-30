@@ -188,6 +188,11 @@ class SkillContractTests(unittest.TestCase):
             return None
 
     def test_pipeline_writes_only_temp_and_keeps_workspace_clean(self):
+        # 检视意见：SKILL.md 要求开发者直接跑 test_regression.py，会落 scripts/__pycache__；
+        # 卫生断言若绝对禁止 __pycache__，遵循文档的开发者必然假红。先清掉跑回归留下的
+        # 历史字节码（瞬时构建产物，非管线产出），本测试只断言契约管线自身不弄脏工作区。
+        import shutil
+        shutil.rmtree(SCRIPTS / "__pycache__", ignore_errors=True)
         before = self._git_status()
         if before is None:
             self.skipTest("git 不可用，跳过工作区卫生检查")
@@ -207,7 +212,8 @@ class SkillContractTests(unittest.TestCase):
         after = self._git_status()
         self.assertEqual(before, after, "工作区被弄脏（产物必须只写临时目录）")
         self.assertFalse((SCRIPTS / "__pycache__").exists(),
-                         "scripts/ 不应残留 __pycache__（子进程须 PYTHONDONTWRITEBYTECODE=1）")
+                         "scripts/ 不应残留 __pycache__（子进程须 PYTHONDONTWRITEBYTECODE=1；"
+                         "开发者先跑回归留下的历史字节码已在测试开始时清理）")
 
 
 if __name__ == "__main__":

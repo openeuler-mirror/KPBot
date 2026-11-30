@@ -233,6 +233,13 @@ def window_diff(chip, win):
         deltas[c] = d
         if d < 0:
             resets.append(c)
+    # 逐行递减扫描（检视意见：只比窗口两端会漏检"中途复位 + 末行回基线之上"
+    # 形态——计数器单调性断裂在行间数据里，端点差值被回长抵消后为正）
+    for k in range(i_base, i_final):
+        prev, cur = rows[k][1], rows[k + 1][1]
+        for c in COUNTERS:
+            if c in prev and c in cur and cur[c] < prev[c] and c not in resets:
+                resets.append(c)
     return deltas, cal, resets
 
 
@@ -275,9 +282,17 @@ def _mtu_verdict(mean_val, fits, jumbo, candidates):
         return txt
     cands = sorted(candidates)
     below = [p for p in cands if p <= mean_val]
-    if below:
-        return (f"均值介于 {below[-1]:,} 与 {min(p for p in cands if p > mean_val):,} 净荷之间"
+    above = [p for p in cands if p > mean_val]
+    if below and above:
+        return (f"均值介于 {below[-1]:,} 与 {above[0]:,} 净荷之间"
                 f"→ 未满帧（混合流，见混合比节）")
+    if below:
+        # 均值高于全部候选净荷（一线 jumbo 常态：如均值 16,606 B > 最大候选 16,384 B）
+        # ——不可定档但不得崩溃：降级注明，由用户扩 --mtu-candidates 或给 --full-frame-bytes
+        return (f"均值高于全部候选净荷（超出最大候选 {cands[-1]:,} B 达 "
+                f"{mean_val - cands[-1]:,.0f} B）→ 无法定档：候选档不含该均值所在档，"
+                "请扩大 --mtu-candidates（jumbo 需含 ≥16,384 档）或以 --full-frame-bytes "
+                "指定满帧口径后再拟合")
     return "均值低于全部候选净荷 → 小包/混合流"
 
 
@@ -646,8 +661,25 @@ def render_md(results, opts=None):
 
 # ---------- CLI ----------
 
-def _parse_csv_ints(s):
-    return [int(x) for x in s.split(",") if x.strip()]
+def _parse_csv_ints(s, flag):
+    """逗号分隔正整数列表（检视意见：非数字/非正数项裸 ValueError 崩溃）——
+    逐项校验并以 SystemExit 点名参数，拒绝信息可操作。"""
+    out = []
+    for item in s.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        try:
+            val = int(item)
+        except ValueError:
+            raise SystemExit(f"{flag} 含非数字项 '{item}'（应为正整数逗号分隔，"
+                             f"如 1024,1500,4096,8192,16384）")
+        if val <= 0:
+            raise SystemExit(f"{flag} 含非正数项 {val}（必须为正整数）")
+        out.append(val)
+    if not out:
+        raise SystemExit(f"{flag} 未提供任何有效值")
+    return out
 
 
 def main(argv=None):
@@ -665,9 +697,9 @@ def main(argv=None):
     p.add_argument("--summary", default=None, help="summary.json 路径（默认输入目录内查找）")
     args = p.parse_args(argv)
 
-    opts = Opts(mtu_candidates=_parse_csv_ints(args.mtu_candidates),
+    opts = Opts(mtu_candidates=_parse_csv_ints(args.mtu_candidates, "--mtu-candidates"),
                 header_tol=args.header_tol,
-                small_frames=_parse_csv_ints(args.small_frames),
+                small_frames=_parse_csv_ints(args.small_frames, "--small-frames"),
                 full_frame_bytes=args.full_frame_bytes)
 
     chips, notes = load_inputs(args.input)

@@ -6,8 +6,9 @@
 # Usage: bash cases/skill-contract/run.sh   (from anywhere)
 #
 # 本技能带脚本与回归套件，安装/发现注册面由仓库 tests/test_codex_install.py 的
-# 计数回归守护，增删本技能时须同步更新 tests/fixtures/codex-skill-counts.json
-# （docs/ 目录为说明性公共文件，不在本 skill 的改动范围）。
+# 计数回归守护。计数快照按仓库协议维护：候选合并树实测更新
+# tests/fixtures/codex-skill-counts.json；docs/ 目录为仓库级公共说明文档，
+# 由仓库统一生成维护，技能 PR 不修改（与 !493/!495/!498 等当前 open PR 口径一致）。
 
 set -u
 CASE_DIR="$(cd "$(dirname "$0")" && pwd)"

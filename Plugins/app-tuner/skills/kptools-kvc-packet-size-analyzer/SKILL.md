@@ -63,7 +63,9 @@ metadata:
 | `references/input-format.md` | 输入格式 v0 契约（chip CSV 列名/窗口标记/summary.json 语义/对齐指引） |
 
 依赖：Python 3.8+ 纯标准库。改动 `analyze_packet_size.py` 后必须跑通
-`test_regression.py` 再交付。
+`test_regression.py` 再交付（直接运行建议带 `PYTHONDONTWRITEBYTECODE=1`，
+避免 `scripts/__pycache__` 触发契约套件的工作区卫生检查；契约套件自身会清理
+历史字节码后只校验自身管线不弄脏工作区）。
 
 ## 3. 输入（v0 推断格式）
 

@@ -122,6 +122,71 @@ def run_dirty_reset(tmp):
     check("复位" in md, "报告必须点名复位")
 
 
+def run_dirty_reset_regrow(tmp):
+    """检视意见回归：窗口中途复位 + 末行回基线之上——端点差值为正，
+    只有逐行递减扫描能检出（此前只比窗口两端 → w["reset"]=[] 假绿）。"""
+    root = os.path.join(tmp, "dirty_reset_regrow")
+    gd.generate(root, reset_regrow_chip=7)
+    res = analyze_dir(root)
+    w = res["windows"][0]
+    check(any(r["chip"] == 7 and r["counter"] == "rx_octets" for r in w["reset"]),
+          f"复位回长形态必须经逐行递减扫描检出（端点差值为正）：{w['reset']}")
+    check(7 not in w["rx"]["per_chip"], "复位回长芯片应从 RX 合计剔除")
+    check(7 in w["tx"]["per_chip"], "TX 未复位，chip7 不应从 TX 剔除")
+    md = ap.render_md(res)
+    check("复位" in md, "报告必须点名复位")
+
+
+def run_jumbo_above_candidates(tmp):
+    """检视意见回归（P2）：均值高于全部 MTU 候选档（一线 jumbo 常态）——
+    此前 min() 空序列 ValueError 崩溃无产物，应降级注明。"""
+    root = os.path.join(tmp, "clean_jumbo")
+    gd.generate(root)
+    res = analyze_dir(root)
+    w = res["windows"][0]
+    # 构造超档均值：TX 均值 16,606 > 最大候选 16,384
+    res2 = {"input": res["input"], "windows": []}
+    for w0 in res["windows"]:
+        w2 = dict(w0)
+        w2["mtu"] = {}
+        for d in ("tx", "rx"):
+            mean_val = 16606.0
+            fits, jumbo = ap._fit_mtu(mean_val, ap.Opts().mtu_candidates,
+                                      ap.Opts().header_tol)
+            w2["mtu"][d] = {"mean": mean_val, "fits": fits, "jumbo": jumbo,
+                            "verdict": ap._mtu_verdict(mean_val, fits, jumbo,
+                                                       ap.Opts().mtu_candidates)}
+        res2["windows"].append(w2)
+    v = res2["windows"][0]["mtu"]["tx"]["verdict"]
+    check("无法定档" in v and "高于全部候选净荷" in v,
+          f"超档均值应降级注明而非 min() 崩溃：{v}")
+    check("16,384" in v, f"降级文案应点名最大候选与超出量：{v}")
+    # 锚例数据 + --mtu-candidates 1024,1500（TX 均值 4,101 同样超档）也走降级
+    chips, _ = ap.load_inputs(root)
+    wins, _ = ap.resolve_windows(chips, [])
+    opts = ap.Opts(mtu_candidates=[1024, 1500])
+    res3 = ap.analyze(chips, wins, opts, ap.load_summary(os.path.join(root, "summary.json")))
+    v3 = res3["windows"][0]["mtu"]["tx"]["verdict"]
+    check("无法定档" in v3, f"锚例数据限候选 1024,1500 时应降级：{v3}")
+    md = ap.render_md(res3, opts)
+    check("无法定档" in md, "报告应呈现降级而非崩溃")
+
+
+def run_cli_param_guard(tmp, clean_root):
+    """检视意见回归（P3）：--mtu-candidates/--small-frames 非数字或非正数
+    应 SystemExit 点名参数，而非裸 ValueError traceback。"""
+    for flag, bad in (("--mtu-candidates", "abc"), ("--mtu-candidates", "1024,0"),
+                      ("--small-frames", "66,abc"), ("--small-frames", "-128")):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(HERE, "analyze_packet_size.py"),
+             clean_root, "-o", os.path.join(tmp, "guard.md"), flag, bad],
+            capture_output=True, text=True, encoding="utf-8", timeout=120)
+        check(proc.returncode != 0, f"{flag} {bad} 应被拒绝")
+        out = proc.stderr + proc.stdout
+        check(flag in out, f"拒绝信息应点名 {flag}（{bad}），实际 {out[-200:]}")
+        check("Traceback" not in out, f"{flag} {bad} 不应裸 traceback")
+
+
 def run_no_markers(tmp):
     root = os.path.join(tmp, "no_markers")
     gd.generate(root, no_window_markers=True)
@@ -163,7 +228,10 @@ def main():
         clean_root = run_clean(tmp)
         run_dirty_err(tmp)
         run_dirty_reset(tmp)
+        run_dirty_reset_regrow(tmp)
         run_no_markers(tmp)
+        run_jumbo_above_candidates(tmp)
+        run_cli_param_guard(tmp, clean_root)
         run_cli_smoke(tmp, clean_root)
     print("ALL REGRESSION CHECKS PASSED")
 

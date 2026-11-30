@@ -12,6 +12,8 @@
 负样本注入：
   --err-chip 3        chip3 的 rx_err 窗口内 +5（错包非零 → 结论降级）
   --reset-chip 5      chip5 的 rx_octets 窗口中途复位 −1,000,000（负增量 → 芯片剔除）
+  --reset-regrow-chip 7  chip7 的 rx_octets 窗口中途复位 −50,000 后加速回长，
+                      末行回基线之上（端点差值为正，只能靠逐行递减扫描检出）
   --no-window-markers 去掉 # WINDOW 行（→ 整文件降级窗口）
 """
 import argparse
@@ -39,9 +41,9 @@ def generate(out, chips=16, interval=5,
              other_tx_mean=4100.6,
              rx_total_packets=RX_TOTAL_PKTS, rx_full_frac=0.67,
              rx_small=225, rx_full_frame=4101,
-             pfc_rx_total=PFC_RX_TOTAL,
-             err_chip=None, err_count=5, reset_chip=None,
-             no_window_markers=False):
+              pfc_rx_total=PFC_RX_TOTAL,
+              err_chip=None, err_count=5, reset_chip=None,
+              reset_regrow_chip=None, no_window_markers=False):
     os.makedirs(out, exist_ok=True)
     t0 = datetime.strptime(start, "%Y-%m-%d %H:%M:%S")
     win_start_t = pre_seconds
@@ -70,6 +72,8 @@ def generate(out, chips=16, interval=5,
         q, r = divmod(tx_pkts[c], len(win_rows))
         qp, rp = divmod(rx_pkts[c], len(win_rows))
         qf, rf = divmod(pfc_rx[c], len(win_rows))
+        regrow = (reset_regrow_chip is not None and c == reset_regrow_chip)
+        regrow_started = False
         lines = [f"# roce_chip start {start} chip={c} interval={interval}"]
         if not no_window_markers:
             lines.append(f"# WINDOW {win_name} start={win_start_str} end={win_end_str}")
@@ -91,6 +95,16 @@ def generate(out, chips=16, interval=5,
                     err_o += err_count
                 if reset_chip is not None and c == reset_chip and k == len(win_rows) // 2:
                     rx_o, rx_p = 0, 0  # 计数器复位：清零重累计 → 后续累计低于基线
+                if regrow and k == len(win_rows) // 2:
+                    # 复位后回长形态：窗口中途 −1G octets/−400k packets（远大于
+                    # 每行正常增量 ~8.7M，行间呈明显递减），其后每行额外回长，
+                    # 使末行回到基线之上（端点差值为正，只有逐行递减扫描能检出）
+                    rx_o -= 1_000_000_000
+                    rx_p -= 400_000
+                    regrow_started = True
+                elif regrow_started:
+                    rx_o += 60000
+                    rx_p += 15
             elif t in post_set:  # 窗口外增量：不得进窗口差分
                 tx_o, tx_p = tx_o + 4096, tx_p + 8
                 rx_o, rx_p = rx_o + 132, rx_p + 2
@@ -114,10 +128,12 @@ def main():
     p.add_argument("--err-chip", type=int, default=None)
     p.add_argument("--err-count", type=int, default=5)
     p.add_argument("--reset-chip", type=int, default=None)
+    p.add_argument("--reset-regrow-chip", type=int, default=None)
     p.add_argument("--no-window-markers", action="store_true")
     args = p.parse_args()
     generate(args.out, chips=args.chips, err_chip=args.err_chip,
              err_count=args.err_count, reset_chip=args.reset_chip,
+             reset_regrow_chip=args.reset_regrow_chip,
              no_window_markers=args.no_window_markers)
     print(f"generated: {args.out}")
 

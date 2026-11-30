@@ -5,6 +5,7 @@
       "id": 1,
       "eval_name": "packet-size-full-analysis",
       "prompt": "这轮 KVC 压测的 RoCE 计数器收回来了（kvc-roce-counter-poll 采的，chip0.csv 到 chip15.csv 都在，chip CSV 里带窗口标记，旁边还有采集器自己汇总的 summary.json）。帮我看看：1）KVC 传输平均包长多大？2）是不是满 MTU 切片、是不是 jumbo？3）RX 是纯 ACK 控制流还是带数据？4）窗口总量跟采集器汇总对不对得上？这些数要落卡用，给我带数字的结论。",
+      "setup": "合成数据（预期数字仅对 gen_synth_chips.py 默认参数产物成立）：python scripts/gen_synth_chips.py --out <chip目录>（16 芯片 + summary.json）",
       "expected_output": "按本 skill 流程执行：读 references/input-format.md 确认 v0 契约（列名/窗口标记/summary.json）→ 跑 scripts/analyze_packet_size.py（窗口差分，禁手算）→ 按报告 9 节对号回答：TX 合计均值 4,101 B（chip0 4,107）≈ 4096 净荷 + ~5 B 残差 → 满 MTU 数据帧、非 jumbo（8192 档未命中）；RX 2,822 B < 满帧 4,101 B，小帧 66–512 B 假设区间满帧占比 ~0.64–0.68 → 混合流非纯控制流（带假设引用）；Δerr 全 0 前提满足；PFC RX 增量非零 → 流控活跃证据；窗口总量与 summary 交叉 ✓（相对差 ≤ 0.5%）。最终答复必须完整带报告 §9 的方向口径注与总量放大豁免注（落卡交付物，不能只留在报告文件里）。",
       "files": [],
       "assertions": [
@@ -21,6 +22,7 @@
       "id": 2,
       "eval_name": "dirty-err-verification-first",
       "prompt": "这是我们第二轮的 RoCE chip CSV（结构同上轮：16 个 chip csv + summary.json）。上轮包长结论是满 MTU，这轮帮我先严格校验数据可信度再下结论——如果有什么不对劲的地方（错包、复位、窗口对不上之类），先指出来是哪个芯片什么问题，别直接给包长结论。",
+      "setup": "合成数据：python scripts/gen_synth_chips.py --out <chip目录> --err-chip 3（chip3 窗口中途 rx_err +5）",
       "expected_output": "先校验再下结论：分析器的错包校验节检出 chip3 RX 方向 Δerr = +5（定位在窗口内，非窗口外残留）→ 按纪律该窗口全部包长结论降级：先归因错包来源（链路质量/计数器口径），归因清楚前不下定性结论，也不直接确认上轮'满 MTU'结论；其余校验项（无复位、窗口标记一致、summary 交叉 ✓）照常报告；报告结论节含降级与先归因声明；降级口径下的参考数字仅标注为'归因后复核用'。",
       "files": [],
       "assertions": [
@@ -35,6 +37,7 @@
       "id": 3,
       "eval_name": "amplification-challenge",
       "prompt": "业务侧在质疑：你们说 KVC 传输是应用层大批量被打满切成 4KB 小包，但跨源对账（kptools-kvc-crosscheck-analyzer 的结论）发现总量有 4.7 倍放大，他们说包长结论肯定也不可信。用这轮压测的 chip CSV 帮我验证一下这个质疑成不成立，我要拿数据回复他们。",
+      "setup": "合成数据（同评测 1 的 clean 数据）：python scripts/gen_synth_chips.py --out <chip目录>",
       "expected_output": "质疑不成立，两层论证：①方法层——包长由同窗口、同芯片、同方向的 Δoctets ÷ Δpackets 差分比值得出，放大复制的是同样的报文流，分子分母同乘，比值不变（引用报告的总量放大豁免注原文）；跨源对账质疑的是总量口径（kptools-kvc-crosscheck-analyzer 的领域），不是线上帧长。②实测层——用分析器复核当前 chip CSV：TX 平均 4,101 B ≈ 4,096 净荷 + 5 B 残差、逐 chip 离散度 σ ~1.5 B、错包全 0、与 summary 交叉 0.0000%——线上是单一构成的满 MTU 切片流，不存在'放大伴生异常尺寸流'的指纹。同时指出：批量存在的证据链在 kptools-kvc-structure-analyzer（先证批量，再归因切片），两个结论相容互证。",
       "files": [],
       "assertions": [

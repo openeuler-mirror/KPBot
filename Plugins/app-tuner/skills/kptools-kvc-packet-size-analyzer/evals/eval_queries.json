@@ -6,7 +6,7 @@
     {"id": "AQ-03", "prompt": "有人说 KVC 传输应该用 jumbo 帧效率才对，我不信。你用这轮压测的 RoCE 芯片计数器差分看看，线上到底是 jumbo 还是 4K 满 MTU 切片", "should_trigger": true, "note": "jumbo 判定验证"},
     {"id": "AQ-04", "prompt": "we ran the KVC benchmark again, roce counter csvs are under C:\\work\\kvc\\run4\\roce (16 chip files plus a summary.json from the collector). check the average packet size per direction and whether the window totals reconcile with the summary", "should_trigger": true, "note": "英文混合：每方向平均报文 + summary 对账"},
     {"id": "AQ-05", "prompt": "RX 方向这个 2.8KB 的均值正常吗？我怀疑不是纯 ACK 是带数据的。chip CSV 在 /tmp/roce_out，帮我验证下满帧占比", "should_trigger": true, "note": "RX 混合比（满帧占比）"},
-    {"id": "AQ-06", "prompt": "跨源对账说总量有 4.7 倍放大，评审的人据此质疑我们之前的包长结论。帮我用 chip 计数器证明（或推翻）\"包长结论跟放大无关\"，数据在 fixtures/clean", "should_trigger": true, "note": "总量放大豁免验证（质疑应对）"},
+    {"id": "AQ-06", "prompt": "跨源对账说总量有 4.7 倍放大，评审的人据此质疑我们之前的包长结论。帮我用 chip 计数器证明（或推翻）\"包长结论跟放大无关\"，chip CSV 已经放在本地目录了", "should_trigger": true, "note": "总量放大豁免验证（质疑应对）"},
     {"id": "AQ-07", "prompt": "这轮 KVC 压测想先确认 PFC 有没有触发过、错包是不是零，RoCE 计数器 CSV 已经回传本地了，先做这两个校验再谈包长", "should_trigger": true, "note": "PFC 增量 + 错包校验先行"},
     {"id": "AQ-08", "prompt": "chip0 的平均包长 4,107、16 芯片合计才 4,101，这个差异有意义吗还是噪声？CSV 在 /data/roce/round2，帮我算下逐芯片的", "should_trigger": true, "note": "chip 口径离散度（差异是线索）"},
     {"id": "AQ-09", "prompt": "给 KVC 传输特征报告准备\"报文特征\"一节：平均报文、满帧判定、RX 混合比、窗口总量对账，全套从 chip CSV 算出来，数字要能复现", "should_trigger": true, "note": "报告章节全套产出（可复现）"},
