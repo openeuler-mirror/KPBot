@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "Plugins tree 347d365865cab663fbb94589ee5be5287d251b8b",
-  "upstream_commit": "edac937f571b031aa41d59fc8acc41ccc2107e73",
-  "manifest_skills": 398,
-  "installed_skill_documents": 444,
-  "source_skill_documents_before_exclusions": 513
+  "measured_source_commit": "upstream edac937f (sra batch; !499 in master) plus kptools-kvc-structure-analyzer",
+  "upstream_commit": "edac937f",
+  "manifest_skills": 390,
+  "installed_skill_documents": 436,
+  "source_skill_documents_before_exclusions": 505
 }
