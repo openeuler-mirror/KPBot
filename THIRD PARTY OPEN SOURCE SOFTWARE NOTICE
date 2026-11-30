@@ -71,3 +71,11 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+Bundled component: performance collection scripts (kptools-perf-collect) adapted from env-check-tool
+Location: Plugins/app-tuner/skills/kptools-perf-collect/scripts/
+Source: https://gitee.com/cirtus260/env-check-tool (lib/common.sh, profiling/*.sh)
+License: The upstream repository is authored by this PR's contributor (the
+         copyright holder) and does not declare a separate LICENSE file. The
+         adapted portions are therefore distributed by the author under this
+         repository's license (Mulan PSL v2).
