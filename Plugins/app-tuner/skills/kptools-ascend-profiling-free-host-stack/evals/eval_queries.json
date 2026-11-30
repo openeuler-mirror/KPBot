@@ -1,0 +1,78 @@
+{
+  "skill_name": "kptools-ascend-profiling-free-host-stack",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "Free 窗口里 host 在干什么，调用栈是什么",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "空闲期间 CPU 花在哪些 Python 函数上",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "每个空闲窗口的 top 栈和线程分布列一下",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "Free 期间是锁等待、同步等待还是前端开销",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "有栈 trace 里，空闲窗口的函数 self 占比和覆盖度",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "没有 python_function，用 perf script 补一下空闲窗口的栈",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "把 free_windows.json 和 host 调用栈按窗口对齐",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "这些空闲窗口应该归到 host_busy 还是 sync_wait",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-free (T5-4 free-classify after merge)"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "空闲窗口前面是哪个算子，gap 多大",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-prev-op (T5-1)"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "空闲后面第一个算子是什么，为什么没更早开始",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-next-op (T5-2)"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "这些空白 Free 是采样缺口还是时钟偏移",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-blank-free (T5-6)"
+    },
+    {
+      "id": "EQ-12",
+      "prompt": "通信等待和 rank skew 是不是 Free 的主因",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-comm-bottleneck (T5-8)"
+    },
+    {
+      "id": "EQ-13",
+      "prompt": "优化前后两份 trace 的 Free 期间调用栈对比",
+      "should_trigger": false,
+      "note": "two-trace stack comparison routes to kptools-ascend-profiling-compare-stack / -compare-hub"
+    }
+  ]
+}
