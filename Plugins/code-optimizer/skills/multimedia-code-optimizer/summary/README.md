@@ -6,15 +6,18 @@
 
 ## 自动总结
 
-| 方向       | 导航                                   |
-| ---------- | -------------------------------------- |
-| C → NEON   | [summary.md](auto/C_NEON/summary.md)   |
-| C → SVE    | [summary.md](auto/C_SVE/summary.md)    |
-| NEON → SVE | [summary.md](auto/NEON_SVE/summary.md) |
+| 方向 | 方法数 | 导航 |
+| --- | --- | --- |
+| C → NEON | 0 | [summary.md](<auto/C_NEON/summary.md>) |
+| C → SVE | 0 | [summary.md](<auto/C_SVE/summary.md>) |
+| C → ASM(NEON) | 0 | [summary.md](<auto/C_ASM(NEON)/summary.md>) |
+| C → ASM(SVE) | 0 | [summary.md](<auto/C_ASM(SVE)/summary.md>) |
+| NEON → SVE | 0 | [summary.md](<auto/NEON_SVE/summary.md>) |
 
 ## 手动总结
 
 - [manual/](manual/)：人工补充的总结，技能不会修改。
+- [manual/NEON_NEON/summary.md](<manual/NEON_NEON/summary.md>)
 
 ## 目录约定
 
@@ -27,5 +30,7 @@ summary/
     │   ├── summary.md     # 场景与规则索引
     │   └── patterns/      # 每个方法的要点与代码示例
     ├── C_SVE/
+    ├── C_ASM(NEON)/
+    ├── C_ASM(SVE)/
     └── NEON_SVE/
 ```

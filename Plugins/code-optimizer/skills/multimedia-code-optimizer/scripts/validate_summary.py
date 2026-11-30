@@ -25,7 +25,7 @@ PROVENANCE_PATTERNS = [
     (re.compile(r"\bline\s+\d+\b", re.IGNORECASE), "line number reference"),
     (re.compile(r"(?:文件|来源|仓库|库名|路径)[:：]"), "provenance label"),
     (re.compile(r"/(?:Users|home)/[A-Za-z0-9_.-]+/"), "absolute user path"),
-    (re.compile(r"\b[A-Za-z]:\\\\"), "absolute Windows path"),
+    (re.compile(r"\b[A-Za-z]:[\\/]"), "absolute Windows path"),
 ]
 BENCHMARK_PATTERNS = [
     (re.compile(r"\bbenchmark\b", re.IGNORECASE), "benchmark content"),
@@ -100,7 +100,7 @@ def validate(skill_root: Path) -> dict:
                 warnings.append(f"{pattern}: no code fence")
 
     for path in sorted(summary.rglob("*.md")):
-        if "manual" in path.parts:
+        if {"manual", "user"} & set(path.parts):
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         text_errors, text_warnings = scan_text(path.relative_to(skill_root), text)
