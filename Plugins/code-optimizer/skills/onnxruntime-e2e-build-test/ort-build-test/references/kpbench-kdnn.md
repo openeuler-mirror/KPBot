@@ -64,4 +64,4 @@ check/eval 只接受模型和工作目录选择，不接受临时资源覆盖。
 
 每模型六项（B32/64/128 × 两档实例规格）、六轮 A/B，共 72 组，纯计时至少六分钟；双方 Spin OFF。每项取 KDNN/冻结 MLAS 吞吐比中位数，SCORE 为六项几何平均，无固定 1.20 倍门槛。失败最后一行 `SCORE: 0` 且非零退出；管理命令不承诺 SCORE。正式结果以评测器最后一行及 `summary.json` 为准，单测或微基准不能代替。
 
-来源：KPBench ONNX Runtime [任务包说明](https://gitcode.com/KPRSI/KPBench/tree/b93601f4/onnxruntime)、`AGENTS.md`、`eat1`～`eat4/task.md`、`eval.md`。本参考记录 v10 布局，使用时须核对目标 checkout。
+来源为内部仓库 [KPRSI/KPBench 的 ONNX Runtime 任务包](https://gitcode.com/KPRSI/KPBench/tree/905a12f5ac4b6a2695bf9ee5777b4ab9fb043277/onnxruntime)（需访问权限），包括 `AGENTS.md`、`eat1`～`eat4/task.md` 和 `eval.md`。本参考记录 v10 布局，使用时须核对目标 checkout。
