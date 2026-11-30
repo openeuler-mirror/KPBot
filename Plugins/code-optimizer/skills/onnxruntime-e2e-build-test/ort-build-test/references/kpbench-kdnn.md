@@ -44,10 +44,13 @@ bash benchmark/run.sh baseline --model 1        # 准备后再测初始 KDNN/MLA
 | 目的 | 验证内容 |
 |---|---|
 | 包装或评测协议修改 | `benchmark/test.sh`；不代表构建或性能验收 |
-| KDNN MatMul/Gemm 或融合修改 | `onnxruntime_provider_test` 的 `KdnnExecutionProviderTest.*`、`KdnnFusionTest.*`，以及相关矩阵测试 |
+| KDNN MatMul/Gemm 算子或 EP 修改 | `onnxruntime_provider_test --gtest_filter='KdnnExecutionProviderTest.*'`，以及相关矩阵测试 |
+| KDNN 融合 pass 或 matcher 修改 | `onnxruntime_test_all --gtest_filter='Kdnn*Test.*'` |
 | KDNN 数值和并发 | `kdnn_matrix_regression` 中 `GemmKBatchTest.*`、`NeonSmallJitTest.*`；核对真实匹配项 |
 | 公共执行器/线程池修改 | 框架、并行、线程池、Session、同步与适用的异步/多流回归 |
 | 完整候选验证 | 通过冻结官方评测器构建、回归及动态输入完整输出比较，再按请求运行性能测量 |
+
+执行定向测试前，先在对应二进制上用相同的 `--gtest_filter` 加上 `--gtest_list_tests`，确认列出了本次改动对应的用例。若匹配零项，检查当前版本的测试名称和构建目标，调整后再运行。
 
 精度按冻结协议，不允许放宽容差。当前每模型两档线程配置各 19 次、共 38 次动态输出回放。按实际 `ldd`/加载证据与哈希确认 ORT/KDNN 库身份，避免 RPATH 导致测试使用旧库。
 
