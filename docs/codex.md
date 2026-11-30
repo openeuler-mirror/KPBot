@@ -60,13 +60,13 @@ kpbot uninstall global codex
 ## 验证
 
 技能计数区分三个口径，不能将清单条目数等同于递归可见的技能文档数。
-以主干 `618dc4ec` 为基线，将两个版本分别安装到空项目。安装清单中唯一新增的技能是 `kpbot-milestone-gantt`。
+以主干 `8024e406` 为基线，将两个版本分别安装到空项目。安装清单中唯一新增的技能是 `kunpeng-pmu-event-remap`。
 
-| 口径 | 主干 `618dc4ec` | 加入甘特图技能（`Plugins` 树 `2c881b31`） |
+| 口径 | 主干 `8024e406` | 加入 PMU 修正映射技能（`Plugins` 树 `b296f5d1`） |
 | --- | ---: | ---: |
-| 安装清单 `installed_skills`（安装器管理的技能根） | 369 | 370 |
-| 安装树递归 `SKILL.md`（包含嵌套技能文档） | 415 | 416 |
-| 声明 Codex 的插件 `skills/` 源树递归 `SKILL.md`（排除前） | 478 | 479 |
+| 安装清单 `installed_skills`（安装器管理的技能根） | 391 | 392 |
+| 安装树递归 `SKILL.md`（包含嵌套技能文档） | 438 | 439 |
+| 声明 Codex 的插件 `skills/` 源树递归 `SKILL.md`（排除前） | 507 | 508 |
 
 `ascend_kunpeng/layerwise` 在本 PR 新增 5 个 `SKILL.md` 后，按同一口径实测为：安装清单 370、安装树递归 416、源树递归 484。
 

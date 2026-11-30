@@ -1,0 +1,18 @@
+{
+  "skill_name": "kptools-ascend-profiling-free-breakdown",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    { "id": "EQ-01", "prompt": "这份 trace 的 Free 占比很高，帮我拆一下都在等什么", "should_trigger": true },
+    { "id": "EQ-02", "prompt": "设备空闲是 host 算得慢、同步等待，还是下发间隙造成的", "should_trigger": true },
+    { "id": "EQ-03", "prompt": "按 host_busy/sync_wait/dispatch_gap/comm_align/memcpy_gap 给 Free 分类", "should_trigger": true },
+    { "id": "EQ-04", "prompt": "每步 Free 的构成比例是多少，最长的 Free 窗口在哪", "should_trigger": true },
+    { "id": "EQ-05", "prompt": "帮我定位 Free 里和通信对齐、拷贝衔接相关的部分", "should_trigger": true },
+    { "id": "EQ-06", "prompt": "unknown 占比多少？如果太高说明什么", "should_trigger": true },
+    { "id": "EQ-07", "prompt": "对比优化前后两份 trace 的 Free 构成变化", "should_trigger": false, "note": "routes to kptools-ascend-profiling-compare-free" },
+    { "id": "EQ-08", "prompt": "把设备时间轴上的气泡窗口找出来并分类", "should_trigger": false, "note": "routes to kptools-ascend-profiling-compare-bubble" },
+    { "id": "EQ-09", "prompt": "统计 host 下发 enqueue 的 p95 延迟", "should_trigger": false, "note": "routes to kptools-ascend-profiling-host-dispatch" },
+    { "id": "EQ-10", "prompt": "分析这份无栈 trace 的 P1/P2/P3 和模型结构", "should_trigger": false, "note": "routes to kptools-ascend-profiling-analysis-nostack" },
+    { "id": "EQ-11", "prompt": "这两份 profile 的算子数量和时延有什么变化", "should_trigger": false, "note": "routes to kptools-ascend-profiling-compare-opstats" }
+  ]
+}

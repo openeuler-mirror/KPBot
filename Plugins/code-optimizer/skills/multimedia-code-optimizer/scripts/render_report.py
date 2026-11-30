@@ -32,6 +32,14 @@ STATUS_LABEL = {
     "unverified": "未验证",
     "rejected": "已放弃（已回滚或未改动）",
 }
+MANUAL_DECISION_LABEL = {"retry": "按 manual 继续", "skip": "跳过"}
+MANUAL_OUTCOME_LABEL = {
+    "verified": "重做后通过",
+    "still_not_faster": "重做后仍无提升",
+    "correctness_failed": "重做后正确性失败",
+    "user_skipped": "用户选择跳过",
+    "blocked": "测量失败，未能收口",
+}
 
 
 def load_json(path, default=None):
@@ -86,6 +94,12 @@ def collect_records(workspace):
     return records
 
 
+def manual_methods(rec):
+    """record.json 里命中的 manual 条目（dict: title/path/used）。"""
+    ref = rec.get("reference") or {}
+    return [m for m in (ref.get("manual_methods") or []) if isinstance(m, dict)]
+
+
 def fmt_speedup(rec):
     perf = rec.get("performance") or {}
     sp = perf.get("speedup")
@@ -135,20 +149,31 @@ def section_reference(workspace, records):
     if os.path.isfile(digest):
         with open(digest, "r", encoding="utf-8") as fh:
             lines += [fh.read().strip(), ""]
-        return lines
-    used = {}
-    for rec in records:
-        ref = rec.get("reference") or {}
-        for m in ref.get("matched_methods") or []:
-            used.setdefault(m, []).append(rec.get("function", "?"))
-    if used:
-        lines += ["按 `record.json` 汇总的命中方法：", ""]
-        for method, funcs in sorted(used.items()):
-            lines.append("- **%s** — %s" % (method, ", ".join(funcs)))
-        lines.append("")
     else:
-        lines += ["> 没有任何函数记录引用了 summary/ 方法库中的方法。若本次确实读过方法库，"
-                  "请补写 `other/reference-digest.md`；若没读，这次执行不合规。", ""]
+        used = {}
+        for rec in records:
+            ref = rec.get("reference") or {}
+            for m in ref.get("matched_methods") or []:
+                used.setdefault(m, []).append(rec.get("function", "?"))
+        if used:
+            lines += ["按 `record.json` 汇总的命中方法：", ""]
+            for method, funcs in sorted(used.items()):
+                lines.append("- **%s** — %s" % (method, ", ".join(funcs)))
+            lines.append("")
+        else:
+            lines += ["> 没有任何函数记录引用了 summary/ 方法库中的方法。若本次确实读过方法库，"
+                      "请补写 `other/reference-digest.md`；若没读，这次执行不合规。", ""]
+
+    manual_used = {}
+    for rec in records:
+        for m in manual_methods(rec):
+            manual_used.setdefault(m.get("title") or "?", []).append(
+                rec.get("function", "?"))
+    if manual_used:
+        lines += ["manual 经验命中：", ""]
+        for title, funcs in sorted(manual_used.items()):
+            lines.append("- **%s** — %s" % (title, ", ".join(funcs)))
+        lines.append("")
     return lines
 
 
@@ -213,6 +238,40 @@ def section_results(records):
     return lines
 
 
+def section_manual_gate(records):
+    """manual 咨询门：只渲染触发过 5.6.1 的函数。"""
+    gated = [r for r in records if (r.get("manual_gate") or {}).get("asked")]
+    if not gated:
+        return []
+    lines = ["## manual 经验咨询", "",
+             "| 函数 | 匹配条数 | 自测加速比 | 用户选择 | 重做后加速比 | 结果 |",
+             "| --- | --- | --- | --- | --- | --- |"]
+    for rec in gated:
+        gate = rec.get("manual_gate") or {}
+        methods = manual_methods(rec)
+        count = gate.get("matched_count", len(methods))
+        before = gate.get("speedup_before")
+        after = gate.get("speedup_after")
+        before_s = ("%.2fx" % before) if isinstance(before, (int, float)) else "—"
+        after_s = ("%.2fx" % after) if isinstance(after, (int, float)) else "—"
+        decision = MANUAL_DECISION_LABEL.get(
+            gate.get("decision"), gate.get("decision") or "?")
+        outcome = MANUAL_OUTCOME_LABEL.get(
+            gate.get("outcome"), gate.get("outcome") or "?")
+        lines.append("| `%s` | %s | %s | %s | %s | %s |" % (
+            rec.get("function", "?"), count, before_s, decision, after_s, outcome))
+    lines.append("")
+    for rec in gated:
+        gate = rec.get("manual_gate") or {}
+        titles = [m.get("title") or "?" for m in manual_methods(rec)]
+        if titles:
+            lines.append("- `%s`：%s" % (rec.get("function", "?"), "；".join(titles)))
+        if gate.get("reason"):
+            lines.append("  - 说明：%s" % gate["reason"])
+    lines.append("")
+    return lines
+
+
 def section_failures(records):
     failed = [r for r in records if r.get("status") in ("rejected", "correct_only",
                                                         "unverified")]
@@ -268,7 +327,8 @@ def section_limits(records, notes):
     lines = ["## 限制与残留风险", ""]
     lines.append("- 基准只覆盖被改写的函数，不覆盖整机/整条流水线。")
     lines.append("- 交叉 + QEMU 档的计时是动态指令数，不含真实内存层次与分支预测效应。")
-    lines.append("- 性能门控阈值 1.05；低于该值的差异不作为收益。")
+    lines.append("- 性能门控阈值 1.05 是函数级 A/B 门槛，不是端到端收益；"
+                 "低于该值的差异不作为收益。")
     any_unverified = any(r.get("status") == "unverified" for r in records)
     if any_unverified:
         lines.append("- 存在未验证改动，未写回项目（见「未通过 / 未验证」）。")
@@ -324,6 +384,7 @@ def main(argv=None):
     lines += section_reference(workspace, records)
     lines += section_hotspots(workspace)
     lines += section_results(records)
+    lines += section_manual_gate(records)
     lines += section_failures(records)
     lines += section_repro(records, workspace)
     lines += section_limits(records, notes)

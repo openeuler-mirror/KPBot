@@ -1,0 +1,73 @@
+{
+  "skill_name": "kptools-ascend-profiling-prefill-decode",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "这份 vLLM trace 里哪些 step 是 prefill、哪些是 decode",
+      "should_trigger": true,
+      "note": ""
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "帮我标注每个 step 的阶段，输出 prefill/decode 时间线",
+      "should_trigger": true,
+      "note": ""
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "prefill 和 decode 各占多少步、多少时长",
+      "should_trigger": true,
+      "note": ""
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "没有阶段提示词，用 kernel 特征判断阶段分布",
+      "should_trigger": true,
+      "note": ""
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "chunked prefill 的 step 帮标成 mixed 或对应阶段",
+      "should_trigger": true,
+      "note": ""
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "我有一份人工标注的阶段，帮我算混淆矩阵和准确率",
+      "should_trigger": true,
+      "note": ""
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "先把这份无标识 trace 切出 step 边界",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-step-split"
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "对比两份 trace 的 prefill/decode 阶段耗时变化",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-hub"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "分析 Free 时间都由什么构成",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-breakdown（同批 PR 交付）"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "分析这份无栈 trace 的 P1/P2/P3 和模型结构",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-analysis-nostack"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "统计 host 下发 enqueue 的 p99 延迟",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-host-dispatch"
+    }
+  ]
+}
