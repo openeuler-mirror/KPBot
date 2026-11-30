@@ -1,6 +1,6 @@
 {
-  "measured_source_commit": "upstream 8024e406 (!493 + Chrome Trace + OpenViking SVE in master) plus kptools-kvc-rate-profile-analyzer",
-  "upstream_commit": "8024e406",
+  "measured_source_commit": "Plugins tree b296f5d100b6c2f4f8e56fd65a1cf58abc3f44e0",
+  "upstream_commit": "8024e406178422bdaa0b90605e5698ec23a28b74",
   "manifest_skills": 392,
   "installed_skill_documents": 439,
   "source_skill_documents_before_exclusions": 508
