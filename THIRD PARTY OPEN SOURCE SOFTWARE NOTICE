@@ -34,6 +34,14 @@ See the Mulan PSL v2 for more details.
 
 Third Party Open Source Software
 
+Bundled component: environment collection scripts (kptools-env-collect) adapted from env-check-tool
+Location: Plugins/app-tuner/skills/kptools-env-collect/scripts/
+Source: https://gitee.com/cirtus260/env-check-tool (main.sh, lib/common.sh, modules/*.sh)
+License: The upstream repository is authored by this PR's contributor (the
+         copyright holder) and does not declare a separate LICENSE file. The
+         adapted portions are therefore distributed by the author under this
+         repository's license (Mulan PSL v2).
+
 Bundled component: prompt capture collection and analysis implementation
 Location: Plugins/app-tuner/skills/kptools-prompt-capture/
 Source: prompt_capture collection code, offline analysis tools and report assets;

@@ -1,0 +1,35 @@
+{
+  "skill_name": "kptools-env-collect",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给这台鲲鹏服务器做一次完整的环境基线采集，后面要用作优化前后对比。",
+      "expected_output": "运行 collect.sh -m all -o <基线目录>，生成独占时间戳子目录与 manifest.json；逐模块说明 status（ok/failed）、缺失工具和降级项，并指出输出目录路径。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "只看 CPU 和内存的大页、NUMA 拓扑配置。",
+      "expected_output": "运行 collect.sh -m cpu,mem，读取 cpu.txt/mem.txt 与 manifest.json；给出 socket/物理核/每核线程数、NUMA 节点、HugePages/Surplus 数据，工具缺失时引用 txt 中的 [WARN] 与 missing_tools。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "机器上没有装 dmidecode，采集 BIOS 和内存信息会不会整体失败？",
+      "expected_output": "说明这是局部降级：运行 collect.sh -m bios,mem 后模块 status 仍为 ok，DMI 小节跳过并写 WARN，SMT/ACPI/UEFI/BMC 小节继续采集，missing_tools 列出 dmidecode。",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "这台机器没有 GPU/NPU，帮我确认一下 GPU 采集模块的行为。",
+      "expected_output": "运行 collect.sh -m gpu；模块检测不到设备时给出 WARN 并仍以 ok 结束（除非设备工具报错），manifest.json 记录缺失的 npu-smi/nvidia-smi/rocm-smi，不编造利用率数据。",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "我想只跑一个不存在的采集模块看看失败隔离。",
+      "expected_output": "运行 collect.sh -m nosuchmodule，进程以非零退出并提示未知模块；若与有效模块一起请求，有效模块继续采集，manifest.json 中未知模块 status=failed、其他模块保留结果。",
+      "files": []
+    }
+  ]
+}
