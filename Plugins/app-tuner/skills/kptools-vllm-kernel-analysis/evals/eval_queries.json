@@ -1,0 +1,83 @@
+{
+  "skill_name": "kptools-vllm-kernel-analysis",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "KA-01",
+      "prompt": "acl_thread 的内核态占比很高，帮我分析原因",
+      "should_trigger": true
+    },
+    {
+      "id": "KA-02",
+      "prompt": "这份 perf.data 同核抓到了别的线程，只看 VLLM::EngineCor 的内核函数",
+      "should_trigger": true
+    },
+    {
+      "id": "KA-03",
+      "prompt": "分析内核函数 __pi_clear_page 的来源和调用链，为什么占比高",
+      "should_trigger": true
+    },
+    {
+      "id": "KA-04",
+      "prompt": "看看 release_thread 和 RT_RECYCLE 的内核态开销",
+      "should_trigger": true
+    },
+    {
+      "id": "KA-05",
+      "prompt": "判断这些内核态开销和 eager 还是 graph 模式有关",
+      "should_trigger": true
+    },
+    {
+      "id": "KA-06",
+      "prompt": "把 acl_thread 的 eventfd、调度和 fd 内核函数拆开看",
+      "should_trigger": true
+    },
+    {
+      "id": "KA-07",
+      "prompt": "自定义线程列表 my_thread*,scheduler 做内核态归因",
+      "should_trigger": true
+    },
+    {
+      "id": "KA-08",
+      "prompt": "mmap 和 MAP_POPULATE 导致大页清零，帮我确认是不是 workspace 分配问题",
+      "should_trigger": true
+    },
+    {
+      "id": "KA-09",
+      "prompt": "看 vLLM 线程的用户态热点函数 Top N",
+      "should_trigger": false,
+      "note": "用户态线程热点，routes to kptools-vllm-thread-hotspots（同批 PR 交付）"
+    },
+    {
+      "id": "KA-10",
+      "prompt": "采集这个进程的 perf 热点和火焰图",
+      "should_trigger": false,
+      "note": "采集动作，routes to kptools-perf-collect perf_hotspot（同批 PR 交付）"
+    },
+    {
+      "id": "KA-11",
+      "prompt": "看一下线程的 %CPU、%MEM 和状态快照",
+      "should_trigger": false,
+      "note": "routes to kptools-perf-collect ps_threads（同批 PR 交付）"
+    },
+    {
+      "id": "KA-12",
+      "prompt": "分析这份 trace_view.json 的 P1/P2/P3 和 Free 占比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-analysis"
+    },
+    {
+      "id": "KA-13",
+      "prompt": "采集 CPU topdown 并判断是前端还是后端瓶颈",
+      "should_trigger": false,
+      "note": "routes to kptools-perf-collect topdown / kptools-devkit（同批 PR 交付）"
+    },
+    {
+      "id": "KA-14",
+      "prompt": "给我一个 acl_thread 绑核优化方案",
+      "should_trigger": false,
+      "note": "优化动作，routes to kpbot-app-tuner cpu-affinity-optimization"
+    }
+  ]
+}
