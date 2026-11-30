@@ -1,0 +1,25 @@
+{
+  "skill_name": "kptools-kvc-packet-size-analyzer",
+  "queries": [
+    {"id": "AQ-01", "prompt": "KVC 传这么久到底一个包多大？kvc-roce-counter-poll 采回来的 CSV 在 /data/kvc_r3/roce/，chip0.csv 到 chip15.csv 都齐了，帮我算下平均包长，顺便看下是不是打满 MTU", "should_trigger": true, "note": "平均包长 + 满 MTU 主场景"},
+    {"id": "AQ-02", "prompt": "业务要落卡，报文这一栏还没填：需要 TX/RX 每方向平均报文大小、MTU 拟合结论、错包校验，窗口 s1b 的 chip CSV 我放附件目录了", "should_trigger": true, "note": "落卡报文证据（两注必附场景）"},
+    {"id": "AQ-03", "prompt": "有人说 KVC 传输应该用 jumbo 帧效率才对，我不信。你用这轮压测的 RoCE 芯片计数器差分看看，线上到底是 jumbo 还是 4K 满 MTU 切片", "should_trigger": true, "note": "jumbo 判定验证"},
+    {"id": "AQ-04", "prompt": "we ran the KVC benchmark again, roce counter csvs are under C:\\work\\kvc\\run4\\roce (16 chip files plus a summary.json from the collector). check the average packet size per direction and whether the window totals reconcile with the summary", "should_trigger": true, "note": "英文混合：每方向平均报文 + summary 对账"},
+    {"id": "AQ-05", "prompt": "RX 方向这个 2.8KB 的均值正常吗？我怀疑不是纯 ACK 是带数据的。chip CSV 在 /tmp/roce_out，帮我验证下满帧占比", "should_trigger": true, "note": "RX 混合比（满帧占比）"},
+    {"id": "AQ-06", "prompt": "跨源对账说总量有 4.7 倍放大，评审的人据此质疑我们之前的包长结论。帮我用 chip 计数器证明（或推翻）\"包长结论跟放大无关\"，chip CSV 已经放在本地目录了", "should_trigger": true, "note": "总量放大豁免验证（质疑应对）"},
+    {"id": "AQ-07", "prompt": "这轮 KVC 压测想先确认 PFC 有没有触发过、错包是不是零，RoCE 计数器 CSV 已经回传本地了，先做这两个校验再谈包长", "should_trigger": true, "note": "PFC 增量 + 错包校验先行"},
+    {"id": "AQ-08", "prompt": "chip0 的平均包长 4,107、16 芯片合计才 4,101，这个差异有意义吗还是噪声？CSV 在 /data/roce/round2，帮我算下逐芯片的", "should_trigger": true, "note": "chip 口径离散度（差异是线索）"},
+    {"id": "AQ-09", "prompt": "给 KVC 传输特征报告准备\"报文特征\"一节：平均报文、满帧判定、RX 混合比、窗口总量对账，全套从 chip CSV 算出来，数字要能复现", "should_trigger": true, "note": "报告章节全套产出（可复现）"},
+    {"id": "AQ-10", "prompt": "帮我核一下这轮的报文数：窗口内 TX 总共发了多少包、平均多大一个，跟采集器 summary.json 对不对得上", "should_trigger": true, "note": "报文数核对 + summary 交叉（'帮我核一下'触发词）"},
+    {"id": "NQ-01", "prompt": "prefill.log 收回来了，帮我还原下 get→key→token 的结构，看每 token 多少字节、是复制还是分片", "should_trigger": false, "note": "routes to kptools-kvc-structure-analyzer（应用层结构，非报文层；!493 已合入 master）"},
+    {"id": "NQ-02", "prompt": "KVC 传输速率上不去，想看每个窗口的吞吐曲线、利用率和突发形态，RoCE 计数器数据都在", "should_trigger": false, "note": "routes to kvc-rate-profile-analyzer（速率画像，不是包长；同批开放 MR !543，合并后生效）"},
+    {"id": "NQ-03", "prompt": "RoCE 实收、P/D offload 双写、mooncake 记账三个源的总量对不上，帮我做跨源交叉对账，算下放大倍数", "should_trigger": false, "note": "routes to kptools-kvc-crosscheck-analyzer（跨源对账；!499 已合入 master）"},
+    {"id": "NQ-04", "prompt": "帮我写个脚本在远端宿主机上轮询 hccn_tool 的 RoCE 计数器存成 CSV，压测窗口联动启停", "should_trigger": false, "note": "routes to kvc-roce-counter-poll（计数器采集，本 skill 只消费其 CSV；同批开放 MR !545，合并后生效）"},
+    {"id": "NQ-05", "prompt": "TTFT 太高了，把 P 侧 prefill.log 的各阶段耗时解析一下出个表，看瓶颈在 tokenize 还是 forward", "should_trigger": false, "note": "routes to kptools-tpsplit-log-analysis（TTFT 解析出表）"},
+    {"id": "NQ-06", "prompt": "KVC 引擎和 mooncake master 的日志都在远端两台机器上，帮我收回来打个 tar 包", "should_trigger": false, "note": "routes to kptools-kvc-engine-log-collect（日志收集打包）"},
+    {"id": "NQ-07", "prompt": "npu-smi 看下各卡 HBM 利用率，hccn_tool 查下 RoCE 链路状态和错包计数", "should_trigger": false, "note": "routes to kptools-ascend-smi / kptools-ascend-hccn（设备状态现场查询，非窗口差分分析）"},
+    {"id": "NQ-08", "prompt": "网卡是不是丢包了？帮我看下重传率、中断分布和 RSS 队列要不要调", "should_trigger": false, "note": "routes to kptools-network-collector（网络排查采集）"},
+    {"id": "NQ-09", "prompt": "给 mooncake 传输层加 MKT 打点，编译成 .so 部署到 vLLM 容器里", "should_trigger": false, "note": "routes to kptools-mooncake-instrumentation（源码打点编译）"},
+    {"id": "NQ-10", "prompt": "KVC 并发从 4 加到 64 会不会劣化聚合吞吐到哪封顶", "should_trigger": false, "note": "routes to kptools-kvc-concurrency-analyzer（并发弹性分析，输入是 get 打点非 chip CSV）"}
+  ]
+}
