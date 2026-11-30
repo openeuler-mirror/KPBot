@@ -1,0 +1,90 @@
+{
+  "skill_name": "kptools-ascend-profiling-blank-free",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "这个空闲窗口是真的空闲，还是采样丢了",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "帮我找这片 trace 里的空白 Free 窗口并分类",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "窗口里没有任何事件，是时钟偏移还是侧车缺失",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "空白 Free 分别有多少个，是真空闲还是捕获缺口",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "为什么这段 Free 既没有 kernel 也没有 host 事件",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "判定空白空闲类型：真空闲/采样缺口/时钟偏移/侧车缺失",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "检查 profiler 侧车是否完整，空白窗口能不能解释",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "把这些 Free 窗口按 下发/通信/H2D/AICPU 归类并统计占比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-classify (T5-4)"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "先给我这份 trace 的 Free 窗口列表",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-windows (T5-0)"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "估算 host 和 device 的时钟 offset、drift 和残差",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-timeline-align (T5-7)"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "把空窗前后的算子串成因果链和关键路径",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-causal-chain (T5-13)"
+    },
+    {
+      "id": "EQ-12",
+      "prompt": "这些空闲是不是在等通信，分析一下 HCCL wait/transit",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-comm-bottleneck (T5-8)"
+    },
+    {
+      "id": "EQ-13",
+      "prompt": "Free 窗口的直方图、周期性和聚类分析",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-window-stats (T5-12)"
+    },
+    {
+      "id": "EQ-14",
+      "prompt": "优化前后两份 trace 的空白 Free 对比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-hub"
+    },
+    {
+      "id": "EQ-15",
+      "prompt": "分析这份 trace 的 step 耗时和四分类",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-analysis / -analysis-nostack"
+    }
+  ]
+}
