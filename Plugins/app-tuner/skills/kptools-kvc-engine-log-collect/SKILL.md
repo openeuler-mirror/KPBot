@@ -122,7 +122,7 @@ RoCE CSV（kvc-roce-counter-poll 产物）若有，改名 `roce_*.csv` 放进 st
 ## 陷阱
 
 - 只收单侧 = 放弃对账（线上放大、P/D 对称性全靠双侧）
-- master 的 SSD Storage 记账与 offload_watch 字节数是两个口径（实测 655.86GiB vs 351.3GB，差距远超 GiB/GB 换算差），都收、由对账 skill 判定；本 skill 不换算、不下结论
+- master 记账 655.86GiB 与 offload_watch **P+D 双写总量 704GB 换算后相等**（655.86GiB × 1.0737 ≈ 704GB，对账 skill 锚例即此）；与 **P 单侧** 351.3GB 相差约 2× 属单侧/双侧口径差，不是"换算差之外的口径差"——两侧与 master 都收、本 skill 不换算、不下结论，交对账 skill 判定
 - 复用轮次的日志要分目录（r2 / r2b），混目录会导致传输段数对账错误
 - prefill 过滤必须**多模式并集**（默认模式含 Delaying free 与 `\[KVC\]`）——单 grep 'TTFT_' 会丢 Delaying free 这类 vLLM 原生行；不含 `[KVC]` 会丢下游 kptools-kvc-structure-analyzer v0 契约的五类结构打点行（过滤件饿死下游结构分析）；过滤模式可用环境变量 KVC_FILTER_PAT 覆盖
 - nohup 起轮询后必须回读确认在写；静默通过后先 pkill 轮询再收集

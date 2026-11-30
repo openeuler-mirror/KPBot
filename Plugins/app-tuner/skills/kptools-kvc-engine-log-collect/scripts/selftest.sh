@@ -11,8 +11,11 @@ if command -v cygpath >/dev/null 2>&1; then
   BASE=$(cygpath -u "$BASE" 2>/dev/null || echo "$BASE")
 fi
 # 本次自检独占子目录（P3 检视意见）：复用已有基目录时，rm -rf 只允许发生在
-# mktemp -d 新建的独占目录内——基目录下同名 kvc_stage 等目录中的原始日志不会丢失
+# mktemp -d 新建的独占目录内——基目录下同层 kvc_stage 等目录中的原始日志不会丢
 ORIG_BASE=$BASE
+# 检视意见：mktemp -d 不创建父目录，新机器上基目录（如 /tmp/kvc_selftest）不
+# 存在时 SKILL.md 给的"上机第一步"命令原样执行必失败——基目录自行预建
+mkdir -p "$ORIG_BASE" || { echo "ERROR: mkdir -p $ORIG_BASE failed" >&2; exit 2; }
 BASE=$(mktemp -d "$BASE/kvc-selftest.XXXXXX") || { echo "ERROR: mktemp under $ORIG_BASE failed" >&2; exit 2; }
 PASS=0
 FAIL=0
