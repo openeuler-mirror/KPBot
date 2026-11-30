@@ -1,0 +1,42 @@
+# 用例：tier A —— kptools-kvc-concurrency-analyzer skill 契约用例
+#
+# 覆盖：
+#   触发契约          frontmatter name == 目录名 == kptools-kvc-concurrency-analyzer；
+#                     description 非空且含核心触发词（KVC/并发/带宽敏感/时延敏感/封顶）
+#                     与姊妹 skill 委托引用（kptools-kvc-engine-log-collect）
+#   资源完整性        SKILL.md 引用的三个脚本（analyze_concurrency/gen_synth_data/
+#                     test_regression）全部存在；LF 行尾；python 源可编译（内存编译，
+#                     不落 __pycache__）
+#   脚本契约          scripts/test_regression.py 退出码 0 且输出含
+#                     ALL REGRESSION CHECKS PASSED（干净样本全断言 + 脏样本全检出）
+#   工作区卫生        回归产物只写系统临时目录（tempfile），git status 前后一致
+#
+# 运行：
+#   bash Plugins/app-tuner/skills/kptools-kvc-concurrency-analyzer/cases/skill-contract/run.sh
+#   产物 results/result.json；退出码 0 = 全部通过
+#   （results/ 已被本目录 .gitignore 覆盖，运行产物不入库）
+
+name: skill-contract
+skill: kptools-kvc-concurrency-analyzer
+tier: A
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: checks_ran
+    op: gte
+    expect: 20
+  - type: json_field
+    file: results/result.json
+    field: failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: workspace_clean
+    expect: true
