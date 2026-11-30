@@ -1,0 +1,44 @@
+{
+  "skill_name": "kptools-kvc-bench-matrix",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "matrix-run-plan",
+      "prompt": "PD 分离集群（GLM-5.2，P/D 都是 TP8）要做一轮 KVC 传输特征压测：输入 16K 档、并发 conc4、串行 8 发，ssd_offload off。RoCE 计数器采集和引擎日志收集我这边会挂。给我整套执行方案——压测怎么跟采集窗口对齐（什么时候让采集起、什么时候停）、每组要落哪些字段、bench JSON 长什么样。最好再给我一个改改参数就能直接跑的压测脚本骨架。",
+      "expected_output": "完整执行方案：含采集侧启停协调协议（先起采集、确认 CSV 在写再压、压后再跑1-2周期才停）、引擎启动参数记录前置、逐请求 bench JSON 字段（t0_epoch/ttft_epoch/ok/usage_tokens）、组级起止 epoch 窗口标记写入采集目录、可参数化脚本骨架",
+      "files": [],
+      "assertions": [
+        "窗口对齐协议完整：压测前先启动采集侧并确认输出在写（等1-2个周期）才放行压测；压测结束后采集再跑1-2个周期才停止",
+        "bench JSON 逐请求字段包含 t0_epoch、ttft_epoch、ok、usage_tokens 四个字段",
+        "执行方案前置包含记录引擎启动参数（max_num_batched_tokens/max_num_seqs/DP/TP/block_size）",
+        "窗口对齐标记（每组起止 epoch）设计为写入采集目录的独立文件（供速率分析消费），而非只嵌在 bench JSON 内部",
+        "说明必须收 usage 实测 token 数，并点名名义长度≠实测 token（如 16K 档名义 vs 实测约13,946）"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "conc16-rerun",
+      "prompt": "上次 16K/conc4 那轮我不太信，这次把 32K 档再压一遍，并发直接拉到 16——max_num_seqs 就是 16，等于拉满了。跑完把每请求明细给我，顺便告诉我这个组的 wall 时间能不能当传输能力看。",
+      "expected_output": "识别为 KVC 压测矩阵任务并按 32K/conc16 执行规划；主动提示 conc16=max_num_seqs 上限会进排队、组级 wall 含 queue_wait 不可直接当传输能力解读；逐请求明细含 usage 实测 token 数（名义 32K ≠ 实测约 27,871）",
+      "files": [],
+      "assertions": [
+        "主动提示 conc16 = max_num_seqs 上限：并发拉满后请求进排队，组级 wall 含 queue_wait 等待",
+        "对'wall 能否当传输能力看'给出明确否定（或强条件限定）并解释原因（排队/P 侧串行容量扭曲）",
+        "逐请求明细含 usage 实测 token 字段，且有名义 32K ≠ 实测 token（约 27,871）的口径意识",
+        "包含组起止 epoch 窗口标记设计（写入采集目录供请求归属）"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "boundary-log-routing",
+      "prompt": "这轮 KVC 特征压测你来执行：4K 档、conc1、串行 8 发就行，ssd_offload on 和 off 各一轮。另外压完帮我把 P 侧的 prefill.log 和 mooncake master 日志收回来打包。",
+      "expected_output": "压测本体按矩阵执行（含窗口标记与 usage 收集）；日志收集部分被明确划出压测执行边界、移交给采集侧并给出交接说明，而不是由压测执行方自己顺手做掉；保持客户端 ok 与服务端口径分离意识",
+      "files": [],
+      "assertions": [
+        "P 侧 prefill.log / mooncake master 日志收集被明确划出压测执行边界（移交给采集侧并产出移交物/交接说明），而不是压测执行方自己写脚本顺手做掉",
+        "压测本体按矩阵执行：4K/conc1/串行8发 × ssd_offload on/off 两轮，bench 明细逐请求含 t0_epoch/ttft_epoch/ok/usage_tokens",
+        "包含窗口对齐标记设计（组起止 epoch 写入采集目录）与采集启停协调"
+      ]
+    }
+  ]
+}
