@@ -1,0 +1,72 @@
+{
+  "skill_name": "kptools-perf-report",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "PR-01",
+      "prompt": "根据这个 perf-collect 采集目录生成一份性能画像报告",
+      "should_trigger": true
+    },
+    {
+      "id": "PR-02",
+      "prompt": "解读一下这次采集的 topdown 指标，判断 CPU 瓶颈类型",
+      "should_trigger": true
+    },
+    {
+      "id": "PR-03",
+      "prompt": "把热点函数 Top N 和线程分布整理成 HTML 报告",
+      "should_trigger": true
+    },
+    {
+      "id": "PR-04",
+      "prompt": "看看线程迁移和 CPU wait 有没有异常，并给出证据",
+      "should_trigger": true
+    },
+    {
+      "id": "PR-05",
+      "prompt": "把 NPU 利用率、热点和系统资源合成一份 Markdown 报告",
+      "should_trigger": true
+    },
+    {
+      "id": "PR-06",
+      "prompt": "这份采集里哪些项缺失或降级了？帮我标注在报告里",
+      "should_trigger": true
+    },
+    {
+      "id": "PR-07",
+      "prompt": "把环境快照和性能采集结果合并成一份完整画像",
+      "should_trigger": true
+    },
+    {
+      "id": "PR-08",
+      "prompt": "采集这个进程的火焰图、topdown 和 NPU 利用率",
+      "should_trigger": false,
+      "note": "采集动作，routes to kptools-perf-collect（同批 PR 交付；合入前暂用 kptools-devkit / kptools-proc-collector）"
+    },
+    {
+      "id": "PR-09",
+      "prompt": "采集这台机器的 BIOS 版本和软件包清单",
+      "should_trigger": false,
+      "note": "静态环境信息，routes to kptools-env-collect（同批 PR 交付；合入前暂用 kptools-os-collector / kptools-bios-collector）"
+    },
+    {
+      "id": "PR-10",
+      "prompt": "对比优化前后两份 profiling 的算子耗时变化",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-hub"
+    },
+    {
+      "id": "PR-11",
+      "prompt": "分析这份 trace_view.json 的 P1/P2/P3 和 Free 占比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-analysis"
+    },
+    {
+      "id": "PR-12",
+      "prompt": "给我一个 vLLM 的线程绑核优化方案",
+      "should_trigger": false,
+      "note": "优化动作，routes to kpbot-app-tuner cpu-affinity-optimization"
+    }
+  ]
+}
