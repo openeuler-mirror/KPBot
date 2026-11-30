@@ -76,7 +76,11 @@ def gen_level(reqs, level_name, level_seed, bw, fixed_ms, active_ranks,
               slope_mult=1.0, volume_mult=1.0, fixed_mult=1.0):
     """生成一个并发档的 (rank, keys, size_mb, cost_ms, ts) 列表，ts 为完成时刻（秒）。"""
     rng = random.Random(level_seed)
-    bw_l = bw * slope_mult
+    # 检视意见（P2）：--bw 声明单位是 GB/s，但除法需要 MB/ms——此前按 GB/s 数值
+    # 直接除 size_mb，生成耗时对应 bw MB/ms，拟合回 GB/s 会系统性低 2.4%
+    # （20 生成 → 拟合 19.51/19.53，正是 input-format.md 否定的"1 MB/ms 记作
+    # 1 GB/s"）。先换算：1 GB/s = 1024/1000 MB/ms
+    bw_l = bw * (1024.0 / 1000.0) * slope_mult
     fixed_l = fixed_ms * fixed_mult
     n = len(reqs)
     # 轮转分配到活跃 rank

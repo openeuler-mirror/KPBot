@@ -17,7 +17,7 @@
   4. Σ传输量 ÷ load 窗口 → 聚合吞吐曲线 + 封顶点
   5. 隐含在传流数 = 聚合 ÷ 单条 p50 带宽（不是 ÷ 并发数）
   6. 两工作区分界 = 固定项 ÷ 每 key 斜率
-  7. 双口径自洽：Σ load_kv ÷ Σ m_store_get（调度开销）
+  7. 双口径自洽：按 (ts, rank) 配对的 load_kv ÷ m_store_get 耗时比（仅可比样本——调度开销）
   8. 传输量恒定检查（扫参控制变量护住，不恒定则斜率不可比）
 """
 import argparse
@@ -426,7 +426,10 @@ def analyze_cross(levels, opts):
     pfit = robust_fit(all_sizes, all_costs)
     if pfit:
         slope, intercept, r2, n_used = pfit
-        pooled = {"bw": 1.0 / slope if slope > 0 else None,
+        # 检视意见（P2）：逐档拟合 :213 走 mb_ms_to_gbps(1/slope) 把 ms/MB 换成
+        # GB/s，池化口径此前漏了这步换算、仍按 GB/s 渲染——结论带宽比同表各档
+        # 系统性高 2.4%（13.49 vs 13.18）
+        pooled = {"bw": mb_ms_to_gbps(1.0 / slope) if slope > 0 else None,
                   "fixed": intercept, "r2": r2, "n": n_used}
     if keys_rows:
         kfit = robust_fit([r["keys"] for r in keys_rows],
@@ -579,8 +582,15 @@ def render_md(root, levels, cross, opts):
                    "跨档判定暂停，逐档数据来源见 §1 表")
     else:
         primary = next(iter(levels.values()))["primary_name"]
-        L.append(f"- 主口径：{primary}（传输器）；" +
-                 ("对照口径：load_kv（上层）" if dual_avail else "对照口径：缺失（无双口径自洽）"))
+        # 检视意见（P2）：primary 可以是 load_kv（档内只有 load_kv 时升级为主口径），
+        # 此前标签硬编码"传输器"——把上层调度耗时标成传输器口径
+        prim_tag = "传输器" if primary == "m_store_get" else "上层"
+        if primary == "m_store_get":
+            ctrl = ("对照口径：load_kv（上层）" if dual_avail
+                    else "对照口径：缺失（无双口径自洽）")
+        else:
+            ctrl = "对照口径：m_store_get（传输器）缺失——load_kv 已升级为主口径，无传输本体对照"
+        L.append(f"- 主口径：{primary}（{prim_tag}）；" + ctrl)
     L.append(f"- 判定阈值：斜率重合 ±{opts.bw_tol:.0%}，每 key 中位稳定 ±{opts.stable_tol:.0%}，"
              f"不劣化 {opts.degrade_tol:.2f}，传输量恒定 ±{opts.volume_tol:.0%}，封顶增长 <{opts.cap_growth:.0%}")
     L.append("")
@@ -757,12 +767,14 @@ def render_md(root, levels, cross, opts):
         L.append(f"均值/中位 ≈ {med:.3f} → 上层调度开销 ≈ {(med - 1):.0%}，"
                  f"各档{'稳定' if (max(vals) - min(vals)) / med < 0.05 else '漂移'}。")
         gap = [(lv["name"], lv["dual_paired"], len(lv["rows"]),
-                lv["dual_missing_lk"]) for lv in levels.values()
+                lv["dual_missing_lk"], lv["dual_missing_msg"]) for lv in levels.values()
                if lv["dual_ratio"] and (lv["dual_missing_lk"] or lv["dual_missing_msg"])]
         if gap:
+            # 检视意见（P2）：此前只渲染 load_kv 侧未配对数，m_store_get 侧缺口
+            # 被丢——覆盖缺一半却写"未配对 0 条"
             L.append(f"配对覆盖缺口（只按可比样本计算，未配对条目不计入开销比）："
-                     + "、".join(f"{nm} {p}/{m}（load_kv 未配对 {u} 条）"
-                                 for nm, p, m, u in gap) + "。")
+                     + "、".join(f"{nm} {p}/{m}（load_kv 未配对 {u} 条、m_store_get 未配对 {v} 条）"
+                                 for nm, p, m, u, v in gap) + "。")
     else:
         L.append("（load_kv 对照口径缺失或无 (ts, rank) 可配对样本，跳过双口径自洽）")
     L.append("")
