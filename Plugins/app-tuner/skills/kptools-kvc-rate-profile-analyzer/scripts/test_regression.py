@@ -57,6 +57,27 @@ def analyze(root, extra=None, jsonname="out.json"):
     return p, j
 
 
+MIB_ = 1024.0 * 1024.0
+CHIP_COLS = "ts,tx_octets,tx_packets,rx_octets,rx_packets,tx_err,rx_err,pfc_tx_frames,pfc_rx_frames"
+
+
+def mk_chip(path, rows, markers=None):
+    """最小 chip CSV：rows = [(ts, tx_bytes)]，累计值由调用方给出。"""
+    lines = []
+    for (n, s, e) in (markers or []):
+        lines.append("# WINDOW %s start=%s end=%s" % (n, s, e))
+    lines.append(CHIP_COLS)
+    for (t, tx) in rows:
+        lines.append("%s,%d,%d,0,0,0,0,0,0" % (t, tx, max(0, int(tx / 4100.0))))
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def mk_bench(path, groups, requests):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"groups": groups, "requests": requests}, f, indent=1)
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="kvcrp_reg_")
     clean = os.path.join(tmp, "clean")
@@ -241,6 +262,287 @@ def main():
         check("bw_timeline per-chip caliber suppressed (None)",
               all(x["per_chip_peak_mibs"] is None and x["per_chip_avg_mibs"] is None
                   for x in j5["window_stats"]))
+
+        # ---- 检视意见回归（PR #543 第二轮） ----
+        print("== 检视意见回归 ==")
+
+        # 1. 输入不可读 → exit 3（此前 exit 2 / 畸形值裸 traceback exit 1）
+        bad = os.path.join(tmp, "bad_in")
+        os.makedirs(bad, exist_ok=True)
+        p_e3 = run([ANA, bad, "--json", os.path.join(bad, "o.json")])
+        check("unusable dirs exit 3", p_e3.returncode == 3,
+              "rc=%s" % p_e3.returncode)
+        check("exit-3 single-line error names 输入不可读",
+              "输入不可读" in (p_e3.stderr or "") and "Traceback" not in (p_e3.stderr or ""))
+
+        # 2. 不可用目录混在有效输入中 → 降级清单点名（不再静默少源）
+        mix = os.path.join(tmp, "mixdir")
+        os.makedirs(os.path.join(mix, "good"), exist_ok=True)
+        os.makedirs(os.path.join(mix, "oops"), exist_ok=True)
+        mk_chip(os.path.join(mix, "good", "chip0.csv"),
+                [(0.0, 0), (10.0, 400 * MIB_)], markers=[("w1", 0.0, 10.0)])
+        out_m = os.path.join(mix, "o.json")
+        p_m = run([ANA, os.path.join(mix, "good"), os.path.join(mix, "oops"),
+                   "--json", out_m, "-o", os.path.join(mix, "r.md")])
+        with open(out_m, "r", encoding="utf-8") as f:
+            j_m = json.load(f)
+        check("skipped dir surfaced in degradations",
+              any("oops" in d and "不可用" in d for d in j_m["degradations"]),
+              "degs=%s" % j_m["degradations"])
+
+        # 3. 计数器值畸形（"123.5"）→ exit 3 单行错误点名列名，不裸 traceback
+        mal = os.path.join(tmp, "malformed")
+        os.makedirs(mal, exist_ok=True)
+        with open(os.path.join(mal, "chip0.csv"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(CHIP_COLS + "\n0.0,0,0,0,0,0,0,0,0\n1.0,123.5,10,0,0,0,0,0,0\n")
+        p_mal = run([ANA, mal, "--json", os.path.join(mal, "o.json")])
+        check("malformed counter value exit 3", p_mal.returncode == 3,
+              "rc=%s" % p_mal.returncode)
+        check("malformed error names column, no traceback",
+              "tx_octets" in (p_mal.stderr or "") and "Traceback" not in (p_mal.stderr or ""))
+
+        # 4. 仅表头 chip CSV → 跳过并注明，报告不中止
+        hdr = os.path.join(tmp, "hdronly")
+        os.makedirs(hdr, exist_ok=True)
+        with open(os.path.join(hdr, "chip1.csv"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(CHIP_COLS + "\n")
+        mk_chip(os.path.join(hdr, "chip0.csv"),
+                [(0.0, 0), (10.0, 400 * MIB_)], markers=[("w1", 0.0, 10.0)])
+        p_h = run([ANA, hdr, "--json", os.path.join(hdr, "o.json")])
+        with open(os.path.join(hdr, "o.json"), "r", encoding="utf-8") as f:
+            j_h = json.load(f)
+        check("header-only chip skipped with note",
+              p_h.returncode == 0 and any("chip1" in d and "表头" in d for d in j_h["degradations"]),
+              "rc=%s degs=%s" % (p_h.returncode, j_h["degradations"]))
+
+        # 5. 同名输入目录 → 唯一来源 ID（不再后者覆盖前者）
+        dup = os.path.join(tmp, "dupnames")
+        for sub, rate in (("node-a/collect", 100), ("node-b/collect", 400)):
+            d = os.path.join(dup, sub)
+            os.makedirs(d, exist_ok=True)
+            mk_chip(os.path.join(d, "chip0.csv"),
+                    [(0.0, 0), (10.0, rate * MIB_)], markers=[("w1", 0.0, 10.0)])
+        out_d = os.path.join(dup, "o.json")
+        run([ANA, os.path.join(dup, "node-a", "collect"),
+             os.path.join(dup, "node-b", "collect"),
+             "--json", out_d, "-o", os.path.join(dup, "r.md")])
+        with open(out_d, "r", encoding="utf-8") as f:
+            j_d = json.load(f)
+        dnames = sorted(x["dir"] for x in j_d["window_stats"])
+        check("duplicate dir names get unique ids",
+              dnames == ["collect", "collect#2"], "got %s" % dnames)
+        avgs = {x["dir"]: x["per_chip_avg_mibs"] for x in j_d["window_stats"]}
+        check("both dup dirs' rates preserved",
+              abs(avgs["collect"] - 10.0) < 1.0 and abs(avgs["collect#2"] - 40.0) < 1.0,
+              "got %s" % avgs)
+
+        # 6. bw_timeline 首样本参与首区间（100→300 相隔 1s → 按均值 200 积分）
+        bwt = os.path.join(tmp, "bwtrap")
+        os.makedirs(bwt, exist_ok=True)
+        with open(os.path.join(bwt, "bw_timeline.csv"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("ts,tx_mbps,rx_mbps\n0.0,100.0,0.1\n1.0,300.0,0.1\n")
+        out_b = os.path.join(bwt, "o.json")
+        run([ANA, bwt, "--json", out_b, "-o", os.path.join(bwt, "r.md")])
+        with open(out_b, "r", encoding="utf-8") as f:
+            j_b = json.load(f)
+        ws_b = j_b["window_stats"][0]
+        check("bw first-sample trapezoid (100/300 → mean 200)",
+              abs(ws_b["tx_bytes"] - 200 * MIB_) < 1e5, "got %s" % ws_b["tx_bytes"])
+        check("bw rx parsed (not zeroed)",
+              ws_b["rx_bytes"] is not None and ws_b["rx_bytes"] > 0,
+              "rx=%s" % ws_b["rx_bytes"])
+
+        # 7. bw_timeline 无 rx 列 → RX 不可用（不冒充 0）
+        bwx = os.path.join(tmp, "bwnorx")
+        os.makedirs(bwx, exist_ok=True)
+        with open(os.path.join(bwx, "bw_timeline.csv"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("ts,tx_mbps\n0.0,100.0\n1.0,300.0\n")
+        out_x = os.path.join(bwx, "o.json")
+        run([ANA, bwx, "--json", out_x, "-o", os.path.join(bwx, "r.md")])
+        with open(out_x, "r", encoding="utf-8") as f:
+            j_x = json.load(f)
+        check("bw without rx col: rx unavailable",
+              j_x["window_stats"][0]["rx_bytes"] is None
+              and any("RX 不可用" in d for d in j_x["degradations"]),
+              "degs=%s" % j_x["degradations"])
+
+        # 8. 聚合-only + 链路能力 → 聚合利用率分母不可算（不把 chip=-1 计作芯片）
+        out_u = os.path.join(bwd, "u.json")
+        run([ANA, bwd, "--json", out_u, "--link-capacity-gbps", "200",
+             "--link-caliber", "口径X", "-o", os.path.join(bwd, "ru.md")])
+        with open(out_u, "r", encoding="utf-8") as f:
+            j_u = json.load(f)
+        check("agg-only: agg util denominator unknown",
+              j_u["utilization"]["agg_peak_util"] is None
+              and j_u["utilization"]["agg_util_chips"] is None,
+              "util=%s" % j_u["utilization"].get("agg_peak_util"))
+        ru = open(os.path.join(bwd, "ru.md"), encoding="utf-8").read()
+        check("agg-only report: util 未知 + 端点判读不可用",
+              "未知" in ru and "端点瓶颈判读" in ru)
+
+        # 9. 短于峰值窗的输入 → 峰值按短窗口径标注实际时长
+        short = os.path.join(tmp, "shortwin")
+        os.makedirs(short, exist_ok=True)
+        mk_chip(os.path.join(short, "chip0.csv"),
+                [(0.0, 0), (0.4, 400 * MIB_)], markers=[("w1", 0.0, 0.4)])
+        out_s = os.path.join(short, "o.json")
+        run([ANA, short, "--json", out_s, "-o", os.path.join(short, "r.md")])
+        with open(out_s, "r", encoding="utf-8") as f:
+            j_s = json.load(f)
+        check("short window: peak caliber marked",
+              j_s["window_stats"][0]["peak_window_actual_s"] is not None
+              and any("短于峰值窗" in d for d in j_s["degradations"]),
+              "degs=%s" % j_s["degradations"])
+        rs = open(os.path.join(short, "r.md"), encoding="utf-8").read()
+        check("short window report shows actual duration", "短窗" in rs)
+
+        # 10. bench 自动发现扫全部目录（放第二目录也能找到）
+        disc = os.path.join(tmp, "disc")
+        os.makedirs(os.path.join(disc, "d1"), exist_ok=True)
+        os.makedirs(os.path.join(disc, "d2"), exist_ok=True)
+        mk_chip(os.path.join(disc, "d1", "chip0.csv"),
+                [(0.0, 0), (2.0, 400 * MIB_), (3.0, 400 * MIB_)],
+                markers=[("w1", 0.0, 3.0)])
+        mk_bench(os.path.join(disc, "d2", "bench_x.json"),
+                 [{"name": "w1", "start_epoch": 0.0, "end_epoch": 3.0}],
+                 [{"seq": 1, "group": "w1", "t0_epoch": 0.5, "ttft_epoch": 2.5,
+                   "ok": True, "usage_tokens": 100}])
+        out_di = os.path.join(disc, "o.json")
+        p_di = run([ANA, os.path.join(disc, "d1"), os.path.join(disc, "d2"),
+                    "--json", out_di, "-o", os.path.join(disc, "r.md")])
+        with open(out_di, "r", encoding="utf-8") as f:
+            j_di = json.load(f)
+        check("bench discovered in second dir",
+              j_di["bench"]["provided"] and j_di["bench"]["attributions"],
+              "bench=%s" % j_di["bench"]["provided"])
+
+        # 11. 部分桥接 → 未桥组零偏移 + 表内 * 标注 + 降级注明
+        pb = os.path.join(tmp, "pbridge")
+        os.makedirs(pb, exist_ok=True)
+        mk_chip(os.path.join(pb, "chip0.csv"),
+                [(1.5, 0), (2.5, 400 * MIB_), (3.5, 400 * MIB_)],
+                markers=[("wA", 1.5, 3.5)])
+        mk_bench(os.path.join(pb, "bench.json"),
+                 [{"name": "wA", "start_epoch": 0.0, "end_epoch": 2.0},
+                  {"name": "wB", "start_epoch": 0.0, "end_epoch": 2.0}],
+                 [{"seq": 1, "group": "wA", "t0_epoch": 0.5, "ttft_epoch": 1.5,
+                   "ok": True, "usage_tokens": 10},
+                  {"seq": 2, "group": "wB", "t0_epoch": 0.5, "ttft_epoch": 1.5,
+                   "ok": True, "usage_tokens": 10}])
+        out_pb = os.path.join(pb, "o.json")
+        run([ANA, pb, "--bench", os.path.join(pb, "bench.json"),
+             "--json", out_pb, "-o", os.path.join(pb, "r.md")])
+        with open(out_pb, "r", encoding="utf-8") as f:
+            j_pb = json.load(f)
+        att_wb = [a for a in j_pb["bench"]["attributions"] if a["group"] == "wB"]
+        att_wa = [a for a in j_pb["bench"]["attributions"] if a["group"] == "wA"]
+        check("partial bridge: unbridged group marked + degraded",
+              att_wb and att_wb[0]["clock"] == "unbridged"
+              and any("部分桥接" in d for d in j_pb["degradations"]),
+              "degs=%s" % j_pb["degradations"])
+        check("partial bridge: bridged group stays bridged",
+              att_wa and att_wa[0]["clock"] == "bridged")
+        rpb = open(os.path.join(pb, "r.md"), encoding="utf-8").read()
+        check("partial bridge report annotates zero-offset rows", "未校时钟" in rpb)
+
+        # 12. 两来源同时突发 → 覆盖时长按并集（1.5s 不再记 3s）
+        uni = os.path.join(tmp, "union")
+        for sub in ("s1", "s2"):
+            d = os.path.join(uni, sub)
+            os.makedirs(d, exist_ok=True)
+            mk_chip(os.path.join(d, "chip0.csv"),
+                    [(0.0, 0), (1.0, 0), (2.0, 400 * MIB_),
+                     (3.0, 800 * MIB_), (4.0, 800 * MIB_)],
+                    markers=[("w1", 0.0, 4.0)])
+        mk_bench(os.path.join(uni, "bench.json"),
+                 [{"name": "w1", "start_epoch": 0.0, "end_epoch": 4.0}],
+                 [{"seq": 1, "group": "w1", "t0_epoch": 0.5, "ttft_epoch": 2.5,
+                   "ok": True, "usage_tokens": 100}])
+        out_un = os.path.join(uni, "o.json")
+        run([ANA, os.path.join(uni, "s1"), os.path.join(uni, "s2"),
+             "--bench", os.path.join(uni, "bench.json"),
+             "--json", out_un, "-o", os.path.join(uni, "r.md")])
+        with open(out_un, "r", encoding="utf-8") as f:
+            j_un = json.load(f)
+        cov = j_un["bench"]["attributions"][0]["covered_burst_s"]
+        check("concurrent sources: coverage is union",
+              abs(cov - 1.5) < 0.06, "got %s" % cov)
+        check("overlapping request volume marked shared",
+              j_un["bench"]["attributions"][0]["volume_shared"] is False)
+
+        # 13. 封顶证据不足：最后一档仍增长 / 仅单窗口 → 不报封顶
+        lastgrow = os.path.join(tmp, "lastgrow")
+        os.makedirs(lastgrow, exist_ok=True)
+        mk_chip(os.path.join(lastgrow, "chip0.csv"),
+                [(0.0, 0), (2.0, 100 * MIB_),
+                 (4.0, 100 * MIB_ + 1000 * MIB_),
+                 (6.0, 100 * MIB_ + 1000 * MIB_ + 3000 * MIB_)],
+                markers=[("w_lo", 0.0, 2.0), ("w_mid", 2.0, 4.0), ("w_hi", 4.0, 6.0)])
+        out_lg = os.path.join(lastgrow, "o.json")
+        run([ANA, lastgrow, "--json", out_lg, "-o", os.path.join(lastgrow, "r.md")])
+        with open(out_lg, "r", encoding="utf-8") as f:
+            j_lg = json.load(f)
+        check("last-tier still growing: cap not confirmed",
+              j_lg["cap"].get("capped_at") is None
+              and j_lg["cap"].get("insufficient_evidence"),
+              "cap=%s" % j_lg["cap"].get("capped_at"))
+
+        # 14. 多源前置窗口不得当单源对照 → 判别据如实降级
+        multisrc = os.path.join(tmp, "multisrc")
+        for sub in ("s1", "s2"):
+            d = os.path.join(multisrc, sub)
+            os.makedirs(d, exist_ok=True)
+            mk_chip(os.path.join(d, "chip0.csv"),
+                    [(0.0, 0), (2.0, 100 * MIB_), (4.0, 300 * MIB_),
+                     (6.0, 1700 * MIB_), (8.0, 2800 * MIB_)],
+                    markers=[("w1", 0.0, 2.0), ("w2", 2.0, 4.0),
+                             ("w3", 4.0, 6.0), ("w4", 6.0, 8.0)])
+        out_ms = os.path.join(multisrc, "o.json")
+        run([ANA, os.path.join(multisrc, "s1"), os.path.join(multisrc, "s2"),
+             "--link-capacity-gbps", "100", "--link-caliber", "口径Y",
+             "--json", out_ms, "-o", os.path.join(multisrc, "r.md")])
+        with open(out_ms, "r", encoding="utf-8") as f:
+            j_ms = json.load(f)
+        check("multi-source prior windows: discriminator degrades honestly",
+              j_ms["cap"].get("capped_at") == "w3"
+              and "无可确认的单源对照" in j_ms["cap"].get("discriminator", ""),
+              "cap=%s disc=%s" % (j_ms["cap"].get("capped_at"),
+                                  j_ms["cap"].get("discriminator")))
+
+        # 15. 首窗即封顶 → 判别据不可算显式声明
+        firstcap = os.path.join(tmp, "firstcap")
+        os.makedirs(firstcap, exist_ok=True)
+        mk_chip(os.path.join(firstcap, "chip0.csv"),
+                [(0.0, 0), (2.0, 800 * MIB_), (4.0, 810 * MIB_)],
+                markers=[("w_hi", 0.0, 2.0), ("w_post", 2.0, 4.0)])
+        out_fc = os.path.join(firstcap, "o.json")
+        run([ANA, firstcap, "--link-capacity-gbps", "100", "--link-caliber", "口径Z",
+             "--json", out_fc, "-o", os.path.join(firstcap, "r.md")])
+        with open(out_fc, "r", encoding="utf-8") as f:
+            j_fc = json.load(f)
+        check("first-window cap: discriminator declared uncomputable",
+              j_fc["cap"].get("capped_at") == "w_hi"
+              and "首窗" in j_fc["cap"].get("discriminator", "")
+              and any("判别据不可算" in d or "判别据缺失" in d for d in j_fc["degradations"]),
+              "cap=%s disc=%s" % (j_fc["cap"].get("capped_at"),
+                                  j_fc["cap"].get("discriminator")))
+
+        # 16. 不相交突发段 → 参与芯片数按当前突发段交集计算
+        disj = os.path.join(tmp, "disjoint")
+        os.makedirs(disj, exist_ok=True)
+        mk_chip(os.path.join(disj, "chip0.csv"),
+                [(0.0, 0), (1.0, 400 * MIB_), (8.0, 400 * MIB_)])
+        mk_chip(os.path.join(disj, "chip1.csv"),
+                [(0.0, 0), (4.0, 0), (5.0, 400 * MIB_), (8.0, 400 * MIB_)])
+        out_dj = os.path.join(disj, "o.json")
+        run([ANA, disj, "--json", out_dj, "-o", os.path.join(disj, "r.md")])
+        with open(out_dj, "r", encoding="utf-8") as f:
+            j_dj = json.load(f)
+        bursts_dj = j_dj["bursts"]["by_window"]["整文件"][0]["bursts"]
+        check("disjoint bursts: chips_active per segment",
+              len(bursts_dj) == 2
+              and all(b["chips_active"] == 1 for b in bursts_dj),
+              "got %s" % [(b["t0"], b["chips_active"]) for b in bursts_dj])
 
         print("")
         print("== 回归结果：%d PASS / %d FAIL ==" % (len(PASSES), len(FAILS)))

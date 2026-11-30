@@ -20,8 +20,8 @@
 #     设置 KVCRP_FULL_REGRESSION=1 后按需手动运行 scripts/test_regression.py；
 #     契约套件只跑快速冒烟以控制 CI 时长
 #   - 安装/发现注册面由仓库级 tests/test_codex_install.py 计数回归守护
-#     （增删技能须同步 tests/fixtures/codex-skill-counts.json 各口径 +1；
-#     docs/codex.md 由仓库统一生成，不在本 PR 修改）
+#     （增删技能按 docs/codex.md「验证」节协议在候选合并树重测，fixture 与
+#     docs/codex.md 计数段落成对更新——!499 先例；后合入的 PR 在新基线重测）
 #
 # 运行：
 #   bash Plugins/app-tuner/skills/kptools-kvc-rate-profile-analyzer/cases/skill-contract/run.sh

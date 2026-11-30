@@ -28,6 +28,15 @@ TS_DT_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
 DEFAULT_COLUMNS = ["ts", "tx_octets", "tx_packets", "rx_octets", "rx_packets",
                    "tx_err", "rx_err", "pfc_tx_frames", "pfc_rx_frames"]
 
+# 退出码契约（SKILL.md 同步）：0 = 正常产出（含降级项）；2 = CLI 参数错误
+# （argparse 惯例）；3 = 输入不可读（目录不存在/无可用输入/计数器值畸形）。
+# 此前"无可用目录"用 exit 2、畸形值裸 traceback exit 1，与文档写的 3 全不符
+# （检视意见：三种错误路径没有一种落在文档契约上，下游按退出码分支会误判）。
+
+
+class InputError(Exception):
+    """输入不可读（目录不存在 / 无可用输入 / 计数器值畸形）→ exit 3。"""
+
 
 def parse_ts(s):
     s = s.strip().strip(",")
@@ -59,6 +68,7 @@ class ChipSeries(object):
         self.err = []
         self.has_pfc = True
         self.has_err = True
+        self.rx_available = True   # bw_timeline 无 rx_mbps 列时置 False（RX 不可用不冒充 0）
 
     def rows(self):
         return len(self.ts)
@@ -72,11 +82,13 @@ class DirData(object):
         self.summary = None
         self.notes = []
         self.aggregate_only = False
+        self.rx_available = True  # 目录级：任一序列 RX 不可用即 False
 
 
 def load_chip_file(path, dirname, chip_idx, markers, conflicts, unknown_cols):
     cs = ChipSeries(dirname, chip_idx, path)
     colmap = None
+    _line_no = [0]           # 数据行号（报错点名用）
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         for raw in f:
             line = raw.rstrip("\r\n")
@@ -118,13 +130,26 @@ def load_chip_file(path, dirname, chip_idx, markers, conflicts, unknown_cols):
             t = parse_ts(parts[0])
             if t is None:
                 continue
+            _line_no[0] += 1
 
             def col(name, default=0):
                 if colmap is None:
                     i = DEFAULT_COLUMNS.index(name)
-                    return int(parts[i]) if i < len(parts) else default
-                i = colmap.get(name)
-                return int(parts[i]) if (i is not None and i < len(parts)) else default
+                    if i >= len(parts):
+                        return default
+                else:
+                    i = colmap.get(name)
+                    if i is None or i >= len(parts):
+                        return default
+                # 检视意见：计数器列出现非整数值（如 "123.5"）此前 int() 无守卫
+                # 裸 ValueError traceback——畸形输入归入退出码 3（输入不可读），
+                # 单行错误点名文件/行/列，不再裸崩
+                try:
+                    return int(parts[i])
+                except ValueError:
+                    raise InputError(
+                        "%s: 第 %d 个数据行的 %s 列值 %r 不是整数计数器——输入不可读"
+                        % (os.path.basename(path), _line_no[0], name, parts[i]))
 
             cs.ts.append(t)
             cs.tx.append(col("tx_octets"))
@@ -137,7 +162,13 @@ def load_chip_file(path, dirname, chip_idx, markers, conflicts, unknown_cols):
 
 def load_bw_timeline(path, dirname):
     """bw_timeline.csv（v0 推断格式）：ts[,chip],tx_mbps[,rx_mbps]。
-    无 chip 列 → 聚合-only（每芯片口径降级）。速率为读数，相邻读数均分构造区间。"""
+    无 chip 列 → 聚合-only（每芯片口径降级）。
+
+    积分口径（检视意见两处修正）：
+    - 从第一条样本初始化，对每对相邻样本分别按梯形均值（(r_i+r_{i+1})/2）积分
+      ——此前首区间只用第二条读数，100→300 MiB/s 相隔 1s 会按 300 积分而非契约
+      均值 200；
+    - rx_mbps 列存在则同样积分入 RX；列缺失时 RX 标记不可用（不写 0 冒充）。"""
     rows = []
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         header = None
@@ -154,22 +185,38 @@ def load_bw_timeline(path, dirname):
                 continue
             rows.append((t, parts))
     chips = {}
-    aggregate_only = (header is not None and "chip" not in [h.lower() for h in header])
+    header_l = [h.lower() for h in header] if header is not None else []
+    aggregate_only = (header is not None and "chip" not in header_l)
+    has_rx_col = "rx_mbps" in header_l
+    ci = header_l.index("chip") if "chip" in header_l else None
+    ti = header_l.index("tx_mbps") if "tx_mbps" in header_l else 1
+    ri = header_l.index("rx_mbps") if has_rx_col else None
     for (t, parts) in rows:
         if aggregate_only:
             idx = -1
-            txr = float(parts[1]) if len(parts) > 1 else 0.0
         else:
-            ci = [h.lower() for h in header].index("chip")
-            idx = int(float(parts[ci]))
-            ti = [h.lower() for h in header].index("tx_mbps")
-            txr = float(parts[ti])
+            try:
+                idx = int(float(parts[ci]))
+            except (ValueError, IndexError):
+                raise InputError("%s: chip 列值非数字（%r）——输入不可读"
+                                 % (os.path.basename(path), parts[ci]))
             if idx < 0:
                 # chip=-1 与无 chip 列同义：聚合-only
                 idx = -1
+        try:
+            txr = float(parts[ti])
+        except (ValueError, IndexError):
+            raise InputError("%s: tx_mbps 列值非数字——输入不可读"
+                             % os.path.basename(path))
+        rxr = None
+        if has_rx_col and ri < len(parts):
+            try:
+                rxr = float(parts[ri])
+            except ValueError:
+                rxr = None
         if idx not in chips:
             chips[idx] = []
-        chips[idx].append((t, txr))
+        chips[idx].append((t, txr, rxr))
     if -1 in chips:
         if any(k >= 0 for k in chips):
             # 混合了聚合行与逐芯片行：聚合行会与逐芯片行重复计入，丢弃聚合行
@@ -181,37 +228,60 @@ def load_bw_timeline(path, dirname):
     for idx, samples in chips.items():
         samples.sort()
         cs = ChipSeries(dirname, idx, path)
-        prev_t, prev_r = None, None
-        cum = 0.0
+        cs.rx_available = has_rx_col and all(s[2] is not None for s in samples)
+        # 首样本 t0 处累计为 0；其后每对相邻样本分别积分 TX 与 RX
         cs.ts.append(samples[0][0])
         cs.tx.append(0)
         cs.rx.append(0)
         cs.pfc_rx.append(0)
         cs.pfc_tx.append(0)
         cs.err.append(0)
-        for (t, r) in samples[1:]:
-            dt = t - samples[0][0] if prev_t is None else t - prev_t
-            rate = (r + (prev_r if prev_r is not None else r)) / 2.0
-            cum += rate * dt * MIB
+        cum_tx = 0.0
+        cum_rx = 0.0
+        prev_t, prev_rtx, prev_rrx = samples[0][0], samples[0][1], samples[0][2]
+        for (t, rtx, rrx) in samples[1:]:
+            dt = t - prev_t
+            cum_tx += (rtx + prev_rtx) / 2.0 * dt * MIB
+            if cs.rx_available:
+                cum_rx += (rrx + prev_rrx) / 2.0 * dt * MIB
             cs.ts.append(t)
-            cs.tx.append(int(cum))
-            cs.rx.append(0)
+            cs.tx.append(int(cum_tx))
+            cs.rx.append(int(cum_rx) if cs.rx_available else 0)
             cs.pfc_rx.append(0)
             cs.pfc_tx.append(0)
             cs.err.append(0)
-            prev_t = t
-            prev_r = r
+            prev_t, prev_rtx, prev_rrx = t, rtx, rrx
         out[idx] = cs
-    return out, aggregate_only
+    if not has_rx_col:
+        # RX 列缺失：不可用（不冒充 0）——由调用方记降级注明
+        pass
+    return out, aggregate_only, has_rx_col
 
 
 def load_collection(dirs):
+    """载入全部输入目录。
+
+    检视意见两处修正：
+    - 不可用目录（无 chipN.csv 也无 bw_timeline.csv）此前静默丢弃且 note 是死
+      代码——聚合口径 = Σ全部输入目录，少一源会直接低估聚合峰值/总量且报告全绿；
+      现进入 skipped_dirs，由调用方逐个写进降级清单；
+    - 目录简称（basename）可能撞名（node-a/collect 与 node-b/collect）——此前
+      共享同一内部键，后者覆盖前者（合成输入 100/400 时两份结果都记 400）；
+      现以唯一来源 ID 建索引（撞名追加 #2/#3 后缀），目录简称仅用于显示。"""
     all_dirs = []
+    skipped_dirs = []
     markers = {}
     conflicts = []
     unknown_cols = set()
+    seen_names = {}
     for d in dirs:
-        dd = DirData(os.path.basename(os.path.normpath(d)), os.path.abspath(d))
+        base = os.path.basename(os.path.normpath(d))
+        n_seen = seen_names.get(base, 0)
+        seen_names[base] = n_seen + 1
+        name = base if n_seen == 0 else "%s#%d" % (base, n_seen + 1)
+        dd = DirData(name, os.path.abspath(d))
+        if n_seen > 0:
+            dd.notes.append("目录简称 %s 与其他输入撞名，内部以 %s 唯一标记" % (base, name))
         chip_files = sorted(glob.glob(os.path.join(d, "chip*.csv")))
         if chip_files:
             for path in chip_files:
@@ -219,14 +289,26 @@ def load_collection(dirs):
                 idx = int(m.group(1)) if m else len(dd.chips)
                 dd.chips[idx] = load_chip_file(path, dd.name, idx, markers,
                                                conflicts, unknown_cols)
+            empty = [c for c in dd.chips.values() if not c.rows()]
+            for c in empty:
+                # 检视意见：只有表头的 chip CSV 此前会让整份报告中止/静默参与
+                # 口径——跳过并注明，窗口由非空序列确定
+                dd.notes.append("%s/chip%d 仅表头无数据行，已跳过" % (dd.name, c.idx))
         elif os.path.exists(os.path.join(d, "bw_timeline.csv")):
-            chips, agg_only = load_bw_timeline(os.path.join(d, "bw_timeline.csv"), dd.name)
+            chips, agg_only, has_rx = load_bw_timeline(
+                os.path.join(d, "bw_timeline.csv"), dd.name)
             dd.chips = chips
             dd.aggregate_only = agg_only
             if agg_only:
                 dd.notes.append("bw_timeline 为聚合-only（无 chip 列），每芯片口径降级（每芯片列实为聚合值，禁用）")
+            if not has_rx:
+                dd.rx_available = False
+                dd.notes.append("bw_timeline 无 rx_mbps 列 → RX 不可用（不冒充 0，RX 列禁止引用）")
         else:
-            dd.notes.append("目录内无 chipN.csv / bw_timeline.csv，跳过")
+            # 检视意见：不可用目录进入 skipped 名单（此前 note 附加后 continue，
+            # 目录从未进入 all_dirs，note 也随之丢失——路径打错/上游命名漂移
+            # 静默少源）
+            skipped_dirs.append(d)
             continue
         sp = os.path.join(d, "summary.json")
         if os.path.exists(sp):
@@ -237,7 +319,7 @@ def load_collection(dirs):
                 dd.summary = None
                 dd.notes.append("summary.json 解析失败")
         all_dirs.append(dd)
-    return all_dirs, markers, list(conflicts), unknown_cols
+    return all_dirs, skipped_dirs, markers, list(conflicts), unknown_cols
 
 
 def chip_intervals(cs):
@@ -259,17 +341,6 @@ def chip_intervals(cs):
         else:
             ints.append(Interval(t0, t1, dtx, drx))
     return ints, resets
-
-
-def window_span(ws, we, n_chips, intervals_by_chip):
-    """窗口总量（家族基线口径：这里区间已按行差分，窗口总量=区间积分）。"""
-    tot = 0.0
-    for (idx, ints) in intervals_by_chip.items():
-        for iv in ints:
-            lo, hi = max(iv.t0, ws), min(iv.t1, we)
-            if hi > lo:
-                tot += iv.dtx * (hi - lo) / (iv.t1 - iv.t0)
-    return tot
 
 
 def bucket_bytes(intervals, ws, we, B):
@@ -297,12 +368,18 @@ def bucket_bytes(intervals, ws, we, B):
 
 
 def sliding_peak(bts, durs, k):
-    """k 个连续桶为一窗的滑动峰值速率（bytes/dur）。窗短于 k 桶时取最高单桶速率（口径注明）。"""
+    """k 个连续桶为一窗的滑动峰值速率 → (峰值, 实际窗口时长)。
+
+    检视意见：窗短于 k 桶时（如配置 1s 峰值窗但输入只有 0.4s）此前静默取最高
+    单桶、报告仍标 1s——现在短窗结果按降级处理，返回实际覆盖时长供调用方
+    标注（峰值口径必须与报告口径一致）。"""
     n = len(bts)
     if n == 0:
-        return None
+        return None, None
     if n < k:
-        return max((b / d if d > 0 else 0.0) for b, d in zip(bts, durs))
+        kk = n
+        best = max((b / d if d > 0 else 0.0) for b, d in zip(bts, durs))
+        return best, sum(durs[:kk])
     cur = sum(bts[:k])
     curd = sum(durs[:k])
     best = cur / curd
@@ -312,7 +389,7 @@ def sliding_peak(bts, durs, k):
         r = cur / curd if curd > 0 else 0.0
         if r > best:
             best = r
-    return best
+    return best, curd
 
 
 def bytes_between(intervals, a, b, attr="dtx"):
@@ -378,7 +455,7 @@ def main():
     ap.add_argument("dirs", nargs="+", help="采集目录（可多个：每目录一个源节点）")
     ap.add_argument("-o", "--out", default=None, help="Markdown 报告输出路径")
     ap.add_argument("--json", dest="json_out", default=None, help="机器可读结果输出路径")
-    ap.add_argument("--bench", default=None, help="bench epoch JSON（缺省时在首个目录找 bench_*.json）")
+    ap.add_argument("--bench", default=None, help="bench epoch JSON（缺省时按目录顺序扫全部输入目录找 bench_*.json）")
     ap.add_argument("--burst-threshold-mbps", type=float, default=300.0,
                     help="突发阈值（每芯片 MB/s，默认 300）")
     ap.add_argument("--burst-gap-s", type=float, default=0.6,
@@ -398,19 +475,40 @@ def main():
     args = ap.parse_args()
 
     degradations = []
-    dirs_data, markers, conflicts, unknown_cols = load_collection(args.dirs)
+    try:
+        dirs_data, skipped_dirs, markers, conflicts, unknown_cols = load_collection(args.dirs)
+    except InputError as e:
+        # 输入不可读（目录不存在 / 计数器值畸形）→ 退出码 3（文档契约），单行错误
+        print("错误（输入不可读，exit 3）：%s" % e, file=sys.stderr)
+        sys.exit(3)
+    for sd in skipped_dirs:
+        # 检视意见：不可用目录此前被静默丢弃（跳过 note 是死代码）——聚合口径
+        # = Σ全部输入目录，少一源直接低估聚合峰值/总量且报告全绿
+        degradations.append(
+            "输入目录 %s 不可用（无 chipN.csv 也无 bw_timeline.csv），已从聚合口径剔除"
+            "——少一源会低估聚合峰值/总量，请核对路径与上游产物命名" % sd)
     dirs_data = [d for d in dirs_data if d.chips]
     if not dirs_data:
-        print("错误：没有任何可用输入目录", file=sys.stderr)
-        sys.exit(2)
+        # 检视意见：退出码契约——输入不可读 = 3（此前 exit 2）
+        print("错误（输入不可读，exit 3）：%s" % (
+            "全部输入目录均无可用数据（%s）" % ", ".join(args.dirs)), file=sys.stderr)
+        sys.exit(3)
     for d in dirs_data:
         degradations.extend(d.notes)
 
     # ---- 全局窗口 ----
     windows = sorted(markers.items(), key=lambda kv: kv[1][0])
     if not windows:
-        tmin = min(cs.ts[0] for d in dirs_data for cs in d.chips.values())
-        tmax = max(cs.ts[-1] for d in dirs_data for cs in d.chips.values())
+        # 检视意见：无 WINDOW 标记时一份只有表头的 chip CSV 会让空列表下标崩溃，
+        # 即使其他芯片有有效样本整份报告也中止——窗口由非空序列确定，空序列
+        # 已在载入时注明跳过；全部序列为空按输入不可读处理（exit 3）
+        nonempty = [cs for d in dirs_data for cs in d.chips.values() if cs.rows()]
+        if not nonempty:
+            print("错误（输入不可读，exit 3）：全部芯片序列无数据行（仅表头/无有效样本）",
+                  file=sys.stderr)
+            sys.exit(3)
+        tmin = min(cs.ts[0] for cs in nonempty)
+        tmax = max(cs.ts[-1] for cs in nonempty)
         windows = [("整文件", (tmin, tmax))]
         degradations.append("无 WINDOW 标记 → 降级为整文件单窗口（口径变宽，含窗口外流量）")
     win_list = [(n, s, e) for (n, (s, e)) in windows]
@@ -455,16 +553,19 @@ def main():
 
     # ---- 桶序列 / 峰值 / 窗口总量 ----
     win_stats = []          # {dir,window,dur,tx_bytes,rx_bytes,agg_rate,per_chip_avg,per_chip_peak,interm}
-    peak_global = {"per_chip": 0.0, "where": None, "agg": 0.0, "where_dir": None, "where_window": None}
+    peak_global = {"per_chip": 0.0, "where": None, "agg": 0.0, "where_dir": None, "where_window": None,
+                   "per_chip_caliber_s": None}
     bucket_store = {}       # (dir,window) -> (agg_bts, agg_durs, per_chip_bts {idx: bts})
+    short_peak_noted = set()
     for (wn, ws, we) in win_list:
         for d in dirs_data:
-            n_chips = len(d.chips)
+            n_chips = len([c for c in d.chips.values() if c.rows()]) or len(d.chips)
             agg_bts, agg_durs = None, None
             per_chip_bts = {}
             tot_tx = 0.0
             tot_rx = 0.0
             per_chip_peak = None
+            per_chip_caliber = None
             has_rows = False
             for (idx, ints) in intervals[d.name].items():
                 for iv in ints:
@@ -476,9 +577,10 @@ def main():
                     per_chip_bts[idx] = ([], [])
                     continue
                 per_chip_bts[idx] = (bts, durs)
-                pk = sliding_peak(bts, durs, k_win)
+                pk, pk_cal = sliding_peak(bts, durs, k_win)
                 if pk is not None and (per_chip_peak is None or pk > per_chip_peak):
                     per_chip_peak = pk
+                    per_chip_caliber = pk_cal
                 tot_tx += sum(bts)
                 tot_rx += bytes_between(ints, ws, we, attr="drx")
             # 聚合
@@ -494,8 +596,21 @@ def main():
             dur = we - ws
             agg_rate = tot_tx / dur if dur > 0 else 0.0
             per_chip_avg = tot_tx / dur / n_chips if (dur > 0 and n_chips) else 0.0
-            agg_pk = sliding_peak(agg_bts, agg_durs, k_win) if agg_bts else None
+            agg_pk, agg_pk_cal = (None, None)
+            if agg_bts:
+                agg_pk, agg_pk_cal = sliding_peak(agg_bts, agg_durs, k_win)
             interm = (per_chip_peak / per_chip_avg) if (per_chip_peak and per_chip_avg > 1e-9) else None
+            # 检视意见：窗口短于峰值窗（如 1s 峰值窗、输入仅 0.4s）时，此前静默
+            # 取最高单桶仍标 1s——按短窗口径降级并输出实际时长
+            peak_actual_s = None
+            if has_rows and per_chip_caliber is not None and per_chip_caliber < W_eff - 1e-9:
+                peak_actual_s = round(per_chip_caliber, 3)
+                if (d.name, wn) not in short_peak_noted:
+                    short_peak_noted.add((d.name, wn))
+                    degradations.append(
+                        "窗口 %s（%s）短于峰值窗 %gs → 峰值按短窗口径（实际 %.1gs，"
+                        "引用必须带实际时长，不得称 %gs 峰值）"
+                        % (wn, d.name, W_eff, per_chip_caliber, W_eff))
             if d.aggregate_only:
                 # 聚合-only 目录：每芯片列是聚合值冒名，置空防误用
                 per_chip_avg_val = None
@@ -504,14 +619,17 @@ def main():
             else:
                 per_chip_avg_val = per_chip_avg / MIB
                 per_chip_peak_val = (per_chip_peak / MIB) if per_chip_peak else None
+            rx_val = round(tot_rx, 1) if d.rx_available else None
             win_stats.append({
                 "dir": d.name, "window": wn, "start": ws, "end": we,
                 "dur_s": round(dur, 3), "tx_bytes": round(tot_tx, 1),
-                "rx_bytes": round(tot_rx, 1),
-                "tx_gib": tot_tx / GIB, "rx_gib": tot_rx / GIB,
+                "rx_bytes": rx_val,
+                "tx_gib": tot_tx / GIB,
+                "rx_gib": (tot_rx / GIB) if d.rx_available else None,
                 "agg_avg_mibs": agg_rate / MIB,
                 "per_chip_avg_mibs": per_chip_avg_val,
                 "per_chip_peak_mibs": per_chip_peak_val,
+                "peak_window_actual_s": peak_actual_s,
                 "agg_peak_mibs": (agg_pk / MIB) if agg_pk else None,
                 "intermittency": interm,
                 "has_rows": has_rows,
@@ -523,6 +641,7 @@ def main():
                 peak_global["where"] = "%s @ %s" % (d.name, wn)
                 peak_global["where_dir"] = d.name
                 peak_global["where_window"] = wn
+                peak_global["per_chip_caliber_s"] = peak_actual_s
 
     # 全目录聚合桶 → 每窗口聚合峰值
     win_agg_peak = {}
@@ -542,7 +661,7 @@ def main():
                     agg[i] += v
         durs = [min(B, we - (ws + i * B)) for i in range(n)]
         durs = [max(x, 1e-9) for x in durs]
-        pk = sliding_peak(agg, durs, k_win)
+        pk, _ = sliding_peak(agg, durs, k_win)
         if pk is not None:
             win_agg_peak[wn] = pk / MIB
             if pk / MIB > peak_global["agg"]:
@@ -573,6 +692,7 @@ def main():
                 for (idx, ints) in intervals[d.name].items():
                     vol += bytes_between(ints, a, b)
                 pk = None
+                pk_cal = None
                 if agg_bts:
                     k0 = int(math.floor((a - ws) / B + 1e-9))
                     k1 = int(math.ceil((b - ws) / B + 1e-9))
@@ -580,14 +700,19 @@ def main():
                     subd = agg_durs[max(0, k0):min(len(agg_durs), k1)]
                     if sub:
                         kk = min(k_win, len(sub))
-                        pk = sliding_peak(sub, subd, kk)
-                n_act = len(active)
+                        pk, pk_cal = sliding_peak(sub, subd, kk)
+                # 检视意见：参与芯片数按"当前突发段与各芯片突发区间的交集"计算
+                # ——此前取窗口内曾突发过的全部芯片，chip0/chip1 在两个不相交
+                # 突发段各活跃时每段都会显示 2 颗
+                n_act = sum(1 for (idx, runs) in active.items()
+                            if any(ra < b and rb > a for (ra, rb) in runs))
                 blist.append({
                     "t0": round(a, 3), "t1": round(b, 3),
                     "dur_s": round(b - a, 3),
                     "agg_bytes": round(vol, 1),
                     "agg_mean_mibs": vol / (b - a) / MIB if b > a else 0.0,
                     "agg_peak_mibs": (pk / MIB) if pk else None,
+                    "agg_peak_caliber_s": (round(pk_cal, 3) if pk_cal else None),
                     "chips_active": n_act, "chips_total": len(d.chips),
                 })
             bursts_by_win.setdefault(wn, []).append({"dir": d.name, "window": wn, "bursts": blist})
@@ -661,8 +786,16 @@ def main():
     bench = {"provided": False, "offset_s": None, "offset_detail": [], "attributions": []}
     bench_path = args.bench
     if not bench_path:
-        cands = sorted(glob.glob(os.path.join(args.dirs[0], "bench_*.json")))
+        # 检视意见：自动发现此前只扫第一个目录——多目录输入时 bench 放在第二
+        # 个及以后目录会被静默降级为"无 bench"；现在按目录顺序扫全部输入目录
+        cands = []
+        for d in args.dirs:
+            cands.extend(sorted(glob.glob(os.path.join(d, "bench_*.json"))))
         bench_path = cands[0] if cands else None
+        if not cands:
+            degradations.append(
+                "未发现 bench_*.json（已扫描全部输入目录：%s）→ 突发窗无法归属到请求"
+                % "、".join(args.dirs))
     if bench_path and os.path.exists(bench_path):
         try:
             with open(bench_path, "r", encoding="utf-8") as f:
@@ -691,23 +824,55 @@ def main():
             by_group = {}
             for r in requests:
                 by_group.setdefault(r.get("group"), []).append(r)
+            # 组内请求时间窗预扫（检视意见：并发请求时间窗重叠时，重叠段流量无法
+            # 唯一归属——每个请求都会"获得"同一份流量，标记共享而非冒充独占）
+            overlaps_by_group = {}
+            for gname, rs in by_group.items():
+                off = offsets.get(gname, 0.0)
+                spans = sorted((float(r["t0_epoch"]) + off, float(r["ttft_epoch"]) + off)
+                              for r in rs)
+                overlapping = set()
+                for i in range(len(spans)):
+                    for j in range(i + 1, len(spans)):
+                        if spans[j][0] < spans[i][1]:
+                            overlapping.add(i)
+                            overlapping.add(j)
+                if overlapping:
+                    overlaps_by_group[gname] = len(overlapping)
+            for gname, n_ov in overlaps_by_group.items():
+                # 共享标记按 attribution 输出（volume_shared=true + §5 表内注明），
+                # 不计入降级清单——并发组请求窗重叠是压测矩阵的常态形态
+                bench.setdefault("shared_volume_groups", {})[gname] = n_ov
             for gname, rs in by_group.items():
                 rs.sort(key=lambda r: float(r["t0_epoch"]))
+                bridged = gname in offsets
+                # 检视意见：部分桥接时未桥组此前按零偏移归属、表头仍自称"已按
+                # 偏移校正"——三态区分：bridged=已校正 / unbridged=零偏移（降级
+                # 注明 + 表内标注），归属正确性不再冒充
+                if requests and not bridged and offsets:
+                    degradations.append(
+                        "时钟桥部分桥接：组 %s 无同名窗口 → 该组请求按零偏移归属"
+                        "（未校时钟，t0_chip/ttft_chip 可能整体漂移）" % gname)
                 off = offsets.get(gname, 0.0)
                 for i, r in enumerate(rs):
                     t0c = float(r["t0_epoch"]) + off
                     t1c = float(r["ttft_epoch"]) + off
                     vol = 0.0
-                    cov_dur = 0.0
                     nbur = 0
+                    # 检视意见：覆盖时长按交集的并集统计——两个来源同时突发时，
+                    # 每个来源的交集都被累加会把 1s 的请求记成 2s；先收集各来源
+                    # 突发与请求窗的交集段，再做区间并
+                    cov_segs = []
                     my_bursts = []
                     for bd in bursts_by_win.get(gname, []):
                         for bwin in bd["bursts"]:
-                            ov = min(bwin["t1"], t1c) - max(bwin["t0"], t0c)
-                            if ov > 0:
+                            a = max(bwin["t0"], t0c)
+                            b = min(bwin["t1"], t1c)
+                            if b > a:
                                 nbur += 1
-                                cov_dur += ov
+                                cov_segs.append((a, b))
                                 my_bursts.append(bwin)
+                    cov_dur = sum(b - a for (a, b) in merge_intervals(cov_segs, 0.0))
                     for d in dirs_data:
                         for (idx, ints) in intervals[d.name].items():
                             vol += bytes_between(ints, t0c, t1c)
@@ -726,20 +891,24 @@ def main():
                             gap = nxt_first - last_end
                     bench["attributions"].append({
                         "seq": r.get("seq"), "group": gname,
+                        "clock": "bridged" if bridged else "unbridged",
                         "t0_chip": round(t0c, 3), "ttft_chip": round(t1c, 3),
                         "bursts": nbur, "covered_burst_s": round(cov_dur, 3),
                         "volume_gib": round(vol / GIB, 3),
+                        "volume_shared": gname in overlaps_by_group,
                         "ok": r.get("ok"),
                         "request_period_s": round(period, 3) if period is not None else None,
                         "inter_burst_gap_s": round(gap, 3) if gap is not None else None,
                     })
             if offsets:
                 bench["offset_s"] = round(sum(offsets.values()) / len(offsets), 3)
+        except InputError:
+            raise
         except Exception as ex:
             bench["provided"] = False
             degradations.append("bench JSON 解析失败：%s" % ex)
-    else:
-        degradations.append("无 bench epoch → 突发窗无法归属到请求（突发表仍给出，归属列降级）")
+    elif bench_path:
+        degradations.append("bench 路径不存在：%s → 突发窗无法归属" % bench_path)
 
     # ---- 利用率 ----
     util = {"provided": False}
@@ -748,7 +917,17 @@ def main():
             degradations.append("给了链路能力但未给口径声明 → 利用率节降级（口径是结论的一部分）")
         else:
             cap_mibs = args.link_capacity_gbps * 1e9 / 8.0 / MIB
-            total_chips = sum(len(d.chips) for d in dirs_data)
+            # 检视意见：聚合-only bw_timeline 的 chip=-1 是占位——此前被计作一颗
+            # 芯片给出聚合利用率与每芯片 0% 读数；实际芯片数未知时聚合利用率
+            # 分母不可算（留空），不得据此判断端点瓶颈
+            total_chips = sum(len(d.chips) for d in dirs_data if not d.aggregate_only)
+            agg_only_present = any(d.aggregate_only for d in dirs_data)
+            agg_util = (peak_global["agg"] / (cap_mibs * total_chips)) \
+                if (cap_mibs and total_chips) else None
+            if agg_only_present and total_chips == 0:
+                degradations.append(
+                    "聚合-only 输入：实际芯片数未知 → 聚合峰值利用率分母不可算（留空），"
+                    "端点瓶颈判读不可用（需逐芯片采集）")
             util = {
                 "provided": True,
                 "caliber": args.link_caliber,
@@ -756,7 +935,8 @@ def main():
                 "capacity_note": "换算：%g Gbps ×1e9/8/2^20 = %.1f MB/s（二进制）" % (args.link_capacity_gbps, cap_mibs),
                 "per_chip_peak_util": peak_global["per_chip"] / cap_mibs if cap_mibs else None,
                 "per_chip_peak_at": peak_global["where"],
-                "agg_peak_util": peak_global["agg"] / (cap_mibs * total_chips) if (cap_mibs and total_chips) else None,
+                "agg_peak_util": agg_util,
+                "agg_util_chips": total_chips if total_chips else None,
                 "per_window": [
                     {"window": ws_["window"], "dir": ws_["dir"],
                      "per_chip_peak_util": (ws_["per_chip_peak_mibs"] / cap_mibs) if ws_["per_chip_peak_mibs"] else None}
@@ -774,8 +954,17 @@ def main():
         gmax = max(v for (_, v) in ordered_vals)
         thr = gmax * (1 - args.cap_growth_pct / 100.0)
         capped_at = None
-        for (n, v) in ordered_vals:
-            if v >= thr:
+        # 检视意见：此前取首个接近最大值的窗口即报"已封顶"——整文件单窗口、
+        # 或最后一档仍明显增长时也报封顶（无证据）；封顶确认需要"有后续更高
+        # 供给档且其后增长符合门槛"：首个达标的窗口之后必须仍有窗口，且后续
+        # 各档相对它不再超门槛增长
+        for (i, (n, v)) in enumerate(ordered_vals):
+            if v < thr:
+                continue
+            later = [lv for (_, lv) in ordered_vals[i + 1:]]
+            if not later:
+                break     # 达标窗口是最后一档：无后续供给档可确认，封顶证据不足
+            if all(lv <= v * (1 + args.cap_growth_pct / 100.0) for lv in later):
                 capped_at = n
                 break
         cap = {
@@ -788,6 +977,12 @@ def main():
             "dest_caliber": args.dest_caliber,
             "note": "封顶判定假设窗口序 = 供给递增档（bench 矩阵）；否则本表仅作各窗口聚合峰值参考",
         }
+        if capped_at is None:
+            # 检视意见：确认不了封顶时保留各档峰值并标明证据不足，不硬给结论
+            cap["insufficient_evidence"] = (
+                "无窗口同时满足\"接近全局峰值 + 有后续供给档 + 后续增长 <%g%%\"——"
+                "封顶判定证据不足（保留各窗口聚合峰值，最后一档仍明显增长或仅单窗口）"
+                % args.cap_growth_pct)
         if util.get("provided") and capped_at:
             # 源端出口分口径：封顶窗口内"每芯片"峰值（不是聚合峰值——分母口径必须同层）
             pc_peak = None
@@ -801,12 +996,26 @@ def main():
             # 单源（少量芯片在传）窗口的每芯片峰值 vs 封顶窗口的每芯片峰值。
             # 显著更高 → 多源齐发时每芯片被压 → 支持共享收口；基本不变 → 支持源端限幅。
             ordered_names = [n for (n, _) in ordered_vals]
-            if ordered_names.index(capped_at) > 0:
+            cap_index = ordered_names.index(capped_at)
+            if cap_index == 0:
+                # 检视意见：首窗即封顶时判别据此前静默缺失、判读文案仍指向
+                # "见判别据"——显式声明不可算并计入降级清单
+                cap["discriminator"] = (
+                    "首窗（%s）即封顶：无更早单源窗口可比，判别据（单源 vs 封顶档每芯片"
+                    "峰值比）不可算——判读维持假设级，需交换机侧/目的侧证据定论" % capped_at)
+                degradations.append(
+                    "封顶判别据缺失：%s 为首窗，无更早单源窗口，判别据不可算" % capped_at)
+            else:
+                # 检视意见：此前任意前置窗口都可能被当成单源基线（即使该窗口已
+                # 有多个源并发）——用错误的对照算 1.15 比值会支持共享交换网判读；
+                # 单源对照只取"实际参与来源数为 1"的窗口，无法确认时保留并列假设
                 solo_peak = None
-                for x in win_stats:
-                    if x["window"] != capped_at and x["window"] in ordered_names[:ordered_names.index(capped_at)] \
-                            and x["per_chip_peak_mibs"]:
-                        solo_peak = max(solo_peak or 0.0, x["per_chip_peak_mibs"])
+                for wn_prior in ordered_names[:cap_index]:
+                    participants = [x for x in win_stats
+                                    if x["window"] == wn_prior and x.get("tx_bytes", 0) > 0]
+                    if len(participants) == 1 and participants[0]["per_chip_peak_mibs"]:
+                        solo_peak = max(solo_peak or 0.0,
+                                        participants[0]["per_chip_peak_mibs"])
                 if solo_peak and pc_peak:
                     ratio = solo_peak / pc_peak
                     cap["solo_vs_cap_per_chip_peak_ratio"] = round(ratio, 3)
@@ -821,6 +1030,11 @@ def main():
                             "每芯片速率不随源数变化 → 不排除源端每 die 限幅（发送端 pacing/shaper），"
                             "需目的侧或交换机侧证据区分，共享交换网结论降级为并列假设"
                             % (fmt_m(solo_peak), fmt_m(pc_peak), ratio))
+                else:
+                    cap["discriminator"] = (
+                        "无可确认的单源对照窗口（前置窗口均为多源并发或无流量）——"
+                        "单源/封顶每芯片峰值比不可算，共享收口与源端限幅保留并列假设，"
+                        "需交换机侧/目的侧证据定论")
             if pc_util is not None and pc_util < 0.5:
                 cap["location_reading"] = (
                     "源端出口分口径峰值利用率 %.1f%%（每芯片 %s，有明显余量），而聚合封顶于 %.1f GB/s "
@@ -829,6 +1043,12 @@ def main():
                        gmax * MIB / GIB, args.dest_caliber,
                        "" if cap.get("discriminator") and "支持共享收口" in cap["discriminator"]
                        else "（该判读为假设级：见判别据，需交换机侧证据定论）"))
+            elif pc_util is None and any(d.aggregate_only for d in dirs_data):
+                # 检视意见：聚合-only 输入每芯片峰值不可算——不得落入
+                # "源端出口峰值已接近链路能力"的端点侧判读
+                cap["location_reading"] = (
+                    "聚合-only 输入：每芯片峰值/源端出口利用率不可算 → 端点瓶颈判读"
+                    "不可用（需逐芯片采集再判读）")
             else:
                 cap["location_reading"] = (
                     "源端出口峰值已接近链路能力 → 瓶颈可能在端点/网卡侧，需结合报文层证据"
@@ -891,6 +1111,7 @@ def main():
             "peak_window_s": round(W_eff, 3),
             "global_per_chip_1s_mibs": round(peak_global["per_chip"], 1),
             "global_per_chip_where": peak_global["where"],
+            "global_per_chip_caliber_s": peak_global.get("per_chip_caliber_s"),
             "global_agg_1s_mibs": round(peak_global["agg"], 1),
             "global_agg_1s_gibs": round(peak_global["agg"] * MIB / GIB, 2),
         },
@@ -936,17 +1157,28 @@ def main():
     L.append("| --- | --- | --- | --- | --- | --- | --- |")
     for ws_ in win_stats:
         nodata = "" if ws_.get("has_rows", True) else "（无采集行）"
+        if ws_.get("rx_bytes") is None:
+            rx_txt = "-（RX 不可用）"
+        else:
+            rx_txt = fmt_gib(ws_["rx_bytes"])
         L.append("| %s | %s | %.0f | %s | %s | %s | %s%s |" % (
             ws_["dir"], ws_["window"], ws_["dur_s"], fmt_gib(ws_["tx_bytes"]),
-            fmt_gib(ws_["rx_bytes"]),
+            rx_txt,
             fmt_m(ws_["agg_avg_mibs"]) if ws_.get("has_rows", True) else "-",
             fmt_m(ws_["per_chip_avg_mibs"]) if ws_.get("has_rows", True) else "-",
             nodata))
+    if any(ws_.get("rx_bytes") is None for ws_ in win_stats):
+        L.append("")
+        L.append("注：标 RX 不可用的目录来自无 rx_mbps 列的 bw_timeline——RX 列禁止引用，不得当 0 解读。")
     L.append("")
     L.append("## 3. 峰值样本（口径铁律·后半）")
     L.append("")
-    L.append("- 全局每芯片最高 %gss 窗读数：**%s**（%s）" % (
-        W_eff, fmt_m(peak_global["per_chip"]), peak_global["where"] or "-"))
+    global_caliber_note = ""
+    if peak_global.get("per_chip_caliber_s") is not None:
+        global_caliber_note = "（短窗 %.1gs 口径）" % peak_global["per_chip_caliber_s"]
+    L.append("- 全局每芯片最高 %gss 窗读数：**%s**（%s）%s" % (
+        W_eff, fmt_m(peak_global["per_chip"]), peak_global["where"] or "-",
+        global_caliber_note))
     L.append("- 全局聚合最高 %gss 窗读数：**%s**" % (
         W_eff, fmt_m(peak_global["agg"], "GB/s")))
     L.append("")
@@ -956,10 +1188,17 @@ def main():
         if not ws_.get("has_rows", True):
             L.append("| %s | %s | - | -（无采集行） | - |" % (ws_["dir"], ws_["window"]))
             continue
+        peak_txt = fmt_m(ws_["per_chip_peak_mibs"])
+        if ws_.get("peak_window_actual_s") is not None:
+            peak_txt += "（短窗 %.1gs）" % ws_["peak_window_actual_s"]
         L.append("| %s | %s | %s | %s | %s |" % (
-            ws_["dir"], ws_["window"], fmt_m(ws_["per_chip_peak_mibs"]),
+            ws_["dir"], ws_["window"], peak_txt,
             fmt_m(ws_["per_chip_avg_mibs"]),
             ("%.0f×" % ws_["intermittency"]) if ws_["intermittency"] else "-"))
+    if any(ws_.get("peak_window_actual_s") is not None for ws_ in win_stats):
+        L.append("")
+        L.append("注：标\"短窗\"的峰值来自短于 %gs 峰值窗的输入——实际窗口时长见表格，"
+                 "引用必须带实际时长。" % W_eff)
     L.append("")
     L.append("## 4. 桶剖面（%gs 桶）" % B)
     L.append("")
@@ -1029,16 +1268,35 @@ def main():
                     fmt_m(b["agg_peak_mibs"]), b["chips_active"], b["chips_total"]))
             L.append("")
     if bench["attributions"]:
-        L.append("每请求归属（chip 时钟，已按偏移校正）：")
+        any_unbridged = any(a.get("clock") == "unbridged" for a in bench["attributions"])
+        header_txt = "每请求归属（chip 时钟）"
+        if any_unbridged:
+            header_txt += "——桥接组已按偏移校正；未桥组按零偏移（表中 * 标注，未校时钟）"
+        else:
+            header_txt += "，已按偏移校正"
+        L.append(header_txt)
         L.append("")
         L.append("| seq | 组 | t0→ttft | 突发数 | 突发时长(s) | 请求周期(s) | 突发间隔(s) |")
         L.append("| --- | --- | --- | --- | --- | --- | --- |")
         for a in bench["attributions"]:
-            L.append("| %s | %s | %.1f→%.1f | %d | %s | %s | %s |" % (
-                a["seq"], a["group"], a["t0_chip"], a["ttft_chip"], a["bursts"],
+            t0_txt = "%.1f" % a["t0_chip"]
+            if a.get("clock") == "unbridged":
+                t0_txt += "*"
+            L.append("| %s | %s%s | %s→%.1f | %d | %s | %s | %s |" % (
+                a["seq"], a["group"], "*" if a.get("volume_shared") else "",
+                t0_txt, a["ttft_chip"], a["bursts"],
                 ("%.1f" % a["covered_burst_s"]) if a["covered_burst_s"] else "0",
                 ("%.1f" % a["request_period_s"]) if a["request_period_s"] else "-",
                 ("%.1f" % a["inter_burst_gap_s"]) if a["inter_burst_gap_s"] is not None else "-"))
+        L.append("")
+        if bench.get("shared_volume_groups"):
+            L.append("注：组名带 * 的请求时间窗与组内其他请求重叠——volume_gib 为**共享口径**"
+                     "（重叠段流量无法唯一归属到单一请求，--json 中 volume_shared=true），"
+                     "禁止按独占口径引用。涉及组：%s。"
+                     % "、".join("%s（%d 个）" % (g, n)
+                                 for g, n in bench["shared_volume_groups"].items()))
+            L.append("")
+        L.append("注：突发时长为各来源突发与请求时间窗交集的**并集**（两来源同时突发不重复计时）。")
         L.append("")
     L.append("## 6. 利用率")
     L.append("")
@@ -1047,7 +1305,12 @@ def main():
         L.append("")
         L.append("- 每芯片峰值利用率：**%.1f%%**（%s）" % (
             util["per_chip_peak_util"] * 100, util["per_chip_peak_at"] or "-"))
-        L.append("- 聚合峰值利用率（Σ全部芯片）：%.1f%%" % (util["agg_peak_util"] * 100))
+        if util.get("agg_peak_util") is None:
+            L.append("- 聚合峰值利用率：**未知**（聚合-only 输入，实际芯片数未知 → 分母不可算，"
+                     "不得据此判断端点瓶颈）")
+        else:
+            L.append("- 聚合峰值利用率（Σ实际芯片 %d 颗，聚合-only 占位不计入）：%.1f%%"
+                     % (util.get("agg_util_chips"), util["agg_peak_util"] * 100))
     else:
         L.append("未提供链路能力与口径 → **本节降级为仅速率**（§2/§3 的速率结论不受影响；禁止在无口径下报百分比）。")
     L.append("")
@@ -1083,6 +1346,8 @@ def main():
         if cap.get("capped_at"):
             L.append("- **封顶判定：封顶于 %s**（其后窗口增长 < %g%%；全局聚合峰值 %.1f GB/s）"
                      % (cap["capped_at"], args.cap_growth_pct, cap["global_agg_peak_gibs"]))
+        if cap.get("insufficient_evidence"):
+            L.append("- **封顶判定：证据不足**——%s" % cap["insufficient_evidence"])
         if cap.get("discriminator"):
             L.append("- %s" % cap["discriminator"])
         if cap.get("location_reading"):
@@ -1114,6 +1379,8 @@ def main():
     if cap.get("capped_at"):
         L.append("5. **封顶点**：聚合封顶于 %s（%.1f GB/s）；%s"
                  % (cap["capped_at"], cap["global_agg_peak_gibs"], cap.get("location_reading", "")))
+    elif cap.get("insufficient_evidence"):
+        L.append("5. **封顶点**：%s" % cap["insufficient_evidence"])
     L.append("")
     L.append("**结论边界（供给端论证核心）**：低利用率只证明\"场景没把网络喂饱\"，不能外推\"传输层时延敏感\"，"
              "更不能推出\"放大供给后带宽仍有余量\"。供给端成因（批处理配置/串行排队）在引擎日志侧"
