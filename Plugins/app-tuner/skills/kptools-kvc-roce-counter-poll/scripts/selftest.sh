@@ -108,6 +108,17 @@ bash "$SCRIPTS/mark_window.sh" "$O1" t1 middle >/dev/null 2>&1
 [ $? -eq 3 ] && ok "T3 phase 非法 rc=3" || bad "T3 phase 非法 rc!=3"
 bash "$SCRIPTS/poll_roce_stat.sh" x 1 "$BASE/t3o" >/dev/null 2>&1
 [ $? -eq 3 ] && ok "T3 chips 非法 rc=3" || bad "T3 chips 非法 rc!=3"
+bash "$SCRIPTS/poll_roce_stat.sh" 0 abc "$BASE/t3o" >/dev/null 2>&1
+[ $? -eq 3 ] && ok "T3 interval 非数值 rc=3（防 awk 恒真热循环）" || bad "T3 interval 非数值 rc!=3"
+bash "$SCRIPTS/poll_roce_stat.sh" 0 0 "$BASE/t3o" >/dev/null 2>&1
+[ $? -eq 3 ] && ok "T3 interval=0 rc=3" || bad "T3 interval=0 rc!=3"
+bash "$SCRIPTS/poll_roce_stat.sh" 15-0 1 "$BASE/t3o" >/dev/null 2>&1
+[ $? -eq 3 ] && ok "T3 反向区间 15-0 rc=3（防 seq 静默空转）" || bad "T3 反向区间 rc!=3"
+bash "$SCRIPTS/fast_stat_poll.sh" 15-0 1 "$BASE/t3o" /no/such/hccn_tool >/dev/null 2>&1
+[ $? -eq 3 ] && ok "T3 fast 反向区间 rc=3" || bad "T3 fast 反向区间 rc!=3"
+# 复用已有 CSV 的目录拒绝写入（防跨轮次混存）
+bash "$SCRIPTS/poll_roce_stat.sh" 0 1 "$O1" hccn_tool >/dev/null 2>&1
+[ $? -eq 2 ] && ok "T3 复用已有 CSV 目录 rc=2" || bad "T3 复用已有 CSV 目录 rc!=2"
 
 # ---------- T4: check_roce 抓错（err≠0 与缺 marker 均 FAIL） ----------
 O4="$BASE/roce_t4"
@@ -126,6 +137,21 @@ bash "$SCRIPTS/check_roce.sh" "$O4" >"$BASE/t4.check" 2>&1
 } > "$O4/chip1.csv"
 bash "$SCRIPTS/check_roce.sh" "$O4" >"$BASE/t4b.check" 2>&1
 grep -q '缺 start 窗口标记' "$BASE/t4b.check" && ok "T4 缺 marker 判 FAIL" || bad "T4 缺 marker 未报"
+
+# ---------- T4c: 整窗全 -1 判 FAIL（假绿反例：字段完全未匹配不得当有效数据） ----------
+O4C="$BASE/roce_t4c"
+mkdir -p "$O4C"
+{ echo "# poll_roce_stat mode=stat start=2026-11-28 10:00:00 interval=1s chips=0 script=poll_roce_stat.sh ver=1"
+  echo "epoch_s,tx_oct,rx_oct,tx_pkt,rx_pkt,tx_pfc,rx_pfc,tx_err,rx_err"
+  echo "# WINDOW,t4c,start,100.000"
+  echo "101.000,-1,-1,-1,-1,-1,-1,-1,-1"
+  echo "102.000,-1,-1,-1,-1,-1,-1,-1,-1"
+  echo "# WINDOW,t4c,end,103.000"
+} > "$O4C/chip0.csv"
+bash "$SCRIPTS/check_roce.sh" "$O4C" >"$BASE/t4c.check" 2>&1
+rc4c=$?
+[ "$rc4c" -eq 1 ] && ok "T4c 整窗全 -1 判 FAIL rc=1" || { bad "T4c 期望 rc=1（实际 $rc4c）"; sed 's/^/    /' "$BASE/t4c.check"; }
+grep -q '全为 -1' "$BASE/t4c.check" && ok "T4c FAIL 文案点名全 -1" || bad "T4c FAIL 文案未点名全 -1"
 
 echo
 echo "==== selftest 结果: PASS=$PASS FAIL=$FAIL base=$BASE ===="

@@ -16,7 +16,8 @@
   3. metadata.side_effect_free 期望为 "false"：采集会在远端宿主机写 CSV/日志。
   技能的安装/发现注册面由仓库 tests/test_codex_install.py 的计数回归守护
   （tests/fixtures/codex-skill-counts.json 三口径计数）。增删本技能时该 fixture
-  须随同一 PR 更新；docs/codex.md 由社区统一生成维护，不在本套件检查范围。
+  按 docs/codex.md「验证」节协议在候选合并树重测，与 docs/codex.md 计数
+     段落成对更新（!499 先例；后合入的 PR 在新基线重测），不在本套件检查范围。
 运行：  bash Plugins/app-tuner/skills/kptools-kvc-roce-counter-poll/cases/skill-contract/run.sh
   产物 results/result.json；退出码 0 = 全部通过
 """

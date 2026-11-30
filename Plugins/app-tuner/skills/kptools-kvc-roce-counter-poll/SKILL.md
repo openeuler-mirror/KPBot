@@ -47,9 +47,13 @@ metadata:
   - 第二行列头：`epoch_s,tx_oct,rx_oct,tx_pkt,rx_pkt,tx_pfc,rx_pfc,tx_err,rx_err`；数据行 epoch 为毫秒精度（`%s.%3N`）
   - `-1` = 该列未匹配到驱动字段（哨兵：区分"未取到"与"真 0"）；真实计数器恒 ≥ 0
   - 同列多行匹配按求和聚合（PFC 按 CoS 拆多行时 = 总帧数）
-- 窗口标记：`# WINDOW,<标签>,<start|end>,<epoch>` 由 mark_window.sh 追加到目录下全部 chip CSV——起止 epoch 各一行，是后续差分对账的唯一依据；窗口内数据行 = 两个 marker 之间（文件顺序或 epoch 区间皆可）
+- 窗口标记：`# WINDOW,<标签>,<start|end>,<epoch>` 由 mark_window.sh 追加到目录下全部 chip CSV——起止 epoch 各一行，是后续差分对账的唯一依据；**窗口口径冻结为 epoch 区间**（数据行 epoch ∈ [start,end] 才计窗口内）：hccn_tool 慢调用期间打 marker 时，数据行"文件顺序"与"epoch 落点"会错开（实测可漂 1.8s），两种口径不等价，差分永远按 epoch 区间；check_roce 对跨边界行给 WARN
 - 首采原始回显：`chip<N>.stat.sample`（hccn_tool 原始输出，字段名/口径诊断用）
 - 进程记录：`poll.pids`（全部轮询进程 PID）与 `fast_stat.pids`（fast 档子进程 PID），停止用
+
+**首行 interval 的语义**：`interval=<秒>` 是 sleep 名义间隔（轮询周期下限），**不是每 chip 实际采样周期**——stat 档实际每 chip 周期 = interval + Σ(各 chip 单次 hccn_tool 耗时)，默认 16 chip 配置下可达名义值 2–4 倍。下游引用采样周期一律用**相邻数据行 epoch 差的中位数**（数据自身可观测），不要拿名义 interval 当周期承诺；check_roce 的期望行数也按 epoch 中位周期估计，并在实际周期显著大于名义值时注明"hccn_tool 慢，勿读成丢采"。
+
+**输出目录一次性**：poll/fast_stat 启动时目标 `chip<N>.csv` 已存在即拒绝写入（rc=2）——跨轮次数据混存会让首行采集参数与实际数据脱节、失败轮的全 -1 行与本轮样本不可区分、marker 跨轮拼出假窗口。**重启采集（如收窄 KVC_*_PAT 后）必须换新标签目录**；旧目录留档或手动轮转。多组 WINDOW marker 的历史目录，check_roce 会 WARN 并只校验最后一组。
 
 字段名映射默认按常见命名（roce_tx_oct / roce_tx_pkt / tx_pfc / tx_err …）；驱动版本字段名有出入时，对照 stat.sample 后用环境变量收窄：KVC_TX_OCT_PAT / KVC_RX_OCT_PAT / KVC_TX_PKT_PAT / KVC_RX_PKT_PAT / KVC_TX_PFC_PAT / KVC_RX_PFC_PAT / KVC_TX_ERR_PAT / KVC_RX_ERR_PAT（值为作用于键名的正则，多行匹配求和）。
 
@@ -87,7 +91,7 @@ ssh <user>@<host> "bash /tmp/mark_window.sh /data/log/roce_s2fast s2fast end"
 ```
 
 5. 停止（Linux 目标机）：`ssh <user>@<host> "pkill -f 'poll_roce_stat.sh|fast_stat_poll.sh'; echo stopped"`；兜底按 PID 文件 kill（见陷阱）
-6. 校验（完整性三查）：`ssh <user>@<host> "bash /tmp/check_roce.sh /data/log/roce_s2fast"`——行数 ≈ 窗口÷间隔（marker 间数据行 vs header 里的 interval）、epoch 单调、err 恒 0；缺 start/end marker、非单调、err 非 0 均 FAIL，行数偏差与 -1 哨兵给 WARN
+6. 校验（完整性三查）：`ssh <user>@<host> "bash /tmp/check_roce.sh /data/log/roce_s2fast"`——行数 ≈ 窗口÷实际周期（相邻 epoch 中位，非名义 interval）、epoch 单调、err 恒 0；缺 start/end marker、非单调、err 非 0、**整窗数据行全为 -1**（驱动字段完全未匹配的假绿）均 FAIL，行数偏差、-1 哨兵行、实际周期大于名义 interval、跨界行与多组 marker 给 WARN
 7. 产物并入 kptools-kvc-engine-log-collect 打包：CSV 改名 `roce_*.csv`（如 `roce_s2fast_chip0.csv`）放 stage 根目录，collect_pack 会并入 `log/<轮次>/roce/`
 
 ## 陷阱
@@ -96,9 +100,10 @@ ssh <user>@<host> "bash /tmp/mark_window.sh /data/log/roce_s2fast s2fast end"
 - 不记窗口起止 epoch = 差分对账作废；mark_window 的 start/end 各一行是唯一依据
 - 只采 chip0 会漏掉 chip 间倾斜与峰值定位——默认 0–15 全采
 - P/D 只采一侧 = 放弃对账（P tx 与 D rx 互为印证）
-- `-1` 不是 0：该列没匹配到驱动字段。对照 chip<N>.stat.sample 的实际字段名，用 KVC_*_PAT 收窄后重启采集；不要把 -1 当真实计数参与差分
-- stat 与 fast 不要写进同一输出目录（行间交错、间隔语义互相破坏）；不同标签不同目录。多轮（r1/r2/r2b）也用独立标签目录——同目录多组 WINDOW marker 时 check_roce 只核第一组
+- `-1` 不是 0：该列没匹配到驱动字段。对照 chip<N>.stat.sample 的实际字段名，用 KVC_*_PAT 收窄后**换新标签目录**重启采集（脚本拒绝写已有 chip CSV 的目录）；不要把 -1 当真实计数参与差分；**整窗数据行全为 -1 = 驱动字段完全没匹配上，check_roce 判 FAIL，不得当有效数据放行**
+- stat 与 fast 不要写进同一输出目录（行间交错、间隔语义互相破坏）；不同标签不同目录。多轮（r1/r2/r2b）也用独立标签目录——重启/复用目录会被采集脚本拒绝；历史遗留的多组 WINDOW marker 目录，check_roce 只核最后一组并 WARN
 - hccn_tool 调用偶发挂死：脚本内 timeout 10 保护，该次写全 -1 行（gap 本身也是信息）；首采失败则直接 rc=2 fail-fast
+- 参数守卫：interval 非数值/非正数 → rc=3（防 awk 字符串比较恒真放行后的热循环）；反向芯片区间（15-0）→ rc=3（GNU seq 静默展开为空、零采集空转）
 - 本机 PowerShell 的 ssh 内联命令会吃 `$()`/引号——含 `$(cat poll.pids)` 这类命令用单引号外层或转义；推荐直接 pkill -f
 
 ## 姊妹 skill 分工

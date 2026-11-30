@@ -15,16 +15,28 @@ OUTDIR=${3:-.}
 TOOL=${4:-hccn_tool}
 DIR=$(cd "$(dirname "$0")" && pwd)
 
-command -v "$TOOL" >/dev/null 2>&1 || { echo "ERROR: hccn_tool not found: $TOOL" >&2; exit 2; }
-[ -f "$DIR/poll_roce_stat.sh" ] || { echo "ERROR: poll_roce_stat.sh not found next to $0" >&2; exit 2; }
-
 if [[ "$CHIPS" == *-* ]]; then
-  CHIP_LIST=$(seq "${CHIPS%%-*}" "${CHIPS##*-}")
+  # 检视意见：反向区间（15-0）在 GNU seq 下静默展开为空且 exit 0 → 零采集空转
+  lo=${CHIPS%%-*}; hi=${CHIPS##*-}
+  [ "$lo" -le "$hi" ] || { echo "ERROR: 反向芯片区间 $CHIPS（GNU seq 静默展开为空——请用 升序 或逗号列表）" >&2; exit 3; }
+  CHIP_LIST=$(seq "$lo" "$hi")
 else
   CHIP_LIST=${CHIPS//,/ }
 fi
+[ -n "$CHIP_LIST" ] || { echo "ERROR: chip 列表展开为空: $CHIPS" >&2; exit 3; }
+
+command -v "$TOOL" >/dev/null 2>&1 || { echo "ERROR: hccn_tool not found: $TOOL" >&2; exit 2; }
+[ -f "$DIR/poll_roce_stat.sh" ] || { echo "ERROR: poll_roce_stat.sh not found next to $0" >&2; exit 2; }
 
 mkdir -p "$OUTDIR"
+# 检视意见：目标 CSV 已存在时拒绝（worker 只在文件不存在时写首行——重启会把
+# 新数据接进上一轮文件，首行参数与实际数据脱节）；要求换新标签目录
+for c in $CHIP_LIST; do
+  if [ -f "$OUTDIR/chip$c.csv" ]; then
+    echo "ERROR: $OUTDIR/chip$c.csv 已存在——跨轮次数据混存会让校验失真，请换新的标签目录重启采集" >&2
+    exit 2
+  fi
+done
 : > "$OUTDIR/fast_stat.pids"
 echo $$ > "$OUTDIR/fast_stat.pid"
 echo "fast_stat_poll started $(date '+%F %T') interval=${INTERVAL}s chips=$CHIPS parallel=$(echo $CHIP_LIST | wc -w) script=fast_stat_poll.sh ver=1" >&2

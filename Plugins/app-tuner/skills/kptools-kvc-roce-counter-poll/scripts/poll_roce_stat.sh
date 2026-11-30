@@ -28,24 +28,39 @@ TXE=${KVC_TX_ERR_PAT:-'tx_err'}
 RXE=${KVC_RX_ERR_PAT:-'rx_err'}
 
 [[ "$CHIPS" =~ ^[0-9]+(-[0-9]+)?(,[0-9]+)*$ ]] || { echo "ERROR: bad chips spec: $CHIPS" >&2; exit 3; }
+# 检视意见：interval 非数值（如 abc）时 awk 字符串比较恒真放行、sleep 失败不查
+# → 2 秒内 24 次 hccn_tool 热循环。先做字符类校验（仅数字/小数点），再保数值检查
+case "$INTERVAL" in ''|*[!0-9.]*) echo "ERROR: interval must be a number: $INTERVAL" >&2; exit 3 ;; esac
 awk -v i="$INTERVAL" 'BEGIN{exit (i>0)?0:1}' || { echo "ERROR: interval must be > 0: $INTERVAL" >&2; exit 3; }
-command -v "$TOOL" >/dev/null 2>&1 || { echo "ERROR: hccn_tool not found: $TOOL" >&2; exit 2; }
 
 if [[ "$CHIPS" == *-* ]]; then
-  CHIP_LIST=$(seq "${CHIPS%%-*}" "${CHIPS##*-}")
+  # 检视意见：反向区间（15-0）在 GNU seq 下静默展开为空且 exit 0 → 零采集空转
+  lo=${CHIPS%%-*}; hi=${CHIPS##*-}
+  [ "$lo" -le "$hi" ] || { echo "ERROR: 反向芯片区间 $CHIPS（GNU seq 静默展开为空——请用 升序 或逗号列表）" >&2; exit 3; }
+  CHIP_LIST=$(seq "$lo" "$hi")
 else
   CHIP_LIST=${CHIPS//,/ }
 fi
+# 展开为空必须有明确的错误退出（fail-open → fail-closed）
+[ -n "$CHIP_LIST" ] || { echo "ERROR: chip 列表展开为空: $CHIPS" >&2; exit 3; }
+
+command -v "$TOOL" >/dev/null 2>&1 || { echo "ERROR: hccn_tool not found: $TOOL" >&2; exit 2; }
 
 HDR="epoch_s,tx_oct,rx_oct,tx_pkt,rx_pkt,tx_pfc,rx_pfc,tx_err,rx_err"
 mkdir -p "$OUTDIR"
+# 检视意见：目标 CSV 已存在时直接追加会让新数据接在旧行后（首行参数是上一轮的、
+# 失败轮的全 -1 行与本轮混存、marker 跨轮拼窗口）——拒绝写入，要求换新标签目录
+for c in $CHIP_LIST; do
+  if [ -f "$OUTDIR/chip$c.csv" ]; then
+    echo "ERROR: $OUTDIR/chip$c.csv 已存在——跨轮次数据混存会让校验失真，请换新的标签目录重启采集（复用前先手动轮转旧目录）" >&2
+    exit 2
+  fi
+done
 echo $$ >> "$OUTDIR/poll.pids"
 for c in $CHIP_LIST; do
   f="$OUTDIR/chip$c.csv"
-  if [ ! -f "$f" ]; then
-    echo "# poll_roce_stat mode=$MODE start=$(date '+%F %T') interval=${INTERVAL}s chips=$CHIPS script=poll_roce_stat.sh ver=1" > "$f"
-    echo "$HDR" >> "$f"
-  fi
+  echo "# poll_roce_stat mode=$MODE start=$(date '+%F %T') interval=${INTERVAL}s chips=$CHIPS script=poll_roce_stat.sh ver=1" > "$f"
+  echo "$HDR" >> "$f"
 done
 echo "poll_roce_stat started mode=$MODE chips=[$CHIP_LIST] interval=${INTERVAL}s out=$OUTDIR pid=$$" >&2
 
@@ -98,5 +113,6 @@ while true; do
       }')
     echo "$ts,$row" >> "$f"
   done
-  sleep "$INTERVAL"
+  # 检视意见：sleep 失败不查会让非法 interval 热循环——失败即明确退出
+  sleep "$INTERVAL" || { echo "ERROR: sleep $INTERVAL failed rc=$?" >&2; exit 3; }
 done

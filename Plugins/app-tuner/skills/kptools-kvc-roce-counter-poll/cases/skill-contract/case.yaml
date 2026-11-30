@@ -21,7 +21,8 @@
 # 不含（有意为之，见 test_skill_contract.py 头部注册说明）：
 #   - CHANGELOG 条目检查：仓库 CHANGELOG.md 按文首声明只记录 npm 包发布变更
 #   - 安装/发现注册面由仓库 tests/test_codex_install.py 计数回归守护（增删技能须同步
-#     tests/fixtures/codex-skill-counts.json；docs/codex.md 由社区统一生成维护）
+#     tests/fixtures/codex-skill-counts.json 与 docs/codex.md 计数段落——按 docs/codex.md
+#     「验证」节协议成对更新，!499 先例；后合入的 PR 在新基线重测）
 #
 # 运行：
 #   bash Plugins/app-tuner/skills/kptools-kvc-roce-counter-poll/cases/skill-contract/run.sh
