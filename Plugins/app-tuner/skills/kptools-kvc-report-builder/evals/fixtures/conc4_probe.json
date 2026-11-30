@@ -1,0 +1,14 @@
+{
+  "group": "16K-r2b-conc4-serial",
+  "engine": {"max_num_seqs": 16, "dp": 1, "tp": 8, "block_size": 128},
+  "requests": [
+    {"id": 1, "ok": 1, "usage_tokens": 13931, "get_ms": 418.2},
+    {"id": 2, "ok": 1, "usage_tokens": 13955, "get_ms": 424.9},
+    {"id": 3, "ok": 1, "usage_tokens": 13918, "get_ms": 422.0},
+    {"id": 4, "ok": 1, "usage_tokens": 13940, "get_ms": 427.3}
+  ],
+  "derived": {
+    "get_p50_display": "423.1ms",
+    "degradation_vs_conc1_display": "+1.8%"
+  }
+}

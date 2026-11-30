@@ -1,0 +1,125 @@
+{
+  "skill_name": "kptools-kvc-report-builder",
+  "queries": [
+    {
+      "id": 1,
+      "prompt": "这轮 KVC 特征压测跑完了，帮我把结论落进报告里，每个数字都要能查到出处。",
+      "should_trigger": true,
+      "note": "把分析结论写进报告 + 证据链要求，核心场景。"
+    },
+    {
+      "id": 2,
+      "prompt": "新建一份 KVC 特征测试报告，精简版，只放结论、实测数据和证据链。",
+      "should_trigger": true,
+      "note": "新建 KVC 报告，明确点出精简版风格。"
+    },
+    {
+      "id": 3,
+      "prompt": "kvc_report.html 我昨天自己手改了两处，你先体检一下别把结构弄坏，然后帮我加一条新结论。",
+      "should_trigger": true,
+      "note": "外部改动体检 + 增量落卡，安全编辑流程场景。"
+    },
+    {
+      "id": 4,
+      "prompt": "报告里 141.2ms 这个数字我不确定是不是抄错了，帮我核一下引用数字的原文存在性。",
+      "should_trigger": true,
+      "note": "引用数字存在性检查（防打错），独立体检入口。"
+    },
+    {
+      "id": 5,
+      "prompt": "给报告加一张并发弹性的卡，注意 r2b 和 b2r 两个传输段的数字别混在一行里。",
+      "should_trigger": true,
+      "note": "给结论加表格/KPI + 方向口径注纪律。"
+    },
+    {
+      "id": 6,
+      "prompt": "帮我检查一下这份 KVC 报告有没有死链、标签配平问题，还有行尾是不是 LF。",
+      "should_trigger": true,
+      "note": "校验报告配平/死链/CRLF，体检清单场景。"
+    },
+    {
+      "id": 7,
+      "prompt": "把 kvc_concurrency_report.md 里的封顶结论转成报告卡片，出处标到上游报告的节号。",
+      "should_trigger": true,
+      "note": "上游家族产物落卡，src 指向上游报告与节号。"
+    },
+    {
+      "id": 8,
+      "prompt": "上次落的卡里有个数字写成了 2.61 GB，跟证据区的 2.61GB 对不上，修一下并同步修订记录。",
+      "should_trigger": true,
+      "note": "数字格式与原文不一致的修正 + 修订记录同步。"
+    },
+    {
+      "id": 9,
+      "prompt": "报告要加一节 P/D 对称性的证据，每个数字都配上 src 路径。",
+      "should_trigger": true,
+      "note": "新增章节 + 每数字配出处。"
+    },
+    {
+      "id": 10,
+      "prompt": "体检一下报告基线漂移，看看外部到底改了哪些计数，先别动报告。",
+      "should_trigger": true,
+      "note": "只体检不编辑，独立体检的边界场景。"
+    },
+    {
+      "id": 11,
+      "prompt": "跑一轮 KVC 压测，16K 档 conc4，逐请求记录 epoch 和 usage。",
+      "should_trigger": false,
+      "note": "压测执行，归 kvc-bench-matrix。"
+    },
+    {
+      "id": 12,
+      "prompt": "把这轮 KVC 引擎日志收一下打包回传，P/D 两侧都要。",
+      "should_trigger": false,
+      "note": "日志收集打包，归 kvc-engine-log-collect。"
+    },
+    {
+      "id": 13,
+      "prompt": "RoCE 网卡计数器挂上监控，压测窗口对齐标记好。",
+      "should_trigger": false,
+      "note": "计数器采集，归 kvc-roce-counter-poll。"
+    },
+    {
+      "id": 14,
+      "prompt": "分析一下多并发档的 get 打点，看单条耗时会不会劣化、聚合吞吐封顶在哪。",
+      "should_trigger": false,
+      "note": "并发弹性分析，归 kvc-concurrency-analyzer。"
+    },
+    {
+      "id": 15,
+      "prompt": "从 prefill.log 还原一下 KV 传输的应用层结构，一个 key 多大、每 token 多少字节。",
+      "should_trigger": false,
+      "note": "结构还原分析，归 kvc-kv-structure-analyzer。"
+    },
+    {
+      "id": 16,
+      "prompt": "RoCE 实收和 offload 双写对一下账，看线上放大了几倍。",
+      "should_trigger": false,
+      "note": "跨源总量对账，归 kvc-crosscheck-analyzer。"
+    },
+    {
+      "id": 17,
+      "prompt": "分析下 chip CSV 的窗口差分，KVC 报文平均多大、是不是满 MTU 切片。",
+      "should_trigger": false,
+      "note": "报文特征分析，归 kvc-packet-size-analyzer。"
+    },
+    {
+      "id": 18,
+      "prompt": "解析 dp_load_metrics CSV 生成 DP 节点负载均衡分析的 HTML 报告。",
+      "should_trigger": false,
+      "note": "相邻报告生成技能（负载均衡域），归 dplb-report，非 KVC 报告。"
+    },
+    {
+      "id": 19,
+      "prompt": "TTFT 打点日志解析一下，出分阶段拆解 Excel 和文字结论。",
+      "should_trigger": false,
+      "note": "TTFT 解析出表，归 tpsplit-log-analysis。"
+    },
+    {
+      "id": 20,
+      "prompt": "帮我把这份实验数据整理成 Markdown 格式的周报。",
+      "should_trigger": false,
+      "note": "通用文档写作，无证据链/安全编辑要求，非 KVC 特征测试报告。"
+    }
+  ]
+}

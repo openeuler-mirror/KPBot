@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>KVC 特征测试报告</title>
+<style>
+body { font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; max-width: 1080px; margin: 0 auto; padding: 16px 24px 60px; background: #fafafa; color: #222; line-height: 1.6; }
+nav { position: sticky; top: 0; background: #fafafa; padding: 8px 0; border-bottom: 1px solid #ddd; z-index: 10; }
+nav a { margin-right: 14px; text-decoration: none; color: #0b5394; font-size: 14px; }
+h1 { font-size: 24px; margin-bottom: 4px; }
+h2 { font-size: 19px; border-bottom: 2px solid #0b5394; padding-bottom: 4px; margin-top: 40px; }
+.card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px 18px; margin: 18px 0; }
+.card h3 { margin: 0 0 8px; font-size: 16px; color: #0b5394; }
+.kpis { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.kpi { background: #f0f5fb; border-radius: 6px; padding: 8px 14px; min-width: 150px; }
+.kpi .num { font-size: 20px; font-weight: 600; }
+.kpi .label { font-size: 13px; color: #555; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; background: #fff; font-size: 14px; }
+th, td { border: 1px solid #d8d8d8; padding: 6px 10px; text-align: left; }
+th { background: #eef2f7; }
+.note { background: #fff8e1; border-left: 4px solid #f0b429; padding: 8px 12px; margin: 10px 0; font-size: 14px; }
+.src { font-family: Consolas, Menlo, monospace; font-size: 13px; color: #666; word-break: break-all; }
+footer { margin-top: 60px; border-top: 2px solid #0b5394; padding-top: 8px; }
+</style>
+</head>
+<body>
+<nav id="nav">
+<a href="#sec-summary">结论区</a>
+<a href="#evid">证据区</a>
+</nav>
+
+<h1>KVC 特征测试报告</h1>
+<p class="src">报告主题：___　|　数据基线：bench_*.json / prefill.log / roce_*.csv　|　生成日期：___</p>
+
+<section id="sec-summary">
+<h2>一、结论区</h2>
+
+<div class="card">
+<h3>结论 1｜（一句话结论）</h3>
+<div class="kpis">
+<div class="kpi"><div class="num">0.00ms</div><div class="label">指标 A（口径：___）</div></div>
+<div class="kpi"><div class="num">0.00GB</div><div class="label">指标 B（口径：___）</div></div>
+</div>
+<p>正文：一段话讲清结论与适用条件，数字一律带出处。</p>
+<table>
+<tr><th>项</th><th>数值</th><th>出处</th></tr>
+<tr><td>示例项</td><td>0.00GB</td><td>见 C-2</td></tr>
+</table>
+<div class="note">口径注：〔方向注 / 窗口注 / 粒度注 / 口径差注，按需组合〕</div>
+<p class="src">src: path/to/raw_data.json</p>
+</div>
+
+</section>
+
+<section id="evid" class="evid">
+<h2>证据区（原文摘录，数字照抄不改写）</h2>
+
+<h3 id="C-1">C-1｜（原始数据条目名）</h3>
+<p class="src">src: path/to/raw</p>
+
+<h3 id="C-2">C-2｜（原始数据条目名）</h3>
+<p class="src">src: path/to/raw</p>
+
+</section>
+
+<footer>
+<h2>修订记录（只追加，不删改历史行）</h2>
+<table>
+<tr><th>日期</th><th>动作</th><th>涉及章节</th></tr>
+<tr><td>___</td><td>初始骨架生成</td><td>全部</td></tr>
+</table>
+</footer>
+
+</body>
+</html>
