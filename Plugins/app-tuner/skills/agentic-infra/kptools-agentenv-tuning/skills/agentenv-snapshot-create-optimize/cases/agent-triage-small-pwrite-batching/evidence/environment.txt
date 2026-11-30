@@ -1,0 +1,15 @@
+# Synthetic fixture for case testing; not real environment data.
+collected_at_utc=2026-01-01T00:00:00Z
+os=Linux
+architecture=aarch64
+kernel=6.8.0-142-fixture.aarch64
+hostname=fixture-host-07
+collector_uid=1000
+boot_id=fixture-boot-id-0008
+declared_role=host
+role_verified=false
+distro=Ubuntu 24.04 (fixture)
+agentenv_source_commit=eb9d335 (fixture)
+work_dir_fs=ext4 (/dev/mapper/ubuntu--vg-root, NVMe SSD)
+numa_binding=node3 (fixture)
+Feature availability and performance require separate verification.

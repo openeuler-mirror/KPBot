@@ -1,6 +1,6 @@
 ---
 name: kptools-agentenv-tuning
-description: AgentENV 沙箱的内核适配、性能调优与链路导出入口。当用户提到 AgentENV、ublk 功能使能、沙箱并发恢复、ARM Pvspinlock、CONFIG_HZ、快照创建慢或批量落盘吞吐差（ext4/XFS 写入路径）、DVMBM/TLBI 广播范围、UnixBench 并发线性度，或需要把 create/pause/resume profiling 导出 Chrome Trace/Perfetto 时使用。收集 Host/Guest 环境证据，按问题选择已安装的专项 Skill，在项目实际负载下验证。
+description: AgentENV 沙箱的内核适配、性能调优与链路导出入口。当用户提到 AgentENV、ublk 功能使能、沙箱并发恢复、ARM Pvspinlock、CONFIG_HZ、快照创建慢或批量落盘吞吐差（ext4/XFS 写入路径）、snapshot_creation 写路径 32 KiB 小粒度 pwrite/process_vm_readv 海量调用（LSMT 写缓冲批量化）、DVMBM/TLBI 广播范围、UnixBench 并发线性度，或需要把 create/pause/resume profiling 导出 Chrome Trace/Perfetto 时使用。收集 Host/Guest 环境证据，按问题选择已安装的专项 Skill，在项目实际负载下验证。
 ---
 
 # AgentENV 内核适配与性能调优
@@ -71,6 +71,7 @@ bash scripts/collect_environment.sh --output /absolute/path/to/new-evidence --ro
 | 恢复路径锁竞争、调度等待或尾延迟 | `agentenv-kernel-hz` | 当前与候选 HZ 配置对照 |
 | 快照创建慢、批量落盘写入吞吐差 | `agentenv-snapshot-fs` | work_dir 写入路径档位与 XFS 迁移对照 |
 | create/pause/resume 链路导出 Chrome Trace、Perfetto 时间线 | `agentenv-chrome-trace` | validation 完整的 chain-summary 与事件结构检查 |
+| snapshot_creation 写路径小粒度调用海量（strace 数万次 32 KiB pwrite/process_vm_readv）、要求代码级批量化 | `agentenv-snapshot-create-optimize` | strace 计数确认批量化 + 补丁前后 A/B 墙钟对照 |
 | DVMBM/TLBI 范围广播、进程创建负载并发扩展问题 | `agentenv-cluster-tlbi` | 核对开关、位图策略与布局 |
 
 读取命中的专项文件后按其流程执行。仅出现关键词时先诊断，不直接实施。
@@ -84,6 +85,10 @@ bash scripts/collect_environment.sh --output /absolute/path/to/new-evidence --ro
 - HZ：固定其余配置，比较当前配置与实际内核支持的候选配置。
 - snapshot-fs：固定 AgentENV 版本与负载口径，仅变更 `work_dir` 指向
   （ext4 → XFS）做 A/B；微基准与 folio 构成先确认档位，再测端到端收益。
+- snapshot-create：固定源码基线与负载口径，仅切换 optim-snapcrea-01 补丁
+  应用前后的构建产物做 A/B；strace 计数先确认批量化生效（pwrite64 调用次数比
+  优化前/优化后 ≥20×、优化后 ≥99% 为 1 MiB），再测三变体 pause 墙钟与
+  snapshot_resume 回归。
 - TLBI：核实 DVMBM 实现及策略，分别控制功能开关、CPU 布局和位图更新方式，
   避免将绑定效果计入机制收益；负载准备和线性度口径按已安装的 TLBI 专项文档执行。
 

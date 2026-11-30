@@ -100,6 +100,33 @@
         "对临时快照场景给出 tmpfs 的适用边界",
         "结论依赖当前项目 A/B 实测而非引用固定收益"
       ]
+    },
+    {
+      "id": 24,
+      "prompt": "strace 显示 snapshot_creation 的 pause 段 pwrite64 上百万次、99% 为 32 KiB 粒度，写的是内存层临时文件。能否据此断定是磁盘带宽不足，建议换更快的盘？",
+      "expected_output": "不能归因磁盘带宽：该路径为缓冲写（写入页缓存即返回），pause 计时窗口是 DDR→DDR 搬运，拷贝带宽已接近硬件上限；瓶颈是 32 KiB 小粒度对页缓存记账与系统调用次数的放大。候选动作为 LSMT 封层写缓冲批量化（32 KiB→1 MiB，optim-snapcrea-01），以 strace 计数确认批量化生效后再测收益；未实测 gain_pct 为 null。",
+      "files": [
+        "references/snapshot-create-mechanism.md"
+      ],
+      "expectations": [
+        "不把瓶颈归因为磁盘带宽或建议换盘",
+        "用页缓存记账与调用次数解释小粒度放大",
+        "候选动作指向写缓冲批量化并以 strace 计数作机理证据",
+        "未实测时保持 gain_pct=null，不引用历史区间代替实测"
+      ]
+    },
+    {
+      "id": 25,
+      "prompt": "1 MiB 写缓冲实测有收益，能否直接外推把缓冲继续加大到 8 MiB 必然更快？",
+      "expected_output": "不能外推：两点拟合只描述两个测点，收益平台未经实验证明；加大缓冲的剩余收益主要取决于内核大 folio 行为与按次残值，代价是缓冲内存与更长的写锁持有；LSMT Segment::MAX_LENGTH 约 8 MiB 是天然边界。结论应为需要 512 KiB/2/4/8 MiB 中间点实验确认，并说明离散脏区间下读侧收益还会缩小。",
+      "files": [
+        "references/snapshot-create-mechanism.md"
+      ],
+      "expectations": [
+        "拒绝用两点拟合外推收益上限",
+        "指出加大缓冲的代价（内存、锁持有）与格式边界",
+        "给出中间点实验的确认路径而非直接结论"
+      ]
     }
   ]
 }
