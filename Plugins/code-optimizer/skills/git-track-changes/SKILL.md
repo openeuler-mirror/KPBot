@@ -170,7 +170,10 @@ git rm --cached <file>   # 只移出暂存区，保留本地文件
 
 ## 6. 与其他 skill 的协作
 
-- 仓库已配置 openwiki（存在 `.openwiki-link.json` 或 AGENTS.md/CLAUDE.md 含同步契约区块）→ commit 后**必须**经 `openwiki-sync` 完成 wiki 联动，不得只提交代码仓。
+- 仓库已配置 openwiki（存在 `.openwiki-link.json` 或 AGENTS.md/CLAUDE.md 含同步契约区块）→ commit 后的 wiki 联动**先过授权门，再执行**：`openwiki-sync` 会向关联的 wiki 远端 执行 SYNC push，属于外部发布，受第 5 节"不 push（除非用户明确要求）"同级约束——仅授权本地 git 留痕的用户不得被隐式触发外部发布。
+  - 执行前核实用户授权是否覆盖**该 wiki 远端**与**本次发布**（用户明确同意向该远端发布，或其授权范围明确包含 wiki 同步）；
+  - 已授权 → commit 后经 `openwiki-sync` 完成 wiki 联动，不得只提交代码仓；
+  - 未授权或存疑 → 不触发 `openwiki-sync` 推送，交付本地提交结果，并在第 7 节输出中以 `wiki_pending_sync` 把该 wiki 标记为待同步，待用户授权后统一同步。
 - `prepare-project` 等优化流水线 skill 在改码前做的是父状态只读记录（staged/unstaged/untracked 快照），本 skill 是会话改动的主动记录，二者互补不冲突。
 - `fix-code`、`compiler-flag-tuning`、`verify-optimization` 等流水线 skill 声明"不做 git 操作"，且其提交受显式门控（完整验收 / CLI Deliver 之后由协调者精确提交）。本 skill **不代为提交、不绕过门控**：仅维护待提交清单与每个文件的判定理由；提交由上层协调者在 Deliver/验收门控通过后统一执行。本 skill 在流水线场景下的职责收敛为——新文件跟踪/gitignore 判定、待提交清单维护，并在门控通过后响应协调者的提交指令。
 
@@ -210,6 +213,7 @@ git rm --cached <file>   # 只移出暂存区，保留本地文件
   "gitignore_added": ["build/", "*.log"],
   "secrets_blocked": [".env"],
   "migrated": {"target_branch": "master", "commit": "def5678", "squashed_from": ["abc1234", "bcd2345"]},
+  "wiki_pending_sync": ["openwiki/<repo> (未获用户对该 wiki 远端的发布授权，待授权后同步)"],
   "uncommitted_leftover": ["path/to/file (原因)"]
 }
 ```
