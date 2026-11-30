@@ -1,6 +1,7 @@
 # AgentENV 技能包
 
-AgentENV 沙箱在 openEuler/ARM 上的功能适配和性能调优，独立组织在
+AgentENV 沙箱在 openEuler/ARM 上的功能适配、性能调优，以及 create/pause/resume
+链路 Chrome Trace 导出，独立组织在
 `Plugins/app-tuner/skills/agentic-infra/kptools-agentenv-tuning/`，包含一个入口及按需安装的专项 Skill。
 入口 `SKILL.md` 的 name 统一为 `kptools-agentenv-tuning`，不改各专项的名称。
 
@@ -9,7 +10,11 @@ kptools-agentenv-tuning/
 ├── SKILL.md
 ├── references/validation.md
 ├── references/optimization-process.md
+├── references/chrome-trace.md
 ├── scripts/collect_environment.sh
+├── scripts/export_chrome_trace.py
+├── scripts/run_chrome_trace_contract.py
+├── cases/chrome-trace-contract/
 ├── evals/evals.json
 └── skills/                    # 实际安装的专项 Skill
 ```
@@ -40,7 +45,8 @@ bash install.sh project opencode /path/to/project
 
 安装器已支持 `skills/<package>/skills/<skill>/SKILL.md`。
 安装后入口和实际存在的专项 Skill 均有独立入口，专项 Skill 的共享 `references/` 和 `scripts/`
-通过安装器链接到技能包资源。直接使用插件时，从 `kptools-agentenv-tuning` 入口
+通过安装器链接到技能包资源。Chrome Trace 自检通过 `scripts/run_chrome_trace_contract.py`
+定位包内 `cases/`，不依赖额外的安装器链接。直接使用插件时，从 `kptools-agentenv-tuning` 入口
 按相对路径读取专项文件。
 
 示例：
@@ -53,6 +59,9 @@ bash install.sh project opencode /path/to/project
 
 > 用 agentenv-snapshot-fs 判断快照创建慢是否为写入路径档位问题，
 > 并给出 work_dir 迁移 XFS 的方案与验证步骤。
+
+> 用 agentenv-chrome-trace 把 1650 和 zen5 的 chain-summary.json 合并导出为
+> Perfetto 可以导入的 Chrome Trace，保留 create/pause/resume 生命周期连线。
 
 专项 Skill 可在实际安装后按其名称独立调用；入口不会把未安装的专项当作可用能力。
 
