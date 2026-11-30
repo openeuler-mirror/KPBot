@@ -137,6 +137,8 @@ ENV_CHECK_STUB = textwrap.dedent('''\
                 status, detail, nxt = 'disabled', 'goal=native does not need it', ''
             else:
                 status, detail, nxt = 'ok', '%s ok (stub)' % name, 'ready: %s (stub)' % name
+                if name == 'flink-dist' and os.environ.get('SETUP_STUB_FLINK_DIST_DETAIL'):
+                    detail = nxt = os.environ['SETUP_STUB_FLINK_DIST_DETAIL']
                 if skill in missing_skills:
                     status = 'missing'
                     detail = '%s is not installed next to this skill' % skill
@@ -193,6 +195,20 @@ import time
 SKILL = {skill!r}
 TAG = {tag!r}
 
+if TAG == 'switch' and sys.argv[1] == 'plan' and '--to' in sys.argv and sys.argv[sys.argv.index('--to') + 1] == 'gfv':
+    # the backup probe setup asks before scheduling a rebuild: read-only, logged
+    # under its own tag so it never counts as the switch step having run
+    log = os.environ.get('SETUP_STUB_LOG')
+    ok = os.environ.get('SETUP_STUB_SWITCH_BACKUP_OK') == '1'
+    if log:
+        with open(log, 'a', encoding='utf-8') as fh:
+            fh.write(json.dumps({{'stub': 'switch-backup-probe', 'argv': sys.argv[1:]}}) + '\\n')
+    print(json.dumps({{'flink_velox_cluster_switch_result': {{
+        'success': ok, 'command': 'plan', 'to': 'gfv',
+        'steps': [{{'name': 'jars', 'status': 'todo' if ok else 'blocked', 'detail': 'stub'}}],
+        'changes': [], 'next_step': 'stub backup restorable' if ok else 'stub backup incomplete',
+        'error_message': '' if ok else 'blocked: stub backup incomplete'}}}}))
+    sys.exit(0 if ok else 1)
 log = os.environ.get('SETUP_STUB_LOG')
 if log:
     with open(log, 'a', encoding='utf-8') as fh:
@@ -794,6 +810,159 @@ class SetupContractCase(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         self.assertTrue((self.project / 'inside.json').is_file())
 
+    # --- 9b: the chain and the hand-off are bound to the installation the diagnosis verified
+    def test_runtime_install_targets_the_verified_installation(self):
+        # --prefix is derived from the home the diagnosis looked at, explicit or
+        # not: an installer repairing another installation would leave the gap
+        # in place (no progress) and change a Flink nobody asked about
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--flink-home', '/data/flink'],
+                                      switches={'SETUP_STUB_ROUND1': 'fail:flink-dist'})
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        cmd = payload[KEY]['steps'][0]['command']
+        self.assertIn('--prefix /data ', cmd)
+        self.assertNotIn('--flink-home', cmd)
+        self.assertIn('install target: /data/flink (the diagnosed Flink home)', payload[KEY]['steps'][0]['why'])
+        # no explicit home, the nexmark gap: the one the flink-dist check verified
+        # (its contract text, passed through by env-check) still binds the target
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--nexmark-home', '/opt/nexmark'], switches={
+            'SETUP_STUB_ROUND1': 'fail:nexmark',
+            'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at /usr/local/flink'})
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(payload[KEY]['steps'][0]['skill'], 'flink-velox-runtime-install')
+        self.assertIn('--prefix /usr/local', payload[KEY]['steps'][0]['command'])
+        # the flink check failing with no explicit home names no path: the
+        # installer's default it is, and the step says so
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'], switches={'SETUP_STUB_ROUND1': 'fail:flink-dist'})
+        self.assertNotIn('--prefix', payload[KEY]['steps'][0]['command'])
+        self.assertIn("install target: the installer's default prefix (/opt)", payload[KEY]['steps'][0]['why'])
+
+    def test_an_unrepresentable_flink_home_blocks_before_runtime_install(self):
+        # the installer creates <prefix>/flink-<version>/ + <prefix>/flink and can
+        # target nothing else: a home of another shape is blocked before the step
+        # is even listed, and apply runs nothing on the way to it
+        self.build_tree()
+        record = self.approve(['--for', 'performance-verify', '--flink-home', '/data/flink-1.19.2'],
+                              {'SETUP_STUB_ROUND1': 'fail:jdk'})
+        self.assertEqual([x['skill'] for x in record['steps']], ['flink-velox-build-env-prepare'])
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--flink-home', '/data/flink-1.19.2'],
+                                      switches={'SETUP_STUB_ROUND1': 'fail:flink-dist'})
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertEqual(r['steps'], [])
+        self.assertIn('runtime-install installs <prefix>/flink-<version>/ and the <prefix>/flink symlink', r['error_message'])
+        self.assertIn('cannot target the Flink home /data/flink-1.19.2', r['error_message'])
+        self.assertIn('point --flink-home at <prefix>/flink', r['next_step'])
+        # the machine moved on a plan that listed only build-env-prepare: the
+        # flink gap appeared, and the home cannot be repaired by the installer
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--plan', self.PLAN,
+                                       '--for', 'performance-verify', '--flink-home', '/data/flink-1.19.2'],
+                                      switches={'SETUP_STUB_ROUND1': 'fail:flink-dist'})
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn('incomplete chain: flink-velox-runtime-install installs', payload[KEY]['error_message'])
+        self.assertEqual([c['stub'] for c in self.calls()], ['env-check'])  # nothing ran
+
+    def test_an_existing_restorable_backup_skips_the_rebuild(self):
+        # after a first e2e setup the set sits in <lib>.gfv-backup: rebuilding
+        # would redeploy same-named jars next to it and the switch back to
+        # native would refuse — the backup is asked first, read-only, through
+        # the switch's own plan, and reused when it can restore a complete set
+        home = self.base / 'flink-home'
+        home.mkdir()
+        backup = home / 'lib.gfv-backup'
+        detail = {'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % home}
+        # no backup at all (the first run): rebuild, and no probe spent
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'], switches={'SETUP_STUB_ROUND1': 'all-green,lib=native', **detail})
+        self.assertEqual([x['skill'] for x in payload[KEY]['steps']],
+                         ['flink-velox-stack-build', 'flink-velox-cluster-switch'])
+        self.assertEqual(self.calls('switch-backup-probe'), [])
+        self.assertFalse(payload[KEY]['ready'])
+        # a restorable backup: no stack-build, no switch (lib is native), ready
+        backup.mkdir()
+        (backup / 'gluten-flink-runtime-1.19.2.jar').write_text('jar', encoding='utf-8')
+        self.remove(self.capture)
+        switches = {'SETUP_STUB_ROUND1': 'all-green,lib=native', 'SETUP_STUB_SWITCH_BACKUP_OK': '1', **detail}
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'], switches=switches)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        r = payload[KEY]
+        self.assertEqual(r['steps'], [])
+        self.assertTrue(r['ready'])
+        probe = self.calls('switch-backup-probe')
+        self.assertEqual(len(probe), 1)
+        self.assertEqual(probe[0]['argv'], ['plan', '--to', 'gfv', '--json', '--flink-home', str(home)])
+        self.assertEqual(self.calls('stack'), [])
+        self.assertEqual(self.calls('switch'), [])  # the probe is not the switch step
+        # a backup the switch cannot move back whole: a rebuild on top of it
+        # would clash on the switch back — blocked before it is even listed,
+        # with the switch's own words
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'], switches={
+            'SETUP_STUB_ROUND1': 'all-green,lib=native', 'SETUP_STUB_SWITCH_BACKUP_OK': '0', **detail})
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(payload[KEY]['steps'], [])
+        self.assertIn('backup beside lib cannot be moved back as a complete set (blocked: stub backup incomplete)',
+                      payload[KEY]['error_message'])
+        self.assertIn('complete or clean %s by hand' % backup, payload[KEY]['next_step'])
+        self.assertEqual(self.calls('stack'), [])
+        # apply stops the same way, before the rebuild, with an approved record
+        # that listed one (the backup appeared after the plan was approved)
+        shutil.rmtree(backup)
+        self.remove(self.capture)
+        record = self.approve(['--for', 'e2e-verify'], {'SETUP_STUB_ROUND1': 'all-green,lib=native', **detail})
+        self.assertEqual([x['skill'] for x in record['steps']], ['flink-velox-stack-build', 'flink-velox-cluster-switch'])
+        backup.mkdir()
+        (backup / 'gluten-flink-runtime-1.19.2.jar').write_text('jar', encoding='utf-8')
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--plan', self.PLAN, '--for', 'e2e-verify'], switches={
+            'SETUP_STUB_ROUND1': 'all-green,lib=native', 'SETUP_STUB_SWITCH_BACKUP_OK': '0', **detail})
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(payload[KEY]['steps'], [])
+        self.assertIn('incomplete chain: the GlutenFlink backup beside lib cannot be moved back', payload[KEY]['error_message'])
+        self.assertEqual(self.calls('stack'), [])
+        # lib already holds the GlutenFlink set: nothing to rebuild, no probe asked
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'], switches={
+            'SETUP_STUB_ROUND1': 'all-green,lib=gfv', 'SETUP_STUB_SWITCH_BACKUP_OK': '1', **detail})
+        self.assertEqual(self.calls('switch-backup-probe'), [])
+        self.assertEqual([x['skill'] for x in payload[KEY]['steps']], ['flink-velox-cluster-switch'])
+        # and the probe is bound to an explicit --flink-home
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify', '--flink-home', '/p/flink'],
+                                      switches={'SETUP_STUB_ROUND1': 'all-green,lib=native',
+                                                'SETUP_STUB_SWITCH_BACKUP_OK': '1', **detail})
+        self.assertEqual(self.calls('switch-backup-probe'), [])  # /p/flink has no backup dir: not asked
+
+    def test_handoff_carries_the_flink_home_the_diagnosis_verified(self):
+        # without --flink-home the checks still found a Flink; the hand-off must
+        # name that very installation, or run-sql.sh / the switch / the
+        # benchmark fall back on their own discovery from another shell
+        home = self.base / 'flink-home'
+        (home / 'lib.gfv-backup').mkdir(parents=True)
+        (home / 'lib.gfv-backup' / 'gluten-flink-runtime-1.19.2.jar').write_text('jar', encoding='utf-8')
+        detail = {'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % home}
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'], switches={'SETUP_STUB_ROUND1': 'all-green,lib=native',
+                                                                                 'SETUP_STUB_SWITCH_BACKUP_OK': '1', **detail})
+        self.assertTrue(payload[KEY]['ready'], proc.stdout + proc.stderr)
+        nxt = payload[KEY]['next_step']
+        self.assertIn('FLINK_HOME=%s bash' % home, nxt)
+        self.assertEqual(nxt.count('FLINK_HOME=%s bash' % home), 2)  # both run-sql sides
+        self.assertIn('apply --yes --to gfv --flink-home %s' % home, nxt)
+        self.capture.unlink()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'], switches={'SETUP_STUB_ROUND1': 'all-green', **detail})
+        self.assertTrue(payload[KEY]['ready'])
+        self.assertIn('performance_verify.py run --yes --flink-home %s' % home, payload[KEY]['next_step'])
+        # an explicit --flink-home is still the one named (the sole target rule)
+        self.capture.unlink()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--flink-home', '/p/flink'],
+                                      switches={'SETUP_STUB_ROUND1': 'all-green', **detail})
+        self.assertIn('run --yes --flink-home /p/flink', payload[KEY]['next_step'])
+        self.assertNotIn(str(home), payload[KEY]['next_step'])
+
     # --- 10: the key set is constant, the aborted shape included --------------
     def test_key_set_constant_including_refused_and_abort(self):
         self.build_tree()
@@ -916,13 +1085,13 @@ class SetupContractCase(unittest.TestCase):
     # --- 11: the locator pass-through ------------------------------------------
     def test_locator_passthrough(self):
         self.build_tree()
-        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--flink-home', '/fh',
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--flink-home', '/p/flink',
                                        '--nexmark-home', '/nh', '--repos-dir', '/rd'], switches={
             'SETUP_STUB_ROUND1': 'fail:jdk,fail:flink-dist,lib=gfv'})
         self.assertEqual(proc.returncode, 0)
         # the diagnosis got all three locators in its own CLI form
         self.assertEqual(self.calls('env-check')[0]['argv'],
-                         ['--goal', 'native', '--flink-home', '/fh', '--nexmark-home', '/nh',
+                         ['--goal', 'native', '--flink-home', '/p/flink', '--nexmark-home', '/nh',
                           '--repos-dir', '/rd', '--json'])
         # each install step got exactly the locators its own CLI takes
         cmds = {s['skill']: s['command'] for s in payload[KEY]['steps']}
@@ -932,20 +1101,21 @@ class SetupContractCase(unittest.TestCase):
         self.assertIn('--nexmark-home /nh', cmds['flink-velox-runtime-install'])
         self.assertIn('--repos-dir /rd', cmds['flink-velox-runtime-install'])
         self.assertNotIn('--flink-home', cmds['flink-velox-runtime-install'])
-        self.assertIn('--flink-home /fh', cmds['flink-velox-cluster-switch'])
+        self.assertIn('--prefix /p', cmds['flink-velox-runtime-install'])  # bound to the diagnosed installation
+        self.assertIn('--flink-home /p/flink', cmds['flink-velox-cluster-switch'])
         self.assertNotIn('--repos-dir', cmds['flink-velox-cluster-switch'])
         # the e2e goal: stack-build takes flink-home and repos-dir
         self.capture.unlink()  # a fresh log: the round switches below count from one
-        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify', '--flink-home', '/fh',
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify', '--flink-home', '/p/flink',
                                        '--nexmark-home', '/nh', '--repos-dir', '/rd'])
         cmds = {s['skill']: s['command'] for s in payload[KEY]['steps']}
-        self.assertIn('--flink-home /fh', cmds['flink-velox-stack-build'])
+        self.assertIn('--flink-home /p/flink', cmds['flink-velox-stack-build'])
         self.assertIn('--repos-dir /rd', cmds['flink-velox-stack-build'])
         self.assertNotIn('--nexmark-home', cmds['flink-velox-stack-build'])
         # apply passes them through to the executed subprocess, as CLI only
         self.capture.unlink()
         proc, payload = self.run_apply(['--for', 'performance-verify',
-                                       '--flink-home', '/fh', '--nexmark-home', '/nh',
+                                       '--flink-home', '/p/flink', '--nexmark-home', '/nh',
                                        '--repos-dir', '/rd'], switches={
             'SETUP_STUB_ROUND1': 'fail:jdk', 'SETUP_STUB_ROUND2': 'all-green'})
         self.assertEqual(proc.returncode, 0)
@@ -961,10 +1131,10 @@ class SetupContractCase(unittest.TestCase):
         self.assertIsNone(self.calls('env-check')[0]['FLINK_HOME'])
         # the e2e hand-off carries a pinned FLINK_HOME as the env prefix run-sql.sh reads
         self.capture.unlink()
-        proc, payload = self.run_apply(['--for', 'e2e-verify', '--flink-home', '/fh'], switches={
+        proc, payload = self.run_apply(['--for', 'e2e-verify', '--flink-home', '/p/flink'], switches={
             'SETUP_STUB_ROUND1': 'all-green,lib=gfv', 'SETUP_STUB_ROUND2': 'all-green'})
         self.assertEqual(proc.returncode, 0)
-        self.assertIn('FLINK_HOME=/fh bash', payload[KEY]['next_step'])
+        self.assertIn('FLINK_HOME=/p/flink bash', payload[KEY]['next_step'])
 
     # --- 12: the hand-off commands run exactly as printed ----------------------
     def test_handoff_commands_run_as_printed(self):

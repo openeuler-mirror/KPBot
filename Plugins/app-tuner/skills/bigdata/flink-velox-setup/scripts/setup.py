@@ -11,7 +11,13 @@ flink-velox-build-env-prepare apply --yes, flink / nexmark gaps become
 flink-velox-runtime-install apply --yes, a GlutenFlink set not confirmed in lib
 (e2e-verify only) becomes flink-velox-stack-build apply --yes, and a lib that is
 not the native build or a failing cluster group becomes flink-velox-cluster-switch
-apply --yes --to native — repairs first, the switch last. This skill only orders
+apply --yes --to native — repairs first, the switch last (a stack-build is
+not scheduled when the backup beside lib already holds a set the switch can
+restore, asked of the switch's own read-only plan). runtime-install's --prefix is
+bound to the installation the diagnosis looked at (an explicit --flink-home, else
+the home the flink check verified); a home the installer cannot represent is
+blocked before anything runs, and every hand-off command names that same home.
+This skill only orders
 and delegates: every step runs as a subprocess in its own session (python3
 <script> apply --yes --json, install timeout default 3600s), one that does not
 finish in time is killed as a whole process group — the dnf / mvn / git / flink
@@ -63,6 +69,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import shlex
 import signal
 import stat
@@ -278,11 +285,122 @@ def lib_build(d):
     return None
 
 
+RUNTIME_INSTALL = 'flink-velox-runtime-install'
+
+
+def flink_home_verified(d, opts):
+    """The Flink installation the diagnosis verified — the one every hand-off
+    and the install target are bound to. An explicit --flink-home is the sole
+    target by the family rule; otherwise the flink-dist check's own contract
+    text names it ('ready: Flink <version> at <path>'), which env-check passes
+    through verbatim as that check's detail. None when neither is known (the
+    flink check itself failing with no explicit home)."""
+    explicit = opts['locators'].get('flink-home')
+    if explicit is not None:
+        return explicit
+    c = check(d, 'flink-dist')
+    if c is None or c['status'] != 'ok':
+        return None
+    m = re.match(r'^ready: Flink \S+ at (.+?)(?: \(warnings above\))?$', c.get('detail') or '')
+    return m.group(1) if m else None
+
+
+def install_prefix(home):
+    """The --prefix flink-velox-runtime-install needs to install into <home>, or
+    None when the installer cannot represent that home: it creates
+    <prefix>/flink-<version>/ and the <prefix>/flink symlink, so the only home
+    it can ever target is a directory literally named flink."""
+    if not home:
+        return None
+    home = home.rstrip(os.sep) or os.sep
+    return os.path.dirname(home) if os.path.basename(home) == 'flink' else None
+
+
+def install_target_problem(home):
+    """Why runtime-install cannot fix the installation the diagnosis looks at,
+    or None — found before anything runs: a step that repaired another
+    installation would leave the gap in place (no progress) and the other
+    Flink changed."""
+    if home and install_prefix(home) is None:
+        return ('%s installs <prefix>/flink-<version>/ and the <prefix>/flink symlink; it '
+                'cannot target the Flink home %s — point --flink-home at <prefix>/flink (what '
+                'the installer creates), or install that directory by hand' % (RUNTIME_INSTALL, home))
+    return None
+
+
+BACKUP_DIRNAME = 'lib.gfv-backup'  # where flink-velox-cluster-switch banks the GlutenFlink set
+
+
+def backup_state(opts, home):
+    """('none' | 'restorable' | 'clash', note): what sits beside lib as
+    <home>/lib.gfv-backup. No jar there is 'none' (a rebuild is free). A backup
+    is judged by flink-velox-cluster-switch itself, read-only — its plan --to
+    gfv applies the completeness rule stack-build deploys by (components plus
+    runtime dependencies): 'restorable' when it would move the set back whole
+    (the rebuild is unnecessary, and redeploying next to it would make the
+    switch back to native refuse over same-named jars), 'clash' when it refuses
+    (incomplete or at odds with lib — a rebuilt set would meet those jars on
+    the switch back) with the switch's own words in the note."""
+    try:
+        entries = [n for n in os.listdir(os.path.join(home, BACKUP_DIRNAME)) if n.endswith('.jar')]
+    except OSError:
+        return 'none', ''
+    if not entries:
+        return 'none', ''
+    path = skill_path('flink-velox-cluster-switch')
+    if path is None:
+        return 'none', ''
+    argv = [sys.executable, path, 'plan', '--to', 'gfv', '--json', '--flink-home', home]
+    try:
+        proc = run_delegated(argv, opts['timeout'])
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        return 'clash', 'the switch\'s plan did not answer (%s)' % (getattr(exc, 'strerror', None) or exc)
+    try:
+        payload = json.loads(proc.stdout)
+        r = payload[next(k for k in payload if k.endswith('_result'))]
+    except (ValueError, StopIteration):
+        return 'clash', 'the switch\'s plan produced no result (exit %s)' % proc.returncode
+    if isinstance(r, dict) and r.get('success'):
+        return 'restorable', ''
+    return 'clash', (r.get('error_message') if isinstance(r, dict) else None) or 'the switch refuses to move it back'
+
+
+def assess_backup(d, opts, home, gfv_banked):
+    """Whether the GlutenFlink set counts as banked this round, and whether the
+    backup beside lib is in the way: banked when a switch of this run moved the
+    set into the backup, or when the backup already holds a restorable set (a
+    previous run's, or this run's before an interrupt). opts['backup_clash']
+    carries the switch's reason when the backup cannot be moved back — a
+    rebuild scheduled on top of it is blocked by the caller. Only asked when a
+    rebuild would otherwise be scheduled: lib not already the GlutenFlink build."""
+    opts['backup_clash'] = None
+    if gfv_banked or opts['for_'] != 'e2e-verify' or lib_build(d) == 'gfv' or not home:
+        return gfv_banked
+    state, note = backup_state(opts, home)
+    if state == 'restorable':
+        return True
+    if state == 'clash':
+        opts['backup_clash'] = note
+    return gfv_banked
+
+
+def backup_clash_problem(opts, home):
+    if not opts.get('backup_clash'):
+        return None
+    return ('the GlutenFlink backup beside lib cannot be moved back as a complete set (%s), and a '
+            'rebuilt set would clash with it on the switch back to native — complete or clean %s '
+            'by hand, then rerun plan' % (opts['backup_clash'], os.path.join(home, BACKUP_DIRNAME)))
+
+
 # --- the translation: diagnosis gaps -> the install family's own commands -----
 def gap_list(d, opts, gfv_banked):
     """The pending gaps in chain order (repairs first, the switch last), each
     with its install-family step and the reason. An empty list is the goal
-    state: the diagnosis green and on the native build."""
+    state: the diagnosis green and on the native build. runtime-install's step
+    says where it will install: bound to the diagnosed home when one is known
+    (explicit --flink-home, or the one the flink check verified), the
+    installer's default prefix otherwise — the flink check failing with no
+    explicit home names no path env-check passes on."""
     gaps = []
     prep = [c for g in ('build_env', 'repos', 'java') for c in failed(group_checks(d, g))]
     if prep:
@@ -292,9 +410,15 @@ def gap_list(d, opts, gfv_banked):
     runtime = failed(group_checks(d, 'flink')) + \
         [c for c in group_checks(d, 'cluster') if c['name'] == 'nexmark' and c['status'] == 'fail']
     if runtime:
-        gaps.append({'skill': 'flink-velox-runtime-install', 'extra': [],
-                     'why': 'the flink side reports gaps: ' + '; '.join(
-                         cut('%s: %s' % (c['name'], c.get('detail')), 120) for c in runtime[:3])})
+        why = 'the flink side reports gaps: ' + '; '.join(
+            cut('%s: %s' % (c['name'], c.get('detail')), 120) for c in runtime[:3])
+        if install_prefix(opts.get('home')) is None:
+            why += ('; install target: the installer\'s default prefix (/opt) — no --flink-home was given '
+                    'and the flink check named no verified home; pass --flink-home <prefix>/flink to bind '
+                    'the install to that installation')
+        else:
+            why += '; install target: %s (the diagnosed Flink home)' % opts['home']
+        gaps.append({'skill': RUNTIME_INSTALL, 'extra': [], 'why': why})
     stack_needed = opts['for_'] == 'e2e-verify' and not gfv_banked and lib_build(d) != 'gfv'
     if stack_needed:
         lib = check(d, 'lib-state')
@@ -316,21 +440,31 @@ def gap_list(d, opts, gfv_banked):
     return gaps
 
 
-def step_argv(skill, extra, opts, path):
-    argv = [sys.executable, path, 'apply', '--yes'] + list(extra)
+def step_locator_args(skill, opts):
+    """The locator flags a delegated skill takes, in its own CLI form: the ones
+    the user passed, plus — for runtime-install only — the install target bound
+    to the installation the diagnosis verified (--prefix <parent of the home>;
+    an unrepresentable home is blocked before the step is built)."""
+    args = []
     for flag in LOCATORS.get(skill, ()):
         value = opts['locators'].get(flag)
         if value is not None:
-            argv += ['--' + flag, value]
-    return argv + ['--json']
+            args += ['--' + flag, value]
+    if skill == RUNTIME_INSTALL and install_target_problem(opts.get('home')) is None:
+        prefix = install_prefix(opts.get('home'))
+        if prefix is not None:
+            args += ['--prefix', prefix]
+    return args
+
+
+def step_argv(skill, extra, opts, path):
+    return [sys.executable, path, 'apply', '--yes'] + list(extra) \
+        + step_locator_args(skill, opts) + ['--json']
 
 
 def step_command(skill, extra, opts, path):
     parts = ['python3', shlex.quote(path), 'apply', '--yes'] + list(extra)
-    for flag in LOCATORS.get(skill, ()):
-        value = opts['locators'].get(flag)
-        if value is not None:
-            parts += ['--' + flag, shlex.quote(value)]
+    parts += [shlex.quote(a) for a in step_locator_args(skill, opts)]
     parts.append('--json')
     return ' '.join(parts)
 
@@ -362,10 +496,14 @@ def apply_command(opts):
 
 
 # --- the terminal hand-off: the downstream skill's own command ---------------
-def handoff(opts):
+def handoff(opts, home):
     """The command(s) the goal hands over to once the environment is ready, or a
-    work order for the missing downstream skill. run-sql.sh reads FLINK_HOME from
-    the environment, so a pinned locator travels as an env prefix."""
+    work order for the missing downstream skill. Every command names the Flink
+    installation the diagnosis verified (home): run-sql.sh reads FLINK_HOME from
+    the environment, so it travels as an env prefix; the mid-run switch and the
+    benchmark take --flink-home. Without it the hand-off would lean on each
+    skill's own discovery — which, from another shell or without the env var,
+    is not the installation that was just verified."""
     if opts['for_'] == 'performance-verify':
         path = skill_path('flink-velox-performance-verify')
         if path is None:
@@ -376,6 +514,8 @@ def handoff(opts):
             value = opts['locators'].get(flag)
             if value is not None:
                 parts += ['--' + flag, shlex.quote(value)]
+        if home is not None and opts['locators'].get('flink-home') is None:
+            parts += ['--flink-home', shlex.quote(home)]
         return 'goal performance-verify is ready: run the benchmark: ' + ' '.join(parts)
     missing = [s for s, p in (('flink-velox-e2e-verify', skill_path('flink-velox-e2e-verify')),
                                ('changelog-diff', skill_path('changelog-diff')),
@@ -387,13 +527,11 @@ def handoff(opts):
     run_sql = skill_path('flink-velox-e2e-verify')
     diff = skill_path('changelog-diff')
     switch = skill_path('flink-velox-cluster-switch')
-    env = ('FLINK_HOME=%s ' % shlex.quote(opts['locators']['flink-home'])
-           if opts['locators'].get('flink-home') is not None else '')
+    env = 'FLINK_HOME=%s ' % shlex.quote(home) if home is not None else ''
     cmd_native = env + 'bash %s native e2e/sql/NNN_intent.sql e2e/out/NNN_intent.native.out' % shlex.quote(run_sql)
     cmd_switch = 'python3 %s apply --yes --to gfv%s' % (
         shlex.quote(switch),
-        (' --flink-home ' + shlex.quote(opts['locators']['flink-home']))
-        if opts['locators'].get('flink-home') is not None else '')
+        (' --flink-home ' + shlex.quote(home)) if home is not None else '')
     cmd_gfv = env + 'bash %s gfv e2e/sql/NNN_intent.sql e2e/out/NNN_intent.gfv.out' % shlex.quote(run_sql)
     cmd_diff = 'python3 %s e2e/out/NNN_intent.native.out e2e/out/NNN_intent.gfv.out' % shlex.quote(diff)
     return ('goal e2e-verify is ready (the native side runs first): %s; after the native side '
@@ -446,9 +584,19 @@ def run_plan(opts):
                       % (', '.join(c['skill'] for c in missing), plan_command(opts)),
                       'not verified: %d check skill(s) not installed: %s'
                       % (len(missing), ', '.join(c['skill'] for c in missing)), False), 1
+    home = flink_home_verified(d, opts)
+    opts['home'] = home  # the install target of a runtime-install step reads it off the options record
+    banked = assess_backup(d, opts, home, False)
     steps, blocked = [], None
-    for gap in gap_list(d, opts, False):
+    for gap in gap_list(d, opts, banked):
         skill = gap['skill']
+        if skill == 'flink-velox-stack-build' and backup_clash_problem(opts, home):
+            blocked = backup_clash_problem(opts, home)  # a rebuild on top of a backup in the way
+            break
+        if skill == RUNTIME_INSTALL:
+            blocked = install_target_problem(home)  # the installer cannot repair this home: say so
+            if blocked:
+                break
         path = skill_path(skill)
         if path is None:
             blocked = missing_skill_note(skill)
@@ -459,18 +607,18 @@ def run_plan(opts):
         return result(opts, 'plan', False, d, steps, [],
                       '%s, then rerun %s' % (blocked, plan_command(opts)),
                       'incomplete chain: ' + blocked, False), 1
-    ready = ready_state(d, opts, False)
+    ready = ready_state(d, opts, banked)
     if ready:
-        next_step, error = handoff(opts), ''
+        next_step, error = handoff(opts, home), ''
     elif opts['out']:
         next_step = ('run %s to execute exactly the chain recorded above (--yes-chain consents to the '
                      'chain the plan record lists; apply never runs a step outside it); when the goal '
-                     'is ready, the hand-off is: %s' % (apply_command(opts), handoff(opts)))
+                     'is ready, the hand-off is: %s' % (apply_command(opts), handoff(opts, home)))
     else:
         next_step = ('run %s to record this chain for approval and show it to the user, then run %s '
                      '(--yes-chain consents to the chain the plan record lists; apply never runs a '
                      'step outside it); when the goal is ready, the hand-off is: %s'
-                     % (plan_command(opts), apply_command(opts), handoff(opts)))
+                     % (plan_command(opts), apply_command(opts), handoff(opts, home)))
     error = '' if ready else 'the goal is not ready: %d step(s) in the chain' % len(steps)
     return result(opts, 'plan', True, d, steps, [], next_step, error, ready), 0
 
@@ -495,6 +643,7 @@ def run_apply(opts):
     steps, changes = [], []
     d = empty_digest(GOALS[opts['for_']])
     gfv_banked = False
+    banked = False
     consented = opts['consented']  # the approved plan's chain: the only steps that may run
     try:
         while True:
@@ -506,11 +655,22 @@ def run_apply(opts):
                               % (', '.join(c['skill'] for c in missing), apply_command(opts)),
                               'not verified: %d check skill(s) not installed: %s'
                               % (len(missing), ', '.join(c['skill'] for c in missing)), False), 1
-            gaps = gap_list(d, opts, gfv_banked)
+            home = flink_home_verified(d, opts)
+            opts['home'] = home
+            banked = assess_backup(d, opts, home, gfv_banked)
+            gaps = gap_list(d, opts, banked)
             if not gaps:
                 break
             gap = gaps[0]
             skill = gap['skill']
+            if skill == 'flink-velox-stack-build' and backup_clash_problem(opts, home):
+                return result(opts, 'apply', False, d, steps, changes,
+                              '%s, then rerun %s' % (backup_clash_problem(opts, home), plan_command(opts, overwrite=True)),
+                              'incomplete chain: ' + backup_clash_problem(opts, home), False), 1
+            if skill == RUNTIME_INSTALL and install_target_problem(home):
+                return result(opts, 'apply', False, d, steps, changes,
+                              '%s, then rerun %s' % (install_target_problem(home), plan_command(opts, overwrite=True)),
+                              'incomplete chain: ' + install_target_problem(home), False), 1
             if skill not in consented:
                 return result(opts, 'apply', False, d, steps, changes,
                               'a step outside the approved plan is now needed: %s — the machine changed '
@@ -584,8 +744,8 @@ def run_apply(opts):
                       'resumes where it stopped' % apply_command(opts),
                       'tool aborted: interrupted — the step running at that moment was killed as a '
                       'whole process group', False), 2
-    ready = ready_state(d, opts, gfv_banked)
-    next_step = handoff(opts) if ready else \
+    ready = ready_state(d, opts, gfv_banked or banked)
+    next_step = handoff(opts, opts.get('home')) if ready else \
         'the goal is still not ready (%s); fix it, then rerun %s' % (
             d['next_step'], apply_command(opts))
     error = '' if ready else 'the final diagnosis is not the goal state'

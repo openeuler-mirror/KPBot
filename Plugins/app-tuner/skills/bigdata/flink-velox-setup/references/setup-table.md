@@ -10,7 +10,7 @@
 | `performance-verify` | `--goal native`（构建侧 4 项 disabled，jdk 按 native 口径 8/11/17） | 最新诊断全绿且 lib 为 native（不编译、不需要 GlutenFlink 集） | `python3 <abs>/performance_verify.py run --yes [--flink-home …] [--nexmark-home …]` |
 | `e2e-verify` | `--goal build`（全 9 项，jdk 要 17） | 最新诊断全绿、lib 为 native（双跑先跑原生侧）、GlutenFlink 集已存入 `<lib>.gfv-backup/`（由本运行跑过的 `cluster-switch --to native` 存入） | 原生侧 `bash <abs>/run-sql.sh native …` → 中段经用户同意 `cluster-switch apply --yes --to gfv` → `bash <abs>/run-sql.sh gfv …` → `python3 <abs>/changelog_diff.py …` |
 
-交棒命令一律带解释器+绝对路径照抄可跑；e2e 侧 `NNN_intent` 为用例名占位（按 flink-velox-e2e-verify 的项目根 `e2e/` 证据树约定替换）；`run-sql.sh` 读环境变量 FLINK_HOME，用户固定过 `--flink-home` 时交棒命令带 `FLINK_HOME=… ` 前缀。
+交棒命令一律带解释器+绝对路径照抄可跑；e2e 侧 `NNN_intent` 为用例名占位（按 flink-velox-e2e-verify 的项目根 `e2e/` 证据树约定替换）；`run-sql.sh` 读环境变量 FLINK_HOME，交棒命令带 `FLINK_HOME=… ` 前缀、切栈与 performance-verify 带 `--flink-home`——值是诊断验证过的 Flink home（显式 `--flink-home`，否则 flink-dist 契约文本里的路径）。
 
 ## 2. 组→步骤翻译（诊断缺口 → 安装家族各自的命令）
 
@@ -19,7 +19,7 @@
 | 诊断信号（第一层 groups） | 链上步骤 | 判据说明 |
 |---|---|---|
 | build_env / repos / java 任一组有 fail | `flink-velox-build-env-prepare apply --yes` | 工具链、构建工具、C++ 依赖、源码仓、JDK 都归它装（与第一层工单路由一致） |
-| flink 组 fail，或 cluster 组的 nexmark 检查 fail | `flink-velox-runtime-install apply --yes` | Flink 发行版与 nexmark 运行树都归它装 |
+| flink 组 fail，或 cluster 组的 nexmark 检查 fail | `flink-velox-runtime-install apply --yes --prefix <父目录>` | Flink 发行版与 nexmark 运行树都归它装。**安装目标绑定诊断目标**：`--prefix` 取显式 `--flink-home` 或 flink-dist 验证过的 home（契约文本 `ready: Flink <v> at <path>`）的父目录；只有 `<prefix>/flink` 形态可表示（installer 建 `<prefix>/flink-<ver>` + `<prefix>/flink` 软链），其它形态 → plan BLOCKED（exit 1）、apply 不执行；两者都没有（flink 检查失败且未传 `--flink-home`）→ installer 默认 /opt，步骤 why 如实注明 |
 | （仅 e2e）lib 组现状不是完整 GlutenFlink 集 | `flink-velox-stack-build apply --yes` | 现状读 lib-state 转述的契约文本（`holds the gfv build` / `holds the native build`）；native、partial、warn 或无判定都算未确认。检查家族看不见 `<lib>.gfv-backup/`，所以已存过备份的机器上仍会如实重建 |
 | lib 组现状不是 native，或 cluster 组的 cluster 检查 fail | `flink-velox-cluster-switch apply --yes --to native` | lib 持 GlutenFlink（或半个）要挪出去；cluster 检查失败多由一次干净重启解决（停着的集群由切栈的 start 拉起；切不动时步骤失败如实停）。两个来源合并为**一个**切栈步 |
 
@@ -52,7 +52,8 @@ while True:
 - **幂等续跑**：断点续跑就是重跑 `apply --yes-chain`——每步后重诊断，上一步已满足的缺口自动消失
 - **不前进即停**：同一条命令要跑第二遍，说明该步没治好它覆盖的缺口（如固定了检查路径不认的 `--flink-home`）——不原地打转，如实停并转述第一层的工单
 - **失败即停**：链上不再前进；**失败后重新诊断一次**，返回的 `diagnosis` 是该步之后机器的状态（该步可能已经改了一半），重诊断本身失败则保留该步之前的那次；子 skill 的 next_step/错误进 `steps[].summary` 与顶层 `next_step`（注明修复后重跑即续）
-- **e2e 的 ready**：诊断全绿 + lib native + 集"已存"（本运行切过栈）三条件——最后一条只有 apply 能满足，所以 **e2e 的 plan 永远给出非空链**（冷诊断看不见备份目录，这是薄调度的如实代价：重跑 e2e 目标会重建栈再切回）
+- **e2e 的 ready**：诊断全绿 + lib native + 集"已存"三条件。"已存"两种来源：本运行切过栈（`--to native` 把完整集存入 `<lib>.gfv-backup/`），或**备份里已有可恢复的完整集**——安排 stack-build 之前先委派 `cluster-switch plan --to gfv --json`（只读，带验证过的 `--flink-home`）核实，完整性定义与 stack-build 相同；可恢复 → 跳过重建、视为已存（上次成功后重跑、或切栈后中断再续跑都落在这里：链为空直接 ready）；无备份 → 重建再切回（首次 e2e 的 plan 仍是非空链）；备份非空但不可恢复 → plan BLOCKED、apply 不执行（重建的 jar 切回时会与备份同名冲突，提示先清理/补全 `<lib>.gfv-backup`，附 cluster-switch 的原话）。lib 已是 GlutenFlink 时不问备份。
+- **交棒绑定验证过的 home**：`FLINK_HOME=`（run-sql）/ `--flink-home`（切栈、performance-verify）取显式 `--flink-home`，否则 flink-dist 验证过的路径——env-check 把该检查成功时的 `ready: Flink <v> at <path>` 原样放在 detail 里，本工具解析它（与 lib-state 契约文本的解析同款）。
 
 ## 4. 定位参数透传矩阵
 
@@ -63,7 +64,7 @@ while True:
 | `--repos-dir DIR` | `--repos-dir` | `--repos-dir` | `--repos-dir` | `--repos-dir` | — | — |
 | （未传） | 留给各 skill 自己的发现逻辑（FLINK_HOME / NEXMARK_HOME / GFV_REPOS_DIR 或默认目录）；本工具不注入任何环境变量 | | | | | |
 
-e2e 交棒的 `run-sql.sh` 不收 CLI 定位参数：读环境变量 FLINK_HOME，故用户固定过 `--flink-home` 时以 `FLINK_HOME=… ` 前缀透传；中段切栈命令带 `--flink-home`。
+e2e 交棒的 `run-sql.sh` 不收 CLI 定位参数：读环境变量 FLINK_HOME，故以 `FLINK_HOME=… ` 前缀透传（值 = 诊断验证过的 home）；中段切栈命令带 `--flink-home`（同值）。
 
 ## 5. 同意门
 
