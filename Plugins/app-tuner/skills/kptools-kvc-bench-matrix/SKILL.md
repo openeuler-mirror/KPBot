@@ -31,8 +31,44 @@ metadata:
 
 ## 输出
 
-- `bench_<标签>.json`：逐请求 {t0_epoch, ttft_epoch, ok, usage_tokens}；组级 wall 汇总
-- 窗口对齐标记：每组起止 epoch 写入采集目录（供速率分析做请求归属）
+**交付物三件**（均可参数化复跑）：
+
+1. **可参数化压测 runner 骨架**（Python + `requests` 流式；参数：输入长度档 / 并发档 / 发送模式（串行 N 发 / 并发 N 发）/ 组标签 / 输出路径；逐请求边跑边落盘，失败请求同样落盘不中断）
+2. `bench_<标签>.json`：逐请求 + 组级汇总（下游速率归属 / block 对账 / 并发弹性的输入，字段是下游对账生命线）
+3. 窗口对齐标记：每组起止 epoch 落进采集目录（见下）
+
+**bench JSON 字段契约（worked example）**——`requests[]` 每项：
+
+| 字段 | 类型/单位 | 语义 |
+| --- | --- | --- |
+| `seq` | int | 组内序号（1 起） |
+| `group` | string | 组标签（与 `groups[].name` 对应，即窗口名） |
+| `t0_epoch` / `ttft_epoch` | float，秒（epoch，毫秒精度） | 压测机时钟的请求发出 / 首 token 到达时刻 |
+| `ok` | bool | **客户端视角**：流式读取完成且未抛错；false ≠ 服务端未完成（实测教训：流式 bug 客户端 ok=false 但服务端已全量传输） |
+| `usage_tokens` | int | 引擎回包 usage 的**实测** token 数（名义 16K 档实测 13,946——block 对账用它，不用名义档） |
+
+`groups[]` 每项：`name`（组标签）/ `start_epoch` / `end_epoch`（float 秒，压测机时钟的组起止）/ `wall_s`（组级墙钟——含排队与空闲，不可当传输能力解读）。
+
+```json
+{
+  "tag": "s1b_16k_conc4",
+  "groups": [
+    {"name": "s1b_16k_conc4", "start_epoch": 1764493200.123,
+     "end_epoch": 1764495011.456, "wall_s": 1811.3}
+  ],
+  "requests": [
+    {"seq": 1, "group": "s1b_16k_conc4", "t0_epoch": 1764493200.456,
+     "ttft_epoch": 1764493203.581, "ok": true, "usage_tokens": 13946},
+    {"seq": 2, "group": "s1b_16k_conc4", "t0_epoch": 1764493201.002,
+     "ttft_epoch": 1764493201.000, "ok": false, "usage_tokens": 0,
+     "fail_reason": "stream reset by peer"}
+  ]
+}
+```
+
+（失败请求必须落盘：`ok=false` + `fail_reason`——失败样本是客户端/服务端口径分歧与对账排除项的依据，丢了就没法对账。）
+
+**窗口对齐标记（格式定义）**：每组起止 epoch 落两处——①`bench_<标签>.json` 的 `groups[]`（自包含）；②写入采集目录的全部 chip CSV（行格式：`# WINDOW,<组标签>,<start|end>,<epoch>`，由 RoCE 计数器轮询技能的窗口标记机制落盘——配套 MR 交付中，交付前用一次性命令追加同格式行即可）——②是速率分析把请求归属到窗口的**时钟桥锚点**（组名同名桥接换算两侧时钟偏移），只写 ① 不写 ② 会让下游无法归属。
 
 ## 流程
 
