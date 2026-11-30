@@ -7,7 +7,8 @@
 #   skill    SKILL.md / verification-gates.md / workspace-layout.md 的同一契约
 #   scripts  list_manual_methods.py：一级标题计条、代码围栏里的 # 不计、空文件跳过、
 #            manual/user 递归、无 H1 文件回退、相对路径、非技能目录报错
-#   scripts  render_report.py：触发 manual_gate 时生成咨询段，未触发时省略
+#   scripts  render_report.py：触发 manual_gate 时生成咨询段（覆盖 skip、
+#            retry→still_not_faster、retry→blocked 三条路径），未触发时省略
 #   contract function-record.json 含 reference.manual_methods 与 manual_gate
 #
 # 运行（在技能根目录下）：
@@ -29,5 +30,10 @@ assert:
     expect: true
   - type: json_field
     file: results/result.json
-    field: failures
+    field: checks_failures
     expect: 0
+  - type: json_field
+    file: results/result.json
+    field: checks_ran
+    op: gte
+    expect: 50

@@ -373,7 +373,7 @@ git -C <项目根> status --porcelain
   - `rejected`：试过、失败、已回滚，`rejected` 的具体原因写进 `reject_reason`。
   - `unverified`：没有可运行环境，只做了静态改写，未写回。
 - `performance.speedup` 与 `status: verified` 都是**函数级口径**：只说明目标函数在夹具里更快，不说明应用整体更快；端到端收益需另测或按函数占比投影，不能直接当成应用级提升。
-- `manual_gate`：仅在触发 5.6.1 时出现。`decision` 取 `retry` / `skip`；`outcome` 取 `verified` / `still_not_faster` / `correctness_failed` / `user_skipped`；`matched_count` 必须等于 `reference.manual_methods` 的长度。`outcome: verified` 只表示重做后两道门通过，最终是否写回看 `status`（`verified` 或 `validated`）。
+- `manual_gate`：仅在触发 5.6.1 时出现。`decision` 取 `retry` / `skip`；`outcome` 取 `verified` / `still_not_faster` / `correctness_failed` / `user_skipped` / `blocked`；`matched_count` 必须等于 `reference.manual_methods` 的长度。`outcome: verified` 只表示重做后两道门通过，最终是否写回看 `status`（`verified` 或 `validated`）。
 - `next_action`：固定四值，决定调用方下一步做什么。
   - `next_function`：自动模式，继续下一个。
   - `await_user`：指定模式，等用户确认或指定下一个；5.6.1 等用户回答 manual 咨询时也用它。

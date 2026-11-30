@@ -15,6 +15,7 @@ Stdlib only. Writes results/result.json; exits non-zero on any failure.
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -101,6 +102,18 @@ def main():
     check("不能直接回滚" in gates, "verification-gates.md 未禁止直接回滚")
     check("manual_gate" in layout and "manual_methods" in layout,
           "workspace-layout.md 缺少 manual 字段")
+
+    # 5.6.1 的 outcome 枚举必须在 optimize.md 输出节与 workspace-layout.md 间逐值一致
+    def outcome_enum(text):
+        m = re.search(r"`outcome`\s*取([^；]*)", text)
+        return set(re.findall(r"`([a-z_]+)`", m.group(1))) if m else set()
+
+    doc_enum, layout_enum = outcome_enum(optimize), outcome_enum(layout)
+    check(doc_enum and doc_enum == layout_enum,
+          "optimize.md 输出节 outcome 枚举与 workspace-layout.md 不一致: %r vs %r"
+          % (sorted(doc_enum), sorted(layout_enum)))
+    check("blocked" in doc_enum,
+          "optimize.md 输出节 outcome 枚举缺少 blocked")
 
     # ---------------------------------------------------------------- record 模板
     record = json.loads((SKILL_DIR / "assets/templates/function-record.json")
@@ -215,6 +228,60 @@ def main():
             "correctness": {"verdict": "pass"},
             "performance": {"speedup": 1.5, "verdict": "faster"},
         }, ensure_ascii=False), encoding="utf-8")
+        (ws / "process" / "fn_retry").mkdir(parents=True)
+        (ws / "process" / "fn_retry" / "record.json").write_text(json.dumps({
+            "schema": 1,
+            "function": "fn_retry",
+            "status": "correct_only",
+            "reference": {
+                "summary_files_read": ["summary/manual/NEON_NEON/summary.md"],
+                "matched_methods": ["vextq 替换 vcombine"],
+                "manual_methods": [{
+                    "title": "通道的前后换位可用vextq_s16替换vcombine_s16",
+                    "path": "summary/manual/NEON_NEON/summary.md",
+                    "used": True,
+                }],
+            },
+            "analysis": {"chosen_technique": "vextq_s16 替换 vcombine_s16"},
+            "correctness": {"verdict": "pass"},
+            "performance": {"speedup": 1.006, "verdict": "not_faster"},
+            "manual_gate": {
+                "asked": True,
+                "matched_count": 1,
+                "speedup_before": 1.002,
+                "decision": "retry",
+                "speedup_after": 1.006,
+                "outcome": "still_not_faster",
+                "reason": "",
+            },
+        }, ensure_ascii=False), encoding="utf-8")
+        (ws / "process" / "fn_blocked").mkdir(parents=True)
+        (ws / "process" / "fn_blocked" / "record.json").write_text(json.dumps({
+            "schema": 1,
+            "function": "fn_blocked",
+            "status": "unverified",
+            "reference": {
+                "summary_files_read": ["summary/manual/NEON_NEON/summary.md"],
+                "matched_methods": ["vextq 替换 vcombine"],
+                "manual_methods": [{
+                    "title": "通道的前后换位可用vextq_s16替换vcombine_s16",
+                    "path": "summary/manual/NEON_NEON/summary.md",
+                    "used": True,
+                }],
+            },
+            "analysis": {"chosen_technique": "vextq_s16 替换 vcombine_s16"},
+            "correctness": {"verdict": "pass"},
+            "performance": {"speedup": 0.0, "verdict": "insufficient_measurements"},
+            "manual_gate": {
+                "asked": True,
+                "matched_count": 1,
+                "speedup_before": 1.002,
+                "decision": "retry",
+                "speedup_after": 0.0,
+                "outcome": "blocked",
+                "reason": "重做轮 insufficient_measurements，夹具修不好",
+            },
+        }, ensure_ascii=False), encoding="utf-8")
 
         proc = run([PY, str(SKILL_DIR / "scripts/render_report.py"),
                     "--workspace", str(ws)])
@@ -230,6 +297,16 @@ def main():
             check("通道的前后换位可用vextq_s16替换vcombine_s16" in manual_sec,
                   "咨询段缺少 manual 条目标题")
             check("用户选择跳过" in manual_sec, "咨询段缺少用户选择")
+            check("按 manual 继续" in manual_sec,
+                  "咨询段缺少 retry 的“按 manual 继续”")
+            check("重做后仍无提升" in manual_sec,
+                  "咨询段缺少 still_not_faster 的“重做后仍无提升”")
+            check("1.01x" in manual_sec and "1.00x" in manual_sec,
+                  "咨询段缺少重做前后的加速比")
+            check("测量失败，未能收口" in manual_sec,
+                  "咨询段缺少 blocked 的“测量失败，未能收口”")
+            check("夹具修不好" in manual_sec,
+                  "咨询段缺少 blocked 的 reason 说明")
 
     with tempfile.TemporaryDirectory(prefix="manual-report-none-") as tmp:
         ws = Path(tmp) / "ws"
@@ -250,8 +327,8 @@ def main():
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     result = {
         "success": not failures,
-        "checks": checks,
-        "failures": len(failures),
+        "checks_ran": checks,
+        "checks_failures": len(failures),
         "failure_details": failures,
     }
     RESULTS.write_text(json.dumps(result, indent=2, ensure_ascii=False),

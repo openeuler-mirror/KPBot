@@ -31,5 +31,10 @@ assert:
     expect: true
   - type: json_field
     file: results/result.json
-    field: failures
+    field: checks_failures
     expect: 0
+  - type: json_field
+    file: results/result.json
+    field: checks_ran
+    op: gte
+    expect: 60

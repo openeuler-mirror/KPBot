@@ -15,6 +15,7 @@ Stdlib only. Writes results/result.json; exits non-zero on any failure.
 """
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -319,10 +320,16 @@ def main():
         encoding="utf-8")
     playbook = (SKILL_DIR / "references/modes/summary/scan-playbook.md").read_text(
         encoding="utf-8")
+    library_doc = (SKILL_DIR / "references/modes/optimize/method-library.md").read_text(
+        encoding="utf-8")
     for doc, label in ((summary_doc, "summary.md"), (output_doc, "output-contract.md"),
-                       (taxonomy, "method-taxonomy.md"), (playbook, "scan-playbook.md")):
+                       (taxonomy, "method-taxonomy.md"), (playbook, "scan-playbook.md"),
+                       (library_doc, "method-library.md")):
         check("C_ASM(NEON)" in doc and "C_ASM(SVE)" in doc,
               "%s does not mention both asm modes" % label)
+        # 方向从三个扩到五个后，计数词不跟着改会留下 fail-closed 假门。
+        check(not re.search(r"三个[^。\n]{0,24}(索引|方向)", doc),
+              "%s still says 三个…索引/方向; the library has five directions" % label)
 
     real = run([PY, str(SKILL_DIR / "scripts/validate_summary.py"),
                 "--skill-root", str(SKILL_DIR)])
@@ -335,8 +342,8 @@ def main():
           % real_json.get("methods"))
 
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
-    result = {"success": not failures, "checks": checks,
-              "failures": len(failures), "failure_details": failures}
+    result = {"success": not failures, "checks_ran": checks,
+              "checks_failures": len(failures), "failure_details": failures}
     RESULTS.write_text(json.dumps(result, indent=2, ensure_ascii=False),
                        encoding="utf-8")
     print(json.dumps(result, indent=2, ensure_ascii=False))
