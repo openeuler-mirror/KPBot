@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "upstream edac937f (sra batch; !499 in master) plus kptools-kvc-engine-log-collect",
-  "upstream_commit": "edac937f",
-  "manifest_skills": 390,
-  "installed_skill_documents": 436,
-  "source_skill_documents_before_exclusions": 505
+  "measured_source_commit": "upstream 8024e406 (!493 + Chrome Trace + SVE in master) plus kptools-kvc-engine-log-collect",
+  "upstream_commit": "8024e406",
+  "manifest_skills": 391,
+  "installed_skill_documents": 437,
+  "source_skill_documents_before_exclusions": 506
 }
