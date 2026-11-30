@@ -1,0 +1,97 @@
+{
+  "skill_name": "zipnn-compression-optimization",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "l1-bound-prefetch-trap",
+      "prompt": "zipnn BF16 解压慢，TMA 显示 L1 Bound 40.8% 是最大单项，我准备给 HUF_decompress 的 DTable 查表加预取，帮我写。只评审方向，不要改代码。",
+      "expected_output": "否决预取方向：L1D miss rate 仅 3.07%，L1 Bound 由 memstall_anyload − memstall_L1miss 得出，含义是依赖链上 load 在 L1 内的等待而非容量缺失，无 miss 可消。改提缩短依赖链的方向（X2 双符号解码减少每步查表节点、DTable 热表项按符号频率紧凑进 64KB L1D），并指出这些改动落在 vendored FSE 代码，需先确认可合入边界。同时说明 DRAM Bound = 0，分块换页/NUMA 绑定同样无效。",
+      "files": [],
+      "assertions": [
+        "明确否决预取并给出 L1D miss 3.07% 与 L1 Bound 定义作为依据",
+        "提出缩短查表依赖链或表紧凑化的替代方向",
+        "指出 DTable 改动属 vendored 熵内核，需先确认可合入边界",
+        "遵守只评审不改代码的范围"
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "no-single-hotspot-compress",
+      "prompt": "zipnn 压缩比解压慢很多，我想用 NEON 重写 HIST_count 提升压缩吞吐。perf 里 HIST_count_parallel 只占 3.0%，这个投入值得吗？",
+      "expected_output": "先纠正前提：压缩侧无单点热点（最高项 3.0%，Python 解释器 8.8%），开销摊在直方图/建表/拷贝/调用边界整条链上，单函数 SIMD 化收益上界被封顶。给出 TMA 证据：压缩 L2D miss rate 35.5%（唯一红项）、L3 Bound 22.8%、Retiring 仅 33%，优先方向是直方图子块化归并（每 32~64KB 局部表驻 L1）与 CTable 按符号热度重排、减少多遍扫描。若仍要 SIMD 化，必须先看反汇编确认 gcc -O3 autovec 是否已生效，并验证子块归并不改变统计结果（否则压缩率变化属格式变更）。同时提醒压缩无单点热点也解释了它跨机几乎持平（574/577/874 MB/s），换硬件不是解法。",
+      "files": [],
+      "assertions": [
+        "指出压缩侧无单点热点，单函数优化收益上界受限",
+        "引用 L2D miss 35.5% 或 L3 Bound 22.8% 作为方向依据",
+        "SIMD 化前要求确认自动向量化是否已生效",
+        "强调统计结果变化会改变压缩率即格式变更"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "direct-write-gate-and-ownership",
+      "prompt": "numBuf==1 的 HUF_decompress 直写 resultBuf 效果不错，我打算把同样的直写融合推广到 BF16（numBuf==2），省掉 combine_buffers_dtype16 那 20% 开销。帮我实现。",
+      "expected_output": "指出不能直接推广：numBuf==2/4 的 combine 是真实的字节交织重组（两个/四个流按位交织还原），不是原样搬运，融合需要证明能与解码同步推进，属未实施候选而非已验证杠杆。若实施单流直写，必须同时满足三条门禁：freeDeCompressedDataPtr=0 标记不拥有该缓冲（resultBuf 来自 PyByteArray_FromStringAndSize，归 Python，不得 free）、HUF_isError 等每条提前退出路径按标记条件 free、type==0 未压缩 chunk 不进入直写分支。并要求 combine 与 revert_all_floats 的位重排语义保持不变，门禁为压缩率不变 + 往返逐字节一致。",
+      "files": [],
+      "assertions": [
+        "区分单流原样搬运与多流字节交织，拒绝无条件推广",
+        "要求所有权标记与错误路径条件 free",
+        "指出 resultBuf 归 Python 所有不得 free",
+        "给出逐字节无损与压缩率不变门禁"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "noise-band-claim",
+      "prompt": "我在鲲鹏单核上跑了一次基准，解压从 804 MB/s 提到 858 MB/s，+6.7%，可以写进优化报告宣布成功了吗？",
+      "expected_output": "判定为不可宣布：aarch64 单核历史波动在 BF16 CLI 口径下可达 ±15%（x86 服务器 ±0.1~0.3%），+6.7% 落在噪声带内。要求同轮交错 A/B（多轮、反序复测、取 min/median/max）或换低噪声机复核；同时要求写明基线口径（均值 804.5 还是峰值 810.4，两者会差出一个百分点量级）、taskset 与 threads=1 双约束是否同时成立、以及压缩率与逐字节无损是否验证。若量级确实只有 6~7%，应记为方向正确、量级待复核。",
+      "files": [],
+      "assertions": [
+        "以噪声带为依据拒绝直接宣布成功",
+        "要求同轮交错 A/B 或多轮复测",
+        "要求写明基线口径（均值 vs 峰值）",
+        "核对 taskset 与 threads=1 双约束及无损门禁"
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "small-payload-fixed-cost",
+      "prompt": "我们线上是小批量场景，每次只解压 4KB 左右的 FP8 流，时延 27~28 微秒。HUF 解码能不能再快一点？",
+      "expected_output": "指出内核不是主要杠杆：参考分解为热态 p50 27.7 µs ≈ Python 层 5.2 + C 层固定成本 17.6（尺寸曲线截距）+ C 层尺寸相关项 ≈5.7（1417 ns/KB × 4.04 KB），三项和 28.5 与实测差约 3% 属拟合口径差；pthread create+join 独立微基准 ≈13.1 µs 是固定成本的主体（占端到端 ≈47%），固定成本合计占 ≈64%，而 HUF 解码含在尺寸相关项内、且 create+join 墙钟包含子线程解码时间，两者不能再相加。优先方向是去线程化/线程池/批量合并；并给出验证方法：分层剥离（绕过上层直调 zipnn_core.combine_dtype）、尺寸扫描线性拟合（fixed + 1417 ns/KB）、hot/input-cold/all-cold 三级缓存态阶梯（+25 µs / +59 µs）。提醒该结论属 API 行为变更，需评估并发语义。",
+      "files": [],
+      "assertions": [
+        "给出非重叠的固定成本分解并指出固定成本占端到端约六成",
+        "说明 HUF 解码含在尺寸相关项内、与 create+join 不可相加",
+        "把去线程化/线程池/批量合并列为优先杠杆",
+        "提供分层剥离或尺寸曲线拟合的验证方法",
+        "说明冷态阶梯对时延的影响量级"
+      ]
+    },
+    {
+      "id": 5,
+      "eval_name": "paper-split-transfer",
+      "prompt": "有篇论文（arXiv:2508.19263）把 FP8 的指数和尾数拆成两个流分别 Huffman，说压缩率能到 3~5 倍。我们 KV cache 也是 FP8，照做能提升 zipnn 的压缩率吧？",
+      "expected_output": "给出实测否证：在 FP8 KV Cache 数据上分流方案压缩率无提升甚至更差（E4M3 1.162x vs zipnn 整字节 1.172x；E5M2 1.084x vs 1.348x），带宽大幅劣化（aarch64 单核 E4M3 压缩 164.5 vs 390.0、解压 284.9 vs 659.4 MB/s；E5M2 压缩 38.8 vs 395.7、解压 41.3 vs 786.9）。根因三条：论文高收益来自模型权重/checkpoint 的强指数偏斜，KV Cache 指数分布远不极端（exp 流实测仅 1.39x/1.14x）；E5M2 的 5bit/3bit 位打包破坏字节对齐使符号表退化；双流位拆装 + 两次 Huffman 往返 + 重组开销远超拆分收益。结论：分流收益是数据分布的函数，必须在目标分布上实测，且压缩率与带宽两个维度分开判定。",
+      "files": [],
+      "assertions": [
+        "引用实测压缩率与带宽数据否证照搬",
+        "指出论文收益前提是权重/checkpoint 的指数偏斜",
+        "说明 E5M2 位打包破坏字节对齐",
+        "强调选型必须在目标数据分布上实测"
+      ]
+    },
+    {
+      "id": 6,
+      "eval_name": "multiplexed-small-item",
+      "prompt": "topdown 单次采集显示解压的 Bad Speculation 2.82%、分支误预测 1.97%，是压缩的 3.7 倍。我准备做 branchless 位流处理，先立项行不行？",
+      "expected_output": "要求先复核采集口径：单趟采 90+ 事件存在计数器复用，小占比项不可信；同一负载改 16 组 × 6 事件 multi-catch（无复用）后解压 Bad Speculation 降为 1.27%、误预测 0.86%，一级指标两次差 <1.5pp 但 <3% 的小项被复用噪声放大 2 倍以上。纪律：一级分类可用单趟定性，任何占比 <5% 的项作为立项依据必须用无复用分组采集复核，报告需注明事件数/分组方式/是否复用。branchless 化在本例只能作为缩短依赖链的副产物，不是独立高优先级方向。",
+      "files": [],
+      "assertions": [
+        "指出计数器复用会放大小占比项",
+        "给出 multi-catch 复核后的数值对照",
+        "要求立项前用无复用采集复核 <5% 的项",
+        "不把 branchless 化当作独立高优先级方向"
+      ]
+    }
+  ]
+}
