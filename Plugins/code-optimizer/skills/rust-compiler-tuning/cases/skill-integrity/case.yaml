@@ -13,20 +13,23 @@
 #                无实测不给；边界 line-tables-only / build-std / SIGILL /
 #                llvm-profdata——共 15 条，宁精勿滥）
 #   forbidden    禁止反形态缺席（内部代号 hip09~hip12 当 CPU 名写入
-#                -C target-cpu、经 RUSTFLAGS 传 -C lto 绕过 cargo 协调，均不得
-#                出现）；语料不含 cases/ 下文件（检查器自身携带这些形态用于
-#                负向自检，属预期而非违例）
+#                -C target-cpu、经 RUSTFLAGS 或 config.toml rustflags 传
+#                -C lto 绕过 cargo 协调——单双引号 / 非首位 / 数组拆元素
+#                三种拼写族正则覆盖，均不得出现）；语料不含 cases/ 下文件
+#                （检查器自身携带这些形态用于负向自检，属预期而非违例）
 #   numeric      flag-matrix.md 两张表逐行解析复算：cargo profile 默认值总表
 #                对照内置基准（opt-level 0/3/3；lto 三列 false；
 #                codegen-units 256/16/16，单元格含括号注记取首个整数；panic
 #                三列 unwind；overflow-checks 与 debug-assertions
 #                true/false/false）；鲲鹏 Part ID 决策表（0xd01→tsv110、
-#                0xd03→native、0xd06→native）；SKILL.md 决策表行交叉核对
+#                0xd03→native、0xd06→native，决策列单元格级精确比对——
+#                行级子串会被依据列同名字样自证）；SKILL.md 决策表行交叉核对
 #                （0xd01 与 tsv110 同现、0xd03/0xd06 与 native 同现）；解析前
 #                逐行长度上限 5000 字符（超限判 fail 不崩溃）
-#   negative     六项负向自检（frontmatter 改名 / 锚点删除 / forbidden 注入 /
-#                表格单元格变异两种各测一次 / 链接断裂 / 敏感串注入——破坏
-#                必须全部被捕获，漏检即检查空洞）
+#   negative     六项负向自检（frontmatter 改名 / 锚点删除 / forbidden 注入
+#                hip 正典 + lto 三变体 / 表格单元格变异三种各测一次（0xd01
+#                与 0xd06 对称方向）/ 链接断裂 / 敏感串注入——破坏必须全部
+#                被捕获，漏检即检查空洞）
 #   sensitive    敏感内容看护（私网 IP 含回环段 / 凭据形态 / 个人家目录路径，
 #                覆盖 Linux、macOS 与 Windows 双斜杠形态；扫描面含 SKILL.md、
 #                references/*.md 与 cases/ 下全部脚本——含本检查器自身；

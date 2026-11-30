@@ -282,5 +282,5 @@ fn main() {
 ## 参考资料
 
 - [flag-matrix.md](references/flag-matrix.md)：cargo profile 默认值总表（cargo 1.85 探针实证，含 ≥1.77 隐式 strip 行为）、rustc `-C` 旗标深表、鲲鹏 Part ID → target-cpu 决策表（与 llvm-mca-analysis 的 RUSTC_CPU_MAP 一致）、LTO 深析、panic=abort 边界、std 预编译与 build-std、PGO 全流程、与 C++（compiler-flag-tuning）旗标映射对照、实测数据表（回填中）。
-- `cases/skill-integrity/`：tier-A 契约用例（纯 python3 标准库，无需 Rust 工具链）：frontmatter 与 description 上限校验、引用链接核对、15 条方法论锚点、禁止反形态扫描（内部代号写入 target-cpu、经 RUSTFLAGS 传链接时优化旗标）、profile 默认值与鲲鹏决策表复算（内置独立基准，防被检文件自证）、六项负向自检（破坏必须全部被捕获）、敏感内容看护；fail-closed 判定链（结果文件先重置、catch-all、退出码门）。
+- `cases/skill-integrity/`：tier-A 契约用例（纯 python3 标准库，无需 Rust 工具链）：frontmatter 与 description 上限校验、引用链接核对、15 条方法论锚点、禁止反形态扫描（内部代号写入 target-cpu、经 RUSTFLAGS 或 config.toml rustflags 传链接时优化旗标，三种拼写族正则覆盖）、profile 默认值与鲲鹏决策表复算（内置独立基准、决策列单元格级比对，防被检文件自证）、六项负向自检（破坏必须全部被捕获）、敏感内容看护；fail-closed 判定链（结果文件先重置、catch-all、退出码门）。
 - `evals/`：评估用例集——6 条触发判定查询（Rust 编译配置调优应触发；C++ 编译选项、Rust 源码改写不触发）+ 5 条问答评测（release 默认配置的收益面、std 预编译边界、内部代号拒绝写入、rlib 禁设 panic=abort、tsv110 产物的分发边界）。

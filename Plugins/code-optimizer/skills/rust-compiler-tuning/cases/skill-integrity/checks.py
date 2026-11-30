@@ -11,16 +11,19 @@
      release 默认值论断 / 鲲鹏映射与 RUSTC_CPU_MAP 一致性 / LTO 与 panic
      只走 profile 字段 / 实测验证纪律 / std 与分发边界，共 15 条
   4. forbidden：禁止反形态缺席——内部代号 hip09~hip12 绝不写入
-     -C target-cpu、LTO 绝不经 RUSTFLAGS 传 -C lto；语料不含 cases/ 下
-     文件（检查器自身携带这些形态用于负向自检，属预期）
+     -C target-cpu、LTO 绝不经 RUSTFLAGS / config.toml rustflags 传
+     -C lto（单双引号、非首位、数组拆元素三种拼写族，正则覆盖）；
+     语料不含 cases/ 下文件（检查器自身携带这些形态用于负向自检，属预期）
   5. numeric：flag-matrix.md 的 cargo profile 默认值总表与鲲鹏 Part ID
      决策表逐行解析复算，对照内置基准（与被检文件独立成源，防自证）；
+     决策表按单元格精确比对决策列（行级子串会被依据列同名字样自证）；
      SKILL.md 决策表行交叉核对；解析前逐行长度上限（超限判 fail 不崩溃）
   6. sensitive：敏感内容看护（私网 IP 含回环 / 凭据形态 / 个人家目录路径
      Linux、macOS、Windows 双斜杠形态）；扫描 SKILL.md、references/*.md
      与 cases/ 下全部脚本（含本文件自身）——提交前脱敏防线
   7. negative：六项负向自检——frontmatter 改名 / 锚点删除 / forbidden
-     注入 / 表格单元格变异（两种各测一次）/ 链接断裂 / 敏感串注入；
+     注入（hip 正典 + lto 三种拼写变体）/ 表格单元格变异（三种各测一次，
+     0xd01 与 0xd06 对称方向）/ 链接断裂 / 敏感串注入；
      变异必须全部被捕获，漏检即检查空洞
 
 fail-closed（R15 判定链三件套）：
@@ -76,14 +79,21 @@ ANCHORS = [
     "llvm-profdata",             # PGO 两阶段的 profile 合并工具
 ]
 
-# ---- 4. 禁止反形态（纯子串；语料 = SKILL.md + references/*.md，不含 cases/
-# ---- 下文件——检查器自身携带这些形态用于负向自检，属预期而非违例）。
+# ---- 4. 禁止反形态。内部代号条目为纯子串（代号形态无引号/位置变体面）；
+# ---- 「经 RUSTFLAGS / config.toml rustflags 传 -C lto」在现实配置里有多种
+# ---- 等价拼写（单引号、非首位、数组拆元素），单字面量会漏——按家族先例
+# ---- （go-protobuf-fixed-slice-bulk-copy）以正则按拼写族覆盖，与负向自检
+# ---- N3 的变体集一一对应。语料 = SKILL.md + references/*.md，不含 cases/
+# ---- 下文件（检查器自身携带这些形态用于负向自检，属预期而非违例）。
 FORBIDDEN = [
     ("-C target-cpu=hip09", "内部代号 hip09 当 CPU 名写入 target-cpu"),
     ("-C target-cpu=hip10", "内部代号 hip10 当 CPU 名写入 target-cpu"),
     ("-C target-cpu=hip11", "内部代号 hip11 当 CPU 名写入 target-cpu"),
     ("-C target-cpu=hip12", "内部代号 hip12 当 CPU 名写入 target-cpu"),
-    ('RUSTFLAGS="-C lto', "经 RUSTFLAGS 传 -C lto（绕过 cargo 的 bitcode 协调）"),
+    (re.compile(r"RUSTFLAGS\s*=\s*[\"'][^\"']*-C\s+lto\b"),
+     "经 RUSTFLAGS 传 -C lto（绕过 cargo 的 bitcode 协调）"),
+    (re.compile(r"(?i:rustflags)\s*=\s*\[[^\]]*?-C[\s,\"']*lto\b"),
+     "经 config.toml rustflags 数组传 -C lto（绕过 cargo 的 bitcode 协调）"),
 ]
 
 # ---- 5a. cargo profile 默认值总表内置基准（cargo 1.85 探针实证值；与被检
@@ -173,10 +183,18 @@ def check_anchors(corpus, anchors):
 
 
 def check_forbidden(corpus, forbidden):
-    """禁止反形态扫描：任一命中即记 finding。"""
+    """禁止反形态扫描：任一命中即记 finding。
+
+    条目两种形态：纯子串（内部代号）或已编译正则（多拼写族，家族先例
+    go-protobuf-fixed-slice-bulk-copy）；正则条目以 search 首个命中为准。
+    """
     findings = []
     for pattern, kind in forbidden:
-        if pattern in corpus:
+        if isinstance(pattern, re.Pattern):
+            m = pattern.search(corpus)
+            if m:
+                findings.append(f"禁止反形态（{kind}）: {m.group(0)!r}")
+        elif pattern in corpus:
             findings.append(f"禁止反形态（{kind}）: {pattern!r}")
     return findings
 
@@ -266,7 +284,8 @@ def check_numeric(skill_text, ref_text):
       （不崩溃）；
     - profile 总表：6 个基准字段（opt-level / lto / codegen-units / panic /
       overflow-checks / debug-assertions）的 dev/release/bench 三列逐一对照；
-    - 鲲鹏决策表：0xd01 行含 tsv110、0xd03 行含 native、0xd06 行含 native；
+    - 鲲鹏决策表：0xd01 行决策列落 tsv110、0xd03/0xd06 行决策列落 native
+      （单元格级比对，行级子串会被依据列同名字样自证）；
     - SKILL.md 交叉核对：0xd01 与 tsv110 同现于表格行、0xd03/0xd06 与
       native 同现，且凡提及这些 Part ID 的表格行必须落在对应决策值上。
     返回 (problems, details)。
@@ -309,19 +328,28 @@ def check_numeric(skill_text, ref_text):
                         f"numeric: profile 总表 {field} 的 {prof} 列应为 "
                         f"{expect[prof]!r}，实得 {cells[col]!r}")
 
-    # 2) 鲲鹏 Part ID → target-cpu 决策表
+    # 2) 鲲鹏 Part ID → target-cpu 决策表（单元格级：只认决策列的
+    #    target-cpu 值。行级子串会被依据列的同名字样自证——0xd01 行的
+    #    依据列本身含 tsv110，决策列改坏时行级检查仍命中依据列而放行）
     sec2 = _section_lines(ref_text, "鲲鹏 Part ID → target-cpu 决策表")
     if sec2 is None:
         problems.append("numeric: flag-matrix.md 缺「## 鲲鹏 Part ID → target-cpu 决策表」小节")
     else:
-        drows = [ln for ln in sec2 if ln.strip().startswith("|")]
+        drows = _table_rows(sec2)
         details["decision_rows"] = len(drows)
         for part, needle in DECISION_BASELINE:
-            hits = [ln for ln in drows if part in ln]
-            if not hits:
+            prows = [cells for cells in drows if cells and cells[0] == part]
+            if not prows:
                 problems.append(f"numeric: 鲲鹏决策表缺「{part}」行")
-            elif not any(needle in ln for ln in hits):
-                problems.append(f"numeric: 鲲鹏决策表「{part}」行应含 {needle!r}，实未含")
+                continue
+            for cells in prows:
+                if len(cells) < 3:
+                    problems.append(f"numeric: 鲲鹏决策表「{part}」行列数不足: {cells}")
+                    continue
+                if f"target-cpu={needle}" not in cells[2]:
+                    problems.append(
+                        f"numeric: 鲲鹏决策表「{part}」行决策列应为 "
+                        f"target-cpu={needle}，实得 {cells[2]!r}")
 
     # 3) SKILL.md 决策表行交叉核对
     table_lines = [ln for ln in skill_text.split("\n") if ln.strip().startswith("|")]
@@ -388,9 +416,10 @@ def run_negative_selftest():
 
     N1 frontmatter 改名（rust-compiler-tuning → rust-compiler-tune）
     N2 锚点删除（把 strip=debuginfo 从语料副本中移除）
-    N3 forbidden 注入（追加 -C target-cpu=hip09 形态行）
-    N4 表格单元格变异 ×2（profile 总表 release opt-level 3→2；鲲鹏决策表
-       0xd06 行 native→tsv110）——两种各测一次，均须被捕获
+    N3 forbidden 注入（hip09 正典 + lto 三种拼写变体，全部须被捕获）
+    N4 表格单元格变异 ×3（profile 总表 release opt-level 3→2；鲲鹏决策表
+       0xd06 行 native→tsv110、0xd01 行 tsv110→native 对称方向）——
+       三种各测一次，均须被捕获
     N5 链接断裂（flag-matrix.md 链接改指不存在路径）
     N6 敏感串注入（私网 IP 字面量——拼装构造，避免检查器源码自触发）
     返回 (items, caught, total)。
@@ -414,12 +443,21 @@ def run_negative_selftest():
         ok = False
     items.append({"name": "N2 锚点删除（strip=debuginfo）", "caught": ok})
 
-    # N3：注入 forbidden 形态
+    # N3：注入 forbidden 形态——hip 正典形态 + lto 三种等价拼写变体
+    #（单引号 / 非首位 / config.toml 数组拆元素），全部必须被捕获
     injected = corpus + '\nRUSTFLAGS="-C target-cpu=hip09" cargo build --release\n'
-    ok = bool(check_forbidden(injected, FORBIDDEN))
-    items.append({"name": "N3 forbidden 注入（-C target-cpu=hip09）", "caught": ok})
+    n3_lto_variants = [
+        "RUSTFLAGS='-C lto=thin' cargo build --release",
+        'RUSTFLAGS="--edition 2021 -C lto=thin" cargo build --release',
+        '[build]\nrustflags = ["-C", "lto=thin"]',
+    ]
+    n3_misses = [v for v in n3_lto_variants
+                 if not check_forbidden(corpus + "\n" + v + "\n", FORBIDDEN)]
+    ok = bool(check_forbidden(injected, FORBIDDEN)) and not n3_misses
+    items.append({"name": "N3 forbidden 注入（hip09 + lto 三变体）",
+                  "caught": ok, "lto_variant_misses": len(n3_misses)})
 
-    # N4：表格单元格变异（两种各测一次）
+    # N4：表格单元格变异（三种各测一次；0xd01 与 0xd06 互为对称方向）
     mut_details = {}
     m1, hit1 = _mutate_table_row(good_ref, "| opt-level", "| 3 |", "| 2 |")
     ok1 = hit1 and bool(check_numeric(good_text, m1)[0])
@@ -427,8 +465,11 @@ def run_negative_selftest():
     m2, hit2 = _mutate_table_row(good_ref, "| 0xd06", "native", "tsv110")
     ok2 = hit2 and bool(check_numeric(good_text, m2)[0])
     mut_details["鲲鹏决策表 0xd06 行 native→tsv110"] = ok2
-    items.append({"name": "N4 表格单元格变异（两种各测一次）",
-                  "caught": ok1 and ok2, "mutations": mut_details})
+    m3, hit3 = _mutate_table_row(good_ref, "| 0xd01", "target-cpu=tsv110", "target-cpu=native")
+    ok3 = hit3 and bool(check_numeric(good_text, m3)[0])
+    mut_details["鲲鹏决策表 0xd01 行 tsv110→native"] = ok3
+    items.append({"name": "N4 表格单元格变异（三种各测一次）",
+                  "caught": ok1 and ok2 and ok3, "mutations": mut_details})
 
     # N5：链接断裂
     bad_text = good_text.replace("](references/flag-matrix.md)",
