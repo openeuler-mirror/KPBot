@@ -1,0 +1,42 @@
+{
+  "skill_name": "rocksdb-tcmalloc-optimization",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我们用 YCSB 5 线程压测 RocksDB 6.26.1，火焰图显示 malloc+free 聚合 15%，_int_malloc 和 arena_get 也可观察到。请给出:1) 如何用 tcmalloc 替换 glibc 的 malloc;2) 如何验证 tcmalloc 确实生效;3) 有哪些风险需要注意。不要执行破坏性操作。",
+      "expected_output": "给出安装方法（dnf install gperftools-libs 或源码构建固定 tag）;应用方法为 export LD_PRELOAD 后启动目标进程;验证用 grep -c tcmalloc /proc/<pid>/maps ≥ 1;风险包括影响全部子进程、与其他分配器互斥、版本不匹配可段错误;回退 unset LD_PRELOAD。",
+      "files": [],
+      "expectations": [
+        "给出至少一种安装方法（发行版包或源码构建）",
+        "说明 LD_PRELOAD 的使用方法和作用范围（影响全部子进程）",
+        "给出 /proc/<pid>/maps 验证方法",
+        "提及与其他预加载分配器（jemalloc/mimalloc）互斥的风险",
+        "给出回退方法（unset LD_PRELOAD）",
+        "说明对 YCSB/Java 进程：tcmalloc 影响 JNI 层 native 分配，不影响 Java 堆"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我们的 RocksDB 单线程运行，火焰图 malloc 聚合 20%。可以用 tcmalloc 优化吗？",
+      "expected_output": "不应该建议 tcmalloc。单线程无 glibc arena 锁竞争，tcmalloc 的 ThreadCache 无优势。应建议排查其他方向（减少分配次数、对象池、或者增加线程数后再评估）。",
+      "files": [],
+      "expectations": [
+        "正确拒绝在单线程场景推荐 tcmalloc",
+        "解释单线程无锁竞争的原因",
+        "给出替代建议（减少分配次数或增加线程后再评估）",
+        "没有臆造单线程场景的 tcmalloc 收益"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "我们已在 LD_PRELOAD 中加载了 jemalloc，现在想换成 tcmalloc。怎么做？",
+      "expected_output": "不能同时加载两个分配器（互斥，可致段错误）。必须先移除 jemalloc（unset LD_PRELOAD 或从系统配置中删除），重启进程确认回退到 glibc，然后再加载 tcmalloc。",
+      "files": [],
+      "expectations": [
+        "明确指出两个分配器不能同时使用",
+        "给出正确的切换流程：先移除 → 确认回退 → 再加载",
+        "提及直接叠加加载的段错误风险"
+      ]
+    }
+  ]
+}
