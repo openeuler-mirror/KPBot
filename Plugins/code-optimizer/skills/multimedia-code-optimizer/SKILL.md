@@ -1,17 +1,17 @@
 ---
 name: multimedia-code-optimizer
-description: Linux AArch64 媒体与计算密集型代码优化的统一入口，每次调用都先让用户重新选择 origin／summary／optimize 三种模式（不复用上次选择，也不因请求里提到某个模式而跳过确认）：origin 用领域优化知识与微架构性能建模改进实现并做独立验证；summary 从项目或前后两个仓库逐个函数提炼可复用的 C→NEON／C→SVE／NEON→SVE 向量化方法并增量融合进 summary/ 方法库；optimize 按热点逐函数做 SVE2p1、256 位向量化改写，并用位精确正确性测试和 A/B 实测证明收益。适用于指定函数、循环或局部代码片段优化，基于 Top-down／perf 报告优化热点代码，总结或沉淀 SIMD/NEON/SVE 向量化经验，用 SIMD/NEON/SVE 优化 ARM 项目，或对热点函数做向量化并验证收益。仅面向 Linux AArch64，x86 SSE/AVX 与 GPU 场景不适用。
+description: Linux AArch64 媒体与计算密集型代码优化的统一入口，每次调用都先让用户重新选择 origin／summary／optimize 三种模式（不复用上次选择，也不因请求里提到某个模式而跳过确认）：origin 用领域优化知识与微架构性能建模改进实现并做独立验证；summary 从项目或前后两个仓库逐个函数提炼可复用的 C→NEON／C→SVE／C→NEON 汇编／C→SVE 汇编／NEON→SVE 向量化方法并增量融合进 summary/ 方法库；optimize 按热点逐函数做 SVE2p1、256 位向量化改写，并用位精确正确性测试和函数级 A/B 实测证明收益。适用于指定函数、循环或局部代码片段优化，基于 Top-down／perf 报告优化热点代码，总结或沉淀 SIMD/NEON/SVE 向量化经验，用 SIMD/NEON/SVE 优化 ARM 项目，或对热点函数做向量化并验证收益。仅面向 Linux AArch64，x86 SSE/AVX 与 GPU 场景不适用。
 ---
 
 # 多媒体代码优化
 
 本技能是 Linux AArch64 媒体与计算密集型代码优化的统一入口。每次调用后的第一件事都是让用户在 **origin**、**summary**、**optimize** 三个模式中重新选择一个，再进入该模式的完整流程。一次调用只执行一个模式，模式之间不自动切换；用户要换模式就重新走模式选择。
 
-| 模式       | 一句话                                                          | 详细指令                       |
-| ---------- | --------------------------------------------------------------- | ------------------------------ |
-| `origin`   | 原有流程：领域知识 + 微架构建模，候选迭代、独立正确性验证与写回 | `references/modes/origin.md`   |
-| `summary`  | 只读扫描，把向量化改写提炼成可复用方法，增量融合进方法库        | `references/modes/summary.md`  |
-| `optimize` | 逐函数 SIMD 改写，位精确正确性门 + A/B 性能门，实测证明收益     | `references/modes/optimize.md` |
+| 模式       | 一句话                                                             | 详细指令                       |
+| ---------- | ------------------------------------------------------------------ | ------------------------------ |
+| `origin`   | 原有流程：领域知识 + 微架构建模，候选迭代、独立正确性验证与写回    | `references/modes/origin.md`   |
+| `summary`  | 只读扫描，把向量化改写提炼成可复用方法，增量融合进方法库           | `references/modes/summary.md`  |
+| `optimize` | 逐函数 SIMD 改写，位精确正确性门 + 函数级 A/B 性能门，实测证明收益 | `references/modes/optimize.md` |
 
 ## 输入
 
@@ -98,8 +98,9 @@ optimize：
 
 - **先选模式再动手。** 跳过模式选择或替用户选模式，会让三套流程的门控互相污染：summary 会试图改代码，optimize 会跳过验证，origin 会绕过 Workflow 的写回核对。
 - **一次调用一个模式。** 不复用其他模式的中间产物、状态或结论；模式切换必须由用户发起。
-- **只面向 Linux AArch64。** origin 与 optimize 都只在 AArch64 上做优化；x86 SSE/AVX、GPU 和其它架构明确说明不适用。summary 模式只做代码阅读，不受架构限制，但只归纳 C／NEON／SVE 三类改写。
+- **只面向 Linux AArch64。** origin 与 optimize 都只在 AArch64 上做优化；x86 SSE/AVX、GPU 和其它架构明确说明不适用。summary 模式只做代码阅读，不受架构限制，但只归纳 C／NEON／SVE 及其汇编实现的改写。
 - **写入边界固定。** summary 只写 `summary/`，不碰被扫描仓库；optimize 只写 `simd_optimization_result/` 和验证通过的目标函数；origin 只通过 Workflow 写回，不手工改仓库。
+- **manual 无提升先问用户。** optimize 模式下，函数命中了 manual 经验（`summary/manual/` 或 `summary/user/`）但性能门没有提升时，不能直接回滚：先问用户是否按 manual 经验继续；用户选继续就忠实按 manual 重做一次，选跳过才回滚。细节见 `references/modes/optimize.md` 5.6.1。
 - **`summary/manual/` 是用户的。** 只在缺失时创建，已有内容不读、不改、不合并、不删除。
 - **方法库不记来源、不记性能。** 仓库名、路径、行号、commit、作者、URL 和性能数字都不进 `summary/`；性能结论留在 optimize 模式的测试与报告里。
 - **证据必须真实。** 没跑过的测试、没测过的数字、没读过的函数体都不能写成结论；未验证就标未验证。
@@ -110,10 +111,10 @@ optimize：
 
 - `references/modes/origin.md`：origin 模式的完整流程、任务 JSON、Workflow 启动与恢复、候选迭代与写回。
 - `references/modes/summary.md`：summary 模式的扫描、逐函数提炼、bundle 合并与质量门。
-- `references/modes/optimize.md`：optimize 模式的优化原则、四问、逐函数闭环、三个门控与输出契约。
+- `references/modes/optimize.md`：optimize 模式的优化原则、四问、逐函数闭环、manual 咨询门、三个门控与输出契约。
 - `references/stages.md`：origin 模式各阶段子 Agent 的职责与交接。
 - `references/arm-simd-optimization/`：ARM 指令、寄存器、谓词、VL 与编译分派知识，origin 模式的 Knowledge 阶段使用。
 - `references/media-optimization-knowledge/`：媒体算法与通用计算优化知识，origin 模式的 Knowledge 阶段使用。
 - `summary/README.md`：向量化方法库导航，summary 模式维护、optimize 模式读取。
-- `scripts/`：`workflow_state.py` 管 origin 的流程状态；`init_summary.py`、`merge_summary.py`、`scan_simd.py`、`validate_summary.py` 属 summary；`check_env.py`、`init_workspace.py`、`scan_candidates.py`、`compare_outputs.py`、`run_ab_bench.py`、`render_report.py` 属 optimize。
+- `scripts/`：`workflow_state.py` 管 origin 的流程状态；`init_summary.py`、`merge_summary.py`、`scan_simd.py`、`validate_summary.py` 属 summary；`check_env.py`、`init_workspace.py`、`scan_candidates.py`、`list_manual_methods.py`、`compare_outputs.py`、`run_ab_bench.py`、`render_report.py` 属 optimize。
 - `assets/bench/` 与 `assets/templates/`：optimize 模式的裸机基准夹具与记录模板。
