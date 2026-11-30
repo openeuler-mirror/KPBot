@@ -1,0 +1,39 @@
+# 用例：tier A —— optimize 模式的 manual 无提升咨询门契约
+#
+# 覆盖：
+#   skill    optimize.md 5.6.1 的触发条件、两个选项（不得标推荐）、每函数一次、
+#            重做不计入两种手法预算、收口 status/outcome 映射（含测量失败的
+#            blocked）、且位于 5.6 与 5.7 之间
+#   skill    SKILL.md / verification-gates.md / workspace-layout.md 的同一契约
+#   scripts  list_manual_methods.py：一级标题计条、代码围栏里的 # 不计、空文件跳过、
+#            manual/user 递归、无 H1 文件回退、相对路径、非技能目录报错
+#   scripts  render_report.py：触发 manual_gate 时生成咨询段（覆盖 skip、
+#            retry→still_not_faster、retry→blocked 三条路径），未触发时省略
+#   contract function-record.json 含 reference.manual_methods 与 manual_gate
+#
+# 运行（在技能根目录下）：
+#   bash cases/manual-gate-contract/run.sh
+#   # 产物 cases/manual-gate-contract/results/result.json；退出码 0 = 全部通过
+
+name: manual-gate-contract
+skill: multimedia-code-optimizer
+tier: A
+
+entrypoint: ["bash", "cases/manual-gate-contract/run.sh"]
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: checks_failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: checks_ran
+    op: gte
+    expect: 50
