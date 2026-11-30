@@ -111,4 +111,4 @@ C++ 遵守 ORT 修改版 Google 风格；常见行宽上限为 120，优先接�
 
 ## 来源
 
-工作方法源自内部仓库 [KPRSI/KPBench 的 ONNX Runtime 技能目录](https://gitcode.com/KPRSI/KPBench/tree/905a12f5ac4b6a2695bf9ee5777b4ab9fb043277/onnxruntime/onnxruntime/.agents/skills)（需访问权限），固定提交为 `905a12f5ac4b6a2695bf9ee5777b4ab9fb043277`，涉及 `ort-build/SKILL.md`、`ort-test/SKILL.md` 和 `ort-lint/SKILL.md`。本技能补充了构件身份及 KPBench 场景边界。移植到其他 ORT 版本时，以目标 checkout 的脚本、帮助和配置为准。
+工作方法参考了需授权访问的 ONNX Runtime 构建、测试和格式检查指南，所用源码提交为 `905a12f5ac4b6a2695bf9ee5777b4ab9fb043277`。本技能补充了构件身份及 KPBench 场景边界。移植到其他 ORT 版本时，以目标 checkout 的脚本、帮助和配置为准。
