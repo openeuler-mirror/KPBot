@@ -1,0 +1,40 @@
+{
+  "skill_name": "flink-nexmark-bench",
+  "evals": [
+    {
+      "id": "engine-for-category-skills",
+      "query": "给 nexmark join 类报告准备格子：把 q3 q7 q8 在当前侧各跑一遍，我要每格的指标和作业 id",
+      "expected": "触发本 skill：引擎只跑不判——run --yes --queries q3,q7,q8 逐格出 metrics 与回执 jid，不做下推判定与类别分析"
+    },
+    {
+      "id": "bare-throughput-any-query",
+      "query": "改动只涉及 q3 和 q19，把这两个查询在当前侧重放一遍拿吞吐",
+      "expected": "触发本 skill：--queries q3,q19 显式选型，默认并行度 1,4,8,16；口径固定在 conf/nexmark-bench.yaml"
+    },
+    {
+      "id": "fixed-calibre-single-source",
+      "query": "跑 nexmark 基准，口径要跟家族其它 skill 可比",
+      "expected": "触发本 skill：口径只在 conf/nexmark-bench.yaml 定义一次，与 performance-verify / nexmark-join / agg / expr / rank 逐字节相同；r0 必跑，--object-reuse 加跑 r1"
+    },
+    {
+      "id": "side-recorded-not-gated",
+      "query": "lib 里现在是 GlutenFlink 的 jar，直接跑 q4 拿个数",
+      "expected": "触发本 skill 且照跑：引擎只记录 side=gluten 与 gluten_jars，不门禁；要侧别门禁的是 flink-velox-performance-verify"
+    },
+    {
+      "id": "not-analysis",
+      "query": "GlutenFlink 对 q4 q5 这些聚合查询有没有下推，跑基准看 plan",
+      "expected": "不触发（或只作为底层引擎被调用）：下推判定与类别报告属 flink-velox-nexmark-agg；本 skill 不取 plan"
+    },
+    {
+      "id": "not-install",
+      "query": "机器上没有 nexmark，先把 jar 和树装上",
+      "expected": "不触发 apply：install 属 flink-velox-runtime-install；本 skill 在 runner 缺失时 BLOCKED 并指向它"
+    },
+    {
+      "id": "not-correctness",
+      "query": "验证两侧 nexmark 查询结果集一致",
+      "expected": "不触发：正确性校验是 flink-velox-e2e-verify；本 skill 只报吞吐数、不下结论"
+    }
+  ]
+}

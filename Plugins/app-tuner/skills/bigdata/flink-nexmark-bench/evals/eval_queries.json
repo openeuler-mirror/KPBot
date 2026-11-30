@@ -1,0 +1,43 @@
+{
+  "skill_name": "flink-nexmark-bench",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "q-run-engine-cells",
+      "prompt": "把 nexmark 的 q3 q7 q8 在当前侧各跑一遍，我要每格的吞吐和作业 id，后面我自己看 plan",
+      "should_trigger": true,
+      "note": "引擎入口类触发词：跑 nexmark、拿指标、作业 id；不做分析"
+    },
+    {
+      "id": "q-bare-throughput",
+      "prompt": "改动只涉及 q3 和 q19，把这两个 nexmark 查询重放一遍拿吞吐数",
+      "should_trigger": true,
+      "note": "任意查询裸吞吐：--queries 显式选型"
+    },
+    {
+      "id": "q-r1-baseline",
+      "prompt": "固定口径再跑一遍 object-reuse 打开的 r1 基线",
+      "should_trigger": true,
+      "note": "--object-reuse：每个 r0 格后加跑 r1"
+    },
+    {
+      "id": "q-not-agg-analysis",
+      "prompt": "GlutenFlink 对 q4 q5 q11 这些聚合查询有没有下推，跑基准看 plan 给结论",
+      "should_trigger": false,
+      "note": "下推判定与聚合类别报告属 flink-velox-nexmark-agg，本 skill 不取 plan 不下结论"
+    },
+    {
+      "id": "q-not-native-baseline",
+      "prompt": "先把原生 Flink 侧的 nexmark 吞吐基线测出来，lib 里有 gluten jar 就先拦住",
+      "should_trigger": false,
+      "note": "侧别门禁与基线结论属 flink-velox-performance-verify"
+    },
+    {
+      "id": "q-not-install",
+      "prompt": "机器上没有 nexmark，先把 jar 和可运行树装上",
+      "should_trigger": false,
+      "note": "安装属 flink-velox-runtime-install"
+    }
+  ]
+}
