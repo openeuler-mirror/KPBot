@@ -9,6 +9,7 @@ ANN 索引、向量库与检索服务的性能优化。与业务侧（搜推 DAG
 |---|---|
 | [`vsag-rabitq-optimization`](vsag-rabitq-optimization/SKILL.md) | VSAG HGraph RaBitQ 在 ARM 平台上的并发查询批处理迁移与优化：OpenBLAS 后端、DynamicQueryBatcher、RaBitQ/HGraph 计算路径，按环境与基线审计 → 后端迁移 → Batcher 实现 → 计算优化 → 编译与正确性/性能/覆盖率 → 社区提交分阶段推进 |
 | [`faiss/`](faiss/DOMAIN.md)（子域） | Faiss 查询路径性能优化：编排与契约、算法与候选、SIMD 选型方法；成员见子域 `DOMAIN.md` |
+| [`openviking-sve-optimization`](openviking-sve-optimization/SKILL.md) | OpenViking 本地向量检索距离内核的 SVE 优化：float L2/IP 与 int8 点积（`svdot_s32`）用 base SVE，独立编译单元 + `HWCAP_SVE` 运行时分派与无 SVE 标量回退；覆盖内核改写、构建与分派、维度/数值/尾块/int8 逐位验证，以及 `vectordb_perf` 的 QPS/延迟与召回对照 |
 
 本域后续迁入（逐个独立 PR，均只动各自的 `skills/vectordb/**`）：
 
