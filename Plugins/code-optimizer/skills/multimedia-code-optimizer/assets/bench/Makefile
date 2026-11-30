@@ -9,7 +9,7 @@
 #   make -C <bench-dir> run
 #
 # 关键约定：夹具自身（crt0 / shim / runner）不以被测项目的 -flto 参数编译。
-# 原因见 README.md 的「三个坑」；简言之，-flto 会把 64 次被测调用合并成 1 次，
+# 原因见 README.md 的「五个坑」；简言之，-flto 会把 64 次被测调用合并成 1 次，
 # 计时结果失去意义，还可能让 semihosting 输出路径错乱。
 
 # make 内置规则把 CC 预设成 cc，?= 不会生效；只有用户没显式指定时才换成交叉编译器。
