@@ -1,7 +1,7 @@
 {
-  "measured_source_commit": "upstream 8024e406 (!493 + Chrome Trace + SVE in master) plus kptools-kvc-engine-log-collect",
+  "measured_source_commit": "upstream 8024e406 (!493 + Chrome Trace + OpenViking SVE in master) plus kptools-kvc-engine-log-collect",
   "upstream_commit": "8024e406",
-  "manifest_skills": 391,
-  "installed_skill_documents": 437,
-  "source_skill_documents_before_exclusions": 506
+  "manifest_skills": 392,
+  "installed_skill_documents": 439,
+  "source_skill_documents_before_exclusions": 508
 }
