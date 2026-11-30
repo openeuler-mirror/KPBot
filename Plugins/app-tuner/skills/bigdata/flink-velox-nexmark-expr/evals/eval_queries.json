@@ -1,0 +1,85 @@
+{
+  "skill_name": "flink-velox-nexmark-expr",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "q-run-expr-benchmark",
+      "prompt": "在这台机器的 Flink 上把 nexmark 表达式类查询的吞吐跑一轮",
+      "should_trigger": true,
+      "note": "场景入口类触发词：表达式基准、nexmark、吞吐"
+    },
+    {
+      "id": "q-expr-pushdown",
+      "prompt": "GlutenFlink 对 q1 q2 q10 q14 q21 q22 这些表达式查询有没有下推，跑基准看 plan",
+      "should_trigger": true,
+      "note": "表达式下推判定：查询点名 + plan 观察"
+    },
+    {
+      "id": "q-function-throughput",
+      "prompt": "DATE_FORMAT、REGEXP_EXTRACT、SPLIT_INDEX 这些函数的吞吐想分别看",
+      "should_trigger": true,
+      "note": "函数吞吐触发词：内建函数 / 字符串函数 / 日期函数"
+    },
+    {
+      "id": "q-udf-performance",
+      "prompt": "UDF 性能：count_char 的查询在 gluten 侧跑得动吗",
+      "should_trigger": true,
+      "note": "UDF 性能触发词：q14 标量 UDF 路径"
+    },
+    {
+      "id": "q-udf-benchmark",
+      "prompt": "按函数家族汇总的字符串处理基准要一份",
+      "should_trigger": true,
+      "note": "字符串处理基准触发词：per-family summary"
+    },
+    {
+      "id": "q-comparable-calibre",
+      "prompt": "表达式基准口径要跟 performance-verify 的 q0 基线可比，按 1 亿 events 跑",
+      "should_trigger": true,
+      "note": "口径可比：同 calibre 跨 skill"
+    },
+    {
+      "id": "q-rest-jitter",
+      "prompt": "REST 最近有点抖，表达式矩阵别被预检挡住，跳过检查直接跑",
+      "should_trigger": true,
+      "note": "检查尽力不拦 / --skip-check 口径"
+    },
+    {
+      "id": "q-not-full-suite",
+      "prompt": "跑一轮完整的 nexmark 全套件基准，q0 到 q23 都要",
+      "should_trigger": false,
+      "note": "全量套件裸基线 → flink-velox-performance-verify"
+    },
+    {
+      "id": "q-not-pick-queries",
+      "prompt": "只跑 q22 和 q9 这两个查询的吞吐",
+      "should_trigger": false,
+      "note": "自选查询集 → performance-verify --queries；本 skill 固定六查询集不接受覆写"
+    },
+    {
+      "id": "q-not-join-family",
+      "prompt": "把 join 类查询的吞吐按 join 类型汇总测一轮",
+      "should_trigger": false,
+      "note": "join 专项 → flink-velox-nexmark-join；聚合 → flink-velox-nexmark-agg"
+    },
+    {
+      "id": "q-not-correctness",
+      "prompt": "对比 GlutenFlink 侧和原生侧表达式查询的结果集是否一致",
+      "should_trigger": false,
+      "note": "正确性 → flink-velox-e2e-verify / nexmark 正确性校验（规划中）"
+    },
+    {
+      "id": "q-not-switch-side",
+      "prompt": "先把集群切到原生侧，再跑表达式基准",
+      "should_trigger": false,
+      "note": "切栈 → flink-velox-cluster-switch（须用户同意）；本 skill 不设侧门"
+    },
+    {
+      "id": "q-not-install",
+      "prompt": "机器上没有 nexmark，先把 jar 和可运行树装上",
+      "should_trigger": false,
+      "note": "安装 → flink-velox-runtime-install；本 skill 在 runner 缺失时 BLOCKED 并指向它"
+    }
+  ]
+}
