@@ -1,0 +1,4 @@
+call,stage,kind,duration_ns
+1,gemm,wall,2000000
+1,gemm,worker,1700000
+1,gemm,worker,1800000
