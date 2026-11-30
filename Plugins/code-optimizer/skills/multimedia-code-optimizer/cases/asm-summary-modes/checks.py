@@ -331,6 +331,15 @@ def main():
         check(not re.search(r"三个[^。\n]{0,24}(索引|方向)", doc),
               "%s still says 三个…索引/方向; the library has five directions" % label)
 
+    # output-contract 的归约范例必须与加载宽度自洽：i += 16 需要两条 vld1q_s16
+    # （每条 8 个 int16），声明 4 份累加器就必须真的出现 a0..a3。
+    contract = (SKILL_DIR / "references/modes/summary/output-contract.md").read_text(
+        encoding="utf-8")
+    check(contract.count("i += 16") * 2 == contract.count("vld1q_s16"),
+          "output-contract 归约示例：i += 16 必须配两条 vld1q_s16（每条 8 个 int16）")
+    check(contract.count("a3") >= contract.count("i += 16"),
+          "output-contract 声明 4 份累加器，示例必须出现 a3")
+
     real = run([PY, str(SKILL_DIR / "scripts/validate_summary.py"),
                 "--skill-root", str(SKILL_DIR)])
     check(real.returncode == 0, "shipped summary validation failed: %s" % real.stdout)

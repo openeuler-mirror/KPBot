@@ -1,0 +1,36 @@
+# 用例：tier A —— A/B 性能门的正确性前置与基准资产文档契约
+#
+# 覆盖：
+#   gate     只有 TIME 行、没有任何 CORRECT 行时必须按 harness_error 失败关闭
+#            （没比过不能记成“比过且相同”），退出码 3、correctness_verdict=not_run
+#   gate     CORRECT ok=1 + TIME 正常通过；ok=0 走 correctness_failed（退出码 2）
+#   gate     有效轮数不足给 insufficient_measurements（退出码 3）
+#   assets   assets/bench/Makefile 的坑数量与 README 标题一致，正文小节数相符；
+#            README 里引用的 references/*.md 路径必须真实存在
+#
+# 运行（在技能根目录下）：
+#   bash cases/bench-gate-contract/run.sh
+#   # 产物 results/result.json；退出码 0 = 全部通过
+
+name: bench-gate-contract
+skill: multimedia-code-optimizer
+tier: A
+
+entrypoint: ["bash", "cases/bench-gate-contract/run.sh"]
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: checks_failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: checks_ran
+    op: gte
+    expect: 12

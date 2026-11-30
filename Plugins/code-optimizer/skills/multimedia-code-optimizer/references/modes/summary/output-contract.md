@@ -23,7 +23,7 @@
           "note": "int16 残差平方和",
           "lang": "c",
           "before": "int32_t sum = 0;\nfor (int i = 0; i < n; i++)\n    sum += (int32_t)src[i] * src[i];",
-          "after": "int32x4_t a0 = vdupq_n_s32(0), a1 = vdupq_n_s32(0);\nfor (int i = 0; i < n; i += 16) {\n    int16x8_t v = vld1q_s16(src + i);\n    a0 = vmlal_s16(a0, vget_low_s16(v), vget_low_s16(v));\n    a1 = vmlal_high_s16(a1, v, v);\n}\nint32_t sum = vaddvq_s32(vaddq_s32(a0, a1));"
+          "after": "int32x4_t a0 = vdupq_n_s32(0), a1 = vdupq_n_s32(0);\nint32x4_t a2 = vdupq_n_s32(0), a3 = vdupq_n_s32(0);\nfor (int i = 0; i < n; i += 16) {\n    int16x8_t v0 = vld1q_s16(src + i);\n    int16x8_t v1 = vld1q_s16(src + i + 8);\n    a0 = vmlal_s16(a0, vget_low_s16(v0), vget_low_s16(v0));\n    a1 = vmlal_high_s16(a1, v0, v0);\n    a2 = vmlal_s16(a2, vget_low_s16(v1), vget_low_s16(v1));\n    a3 = vmlal_high_s16(a3, v1, v1);\n}\nint32_t sum = vaddvq_s32(vaddq_s32(vaddq_s32(a0, a1), vaddq_s32(a2, a3)));"
         }
       ]
     }
@@ -127,12 +127,16 @@ for (int i = 0; i < n; i++)
 
 ```c
 int32x4_t a0 = vdupq_n_s32(0), a1 = vdupq_n_s32(0);
+int32x4_t a2 = vdupq_n_s32(0), a3 = vdupq_n_s32(0);
 for (int i = 0; i < n; i += 16) {
-    int16x8_t v = vld1q_s16(src + i);
-    a0 = vmlal_s16(a0, vget_low_s16(v), vget_low_s16(v));
-    a1 = vmlal_high_s16(a1, v, v);
+    int16x8_t v0 = vld1q_s16(src + i);
+    int16x8_t v1 = vld1q_s16(src + i + 8);
+    a0 = vmlal_s16(a0, vget_low_s16(v0), vget_low_s16(v0));
+    a1 = vmlal_high_s16(a1, v0, v0);
+    a2 = vmlal_s16(a2, vget_low_s16(v1), vget_low_s16(v1));
+    a3 = vmlal_high_s16(a3, v1, v1);
 }
-int32_t sum = vaddvq_s32(vaddq_s32(a0, a1));
+int32_t sum = vaddvq_s32(vaddq_s32(vaddq_s32(a0, a1), vaddq_s32(a2, a3)));
 ```
 ````
 

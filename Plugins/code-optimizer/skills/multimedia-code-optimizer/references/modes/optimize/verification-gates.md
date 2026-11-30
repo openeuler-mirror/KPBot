@@ -127,6 +127,8 @@ A/B 夹具，不包含调用占比、调用方开销或其它模块；`speedup >
 - 墙钟口径（`--method wall`，或 `auto` 下各轮离散度超过 0.1%）要求 A/B 的
   `[min, max]` 区间不重叠，否则加速比必须 >= 1.10 才算 `faster`。
 - 任何一轮失败（超时、崩溃、没有 `TIME` 行、VL 不匹配）都不给通过结论。
+- 没有任何 `CORRECT` 行：没比较过就是没比过，给 `verdict: harness_error`、
+  `correctness_verdict: not_run` 并以退出码 3 结束，不能记成“正确性通过”。
 
 ### manual 匹配但无提升：先问用户
 
