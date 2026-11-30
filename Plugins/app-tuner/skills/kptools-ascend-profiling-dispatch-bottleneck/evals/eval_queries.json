@@ -1,0 +1,96 @@
+{
+  "skill_name": "kptools-ascend-profiling-dispatch-bottleneck",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "下发延迟是多少，launch 到设备启动的 p95 多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "enqueue 到 dequeue 的 task queue 排队时间分析一下",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "host 下发 API 谁最耗时，阻塞点在哪里",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "acl_thread 是不是被堵住了，队列深度多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "这份 trace 是 graph 还是 eager，graph replay 开销大吗",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "下发窗口 Top-N，哪些 launch 超过 50us",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "下发和计算重叠了吗，隐藏了多少延迟",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "把 Free 窗口按 下发/通信/H2D/AICPU 五类统计占比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-classify (T5-4)"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "分析 HCCL 的 wait/transit/sync 和 rank skew",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-comm-bottleneck (T5-8)"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "H2D 拷贝方向、带宽和 copy engine 争用",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-h2d-bottleneck (T5-9)"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "AICPU fallback 原因和 shape/dtype 分析",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-aicpu-bottleneck (T5-11)"
+    },
+    {
+      "id": "EQ-12",
+      "prompt": "先给我这份 trace 的 Free 窗口列表",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-windows (T5-0)"
+    },
+    {
+      "id": "EQ-13",
+      "prompt": "估算 host/device 时钟 offset 和残差",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-timeline-align (T5-7)"
+    },
+    {
+      "id": "EQ-14",
+      "prompt": "把空窗前后算子串成因果链和关键路径",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-free-causal-chain (T5-13)"
+    },
+    {
+      "id": "EQ-15",
+      "prompt": "优化前后两份 trace 的下发耗时对比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-hub"
+    },
+    {
+      "id": "EQ-16",
+      "prompt": "用 host-dispatch 精确配对 host 下发链路，给出 host API 级 p95",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-host-dispatch (T1-2); dispatch-bottleneck 只做窗口级定位"
+    }
+  ]
+}
