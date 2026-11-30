@@ -1,0 +1,125 @@
+{
+  "skill_name": "kptools-kvc-bench-matrix",
+  "queries": [
+    {
+      "id": "AQ-01",
+      "prompt": "在 GLM-5.2 PD 分离集群上跑一轮 KVC 传输特征压测矩阵：16K 档、conc4、串行 8 发，ssd_offload 先 off。RoCE 采集和引擎日志采集我这边会挂，你把压测执行和窗口对齐做好。",
+      "should_trigger": true,
+      "note": "完整矩阵执行（档位 × 并发 × 发送模式 × 开关）+ 采集协同"
+    },
+    {
+      "id": "AQ-02",
+      "prompt": "上次 16K/conc4 那组数据我不太信，把 32K 档再压一遍，并发拉满 16（max_num_seqs 就是 16）。",
+      "should_trigger": true,
+      "note": "口语化复压请求 + conc16=max_num_seqs 拉满陷阱"
+    },
+    {
+      "id": "AQ-03",
+      "prompt": "帮我跑一轮压测把输入长度从 4K 扫到 32K（4/8/16/32 四档），并发三档 1/4/16，串行发，每组把逐请求明细落成 JSON——后续要做 KV 传输分析。",
+      "should_trigger": true,
+      "note": "不点名技能名的矩阵扫描（欠触发防护）"
+    },
+    {
+      "id": "AQ-04",
+      "prompt": "压完了我要一份逐请求的 bench 明细 json，每个请求要有 t0、ttft 的 epoch 时间戳和 usage 实际 token 数，组级的起止时间也要，不然下游对不了账。",
+      "should_trigger": true,
+      "note": "只要产物：逐请求 epoch 与 usage 字段契约"
+    },
+    {
+      "id": "AQ-05",
+      "prompt": "这轮压测怎么跟 RoCE 计数器的采集窗口对齐？每组的起止 epoch 什么时候打、写到哪、谁来消费？",
+      "should_trigger": true,
+      "note": "窗口对齐机制问题（采集侧视角问压测侧职责）"
+    },
+    {
+      "id": "AQ-06",
+      "prompt": "kvc压测 8k档 conc1 串行发8条，ssd offload on off各来一轮",
+      "should_trigger": true,
+      "note": "无空格口语 + on/off 双轮场景开关"
+    },
+    {
+      "id": "AQ-07",
+      "prompt": "我想看 8K/16K/32K 各档的 TTFT 分布和每 token 传输大小，得先造数据——跑一轮吧，跟上次同口径。",
+      "should_trigger": true,
+      "note": "为下游分析造数据的隐含触发（不出现'压测矩阵'字样）"
+    },
+    {
+      "id": "AQ-08",
+      "prompt": "现在的数据不够，先别分析了，重新压一轮 4K/conc1 的，把明细给我。",
+      "should_trigger": true,
+      "note": "与解析类技能竞争但应胜出：数据不存在，需先执行压测"
+    },
+    {
+      "id": "AQ-09",
+      "prompt": "重跑 16K 档 conc16，上次超时了全 fail，这次单请求超时给到 600s 再试。",
+      "should_trigger": true,
+      "note": "失败修正后重跑（超时预算与排队量级匹配）"
+    },
+    {
+      "id": "NQ-01",
+      "prompt": "在 P/D 两台宿主机上挂 RoCE 计数器监控，秒级轮询 tx/rx octets 和 PFC 帧计数，给我 chip 级 CSV，压测的时候记得在采。",
+      "should_trigger": false,
+      "note": "采集面：RoCE 计数器轮询归采集侧技能，非压测执行"
+    },
+    {
+      "id": "NQ-02",
+      "prompt": "这轮 KVC 压测日志收一下：P 侧 prefill.log 和 mooncake_master.log，D 侧 decode.log，打包 tar.gz 回传本地。",
+      "should_trigger": false,
+      "note": "日志收集打包归采集侧技能，非压测执行"
+    },
+    {
+      "id": "NQ-03",
+      "prompt": "这是上轮压测的 bench json 和 RoCE chip CSV，帮我分析下带宽利用率、突发形态，峰值是多少。",
+      "should_trigger": false,
+      "note": "已有数据的速率/利用率分析，非执行"
+    },
+    {
+      "id": "NQ-04",
+      "prompt": "拿这五个并发档的 get 打点数据，看看这条 KVC 传输管道是带宽敏感还是时延敏感，封顶在哪个并发。",
+      "should_trigger": false,
+      "note": "并发弹性分析，非执行"
+    },
+    {
+      "id": "NQ-05",
+      "prompt": "从 prefill.log 的打点还原一下 KV 传输结构：每 token 多大、一个 key 多大、传了多少 key、是复制还是分片。",
+      "should_trigger": false,
+      "note": "KV 传输结构还原，非执行"
+    },
+    {
+      "id": "NQ-06",
+      "prompt": "给 P/D 容器把 TTFT breakdown 打点 patch 部署上去，md5 核对完重启引擎，确认打点生效了再压。",
+      "should_trigger": false,
+      "note": "打点部署归 instrumentation 类技能，非压测执行"
+    },
+    {
+      "id": "NQ-07",
+      "prompt": "P 和 D 两个容器的环境好像漂了，对比下 CANN 版本、torch_npu、cgroup 配额和 CPU 拓扑。",
+      "should_trigger": false,
+      "note": "环境快照对比归环境采集技能，非压测执行"
+    },
+    {
+      "id": "NQ-08",
+      "prompt": "用 vllm 的 benchmark 脚本压一下服务，看 QPS、P99 延迟和吞吐曲线，并发 1 到 64 扫一遍。",
+      "should_trigger": false,
+      "note": "通用服务吞吐压测（QPS/P99 口径），非 KVC 传输特征矩阵"
+    },
+    {
+      "id": "NQ-09",
+      "prompt": "看下单卡显存还剩多少，TP8 能不能切成 TP4 多开一倍 DP 实例？",
+      "should_trigger": false,
+      "note": "显存切分可行性测算，非压测执行"
+    },
+    {
+      "id": "NQ-10",
+      "prompt": "MySQL 那边做一轮 sysbench 压测，oltp 读写混合，8 线程跑 10 分钟，给我 TPS 和 P99。",
+      "should_trigger": false,
+      "note": "完全异域：数据库压测，与 KVC 传输无关"
+    },
+    {
+      "id": "NQ-11",
+      "prompt": "帮我核一下这几个数：RoCE 实收、P/D 双写字节数、mooncake master 记账，线上到底放大了几倍。",
+      "should_trigger": false,
+      "note": "总量跨源对账归分析层技能，非执行"
+    }
+  ]
+}
