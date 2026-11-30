@@ -87,7 +87,7 @@ rustc 的 `-C` 旗标控制代码生成；cargo 经 profile 字段 / RUSTFLAGS �
 - **现场核对 CPU 名**：`rustc --print target-cpus --target aarch64-unknown-linux-gnu`——tsv110 在列（rustc 1.85 实测）；hip09/hip10/hip11/hip12 这类内部代号不在列。
 - **交叉核对**：`--print target-cpus` 从任意 host 都能查目标架构的名单（本机 x86_64 host 查 aarch64 列表，tsv110 在列）——CI 上也能做这个核对。
 - **喂内部代号的下场**：rustc 1.85 实测为告警 `not a recognized processor (ignoring processor)` 并忽略——代码退回通用基线，提级静默失效；无论报错还是忽略，结论一样：绝不写进配置。
-- **0xd06 上 native 不保证更快**：native 会启用 SVE2 自动向量化（`--print cfg` 实证 sve2/sve/dotprod/fp16 在列），本技能基准实测自动归约点积慢 34-35%、手工 16 路展开点积持平（见文末实测数据表）——决策表只回答「该用哪个名字」，提速与否必须 A/B 实测。
+- **0xd06 上 native 不保证更快**：native 会启用 SVE2 自动向量化（`--print cfg` 实证 sve2/sve/dotprod/fp16 在列），本技能基准实测自动归约点积慢 52-53%、手工 16 路展开点积持平（见文末实测数据表）——决策表只回答「该用哪个名字」，提速与否必须 A/B 实测。
 - **SIGILL 分发边界**：native / 显式型号编译的二进制发到更低机型会 SIGILL——目标机型单一或按机型分发才可提级；分发混杂只可保持通用基线，或按机型出构建矩阵。
 - **特性门控**：`std::arch::is_aarch64_feature_detected!("sve2")` 接的是特性名 token（非 HWCAP 名）；SVE/SVE2 等特性可在机型确认支持时以 `-C target-feature=+sve2` 显式开：
 
@@ -171,7 +171,7 @@ RUSTFLAGS="-C profile-use=$PWD/profdata/merged.profdata" cargo build --release
 - **两阶段一致性核对**：两阶段的 `cargo build -v` rustc 命令行除 profile 旗标外应完全一致，可 diff 复核。
 - 阶段 2 的负载命令与数据集固定进记录，保证阶段 4 之后的 A/B 可复现。
 - 插桩构建有运行时开销：别拿插桩版测性能，A/B 的对照双方是「未插桩 baseline」与「profile-use 版」。
-- .profraw 输出路径可用环境变量 `LLVM_PROFILE_FILE` 控制（默认落在工作目录）。
+- 未设 `LLVM_PROFILE_FILE` 时，.profraw 默认写到 `-C profile-generate` 指定的目录（`default_%m.profraw`）；`LLVM_PROFILE_FILE` 可覆盖该路径。
 - PGO 与 LTO 可叠加使用（常见组合），叠加后同样一次一变量验证，不把两者收益混算。
 - profile 数据与代码版本绑定：代码变更后需重新采集。
 - 流程复杂、收益高：compiler-flag-tuning（C++ 侧）给的典型量级是 5-15%——**此为 C++ 经验值，不外推到 Rust，Rust 侧以实测为准**。
@@ -200,7 +200,7 @@ RUSTFLAGS="-C profile-use=$PWD/profdata/merged.profdata" cargo build --release
 | 配置组合 | 负载 | 耗时中位数（ns/元素） | vs 默认 | 构建时间 |
 | --- | --- | --- | --- | --- |
 | A0 默认 release | DOT / PIPE | 0.829 / 0.852 | 1.000x / 1.000x | 0.3s |
-| A1 = A0 + target-cpu=native | DOT / PIPE | 1.263 / 1.304 | 0.656x / 0.653x（慢 34-35%） | 0.5s |
+| A1 = A0 + target-cpu=native | DOT / PIPE | 1.263 / 1.304 | 0.656x / 0.653x（慢 52-53%） | 0.5s |
 | A1b = A0 + target-cpu=tsv110 | DOT / PIPE | 0.815 / 0.858 | 1.017x / 0.993x（噪声量级） | 0.5s |
 | A2 = A1 + lto=thin | DOT / PIPE | 1.262 / 1.304 | 0.657x / 0.653x（同 A1） | 2.6s |
 | A3 = A2 + codegen-units=1 | DOT / PIPE | 1.262 / 1.306 | 0.657x / 0.653x（同 A1） | 2.5s |

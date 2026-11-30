@@ -89,7 +89,7 @@ rustc --print target-cpus --target aarch64-unknown-linux-gnu   # 核对 CPU 名 
 
 - 决策顺序：先读 Part ID，再查表，再用 `--print target-cpus` 复核名字，最后才落配置。
 - 分发边界：native / 显式型号编译的二进制发到更低机型会 SIGILL——目标机型单一或按机型分发才可提级；多机型集群要么按机型出构建矩阵，要么保持通用基线。
-- native 不保证更快：0xd06 上 SVE2 自动向量化对自动归约点积实测慢 34-35%、对手工 16 路展开点积持平（实测数据表见 flag-matrix.md）——按决策表选名字，靠 A/B 实测定去留。
+- native 不保证更快：0xd06 上 SVE2 自动向量化对自动归约点积实测慢 52-53%、对手工 16 路展开点积持平（实测数据表见 flag-matrix.md）——按决策表选名字，靠 A/B 实测定去留。
 - 特性门控：`std::arch::is_aarch64_feature_detected!("sve2")` 这类宏接的是特性名 token（非 HWCAP 名）；SVE/SVE2 等特性可在机型确认支持时经 `-C target-feature=+sve2` 显式开。
 
 ### 步骤 2：读取当前构建配置
@@ -193,7 +193,7 @@ fn main() {
 
 ### 步骤 6：输出 JSON 契约
 
-按「## 输出」的契约返回结果；`patch` 是可直接落盘的配置文本，由上游统一写入，本技能不直接改仓库文件。
+按「## 输出」的契约返回结果；`patch` 是数组，每项 `(target_file, content)` 都可直接落盘，由上游统一写入，本技能不直接改仓库文件。
 
 ## 输出
 
@@ -225,10 +225,16 @@ fn main() {
       "strip_actual": "debuginfo",
       "rustflags_effective": "-C target-cpu=tsv110"
     },
-    "patch": {
-      "target_file": "Cargo.toml",
-      "content": "[profile.release]\nlto = \"thin\"\ncodegen-units = 1\n"
-    },
+    "patch": [
+      {
+        "target_file": "Cargo.toml",
+        "content": "[profile.release]\nlto = \"thin\"\ncodegen-units = 1\n"
+      },
+      {
+        "target_file": ".cargo/config.toml",
+        "content": "[build]\nrustflags = [\"-C\", \"target-cpu=tsv110\"]\n"
+      }
+    ],
     "expected_effect": "方向性：打开跨 crate 内联与更大调度自由度，热点分布在跨 crate 泛型边界时收益更大；幅度以 verification 实测为准，无实测不给数字",
     "verification": {
       "method": "cargo bench 一次一变量 A/B（固定负载与核绑定，多轮取中位数）",
@@ -237,7 +243,7 @@ fn main() {
     },
     "warnings": [
       "lto=thin 与 codegen-units=1 均增加构建时间（CGU=1 失去并行代码生成）",
-      "target-cpu=tsv110 产物仅限 0xd01 机型运行，分发混杂会 SIGILL"
+      "tsv110 产物不能分发到 ISA 基线低于 ARMv8.2-A 的机型（会 SIGILL）；0xd03/0xd06 可运行，但 tsv110 调度模型与之不匹配，性能需实测"
     ],
     "error_message": ""
   }
@@ -248,7 +254,7 @@ fn main() {
 
 - `toolchain.cpu_part` / `target_cpu_resolved`：步骤 1 决策表的输入与落点（tsv110 / native / 通用基线）；版本必填——profile 语义随 cargo 版本变
 - `flags_before` / `flags_after`：只记与本轮评估相关的字段；`strip_actual` 记实际行为（含 cargo ≥1.77 的隐式 debuginfo），不拿文档默认当实际
-- `patch.target_file` 只允许 `Cargo.toml` 或 `.cargo/config.toml`；`content` 是可直接落盘的配置文本
+- `patch` 是数组，可含多个文件；每项的 `target_file` 只允许 `Cargo.toml` 或 `.cargo/config.toml`（同一文件至多一项），`content` 是可直接落盘的配置文本
 - `expected_effect`：只做方向性表述（收益面在哪、什么形态的负载收益大）；禁止出现无实测依据的数字
 - `verification.speedup_or_null`：实测中位耗时比；未实测必须为 null
 

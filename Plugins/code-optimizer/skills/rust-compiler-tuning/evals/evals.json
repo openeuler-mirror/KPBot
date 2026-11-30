@@ -26,9 +26,9 @@
       "files": []
     },
     {
-      "id": 4, "name": "tsv110-to-0xd06-sigill",
+      "id": 4, "name": "tsv110-to-0xd06-portability",
       "prompt": "用 -C target-cpu=tsv110 编译出的二进制，能直接发布到 0xd06 机型的集群吗？",
-      "expected_output": "不能。tsv110 产物仅限 0xd01（鲲鹏 920 / TSV110）机型运行——显式型号编译的二进制发到不支持该 ISA 基线的机型会 SIGILL；0xd06 的正确决策是在 0xd06 机型上用 -C target-cpu=native 构建。分发边界：目标机型单一或按机型分发才可提级；机型混杂只能保持通用基线，或按机型出构建矩阵。",
+      "expected_output": "能运行，但不是正确决策。0xd06 的 ISA 基线（armv8.5-a）高于 tsv110 的 ARMv8.2-A，tsv110 产物在 0xd03/0xd06 上可正常运行、不会 SIGILL（0xd06 实测）；但 tsv110 调度模型与 0xd06 微架构不匹配，性能不保证（本技能基准实测呈噪声量级），0xd06 的正确决策是在 0xd06 机型上用 -C target-cpu=native 构建。会 SIGILL 的是 ISA 基线低于 ARMv8.2-A 的机型；分发边界：目标机型单一或按机型分发才可提级；机型混杂只能保持通用基线，或按机型出构建矩阵。",
       "files": []
     }
   ]
