@@ -1,0 +1,11 @@
+{
+  "skill_name": "rust-compiler-tuning",
+  "queries": [
+    { "id": "RCT-01", "prompt": "Rust 服务在鲲鹏上一直是 cargo build --release 默认配置直跑，构建配置从没动过，想收编译层的收益", "should_trigger": true },
+    { "id": "RCT-02", "prompt": "cargo 工程想开 LTO 该怎么配，对构建时间有什么影响", "should_trigger": true },
+    { "id": "RCT-03", "prompt": "鲲鹏 920（CPU Part ID 0xd01）上 Rust 该用哪个 target-cpu", "should_trigger": true },
+    { "id": "RCT-04", "prompt": "C++ 服务的 gcc -march / -flto 编译选项怎么调优", "should_trigger": false },
+    { "id": "RCT-05", "prompt": "Rust 代码里 filter+map 迭代器链慢，怎么改写源码提速", "should_trigger": false },
+    { "id": "RCT-06", "prompt": "我在 RUSTFLAGS 里加了 -C lto=thin，为什么链接报错", "should_trigger": true }
+  ]
+}
