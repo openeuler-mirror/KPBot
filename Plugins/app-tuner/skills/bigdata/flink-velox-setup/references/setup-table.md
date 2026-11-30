@@ -36,9 +36,9 @@ while True:
     诊断 = 委派 env-check（--goal <g>）
     若有 missing 检查 skill        → NOT VERIFIED 停（exit 1）
     缺口 = 按 §2 依最新诊断翻译
-    首轮                          → 授权上界 = 这条链的全部步骤（--yes-chain 同意的就是它）
+    授权范围                       → --plan FILE 记录里列出的那条链（apply 启动前读入；缺/不可用 → 拒绝 exit 2）
     若无缺口                      → 终态：ready 判定、交棒
-    若该步不在授权上界内           → 停（exit 1；链外步骤不跑，要求重新 plan 再同意）
+    若该步不在记录的链内           → 停（exit 1；不跑，next_step 给重新 plan --out 与再 apply --plan 的命令）
     若该步命令本运行已执行过        → 不前进停（exit 1，转述第一层 next_step）
     执行该步（子进程 apply --yes --json，自有会话，默认 3600s）
     记录 steps[]（命令/exit/摘要）；聚合其 changes[]
@@ -48,7 +48,7 @@ while True:
     成功且为切栈 --to native       → GlutenFlink 集标记已存（e2e 的 ready 判据）
 ```
 
-- **授权上界**：apply 自己的首轮诊断推出一条完整链（机器状态未变时即 plan 列出的那条），`--yes-chain` 同意的就是它；每步后的重诊断只在这条链内续跑——某步之后冒出链里没有的步骤（如切栈），**不跑**，exit 1 并要求重新 plan 再同意。plan 是某一时刻的预览，apply 从当下状态重新推导，两者一致时所见即所授权
+- **授权范围 = 计划记录**：`plan --out FILE` 写出的记录是用户看过的那条链；`apply --yes-chain --plan FILE` 只执行记录里列出的步骤，apply 自己不推导授权。每步后的重诊断只在记录的链内续跑——诊断冒出记录里没有的步骤（plan 之后机器变了、或某步的效果暴露了新缺口，如切栈重启）**不跑**，exit 1 并要求重新 `plan --out … --overwrite` 与再 `apply --plan`。记录里已不需要的步骤自然跳过（记录 ⊇ 实际执行）。所见即所授权
 - **幂等续跑**：断点续跑就是重跑 `apply --yes-chain`——每步后重诊断，上一步已满足的缺口自动消失
 - **不前进即停**：同一条命令要跑第二遍，说明该步没治好它覆盖的缺口（如固定了检查路径不认的 `--flink-home`）——不原地打转，如实停并转述第一层的工单
 - **失败即停**：链上不再前进；**失败后重新诊断一次**，返回的 `diagnosis` 是该步之后机器的状态（该步可能已经改了一半），重诊断本身失败则保留该步之前的那次；子 skill 的 next_step/错误进 `steps[].summary` 与顶层 `next_step`（注明修复后重跑即续）
@@ -70,7 +70,7 @@ e2e 交棒的 `run-sql.sh` 不收 CLI 定位参数：读环境变量 FLINK_HOME�
 | 形态 | 约定 |
 |---|---|
 | 子 skill 的 `--yes` | 安装家族各自的用户同意记录（含集群重启），由链上每步自带 |
-| 本 skill 的 `--yes-chain` | 一次显式授权覆盖链上各步；**授权范围 = apply 首轮诊断推出的那条链**（机器状态未变时即 plan 逐条列出的全部命令）；每步后重诊断只在该链内续跑，冒出链外步骤即停、要求重新 plan——链外一步不多跑。`--yes` 是子 skill 的同意位，本工具不接受（含 `--y` 等前缀缩写） |
+| 本 skill 的 `--yes-chain` + `--plan FILE` | 一次显式授权，覆盖的正是 `--plan FILE` 计划记录（`plan --out FILE`）里列出的那条链；apply 只执行记录里的步骤，诊断冒出记录外的步骤即停、要求重新 plan 与重新授权——链外一步不多跑。缺 `--yes-chain`、缺 / 不可用 `--plan`（缺失、不可读、不是 plan 记录、目标不符、`success` 为 false）一律拒绝 exit 2 零子进程。`--yes` 是子 skill 的同意位，本工具不接受（含 `--y` 等前缀缩写） |
 | 无 `--yes-chain` 的 apply | 一律拒绝（exit 2，完整契约 JSON、`error_message` 以 `refused:` 开头、零子进程） |
 | 静默代授权 | 绝不：本 skill 不会替用户补任何同意位 |
 
@@ -84,7 +84,7 @@ e2e 交棒的 `run-sql.sh` 不收 CLI 定位参数：读环境变量 FLINK_HOME�
 - 中止态（`tool aborted:`）与拒绝态（`refused:`）同一套全键；观测位分两态：**首轮中止**（诊断未发生 / 被拒绝）与拒绝态为空值；**链中中止**（重诊断失败、Ctrl-C / SIGTERM）保留已跑的 `steps[]` / `changes[]` 与中止前最后一次成功的诊断——已发生的事实不丢，但该 `diagnosis` 是上一步执行前的状态、不是现状
 - 退出码：plan 0 链已产出 / 1 NOT VERIFIED 或链上 skill 缺 / 2 拒绝·中止·`--out`·命令行；apply 0 目标达成 / 1 中途停 / 2 同 plan
 
-`--out` 护栏：realpath 限当前工作目录内、拒符号链接、已存在需 `--overwrite`、非普通文件即使 `--overwrite` 也拒绝；**校验发生在任何子进程启动之前**，写入时再校验一遍。
+`--out` 护栏（校验的路径就是写入的路径）：对原始参数**逐段** lstat，任何一段是符号链接（含中间目录、`link/..`）即拒；完整解析后的目标须在当前工作目录（realpath）内；已存在需 `--overwrite`、非普通文件即使 `--overwrite` 也拒绝（均基于解析后的路径）；写入用 `os.open(O_WRONLY|O_CREAT|O_NOFOLLOW, O_EXCL / O_TRUNC)` 打开解析后的路径、不跟随链接；**校验发生在任何子进程启动之前**，写入时再校验一遍。`plan --out FILE` 的记录同时是 apply 的 `--plan FILE`。
 
 ## 7. 子 skill 定位
 

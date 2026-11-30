@@ -340,6 +340,30 @@ class SetupContractCase(unittest.TestCase):
                 pass
         return proc, payload
 
+    PLAN = 'setup-plan.json'
+
+    def approve(self, args, switches=None):
+        """plan --out <record> with the stub in the given state, as the user runs it
+        before apply; the stub round counter is reset after it, so apply's own
+        diagnoses start from the state the plan saw (the machine did not change
+        in between). Returns the plan record."""
+        self.remove(self.project / self.PLAN)
+        proc, payload = self.run_tool(['plan'] + list(args) + ['--out', self.PLAN], switches=switches)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        if self.capture.exists():
+            self.capture.unlink()
+        return payload[KEY]
+
+    def remove(self, path):
+        if path.exists() or path.is_symlink():
+            path.unlink()
+
+    def run_apply(self, args, switches=None, **kw):
+        """approve(), then apply --yes-chain --plan <record> with the same arguments."""
+        self.approve(args, switches)
+        return self.run_tool(['apply', '--yes-chain', '--plan', self.PLAN] + list(args),
+                             switches=switches, **kw)
+
     def calls(self, stub=None):
         if not self.capture.exists():
             return []
@@ -467,7 +491,7 @@ class SetupContractCase(unittest.TestCase):
     # --- 5: apply executes in order and re-diagnoses after every step ---------
     def test_apply_yes_chain_rediagnoses_and_skips_satisfied_gaps(self):
         self.build_tree()
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+        proc, payload = self.run_apply(['--for', 'performance-verify'], switches={
             'SETUP_STUB_ROUND1': 'fail:jdk,fail:flink-dist',
             'SETUP_STUB_ROUND2': 'all-green'})  # the round-2 machine has nothing left
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -497,7 +521,7 @@ class SetupContractCase(unittest.TestCase):
     # --- 6: a failing step stops the run, steps and changes are kept ----------
     def test_apply_step_failure_stops_and_keeps_state(self):
         self.build_tree()
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+        proc, payload = self.run_apply(['--for', 'performance-verify'], switches={
             'SETUP_STUB_ROUND1': 'fail:flink-dist',
             'SETUP_STUB_RUNTIME_EXIT': '1',
             'SETUP_STUB_RUNTIME_NEXT': 'fix the packages step (stub), then rerun'})
@@ -524,7 +548,7 @@ class SetupContractCase(unittest.TestCase):
         self.assertEqual(len(self.calls('runtime')), 1)
         self.assertEqual([c['stub'] for c in self.calls()],
                          ['env-check', 'runtime', 'env-check'])
-        human, _ = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], as_json=False, switches={
+        human, _ = self.run_apply(['--for', 'performance-verify'], as_json=False, switches={
             'SETUP_STUB_ROUND1': 'fail:flink-dist', 'SETUP_STUB_RUNTIME_EXIT': '1'})
         self.assertIn('STOPPED:', human.stdout)
 
@@ -532,7 +556,7 @@ class SetupContractCase(unittest.TestCase):
         # the step changed the machine before it failed: the reported diagnosis
         # is the machine as the failed step left it, not as it was before the step
         self.build_tree()
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+        proc, payload = self.run_apply(['--for', 'performance-verify'], switches={
             'SETUP_STUB_ROUND1': 'fail:flink-dist', 'SETUP_STUB_ROUND2': 'fail:jdk',
             'SETUP_STUB_RUNTIME_EXIT': '1'})
         self.assertEqual(proc.returncode, 1)
@@ -545,7 +569,7 @@ class SetupContractCase(unittest.TestCase):
 
     def test_a_stopped_run_keeps_the_earlier_diagnosis_when_the_retake_itself_fails(self):
         self.build_tree()
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+        proc, payload = self.run_apply(['--for', 'performance-verify'], switches={
             'SETUP_STUB_ROUND1': 'fail:flink-dist', 'SETUP_STUB_ROUND2': 'garbage',
             'SETUP_STUB_RUNTIME_EXIT': '1'})
         self.assertEqual(proc.returncode, 1)
@@ -553,37 +577,99 @@ class SetupContractCase(unittest.TestCase):
         self.assertEqual(r['error_message'], 'stopped at the flink-velox-runtime-install step (exit 1)')
         self.assertEqual(self.status_of(r, 'flink-dist'), 'fail')
 
-    def test_apply_stops_before_a_step_outside_the_consented_chain(self):
-        # plan, and apply's own first diagnosis, list build-env-prepare only; after
-        # it runs the re-diagnosis asks for the cluster switch — a step the user
-        # never consented to: it is not run, the run stops for a new plan
+    def test_apply_stops_before_a_step_outside_the_approved_plan(self):
+        # the approved plan lists build-env-prepare only; after it runs the
+        # re-diagnosis asks for the cluster switch — a step the user never saw or
+        # approved: it is not run, the run stops for a new plan
         self.build_tree()
-        plan, p = self.run_tool(['plan', '--for', 'performance-verify'],
-                                switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
-        self.assertEqual([s['skill'] for s in p[KEY]['steps']], ['flink-velox-build-env-prepare'])
-        self.capture.unlink()  # apply starts from the state plan saw
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+        self.approve(['--for', 'performance-verify'], {'SETUP_STUB_ROUND1': 'fail:jdk'})
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--plan', self.PLAN,
+                                       '--for', 'performance-verify'], switches={
             'SETUP_STUB_ROUND1': 'fail:jdk', 'SETUP_STUB_ROUND2': 'lib=gfv'})
         self.assertEqual(proc.returncode, 1)
         r = payload[KEY]
         self.assertEqual([(s['skill'], s['status']) for s in r['steps']],
                          [('flink-velox-build-env-prepare', 'done')])
         self.assertEqual(r['error_message'],
-                         'stopped before flink-velox-cluster-switch: not in the chain --yes-chain consented to')
-        self.assertIn('a step outside the chain --yes-chain consented to is now needed: '
-                      'flink-velox-cluster-switch', r['next_step'])
-        self.assertIn('plan --for performance-verify', r['next_step'])
+                         'stopped before flink-velox-cluster-switch: not in the approved plan')
+        self.assertIn('a step outside the approved plan is now needed: flink-velox-cluster-switch', r['next_step'])
+        self.assertIn('the machine changed since the plan', r['next_step'])
+        self.assertIn('plan --for performance-verify --out setup-plan.json --overwrite', r['next_step'])
+        self.assertIn('apply --yes-chain --plan setup-plan.json --for performance-verify', r['next_step'])
         self.assertEqual(self.calls('switch'), [])  # the cluster restart never ran
         self.assertEqual(len(self.calls('env-check')), 2)  # before the step and after it, no more
         self.assertEqual(set(r), RESULT_KEYS)
         self.assertFalse(r['ready'])
+
+    def test_apply_runs_nothing_the_user_did_not_see_when_the_machine_moved_before_apply(self):
+        # plan at T1: jdk fail only. By T2 the cluster went down too, so apply's
+        # very first diagnosis wants the switch as well — the restart is not in
+        # the approved plan: the approved step runs, the switch never does
+        self.build_tree()
+        record = self.approve(['--for', 'performance-verify'], {'SETUP_STUB_ROUND1': 'fail:jdk'})
+        self.assertEqual([s['skill'] for s in record['steps']], ['flink-velox-build-env-prepare'])
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--plan', self.PLAN,
+                                       '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'fail:jdk,fail:cluster',
+            'SETUP_STUB_ROUND2': 'fail:cluster'})  # the approved step fixed jdk; the cluster is still down
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertEqual([(s['skill'], s['status']) for s in r['steps']],
+                         [('flink-velox-build-env-prepare', 'done')])
+        self.assertEqual(r['error_message'],
+                         'stopped before flink-velox-cluster-switch: not in the approved plan')
+        self.assertEqual(self.calls('switch'), [])
+        self.assertEqual(len(self.calls('build-env')), 1)
+
+    def test_apply_without_a_plan_record_is_refused(self):
+        self.build_tree()
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+        self.assertEqual(proc.returncode, 2)
+        r = payload[KEY]
+        self.assertTrue(r['error_message'].startswith('refused:'))
+        self.assertIn('apply needs --plan FILE', r['error_message'])
+        self.assertIn('plan --for performance-verify --out setup-plan.json', r['error_message'])
+        self.assertEqual(set(r), RESULT_KEYS)
+        self.assertEqual(self.calls(), [])  # not even the diagnosis ran
+
+    def test_apply_refuses_an_unusable_plan_record(self):
+        self.build_tree()
+        args = ['apply', '--yes-chain', '--plan', 'record.json', '--for', 'performance-verify']
+        self.run_tool(['plan', '--for', 'performance-verify', '--out', 'record.json'],
+                      switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+        record = self.project / 'record.json'
+        good = json.loads(record.read_text(encoding='utf-8'))
+        cases = {
+            'missing file': None,
+            'not json': '{not json',
+            'not a plan record': json.dumps({'something': 'else'}),
+            'for another goal': json.dumps({KEY: dict(good[KEY], **{'for': 'e2e-verify'})}),
+            'an incomplete plan': json.dumps({KEY: dict(good[KEY], success=False,
+                                                        error_message='not verified: 1 check skill(s) not installed')}),
+        }
+        for why, content in cases.items():
+            with self.subTest(why=why):
+                if content is None:
+                    self.remove(record)
+                else:
+                    record.write_text(content, encoding='utf-8')
+                if self.capture.exists():
+                    self.capture.unlink()
+                proc, payload = self.run_tool(args, switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+                self.assertEqual(proc.returncode, 2, why)
+                r = payload[KEY]
+                self.assertTrue(r['error_message'].startswith('refused:'), why)
+                self.assertEqual(set(r), RESULT_KEYS, why)
+                self.assertEqual(self.calls(), [], why)  # nothing ran
+        self.remove(record)
 
     def test_a_mid_chain_abort_keeps_what_ran(self):
         # the re-diagnosis after a done step crashes: steps, changes and the last
         # diagnosis before the abort are facts and stay (only a first-round abort
         # has them empty)
         self.build_tree()
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+        proc, payload = self.run_apply(['--for', 'performance-verify'], switches={
             'SETUP_STUB_ROUND1': 'fail:jdk', 'SETUP_STUB_ROUND2': 'garbage'})
         self.assertEqual(proc.returncode, 2)
         r = payload[KEY]
@@ -677,6 +763,37 @@ class SetupContractCase(unittest.TestCase):
         self.assertEqual(set(written[KEY]), RESULT_KEYS)
         self.assertTrue(written[KEY]['success'])
 
+    def test_out_cannot_escape_through_a_symlinked_directory(self):
+        # --out link/../x.json with link -> a directory: a lexical check folds the
+        # .. first and sees <project>/x.json, the kernel resolves the link first
+        # and writes <link's parent>/x.json — so the segments as given are checked
+        self.build_tree()
+        outside = self.base / 'outside'
+        outside.mkdir()
+        (self.project / 'link').symlink_to(outside)
+        escaped = self.base / 'escaped.json'
+        escaped.write_text('precious\n', encoding='utf-8')
+        for extra in ([], ['--overwrite']):
+            proc, payload = self.run_tool(['plan', '--for', 'performance-verify',
+                                           '--out', os.path.join('link', '..', 'escaped.json')] + extra,
+                                          switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+            self.assertEqual(proc.returncode, 2, extra)
+            self.assertIn('must be a regular path inside the project directory', proc.stderr)
+            self.assertIn('symbolic link in the path', proc.stderr)
+            self.assertEqual(self.calls(), [])  # refused before anything ran
+        self.assertEqual(escaped.read_text(encoding='utf-8'), 'precious\n')
+        # a directory reached through a link is refused the same way
+        proc, _ = self.run_tool(['plan', '--for', 'performance-verify',
+                                 '--out', os.path.join('link', 'nested.json')])
+        self.assertEqual(proc.returncode, 2)
+        self.assertFalse((outside / 'nested.json').exists())
+        # .. through a real directory stays inside and lands where it resolves
+        (self.project / 'sub').mkdir()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify',
+                                       '--out', os.path.join('sub', '..', 'inside.json')])
+        self.assertEqual(proc.returncode, 0)
+        self.assertTrue((self.project / 'inside.json').is_file())
+
     # --- 10: the key set is constant, the aborted shape included --------------
     def test_key_set_constant_including_refused_and_abort(self):
         self.build_tree()
@@ -745,8 +862,7 @@ class SetupContractCase(unittest.TestCase):
 
     def test_step_timeout_kills_the_whole_process_group(self):
         self.build_tree()
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify',
-                                       '--timeout', '1'],
+        proc, payload = self.run_apply(['--for', 'performance-verify', '--timeout', '1'],
                                       switches={'SETUP_STUB_ROUND1': 'fail:jdk',
                                                 'SETUP_STUB_BUILD-ENV_MODE': 'hang-grandchild'},
                                       timeout=60)
@@ -771,8 +887,9 @@ class SetupContractCase(unittest.TestCase):
                 self.build_tree()
                 if self.capture.exists():
                     self.capture.unlink()
+                self.approve(['--for', 'performance-verify'], {'SETUP_STUB_ROUND1': 'fail:jdk'})
                 call = [sys.executable, str(SCRIPT), '--json', 'apply', '--yes-chain',
-                        '--for', 'performance-verify', '--timeout', '60']
+                        '--plan', self.PLAN, '--for', 'performance-verify', '--timeout', '60']
                 proc = subprocess.Popen(call, cwd=str(self.project), env=self.env({
                     'SETUP_STUB_ROUND1': 'fail:jdk',
                     'SETUP_STUB_BUILD-ENV_MODE': 'hang-grandchild'}),
@@ -827,7 +944,7 @@ class SetupContractCase(unittest.TestCase):
         self.assertNotIn('--nexmark-home', cmds['flink-velox-stack-build'])
         # apply passes them through to the executed subprocess, as CLI only
         self.capture.unlink()
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify',
+        proc, payload = self.run_apply(['--for', 'performance-verify',
                                        '--flink-home', '/fh', '--nexmark-home', '/nh',
                                        '--repos-dir', '/rd'], switches={
             'SETUP_STUB_ROUND1': 'fail:jdk', 'SETUP_STUB_ROUND2': 'all-green'})
@@ -844,8 +961,7 @@ class SetupContractCase(unittest.TestCase):
         self.assertIsNone(self.calls('env-check')[0]['FLINK_HOME'])
         # the e2e hand-off carries a pinned FLINK_HOME as the env prefix run-sql.sh reads
         self.capture.unlink()
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'e2e-verify',
-                                       '--flink-home', '/fh'], switches={
+        proc, payload = self.run_apply(['--for', 'e2e-verify', '--flink-home', '/fh'], switches={
             'SETUP_STUB_ROUND1': 'all-green,lib=gfv', 'SETUP_STUB_ROUND2': 'all-green'})
         self.assertEqual(proc.returncode, 0)
         self.assertIn('FLINK_HOME=/fh bash', payload[KEY]['next_step'])
@@ -864,7 +980,7 @@ class SetupContractCase(unittest.TestCase):
         self.assertEqual(self.calls('perf')[0]['argv'], ['run', '--yes'])
         # e2e-verify: the chain (switch banks the set) ends ready with both sides handed off
         self.capture.unlink()  # the apply's own diagnosis is round 1 again
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'e2e-verify'], switches={
+        proc, payload = self.run_apply(['--for', 'e2e-verify'], switches={
             'SETUP_STUB_ROUND1': 'all-green,lib=gfv', 'SETUP_STUB_ROUND2': 'all-green'})
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         r = payload[KEY]
@@ -900,8 +1016,9 @@ class SetupContractCase(unittest.TestCase):
         self.assertIn('flink-velox-jdk-check', r['error_message'])
         self.assertIn('install the missing check skill(s) (flink-velox-jdk-check)', r['next_step'])
         # apply stops the same way, before executing anything
-        self.capture.unlink()  # a fresh log: the apply's own diagnosis is what counts
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+        self.approve(['--for', 'performance-verify'], {'SETUP_STUB_ROUND1': 'fail:jdk'})
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--plan', self.PLAN,
+                                       '--for', 'performance-verify'], switches={
             'SETUP_STUB_ROUND1': 'missing:flink-velox-jdk-check'})
         self.assertEqual(proc.returncode, 1)
         self.assertEqual([c['stub'] for c in self.calls()], ['env-check'])
@@ -916,7 +1033,7 @@ class SetupContractCase(unittest.TestCase):
     # --- 14: a step whose gap stays: no progress, no loop ----------------------
     def test_apply_stops_when_the_diagnosis_does_not_advance(self):
         self.build_tree()
-        proc, payload = self.run_tool(['apply', '--yes-chain', '--for', 'performance-verify'], switches={
+        proc, payload = self.run_apply(['--for', 'performance-verify'], switches={
             'SETUP_STUB_ROUND1': 'fail:flink-dist',
             'SETUP_STUB_ROUND2': 'fail:flink-dist'})  # the step ran, the gap stayed
         self.assertEqual(proc.returncode, 1)

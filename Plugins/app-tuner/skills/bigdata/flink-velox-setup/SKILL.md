@@ -37,7 +37,7 @@ metadata:
 
 - 「把环境弄到能跑 performance-verify / e2e-verify」——要的不是又一份诊断，而是从现状到目标的完整执行链
 - 装到一半断过（上一步装完、后面的还没跑）：`apply --yes-chain` 重跑即续（重诊断后已满足的自动跳过）
-- 想先看全链再决定干不干：`plan` 给出逐条命令（解释器+绝对路径+每步 why）；`--yes-chain` 授权的就是这条链——apply 从同一机器状态重新推导它，链外一步不多跑
+- 想先看全链再决定干不干：`plan --out FILE` 把逐条命令（解释器+绝对路径+每步 why）记成计划记录给用户看；`apply --yes-chain --plan FILE` 执行的**就是记录里的那条链**，链外一步不多跑
 
 ### 不适用（不要用本 skill）
 
@@ -59,13 +59,13 @@ e2e 的 GlutenFlink 集：检查家族看不见 `<lib>.gfv-backup/`，所以 lib
 
 ## 流程
 
-1. `plan`（默认）：委派第一层 env-check（`--for performance-verify`→`--goal native`；`--for e2e-verify`→`--goal build`；定位参数 `--flink-home` / `--nexmark-home` / `--repos-dir` 按各 skill 自己的 CLI 形态透传），把缺口翻译成**完整将执行命令链**打印（每步带解释器+绝对路径与 why），**不执行、零写盘**（`--out` 除外）。env-check 报缺检查 skill → NOT VERIFIED 退出 1（链不可推导，如实说缺谁）；链上某安装 skill 未装 → 链停在该步前，next_step 指名补装
-2. `apply --yes-chain`：先有 plan、后加 `--yes-chain` 才执行（见「同意门」）。按序委派：`python3 <子脚本> apply --yes --json`（安装类步骤默认 3600s 超时，`--timeout` 可配），记录命令 / exit / 输出摘要进 `steps[]`；**授权上界 = 本次 apply 首轮诊断推出的整条链**，**每步执行后重新诊断**、按最新缺口在该链内继续——上一步已满足的自动跳过（幂等续跑）；重诊断冒出链外步骤 → 如实停、要求重新 plan 再同意（链外一步不多跑）；同一命令要跑第二遍 = 诊断没前进 → 如实停（不原地打转）；**步骤失败即停**：先重新诊断一次（`diagnosis` 是该步之后的状态），`steps[]` / `changes[]`（各步子 skill changes 摘要聚合）全保留，`next_step` 指修复并注明修复后重跑即续
+1. `plan`（默认）：委派第一层 env-check（`--for performance-verify`→`--goal native`；`--for e2e-verify`→`--goal build`；定位参数 `--flink-home` / `--nexmark-home` / `--repos-dir` 按各 skill 自己的 CLI 形态透传），把缺口翻译成**完整将执行命令链**打印（每步带解释器+绝对路径与 why），**不执行、零写盘**（`--out` 除外）。`--out FILE` 把本次 plan 记成**计划记录**（含完整契约 JSON），是 apply 授权的依据；不带 `--out` 时 next_step 提示先 `plan --out`。env-check 报缺检查 skill → NOT VERIFIED 退出 1（链不可推导，如实说缺谁）；链上某安装 skill 未装 → 链停在该步前，next_step 指名补装
+2. `apply --yes-chain --plan FILE`：必须有 `--yes-chain` 与 `--plan FILE`（`plan --out FILE` 写出的计划记录）才执行（见「同意门」），记录缺失 / 不可读 / 不是 plan 记录 / 目标不符 / 不是完整 plan → 拒绝（退出 2，零子进程）。按序委派：`python3 <子脚本> apply --yes --json`（安装类步骤默认 3600s 超时，`--timeout` 可配），记录命令 / exit / 输出摘要进 `steps[]`；**授权范围 = 计划记录里列出的那条链**（apply 自己不推导授权），**每步执行后重新诊断**、按最新缺口在该链内继续——上一步已满足的自动跳过（幂等续跑）；诊断冒出记录里没有的步骤（机器在 plan 后变了，或某步的效果暴露了新缺口） → 不跑、如实停（exit 1），next_step 给出重新 `plan --out … --overwrite` 与再 `apply --plan` 的命令；同一命令要跑第二遍 = 诊断没前进 → 如实停（不原地打转）；**步骤失败即停**：先重新诊断一次（`diagnosis` 是该步之后的状态），`steps[]` / `changes[]`（各步子 skill changes 摘要聚合）全保留，`next_step` 指修复并注明修复后重跑即续
 3. 终态：最新诊断全绿且 lib 为 native（e2e 另需集已存）→ `ready: true`，`next_step` 交棒下游完整命令
 
 ## 同意门（红线）
 
-子 skill 的 `--yes` 是安装家族自己的用户同意记录；本 skill 的 apply **必须 `--yes-chain`**——一次显式授权覆盖链上各步，授权范围是 **apply 首轮诊断推出的那条链**（机器状态未变时就是 plan 逐条列出的全部命令）：每步后的重诊断只在该链内续跑，冒出链外步骤即停、要求重新 plan。绝不禁默代授权：无 `--yes-chain` 一律拒绝（退出 2，零执行）；`--yes`（含 `--y` 等前缀缩写）是子 skill 的同意位，本 skill 不接受；切栈含集群重启，它只有在链里才会跑，链外一步不多跑。
+子 skill 的 `--yes` 是安装家族自己的用户同意记录；本 skill 的 apply **必须同时有 `--yes-chain` 与 `--plan FILE`**——`--yes-chain` 是一次显式授权，`--plan FILE` 指名它覆盖的那份计划记录（`plan --out FILE` 写出、给用户看过的那条链）：**记录里列出的链是唯一可能执行的链**，每步后的重诊断只在该链内续跑，冒出记录里没有的步骤即停、要求重新 plan 与重新授权。绝不禁默代授权：缺 `--yes-chain` 或缺 / 不可用 `--plan` 一律拒绝（退出 2，零执行）；`--yes`（含 `--y` 等前缀缩写）是子 skill 的同意位，本 skill 不接受；切栈含集群重启，它只有在链里才会跑，链外一步不多跑。
 
 ## 输出
 
@@ -100,13 +100,13 @@ e2e 的 GlutenFlink 集：检查家族看不见 `<lib>.gfv-backup/`，所以 lib
        "status": "planned", "exit": null, "summary": ""}
     ],
     "changes": [],
-    "next_step": "run python3 …/setup.py apply --yes-chain --for performance-verify to execute the chain (…); when the goal is ready, the hand-off is: goal performance-verify is ready: run the benchmark: python3 …/performance_verify.py run --yes",
+    "next_step": "run python3 …/setup.py plan --for performance-verify --out setup-plan.json to record this chain for approval and show it to the user, then run python3 …/setup.py apply --yes-chain --plan setup-plan.json --for performance-verify (…); when the goal is ready, the hand-off is: goal performance-verify is ready: run the benchmark: python3 …/performance_verify.py run --yes",
     "error_message": "the goal is not ready: 1 step(s) in the chain"
   }
 }
 ```
 
-apply --yes-chain --for performance-verify 达成（步骤 done、changes 聚合、交棒下游）：
+apply --yes-chain --plan setup-plan.json --for performance-verify 达成（步骤 done、changes 聚合、交棒下游）：
 
 ```json
 {
@@ -136,7 +136,7 @@ apply --yes-chain --for performance-verify 达成（步骤 done、changes 聚合
 }
 ```
 
-apply --yes-chain --for e2e-verify 中途停（切栈被拒；`diagnosis` 是失败那步之后重新诊断的状态——stack-build 已把 GlutenFlink 集部署进 lib）：
+apply --yes-chain --plan setup-plan.json --for e2e-verify 中途停（切栈被拒；`diagnosis` 是失败那步之后重新诊断的状态——stack-build 已把 GlutenFlink 集部署进 lib）：
 
 ```json
 {
@@ -165,7 +165,7 @@ apply --yes-chain --for e2e-verify 中途停（切栈被拒；`diagnosis` 是失
        "summary": "cannot confirm that no job is running: REST … did not answer with jobs-running …"}],
     "changes": [
       {"skill": "flink-velox-stack-build", "step": "gluten", "action": "installed", "detail": "…"}],
-    "next_step": "cannot confirm that no job is running: REST … did not answer with jobs-running …; after the fix, rerun python3 /abs/flink-velox-setup/scripts/setup.py apply --yes-chain --for e2e-verify — the chain resumes where it stopped",
+    "next_step": "cannot confirm that no job is running: REST … did not answer with jobs-running …; after the fix, rerun python3 /abs/flink-velox-setup/scripts/setup.py apply --yes-chain --plan setup-plan.json --for e2e-verify — the chain resumes where it stopped",
     "error_message": "stopped at the flink-velox-cluster-switch step (exit 2)"
   }
 }
@@ -173,7 +173,7 @@ apply --yes-chain --for e2e-verify 中途停（切栈被拒；`diagnosis` 是失
 
 - `steps[]` 条目键集恒定（`skill` / `command` / `why` / `status` / `exit` / `summary`）：plan 记 `planned`；apply 记 `done` / `failed`（含 exit 与子 skill 的 next_step/错误摘要）
 - `changes[]`：apply 各步子 skill `changes` 摘要聚合（每条带 `skill` / `step` / `action` / `detail`），失败步骤已做的部分同样保留
-- 中止态（env-check 崩溃 / 超时 / 无结果——含 env-check 拒绝显式定位符（如 `--flink-home` 下无 `bin/flink`），其 stderr 原因原样带入 `error_message`；以及 Ctrl-C / SIGTERM 中断）与拒绝态（apply 无 `--yes-chain`）输出**同一套全键**，中止态 `error_message` 以 `tool aborted:` 开头、退出码 2。观测位分两态：**首轮中止**与拒绝态为空值（diagnosis.groups / steps / changes）；**链中中止**（某步之后的重诊断失败、Ctrl-C / SIGTERM）保留已跑的 `steps[]` / `changes[]`（中断时正在跑的那步记 `failed` + interrupted）与中止前最后一次成功的诊断——已发生的事实不丢，但该 `diagnosis` 是上一步执行前的状态、不是现状
+- 中止态（env-check 崩溃 / 超时 / 无结果——含 env-check 拒绝显式定位符（如 `--flink-home` 下无 `bin/flink`），其 stderr 原因原样带入 `error_message`；以及 Ctrl-C / SIGTERM 中断）与拒绝态（apply 无 `--yes-chain`，或无 / 不可用的 `--plan`）输出**同一套全键**，中止态 `error_message` 以 `tool aborted:` 开头、退出码 2。观测位分两态：**首轮中止**与拒绝态为空值（diagnosis.groups / steps / changes）；**链中中止**（某步之后的重诊断失败、Ctrl-C / SIGTERM）保留已跑的 `steps[]` / `changes[]`（中断时正在跑的那步记 `failed` + interrupted）与中止前最后一次成功的诊断——已发生的事实不丢，但该 `diagnosis` 是上一步执行前的状态、不是现状
 - 退出码：plan **0** 链已产出（ready 与否）、**1** 诊断 NOT VERIFIED 或链上安装 skill 缺、**2** 拒绝/工具中止/中断/`--out` 被拒/命令行非法（含 `--yes` 等未知选项）；apply **0** 目标达成（终态诊断全绿且在 native 侧）、**1** 中途停（步骤失败/超时/链外步骤/不前进/NOT VERIFIED）、**2** 同上
 - 人读报告：诊断按组一行、链按步（含 why）、apply 另列 changes；结论行 READY / NOT READY / STOPPED / NOT VERIFIED / REFUSED + `next:` 行
 
@@ -184,7 +184,8 @@ apply --yes-chain --for e2e-verify 中途停（切栈被拒；`diagnosis` 是失
 - 子 skill 定位：`SETUP_SKILLS_ROOT` 指向的 skills 根优先（tier-A 桩专用），否则按本 skill 旁的源码树布局与安装后平铺各留一个候选（`flink-velox-env/<check>/`、`flink-velox-install/<skill>/` 或平铺 `<skill>/`）
 - 定位参数透传：`--flink-home` → env-check / stack-build / cluster-switch；`--nexmark-home` → env-check / runtime-install；`--repos-dir` → env-check / build-env-prepare / runtime-install / stack-build（各按其 CLI 形态，不收该参数的 skill 留给其自己的发现逻辑）
 - 超时：每个委派子进程默认 3600s（`--timeout` 覆盖，须为正数）；委派子进程在自有会话运行，**超时对整个进程组 SIGKILL**——它派生的 dnf / mvn / git / flink 孙进程一并收掉，报超时的步骤不会再留在机器上继续改。**Ctrl-C / SIGTERM 同样**：子进程在自有会话收不到终端的 SIGINT，本 skill 自己把整个进程组收掉，再以全键 JSON（exit 2、`tool aborted: interrupted…`）退出，不留裸 traceback、不留孤儿
-- `--out` 留档受限：目标必须是项目目录（即运行时的当前工作目录）内的常规路径——项目目录之外、符号链接（含指向项目内的）一律拒绝；已存在的文件不覆盖，除非显式加 `--overwrite`；非普通文件（fifo 等）即使 `--overwrite` 也拒绝；**校验发生在任何子进程启动之前**
+- `--out` 留档受限：目标必须是项目目录（即运行时的当前工作目录）内的常规路径——**校验的路径就是写入的路径**：对原始参数逐段 lstat，任何一段是符号链接（含被链接的中间目录、`link/..`）一律拒绝；再对完整解析后的目标做项目目录包含性检查；存在性 / fifo 判断基于解析后的路径；写入用 `os.open(O_WRONLY|O_CREAT|O_NOFOLLOW, O_EXCL 或 O_TRUNC)` 打开**解析后的路径**，不跟随链接；项目目录之外一律拒绝；已存在的文件不覆盖，除非显式加 `--overwrite`；非普通文件（fifo 等）即使 `--overwrite` 也拒绝；**校验发生在任何子进程启动之前**
+- `--plan`（apply 必填）：`plan --out FILE` 写出的计划记录（完整契约 JSON，`command` 为 plan）；apply 只执行记录里列出的链，记录缺失 / 不可读 / 不是 plan 记录 / 目标不符 / `success` 为 false → 拒绝启动
 
 ## 边界与相邻 skill
 

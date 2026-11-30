@@ -34,23 +34,27 @@ check family cannot see, so the chain rebuilds the set whenever lib holds the
 native build, and only a switch that ran marks it banked.
 
 The consent gate: the sub-skills' own --yes flags are the user-consent records
-of the install family; apply refuses without --yes-chain, the one explicit
-consent that covers every step of the chain (plan lists them all; apply takes
-the chain its own first diagnosis spells out as the ceiling — a step only a
-later diagnosis asks for stops the run for a new consent; a bare --yes is not
-accepted, it is the sub-skills' flag; nothing is ever consented silently).
+of the install family; plan --out FILE records the chain for approval, and
+apply needs --yes-chain together with --plan FILE naming that record: the chain
+the record lists is the only chain that may run — apply re-diagnoses after every
+step and skips what is already satisfied, but a step the record does not list
+(the machine changed since the plan, or a step's effect exposed a new gap) is
+never run; the run stops (exit 1) for a new plan and a new --yes-chain. A bare
+--yes is not accepted (it is the sub-skills' flag, and not a prefix of
+--yes-chain either); nothing is ever consented silently.
 
 Usage:
   setup.py plan --for {performance-verify,e2e-verify} [--flink-home DIR] [--nexmark-home DIR]
                 [--repos-dir DIR] [--timeout SEC] [--json] [--out FILE [--overwrite]]
-  setup.py apply --yes-chain --for {performance-verify,e2e-verify} [the same options]
+  setup.py apply --yes-chain --plan FILE --for {performance-verify,e2e-verify} [the same options]
 
 Exit codes: plan 0 the chain was produced (ready or not), 1 the diagnosis is not
 verifiable or a needed install skill is not installed; apply 0 the goal is
 reached (the final diagnosis is green and on the native side), 1 the run stopped
-(failed step, a step outside the consented chain, no progress, not verifiable);
-both 2 a refused --out, apply without --yes-chain, an interrupted run, or a tool
-error (JSON in the full contract shape, error_message "tool aborted: ...").
+(failed step, a step outside the approved plan, no progress, not verifiable);
+both 2 a refused --out, apply refused to start (no --yes-chain, no or unusable
+--plan), an interrupted run, or a tool error (JSON in the full contract shape,
+error_message "tool aborted: ...").
 
 Test seam, used by the tier-A case only: SETUP_SKILLS_ROOT points at the skills
 root to resolve every sibling skill from (authoritative — nothing else searched).
@@ -343,6 +347,20 @@ def command_line(opts, command):
     return ' '.join(parts)
 
 
+PLAN_RECORD = 'setup-plan.json'
+
+
+def plan_command(opts, overwrite=False):
+    """The line that records a plan for approval: plan --out <record>."""
+    return command_line(opts, 'plan') + ' --out %s%s' % (
+        shlex.quote(opts['out'] or PLAN_RECORD), ' --overwrite' if overwrite else '')
+
+
+def apply_command(opts):
+    """The line that executes an approved plan: apply --yes-chain --plan <record>."""
+    return command_line(opts, 'apply --yes-chain --plan %s' % shlex.quote(opts['plan'] or PLAN_RECORD))
+
+
 # --- the terminal hand-off: the downstream skill's own command ---------------
 def handoff(opts):
     """The command(s) the goal hands over to once the environment is ready, or a
@@ -425,7 +443,7 @@ def run_plan(opts):
     if missing:
         return result(opts, 'plan', False, d, [], [],
                       'install the missing check skill(s) (%s), then rerun %s'
-                      % (', '.join(c['skill'] for c in missing), command_line(opts, 'plan')),
+                      % (', '.join(c['skill'] for c in missing), plan_command(opts)),
                       'not verified: %d check skill(s) not installed: %s'
                       % (len(missing), ', '.join(c['skill'] for c in missing)), False), 1
     steps, blocked = [], None
@@ -439,17 +457,21 @@ def run_plan(opts):
                       'why': gap['why'], 'status': 'planned', 'exit': None, 'summary': ''})
     if blocked:
         return result(opts, 'plan', False, d, steps, [],
-                      '%s, then rerun %s' % (blocked, command_line(opts, 'plan')),
+                      '%s, then rerun %s' % (blocked, plan_command(opts)),
                       'incomplete chain: ' + blocked, False), 1
     ready = ready_state(d, opts, False)
     if ready:
         next_step, error = handoff(opts), ''
+    elif opts['out']:
+        next_step = ('run %s to execute exactly the chain recorded above (--yes-chain consents to the '
+                     'chain the plan record lists; apply never runs a step outside it); when the goal '
+                     'is ready, the hand-off is: %s' % (apply_command(opts), handoff(opts)))
     else:
-        next_step = ('run %s to execute the chain (--yes-chain consents to this chain: apply derives '
-                     'it again from its first diagnosis and never runs a step outside it); when '
-                     'the goal is ready, the hand-off is: %s'
-                     % (command_line(opts, 'apply --yes-chain'), handoff(opts)))
-        error = 'the goal is not ready: %d step(s) in the chain' % len(steps)
+        next_step = ('run %s to record this chain for approval and show it to the user, then run %s '
+                     '(--yes-chain consents to the chain the plan record lists; apply never runs a '
+                     'step outside it); when the goal is ready, the hand-off is: %s'
+                     % (plan_command(opts), apply_command(opts), handoff(opts)))
+    error = '' if ready else 'the goal is not ready: %d step(s) in the chain' % len(steps)
     return result(opts, 'plan', True, d, steps, [], next_step, error, ready), 0
 
 
@@ -473,7 +495,7 @@ def run_apply(opts):
     steps, changes = [], []
     d = empty_digest(GOALS[opts['for_']])
     gfv_banked = False
-    consented = None
+    consented = opts['consented']  # the approved plan's chain: the only steps that may run
     try:
         while True:
             d = digest(diagnose(opts))  # re-diagnosed after every step: the chain follows the machine
@@ -481,37 +503,31 @@ def run_apply(opts):
             if missing:
                 return result(opts, 'apply', False, d, steps, changes,
                               'install the missing check skill(s) (%s), then rerun %s'
-                              % (', '.join(c['skill'] for c in missing), command_line(opts, 'apply --yes-chain')),
+                              % (', '.join(c['skill'] for c in missing), apply_command(opts)),
                               'not verified: %d check skill(s) not installed: %s'
                               % (len(missing), ', '.join(c['skill'] for c in missing)), False), 1
             gaps = gap_list(d, opts, gfv_banked)
-            if consented is None:
-                # --yes-chain consents to the chain the first diagnosis spells out; a step
-                # only a later diagnosis asks for is a new consent, never run silently
-                consented = {gap['skill'] for gap in gaps}
             if not gaps:
                 break
             gap = gaps[0]
             skill = gap['skill']
             if skill not in consented:
                 return result(opts, 'apply', False, d, steps, changes,
-                              'a step outside the chain --yes-chain consented to is now needed: %s — '
-                              'rerun %s to see the current chain, then rerun %s to consent to it'
-                              % (skill, command_line(opts, 'plan'), command_line(opts, 'apply --yes-chain')),
-                              'stopped before %s: not in the chain --yes-chain consented to' % skill,
-                              False), 1
+                              'a step outside the approved plan is now needed: %s — the machine changed '
+                              'since the plan; rerun %s to see the current chain, show it to the user, '
+                              'then rerun %s' % (skill, plan_command(opts, overwrite=True), apply_command(opts)),
+                              'stopped before %s: not in the approved plan' % skill, False), 1
             path = skill_path(skill)
             if path is None:
                 return result(opts, 'apply', False, d, steps, changes,
                               '%s, then rerun %s' % (missing_skill_note(skill),
-                                                     command_line(opts, 'apply --yes-chain')),
+                                                     apply_command(opts)),
                               'incomplete chain: ' + missing_skill_note(skill), False), 1
             command = step_command(skill, gap['extra'], opts, path)
             if any(s['command'] == command for s in steps):
                 return result(opts, 'apply', False, d, steps, changes,
                               'the diagnosis did not advance after %s — fix the underlying gap (%s), '
-                              'then rerun %s' % (command, d['next_step'],
-                                                 command_line(opts, 'apply --yes-chain')),
+                              'then rerun %s' % (command, d['next_step'], apply_command(opts)),
                               'no progress: %s ran but the gap it covers is still reported' % skill,
                               False), 1
             try:
@@ -552,7 +568,7 @@ def run_apply(opts):
                 fix = parsed['note'] if parsed else "see the skill's own error: %s" % command
                 return result(opts, 'apply', False, rediagnose(d, opts), steps, changes,
                               '%s; after the fix, rerun %s — the chain resumes where it stopped'
-                              % (fix, command_line(opts, 'apply --yes-chain')),
+                              % (fix, apply_command(opts)),
                               'stopped at the %s step (exit %s)' % (skill, proc.returncode), False), 1
             if skill == 'flink-velox-cluster-switch' and 'native' in gap['extra']:
                 gfv_banked = True  # --to native banks every gluten/velox jar into <lib>.gfv-backup
@@ -565,25 +581,69 @@ def run_apply(opts):
     except KeyboardInterrupt:
         return result(opts, 'apply', False, d, steps, changes,
                       'interrupted; check what the last step left behind, then rerun %s — the chain '
-                      'resumes where it stopped' % command_line(opts, 'apply --yes-chain'),
+                      'resumes where it stopped' % apply_command(opts),
                       'tool aborted: interrupted — the step running at that moment was killed as a '
                       'whole process group', False), 2
     ready = ready_state(d, opts, gfv_banked)
     next_step = handoff(opts) if ready else \
         'the goal is still not ready (%s); fix it, then rerun %s' % (
-            d['next_step'], command_line(opts, 'apply --yes-chain'))
+            d['next_step'], apply_command(opts))
     error = '' if ready else 'the final diagnosis is not the goal state'
     return result(opts, 'apply', ready, d, steps, changes, next_step, error, ready), 0 if ready else 1
 
 
-def refused(opts):
-    message = ('apply needs --yes-chain — show the user the plan first (%s); every step of the '
-               'chain carries its own --yes, and --yes-chain is the one explicit consent that '
-               'covers them (the chain as the first diagnosis spells it out — what plan lists '
-               'from the same machine state; a step outside it is never run; nothing is '
-               'consented silently)' % command_line(opts, 'plan'))
+def refused(opts, message):
+    """apply refused to start: the full contract shape, exit 2, zero subprocesses."""
     return result(opts, 'apply', False, empty_digest(GOALS[opts['for_']]), [], [],
                   message, 'refused: ' + message, False), 2
+
+
+def load_plan(path, opts):
+    """The approved chain from a plan record (plan --out FILE): its ordered
+    (skill, command) steps. (None, reason) when the record cannot be read, is
+    not a plan record, is for another goal or is not a complete plan — apply
+    refuses to start on any of these; the chain it may run comes from the
+    record the user saw, never from a diagnosis of its own."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            payload = json.load(fh)
+    except (OSError, ValueError) as exc:
+        return None, 'cannot read the plan record %s: %s' % (path, getattr(exc, 'strerror', None) or exc)
+    r = payload.get(KEY) if isinstance(payload, dict) else None
+    if not isinstance(r, dict) or r.get('command') != 'plan' or not isinstance(r.get('steps'), list):
+        return None, ('%s is not a plan record — record the chain for approval with: %s'
+                      % (path, plan_command(opts, overwrite=True)))
+    if r.get('for') != opts['for_']:
+        return None, ('the plan record %s is for %s, not for %s — record the chain for approval '
+                      'with: %s' % (path, r.get('for'), opts['for_'], plan_command(opts, overwrite=True)))
+    if not r.get('success'):
+        return None, ('the plan record %s is not a complete plan (%s) — fix that, then record the '
+                      'chain for approval with: %s'
+                      % (path, cut(r.get('error_message'), 120), plan_command(opts, overwrite=True)))
+    chain = [(s['skill'], s.get('command') or '') for s in r['steps']
+             if isinstance(s, dict) and s.get('skill') in SKILLS]
+    return chain, None
+
+
+def apply_gate(opts):
+    """apply's gates before any diagnosis: the consent (--yes-chain), the plan
+    record (--plan FILE) and the record's content decide what may run. A
+    (result, code) when refused, None when the chain is approved and set."""
+    if not opts['yes_chain']:
+        return refused(opts, 'apply needs --yes-chain — show the user the plan first (%s); every step '
+                              'of the chain carries its own --yes, and --yes-chain is the one explicit '
+                              'consent that covers them, together with --plan FILE naming the plan '
+                              'record the user approved: exactly the chain that record lists runs, '
+                              'nothing outside it; nothing is consented silently' % plan_command(opts))
+    if not opts['plan']:
+        return refused(opts, 'apply needs --plan FILE — the plan record the user saw and approved '
+                              '(%s); --yes-chain consents to exactly the chain that record lists, '
+                              'nothing outside it' % plan_command(opts))
+    chain, problem = load_plan(opts['plan'], opts)
+    if problem:
+        return refused(opts, problem)
+    opts['consented'] = {skill for skill, _ in chain}
+    return None
 
 
 def aborted(exc, opts):
@@ -599,14 +659,27 @@ OUT_SCOPE = ('--out must be a regular path inside the project directory (the wor
 
 def out_problem(path, overwrite):
     """Why --out cannot be written, or None. Checked before anything runs and
-    again at the write."""
-    target = os.path.abspath(path)
-    if os.path.islink(target) or not os.path.realpath(target).startswith(os.path.realpath(os.getcwd()) + os.sep):
+    again at the write. The path that is checked is the path that is written:
+    every segment of the argument as given is inspected (a symbolic link
+    anywhere — a directory reached through one, or link/.. — is refused, since
+    the kernel resolves links before ..), and the fully resolved target must
+    sit inside the resolved project directory."""
+    probe = os.sep if os.path.isabs(path) else '.'
+    for part in path.split(os.sep):
+        if part in ('', '.'):
+            continue
+        probe = os.path.join(probe, part)
+        if os.path.islink(probe):
+            return '%s: %s (a symbolic link in the path)' % (OUT_SCOPE, path)
+    real, root = os.path.realpath(path), os.path.realpath(os.getcwd())
+    if real == root:
+        return '%s: %s (it is the project directory itself)' % (OUT_SCOPE, path)
+    if not real.startswith(root + os.sep):
         return '%s: %s' % (OUT_SCOPE, path)
-    if os.path.exists(target):
+    if os.path.lexists(real):
         if not overwrite:
             return '--out already exists, pass --overwrite to replace it: %s' % path
-        if not stat.S_ISREG(os.stat(target).st_mode):  # a fifo would block open() until a reader shows up
+        if not stat.S_ISREG(os.lstat(real).st_mode):  # a fifo would block open() until a reader shows up
             return '--out exists and is not a regular file, refusing to overwrite it: %s' % path
     return None
 
@@ -616,9 +689,11 @@ def write_out(path, res, overwrite):
     if problem:
         print('setup.py: %s' % problem, file=sys.stderr)
         return 2
+    real = os.path.realpath(path)  # the resolved path that was checked, never the raw argument
     try:
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        with open(path, 'w' if overwrite else 'x', encoding='utf-8') as fh:
+        os.makedirs(os.path.dirname(real), exist_ok=True)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | (os.O_TRUNC if overwrite else os.O_EXCL)
+        with os.fdopen(os.open(real, flags, 0o600), 'w', encoding='utf-8') as fh:
             fh.write(json.dumps(res, ensure_ascii=False, indent=2) + '\n')
     except OSError as exc:
         print('setup.py: cannot write --out %s: %s' % (path, exc.strerror or exc), file=sys.stderr)
@@ -685,7 +760,9 @@ def main(argv=None):
                                            '(passed through)')
     parser.add_argument('--yes-chain', action='store_true',
                         help='apply: the one explicit consent that covers every step of the chain '
-                             '(the chain plan lists; a step outside it is never run)')
+                             '(the chain the --plan record lists; a step outside it is never run)')
+    parser.add_argument('--plan', help='apply: the plan record the user approved (written by '
+                                       'plan --out FILE); apply runs exactly the chain it lists')
     parser.add_argument('--timeout', type=int, help='per-subprocess timeout in seconds (default %d)' % DEFAULT_TIMEOUT)
     parser.add_argument('--out', help='also write the JSON result to this file (inside the project '
                                       'directory; an existing file is kept unless --overwrite)')
@@ -701,7 +778,7 @@ def main(argv=None):
             'locators': {'flink-home': args.flink_home, 'nexmark-home': args.nexmark_home,
                          'repos-dir': args.repos_dir},
             'timeout': args.timeout or DEFAULT_TIMEOUT, 'explicit_timeout': args.timeout,
-            'yes_chain': args.yes_chain}
+            'yes_chain': args.yes_chain, 'plan': args.plan, 'out': args.out, 'consented': set()}
 
     if args.out:  # before anything runs: a bad --out must not start the diagnosis
         problem = out_problem(args.out, args.overwrite)
@@ -709,8 +786,9 @@ def main(argv=None):
             print('setup.py: %s' % problem, file=sys.stderr)
             return 2
 
-    if args.command == 'apply' and not args.yes_chain:
-        res, code = refused(opts)
+    gate = apply_gate(opts) if args.command == 'apply' else None
+    if gate:
+        res, code = gate
     else:
         signal.signal(signal.SIGTERM, raise_interrupt)
         try:
