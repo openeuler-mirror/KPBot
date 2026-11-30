@@ -1,0 +1,57 @@
+# 用例：tier A — openviking-sve-optimization 知识卡完整性看护
+#
+# 看护：
+#   1. SKILL.md frontmatter（name 与目录一致、description 含触发关键词）
+#   2. SKILL.md 中 references/*.md 链接可解析
+#   3. ISA 分级不变量：svdot_s32 必须归 SVE base（__ARM_FEATURE_SVE），
+#      SVE 运行时分派必须用 HWCAP_SVE 并保留标量回退；svaddv_s32 必须
+#      按 int64_t 返回；SVE2-only intrinsic（svqxtnb）保留独立门禁
+#   4. 文档中的脚本引用可解析：arm_query.py 等必须以
+#      cd <pipeline_root>/skills/<skill> && python3 scripts/... 或
+#      skills/<skill>/scripts/... 形式出现，并检查安装布局中的文件存在性
+#   5. 场景路由登记：vectordb 域 DOMAIN.md 与 vector-search-optimize 出现本 skill
+#      （仅当这些文件随 skill 一起安装时检查，独立分发时跳过）
+#   6. 无敏感内容（私有 IP、凭证、个人 home 路径）
+#
+# 运行：
+#   bash skills/vectordb/openviking-sve-optimization/cases/skill-integrity/run.sh
+#   # 产出 results/result.json，退出码 0 = 全部通过
+#
+# 说明：tier A（纯逻辑、python3 标准库），不需要 SVE 机器或 OpenViking 源码。
+
+name: skill-integrity
+skill: openviking-sve-optimization
+tier: A
+
+entrypoint: ["bash", "cases/skill-integrity/run.sh"]
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: links_checked
+    op: gte
+    expect: 4
+  - type: json_field
+    file: results/result.json
+    field: anchors_found
+    op: gte
+    expect: 12
+  - type: json_field
+    file: results/result.json
+    field: script_refs_checked
+    op: gte
+    expect: 1
+  - type: json_field
+    file: results/result.json
+    field: sensitive_findings
+    expect: 0

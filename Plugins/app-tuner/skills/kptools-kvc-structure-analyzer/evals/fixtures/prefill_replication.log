@@ -1,0 +1,232 @@
+[KVC][NEED_TO_LOAD] ts=0.001000 rank=0 req=1 tokens=800
+[KVC][NEED_TO_LOAD] ts=0.001700 rank=1 req=1 tokens=800
+[KVC][NEED_TO_LOAD] ts=0.002400 rank=2 req=1 tokens=800
+[KVC][NEED_TO_LOAD] ts=0.003100 rank=3 req=1 tokens=800
+[KVC][LOOKUP] ts=0.003800 rank=0 req=1 key_tokens=128 key_bytes=12189696 nkeys=7
+[KVC][LOOKUP] ts=0.004500 rank=0 req=1 key_tokens=32 key_bytes=3047424 nkeys=25
+[KVC][GET_TOKEN_LEN] ts=0.005200 rank=0 req=1 token_len_chunk=896 get_token_len=896
+[KVC][M_STORE_GET] ts=0.005900 rank=0 req=1 keys=7 size_mb=74.98 cost_ms=5559.899
+[KVC][LOOKUP] ts=0.006600 rank=1 req=1 key_tokens=128 key_bytes=12189696 nkeys=7
+[KVC][LOOKUP] ts=0.007300 rank=1 req=1 key_tokens=32 key_bytes=3047424 nkeys=25
+[KVC][GET_TOKEN_LEN] ts=0.008000 rank=1 req=1 token_len_chunk=896 get_token_len=896
+[KVC][M_STORE_GET] ts=0.008700 rank=1 req=1 keys=7 size_mb=74.98 cost_ms=5559.899
+[KVC][LOOKUP] ts=0.009400 rank=2 req=1 key_tokens=128 key_bytes=12189696 nkeys=7
+[KVC][LOOKUP] ts=0.010100 rank=2 req=1 key_tokens=32 key_bytes=3047424 nkeys=25
+[KVC][GET_TOKEN_LEN] ts=0.010800 rank=2 req=1 token_len_chunk=896 get_token_len=896
+[KVC][M_STORE_GET] ts=0.011500 rank=2 req=1 keys=7 size_mb=74.98 cost_ms=5559.899
+[KVC][LOOKUP] ts=0.012200 rank=3 req=1 key_tokens=128 key_bytes=12189696 nkeys=7
+[KVC][LOOKUP] ts=0.012900 rank=3 req=1 key_tokens=32 key_bytes=3047424 nkeys=25
+[KVC][GET_TOKEN_LEN] ts=0.013600 rank=3 req=1 token_len_chunk=896 get_token_len=896
+[KVC][M_STORE_GET] ts=0.014300 rank=3 req=1 keys=7 size_mb=74.98 cost_ms=5559.899
+[KVC][NEED_TO_LOAD] ts=0.015700 rank=0 req=2 tokens=800
+[KVC][NEED_TO_LOAD] ts=0.016400 rank=1 req=2 tokens=800
+[KVC][NEED_TO_LOAD] ts=0.017100 rank=2 req=2 tokens=800
+[KVC][NEED_TO_LOAD] ts=0.017800 rank=3 req=2 tokens=800
+[KVC][LOOKUP] ts=0.018500 rank=0 req=2 key_tokens=128 key_bytes=12189696 nkeys=7
+[KVC][LOOKUP] ts=0.019200 rank=0 req=2 key_tokens=32 key_bytes=3047424 nkeys=25
+[KVC][GET_TOKEN_LEN] ts=0.019900 rank=0 req=2 token_len_chunk=896 get_token_len=896
+[KVC][M_STORE_GET] ts=0.020600 rank=0 req=2 keys=7 size_mb=74.98 cost_ms=5559.899
+[KVC][LOOKUP] ts=0.021300 rank=1 req=2 key_tokens=128 key_bytes=12189696 nkeys=7
+[KVC][LOOKUP] ts=0.022000 rank=1 req=2 key_tokens=32 key_bytes=3047424 nkeys=25
+[KVC][GET_TOKEN_LEN] ts=0.022700 rank=1 req=2 token_len_chunk=896 get_token_len=896
+[KVC][M_STORE_GET] ts=0.023400 rank=1 req=2 keys=7 size_mb=74.98 cost_ms=5559.899
+[KVC][LOOKUP] ts=0.024100 rank=2 req=2 key_tokens=128 key_bytes=12189696 nkeys=7
+[KVC][LOOKUP] ts=0.024800 rank=2 req=2 key_tokens=32 key_bytes=3047424 nkeys=25
+[KVC][GET_TOKEN_LEN] ts=0.025500 rank=2 req=2 token_len_chunk=896 get_token_len=896
+[KVC][M_STORE_GET] ts=0.026200 rank=2 req=2 keys=7 size_mb=74.98 cost_ms=5559.899
+[KVC][LOOKUP] ts=0.026900 rank=3 req=2 key_tokens=128 key_bytes=12189696 nkeys=7
+[KVC][LOOKUP] ts=0.027600 rank=3 req=2 key_tokens=32 key_bytes=3047424 nkeys=25
+[KVC][GET_TOKEN_LEN] ts=0.028300 rank=3 req=2 token_len_chunk=896 get_token_len=896
+[KVC][M_STORE_GET] ts=0.029000 rank=3 req=2 keys=7 size_mb=74.98 cost_ms=5559.899
+[KVC][NEED_TO_LOAD] ts=0.030400 rank=0 req=3 tokens=3500
+[KVC][NEED_TO_LOAD] ts=0.031100 rank=1 req=3 tokens=3500
+[KVC][NEED_TO_LOAD] ts=0.031800 rank=2 req=3 tokens=3500
+[KVC][NEED_TO_LOAD] ts=0.032500 rank=3 req=3 tokens=3500
+[KVC][LOOKUP] ts=0.033200 rank=0 req=3 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.033900 rank=0 req=3 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.034600 rank=0 req=3 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.035300 rank=0 req=3 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][LOOKUP] ts=0.036000 rank=1 req=3 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.036700 rank=1 req=3 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.037400 rank=1 req=3 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.038100 rank=1 req=3 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][LOOKUP] ts=0.038800 rank=2 req=3 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.039500 rank=2 req=3 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.040200 rank=2 req=3 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.040900 rank=2 req=3 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][LOOKUP] ts=0.041600 rank=3 req=3 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.042300 rank=3 req=3 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.043000 rank=3 req=3 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.043700 rank=3 req=3 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][NEED_TO_LOAD] ts=0.045100 rank=0 req=4 tokens=3500
+[KVC][NEED_TO_LOAD] ts=0.045800 rank=1 req=4 tokens=3500
+[KVC][NEED_TO_LOAD] ts=0.046500 rank=2 req=4 tokens=3500
+[KVC][NEED_TO_LOAD] ts=0.047200 rank=3 req=4 tokens=3500
+[KVC][LOOKUP] ts=0.047900 rank=0 req=4 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.048600 rank=0 req=4 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.049300 rank=0 req=4 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.050000 rank=0 req=4 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][LOOKUP] ts=0.050700 rank=1 req=4 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.051400 rank=1 req=4 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.052100 rank=1 req=4 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.052800 rank=1 req=4 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][LOOKUP] ts=0.053500 rank=2 req=4 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.054200 rank=2 req=4 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.054900 rank=2 req=4 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.055600 rank=2 req=4 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][LOOKUP] ts=0.056300 rank=3 req=4 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.057000 rank=3 req=4 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.057700 rank=3 req=4 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.058400 rank=3 req=4 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][NEED_TO_LOAD] ts=0.059800 rank=0 req=5 tokens=3500
+[KVC][NEED_TO_LOAD] ts=0.060500 rank=1 req=5 tokens=3500
+[KVC][NEED_TO_LOAD] ts=0.061200 rank=2 req=5 tokens=3500
+[KVC][NEED_TO_LOAD] ts=0.061900 rank=3 req=5 tokens=3500
+[KVC][LOOKUP] ts=0.062600 rank=0 req=5 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.063300 rank=0 req=5 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.064000 rank=0 req=5 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.064700 rank=0 req=5 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][LOOKUP] ts=0.065400 rank=1 req=5 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.066100 rank=1 req=5 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.066800 rank=1 req=5 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.067500 rank=1 req=5 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][LOOKUP] ts=0.068200 rank=2 req=5 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.068900 rank=2 req=5 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.069600 rank=2 req=5 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.070300 rank=2 req=5 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][LOOKUP] ts=0.071000 rank=3 req=5 key_tokens=128 key_bytes=12189696 nkeys=28
+[KVC][LOOKUP] ts=0.071700 rank=3 req=5 key_tokens=32 key_bytes=3047424 nkeys=110
+[KVC][GET_TOKEN_LEN] ts=0.072400 rank=3 req=5 token_len_chunk=3584 get_token_len=3584
+[KVC][M_STORE_GET] ts=0.073100 rank=3 req=5 keys=28 size_mb=299.93 cost_ms=22222.497
+[KVC][NEED_TO_LOAD] ts=0.074500 rank=0 req=6 tokens=13946
+[KVC][NEED_TO_LOAD] ts=0.075200 rank=1 req=6 tokens=13946
+[KVC][NEED_TO_LOAD] ts=0.075900 rank=2 req=6 tokens=13946
+[KVC][NEED_TO_LOAD] ts=0.076600 rank=3 req=6 tokens=13946
+[KVC][LOOKUP] ts=0.077300 rank=0 req=6 key_tokens=128 key_bytes=12189696 nkeys=109
+[KVC][LOOKUP] ts=0.078000 rank=0 req=6 key_tokens=32 key_bytes=3047424 nkeys=436
+[KVC][GET_TOKEN_LEN] ts=0.078700 rank=0 req=6 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.079400 rank=0 req=6 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.080100 rank=0 req=6 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.080800 rank=0 req=6 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.081500 rank=0 req=6 token_len_chunk=1408 get_token_len=1408
+[KVC][M_STORE_GET] ts=0.082200 rank=0 req=6 keys=11 size_mb=117.83 cost_ms=8733.727
+[KVC][LOOKUP] ts=0.082900 rank=1 req=6 key_tokens=128 key_bytes=12189696 nkeys=109
+[KVC][LOOKUP] ts=0.083600 rank=1 req=6 key_tokens=32 key_bytes=3047424 nkeys=436
+[KVC][GET_TOKEN_LEN] ts=0.084300 rank=1 req=6 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.085000 rank=1 req=6 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.085700 rank=1 req=6 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.086400 rank=1 req=6 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.087100 rank=1 req=6 token_len_chunk=1408 get_token_len=1408
+[KVC][M_STORE_GET] ts=0.087800 rank=1 req=6 keys=11 size_mb=117.83 cost_ms=8733.727
+[KVC][LOOKUP] ts=0.088500 rank=2 req=6 key_tokens=128 key_bytes=12189696 nkeys=109
+[KVC][LOOKUP] ts=0.089200 rank=2 req=6 key_tokens=32 key_bytes=3047424 nkeys=436
+[KVC][GET_TOKEN_LEN] ts=0.089900 rank=2 req=6 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.090600 rank=2 req=6 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.091300 rank=2 req=6 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.092000 rank=2 req=6 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.092700 rank=2 req=6 token_len_chunk=1408 get_token_len=1408
+[KVC][M_STORE_GET] ts=0.093400 rank=2 req=6 keys=11 size_mb=117.83 cost_ms=8733.727
+[KVC][LOOKUP] ts=0.094100 rank=3 req=6 key_tokens=128 key_bytes=12189696 nkeys=109
+[KVC][LOOKUP] ts=0.094800 rank=3 req=6 key_tokens=32 key_bytes=3047424 nkeys=436
+[KVC][GET_TOKEN_LEN] ts=0.095500 rank=3 req=6 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.096200 rank=3 req=6 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.096900 rank=3 req=6 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.097600 rank=3 req=6 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.098300 rank=3 req=6 token_len_chunk=1408 get_token_len=1408
+[KVC][M_STORE_GET] ts=0.099000 rank=3 req=6 keys=11 size_mb=117.83 cost_ms=8733.727
+[KVC][NEED_TO_LOAD] ts=0.100400 rank=0 req=7 tokens=13946
+[KVC][NEED_TO_LOAD] ts=0.101100 rank=1 req=7 tokens=13946
+[KVC][NEED_TO_LOAD] ts=0.101800 rank=2 req=7 tokens=13946
+[KVC][NEED_TO_LOAD] ts=0.102500 rank=3 req=7 tokens=13946
+[KVC][LOOKUP] ts=0.103200 rank=0 req=7 key_tokens=128 key_bytes=12189696 nkeys=109
+[KVC][LOOKUP] ts=0.103900 rank=0 req=7 key_tokens=32 key_bytes=3047424 nkeys=436
+[KVC][GET_TOKEN_LEN] ts=0.104600 rank=0 req=7 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.105300 rank=0 req=7 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.106000 rank=0 req=7 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.106700 rank=0 req=7 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.107400 rank=0 req=7 token_len_chunk=1408 get_token_len=1408
+[KVC][M_STORE_GET] ts=0.108100 rank=0 req=7 keys=11 size_mb=117.83 cost_ms=8733.727
+[KVC][LOOKUP] ts=0.108800 rank=1 req=7 key_tokens=128 key_bytes=12189696 nkeys=109
+[KVC][LOOKUP] ts=0.109500 rank=1 req=7 key_tokens=32 key_bytes=3047424 nkeys=436
+[KVC][GET_TOKEN_LEN] ts=0.110200 rank=1 req=7 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.110900 rank=1 req=7 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.111600 rank=1 req=7 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.112300 rank=1 req=7 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.113000 rank=1 req=7 token_len_chunk=1408 get_token_len=1408
+[KVC][M_STORE_GET] ts=0.113700 rank=1 req=7 keys=11 size_mb=117.83 cost_ms=8733.727
+[KVC][LOOKUP] ts=0.114400 rank=2 req=7 key_tokens=128 key_bytes=12189696 nkeys=109
+[KVC][LOOKUP] ts=0.115100 rank=2 req=7 key_tokens=32 key_bytes=3047424 nkeys=436
+[KVC][GET_TOKEN_LEN] ts=0.115800 rank=2 req=7 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.116500 rank=2 req=7 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.117200 rank=2 req=7 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.117900 rank=2 req=7 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.118600 rank=2 req=7 token_len_chunk=1408 get_token_len=1408
+[KVC][M_STORE_GET] ts=0.119300 rank=2 req=7 keys=11 size_mb=117.83 cost_ms=8733.727
+[KVC][LOOKUP] ts=0.120000 rank=3 req=7 key_tokens=128 key_bytes=12189696 nkeys=109
+[KVC][LOOKUP] ts=0.120700 rank=3 req=7 key_tokens=32 key_bytes=3047424 nkeys=436
+[KVC][GET_TOKEN_LEN] ts=0.121400 rank=3 req=7 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.122100 rank=3 req=7 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.122800 rank=3 req=7 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.123500 rank=3 req=7 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.124200 rank=3 req=7 token_len_chunk=1408 get_token_len=1408
+[KVC][M_STORE_GET] ts=0.124900 rank=3 req=7 keys=11 size_mb=117.83 cost_ms=8733.727
+[KVC][NEED_TO_LOAD] ts=0.126300 rank=0 req=8 tokens=27871
+[KVC][NEED_TO_LOAD] ts=0.127000 rank=1 req=8 tokens=27871
+[KVC][NEED_TO_LOAD] ts=0.127700 rank=2 req=8 tokens=27871
+[KVC][NEED_TO_LOAD] ts=0.128400 rank=3 req=8 tokens=27871
+[KVC][LOOKUP] ts=0.129100 rank=0 req=8 key_tokens=128 key_bytes=12189696 nkeys=218
+[KVC][LOOKUP] ts=0.129800 rank=0 req=8 key_tokens=32 key_bytes=3047424 nkeys=871
+[KVC][GET_TOKEN_LEN] ts=0.130500 rank=0 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.131200 rank=0 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.131900 rank=0 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.132600 rank=0 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.133300 rank=0 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.134000 rank=0 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.134700 rank=0 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.135400 rank=0 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.136100 rank=0 req=8 token_len_chunk=2816 get_token_len=2816
+[KVC][M_STORE_GET] ts=0.136800 rank=0 req=8 keys=22 size_mb=235.66 cost_ms=17461.755
+[KVC][LOOKUP] ts=0.137500 rank=1 req=8 key_tokens=128 key_bytes=12189696 nkeys=218
+[KVC][LOOKUP] ts=0.138200 rank=1 req=8 key_tokens=32 key_bytes=3047424 nkeys=871
+[KVC][GET_TOKEN_LEN] ts=0.138900 rank=1 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.139600 rank=1 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.140300 rank=1 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.141000 rank=1 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.141700 rank=1 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.142400 rank=1 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.143100 rank=1 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.143800 rank=1 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.144500 rank=1 req=8 token_len_chunk=2816 get_token_len=2816
+[KVC][M_STORE_GET] ts=0.145200 rank=1 req=8 keys=22 size_mb=235.66 cost_ms=17461.755
+[KVC][LOOKUP] ts=0.145900 rank=2 req=8 key_tokens=128 key_bytes=12189696 nkeys=218
+[KVC][LOOKUP] ts=0.146600 rank=2 req=8 key_tokens=32 key_bytes=3047424 nkeys=871
+[KVC][GET_TOKEN_LEN] ts=0.147300 rank=2 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.148000 rank=2 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.148700 rank=2 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.149400 rank=2 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.150100 rank=2 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.150800 rank=2 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.151500 rank=2 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.152200 rank=2 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.152900 rank=2 req=8 token_len_chunk=2816 get_token_len=2816
+[KVC][M_STORE_GET] ts=0.153600 rank=2 req=8 keys=22 size_mb=235.66 cost_ms=17461.755
+[KVC][LOOKUP] ts=0.154300 rank=3 req=8 key_tokens=128 key_bytes=12189696 nkeys=218
+[KVC][LOOKUP] ts=0.155000 rank=3 req=8 key_tokens=32 key_bytes=3047424 nkeys=871
+[KVC][GET_TOKEN_LEN] ts=0.155700 rank=3 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.156400 rank=3 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.157100 rank=3 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.157800 rank=3 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.158500 rank=3 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.159200 rank=3 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.159900 rank=3 req=8 token_len_chunk=6272 get_token_len=6272
+[KVC][M_STORE_GET] ts=0.160600 rank=3 req=8 keys=49 size_mb=524.87 cost_ms=38885.095
+[KVC][GET_TOKEN_LEN] ts=0.161300 rank=3 req=8 token_len_chunk=2816 get_token_len=2816
+[KVC][M_STORE_GET] ts=0.162000 rank=3 req=8 keys=22 size_mb=235.66 cost_ms=17461.755
+[KVC][DELAYING_FREE] ts=0.015000 req=1 blocks=7 tokens=800
+[KVC][DELAYING_FREE] ts=0.029700 req=2 blocks=7 tokens=800
+[KVC][DELAYING_FREE] ts=0.044400 req=3 blocks=28 tokens=3500
+[KVC][DELAYING_FREE] ts=0.059100 req=4 blocks=28 tokens=3500
+[KVC][DELAYING_FREE] ts=0.073800 req=5 blocks=28 tokens=3500
+[KVC][DELAYING_FREE] ts=0.099700 req=6 blocks=109 tokens=13946
+[KVC][DELAYING_FREE] ts=0.125600 req=7 blocks=109 tokens=13946
+[KVC][DELAYING_FREE] ts=0.162700 req=8 blocks=218 tokens=27871
