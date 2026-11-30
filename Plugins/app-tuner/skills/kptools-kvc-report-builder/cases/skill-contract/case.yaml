@@ -13,8 +13,10 @@
 #
 # 不含（有意为之，见 test_skill_contract.py 头部注册说明）：
 #   - CHANGELOG 条目检查：仓库 CHANGELOG.md 按文首声明只记录 npm 包发布变更
-#   - 安装/发现注册面：由仓库 tests/test_codex_install.py 计数回归守护（增删技能须同步
-#     tests/fixtures/codex-skill-counts.json 与 docs/codex.md，各口径 +1）
+#   - 安装/发现注册面：由仓库 tests/test_codex_install.py 计数回归守护（增删技能须在
+#     候选合并树重测并更新 tests/fixtures/codex-skill-counts.json；docs/ 目录为仓库
+#     级公共说明文档，由仓库统一生成维护，技能 PR 不修改——与 !493/!495/!498 等当前
+#     open PR 的口径一致）
 #
 # 运行：
 #   bash Plugins/app-tuner/skills/kptools-kvc-report-builder/cases/skill-contract/run.sh

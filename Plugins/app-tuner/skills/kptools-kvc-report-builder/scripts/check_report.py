@@ -155,6 +155,15 @@ def compare_baseline(base, stats):
         actual = stats["counts"].get(key)
         if actual is not None and val != actual:
             drift["counts." + key] = {"expected": val, "actual": actual}
+    # 内容指纹比对（检视意见：bytes/lines/counts 只对结构敏感——等长数字手改
+    # 141.2ms→141.9ms 五处后三项全不变、sha256 必变。证据数字被静默手改是
+    # "识别并保留用户外部改动"承诺下最危险的漂移类别，必须可见）
+    if "sha256" in base and base["sha256"] != stats["sha256"]:
+        drift["sha256"] = {
+            "expected": base["sha256"][:16] + "…",
+            "actual": stats["sha256"][:16] + "…",
+            "note": "内容指纹不一致——数字被等长修改时 bytes/lines/counts 全不变，"
+                    "只有 sha256 能暴露（手动编辑/模板漂移/数字手改都算 content 漂移）"}
     return drift
 
 
