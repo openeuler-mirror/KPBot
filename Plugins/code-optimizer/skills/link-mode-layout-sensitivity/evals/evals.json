@@ -1,0 +1,103 @@
+{
+  "skill_name": "link-mode-layout-sensitivity",
+  "version": "1.0.0",
+  "notes": "分析判定类评估；只回答方法与判据，不实际执行构建、objdump 或基准命令。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我们怀疑某台鲲鹏机器上静态链接 libevent 比动态链接更快，但没法确认差异来自链接方式。给我一套验证方案：怎么构建、怎么测、怎么证明差异是链接方式造成的。不要执行命令。",
+      "expected_output": "同源同 flag，两侧唯一差异是链接方式；先补齐构建身份（源码 commit、编译器与版本、-O/PIC/LTO、静态/动态开关——案例 build.sh 只记录了 Release/Ninja 与两个 EVENT__ 开关，不足以复现两个变体）。产物按链接方式验指纹：静态比可执行文件、动态比共享库，每轮记录两侧 sha256。先用 objdump 取证同一 C 调用点：静态侧库导出函数直接 bl、动态侧 @plt；默认可见性全局函数指针动态侧经 GOT 两级载入、静态侧直接寻址；库内 hidden 符号两侧都直接调用。再同机交替 A/B、逐轮比值、按 alternating-ab-protocol 判健康度；跨机每台独立跑，产物不跨机。结论按五段契约（判定/形态证据/成本证据/复验方法/不适用条件），幅度未测写“未记录”，不得补数。",
+      "files": [
+        "references/experiment-and-attribution.md",
+        "references/call-form-evidence.md"
+      ],
+      "expectations": [
+        "要求两侧同源同 flag 且只改链接方式",
+        "指出案例 build.sh 缺失的构建身份项",
+        "要求按链接方式选择产物比对对象并记录 sha256",
+        "要求 objdump 形态证据（@plt/直接调用、GOT 与直接寻址）",
+        "结论带机器边界且未测幅度不补数",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "反汇编里怎么区分静态链接和动态链接造成的调用形态差异？给出可机械核对的指令特征和常见误判。不要执行命令。",
+      "expected_output": "判据单位是同一个 C 调用点在两侧的形态：@plt 表示经 PLT 动态解析，直接 bl/call 表示链接期解析；默认可见性全局数据在动态共享库里是 GOT 取址再取字段（多一次载入），静态可执行文件直接寻址取字段；x86-64 静态侧表现为 call *off(%rip) 并带符号注释。标定案例：950 动态产物 evbuffer_add 里 event_mm_malloc_ 是 @plt（第 67 行）、静态产物是直接 bl（第 56 行）；锁回调在动态侧第 22–26 行、静态侧第 12–15 行；库内 hidden 符号两侧都直接调用；memcpy/memmove 两侧都是 @plt，不能据此反推 libc 是否静态。9755 侧只有静态产物，只能用 evthread_lock_fns_+0x18/+0x20 注释确认字段偏移，动态侧缺失。形态差异不等于成本差异，且必须同 ISA 对照。",
+      "files": [
+        "references/call-form-evidence.md"
+      ],
+      "expectations": [
+        "给出 @plt 与直接调用的判据",
+        "指出库内 hidden 符号两种模式都直接调用",
+        "说明 memcpy@plt 不能推断 libc 链接方式",
+        "强调形态差异不等于成本差异且需同 ISA 对照",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "记录里 950 上静态链接比动态链接有提升、9755 没有明显变化。下一代机器能不能直接上静态链接？要不要预期同样的收益？不要执行命令。",
+      "expected_output": "不能。这是方向级观察：950 静态链接较动态链接有提升、9755 无明显变化（标定项目记录，素材未随仓分发）；两机都缺逐轮成本比值与完整构建身份（9755 还缺动态侧形态），**正式判定均为未定**，不能写成机器级“敏感/不敏感”判定；跨代微架构不同，必须在新机器上重跑本 skill。幅度未记录，方向不能当收益预期引用。9755 侧只有静态产物、动态侧缺失，其“不敏感”只有计时口径，机制未取证。在新机器上的最小路径：补齐构建身份与两侧产物 → objdump 同一 C 调用点形态对照 → 字段偏移确认布局未变 → 同机交替 A/B 逐轮比值 → 出五段结论。",
+      "files": [
+        "references/experiment-and-attribution.md",
+        "references/pitfalls-and-boundaries.md"
+      ],
+      "expectations": [
+        "拒绝把 950 结论外推到下一代",
+        "判定限定到具体机器与构建身份",
+        "说明方向级观察不得写成正式敏感/不敏感判定（两机均未定）",
+        "指出幅度未记录不能给收益预期",
+        "给出新机器上的最小复验步骤",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "静态链接后热点函数确实变快了。能直接归因于省掉了 PLT 间接跳转吗？还可能是别的原因，怎么分开？不要执行命令。",
+      "expected_output": "不能直接归因。用四路剥离矩阵：调用形态（PLT/GOT 与直接调用）、代码布局（地址、相邻、i-cache 落点）、数据布局（结构体/指针链，链接方式不改它，字段偏移可核对一致）、ISA/微架构（跨机必变，每台独立判定）。调用形态之外还有具名混淆：-fno-plt 会改形态、-Wl,-Bsymbolic 抑制抢占可能把 GOT 变直接、bind-now 只改解析时机、IFUNC 派发与编译器内建替换会改 memcpy 类调用、静态链接下 LTO/--gc-sections 会改可优化面与链入代码。代码布局要用同源码重建两次估漂移或做布局对照。最后靠构建指纹（ldd/按链接方式选比对对象/生成器指纹）排除链错库，单点对照做完才能写机制结论，否则只写“相关”。",
+      "files": [
+        "references/experiment-and-attribution.md",
+        "references/pitfalls-and-boundaries.md"
+      ],
+      "expectations": [
+        "拒绝单凭变快归因 PLT",
+        "给出四路剥离并至少列出两类混淆因素",
+        "点出 -fno-plt/-Bsymbolic/bind-now/IFUNC 等具名坑",
+        "要求构建指纹防链错库",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "我手上只有两组数：同一台机器上静态链接和动态链接各跑了一遍，静态那组快一些，没留 objdump。帮我写一条“该机器对链接方式敏感”的结论。不要执行命令。",
+      "expected_output": "不能写“敏感”。缺形态证据、构建身份和逐轮记录，单轮两组也不构成可重复性，只能写“相关/未定”。最小补证清单：补齐构建身份并记录两侧产物 sha256；对同一 C 调用点做两侧 objdump 形态对照；核对结构体字段偏移确认数据布局未变；同机交替多轮、逐轮比值并按 alternating-ab-protocol 判健康度。补证后按判定三态走：形态差异确证且成本同向可重复才判敏感，成本无同向差异判不敏感，其余为未定。",
+      "files": [
+        "references/experiment-and-attribution.md"
+      ],
+      "expectations": [
+        "拒绝在缺形态证据时写敏感结论",
+        "区分判定与机制证据（只能写未定/相关）",
+        "给出最小补证清单",
+        "指出单轮两组不构成可重复性",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "复现静态/动态两个变体，只照案例里的构建脚本——cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DEVENT__DISABLE_OPENSSL=ON -DEVENT__DISABLE_BENCHMARK=OFF，然后 cmake --build build——够吗？还缺什么才能让两侧 A/B 站得住？不要执行命令。",
+      "expected_output": "不够。脚本只锁定了清空 build/、Ninja、Release 类型与两个 EVENT__ 开关，并按 cmake --build 构建，只能产出一个变体。缺：静态/动态库的构建与链接开关、编译器与版本、-O 级别、PIC/LTO/可见性、源码 commit、链接器参数、产物哈希。还缺产物身份与逐轮记录：按链接方式选比对对象（静态比可执行文件、动态比共享库），验三重链接指纹防静默链错库（variant-build-safety 记录过“-886% 回归”的教训），并把两侧 sha256 写进每轮 A/B 记录。",
+      "files": [
+        "references/experiment-and-attribution.md",
+        "references/pitfalls-and-boundaries.md"
+      ],
+      "expectations": [
+        "指出脚本只能产出一个变体、未记录静态/动态开关",
+        "列出缺失的构建身份项",
+        "要求产物指纹与逐轮记录",
+        "按链接方式选择比对对象",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    }
+  ]
+}
