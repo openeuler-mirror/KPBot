@@ -526,8 +526,11 @@ def plan_command(opts, overwrite=False):
 
 
 def apply_command(opts):
-    """The line that executes an approved plan: apply --yes-chain --plan <record>."""
-    return command_line(opts, 'apply --yes-chain --plan %s' % shlex.quote(opts['plan'] or PLAN_RECORD))
+    """The line that executes an approved plan: apply --yes-chain --plan <record>
+    — the record apply was pointed at, else the one plan just wrote (--out),
+    else the default name: never a name other than the record in hand."""
+    return command_line(opts, 'apply --yes-chain --plan %s'
+                        % shlex.quote(opts['plan'] or opts.get('out') or PLAN_RECORD))
 
 
 # --- the terminal hand-off: the downstream skill's own command ---------------
@@ -689,7 +692,7 @@ def run_apply(opts):
     d = empty_digest(GOALS[opts['for_']])
     gfv_banked = False
     banked = False
-    consented = opts['consented']  # the approved plan's chain: the only steps that may run
+    approved = opts['approved']  # the approved plan's chain, command for command: the only steps that may run
     try:
         while True:
             d = digest(diagnose(opts))  # re-diagnosed after every step: the chain follows the machine
@@ -716,7 +719,7 @@ def run_apply(opts):
                 return result(opts, 'apply', False, d, steps, changes,
                               '%s, then rerun %s' % (install_target_problem(home), plan_command(opts, overwrite=True)),
                               'incomplete chain: ' + install_target_problem(home), False), 1
-            if skill not in consented:
+            if skill not in approved:
                 return result(opts, 'apply', False, d, steps, changes,
                               'a step outside the approved plan is now needed: %s — the machine changed '
                               'since the plan; rerun %s to see the current chain, show it to the user, '
@@ -729,6 +732,17 @@ def run_apply(opts):
                                                      apply_command(opts)),
                               'incomplete chain: ' + missing_skill_note(skill), False), 1
             command = step_command(skill, gap['extra'], opts, path)
+            if command != approved[skill]:
+                # the consent is to a command, not to a skill: other locators on
+                # apply, or a home the diagnosis now names elsewhere (and so
+                # another --prefix), would run a step the user never saw
+                return result(opts, 'apply', False, d, steps, changes,
+                              'the %s step this run would execute differs from the one in the approved '
+                              'plan — approved: %s; now: %s — rerun %s to see the current chain, show '
+                              'it to the user, then rerun %s'
+                              % (skill, approved[skill], command, plan_command(opts, overwrite=True),
+                                 apply_command(opts)),
+                              'stopped before %s: not the command in the approved plan' % skill, False), 1
             if any(s['command'] == command for s in steps):
                 return result(opts, 'apply', False, d, steps, changes,
                               'the diagnosis did not advance after %s — fix the underlying gap (%s), '
@@ -850,7 +864,7 @@ def apply_gate(opts):
     chain, problem = load_plan(opts['plan'], opts)
     if problem:
         return refused(opts, problem)
-    opts['consented'] = {skill for skill, _ in chain}
+    opts['approved'] = dict(chain)  # skill -> the exact command the user approved
     return None
 
 
@@ -986,7 +1000,7 @@ def main(argv=None):
             'locators': {'flink-home': args.flink_home, 'nexmark-home': args.nexmark_home,
                          'repos-dir': args.repos_dir},
             'timeout': args.timeout or DEFAULT_TIMEOUT, 'explicit_timeout': args.timeout,
-            'yes_chain': args.yes_chain, 'plan': args.plan, 'out': args.out, 'consented': set()}
+            'yes_chain': args.yes_chain, 'plan': args.plan, 'out': args.out, 'approved': {}}
 
     if args.out:  # before anything runs: a bad --out must not start the diagnosis
         problem = out_problem(args.out, args.overwrite)

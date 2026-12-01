@@ -852,14 +852,18 @@ class SetupContractCase(unittest.TestCase):
         self.assertNotIn('--flink-home', cmd)
         self.assertIn('install target: /data/flink (the diagnosed Flink home)', payload[KEY]['steps'][0]['why'])
         # no explicit home, the nexmark gap: the one the flink-dist check verified
-        # (its contract text, passed through by env-check) still binds the target
+        # (its contract text, passed through by env-check) still binds the target —
+        # a fake home under the scratch dir, no real system path in play
+        found = self.base / 'found' / 'flink'
+        (found / 'bin').mkdir(parents=True)
+        (found / 'bin' / 'flink').write_text('#!/bin/sh\n', encoding='utf-8')
         self.remove(self.capture)
         proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--nexmark-home', '/opt/nexmark'], switches={
             'SETUP_STUB_ROUND1': 'fail:nexmark',
-            'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at /usr/local/flink'})
+            'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % found})
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertEqual(payload[KEY]['steps'][0]['skill'], 'flink-velox-runtime-install')
-        self.assertIn('--prefix /usr/local', payload[KEY]['steps'][0]['command'])
+        self.assertIn('--prefix %s' % (self.base / 'found'), payload[KEY]['steps'][0]['command'])
         # the flink check failing with no explicit home names no path: the
         # installer's default it is, and the step says so
         self.remove(self.capture)
@@ -1103,6 +1107,74 @@ class SetupContractCase(unittest.TestCase):
         proc, payload = self.run_tool(['plan', '--for', 'performance-verify'],
                                       switches={'SETUP_STUB_ROUND1': 'all-green,lib=gfv', **legacy})
         self.assertEqual([x['skill'] for x in payload[KEY]['steps']], ['flink-velox-cluster-switch'])
+
+    # --- 9d: the consent is to a command, not to a skill -------------------------
+    def test_apply_with_other_locators_than_the_approved_plan_stops_before_the_step(self):
+        # the record lists cluster-switch with --flink-home /p/flink; apply is
+        # given /q/flink: the switch would move jars and restart a cluster the
+        # user never approved — the built command is compared with the recorded
+        # one, and a difference stops the run before anything executes
+        self.build_tree()
+        self.approve(['--for', 'performance-verify', '--flink-home', '/p/flink'], {'SETUP_STUB_ROUND1': 'lib=gfv'})
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--plan', self.PLAN,
+                                       '--for', 'performance-verify', '--flink-home', '/q/flink'],
+                                      switches={'SETUP_STUB_ROUND1': 'lib=gfv'})
+        self.assertEqual(proc.returncode, 1)
+        r = payload[KEY]
+        self.assertEqual(r['steps'], [])
+        self.assertEqual(r['error_message'],
+                         'stopped before flink-velox-cluster-switch: not the command in the approved plan')
+        self.assertIn('approved: python3 ', r['next_step'])
+        self.assertIn('--to native --flink-home /p/flink --json', r['next_step'])
+        self.assertIn('now: python3 ', r['next_step'])
+        self.assertIn('--to native --flink-home /q/flink --json', r['next_step'])
+        self.assertEqual([c['stub'] for c in self.calls()], ['env-check'])  # nothing ran
+        # the very locators of the record: the step runs
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--plan', self.PLAN,
+                                       '--for', 'performance-verify', '--flink-home', '/p/flink'],
+                                      switches={'SETUP_STUB_ROUND1': 'lib=gfv', 'SETUP_STUB_ROUND2': 'all-green'})
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(len(self.calls('switch')), 1)
+
+    def test_a_drifted_install_prefix_stops_before_the_step(self):
+        # the record's runtime-install step carries --prefix <base>/a; by apply
+        # the diagnosis names a Flink under <base>/b — a different --prefix is a
+        # different install target than the one the user saw
+        home_a, home_b = self.base / 'a' / 'flink', self.base / 'b' / 'flink'
+        for home in (home_a, home_b):
+            (home / 'bin').mkdir(parents=True)
+            (home / 'bin' / 'flink').write_text('#!/bin/sh\n', encoding='utf-8')
+        self.build_tree()
+        record = self.approve(['--for', 'performance-verify', '--nexmark-home', '/opt/nexmark'], {
+            'SETUP_STUB_ROUND1': 'fail:nexmark', 'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % home_a})
+        self.assertIn('--prefix %s' % (self.base / 'a'), record['steps'][0]['command'])
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['apply', '--yes-chain', '--plan', self.PLAN,
+                                       '--for', 'performance-verify', '--nexmark-home', '/opt/nexmark'], switches={
+            'SETUP_STUB_ROUND1': 'fail:nexmark', 'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % home_b})
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn('stopped before flink-velox-runtime-install: not the command in the approved plan',
+                      payload[KEY]['error_message'])
+        self.assertIn('--prefix %s' % (self.base / 'a'), payload[KEY]['next_step'])
+        self.assertIn('--prefix %s' % (self.base / 'b'), payload[KEY]['next_step'])
+        self.assertEqual(self.calls('runtime'), [])
+
+    def test_plan_out_names_its_own_record_in_the_apply_command(self):
+        # the apply line plan prints points at the record it just wrote, never
+        # at the default name (where a stale record of another chain might sit)
+        self.build_tree()
+        (self.project / 'setup-plan.json').write_text('a stale record of another chain', encoding='utf-8')
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--out', 'my-plan.json'],
+                                      switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn('--plan my-plan.json', payload[KEY]['next_step'])
+        self.assertNotIn('--plan setup-plan.json', payload[KEY]['next_step'])
+        # without --out the default name is suggested
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'], switches={'SETUP_STUB_ROUND1': 'fail:jdk'})
+        self.assertIn('--plan setup-plan.json', payload[KEY]['next_step'])
 
     # --- 10: the key set is constant, the aborted shape included --------------
     def test_key_set_constant_including_refused_and_abort(self):
