@@ -1,15 +1,17 @@
 # Tier-A contract tests for isa-l-crc32-optimization.
 #
-# Behavioural checks run summarize_crc.py for real (python3 stdlib only).
-# The shell driver and the C microbenchmark cannot be executed in a
-# python-only case, so for those files only STRUCTURAL checks are made
-# (shebang on line 1, paths they reference exist). Structural checks do
-# not prove the scripts run.
+# Behavioural checks run summarize_crc.py for real (python3 stdlib only):
+# medians, paired ratios, geometric means, size ordering, failure paths,
+# pairing completeness. The shell driver and the C microbenchmark cannot be
+# executed in a python-only case, so for those files only STRUCTURAL checks
+# are made (shebang, quoted snippets, referenced files exist). Structural
+# checks do not prove the scripts run.
 #
 # Prints "PYTEST_SUMMARY: {json}" on the last line.
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -33,8 +35,8 @@ def skip(name, why):
 
 
 def run_py(script, args):
-    return subprocess.run([sys.executable, os.path.join(SCRIPTS, script)] + args,
-                          capture_output=True, text=True)
+    return subprocess.run([sys.executable, "-B", os.path.join(SCRIPTS, script)] + args,
+                          capture_output=True, text=True, encoding="utf-8")
 
 
 def write(tmp, name, text):
@@ -42,6 +44,10 @@ def write(tmp, name, text):
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(text)
     return path
+
+
+def data_rows(out):
+    return [l for l in out.splitlines() if l.startswith(("warm\t", "cold\t"))]
 
 
 def test_summarize_crc(tmp):
@@ -56,19 +62,20 @@ def test_summarize_crc(tmp):
     out = os.path.join(tmp, "summary.tsv")
 
     p = run_py("summarize_crc.py", [raw, "--baseline", "baseline", "--out", out])
-    record("summarize_crc: exit 0 on a valid raw log", p.returncode == 0, f"rc={p.returncode} {p.stderr[:120]}")
-    data_rows = [l for l in p.stdout.splitlines() if l.startswith(("warm\t", "cold\t"))]
-    record("summarize_crc: one row per (mode,size)", len(data_rows) == 6, p.stdout)
+    record("summarize_crc: exit 0 on a valid, fully paired raw log", p.returncode == 0, f"rc={p.returncode} {p.stderr[:160]}")
+    rows_out = data_rows(p.stdout)
+    record("summarize_crc: one row per (mode,size)", len(rows_out) == 6, p.stdout)
 
     geomean_lines = [l for l in p.stdout.splitlines() if l.startswith("GEOMEAN")]
     record("summarize_crc: per-(mode,func) and overall GEOMEAN rows",
            len(geomean_lines) == 3 and any("\tALL\tALL\t" in l for l in geomean_lines),
            "\n".join(geomean_lines))
-    record("summarize_crc: paired ratio is 2.000x (median over reps)",
-           p.stdout.count("2.000x") == 9, p.stdout)
+    record("summarize_crc: paired ratio is 2.000x on every data and GEOMEAN row",
+           all(l.endswith("2.000x") for l in rows_out + geomean_lines), p.stdout)
     record("summarize_crc: baseline median absolute MB/s reported", "\t1000.00\t" in p.stdout, p.stdout)
     record("summarize_crc: --out file matches stdout",
            os.path.isfile(out) and open(out, encoding="utf-8").read() == p.stdout, "")
+    record("summarize_crc: no warnings on a clean log", p.stderr.strip() == "", p.stderr)
 
     # Median over an odd number of reps must pick the middle value, not the mean.
     rows = ["version\trep\tfunc\tsize\tmode\tMBps"]
@@ -93,6 +100,43 @@ def test_summarize_crc(tmp):
     record("summarize_crc: comments/blank/NA rows ignored, ratio 1.500x",
            p.returncode == 0 and "1.500x" in p.stdout, f"rc={p.returncode} {p.stdout}")
 
+    # Sizes may be spelled "4K" or "4096" in one log: ordered by byte count,
+    # original spelling kept, and no crash on the mixed int/str sort.
+    rows = ["version,rep,func,size,mode,MBps"]
+    for size in ("65536", "4K", "1024"):
+        rows.append(f"baseline,rep1,crc32_ieee,{size},warm,1000")
+        rows.append(f"candidate,rep1,crc32_ieee,{size},warm,2000")
+    raw = write(tmp, "mixed.log", "\n".join(rows) + "\n")
+    p = run_py("summarize_crc.py", [raw])
+    record("summarize_crc: mixed '4K'/'4096' spellings sort by bytes and do not crash",
+           p.returncode == 0 and [r.split("\t")[2] for r in data_rows(p.stdout)] == ["1024", "4K", "65536"],
+           f"rc={p.returncode} {p.stderr[-160:]}")
+
+    # Pairing: 3 baseline reps vs 2 candidate reps must not pass silently.
+    rows = ["version,rep,func,size,mode,MBps"]
+    for rep, mbps in ((1, 1000), (2, 1000), (3, 1000)):
+        rows.append(f"baseline,rep{rep},crc32_ieee,1024,warm,{mbps}")
+    for rep in (1, 2):
+        rows.append(f"candidate,rep{rep},crc32_ieee,1024,warm,3000")
+    raw = write(tmp, "unpaired.log", "\n".join(rows) + "\n")
+    p = run_py("summarize_crc.py", [raw])
+    record("summarize_crc: unbalanced reps -> exit 1, table still printed, cell named",
+           p.returncode == 1 and "3.000x" in p.stdout
+           and "not paired across versions" in p.stderr and "crc32_ieee/1024/warm" in p.stderr,
+           f"rc={p.returncode} stderr={p.stderr[-200:]}")
+    p = run_py("summarize_crc.py", [raw, "--allow-unpaired"])
+    record("summarize_crc: --allow-unpaired -> exit 0 with a WARNING",
+           p.returncode == 0 and "WARNING" in p.stderr, f"rc={p.returncode} {p.stderr[-160:]}")
+
+    # A version whose every row is NA has no sample at all.
+    raw = write(tmp, "noversion.log", "\n".join([
+        "baseline,rep1,crc32_ieee,1024,warm,500",
+        "candidate,rep1,crc32_ieee,1024,warm,NA",
+    ]) + "\n")
+    p = run_py("summarize_crc.py", [raw])
+    record("summarize_crc: version with only NA rows -> exit 1 'no valid sample'",
+           p.returncode == 1 and "no valid sample" in p.stderr, f"rc={p.returncode} {p.stderr[-160:]}")
+
     # Failure paths.
     raw = write(tmp, "empty.log", "# nothing here\n")
     p = run_py("summarize_crc.py", [raw])
@@ -102,14 +146,14 @@ def test_summarize_crc(tmp):
     p = run_py("summarize_crc.py", [raw])
     record("summarize_crc: baseline version absent -> exit 1", p.returncode == 1, f"rc={p.returncode}")
 
-    p = run_py("summarize_crc.py", [os.path.join(tmp, "does-not-exist.log")])
-    record("summarize_crc: missing raw log -> non-zero exit", p.returncode != 0, f"rc={p.returncode}")
+    p = run_py("summarize_crc.py", ["--help"])
+    record("summarize_crc: --help exits 0 and documents --allow-unpaired",
+           p.returncode == 0 and "--allow-unpaired" in p.stdout and "usage" in p.stdout.lower(), p.stdout[:120])
 
 
 def test_structure(tmp):
     # Shell/C files: structure only. These do NOT prove the code runs.
-    bench = os.path.join(SCRIPTS, "bench_crc_ab.sh")
-    with open(bench, encoding="utf-8") as handle:
+    with open(os.path.join(SCRIPTS, "bench_crc_ab.sh"), encoding="utf-8") as handle:
         text = handle.read()
     lines = text.splitlines()
     record("bench_crc_ab.sh: shebang on line 1 (structural)", lines[0] == "#!/usr/bin/env bash", lines[0] if lines else "")
@@ -118,14 +162,36 @@ def test_structure(tmp):
            "crc_bench.c" in text and os.path.isfile(os.path.join(SCRIPTS, "crc_bench.c")), "")
     record("bench_crc_ab.sh: invokes summarize_crc.py which exists (structural)",
            "summarize_crc.py" in text and os.path.isfile(os.path.join(SCRIPTS, "summarize_crc.py")), "")
+    record("bench_crc_ab.sh: keeps a failed run's stderr under $OUT (structural; $TMP is deleted on exit)",
+           'cp "$TMP/$ver.$r.err" "$OUT/failed-$ver.rep$r.err"' in text
+           and 'see $OUT/failed-$ver.rep$r.err' in text, "")
+    call = text.find('python3 "$SCRIPT_DIR/summarize_crc.py"')
+    record("bench_crc_ab.sh: errexit off around the summary call, verdict read from PIPESTATUS[0] (structural)",
+           call > 0 and text.rfind("set +e", 0, call) > text.rfind("set -e", 0, call)
+           and "SUM_RC=${PIPESTATUS[0]}" in text and 'if [ "$SUM_RC" -ne 0 ]' in text, "")
+    record("bench_crc_ab.sh: --allow-unpaired is accepted and passed through (structural)",
+           '--allow-unpaired) ALLOW_UNPAIRED="--allow-unpaired" ;;' in text
+           and '$ALLOW_UNPAIRED | tee "$OUT/summary.txt"' in text, "")
 
     with open(os.path.join(SCRIPTS, "crc_bench.c"), encoding="utf-8") as handle:
         csrc = handle.read()
-    # `int` and `main(...)` sit on separate lines in this source, so match the
-    # declaration on its own line rather than assuming `int main(` on one line.
+    # `int` and `main(...)` sit on separate lines in this source.
     record("crc_bench.c: declares main() (structural)", any(l.startswith("main(") for l in csrc.splitlines()), "")
     for func in ("crc32_ieee", "crc32_gzip_refl", "crc32_iscsi"):
         record(f"crc_bench.c: references {func} (structural)", func in csrc, "")
+    record("crc_bench.c: prints the size column as a byte count, so the summarizer sees digits (structural)",
+           '%s,%zu,warm,' in csrc and '%s,%zu,cold,' in csrc, "")
+    record("crc_bench.c: crc32_iscsi keeps its 'int len' ABI and is capped at INT_MAX (structural)",
+           "(int) len" in csrc and "INT_MAX" in csrc, "")
+
+
+def shipped_files():
+    for dp, dns, fns in os.walk(SKILL_DIR):
+        if "cases" in os.path.relpath(dp, SKILL_DIR).split(os.sep):
+            dns[:] = []
+            continue
+        for f in fns:
+            yield os.path.join(dp, f)
 
 
 def test_skill(tmp):
@@ -149,19 +215,56 @@ def test_skill(tmp):
         record(f"asset exists: {rel}", os.path.isfile(os.path.join(SKILL_DIR, rel)), "")
 
     # Every `references/...` and `scripts/...` path named in SKILL.md must resolve.
-    import re
-    missing = []
-    for m in re.finditer(r"`((?:references|scripts)/[^`\s]+)`", skill):
-        if not os.path.isfile(os.path.join(SKILL_DIR, m.group(1))):
-            missing.append(m.group(1))
+    missing = [m.group(1) for m in re.finditer(r"`((?:references|scripts)/[^`\s]+)`", skill)
+               if not os.path.isfile(os.path.join(SKILL_DIR, m.group(1)))]
     record("SKILL.md: every routed references/scripts path resolves", not missing, ",".join(missing))
 
     record("SKILL.md: no pointer to skills absent from this repo",
            "vector-experiment-methodology" not in skill and "vector-ut-st-validation" not in skill, "")
+    record("SKILL.md: documents the pairing contract of summarize_crc.py",
+           "--allow-unpaired" in skill and "完全配对" in skill, "")
 
+    # openai.yaml follows the nested `interface:` schema used by the other skills.
     with open(os.path.join(SKILL_DIR, "agents", "openai.yaml"), encoding="utf-8") as handle:
         agent = handle.read()
+    keys = [l.strip() for l in agent.splitlines() if l.strip() and not l.startswith("#")]
+    record("agents/openai.yaml: `interface:` block with display_name / short_description / default_prompt",
+           keys[0] == "interface:" and [k.split(":")[0] for k in keys[1:]] == ["display_name", "short_description", "default_prompt"],
+           " | ".join(keys))
     record("agents/openai.yaml: default_prompt invokes this skill", "$isa-l-crc32-optimization" in agent, "")
+
+    # Whitespace hygiene: no chat-export artefacts, every file ends with a newline.
+    offenders = []
+    for path in shipped_files():
+        with open(path, encoding="utf-8", newline="") as handle:
+            t = handle.read()
+        if not t.endswith("\n"):
+            offenders.append(os.path.basename(path) + ":no-final-newline")
+        if "\r" in t:
+            offenders.append(os.path.basename(path) + ":CR")
+        if any(l != l.rstrip() for l in t.split("\n")):
+            offenders.append(os.path.basename(path) + ":trailing-whitespace")
+    record("all shipped files: LF only, no trailing whitespace, final newline", not offenders, ",".join(offenders))
+
+    # Nothing that names the source project may leak into the published skill.
+    internal = re.compile(r"FuyaoV200|hucheng|docs/patches|feature/isa-l|v5r9c10|HI1650|Kp_Vector_Skills|\b[0-9a-f]{8}\b.*→")
+    leaks = []
+    for path in shipped_files():
+        with open(path, encoding="utf-8") as handle:
+            t = handle.read()
+        m = internal.search(t)
+        if m:
+            leaks.append("%s:%s" % (os.path.basename(path), m.group(0)))
+    record("shipped files name no internal repo, branch, commit, person or machine model", not leaks, ",".join(leaks))
+
+    with open(os.path.join(SKILL_DIR, "references", "crc32-case-evidence.md"), encoding="utf-8") as handle:
+        ev = handle.read()
+    record("crc32-case-evidence.md: historical numbers are tagged [unverified] and the source is described as not in this repo",
+           ev.count("[unverified]") >= 2 and "本仓库不含" in ev, "")
+    with open(os.path.join(SKILL_DIR, "references", "crc32-benchmark-and-validation.md"), encoding="utf-8") as handle:
+        bv = handle.read()
+    record("crc32-benchmark-and-validation.md: names the real 2.32.1 raid tests instead of raid/raid_test alone",
+           "raid/xor_gen_test" in bv and "raid/pq_check_test" in bv, "")
 
 
 def main():

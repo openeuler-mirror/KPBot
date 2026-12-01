@@ -7,16 +7,16 @@
 #
 # Output: <out>/{env.txt,raw.log,summary.tsv,summary.txt,crc_bench}
 set -euo pipefail
- 
+
 usage() {
   cat <<'EOF'
 Usage: bench_crc_ab.sh --baseline DIR --candidate DIR [options]
- 
+
 Required:
   --baseline DIR       ISA-L build/install tree for A (contains include/crc.h
                        or include/isa-l/crc.h, and .libs/ or lib/ libisal.so*)
   --candidate DIR      ISA-L build/install tree for B (same layout)
- 
+
 Options:
   --out DIR            output directory (default: ./crc-ab-<timestamp>)
   --reps N             ABBA repetitions (default 3)
@@ -29,19 +29,20 @@ Options:
   --seed N             initial CRC seed (default 0)
   --func NAME          only crc32_gzip_refl | crc32_ieee | crc32_iscsi
   --cc PATH            C compiler (default $CC or gcc)
+  --allow-unpaired     only warn when reps are not paired across versions
   -h, --help           show this help
- 
+
 Examples:
   ./bench_crc_ab.sh --baseline /path/isa-l-base --candidate /path/isa-l-opt \
     --core 90 --reps 3 --duration 2 --sizes 1K,4K,8K,64K,1M --modes both
 EOF
 }
- 
+
 die() {
   echo "ERROR: $*" >&2
   exit 3
 }
- 
+
 need_value() {
   if [ "$#" -lt 2 ]; then
     echo "ERROR: option $1 requires a value" >&2
@@ -49,7 +50,7 @@ need_value() {
     exit 2
   fi
 }
- 
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BASELINE=""
 CANDIDATE=""
@@ -64,7 +65,8 @@ COLD_MIB=1024
 SEED=0
 FUNC=""
 CC="${CC:-gcc}"
- 
+ALLOW_UNPAIRED=""
+
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --baseline) need_value "$@"; BASELINE="$2"; shift 2 ;;
@@ -80,11 +82,12 @@ while [ "$#" -gt 0 ]; do
     --seed) need_value "$@"; SEED="$2"; shift 2 ;;
     --func) need_value "$@"; FUNC="$2"; shift 2 ;;
     --cc) need_value "$@"; CC="$2"; shift 2 ;;
+    --allow-unpaired) ALLOW_UNPAIRED="--allow-unpaired" ;;
     -h|--help) usage; exit 0 ;;
     *) echo "ERROR: unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
- 
+
 [ -n "$BASELINE" ] || { usage >&2; die "--baseline is required"; }
 [ -n "$CANDIDATE" ] || { usage >&2; die "--candidate is required"; }
 [ -d "$BASELINE" ] || die "baseline directory not found: $BASELINE"
@@ -93,7 +96,7 @@ case "$REPS" in ''|*[!0-9]*) die "--reps must be a positive integer" ;; esac
 case "$COLD_MIB" in ''|*[!0-9]*) die "--cold-mib must be a positive integer" ;; esac
 [ "$REPS" -gt 0 ] || die "--reps must be > 0"
 [ "$COLD_MIB" -gt 0 ] || die "--cold-mib must be > 0"
- 
+
 find_include() {
   local d="$1"
   local c
@@ -102,7 +105,7 @@ find_include() {
   done
   return 1
 }
- 
+
 find_lib() {
   local d="$1"
   local c
@@ -111,16 +114,16 @@ find_lib() {
   done
   return 1
 }
- 
+
 BASE_INC="$(find_include "$BASELINE")" || die "cannot find crc.h under $BASELINE"
 BASE_LIB="$(find_lib "$BASELINE")" || die "cannot find libisal.so* under $BASELINE"
 CAND_LIB="$(find_lib "$CANDIDATE")" || die "cannot find libisal.so* under $CANDIDATE"
- 
+
 command -v "$CC" >/dev/null 2>&1 || die "compiler not found: $CC"
 if [ -n "$CORE" ]; then
   command -v taskset >/dev/null 2>&1 || die "taskset not found; omit --core or install util-linux"
 fi
- 
+
 if [ -z "$OUT" ]; then
   OUT="$(pwd)/crc-ab-$(date +%Y%m%d_%H%M%S)"
 fi
@@ -129,16 +132,16 @@ OUT="$(cd "$OUT" && pwd)"
 TMP="$OUT/.tmp.$$"
 mkdir -p "$TMP"
 trap 'rm -rf "$TMP"' EXIT
- 
+
 echo "building crc_bench against $BASE_INC / $BASE_LIB"
 "$CC" -O2 -std=c11 -I"$BASE_INC" "$SCRIPT_DIR/crc_bench.c" \
   -L"$BASE_LIB" -lisal -lrt -o "$OUT/crc_bench" || die "build failed"
- 
+
 RUNNER=()
 [ -n "$CORE" ] && RUNNER=(taskset -c "$CORE")
 EXTRA=()
 [ -n "$FUNC" ] && EXTRA=(--func "$FUNC")
- 
+
 {
   echo "# crc A/B: $OUT"
   echo "# date: $(date -Is)"
@@ -155,7 +158,7 @@ EXTRA=()
   echo "# candidate libisal -> $(LD_LIBRARY_PATH="$CAND_LIB" ldd "$OUT/crc_bench" 2>/dev/null | awk '/libisal/{print $3}')"
   echo "# rpath/runpath: $(readelf -d "$OUT/crc_bench" 2>/dev/null | grep -E 'RPATH|RUNPATH' || echo none)"
 } | tee "$OUT/env.txt"
- 
+
 : > "$OUT/raw.log"
 for r in $(seq 1 "$REPS"); do
   if [ $((r % 2)) -eq 1 ]; then
@@ -174,7 +177,10 @@ for r in $(seq 1 "$REPS"); do
     rc=$?
     set -e
     if [ "$rc" -ne 0 ]; then
-      echo "ERROR: $ver rep $r failed (exit $rc); see $TMP/$ver.$r.err" >&2
+      # $TMP is deleted by the EXIT trap, so keep the stderr under $OUT
+      cp "$TMP/$ver.$r.err" "$OUT/failed-$ver.rep$r.err"
+      echo "ERROR: $ver rep $r failed (exit $rc); see $OUT/failed-$ver.rep$r.err" >&2
+      echo "       rows collected so far: $OUT/raw.log" >&2
       cat "$TMP/$ver.$r.err" >&2
       exit 4
     fi
@@ -182,8 +188,17 @@ for r in $(seq 1 "$REPS"); do
       "$csv" >> "$OUT/raw.log"
   done
 done
- 
+
 [ -s "$OUT/raw.log" ] || die "no benchmark rows produced"
+# The summarizer exits non-zero on unpaired reps; keep its verdict instead of
+# letting `set -o pipefail` abort the script before the message is printed.
+set +e
 python3 "$SCRIPT_DIR/summarize_crc.py" "$OUT/raw.log" --baseline baseline --out "$OUT/summary.tsv" \
-  | tee "$OUT/summary.txt"
+  $ALLOW_UNPAIRED | tee "$OUT/summary.txt"
+SUM_RC=${PIPESTATUS[0]}
+set -e
+if [ "$SUM_RC" -ne 0 ]; then
+  echo "ERROR: summary reported a problem (exit $SUM_RC); see the messages above and $OUT/raw.log" >&2
+  exit "$SUM_RC"
+fi
 echo "== done: $OUT =="

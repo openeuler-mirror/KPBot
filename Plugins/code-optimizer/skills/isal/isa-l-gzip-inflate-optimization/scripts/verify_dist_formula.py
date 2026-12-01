@@ -1,27 +1,32 @@
 #!/usr/bin/env python3
 """Verify the RFC 1951 distance base/extra-bit formula.
- 
+
 The formula is:
     ebc(s)   = max(0, (s >> 1) - 1)
     start(s) = s + 1                                  if s < 4
              = 2**ebc * (2 + (s - 2*ebc - 2)) + 1     otherwise
     mask(s)  = 2**ebc - 1
- 
+
 The truth table below comes from RFC 1951, not from the formula. Optionally
 parse an assembly source file and compare its distance lookup table
 (`dist_scalar_lookup`) with the same truth table.
- 
-Exit code: 0 = all checks pass; 1 = mismatch; 2 = invalid input/arguments.
+
+Exit code: 0 = all checks pass; 1 = mismatch (the formula or the assembly
+table differs from RFC 1951); 2 = invalid input, i.e. an --asm file was given
+but cannot be read, or it contains no `dist_scalar_lookup` table, so the
+cross-check could not be performed. Passing --asm is an explicit request for
+that check, so a missing table is an error by default and never counts as a
+pass; --allow-missing-table downgrades it to a skip.
 """
- 
+
 from __future__ import annotations
- 
+
 import argparse
 import re
 import sys
 from pathlib import Path
- 
- 
+
+
 # RFC 1951 distance codes: code -> (extra_bits, base_distance)
 RFC = {
     0: (0, 1),
@@ -55,21 +60,21 @@ RFC = {
     28: (13, 16385),
     29: (13, 24577),
 }
- 
- 
+
+
 def ebc_formula(s: int) -> int:
     return max(0, (s >> 1) - 1)
- 
- 
+
+
 def start_formula(s: int) -> int:
     e = ebc_formula(s)
     return (s + 1) if s < 4 else (1 << e) * (2 + (s - 2 * e - 2)) + 1
- 
- 
+
+
 def mask_formula(s: int) -> int:
     return (1 << ebc_formula(s)) - 1
- 
- 
+
+
 def check_formula(verbose: bool) -> bool:
     if verbose:
         print("=" * 68)
@@ -91,8 +96,8 @@ def check_formula(verbose: bool) -> bool:
     if verbose:
         print(f"\n  failures: {len(failures)} / 30  {failures if failures else ''}")
     return not failures
- 
- 
+
+
 def check_coverage(verbose: bool) -> bool:
     if verbose:
         print("\n" + "=" * 68)
@@ -114,9 +119,11 @@ def check_coverage(verbose: bool) -> bool:
             duplicates = len(covered) - len(cs)
             print(f"  FAIL: first gaps={gap} missing={missing} duplicates={duplicates}")
     return ok
- 
- 
-def check_asm_table(path: Path, verbose: bool) -> bool:
+
+
+def check_asm_table(path: Path, verbose: bool, allow_missing: bool = False):
+    """Return True (checked and equal), False (checked and different) or
+    None (the check could not be performed -> invalid input, exit 2)."""
     if verbose:
         print("\n" + "=" * 68)
         print(f"[3] parse assembly distance table: {path}")
@@ -124,19 +131,26 @@ def check_asm_table(path: Path, verbose: bool) -> bool:
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
-        print(f"  skip: cannot read file ({exc})", file=sys.stderr)
-        return True
- 
+        # An unreadable --asm path is a bad invocation, not a pass.
+        print(f"  ERROR: cannot read assembly file ({exc})", file=sys.stderr)
+        return None
+
     match = re.search(
         r"dist_scalar_lookup:\s*\n(.*?)(?:\.size\s+dist_scalar_lookup|\.L[a-z_]+:|\Z)",
         text,
         re.S,
     )
     if not match:
-        if verbose:
-            print("  skip: dist_scalar_lookup not found")
-        return True
- 
+        if allow_missing:
+            print("  skip: dist_scalar_lookup not found (--allow-missing-table)")
+            return True
+        print(
+            f"  ERROR: dist_scalar_lookup not found in {path}; the table "
+            "cross-check was NOT performed (pass --allow-missing-table to skip it)",
+            file=sys.stderr,
+        )
+        return None
+
     entries = []
     for line in match.group(1).splitlines():
         m = re.match(
@@ -150,13 +164,13 @@ def check_asm_table(path: Path, verbose: bool) -> bool:
             start = b[0] | (b[1] << 8)
             ebc = b[2]
             entries.append((start, ebc))
- 
+
     if verbose:
         print(f"  parsed {len(entries)} entries")
     if len(entries) != 30:
         print(f"  WARNING: expected 30 entries, got {len(entries)}", file=sys.stderr)
         return False
- 
+
     failures = []
     for s, (start, ebc) in enumerate(entries):
         e_rfc, base_rfc = RFC[s]
@@ -171,25 +185,37 @@ def check_asm_table(path: Path, verbose: bool) -> bool:
     if verbose:
         print(f"\n  failures: {len(failures)}  {failures if failures else ''}")
     return not failures
- 
- 
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("asm", nargs="?", type=Path, help="optional .S file with dist_scalar_lookup")
     parser.add_argument("-q", "--quiet", action="store_true", help="only print failures/summary")
+    parser.add_argument("--allow-missing-table", action="store_true",
+                        help="treat an --asm file without dist_scalar_lookup as a skip "
+                             "instead of an error (exit 2)")
     args = parser.parse_args()
- 
+
     verbose = not args.quiet
-    ok = check_formula(verbose)
-    ok = check_coverage(verbose) and ok
+    # Each check yields True / False / None (None = could not be performed).
+    outcomes = [check_formula(verbose), check_coverage(verbose)]
     if args.asm:
-        ok = check_asm_table(args.asm, verbose) and ok
+        outcomes.append(check_asm_table(args.asm, verbose, args.allow_missing_table))
     elif verbose:
         print("\n[3] no assembly file given; skipping table cross-check")
- 
-    print("\nRESULT:", "PASS" if ok else "FAIL")
-    return 0 if ok else 1
- 
- 
+
+    # A real mismatch (1) is the more important verdict; otherwise an
+    # unperformable check (2) must not be reported as a pass.
+    if any(r is False for r in outcomes):
+        code = 1
+    elif any(r is None for r in outcomes):
+        code = 2
+    else:
+        code = 0
+
+    print("\nRESULT:", "PASS" if code == 0 else "FAIL")
+    return code
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

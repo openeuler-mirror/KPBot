@@ -1,3 +1,4 @@
-display_name: ISA-L CRC32 优化
-short_description: ISA-L CRC32 内核、分派、基准矩阵与正确性门禁。
-default_prompt: 请使用 $isa-l-crc32-optimization 分析或优化 ISA-L CRC32 实现。
+interface:
+  display_name: "ISA-L CRC32 优化"
+  short_description: "ISA-L CRC32 内核、分派、基准矩阵与正确性门禁。"
+  default_prompt: "请使用 $isa-l-crc32-optimization 分析或优化 ISA-L CRC32 实现。"

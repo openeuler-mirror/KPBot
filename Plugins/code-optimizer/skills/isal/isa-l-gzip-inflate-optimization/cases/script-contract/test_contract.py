@@ -1,13 +1,17 @@
 # Tier-A contract tests for isa-l-gzip-inflate-optimization.
 #
-# Behavioural checks run summarize_inflate.py and verify_dist_formula.py for
-# real (python3 stdlib only). The two shell drivers cannot be executed in a
-# python-only case, so for those files only STRUCTURAL checks are made
-# (shebang on line 1, files they reference exist). Structural checks do not
-# prove the scripts run.
+# Executed for real (python3 stdlib only):
+#   - summarize_inflate.py and verify_dist_formula.py
+#   - the two python programs embedded in bench_inflate_multistream.sh, which
+#     are extracted from their heredocs and run with sample inputs
+# The shell control flow of the three drivers cannot be executed in a
+# python-only case, so for that part only STRUCTURAL checks are made (shebang,
+# quoted snippets, referenced files exist). Structural checks do not prove the
+# scripts run.
 #
 # Prints "PYTEST_SUMMARY: {json}" on the last line.
 
+import io
 import json
 import os
 import re
@@ -34,8 +38,16 @@ def skip(name, why):
 
 
 def run_py(script, args):
-    return subprocess.run([sys.executable, os.path.join(SCRIPTS, script)] + args,
-                          capture_output=True, text=True)
+    return subprocess.run([sys.executable, "-B", os.path.join(SCRIPTS, script)] + args,
+                          capture_output=True, text=True, encoding="utf-8")
+
+
+def run_src(src, args):
+    """Run a python program extracted from a heredoc."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "embedded.py")
+        io.open(path, "w", encoding="utf-8", newline="\n").write(src)
+        return subprocess.run([sys.executable, "-B", path] + args, capture_output=True, text=True, encoding="utf-8")
 
 
 def write(tmp, name, text):
@@ -57,18 +69,19 @@ def test_summarize_inflate(tmp):
     out = os.path.join(tmp, "summary.tsv")
 
     p = run_py("summarize_inflate.py", [raw, "--baseline", "baseline", "--out", out])
-    record("summarize_inflate: exit 0 on a valid raw log", p.returncode == 0, f"rc={p.returncode} {p.stderr[:120]}")
+    record("summarize_inflate: exit 0 on a valid, fully paired log (header line tolerated)",
+           p.returncode == 0, f"rc={p.returncode} {p.stderr[:160]}")
     data_rows = [l for l in p.stdout.splitlines() if not l.startswith(("GEOMEAN", "corpus\t"))]
     record("summarize_inflate: one row per (corpus,file)", len(data_rows) == 4, p.stdout)
 
     geomean_rows = [l for l in p.stdout.splitlines() if l.startswith("GEOMEAN")]
     record("summarize_inflate: one GEOMEAN per corpus plus an overall row",
            len(geomean_rows) == 3 and geomean_rows[-1].startswith("GEOMEAN\tALL\t"), "\n".join(geomean_rows))
-    # Every data row and every GEOMEAN row carries one ratio column (4 + 2 + 1).
     record("summarize_inflate: every data and GEOMEAN row carries the 1.500x paired ratio",
            len(data_rows) == 4 and all(l.endswith("\t1.500x") for l in data_rows + geomean_rows), p.stdout)
     record("summarize_inflate: --out file matches stdout",
            os.path.isfile(out) and open(out, encoding="utf-8").read() == p.stdout, "")
+    record("summarize_inflate: no warnings on a clean log", p.stderr.strip() == "", p.stderr)
 
     # Median over reps, not the mean: 100/300/900 -> 300.
     rows = ["corpus\tfile\tversion\trep\tMBps\terr"]
@@ -80,22 +93,52 @@ def test_summarize_inflate(tmp):
     record("summarize_inflate: odd reps -> median, not mean (300.00 and 2.000x)",
            "\t300.00\t" in p.stdout and "2.000x" in p.stdout and "433" not in p.stdout, p.stdout)
 
-    # Rows with a failed run (err != 0) are still summarised, but a warning is
-    # emitted on stderr and the exit code stays 0.
+    # A failed baseline run (err1) still carries a number: it must not be used,
+    # and the cell it leaves behind must be reported as unpaired.
     raw = write(tmp, "errs.log", "\n".join([
         "text\ta.gz\tbaseline\trep1\t400\terr0",
         "text\ta.gz\tcandidate\trep1\t600\terr0",
-        "text\tb.gz\tbaseline\trep1\t400\terr0",
-        "text\tb.gz\tcandidate\trep1\tNA\terr1",
+        "text\tb.gz\tbaseline\trep1\t400\terr1",
+        "text\tb.gz\tcandidate\trep1\t600\terr0",
     ]) + "\n")
     p = run_py("summarize_inflate.py", [raw])
-    record("summarize_inflate: err!=0 rows warn on stderr, exit stays 0",
-           p.returncode == 0 and "1 rows with err != 0" in p.stderr, f"rc={p.returncode} stderr={p.stderr[:120]}")
+    record("summarize_inflate: err!=0 row with a numeric rate is excluded, reported, and leaves an unpaired cell",
+           p.returncode == 1 and "excluded from the statistics" in p.stderr
+           and "text/b.gz: not paired across versions" in p.stderr and "baseline: absent" in p.stderr
+           and not any(l.startswith("text\tb.gz") for l in p.stdout.splitlines()),
+           f"rc={p.returncode} stderr={p.stderr[-260:]}")
+
+    # Every candidate run failed but printed a rate: no ratio may appear.
+    raw = write(tmp, "allerr.log", "\n".join([
+        "text\ta.gz\tbaseline\trep1\t400\terr0",
+        "text\ta.gz\tbaseline\trep2\t400\terr0",
+        "text\ta.gz\tcandidate\trep1\t99999\terr1",
+        "text\ta.gz\tcandidate\trep2\t99999\terr1",
+    ]) + "\n")
+    p = run_py("summarize_inflate.py", [raw])
+    record("summarize_inflate: version whose runs all failed -> exit 1 'no valid sample', no ratio printed",
+           p.returncode == 1 and "no valid sample" in p.stderr and "x" not in p.stdout.replace("MBps", ""),
+           f"rc={p.returncode} stdout={p.stdout[:80]!r} stderr={p.stderr[-160:]}")
 
     # Unlike summarize_crc.py this parser is tab-separated only.
     raw = write(tmp, "commas.log", "text,a.gz,baseline,rep1,400,err0\n")
     p = run_py("summarize_inflate.py", [raw])
     record("summarize_inflate: comma-separated input yields no rows -> exit 1", p.returncode == 1, f"rc={p.returncode}")
+
+    # Pairing completeness: valid numbers only, but 3 baseline reps vs 2 candidate reps.
+    rows = ["corpus\tfile\tversion\trep\tMBps\terr"]
+    for rep in (1, 2, 3):
+        rows.append(f"text\ta.gz\tbaseline\trep{rep}\t400\terr0")
+    for rep in (1, 2):
+        rows.append(f"text\ta.gz\tcandidate\trep{rep}\t600\terr0")
+    raw = write(tmp, "unpaired.log", "\n".join(rows) + "\n")
+    p = run_py("summarize_inflate.py", [raw])
+    record("summarize_inflate: unbalanced reps -> exit 1, table still printed, cell named",
+           p.returncode == 1 and "1.500x" in p.stdout and "not paired across versions" in p.stderr
+           and "baseline: +1 rep(s)" in p.stderr, f"rc={p.returncode} stderr={p.stderr[-220:]}")
+    p = run_py("summarize_inflate.py", [raw, "--allow-unpaired"])
+    record("summarize_inflate: --allow-unpaired -> exit 0 with a WARNING",
+           p.returncode == 0 and "WARNING" in p.stderr, f"rc={p.returncode} {p.stderr[-160:]}")
 
     # Failure paths.
     raw = write(tmp, "nobase.log", "text\ta.gz\tcandidate\trep1\t400\terr0\n")
@@ -106,8 +149,12 @@ def test_summarize_inflate(tmp):
     p = run_py("summarize_inflate.py", [raw])
     record("summarize_inflate: empty log -> exit 1", p.returncode == 1, f"rc={p.returncode}")
 
+    p = run_py("summarize_inflate.py", ["--help"])
+    record("summarize_inflate: --help exits 0 and documents --allow-unpaired",
+           p.returncode == 0 and "--allow-unpaired" in p.stdout, p.stdout[:100])
 
-# RFC 1951 (code, extra_bits, base_distance), the same truth table the script embeds.
+
+# RFC 1951 distance codes: code -> (extra_bits, base_distance), same truth table as the script.
 RFC = [
     (0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (1, 7), (2, 9), (2, 13), (3, 17), (3, 25),
     (4, 33), (4, 49), (5, 65), (5, 97), (6, 129), (6, 193), (7, 257), (7, 385), (8, 513), (8, 769),
@@ -117,8 +164,7 @@ RFC = [
 
 
 def asm_table(tmp, name, table):
-    """Build a minimal .S file holding `dist_scalar_lookup` as .byte rows.
-    Row layout per the script: start_lo, start_hi, ebc, 0."""
+    """Minimal .S file holding `dist_scalar_lookup` as .byte rows (start_lo, start_hi, ebc, 0)."""
     lines = [".text", ".globl dist_scalar_lookup", "dist_scalar_lookup:"]
     for ebc, base in table:
         lines.append("\t.byte\t0x%02x, 0x%02x, 0x%02x, 0x00" % (base & 0xFF, (base >> 8) & 0xFF, ebc))
@@ -134,7 +180,7 @@ def test_verify_dist_formula(tmp):
            "all 30 distance codes" in p.stdout and "coverage 1..32768: True" in p.stdout, p.stdout)
 
     p = run_py("verify_dist_formula.py", ["--quiet"])
-    record("verify_dist_formula: --quiet still prints RESULT line",
+    record("verify_dist_formula: --quiet still prints the RESULT line",
            p.returncode == 0 and "RESULT: PASS" in p.stdout and "[1] formula" not in p.stdout, p.stdout)
 
     good = asm_table(tmp, "good.S", RFC)
@@ -146,8 +192,7 @@ def test_verify_dist_formula(tmp):
     # Corrupt one entry: code 5 must be base 7; give it base 8.
     bad_table = list(RFC)
     bad_table[5] = (1, 8)
-    bad = asm_table(tmp, "bad.S", bad_table)
-    p = run_py("verify_dist_formula.py", [str(bad)])
+    p = run_py("verify_dist_formula.py", [str(asm_table(tmp, "bad.S", bad_table))])
     record("verify_dist_formula: one wrong base -> RESULT: FAIL, exit 1",
            p.returncode == 1 and "RESULT: FAIL" in p.stdout and "s= 5" in p.stdout and "MISMATCH" in p.stdout,
            f"rc={p.returncode} {p.stdout[-260:]}")
@@ -155,25 +200,149 @@ def test_verify_dist_formula(tmp):
     # Corrupt the extra-bit count instead: code 12 must be ebc 5; give it 4.
     bad_table = list(RFC)
     bad_table[12] = (4, 65)
-    bad = asm_table(tmp, "bad_ebc.S", bad_table)
-    p = run_py("verify_dist_formula.py", [str(bad)])
+    p = run_py("verify_dist_formula.py", [str(asm_table(tmp, "bad_ebc.S", bad_table))])
     record("verify_dist_formula: one wrong extra-bit count -> exit 1",
            p.returncode == 1 and "RESULT: FAIL" in p.stdout and "s=12" in p.stdout,
            f"rc={p.returncode} {p.stdout[-260:]}")
 
-    short = asm_table(tmp, "short.S", RFC[:29])
-    p = run_py("verify_dist_formula.py", [str(short)])
+    p = run_py("verify_dist_formula.py", [str(asm_table(tmp, "short.S", RFC[:29]))])
     record("verify_dist_formula: 29-entry table -> exit 1",
            p.returncode == 1 and "expected 30 entries, got 29" in p.stderr, f"rc={p.returncode} stderr={p.stderr[:120]}")
 
+    # An explicitly requested cross-check that cannot be performed is not a pass.
+    p = run_py("verify_dist_formula.py", [os.path.join(tmp, "no-such-file.S")])
+    record("verify_dist_formula: --asm path that does not exist -> exit 2 (was PASS)",
+           p.returncode == 2 and "RESULT: FAIL" in p.stdout and "cannot read assembly file" in p.stderr,
+           f"rc={p.returncode} stderr={p.stderr[:120]}")
     no_table = write(tmp, "none.S", ".text\nfoo:\n\tret\n")
     p = run_py("verify_dist_formula.py", [str(no_table)])
-    record("verify_dist_formula: no dist_scalar_lookup -> skipped, PASS",
-           p.returncode == 0 and "RESULT: PASS" in p.stdout and "not found" in p.stdout, f"rc={p.returncode}")
+    record("verify_dist_formula: --asm file without dist_scalar_lookup -> exit 2 (was PASS)",
+           p.returncode == 2 and "RESULT: FAIL" in p.stdout and "NOT performed" in p.stderr,
+           f"rc={p.returncode} stderr={p.stderr[:140]}")
+    p = run_py("verify_dist_formula.py", [str(no_table), "--allow-missing-table"])
+    record("verify_dist_formula: --allow-missing-table turns the missing table into a skip, exit 0",
+           p.returncode == 0 and "RESULT: PASS" in p.stdout and "skip" in p.stdout,
+           f"rc={p.returncode} {p.stdout[-120:]}")
+    p = run_py("verify_dist_formula.py", [str(write(tmp, "empty.S", ""))])
+    record("verify_dist_formula: empty .S file -> exit 2 (was PASS)",
+           p.returncode == 2 and "RESULT: FAIL" in p.stdout, f"rc={p.returncode}")
+    p = run_py("verify_dist_formula.py", ["--bogus"])
+    record("verify_dist_formula: invalid argument -> exit 2", p.returncode == 2, f"rc={p.returncode}")
+
+
+def heredoc_py(path):
+    """Bodies of the quoted <<'PY' heredocs of a shell script, verbatim."""
+    lines = io.open(path, encoding="utf-8", newline="").read().split("\n")
+    out, i = [], 0
+    while i < len(lines):
+        m = re.search(r"<<-?\s*'([A-Za-z_][A-Za-z0-9_]*)'", lines[i])
+        if m and not lines[i].lstrip().startswith("#"):
+            tag, j, body = m.group(1), i + 1, []
+            while j < len(lines) and lines[j].strip() != tag:
+                body.append(lines[j])
+                j += 1
+            if j < len(lines) and tag == "PY":
+                out.append("\n".join(body) + "\n")
+                i = j + 1
+                continue
+        i += 1
+    return out
+
+
+MULTI = os.path.join(SCRIPTS, "bench_inflate_multistream.sh")
+RATE_LINE = "    isal_stateless_inflate-> in  time: 2.000 secs;  runtime = x, bandwidth 12 MB in 2.0000 sec = 200.00 MB/s\n"
+
+
+def test_embedded_python(tmp):
+    # bench_inflate_multistream.sh embeds its rate parser and its summarizer as
+    # python heredocs. Run both for real; only the bash around them is untested.
+    progs = heredoc_py(MULTI)
+    record("multistream: exactly two python heredocs found", len(progs) == 2, str(len(progs)))
+    rate = [s for s in progs if "directory, n = sys.argv" in s]
+    summ = [s for s in progs if "raw, out = sys.argv" in s]
+    record("multistream: rate parser and summarizer identified", len(rate) == 1 and len(summ) == 1, "")
+    if not (len(rate) == 1 and len(summ) == 1):
+        return
+    rate_src, summ_src = rate[0], summ[0]
+
+    def streams(files, n=None):
+        d = tempfile.mkdtemp(dir=tmp)
+        for i, text in enumerate(files):
+            write(d, "%d.out" % i, text)
+        return run_src(rate_src, [d, str(len(files) if n is None else n)])
+
+    p = streams([RATE_LINE, RATE_LINE])
+    record("multistream rate parser: 2 clean streams -> '400.00 200.00 200.00 0'",
+           p.stdout.split() == ["400.00", "200.00", "200.00", "0"], repr(p.stdout) + p.stderr[-120:])
+    p = streams([RATE_LINE, "    Error in isal stateless inflate\n"])
+    record("multistream rate parser: a stream that printed Error and no rate -> errors != 0",
+           p.stdout.split()[0] == "200.00" and p.stdout.split()[-1] == "2", repr(p.stdout))
+    p = streams([RATE_LINE, RATE_LINE.replace("200.00", "250.00") + "    Error in zlib inflate\n"])
+    record("multistream rate parser: rate present but 'Error' in output -> errors != 0",
+           p.stdout.split()[0] == "450.00" and p.stdout.split()[-1] != "0", repr(p.stdout))
+    p = streams([RATE_LINE], n=2)  # two streams were started, only one produced output
+    record("multistream rate parser: fewer rates than streams -> errors != 0",
+           p.stdout.split() == ["200.00", "200.00", "200.00", "1"], repr(p.stdout))
+
+    def raw(rows):
+        return "\n".join(rows) + "\n"  # the driver writes data rows only
+
+    def summarizer(rows, extra=()):
+        with tempfile.TemporaryDirectory(dir=tmp) as d:
+            rp, op = os.path.join(d, "raw.log"), os.path.join(d, "summary.tsv")
+            write(d, "raw.log", raw(rows))
+            p = run_src(summ_src, [rp, op] + list(extra))
+            written = io.open(op, encoding="utf-8").read() if os.path.exists(op) else None
+            return p.returncode, p.stdout, p.stderr, written
+
+    paired = []
+    for rep in (1, 2, 3):
+        for streams_n in ("1", "2"):
+            paired.append("/d/a\tbaseline\t%s\trep%s\t400\t400\t400\terr0" % (streams_n, rep))
+            paired.append("/d/a\tcandidate\t%s\trep%s\t600\t600\t600\terr0" % (streams_n, rep))
+    rc, so, se, wr = summarizer(paired)
+    check_rows = [l for l in so.splitlines() if l.startswith("/d/")]
+    record("multistream summarizer: paired log -> exit 0, 2 data rows, GEOMEAN, 1.500x, file written",
+           rc == 0 and len(check_rows) == 2 and so.count("1.500x") == 3 and wr == so, f"rc={rc} {so!r} {se[-160:]!r}")
+
+    unpaired = [r for r in paired if not r.startswith("/d/a\tcandidate\t2\trep3")]
+    rc, so, se, wr = summarizer(unpaired)
+    record("multistream summarizer: one candidate rep missing -> exit 1, table still printed, cell named",
+           rc == 1 and "not paired across versions" in se and "/d/a/streams=2" in se and "1.500x" in so, f"rc={rc} {se[-200:]!r}")
+    rc, so, se, wr = summarizer(unpaired, ["--allow-unpaired"])
+    record("multistream summarizer: --allow-unpaired -> exit 0 with a WARNING",
+           rc == 0 and "WARNING" in se, f"rc={rc} {se[-160:]!r}")
+
+    # A partially failed run (one stream down) carries an understated aggregate.
+    partial = [r for r in paired if not r.startswith("/d/a\tcandidate\t2\trep1")]
+    partial.append("/d/a\tcandidate\t2\trep1\t100\t100\t100\terr2")
+    rc, so, se, wr = summarizer(partial)
+    record("multistream summarizer: err!=0 row with a numeric aggregate is excluded and reported",
+           rc == 1 and "excluded from the statistics" in se and "\t100.00\t" not in so, f"rc={rc} {so!r} {se[-220:]!r}")
+
+    allna = [r for r in paired if not r.startswith("/d/a\tcandidate")]
+    allna += [r.replace("\t600\t600\t600\terr0", "\tNA\tNA\tNA\terr1") for r in paired if r.startswith("/d/a\tcandidate")]
+    rc, so, se, wr = summarizer(allna)
+    record("multistream summarizer: every candidate run failed -> exit 1 'no valid sample'",
+           rc == 1 and "no valid sample" in se, f"rc={rc} {se[-200:]!r}")
+    rc, so, se, wr = summarizer([r for r in paired if r.startswith("/d/a\tcandidate")])
+    record("multistream summarizer: no baseline rows -> exit 1", rc == 1 and "baseline not found" in se, f"rc={rc} {se[-120:]!r}")
+    with tempfile.TemporaryDirectory(dir=tmp) as d:
+        rp, op = os.path.join(d, "raw.log"), os.path.join(d, "summary.tsv")
+        write(d, "raw.log", "# comment\nfile\tversion\tstreams\trep\tagg\n" + raw(paired))
+        p = run_src(summ_src, [rp, op])
+        record("multistream summarizer: tolerates comment and header lines", p.returncode == 0 and "1.500x" in p.stdout,
+               f"rc={p.returncode} {p.stderr[-160:]!r}")
+
+
+def snippet_at(text, anchor, span):
+    """The `span` lines that follow `anchor`."""
+    idx = text.find(anchor)
+    return "" if idx < 0 else text[idx: idx + span]
 
 
 def test_structure(tmp):
-    # Shell drivers: structure only. These do NOT prove the scripts run.
+    # Shell control flow: structure only. These do NOT prove the scripts run.
     with open(os.path.join(SCRIPTS, "bench_inflate_ab.sh"), encoding="utf-8") as handle:
         ab = handle.read()
     record("bench_inflate_ab.sh: shebang on line 1 (structural)", ab.splitlines()[0] == "#!/usr/bin/env bash", ab.splitlines()[0])
@@ -182,17 +351,42 @@ def test_structure(tmp):
            "summarize_inflate.py" in ab and os.path.isfile(os.path.join(SCRIPTS, "summarize_inflate.py")), "")
     record("bench_inflate_ab.sh: requires --baseline and --candidate (structural)",
            "--baseline" in ab and "--candidate" in ab, "")
+    # igzip_perf exits 0 on inflate errors, so "Error" in the output must fail the sample.
+    block = snippet_at(ab, 'elif [ "$err" -ne 0 ]; then', 260)
+    record("bench_inflate_ab.sh: a run whose output has 'Error' is discarded (NA) and fails the script (structural)",
+           'rate="NA"' in block and "FAIL=1" in block, repr(block[:120]))
+    call = ab.find('python3 "$SCRIPT_DIR/summarize_inflate.py"')
+    record("bench_inflate_ab.sh: errexit off around the summary call, verdict read from PIPESTATUS[0] (structural)",
+           call > 0 and ab.rfind("set +e", 0, call) > ab.rfind("set -e", 0, call)
+           and "SUM_RC=${PIPESTATUS[0]}" in ab and 'if [ "$SUM_RC" -ne 0 ]' in ab
+           and ab.find('exit 4') < ab.find('if [ "$SUM_RC" -ne 0 ]'), "")
+    record("bench_inflate_ab.sh: --allow-unpaired is accepted and passed through (structural)",
+           '--allow-unpaired) ALLOW_UNPAIRED="--allow-unpaired" ;;' in ab and '$ALLOW_UNPAIRED | tee' in ab, "")
 
-    with open(os.path.join(SCRIPTS, "bench_inflate_multistream.sh"), encoding="utf-8") as handle:
+    with open(MULTI, encoding="utf-8") as handle:
         ms = handle.read()
     record("bench_inflate_multistream.sh: shebang on line 1 (structural)", ms.splitlines()[0] == "#!/usr/bin/env bash", ms.splitlines()[0])
     record("bench_inflate_multistream.sh: uses set -euo pipefail (structural)", "set -euo pipefail" in ms, "")
+    record("bench_inflate_multistream.sh: any stream error fails the script with exit 4 (structural)",
+           'if [ "$er" != "0" ]; then' in ms and "FAIL=1" in ms and "exit 4" in ms, "")
+    record("bench_inflate_multistream.sh: summarizer verdict is kept (SUM_RC) and --allow-unpaired passed (structural)",
+           '$ALLOW_UNPAIRED <<\'PY\'' in ms and "SUM_RC=$?" in ms and 'if [ "$SUM_RC" -ne 0 ]' in ms
+           and ms.find("exit 4") < ms.find('if [ "$SUM_RC" -ne 0 ]'), "")
 
     # Every scripts/<sibling> the drivers name must exist.
     for name, text in (("bench_inflate_ab.sh", ab), ("bench_inflate_multistream.sh", ms)):
         missing = sorted({m for m in re.findall(r"(?:\$\{?SCRIPTS?\}?/|\./)([A-Za-z0-9_]+\.(?:py|c|sh))", text)
                           if not os.path.isfile(os.path.join(SCRIPTS, m))})
         record(f"{name}: referenced sibling scripts exist (structural)", not missing, ",".join(missing))
+
+
+def shipped_files():
+    for dp, dns, fns in os.walk(SKILL_DIR):
+        if "cases" in os.path.relpath(dp, SKILL_DIR).split(os.sep):
+            dns[:] = []
+            continue
+        for f in fns:
+            yield os.path.join(dp, f)
 
 
 def test_skill(tmp):
@@ -216,20 +410,54 @@ def test_skill(tmp):
     ]:
         record(f"asset exists: {rel}", os.path.isfile(os.path.join(SKILL_DIR, rel)), "")
 
-    missing = []
-    for m in re.finditer(r"`((?:references|scripts)/[^`\s]+)`", skill):
-        if not os.path.isfile(os.path.join(SKILL_DIR, m.group(1))):
-            missing.append(m.group(1))
+    missing = [m.group(1) for m in re.finditer(r"`((?:references|scripts)/[^`\s]+)`", skill)
+               if not os.path.isfile(os.path.join(SKILL_DIR, m.group(1)))]
     record("SKILL.md: every routed references/scripts path resolves", not missing, ",".join(missing))
 
     record("SKILL.md: no pointer to skills absent from this repo",
            "vector-experiment-methodology" not in skill and "vector-ut-st-validation" not in skill, "")
-    record("SKILL.md: routes CRC kernel work to the sibling skill",
-           "`isa-l-crc32-optimization`" in skill, "")
+    record("SKILL.md: routes CRC kernel work to the sibling skill", "`isa-l-crc32-optimization`" in skill, "")
+    record("SKILL.md: documents the changed script contracts (pairing, err rows, --asm exit 2)",
+           "--allow-unpaired" in skill and "err≠0" in skill and "退出 2" in skill, "")
 
     with open(os.path.join(SKILL_DIR, "agents", "openai.yaml"), encoding="utf-8") as handle:
         agent = handle.read()
+    keys = [l.strip() for l in agent.splitlines() if l.strip() and not l.startswith("#")]
+    record("agents/openai.yaml: `interface:` block with display_name / short_description / default_prompt",
+           keys[0] == "interface:" and [k.split(":")[0] for k in keys[1:]] == ["display_name", "short_description", "default_prompt"],
+           " | ".join(keys))
     record("agents/openai.yaml: default_prompt invokes this skill", "$isa-l-gzip-inflate-optimization" in agent, "")
+
+    # Whitespace hygiene: no chat-export artefacts, every file ends with a newline.
+    offenders = []
+    for path in shipped_files():
+        with open(path, encoding="utf-8", newline="") as handle:
+            t = handle.read()
+        if not t.endswith("\n"):
+            offenders.append(os.path.basename(path) + ":no-final-newline")
+        if "\r" in t:
+            offenders.append(os.path.basename(path) + ":CR")
+        if any(l != l.rstrip() for l in t.split("\n")):
+            offenders.append(os.path.basename(path) + ":trailing-whitespace")
+    record("all shipped files: LF only, no trailing whitespace, final newline", not offenders, ",".join(offenders))
+
+    internal = re.compile(r"FuyaoV200|hucheng|docs/patches|feature/isa-l|v5r9c10|HI1650|Kp_Vector_Skills|install_skill_group")
+    leaks = []
+    for path in shipped_files():
+        with open(path, encoding="utf-8") as handle:
+            m = internal.search(handle.read())
+        if m:
+            leaks.append("%s:%s" % (os.path.basename(path), m.group(0)))
+    record("shipped files name no internal repo, branch, commit, person or machine model", not leaks, ",".join(leaks))
+
+    with open(os.path.join(SKILL_DIR, "references", "inflate-case-evidence.md"), encoding="utf-8") as handle:
+        ev = handle.read()
+    record("inflate-case-evidence.md: historical numbers are tagged [unverified] and the source is described as not in this repo",
+           ev.count("[unverified]") >= 2 and "本仓库不含" in ev and "`ae0d69f4`" not in ev, "")
+    with open(os.path.join(SKILL_DIR, "references", "inflate-benchmark-and-validation.md"), encoding="utf-8") as handle:
+        bv = handle.read()
+    record("inflate-benchmark-and-validation.md: states that igzip_perf exits 0 on inflate errors",
+           "退出码 0 结束" in bv, "")
 
 
 def main():
@@ -237,6 +465,8 @@ def main():
         test_summarize_inflate(tmp)
     with tempfile.TemporaryDirectory() as tmp:
         test_verify_dist_formula(tmp)
+    with tempfile.TemporaryDirectory() as tmp:
+        test_embedded_python(tmp)
     test_structure(None)
     test_skill(None)
 

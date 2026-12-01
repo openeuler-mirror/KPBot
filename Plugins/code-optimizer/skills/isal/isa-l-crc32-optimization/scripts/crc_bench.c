@@ -21,27 +21,27 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <time.h>
- 
+
 #include "crc.h"
- 
+
 #ifndef CRC_BENCH_COLD_MIB
 #define CRC_BENCH_COLD_MIB 1024
 #endif
- 
+
 struct crc_fn {
         const char *name;
         uint32_t (*call)(uint32_t, const unsigned char *, uint64_t);
         uint64_t max_len;
 };
- 
+
 static volatile unsigned long long sink;
- 
+
 static uint32_t
 crc32_iscsi_wrap(uint32_t seed, const unsigned char *buf, uint64_t len)
 {
         return crc32_iscsi((unsigned char *) buf, (int) len, seed);
 }
- 
+
 static double
 now_sec(void)
 {
@@ -52,7 +52,7 @@ now_sec(void)
         }
         return (double) ts.tv_sec + (double) ts.tv_nsec / 1e9;
 }
- 
+
 static void
 usage(void)
 {
@@ -71,7 +71,7 @@ usage(void)
                 "Functions: crc32_gzip_refl, crc32_ieee, crc32_iscsi\n",
                 CRC_BENCH_COLD_MIB);
 }
- 
+
 static size_t
 parse_sizes(const char *text, size_t *out, size_t max, const char *what)
 {
@@ -113,7 +113,7 @@ parse_sizes(const char *text, size_t *out, size_t max, const char *what)
         }
         return n;
 }
- 
+
 static int
 parse_modes(const char *text, int *warm, int *cold)
 {
@@ -146,7 +146,7 @@ parse_modes(const char *text, int *warm, int *cold)
         }
         return 0;
 }
- 
+
 static void
 run_warm(const struct crc_fn *fn, const unsigned char *buf, size_t len, double duration,
          uint32_t seed)
@@ -162,7 +162,7 @@ run_warm(const struct crc_fn *fn, const unsigned char *buf, size_t len, double d
         printf("%s,%zu,warm,%.2f\n", fn->name, len, (double) calls * len / elapsed / 1e6);
         fflush(stdout);
 }
- 
+
 static void
 run_cold(const struct crc_fn *fn, const unsigned char *buf, size_t len, size_t working_set,
          double duration, uint32_t seed)
@@ -184,7 +184,7 @@ run_cold(const struct crc_fn *fn, const unsigned char *buf, size_t len, size_t w
         printf("%s,%zu,cold,%.2f\n", fn->name, len, (double) bytes / elapsed / 1e6);
         fflush(stdout);
 }
- 
+
 int
 main(int argc, char **argv)
 {
@@ -195,7 +195,7 @@ main(int argc, char **argv)
         size_t cold_mib = CRC_BENCH_COLD_MIB;
         uint32_t seed = 0;
         const char *filter = NULL;
- 
+
         for (int i = 1; i < argc; i++) {
                 const char *arg = argv[i];
                 if (strcmp(arg, "-h") == 0 || strcmp(arg, "--help") == 0) {
@@ -221,7 +221,7 @@ main(int argc, char **argv)
                         return 2;
                 }
         }
- 
+
         if (duration <= 0.0) {
                 fprintf(stderr, "--duration must be > 0\n");
                 return 2;
@@ -230,18 +230,18 @@ main(int argc, char **argv)
                 fprintf(stderr, "invalid --cold-mib\n");
                 return 2;
         }
- 
+
         int warm = 0, cold = 0;
         if (parse_modes(modes, &warm, &cold) != 0)
                 return 2;
- 
+
         struct crc_fn fns[] = {
                 { "crc32_gzip_refl", crc32_gzip_refl, UINT64_MAX },
                 { "crc32_ieee", crc32_ieee, UINT64_MAX },
                 { "crc32_iscsi", crc32_iscsi_wrap, INT_MAX },
         };
         const size_t nfn = sizeof(fns) / sizeof(fns[0]);
- 
+
         if (filter) {
                 size_t i;
                 for (i = 0; i < nfn; i++)
@@ -252,11 +252,11 @@ main(int argc, char **argv)
                         return 2;
                 }
         }
- 
+
         size_t warm_sizes[32], cold_sizes[32];
         size_t nwarm = parse_sizes(warm_sizes_text, warm_sizes, 32, "warm");
         size_t ncold = parse_sizes(cold_sizes_text, cold_sizes, 32, "cold");
- 
+
         size_t max_size = 0;
         if (warm)
                 for (size_t i = 0; i < nwarm; i++)
@@ -270,7 +270,7 @@ main(int argc, char **argv)
                 fprintf(stderr, "no sizes selected\n");
                 return 2;
         }
- 
+
         size_t alloc_size = ((max_size + 4095) / 4096) * 4096 + 4096;
         unsigned char *buf = aligned_alloc(4096, alloc_size);
         if (!buf) {
@@ -279,7 +279,7 @@ main(int argc, char **argv)
         }
         for (size_t i = 0; i < alloc_size; i++)
                 buf[i] = (unsigned char) (i * 131u + 7u);
- 
+
         printf("func,size,mode,MBps\n");
         for (size_t fi = 0; fi < nfn; fi++) {
                 if (filter && strcmp(fns[fi].name, filter) != 0)
@@ -320,7 +320,7 @@ main(int argc, char **argv)
                         munmap(big, working_set);
                 }
         }
- 
+
         fprintf(stderr, "sink=%llu\n", sink);
         free(buf);
         return 0;

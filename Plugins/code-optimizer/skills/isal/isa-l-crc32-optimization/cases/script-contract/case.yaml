@@ -2,16 +2,24 @@
 #
 # 实际执行并断言（python3 标准库）：
 #   summarize_crc.py  中位数、配对比值、按 (mode,func) 与总体几何平均；
-#                     奇数轮次取中位数而非均值；注释/空行/NA 行忽略；
+#                     奇数轮次取中位数而非均值；注释/空行/表头/NA 行忽略；
+#                     长度写成 4K 或 4096 可混用，按字节数排序；
+#                     各版本轮次不完全配对时默认退出 1（--allow-unpaired 仅告警）；
+#                     某版本没有任何有效样本时退出 1；
 #                     无数据行或缺少 baseline 版本时退出 1；--out 与 stdout 一致。
 #
 # 仅结构检查（不编译、不运行，不能证明脚本可执行）：
 #   bench_crc_ab.sh   shebang 在首行、set -euo pipefail、引用的 crc_bench.c /
-#                     summarize_crc.py 存在
-#   crc_bench.c       声明 main()、引用三个 CRC32 公共 API
+#                     summarize_crc.py 存在；失败运行的 stderr 保留到 $OUT；
+#                     汇总阶段关闭 errexit 并读取 PIPESTATUS[0]；透传 --allow-unpaired
+#   crc_bench.c       声明 main()、引用三个 CRC32 公共 API、size 列按字节数输出、
+#                     crc32_iscsi 保持 int len 并以 INT_MAX 封顶
 #
-# 另检查 SKILL.md frontmatter、路由到的 references/scripts 路径全部存在、
-# 不再指向本仓库不存在的 skill，以及 agents/openai.yaml 的 default_prompt。
+# 另检查 SKILL.md frontmatter 与路由路径、agents/openai.yaml 的 interface 结构、
+# 全部发布文件无行尾空白且以换行结尾、不含内部仓库/分支/commit/人名/机型，
+# 以及案例证据带 [unverified] 标注。
+#
+# 局限：shell 的控制流与 crc_bench.c 没有在本用例中执行，只做了结构检查。
 #
 # 运行（在技能根目录下）：
 #   bash cases/script-contract/run.sh
@@ -38,4 +46,4 @@ assert:
     file: results/result.json
     field: checks_ran
     op: gte
-    expect: 30
+    expect: 44
