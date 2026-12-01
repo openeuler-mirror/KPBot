@@ -33,8 +33,9 @@ per file like --out (a symlinked .out is never written through, a fifo at the
 leading with least privilege (installing owner / admin adjusts permissions —
 no root command assembled anywhere, no --yes pre-filled); confs and backup paths
 that are symbolic links refused by plan and run alike, the link and its target
-left untouched; the run lock beside each conf (a live holder refuses the run, a
-dead holder's stale lock is replaced and recorded, plan never locks); the backup
+left untouched; the run lock beside each conf as a kernel flock on the one
+family-wide file (a live holder refuses the run, a crashed holder's leftover
+file is taken over and never unlinked, plan never locks); the backup
 published atomically (a mid-copy failure under RLIMIT_FSIZE leaves no .bak and no
 temporary behind, confs untouched); the confs restored after success, failure and
 SIGTERM — byte-identical and confs_restored telling the truth (a restore whose
@@ -74,7 +75,7 @@ SCRATCH = RESULTS / 'scratch'
 
 KEY = 'flink_velox_performance_verify_result'
 BAK = '.flink-velox-perf.bak'
-LOCK = '.flink-velox-perf.lock'
+LOCK = '.flink-velox-bench.lock'  # the one family-wide lock (no skill name in it)
 SLOTS_PER_TM = 8
 
 RESULT_KEYS = {'success', 'checked_at', 'command', 'side', 'flink_home', 'nexmark_home',
@@ -276,8 +277,26 @@ class BenchCase(unittest.TestCase):
     def no_backups(self):
         return [p for p in self.base.rglob('*' + BAK) if p.is_file()]
 
-    def no_locks(self):
-        return [p for p in self.base.rglob('*' + LOCK) if p.is_file()]
+    def held_locks(self):
+        """The lock files still flock-held by a live process — the lock is a kernel
+        flock, so the FILE persists after a clean run (the next holder truncates
+        and rewrites it); released means a probe flock succeeds."""
+        import fcntl
+        held = []
+        for p in self.base.rglob('*' + LOCK):
+            if not p.is_file() or p.is_symlink():
+                continue
+            try:
+                fd = os.open(str(p), os.O_RDWR)
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except OSError:
+                    held.append(p)
+                finally:
+                    os.close(fd)
+            except OSError:
+                continue
+        return held
 
     def no_tmps(self):
         return [p for p in self.base.rglob('*.tmp-*')]
@@ -711,37 +730,59 @@ class BenchCase(unittest.TestCase):
         self.assertEqual(original_nexmark, self.machine['nexmark_conf'].read_bytes())
         self.assertEqual(original_flink, self.machine['flink_conf'].read_bytes())
         self.assertEqual(self.no_backups(), [])
-        self.assertEqual(self.no_locks(), [])
+        self.assertEqual(self.held_locks(), [])
 
     # --- the run lock: two runs, one installation ------------------------------
-    def test_live_lock_refuses_the_run(self):
-        # pid 1 is always alive: a lock naming it is another run in flight
+    def test_a_live_holder_refuses_the_run(self):
+        # a kernel flock held by another process on the same lock file — another
+        # run of this skill, or of any family member that flocks the same file —
+        # refuses the run before anything is touched
+        import fcntl
         lock = self.machine['flink_conf'].parent / ('config.yaml' + LOCK)
-        lock.write_text('1 2026-11-26T00:00:00\n', encoding='utf-8')
-        original = self.snapshot(self.machine['flink_conf'], self.machine['nexmark_conf'])
-        proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1'] + self.common_args())
-        self.assertEqual(proc.returncode, 2)
-        self.assertIn('another run (pid 1) holds the lock', payload[KEY]['error_message'])
-        self.assertIn('wait for it to finish', payload[KEY]['next_step'])
-        self.assertEqual(original, self.snapshot(self.machine['flink_conf'], self.machine['nexmark_conf']))
-        self.assertEqual(self.no_backups(), [])
-        self.assertFalse((self.machine['capture'] / 'started').exists())
-        self.assertEqual(lock.read_text(encoding='utf-8'), '1 2026-11-26T00:00:00\n')  # not touched
-        # plan is read-only: it neither locks nor cares about the lock
-        proc, payload = self.run_tool(['plan', '--parallelism', '1'] + self.common_args())
-        self.assertEqual(proc.returncode, 0)
+        fd = os.open(str(lock), os.O_CREAT | os.O_RDWR, 0o644)
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            original = self.snapshot(self.machine['flink_conf'], self.machine['nexmark_conf'])
+            proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1'] + self.common_args())
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn('another run holds the lock', payload[KEY]['error_message'])
+            self.assertIn('wait for it to finish', payload[KEY]['next_step'])
+            self.assertEqual(original, self.snapshot(self.machine['flink_conf'], self.machine['nexmark_conf']))
+            self.assertEqual(self.no_backups(), [])
+            self.assertFalse((self.machine['capture'] / 'started').exists())
+            # plan is read-only: it neither locks nor cares about a held lock
+            proc, payload = self.run_tool(['plan', '--parallelism', '1'] + self.common_args())
+            self.assertEqual(proc.returncode, 0)
+        finally:
+            os.close(fd)  # releases the kernel flock
 
-    def test_stale_lock_is_replaced_and_recorded(self):
-        # 4194304 is one past pid_max on 64-bit Linux: a holder that cannot exist
+    def test_a_crashed_holder_s_lock_file_is_taken_over(self):
+        # the lock is the flock, not the file: a leftover file from a crashed
+        # run (no flock on it any more) is taken over — truncated and rewritten,
+        # never unlinked — and nothing is reported as replaced
         lock = self.machine['nexmark_conf'].parent / ('nexmark.yaml' + LOCK)
         lock.write_text('4194304 2026-11-25T00:00:00\n', encoding='utf-8')
         proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1'] + self.common_args())
-        self.assertEqual(proc.returncode, 0)
-        details = ' '.join(c['detail'] for c in payload[KEY]['changes'])
-        self.assertIn('stale lock replaced', ' '.join(c['action'] for c in payload[KEY]['changes']))
-        self.assertIn('4194304 not alive', details)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertNotIn('stale lock replaced', ' '.join(c['action'] for c in payload[KEY]['changes']))
+        taken = ' '.join(c['detail'] for c in payload[KEY]['changes'] if c['action'] == 'lock taken')
+        self.assertEqual(taken.count(LOCK), 2)  # one per conf, both the family file
+        self.assertTrue(lock.is_file())  # never unlinked
+        self.assertNotIn('4194304', lock.read_text(encoding='utf-8'))  # rewritten, not appended
         self.assertTrue(payload[KEY]['confs_restored'])
-        self.assertEqual(self.no_locks(), [])  # the replacement lock was released again
+        self.assertEqual(self.held_locks(), [])
+
+    def test_a_symlinked_lock_file_is_refused(self):
+        victim = self.base / 'victim.lock'
+        victim.write_text('precious\n', encoding='utf-8')
+        lock = self.machine['flink_conf'].parent / ('config.yaml' + LOCK)
+        lock.symlink_to(victim)
+        original = self.snapshot(self.machine['flink_conf'], self.machine['nexmark_conf'])
+        proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1'] + self.common_args())
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn('symbolic link; the run lock is never taken through a link', payload[KEY]['error_message'])
+        self.assertEqual(original, self.snapshot(self.machine['flink_conf'], self.machine['nexmark_conf']))
+        self.assertEqual(victim.read_text(encoding='utf-8'), 'precious\n')
 
     # --- backup atomicity --------------------------------------------------------
     def test_backup_is_atomic_when_the_write_fails(self):
@@ -764,7 +805,7 @@ class BenchCase(unittest.TestCase):
         self.assertEqual(self.no_backups(), [])   # no .bak — complete or absent, never half
         self.assertEqual(self.no_tmps(), [])      # and no temporary left behind
         self.assertEqual(original, self.snapshot(self.machine['flink_conf'], self.machine['nexmark_conf']))
-        self.assertEqual(self.no_locks(), [])
+        self.assertEqual(self.held_locks(), [])
         self.assertFalse((self.machine['capture'] / 'started').exists())
 
     # --- confs_restored tells the truth ------------------------------------------
@@ -789,7 +830,7 @@ class BenchCase(unittest.TestCase):
         stolen = self.machine['capture'] / 'stolen.bak'  # moved, not deleted: recoverable
         self.assertEqual(stolen.read_bytes(), original_nexmark)
         self.assertEqual(self.no_backups(), [])
-        self.assertEqual(self.no_locks(), [])
+        self.assertEqual(self.held_locks(), [])
 
     # --- leftovers and lost originals -----------------------------------------
     def test_leftover_backup_is_repaired_first(self):

@@ -85,7 +85,7 @@ SCRATCH = RESULTS / 'scratch'
 
 KEY = 'flink_velox_nexmark_join_result'
 BAK = '.flink-velox-join.bak'
-LOCK = '.flink-velox-join.lock'
+LOCK = '.flink-velox-bench.lock'  # the one family-wide lock (no skill name in it)
 PERF_BAK = '.flink-velox-perf.bak'
 SLOTS_PER_TM = 8
 FIXED_QUERIES = ('q3', 'q7', 'q8', 'q13', 'q20', 'q23')
