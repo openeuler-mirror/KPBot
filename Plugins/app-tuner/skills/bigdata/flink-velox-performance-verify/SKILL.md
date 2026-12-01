@@ -49,7 +49,7 @@ metadata:
 
 - **口径钉死**：事件量、tps、sink、warmup 只来自 `conf/nexmark-bench.yaml`，不接受现场改数——要改口径先改这份 conf 并重新过检视
 - **只跑原生侧**：lib 里有 gluten/velox jar 一律拒绝，防止把 GlutenFlink 的数字当原生基线
-- **conf 必归位**：两份 conf 的原件在跑完/失败/中断后都必须回到原位；上次崩溃留下的备份自动修复，原件丢失（备份也没了）时拒绝执行而不是覆盖；conf 或其 `.bak` 是符号链接也拒绝——不穿透链接换装、不把链接 rename 进位；备份经同目录临时文件**原子就位**；两份 conf 旁有**运行锁**（`<conf>.flink-velox-perf.lock`），另一轮在跑时拒绝启动；恢复逐份读回核对，`confs_restored` 如实置值、不实恢复的路径在 error 点名；证据文件同样逐文件守卫（symlink 不写穿、fifo 不挂死）
+- **conf 必归位**：两份 conf 的原件在跑完/失败/中断后都必须回到原位；上次崩溃留下的备份自动修复，原件丢失（备份也没了）时拒绝执行而不是覆盖；conf 或其 `.bak` 是符号链接也拒绝——不穿透链接换装、不把链接 rename 进位；备份经同目录临时文件**原子就位**；两份 conf 旁有**运行锁**（`<conf>.flink-velox-bench.lock`，内核 flock——nexmark 基准家族五成员与 nexmark-bench 引擎锁的是同一个文件，任一成员在跑时其它成员都拒绝启动）；恢复逐份读回核对，`confs_restored` 如实置值、不实恢复的路径在 error 点名；证据文件同样逐文件守卫（symlink 不写穿、fifo 不挂死）
 - **作业须到 FINISHED**：runner 成功但没打出指标表视为失败，不让空表进对比
 - **只报数不下结论**：吞吐、耗时照录，可比性标注到格；加速比与结论由人结合环境噪声给
 

@@ -55,6 +55,7 @@ actually verified).
 import argparse
 import contextlib
 import datetime
+import fcntl
 import glob
 import http.client
 import json
@@ -83,7 +84,7 @@ CONF_FILES = ('flink-conf.yaml', 'config.yaml')  # Flink 1.19 reads flink-conf.y
 GLUTEN_JARS = ('gluten', 'velox')  # a jar whose name carries one of these means not the native side
 REST_KEYS = ('rest.address', 'rest.port')
 BACKUP_SUFFIX = '.flink-velox-perf.bak'
-LOCK_SUFFIX = '.flink-velox-perf.lock'
+LOCK_SUFFIX = '.flink-velox-bench.lock'  # the one family-wide lock: every nexmark benchmark-family member flocks the same file
 RESULTS_BANNER = 'Nexmark Results'
 DEFAULT_PARALLELISM = (1, 4, 8, 16)
 DEFAULT_TIMEOUT = 3600  # one cell: warmup plus 1e8 events; a stuck cell must not hang the matrix
@@ -414,48 +415,44 @@ def lock_path(path):
     return path + LOCK_SUFFIX
 
 
-def pid_alive(pid):
-    return os.path.isdir('/proc/%d' % pid)
-
-
-def lock_holder(lock):
-    """The pid a lock file names, or None when it carries nothing readable (a live
-    holder always writes its pid; an unreadable lock is a crashed writer's)."""
-    try:
-        with open(lock, encoding='utf-8', errors='replace') as fh:
-            lines = fh.read().splitlines()
-        return int(lines[0].split()[0]) if lines and lines[0].split() else None
-    except (OSError, ValueError, IndexError):
-        return None
-
-
 def take_lock(path, changes):
-    """The run lock beside a conf, taken for the whole leftover-repair + swap +
-    restore window: a second run on the same installation must not mistake the
-    first one's live backups for crash leftovers and restore them mid-flight.
-    O_CREAT|O_EXCL — when the lock exists, its holder decides: a live pid refuses
-    the run (exit 2), a dead one is a crashed run's leftover, replaced and recorded
-    (unlink first, so a lock that is itself a link is removed, never written
-    through). plan never locks: it only reads."""
+    """The run lock beside a conf for the whole leftover-repair + swap + restore
+    window: a second run on the same installation must not mistake the first
+    one's live backups for crash leftovers and restore them mid-flight. A kernel
+    flock on the lock file (LOCK_EX|LOCK_NB, the fd held until the restore is
+    verified) — the one every nexmark benchmark-family member flocks
+    (<conf>.flink-velox-bench.lock, no skill name in it), so a holder keeps every
+    other member off the conf pair, not just a second run of this skill: a
+    per-skill lock name, or a create-only lock the flock holders never see, would
+    let two members interleave their swap windows and silently overwrite the
+    user's originals. Kernel arbitration means no check-then-unlink race: a
+    crashed holder's flock evaporates with the process and the next run
+    truncates and rewrites the file (the pid text is diagnostics, never the
+    lock; the file itself is never unlinked). A lock that is a symlink is
+    refused. plan never locks: it only reads."""
     lock = lock_path(path)
-    text = '%d %s\n' % (os.getpid(), now())
-    while True:
-        try:
-            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
-        except FileExistsError:
-            holder = lock_holder(lock)
-            if holder is not None and pid_alive(holder):
-                return None, ('another run (pid %d) holds the lock: %s' % (holder, lock),
-                              'wait for it to finish and restore the confs, then rerun')
-            os.unlink(lock)
-            changes.append({'action': 'stale lock replaced',
-                           'detail': '%s (holder pid %s not alive)' % (lock, holder)})
-            continue
-        try:
-            os.write(fd, text.encode('utf-8'))
-        finally:
-            os.close(fd)
-        return lock, None
+    if os.path.islink(lock):
+        return None, ('%s is a symbolic link; the run lock is never taken through a link' % lock,
+                      'check the link by hand and remove it, then rerun')
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_RDWR, 0o644)
+    except OSError as exc:
+        return None, ('cannot open the run lock %s: %s' % (lock, exc.strerror or exc),
+                      'check the lock path, then rerun')
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        return None, ('another run holds the lock: %s' % lock,
+                      'wait for it to finish and restore the confs, then rerun')
+    try:
+        os.ftruncate(fd, 0)
+        os.write(fd, ('%d %s\n' % (os.getpid(), now())).encode('utf-8'))
+    except OSError:
+        pass  # the holder text is diagnostics; the flock itself is the lock
+    changes.append({'action': 'lock taken',
+                    'detail': '%s (pid %d, kernel flock held until the restore is verified)' % (lock, os.getpid())})
+    return fd, None
 
 
 @contextlib.contextmanager
@@ -894,7 +891,7 @@ def run_all(opts, yes):
     locks, lock_refusal = [], None
     for path in (state['effective_conf'], nexmark_conf):
         lock, refusal = take_lock(path, changes)
-        if lock:
+        if lock is not None:
             locks.append(lock)
         if refusal:
             lock_refusal = blocked(*refusal)
@@ -902,7 +899,7 @@ def run_all(opts, yes):
     if lock_refusal:
         for lock in locks:
             try:
-                os.unlink(lock)
+                os.close(lock)  # closing the fd releases the kernel flock
             except OSError:
                 pass
         return refused('run', opts, state, [lock_refusal]), 2
@@ -927,9 +924,9 @@ def run_all(opts, yes):
         except KeyboardInterrupt:
             interrupted[0] = interrupted[0] or 'interrupted before the confs were swapped in'
     finally:
-        for lock in locks:  # held until the restore is done and verified
-            try:
-                os.unlink(lock)
+        for lock in locks:  # the fds, held until the restore is done and verified
+            try:            # closing them releases the kernel flock
+                os.close(lock)
             except OSError:
                 pass
 

@@ -42,7 +42,7 @@
 
 | 动作 | 对象 | 纪律 |
 |---|---|---|
-| 运行锁 | 两份 conf 旁的 `<conf>.flink-velox-join.lock` | 进入修复 / 换装前对锁文件加**内核排它锁**（`fcntl.flock(fd, LOCK_EX\|LOCK_NB)`，fd 持有到恢复核对完成；文件内容只写 pid+时间做诊断，锁本身在内核）。另一轮持有（flock 失败）→ 拒绝（exit 2，"another run holds the lock"）；持有进程崩溃 → 内核自动释放 flock，遗留的锁文件由下一轮直接 truncate 覆写接管（**从不 unlink，不存在 check-then-unlink 竞态**；空文件、残文本都一样）；锁文件本身是符号链接 → 拒绝不穿透；plan 只读不锁 |
+| 运行锁 | 两份 conf 旁的 `<conf>.flink-velox-bench.lock`（**家族唯一锁名**：performance-verify / agg / expr / rank 与 nexmark-bench 引擎 flock 同一个文件） | 进入修复 / 换装前对锁文件加**内核排它锁**（`fcntl.flock(fd, LOCK_EX\|LOCK_NB)`，fd 持有到恢复核对完成；文件内容只写 pid+时间做诊断，锁本身在内核）。另一轮持有（flock 失败）→ 拒绝（exit 2，"another run holds the lock"）；持有进程崩溃 → 内核自动释放 flock，遗留的锁文件由下一轮直接 truncate 覆写接管（**从不 unlink，不存在 check-then-unlink 竞态**；空文件、残文本都一样）；锁文件本身是符号链接 → 拒绝不穿透；plan 只读不锁 |
 | 备份 | `$NEXMARK_HOME/conf/nexmark.yaml` 与 Flink 生效 conf | 整文件复制到 `<原路径>.flink-velox-join.bak`：先写**同目录临时文件** `<bak>.tmp-<pid>`、fsync 后原子 rename 就位（中断 / 盘满不留半份备份，写失败则 conf 未动、无 `.bak` 产生），进 `changes` 清单；备份时记下原文件的 uid/gid |
 | 换入 | nexmark conf | 固定 conf 整份写入（REST 行已按本集群推导） |
 | 逐格设置 | Flink 生效 conf | `parallelism.default: <p>`、`pipeline.object-reuse: false`（已有行替换、没有追加） |

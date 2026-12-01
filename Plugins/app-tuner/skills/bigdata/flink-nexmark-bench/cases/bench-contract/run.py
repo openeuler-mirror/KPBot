@@ -947,13 +947,14 @@ class BenchCase(unittest.TestCase):
         self.assertEqual(self.no_backups(), [])
         self.assertFalse((self.machine['capture'] / 'started').exists())
 
-    def test_the_run_lock_file_name_is_shared_with_agg_expr_rank(self):
+    def test_the_run_lock_file_name_is_family_wide(self):
         # the lock file carries no skill name (.flink-velox-bench.lock) and is
-        # the one nexmark-agg / -expr / -rank flock too: this engine and those
-        # three arbitrate on the same file — private lock names would let two
-        # of them interleave their swap windows and silently overwrite the
-        # user's originals. performance-verify and nexmark-join keep names of
-        # their own (pinned below as found); the backup suffix is this skill's own
+        # the one every family member flocks: this engine and the five category
+        # skills arbitrate on the same file — private lock names (or a create-only
+        # lock the flock holders never see) would let two members interleave
+        # their swap windows and silently overwrite the user's originals; the
+        # sibling scripts are pinned to that name below; the backup suffix is
+        # this skill's own
         script = SCRIPT.read_text(encoding='utf-8')
         self.assertIn("LOCK_SUFFIX = '.flink-velox-bench.lock'", script)
         self.assertNotIn('.flink-velox-agg.lock', script)
@@ -962,9 +963,8 @@ class BenchCase(unittest.TestCase):
                     (ROOT / 'references' / 'bench-table.md').read_text(encoding='utf-8')):
             self.assertIn('.flink-velox-bench.lock', doc)
             self.assertNotIn('.flink-velox-agg.lock', doc)
-            self.assertNotIn('家族唯一', doc)  # the claim as first written was false
-            for own in ('.flink-velox-perf.lock', '.flink-velox-join.lock'):
-                self.assertIn(own, doc)  # the two that do not arbitrate are named
+            self.assertNotIn('.flink-velox-perf.lock', doc)
+            self.assertNotIn('.flink-velox-join.lock', doc)
         # and the tool takes exactly that lock file beside both confs
         proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1'] + self.common_args())
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -975,11 +975,11 @@ class BenchCase(unittest.TestCase):
             self.assertTrue((conf.parent / (conf.name + LOCK)).is_file())
 
     def test_the_lock_map_is_read_off_the_sibling_scripts(self):
-        # the docs state who shares the lock name; this pins that statement to
-        # the siblings' own LOCK_SUFFIX lines, so a sibling changing its lock
-        # name (unifying the family, say) turns this red and the docs follow
-        siblings = {'flink-velox-performance-verify': ('performance_verify.py', '.flink-velox-perf.lock'),
-                    'flink-velox-nexmark-join': ('nexmark_join.py', '.flink-velox-join.lock'),
+        # the docs state that every member shares the lock name; this pins that
+        # statement to the siblings' own LOCK_SUFFIX lines, so a sibling changing
+        # its lock name turns this red and the docs follow
+        siblings = {'flink-velox-performance-verify': ('performance_verify.py', '.flink-velox-bench.lock'),
+                    'flink-velox-nexmark-join': ('nexmark_join.py', '.flink-velox-bench.lock'),
                     'flink-velox-nexmark-agg': ('nexmark_agg.py', '.flink-velox-bench.lock'),
                     'flink-velox-nexmark-expr': ('nexmark_expr.py', '.flink-velox-bench.lock'),
                     'flink-velox-nexmark-rank': ('nexmark_rank.py', '.flink-velox-bench.lock')}
@@ -992,10 +992,10 @@ class BenchCase(unittest.TestCase):
             self.assertEqual(m.group(1), suffix, skill)
 
     def test_a_sibling_sharing_the_lock_name_holding_it_refuses_this_engine(self):
-        # the lock arbitrates against every member that flocks the same file —
-        # nexmark-agg / -expr / -rank and any other run of this skill: a holder
-        # of the very same <conf>.flink-velox-bench.lock keeps this engine off
-        # the conf pair; the flocks here stand for theirs (same name, same file)
+        # the lock arbitrates across the whole family, not just two runs of this
+        # skill: any member (performance-verify / nexmark-join / -agg / -expr /
+        # -rank) holding the very same <conf>.flink-velox-bench.lock keeps this
+        # engine off the conf pair; the flocks here stand for theirs
         import fcntl
         held = []
         for conf in (self.machine['flink_conf'], self.machine['nexmark_conf']):

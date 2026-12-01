@@ -38,7 +38,7 @@
 ## 4. conf 纪律
 
 - 备份：`<conf>.flink-nexmark-bench.bak`，同目录临时文件 → fsync → 以原件 `mode & 0o777` chmod → rename；临时文件创建即 0600
-- 锁：`<conf>.flink-velox-bench.lock`——nexmark-agg / nexmark-expr / nexmark-rank 与本引擎 flock 同一个文件（名字不带 skill 名），互相互斥；**performance-verify（`.flink-velox-perf.lock`）与 nexmark-join（`.flink-velox-join.lock`）各用自家锁名，与本引擎不互斥**（家族现状，tier-A 读兄弟脚本钉死）。fd 握到恢复校验完成为止；崩溃持有者的 flock 随进程消亡，文件本身永不删除
+- 锁：`<conf>.flink-velox-bench.lock`，**家族唯一**——performance-verify / nexmark-join / nexmark-agg / nexmark-expr / nexmark-rank 与本引擎 flock 同一个文件（名字不带 skill 名；本 PR 把 performance-verify 的 `O_EXCL`+pid 独占锁换成内核 flock、nexmark-join 的自家锁名改名，否则互斥只有一个方向）。tier-A 读五个兄弟脚本的 `LOCK_SUFFIX` 钉死这张表。fd 握到恢复校验完成为止；崩溃持有者的 flock 随进程消亡，文件本身永不删除
 - 恢复：读备份 → rename 回位 → 读回逐字节相同才算恢复；原件 uid/gid chown 回去（copystat 不复制属主）
 - 遗留：有本引擎 `.bak` → run 开始时先放回；conf 里是固定口径而没有 `.bak` → 拒绝，并点名旁边其它成员后缀的备份（原件可能在它下面）
 - 链接：conf / 备份 / 锁任一是符号链接 → 拒绝

@@ -74,7 +74,7 @@ python3 scripts/nexmark_bench.py run --yes --queries q0 [--parallelism 1,4,8,16]
 1. `plan`：探测（Flink home / bin/flink / **版本从 flink-dist jar 文件名读，非 1.19 线或认不出即 BLOCKED** /
    conf 可写且不是链接 / nexmark runner 与 conf 在 / 上次崩溃遗留），REST 与槽位只出 `warnings[]` 不拦
    （`--skip-check` 跳过两项探测）；打印矩阵（查询 × 并行度 × r0/r1）与 conf 预览，**不碰任何文件**
-2. `run --yes`：复核 conf 与备份路径不是链接 → 取**共享锁** `<conf>.flink-velox-bench.lock`（内核 flock；nexmark-agg / expr / rank 与本引擎锁的是同一个文件，谁持有谁挡住其它。**performance-verify（`.flink-velox-perf.lock`）与 nexmark-join（`.flink-velox-join.lock`）各用自家锁名，与本引擎不互斥**——家族现状，如实记录）→
+2. `run --yes`：复核 conf 与备份路径不是链接 → 取**家族唯一锁** `<conf>.flink-velox-bench.lock`（内核 flock；performance-verify / nexmark-join / agg / expr / rank 与本引擎锁的是同一个文件，谁持有谁挡住其它——本 PR 把 performance-verify 的独占创建锁与 nexmark-join 的自家锁名一并统一到这把锁）→
    修复上次崩溃遗留（有本引擎 `.bak` 就先放回）→ 备份两份 conf（同目录临时文件 → fsync → 以原件 mode chmod
    → rename；创建即 0600，任何 umask 下都不短暂可读）→ nexmark.yaml 整份换成固定口径（REST 地址端口来自
    Flink 实际读的那份 conf）→ 逐格：设 parallelism.default 与 object-reuse → 子进程跑 `bin/run_query.sh oa <q>`
@@ -121,7 +121,7 @@ python3 scripts/nexmark_bench.py run --yes --queries q0 [--parallelism 1,4,8,16]
 - 子 skill 定位不适用：本 skill 只依赖 `$FLINK_HOME`（或 `--flink-home`）与 `$NEXMARK_HOME`（或 `--nexmark-home`，默认 /opt/nexmark）
 - 证据默认落 `<project>/e2e/perf/bench/`，`--evidence-dir` 可改（仍受路径规则约束）
 - 固定口径 conf：`conf/nexmark-bench.yaml`，与 performance-verify / nexmark-join / agg / expr / rank 的同名文件逐字节相同
-- 锁的覆盖面：`.flink-velox-bench.lock` 由本引擎与 agg / expr / rank 共用；performance-verify / nexmark-join 各用自家锁名，与前者**不互斥**（tier-A 用例读兄弟脚本钉死这张锁名表，谁改了锁名用例会红）
+- 锁的覆盖面：`.flink-velox-bench.lock` 由五成员与本引擎共用（tier-A 用例读五个兄弟脚本的 `LOCK_SUFFIX` 钉死这张锁名表，谁改了锁名用例会红）
 
 ## 边界与相邻 skill
 
