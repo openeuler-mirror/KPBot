@@ -10,22 +10,28 @@
 #                             （每行 4 个或 8 个 .byte、十进制写法都行）；逐项比对出
 #                             差异才退出 1；29/31 项、.hword/.word 布局、.align 夹在
 #                             表中、文件不可读或没有标签都退出 2（不算通过），
-#                             --allow-missing-table 可把“没有标签”降级为跳过
+#                             --allow-missing-table 可把“没有标签”降级为跳过；
+#                             块注释里的示例表不会被当成被检查的表（注释里放一张
+#                             正确表、后面才是错误的真表 -> 检查真表并退出 1）；
+#                             --asm FILE 与位置参数等价，两者同给退出 2
 #   bench_inflate_multistream.sh 内嵌的两段 python（逐流速率解析、汇总）
 #                             从 heredoc 中抽出后真实执行：只认 inflate-> 的速率行、
 #                             每路恰好一行、deflate 行不会被当成 inflate、driver 传入的
-#                             worker 失败数计入错误、聚合/最小/最大、err!=0 行排除、
-#                             配对完整性、每流吞吐与扩展效率列、末列压缩流哈希被忽略、
-#                             表头与注释容忍
+#                             worker 失败数计入错误；聚合吞吐按计时窗并集计算——窗口
+#                             错开时不会把速率相加（声称 400 实测 133）、重叠度 < 0.8
+#                             判失败、缺少退出时刻则无聚合；另含 err!=0 行排除、配对
+#                             完整性、每流吞吐与扩展效率列、末列哈希被忽略、表头容忍
 #
 # 仅结构检查（不编译、不运行，不能证明脚本可执行）：
 #   bench_inflate_ab.sh           shebang 在首行、set -euo pipefail、要求
 #                                 --baseline/--candidate、输出含 Error 或多于一行速率
 #                                 的运行记为失败、用 -o 保留压缩流并在汇总前比较两臂
-#                                 哈希、--duration<=0 前置拒绝、汇总阶段读取
+#                                 哈希（算不出哈希也算失败）、--duration 不是正整数秒
+#                                 即拒绝、同库例外只按构建根目录判断、汇总阶段读取
 #                                 PIPESTATUS[0]、透传 --allow-unpaired
-#   bench_inflate_multistream.sh  同上，另要求逐个 wait 每个 PID 并统计失败数、
-#                                 经 check_cores 校验 CPU 列表
+#   bench_inflate_multistream.sh  同上，另要求逐个 wait 每个 PID 并统计失败数、记录
+#                                 每个 worker 的退出时刻与窗口并集、经 check_cores
+#                                 校验 CPU 列表
 #   bench_common.sh               提供被 source 的全部函数；拒绝 --igzip-args 中的
 #                                 -c/-i/-o
 #   两个驱动引用的同级脚本均存在
@@ -62,4 +68,4 @@ assert:
     file: results/result.json
     field: checks_ran
     op: gte
-    expect: 110
+    expect: 125

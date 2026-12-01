@@ -6,8 +6,10 @@
 # the two builds keep the public CRC32 ABI unchanged (the normal case).
 #
 # Each arm is checked with ldd: it must load the libisal under the directory it
-# was given, and the two arms must not load the same library. Pointing both
-# arms at one directory is the documented self-check and is allowed.
+# was given, and the two arms must not load the same library. Only a run whose
+# --baseline and --candidate name the same build tree counts as the documented
+# self-check; two build trees whose .libs both link to one shared directory
+# are refused like any other pair that loads one library.
 #
 # Exit codes: 0 ok; 2 usage error; 3 set-up or build failed (including a
 # --duration <= 0); 4 a run failed (its stderr is kept as failed-*.err); 1 the
@@ -179,7 +181,10 @@ BASE_LOADED="$(libisal_loaded "$OUT/crc_bench" "$BASE_LIB")"
 CAND_LOADED="$(libisal_loaded "$OUT/crc_bench" "$CAND_LIB")"
 check_arm "baseline" "$BASE_LIB" "$BASE_LOADED"
 check_arm "candidate" "$CAND_LIB" "$CAND_LOADED"
-if [ "$(readlink -f "$BASE_LIB")" != "$(readlink -f "$CAND_LIB")" ] && [ "$BASE_LOADED" = "$CAND_LOADED" ]; then
+# The self-check exception is decided by the build roots the user passed, not
+# by the library directories: two build trees whose .libs both link to one
+# shared directory must not pass as a self-check.
+if [ "$(readlink -f "$BASELINE")" != "$(readlink -f "$CANDIDATE")" ] && [ "$BASE_LOADED" = "$CAND_LOADED" ]; then
   die "both arms load the same libisal ($BASE_LOADED); the A/B would compare the library with itself (DT_RPATH, or a lib tree shared by both builds?)"
 fi
 

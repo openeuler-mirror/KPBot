@@ -17,19 +17,22 @@
 # one rate is recorded per run.
 #
 # Each arm is checked with ldd: it must load the libisal under the directory it
-# was given, and the two arms must not load the same library. Pointing both
-# arms at one directory is the documented self-check and is allowed.
+# was given, and the two arms must not load the same library. Only a run whose
+# --baseline and --candidate name the same build tree counts as the documented
+# self-check; two build trees whose .libs both link to one shared directory
+# are refused like any other pair that loads one library.
 #
 # igzip_perf compresses the input itself, so the two arms could inflate
 # different bytes. Every run keeps the stream it compressed (-o) and its hash
 # goes into the last raw.log column; if the arms produced different bytes for
-# one input, the script exits 4 instead of reporting a ratio.
+# one input, or a stream could not be hashed, the run is not accepted and the
+# script exits 4 instead of reporting a ratio.
 #
 # Exit codes: 0 ok; 2 usage error; 3 set-up failed (missing tools, --duration
-# <= 0, -c/-i/-o or several modes in --igzip-args, an arm loading the wrong or
-# the same libisal); 4 a run failed or the two arms inflated different bytes
-# (raw.log is kept); 1 the summary rejected the log (unpaired reps, or a
-# version without a valid sample).
+# not a whole number of seconds > 0, -c/-i/-o or several modes in
+# --igzip-args, an arm loading the wrong or the same libisal); 4 a run failed
+# or the two arms inflated different bytes (raw.log is kept); 1 the summary
+# rejected the log (unpaired reps, or a version without a valid sample).
 set -euo pipefail
 
 usage() {
@@ -50,7 +53,9 @@ Required:
 Options:
   --out DIR            output directory (default: ./inflate-ab-<timestamp>)
   --reps N             ABBA repetitions (default 3)
-  --duration SEC       igzip_perf inflate window (default 2)
+  --duration SEC       igzip_perf inflate window, a whole number of seconds > 0
+                       (default 2; igzip_perf parses -i with atoi, so 0.5 or
+                       1.9 would not do what they say)
   --core N             pin to CPU N with taskset (recommended)
   --igzip-args STRING  igzip_perf args without -i (default "-l 1 -t -d 0")
                        -l/-f: ISA-L levels (usually 0..3); -z: zlib levels
@@ -110,9 +115,8 @@ done
 case "$REPS" in ''|*[!0-9]*) die "--reps must be a positive integer" ;; esac
 [ "$REPS" -gt 0 ] || die "--reps must be > 0"
 # With -i 0 igzip_perf skips inflate altogether (the reference's own pitfall
-# list names it), so a zero or negative window must not pass silently.
-printf '%s\n' "$DURATION" | awk '!/^[0-9]+([.][0-9]+)?$/ || $0 + 0 <= 0 { bad = 1 } END { exit bad }' \
-  || die "--duration must be a number of seconds > 0 (with -i 0 igzip_perf skips inflate and nothing is measured)"
+# list names it), and -i is parsed with atoi, so only whole seconds are safe.
+check_duration "$DURATION"
 
 if [ -n "$FILE_LIST" ]; then
   [ -f "$FILE_LIST" ] || die "file list not found: $FILE_LIST"
@@ -142,7 +146,7 @@ BASE_LOADED="$(libisal_loaded "$BASE_BIN" "$BASE_LIB")"
 CAND_LOADED="$(libisal_loaded "$CAND_BIN" "$CAND_LIB")"
 check_arm "baseline" "$BASE_LIB" "$BASE_LOADED"
 check_arm "candidate" "$CAND_LIB" "$CAND_LOADED"
-if [ "$(readlink -f "$BASE_LIB")" != "$(readlink -f "$CAND_LIB")" ] && [ "$BASE_LOADED" = "$CAND_LOADED" ]; then
+if ! is_self_check "$BASELINE" "$CANDIDATE" && [ "$BASE_LOADED" = "$CAND_LOADED" ]; then
   die "both arms load the same libisal ($BASE_LOADED); the A/B would compare the library with itself (DT_RPATH, or a lib tree shared by both builds?)"
 fi
 
@@ -179,10 +183,13 @@ RUNNER=()
       echo "# MISSING: $f"
       continue
     fi
-    if command -v sha256sum >/dev/null 2>&1; then
-      hash="$(sha256sum "$f" | awk '{print $1}')"
+    # The input's hash is evidence, not part of the comparison: if it cannot be
+    # computed, record NA and say so instead of aborting the whole run.
+    if hash="$(hash_stream "$f")" && [ -n "$hash" ]; then
+      :
     else
-      hash="$(cksum "$f" | awk '{print $1"-"$2}')"
+      hash="NA"
+      echo "WARN: cannot hash input file $f; its identity is not recorded in env.txt" >&2
     fi
     echo "# file: $f size=$(stat -c %s "$f" 2>/dev/null || echo NA) sha256=$hash"
   done
@@ -240,9 +247,19 @@ for f in "${FILES[@]}"; do
         rate="NA"
         FAIL=1
       fi
+      # A stream that cannot be hashed is as bad as no stream: the arms would
+      # be compared without proof that they inflated the same bytes.
       chash="NA"
       if [ -s "$cstream" ]; then
-        chash="$(hash_stream "$cstream")" || chash="NA"
+        if chash="$(hash_stream "$cstream")" && [ -n "$chash" ]; then
+          :
+        else
+          echo "       cannot hash the compressed stream; both arms cannot be shown to inflate the same bytes" >&2
+          chash="NA"
+          err=$((err + 1))
+          rate="NA"
+          FAIL=1
+        fi
       fi
       printf '%s\t%s\t%s\trep%s\t%s\terr%s\t%s\n' "$corpus" "$f" "$ver" "$r" "$rate" "$err" "$chash" \
         >> "$OUT/raw.log"
@@ -256,7 +273,7 @@ done
 
 # The arms must have inflated the same bytes, otherwise the ratio mixes up
 # compression-side differences with inflate.
-check_compressed_stream "$OUT/raw.log" 2 7
+check_compressed_stream "$OUT/raw.log" 2 7 6
 
 # The summarizer exits non-zero on unpaired reps; keep its verdict instead of
 # letting `set -o pipefail` abort the script before the final message.

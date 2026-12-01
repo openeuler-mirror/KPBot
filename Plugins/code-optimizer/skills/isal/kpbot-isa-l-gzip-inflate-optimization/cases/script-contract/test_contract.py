@@ -235,6 +235,34 @@ def test_verify_dist_formula(tmp):
     record("verify_dist_formula: a real mismatch in a re-grouped table -> still exit 1",
            p.returncode == 1 and "MISMATCH" in p.stdout, f"rc={p.returncode}")
 
+    def table_src(t=RFC):
+        return "".join("\t.byte\t0x%02x, 0x%02x, 0x%02x, 0x00\n" % (b & 0xFF, (b >> 8) & 0xFF, e) for e, b in t)
+
+    # Review counterexample: a correct table quoted in a block comment in front
+    # of the real (wrong) one. The real one must be the one that is checked.
+    text = ("/* example, do not use:\ndist_scalar_lookup:\n" + table_src() + "*/\n"
+            "\t.text\ndist_scalar_lookup:\n" + table_src(wrong) + "\t.size dist_scalar_lookup, .-dist_scalar_lookup\n")
+    p = run_py("verify_dist_formula.py", [write(tmp, "c1.S", text)])
+    record("verify_dist_formula: a correct table inside a block comment before a wrong real table -> FAIL 1 (was PASS)",
+           p.returncode == 1 and "RESULT: FAIL" in p.stdout and "s= 5" in p.stdout and "MISMATCH" in p.stdout,
+           f"rc={p.returncode} {p.stdout[-160:]}")
+    text = ("/*\ndist_scalar_lookup:\n" + table_src() + "\n")
+    p = run_py("verify_dist_formula.py", [write(tmp, "c2.S", text)])
+    record("verify_dist_formula: a label that exists only inside an unterminated block comment -> exit 2, not performed",
+           p.returncode == 2 and "label not found" in p.stderr and "NOT performed" in p.stderr, f"rc={p.returncode}")
+    text = ("dist_scalar_lookup:\n" + table_src(RFC[:10]) + "/*\n\t.byte\t0x99, 0x99, 0x99, 0x99\nother:\n*/\n"
+            + table_src(RFC[10:]) + "\t.size dist_scalar_lookup, .-dist_scalar_lookup\n")
+    p = run_py("verify_dist_formula.py", [write(tmp, "c3.S", text)])
+    record("verify_dist_formula: a block comment inside the table is not read as data or as a label -> PASS",
+           p.returncode == 0 and "RESULT: PASS" in p.stdout and "parsed 30 entries" in p.stdout, f"rc={p.returncode}")
+    good = write(tmp, "good.S", "dist_scalar_lookup:\n" + table_src() + "\t.size dist_scalar_lookup, .-dist_scalar_lookup\n")
+    p = run_py("verify_dist_formula.py", ["--asm", good])
+    record("verify_dist_formula: --asm FILE is accepted, as the reference documents", p.returncode == 0 and "RESULT: PASS" in p.stdout,
+           f"rc={p.returncode} {p.stderr[:120]}")
+    p = run_py("verify_dist_formula.py", ["--asm", good, good])
+    record("verify_dist_formula: --asm and a positional file together -> usage error 2", p.returncode == 2 and "not both" in p.stderr,
+           f"rc={p.returncode}")
+
     # An explicitly requested cross-check that cannot be performed is not a pass.
     p = run_py("verify_dist_formula.py", [os.path.join(tmp, "no-such-file.S")])
     record("verify_dist_formula: --asm path that does not exist -> exit 2 (was PASS)",
@@ -276,7 +304,15 @@ def heredoc_py(path):
 
 
 MULTI = os.path.join(SCRIPTS, "bench_inflate_multistream.sh")
-RATE_LINE = "    isal_stateless_inflate-> in  time: 2.000 secs;  runtime = x, bandwidth 12 MB in 2.0000 sec = 200.00 MB/s\n"
+
+
+def rate_line(rate=200.0, secs=2.0):
+    """The line igzip_perf's perf_print() writes after the `inflate->` prefix."""
+    return ("    isal_stateless_inflate-> runtime = %d usecs, bandwidth %d MB in %.4f sec = %.2f MB/s\n"
+            % (int(secs * 1e6), int(rate * secs), secs, rate))
+
+
+DEFLATE_LINE = "    isal_stateless_deflate-> runtime = 1 usecs, bandwidth 12 MB in 0.0010 sec = 9999.00 MB/s\n"
 
 
 def test_embedded_python(tmp):
@@ -291,32 +327,55 @@ def test_embedded_python(tmp):
         return
     rate_src, summ_src = rate[0], summ[0]
 
-    def streams(files, n=None, logged=0):
+    def streams(outputs, ends=None, n=None, logged=0):
+        """outputs: each worker's stdout; ends: the time at which the driver's
+        wait() returned for each worker (None = the file is missing)."""
         d = tempfile.mkdtemp(dir=tmp)
-        for i, text in enumerate(files):
+        for i, text in enumerate(outputs):
             write(d, "%d.out" % i, text)
+        if ends is None:
+            ends = [2.0] * len(outputs)
+        for i, t in enumerate(ends):
+            if t is not None:
+                write(d, "%d.end" % i, "%.6f\n" % t)
         # argv: directory, number of streams, problems the driver already counted
-        return run_src(rate_src, [d, str(len(files) if n is None else n), str(logged)])
+        return run_src(rate_src, [d, str(len(outputs) if n is None else n), str(logged)])
 
-    p = streams([RATE_LINE, RATE_LINE])
-    record("multistream rate parser: 2 clean streams -> '400.00 200.00 200.00 0'",
-           p.stdout.split() == ["400.00", "200.00", "200.00", "0"], repr(p.stdout) + p.stderr[-120:])
-    p = streams([RATE_LINE, "    Error in isal stateless inflate\n"])
+    def fields(p):
+        return p.stdout.split()
+
+    # Output: aggregate, per-worker min, per-worker max, error count,
+    #         union-window seconds, overlap of the longest window with the union.
+    p = streams([rate_line(), rate_line()], ends=[2.0, 2.0])
+    record("multistream rate parser: two workers timed over the same window -> '400.00 200.00 200.00 0 2.000 1.00'",
+           fields(p) == ["400.00", "200.00", "200.00", "0", "2.000", "1.00"], repr(p.stdout) + p.stderr[-120:])
+    p = streams([rate_line(200.0, 1.0), rate_line(200.0, 1.0)], ends=[1.0, 3.0])
+    record("multistream rate parser: windows that do not overlap are not added up (400 MB/s claimed, 133.33 measured) and the round is flagged",
+           fields(p) == ["133.33", "200.00", "200.00", "1", "3.000", "0.33"], repr(p.stdout))
+    p = streams([rate_line(), rate_line()], ends=[2.0, 2.6])
+    record("multistream rate parser: overlap 0.77 (union a quarter longer than the longest window) is flagged",
+           fields(p) == ["307.69", "200.00", "200.00", "1", "2.600", "0.77"], repr(p.stdout))
+    p = streams([rate_line(), rate_line()], ends=[2.0, 2.4])
+    record("multistream rate parser: a small start skew (overlap 0.83) is still accepted, aggregate follows the union window",
+           fields(p) == ["333.33", "200.00", "200.00", "0", "2.400", "0.83"], repr(p.stdout))
+    p = streams([rate_line(), rate_line()], ends=[2.0, None])
+    record("multistream rate parser: a worker without a recorded exit time gives no aggregate and an error",
+           fields(p) == ["NA", "200.00", "200.00", "2", "NA", "NA"], repr(p.stdout))
+    p = streams([rate_line(), "    Error in isal stateless inflate\n"])
     record("multistream rate parser: a stream that printed Error and no rate -> errors != 0",
-           p.stdout.split()[0] == "200.00" and p.stdout.split()[-1] != "0", repr(p.stdout))
-    DEFLATE = "    isal_stateless_deflate-> out time: 0.001 secs;  runtime = x, bandwidth 12 MB in 0.0010 sec = 9999.00 MB/s\n"
-    p = streams([DEFLATE + RATE_LINE, DEFLATE + RATE_LINE])
+           fields(p)[0] == "200.00" and fields(p)[3] != "0", repr(p.stdout))
+    p = streams([DEFLATE_LINE + rate_line(), DEFLATE_LINE + rate_line()])
     record("multistream rate parser: a deflate rate line is never taken as the inflate rate",
-           p.stdout.split() == ["400.00", "200.00", "200.00", "0"], repr(p.stdout))
-    p = streams([RATE_LINE + RATE_LINE.replace("200.00", "300.00"), RATE_LINE])
+           fields(p)[:4] == ["400.00", "200.00", "200.00", "0"], repr(p.stdout))
+    p = streams([rate_line() + rate_line(300.0), rate_line()])
     record("multistream rate parser: two inflate rate lines in one stream -> errors != 0",
-           p.stdout.split()[-1] != "0", repr(p.stdout))
-    p = streams([RATE_LINE], n=2)  # two streams were started, only one produced output
-    record("multistream rate parser: fewer rates than streams -> errors != 0",
-           p.stdout.split() == ["200.00", "200.00", "200.00", "1"], repr(p.stdout))
-    p = streams([RATE_LINE, RATE_LINE], logged=2)  # two workers exited non-zero after printing a rate
+           fields(p)[3] != "0", repr(p.stdout))
+    p = streams([rate_line()], n=2)  # two streams were started, only one produced output
+    record("multistream rate parser: fewer rates than streams -> two errors (no rate line, count mismatch)",
+           fields(p) == ["200.00", "200.00", "200.00", "2", "2.000", "1.00"], repr(p.stdout))
+    p = streams([rate_line(), rate_line()], logged=2)  # two workers exited non-zero after printing a rate
     record("multistream rate parser: worker exit failures counted by the driver are added to the error count",
-           p.stdout.split() == ["400.00", "200.00", "200.00", "2"], repr(p.stdout))
+           fields(p)[:4] == ["400.00", "200.00", "200.00", "2"], repr(p.stdout))
 
     def raw(rows):
         return "\n".join(rows) + "\n"  # the driver writes data rows only
@@ -444,7 +503,7 @@ def test_structure(tmp):
     record("bench_common.sh: a sourced library (shebang, says it is not a program, not run by itself)",
            cm.startswith("#!/usr/bin/env bash") and "not a program" in cm and "source" in cm, cm[:80])
     for fn in ("die", "need_value", "find_igzip_perf", "find_lib", "libisal_loaded", "check_arm", "check_igzip_args",
-               "hash_stream", "check_compressed_stream", "cpu_in_list", "check_cores"):
+               "check_duration", "hash_stream", "check_compressed_stream", "cpu_in_list", "check_cores", "is_self_check"):
         record(f"bench_common.sh: defines {fn}()", re.search(r"(?m)^" + fn + r"\(\)\s*\{", cm) is not None, "")
     for name, text in (("bench_inflate_ab.sh", ab), ("bench_inflate_multistream.sh", ms)):
         record(f"{name}: sources bench_common.sh and no longer redefines the shared helpers",
@@ -459,17 +518,31 @@ def test_structure(tmp):
         record(f"{name}: keeps each run's compressed stream (-o) and compares the two arms' hashes before summarizing",
                ' -o "' in text and "check_compressed_stream" in text and "different compressed bytes" in cm
                and "hash_stream" in text, "")
-        record(f"{name}: refuses --duration <= 0 up front (-i 0 makes igzip_perf skip inflate)",
-               "--duration must be a number of seconds > 0" in text, "")
+        record(f"{name}: refuses a --duration that is not a whole number of seconds > 0 (atoi, -i 0 skips inflate)",
+               'check_duration "$DURATION"' in text and "whole number of seconds" in cm and "atoi" in cm, "")
+        record(f"{name}: a compressed stream that cannot be hashed fails the run instead of being skipped as NA",
+               {"bench_inflate_ab.sh": "cannot hash", "bench_inflate_multistream.sh": "nohash=$((nohash + 1))"}[name] in text
+               and '|| chash="NA"' not in text and '|| h="NA"' not in text, "")
+        record(f"{name}: the same-library exception is decided by the build roots, not by the lib directories",
+               'is_self_check "$BASELINE" "$CANDIDATE"' in text
+               and 'readlink -f "$BASE_LIB")" != "$(readlink -f "$CAND_LIB")"' not in text, "")
+    record("bench_common.sh: is_self_check compares the canonical build roots",
+           'readlink -f "$1")" = "$(readlink -f "$2")"' in cm, "")
+    record("bench_common.sh: check_compressed_stream also refuses a clean run whose hash is NA",
+           'nohash[$fc] = 1' in cm and '"unhashed", f' in cm, "")
     record("bench_common.sh: -c (cycles/byte) and -o are refused in --igzip-args",
            "*c*)" in cm and "*o*)" in cm and "cycles/byte" in cm, "")
-    record("bench_inflate_ab.sh: the hash check runs before the summary",
-           ab.find('check_compressed_stream "$OUT/raw.log"') < ab.find('python3 "$SCRIPT_DIR/summarize_inflate.py"'), "")
-    record("bench_inflate_multistream.sh: the hash check runs before the summary",
-           0 <= ms.find('check_compressed_stream "$OUT/raw.log"') < ms.find("<<'PY'\nimport math"), "")
+    record("bench_inflate_ab.sh: the hash check receives the err column and runs before the summary",
+           'check_compressed_stream "$OUT/raw.log" 2 7 6' in ab
+           and ab.find('check_compressed_stream "$OUT/raw.log"') < ab.find('python3 "$SCRIPT_DIR/summarize_inflate.py"'), "")
+    record("bench_inflate_multistream.sh: the hash check receives the err column and runs before the summary",
+           'check_compressed_stream "$OUT/raw.log" 1 9 8' in ms
+           and 0 <= ms.find('check_compressed_stream "$OUT/raw.log"') < ms.find("import math"), "")
     record("bench_inflate_multistream.sh: waits for every worker by PID and counts the ones that failed",
            'for pid in "${pids[@]}"' in ms and 'wait "$pid"' in ms and "failed_workers" in ms
            and "wait || true" not in ms, "")
+    record("bench_inflate_multistream.sh: stamps each worker's exit time after wait() and records the union window in raw.log",
+           'date +%s.%N > "$tmpd/$k.end"' in ms and '"$win" "$ovl"' in ms and "page cache" in ms, "")
     record("bench_inflate_multistream.sh: validates the CPU list with check_cores (existence, affinity, duplicates, SMT siblings)",
            'check_cores "${CORES[@]}"' in ms and "/sys/devices/system/cpu/cpu$c" not in ms
            and "affinity" in cm and "SMT siblings" in cm, "")
@@ -584,6 +657,13 @@ def test_skill(tmp):
            and "deflate 基准秒数，0 表示跳过" not in bv, "")
     record("inflate-benchmark-and-validation.md: documents the --asm table layout and the script exit codes",
            "dist_scalar_lookup" in bv and "start_lo" in bv and "### 3.5" in bv and "退出码" in bv, "")
+    # Content errors from the second review round, kept as regression checks.
+    record("inflate-architecture-and-source.md: _NO_HDR_VER is described as verifying the trailer checksum",
+           "`_NO_HDR_VER` 还会校验紧跟在 deflate 数据之后的 trailer" in arch and "不验证 header 版本/校验" not in arch, "")
+    record("inflate-benchmark-and-validation.md: no longer points external pre-compressed streams at igzip_inflate_test",
+           "compress2" in bv and "或 `igzip_inflate_test`，不要误用" not in bv, "")
+    record("inflate-benchmark-and-validation.md: documents atoi, the union window and the build-root self-check rule",
+           "atoi" in bv and "计时窗" in bv and "`overlap` < 0.8" in bv and "构建根目录" in bv, "")
     record("inflate-case-evidence.md: corpus size is stated consistently (57 files everywhere)",
            "57 文件" in ev and "58 文件" not in ev, "")
 

@@ -100,8 +100,17 @@ parse_sizes(const char *text, size_t *out, size_t max, const char *what)
                         fprintf(stderr, "invalid %s size suffix: %s\n", what, tok);
                         exit(2);
                 }
-                if (value > (double) SIZE_MAX || n >= max) {
-                        fprintf(stderr, "too many or too large %s sizes\n", what);
+                /* Check after the unit is applied: "0.5" is positive but
+                 * converts to 0, and run_cold() divides by the length. NaN
+                 * fails every comparison, so the lower bound is written as a
+                 * failed ">= 1" test rather than as "< 1". */
+                if (!(value >= 1.0) || value > (double) SIZE_MAX) {
+                        fprintf(stderr, "%s size must be at least 1 byte after its unit: %s\n",
+                                what, tok);
+                        exit(2);
+                }
+                if (n >= max) {
+                        fprintf(stderr, "too many %s sizes\n", what);
                         exit(2);
                 }
                 out[n++] = (size_t) value;

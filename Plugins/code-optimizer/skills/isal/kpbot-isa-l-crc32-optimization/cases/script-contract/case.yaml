@@ -11,11 +11,13 @@
 # 仅结构检查（不编译、不运行，不能证明脚本可执行）：
 #   bench_crc_ab.sh   shebang 在首行、set -euo pipefail、引用的 crc_bench.c /
 #                     summarize_crc.py 存在；失败运行的 stderr 保留到 $OUT；
-#                     用 ldd 确认两臂加载的 libisal 位于各自目录且不同，否则退出 3；
+#                     用 ldd 确认两臂加载的 libisal 位于各自目录且不同，否则退出 3
+#                     （同库例外只按 --baseline/--candidate 的构建根目录判断）；
 #                     --duration<=0 前置拒绝；头注释写明退出码；汇总阶段关闭
 #                     errexit 并读取 PIPESTATUS[0]；透传 --allow-unpaired
 #   crc_bench.c       声明 main()、引用三个 CRC32 公共 API、size 列按字节数输出、
-#                     crc32_iscsi 保持 int len 并以 INT_MAX 封顶
+#                     crc32_iscsi 保持 int len 并以 INT_MAX 封顶；长度在乘上单位后
+#                     必须不小于 1 字节（0.5 这类换算后为 0 的值被拒绝，不会除零）
 #
 # 另检查 SKILL.md frontmatter（kpbot- 前缀的 id 与目录名一致）与路由路径、
 # agents/openai.yaml 的 interface 结构、全部发布文件无行尾空白且以换行结尾、
@@ -48,4 +50,4 @@ assert:
     file: results/result.json
     field: checks_ran
     op: gte
-    expect: 48
+    expect: 50

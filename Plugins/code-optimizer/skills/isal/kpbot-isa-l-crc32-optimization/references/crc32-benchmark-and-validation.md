@@ -60,7 +60,7 @@ LD_LIBRARY_PATH=.libs ./crc/crc32_funcs_test
 
 `crc_funcs_perf` 的默认长度是 `8 KiB`（warm）。做长度敏感性分析时必须显式给 `--range`/`--sizes`，不要只跑默认值。
 
-本 Skill 自带 `scripts/bench_crc_ab.sh`（驱动）和 `scripts/summarize_crc.py`（汇总）。退出码：驱动 0 = 成功；2 = 用法错误；3 = 前置检查失败（找不到 `crc.h`、`libisal.so` 或编译器，`--duration ≤ 0`，无法确定某臂加载的 `libisal`，某臂加载的不是其目录下的库，或两臂会加载同一个库）；4 = 某次运行失败，stderr 保留为输出目录下的 `failed-*.err`；1 = 汇总器判定轮次不配对或某版本没有有效样本。汇总脚本 0 = 正常；1 = 无数据行、缺少 baseline、某版本没有有效样本或轮次不配对（`--allow-unpaired` 时只告警）；2 = 参数错误。驱动用 `ldd` 确认每一臂实际加载的 `libisal` 位于其库目录下且两臂不同；基线与候选指向同一目录的自检不受此限制。
+本 Skill 自带 `scripts/bench_crc_ab.sh`（驱动）和 `scripts/summarize_crc.py`（汇总）。退出码：驱动 0 = 成功；2 = 用法错误；3 = 前置检查失败（找不到 `crc.h`、`libisal.so` 或编译器，`--duration ≤ 0`，无法确定某臂加载的 `libisal`，某臂加载的不是其目录下的库，或两臂会加载同一个库）；4 = 某次运行失败，stderr 保留为输出目录下的 `failed-*.err`；1 = 汇总器判定轮次不配对或某版本没有有效样本。汇总脚本 0 = 正常；1 = 无数据行、缺少 baseline、某版本没有有效样本或轮次不配对（`--allow-unpaired` 时只告警）；2 = 参数错误。驱动用 `ldd` 确认每一臂实际加载的 `libisal` 位于其库目录下且两臂不同；只有 `--baseline` 与 `--candidate` 指向同一个构建根目录的自检不受此限制，两个不同的构建目录即使 `.libs` 都链接到同一个共享目录也会被拒绝。`crc_bench` 的长度参数在乘上单位后必须不小于 1 字节：`--cold-sizes 0.5` 这类换算后为 0 的值会被直接拒绝，不会走到按长度取商的地方。
 
 ## 4. 长度与数据矩阵
 

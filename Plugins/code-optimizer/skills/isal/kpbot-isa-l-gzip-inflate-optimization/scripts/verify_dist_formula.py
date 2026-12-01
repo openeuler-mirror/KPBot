@@ -8,8 +8,9 @@ The formula is:
     mask(s)  = 2**ebc - 1
 
 The truth table below comes from RFC 1951, not from the formula. Optionally
-parse an assembly source file and compare its distance lookup table with the
-same truth table. Only one table layout is recognised:
+parse an assembly source file, given as `--asm FILE` or as a positional
+argument, and compare its distance lookup table with the same truth table.
+Only one table layout is recognised:
 
     dist_scalar_lookup:
             .byte   0x01, 0x00, 0x00, 0x00     # start_lo, start_hi, extra_bits, pad
@@ -17,7 +18,9 @@ same truth table. Only one table layout is recognised:
 
 i.e. a `dist_scalar_lookup:` label followed by nothing but `.byte` values
 (any number per line, hex or decimal) up to `.size` or the next label, four
-bytes per entry. A table written any other way (.hword/.word, another field
+bytes per entry. Comments are ignored, and block comments are blanked before
+the label is searched, so a table quoted inside a comment is never the one
+being checked. A table written any other way (.hword/.word, another field
 order) is "not recognised" and gives exit 2, not a mismatch.
 
 Exit code: 0 = all checks pass; 1 = mismatch (the formula or the assembly
@@ -98,6 +101,16 @@ def _strip_comment(line: str) -> str:
     return line
 
 
+def _blank_block_comments(text: str) -> str:
+    """Blank out /* ... */ block comments, newlines included in the count.
+
+    A correct table quoted as an example inside a comment, or a commented-out
+    label placed before the real one, must never be the table that gets
+    checked; otherwise the script would report PASS for code it never read.
+    """
+    return re.sub(r"/\*.*?(\*/|\Z)", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+
+
 def parse_dist_table(text: str):
     """Parse the distance table in the only layout this script recognises.
 
@@ -106,12 +119,14 @@ def parse_dist_table(text: str):
     number per line, hex or decimal -- up to `.size` or the next label. Every
     4 bytes are one entry: start_lo, start_hi (little-endian base distance),
     extra_bits, pad. There must be exactly 30 entries, for codes 0..29.
+    Comments are ignored, block comments before the label are not searched.
 
     Returns (entries, None), or ([], reason) when the layout is not
     recognised. The caller must then report "not performed", not a mismatch:
     a correct table written another way (.hword/.word, another field order)
     would otherwise be judged FAIL.
     """
+    text = _blank_block_comments(text)
     # join line continuations first, so a long .byte list may wrap
     lines = text.replace("\\\r\n", " ").replace("\\\n", " ").split("\n")
     first = next((i for i, l in enumerate(lines) if re.match(r"^\s*" + TABLE_LABEL + r"\s*:", l)), None)
@@ -247,18 +262,25 @@ def check_asm_table(path: Path, verbose: bool, allow_missing: bool = False):
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("asm", nargs="?", type=Path, help="optional .S file with dist_scalar_lookup")
+    parser.add_argument("asm", nargs="?", type=Path, metavar="FILE",
+                        help="assembly file with the dist_scalar_lookup table (same as --asm FILE)")
+    parser.add_argument("--asm", dest="asm_option", type=Path, metavar="FILE",
+                        help="assembly file with the dist_scalar_lookup table (same as the positional argument)")
     parser.add_argument("-q", "--quiet", action="store_true", help="only print failures/summary")
     parser.add_argument("--allow-missing-table", action="store_true",
-                        help="treat an --asm file without dist_scalar_lookup as a skip "
+                        help="treat an assembly file without dist_scalar_lookup as a skip "
                              "instead of an error (exit 2)")
     args = parser.parse_args()
+
+    if args.asm is not None and args.asm_option is not None:
+        parser.error("give the assembly file either as --asm FILE or as a positional argument, not both")
+    asm = args.asm if args.asm is not None else args.asm_option
 
     verbose = not args.quiet
     # Each check yields True / False / None (None = could not be performed).
     outcomes = [check_formula(verbose), check_coverage(verbose)]
-    if args.asm:
-        outcomes.append(check_asm_table(args.asm, verbose, args.allow_missing_table))
+    if asm is not None:
+        outcomes.append(check_asm_table(asm, verbose, args.allow_missing_table))
     elif verbose:
         print("\n[3] no assembly file given; skipping table cross-check")
 

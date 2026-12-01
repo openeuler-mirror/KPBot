@@ -188,6 +188,9 @@ def test_structure(tmp):
            '%s,%zu,warm,' in csrc and '%s,%zu,cold,' in csrc, "")
     record("crc_bench.c: crc32_iscsi keeps its 'int len' ABI and is capped at INT_MAX (structural)",
            "(int) len" in csrc and "INT_MAX" in csrc, "")
+    record("crc_bench.c: a size is checked after its unit is applied and must be at least 1 byte (no divide by zero in cold mode)",
+           "!(value >= 1.0)" in csrc and "must be at least 1 byte after its unit" in csrc
+           and "too many or too large" not in csrc, "")
     record("bench_crc_ab.sh: checks which libisal each arm loads (same-library gate, review W1)",
            "libisal_loaded" in text and 'check_arm "baseline"' in text and "load the same libisal" in text
            and "BASE_LOADED=" in text, "")
@@ -195,6 +198,9 @@ def test_structure(tmp):
            "# Exit codes:" in text and "4 a run failed" in text, "")
     record("bench_crc_ab.sh: refuses --duration <= 0 before building",
            "--duration must be a number of seconds > 0" in text, "")
+    record("bench_crc_ab.sh: the same-library exception is decided by the build roots, not by the lib directories",
+           'readlink -f "$BASELINE")" != "$(readlink -f "$CANDIDATE")"' in text
+           and 'readlink -f "$BASE_LIB")" != "$(readlink -f "$CAND_LIB")"' not in text, "")
     record("bench_crc_ab.sh: stays self-contained (does not source the inflate skill's helpers)",
            "bench_common.sh" not in text, "")
     record("skill id follows the kpbot- prefix rule for user-facing entries and matches its directory",
@@ -283,6 +289,8 @@ def test_skill(tmp):
         bv = handle.read()
     record("crc32-benchmark-and-validation.md: names the real 2.32.1 raid tests instead of raid/raid_test alone",
            "raid/xor_gen_test" in bv and "raid/pq_check_test" in bv, "")
+    record("crc32-benchmark-and-validation.md: documents the build-root self-check rule and the size floor",
+           "构建根目录" in bv and "不小于 1 字节" in bv, "")
 
 
 def main():

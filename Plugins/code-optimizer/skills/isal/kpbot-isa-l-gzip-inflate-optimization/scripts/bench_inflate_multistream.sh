@@ -18,23 +18,35 @@
 # Every worker is waited for individually and its exit status recorded; a
 # worker that printed a rate and then crashed makes the round unusable.
 #
+# Aggregate throughput is not the sum of the workers' MB/s: each worker times
+# its own window, and windows that barely overlap would be added up as if they
+# had run concurrently. A worker exits right after its timed section, so its
+# window is taken to end when wait() returned and to last the reported number
+# of seconds; the aggregate is the total bytes decompressed in the union of
+# these windows divided by the union's length. A round whose union is more than
+# a quarter longer than the longest single window is reported as failed.
+#
 # Each arm is checked with ldd: it must load the libisal under the directory it
-# was given, and the two arms must not load the same library. Pointing both
-# arms at one directory is the documented self-check and is allowed.
+# was given, and the two arms must not load the same library. Only a run whose
+# --baseline and --candidate name the same build tree counts as the documented
+# self-check; two build trees whose .libs both link to one shared directory
+# are refused like any other pair that loads one library.
 #
 # igzip_perf compresses the input itself, so the two arms could inflate
 # different bytes. Every worker keeps the stream it compressed (-o); the hash
-# goes into the last raw.log column, and if the arms produced different bytes
-# for one input the script exits 4 instead of reporting a ratio.
+# goes into the raw.log, and if the arms produced different bytes for one
+# input, or a stream could not be hashed, the round is not accepted and the
+# script exits 4 instead of reporting a ratio.
 #
 # --cores must list distinct physical cores inside this process's affinity
 # mask: a CPU listed twice, or two SMT siblings of one core, is refused.
 #
 # Exit codes: 0 ok; 2 usage error; 3 set-up failed (missing tools, --duration
-# <= 0, a bad --cores list, -c/-i/-o or several modes in --igzip-args, an arm
-# loading the wrong or the same libisal); 4 a run failed or the two arms
-# inflated different bytes (raw.log is kept); 1 the summary rejected the log
-# (unpaired reps, or a version without a valid sample).
+# not a whole number of seconds > 0, a bad --cores list, -c/-i/-o or several
+# modes in --igzip-args, an arm loading the wrong or the same libisal); 4 a run failed
+# (a worker, its stream, or too little overlap between the timed windows), or the
+# two arms inflated different bytes (raw.log is kept); 1 the summary rejected the
+# log (unpaired reps, or a version without a valid sample).
 set -euo pipefail
 
 usage() {
@@ -59,7 +71,9 @@ Options:
   --streams LIST       concurrency levels (default "1 2 4 8")
   --out DIR            output directory (default: ./inflate-ms-<timestamp>)
   --reps N             ABBA repetitions (default 3)
-  --duration SEC       igzip_perf inflate window (default 2)
+  --duration SEC       igzip_perf inflate window, a whole number of seconds > 0
+                       (default 2; igzip_perf parses -i with atoi, so 0.5 or
+                       1.9 would not do what they say)
   --igzip-args STRING  igzip_perf args without -i (default "-l 1 -t -d 0")
   --file-list FILE     read input files from FILE (one per line; # comments)
   --label NAME         label written to env.txt
@@ -119,9 +133,8 @@ done
 case "$REPS" in ''|*[!0-9]*) die "--reps must be a positive integer" ;; esac
 [ "$REPS" -gt 0 ] || die "--reps must be > 0"
 # With -i 0 igzip_perf skips inflate altogether (the reference's own pitfall
-# list names it), so a zero or negative window must not pass silently.
-printf '%s\n' "$DURATION" | awk '!/^[0-9]+([.][0-9]+)?$/ || $0 + 0 <= 0 { bad = 1 } END { exit bad }' \
-  || die "--duration must be a number of seconds > 0 (with -i 0 igzip_perf skips inflate and nothing is measured)"
+# list names it), and -i is parsed with atoi, so only whole seconds are safe.
+check_duration "$DURATION"
 
 if [ -n "$FILE_LIST" ]; then
   [ -f "$FILE_LIST" ] || die "file list not found: $FILE_LIST"
@@ -163,7 +176,7 @@ BASE_LOADED="$(libisal_loaded "$BASE_BIN" "$BASE_LIB")"
 CAND_LOADED="$(libisal_loaded "$CAND_BIN" "$CAND_LIB")"
 check_arm "baseline" "$BASE_LIB" "$BASE_LOADED"
 check_arm "candidate" "$CAND_LIB" "$CAND_LOADED"
-if [ "$(readlink -f "$BASE_LIB")" != "$(readlink -f "$CAND_LIB")" ] && [ "$BASE_LOADED" = "$CAND_LOADED" ]; then
+if ! is_self_check "$BASELINE" "$CANDIDATE" && [ "$BASE_LOADED" = "$CAND_LOADED" ]; then
   die "both arms load the same libisal ($BASE_LOADED); the A/B would compare the library with itself (DT_RPATH, or a lib tree shared by both builds?)"
 fi
 
@@ -193,10 +206,13 @@ trap 'rm -rf "$TMP"' EXIT
   done
   for f in "${FILES[@]}"; do
     [ -f "$f" ] || { echo "# MISSING: $f"; continue; }
-    if command -v sha256sum >/dev/null 2>&1; then
-      hash="$(sha256sum "$f" | awk '{print $1}')"
+    # The input's hash is evidence, not part of the comparison: if it cannot be
+    # computed, record NA and say so instead of aborting the whole run.
+    if hash="$(hash_stream "$f")" && [ -n "$hash" ]; then
+      :
     else
-      hash="$(cksum "$f" | awk '{print $1"-"$2}')"
+      hash="NA"
+      echo "WARN: cannot hash input file $f; its identity is not recorded in env.txt" >&2
     fi
     echo "# file: $f size=$(stat -c %s "$f" 2>/dev/null || echo NA) sha256=$hash"
   done
@@ -209,6 +225,9 @@ done
 : > "$OUT/raw.log"
 FAIL=0
 for f in "${FILES[@]}"; do
+  # Bring the input into the page cache once, so that the workers of a round
+  # do not diverge on who pays for the disk read.
+  cat "$f" > /dev/null 2>&1 || true
   for r in $(seq 1 "$REPS"); do
     if [ $((r % 2)) -eq 1 ]; then
       VLIST=("baseline" "candidate"); SLIST=("${STREAMS[@]}")
@@ -234,21 +253,34 @@ for f in "${FILES[@]}"; do
         done
         # A `wait` with no argument does not report the children's statuses.
         # Wait for every worker: one that printed a rate and then crashed must
-        # not count as a success.
+        # not count as a success. A worker exits right after its timed section,
+        # so the moment wait() returns is kept as the end of its timed window.
         failed_workers=0
+        k=0
         for pid in "${pids[@]}"; do
-          if ! wait "$pid"; then
+          if wait "$pid"; then
+            :
+          else
             failed_workers=$((failed_workers + 1))
           fi
+          date +%s.%N > "$tmpd/$k.end"
+          k=$((k + 1))
         done
         # All workers of a round compress the same file with the same build, so
-        # their streams must be identical; a missing stream cannot be checked.
+        # their streams must be identical. A missing stream, or one that cannot
+        # be hashed, leaves the round without proof and makes it fail.
         nostream=0
+        nohash=0
         mixed=0
         chash="NA"
         for k in $(seq 0 $((n - 1))); do
           if [ -s "$tmpd/$k.bin" ]; then
-            h="$(hash_stream "$tmpd/$k.bin")" || h="NA"
+            if h="$(hash_stream "$tmpd/$k.bin")" && [ -n "$h" ]; then
+              :
+            else
+              h="NA"
+              nohash=$((nohash + 1))
+            fi
           else
             h="NA"
             nostream=$((nostream + 1))
@@ -264,34 +296,71 @@ for f in "${FILES[@]}"; do
         done
         # tr -d '\r': a python that writes CRLF to a pipe would leave a CR at the
         # end of the last field and make every round look failed.
-        read -r agg mn mx er < <(python3 - "$tmpd" "$n" "$((failed_workers + nostream + mixed))" <<'PY' | tr -d '\r'
-import glob
+        read -r agg mn mx er win ovl < <(python3 - "$tmpd" "$n" \
+          "$((failed_workers + nostream + nohash + mixed))" <<'PY' | tr -d '\r'
+import os
 import re
 import sys
 
 directory, n = sys.argv[1], int(sys.argv[2])
-errors = int(sys.argv[3])  # workers that failed, wrote no stream, or a different one
-rates = []
-for name in sorted(glob.glob(directory + "/*.out")):
-    text = open(name, errors="replace").read()
+errors = int(sys.argv[3])  # workers that failed, wrote no stream, wrote a different one, or could not be hashed
+# One inflate rate line per worker, printed by igzip_perf's perf_print():
+#   "... inflate-> runtime = N usecs, bandwidth W MB in T sec = R MB/s"
+RATE_RE = re.compile(r"inflate->.*?bandwidth \d+ MB in ([0-9.]+) sec = ([0-9.]+) MB/s")
+rates = []   # each worker's own MB/s
+starts = []  # start of a worker's timed window, taken as its end minus T
+ends = []    # end of a worker's timed window, taken as when wait() returned
+bytes_total = 0.0
+for k in range(n):
+    try:
+        with open(os.path.join(directory, "%d.out" % k), errors="replace") as fh:
+            text = fh.read()
+    except OSError:
+        text = ""
     if re.search(r"Error", text):
         errors += 1
-    # exactly one inflate rate line per stream; a timed deflate line also ends in "MB/s"
-    matches = re.findall(r"inflate->.*?= *([0-9.]+) MB/s", text)
+    matches = RATE_RE.findall(text)
     if len(matches) != 1:
         errors += 1
-    if matches:
-        rates.append(float(matches[-1]))
+    if not matches:
+        continue
+    secs, rate = float(matches[-1][0]), float(matches[-1][1])
+    rates.append(rate)
+    try:
+        with open(os.path.join(directory, "%d.end" % k)) as fh:
+            end = float(fh.read().strip())
+    except (OSError, ValueError):
+        errors += 1
+        continue
+    ends.append(end)
+    starts.append(end - secs)
+    bytes_total += rate * secs * 1e6
 if len(rates) != n:
     errors += 1
-if not rates:
-    print("NA NA NA %d" % errors)
+agg = win = ovl = "NA"
+if rates:
+    mn, mx = "%.2f" % min(rates), "%.2f" % max(rates)
+    window = max(ends) - min(starts) if ends else 0.0
+    if len(ends) == len(rates) and window > 0:
+        # Aggregate throughput is what the union of the timed windows delivered:
+        # total bytes decompressed divided by the union's length. Adding up the
+        # workers' MB/s instead would count windows that hardly overlap as if
+        # they had run concurrently.
+        agg = "%.2f" % (bytes_total / window / 1e6)
+        win = "%.3f" % window
+        longest = max(e - s for s, e in zip(starts, ends))
+        ovl = "%.2f" % (longest / window)
+        if longest / window < 0.8:
+            errors += 1  # too little overlap to call this an N-stream measurement
+    else:
+        errors += 1
 else:
-    print("%.2f %.2f %.2f %d" % (sum(rates), min(rates), max(rates), errors))
+    mn = mx = "NA"
+print("%s %s %s %d %s %s" % (agg, mn, mx, errors, win, ovl))
 PY
 )
-        printf '%s\t%s\t%s\trep%s\t%s\t%s\t%s\terr%s\t%s\n' \
-          "$f" "$ver" "$n" "$r" "$agg" "$mn" "$mx" "$er" "$chash" >> "$OUT/raw.log"
+        printf '%s\t%s\t%s\trep%s\t%s\t%s\t%s\terr%s\t%s\t%s\t%s\n' \
+          "$f" "$ver" "$n" "$r" "$agg" "$mn" "$mx" "$er" "$chash" "$win" "$ovl" >> "$OUT/raw.log"
         if [ "$er" != "0" ]; then
           echo "WARN: $ver streams=$n rep=$r file=$f err=$er" >&2
           FAIL=1
@@ -304,7 +373,7 @@ done
 
 # The arms must have inflated the same bytes, otherwise the ratio mixes up
 # compression-side differences with inflate.
-check_compressed_stream "$OUT/raw.log" 1 9
+check_compressed_stream "$OUT/raw.log" 1 9 8
 
 # The summarizer exits non-zero on unpaired reps; keep its verdict instead of
 # letting `set -e` abort the script before the final message.

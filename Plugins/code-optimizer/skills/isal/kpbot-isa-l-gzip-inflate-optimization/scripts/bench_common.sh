@@ -4,8 +4,9 @@
 # It is a library, not a program: do not run it on its own.
 #
 # Provided: die, need_value, find_igzip_perf, find_lib, libisal_loaded,
-# check_arm, check_igzip_args, hash_stream, check_compressed_stream,
-# cpu_in_list, check_cores. `need_value` calls the driver's own `usage`.
+# check_arm, check_igzip_args, check_duration, hash_stream,
+# check_compressed_stream, cpu_in_list, check_cores, is_self_check.
+# `need_value` calls the driver's own `usage`.
 # The driver runs under `set -euo pipefail`.
 
 die() {
@@ -99,35 +100,72 @@ check_igzip_args() {
 }
 
 hash_stream() {
-  # Print a hash of file $1 (sha256 when available). Returns 1 if it cannot.
+  # Print a hash of file $1 (sha256 when available). Returns 1 and prints
+  # nothing when the hash cannot be computed: the callers turn that into a
+  # failed run, so "could not hash" is never mistaken for "no stream".
+  local out
   if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" 2>/dev/null | awk '{print $1}'
+    out="$(sha256sum "$1")" || return 1
+    out="${out%%[[:space:]]*}"
   else
-    cksum "$1" 2>/dev/null | awk '{print $1"-"$2}'
+    out="$(cksum "$1")" || return 1
+    set -- $out
+    [ "$#" -ge 2 ] || return 1
+    out="$1-$2"
   fi
+  [ -n "$out" ] || return 1
+  printf '%s\n' "$out"
 }
 
 check_compressed_stream() {
-  # check_compressed_stream RAWLOG FILECOL HASHCOL
+  # check_compressed_stream RAWLOG FILECOL HASHCOL ERRCOL
   # Each arm compresses the input with its own build before inflating it. If
   # the two builds produced different compressed bytes, they inflated different
   # data and the ratio says nothing about inflate. So every row of one input
-  # file must carry one and the same hash. Rows with hash NA are ignored: a
-  # successful run that wrote no stream is already rejected by the driver.
+  # file must carry one and the same hash. A clean run whose hash is NA never
+  # happens (the driver fails such runs), and is refused here as well, so that
+  # this check cannot pass on rows it could not see.
   local bad f
-  bad="$(awk -F'\t' -v fc="$2" -v hc="$3" '$1 !~ /^#/ && $hc != "NA" {
-      if (!($fc in h)) h[$fc] = $hc
-      else if (h[$fc] != $hc) bad[$fc] = 1
-    } END { for (f in bad) print f }' "$1")"
+  bad="$(awk -F'\t' -v fc="$2" -v hc="$3" -v ec="$4" '$1 !~ /^#/ && NF > 0 {
+      if ($ec == "err0" && $hc == "NA") nohash[$fc] = 1
+      if ($hc != "NA") {
+        if (!($fc in h)) h[$fc] = $hc
+        else if (h[$fc] != $hc) bad[$fc] = 1
+      }
+    } END { for (f in bad) print "different", f; for (f in nohash) print "unhashed", f }' "$1")"
   if [ -n "$bad" ]; then
-    echo "ERROR: baseline and candidate produced different compressed bytes, so they inflated different data:" >&2
+    echo "ERROR: the two arms cannot be shown to have inflated the same bytes:" >&2
     while IFS= read -r f; do
-      if [ -n "$f" ]; then
-        echo "         $f" >&2
-      fi
+      case "$f" in
+        different*) echo "         baseline and candidate produced different compressed bytes: ${f#different }" >&2 ;;
+        unhashed*) echo "         the compressed stream of a successful run could not be hashed: ${f#unhashed }" >&2 ;;
+      esac
     done <<< "$bad"
     exit 4
   fi
+}
+
+check_duration() {
+  # igzip_perf reads -i with atoi(): "0.5" becomes 0 and skips inflate, "1.9"
+  # runs for 1 s while the log says 1.9. So only whole seconds are accepted.
+  case "$1" in
+    ''|*[!0-9]*)
+      die "--duration must be a whole number of seconds > 0 (igzip_perf parses -i with atoi: 0.5 would skip inflate, 1.9 would run 1 s); got '$1'"
+      ;;
+  esac
+  if [ "$1" -gt 0 ]; then
+    return 0
+  fi
+  die "--duration must be a whole number of seconds > 0; got '$1'"
+}
+
+is_self_check() {
+  # is_self_check ROOT_A ROOT_B: true when --baseline and --candidate name the
+  # same build tree. This is decided by the build roots the user passed, never
+  # by the library directories: two build trees whose .libs both link to one
+  # shared directory would otherwise pass as a self-check while a formal A/B
+  # compares one library with itself.
+  [ -n "$1" ] && [ -n "$2" ] && [ "$(readlink -f "$1")" = "$(readlink -f "$2")" ]
 }
 
 cpu_in_list() {

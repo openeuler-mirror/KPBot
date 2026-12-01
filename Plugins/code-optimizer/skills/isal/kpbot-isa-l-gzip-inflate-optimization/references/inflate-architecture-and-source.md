@@ -28,7 +28,7 @@
 - 溢出/续做：`type0_block_len`、`write_overflow_lits`、`write_overflow_len`、`copy_overflow_length`、`copy_overflow_distance`。
 - 流式临时区：`tmp_in_buffer`、`tmp_in_size`、`tmp_out_buffer`、`tmp_out_valid`、`tmp_out_processed`；`tmp_out_buffer` 大小约为 `2 * ISAL_DEF_HIST_SIZE + ISAL_LOOK_AHEAD`。
 
-`crc_flag` 取值：`ISAL_DEFLATE`（0，不做校验）、`ISAL_GZIP`、`ISAL_GZIP_NO_HDR`、`ISAL_ZLIB`、`ISAL_ZLIB_NO_HDR`、`ISAL_ZLIB_NO_HDR_VER`、`ISAL_GZIP_NO_HDR_VER`。带 `_NO_HDR` 表示不解析/不验证 wrapper header；带 `_NO_HDR_VER` 表示不验证 header 版本/校验。具体以目标版本头文件为准。
+`crc_flag` 取值：`ISAL_DEFLATE`（0，不做校验）、`ISAL_GZIP`、`ISAL_GZIP_NO_HDR`、`ISAL_ZLIB`、`ISAL_ZLIB_NO_HDR`、`ISAL_ZLIB_NO_HDR_VER`、`ISAL_GZIP_NO_HDR_VER`。两种 `_NO_HDR` 模式都跳过 wrapper 头部解析，区别在尾部：`_NO_HDR` 只计算并保存输出的校验值（`state->crc`），不校验 trailer；`_NO_HDR_VER` 还会校验紧跟在 deflate 数据之后的 trailer（gzip 为 CRC32 与总长度，zlib 为 Adler32）。stateless 路径见 `isal_inflate_stateless` 末尾的 `switch (state->crc_flag)`；具体以目标版本头文件和源码为准。
 
 常见返回码：
 
