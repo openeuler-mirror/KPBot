@@ -1,0 +1,1 @@
+{"case":"profile-dp-d100-n2","dirty_mb":100,"rounds":2,"bench_exit":0,"successful":2,"errors":0,"success_rate":1.000,"total_time_s":0.800,"throughput_snap_s":2.500,"snap_ms":{"min":380,"avg":400.000,"p50":400,"p95":420,"max":420},"create_ms":{"min":500,"avg":520.000,"p50":520,"p95":540,"max":540},"dirty_mb_measured":{"min":105.0,"avg":105.000,"p50":105.0,"p95":105.0,"max":105.0}}

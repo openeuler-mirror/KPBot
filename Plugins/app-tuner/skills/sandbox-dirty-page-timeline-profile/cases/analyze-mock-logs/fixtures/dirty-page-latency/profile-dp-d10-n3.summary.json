@@ -1,0 +1,1 @@
+{"case":"profile-dp-d10-n3","dirty_mb":10,"rounds":3,"bench_exit":0,"successful":3,"errors":0,"success_rate":1.000,"total_time_s":0.120,"throughput_snap_s":25.000,"snap_ms":{"min":38,"avg":40.000,"p50":40,"p95":42,"max":42},"create_ms":{"min":50,"avg":55.000,"p50":55,"p95":60,"max":60},"dirty_mb_measured":{"min":10.5,"avg":10.500,"p50":10.5,"p95":10.5,"max":10.5}}
