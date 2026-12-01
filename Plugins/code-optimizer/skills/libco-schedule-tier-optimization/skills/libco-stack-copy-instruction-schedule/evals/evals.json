@@ -1,0 +1,15 @@
+{
+  "skill_name": "libco-stack-copy-instruction-schedule",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "libco 的 NEON 块拷贝展开后没有变快，是否应该直接重排 load/store？",
+      "expected_output": "不要凭感觉重排。先用 perf/反汇编确认 load 延迟、依赖链或寄存器 spill 是瓶颈；有证据后再做 load-store 交错和寄存器分组，并用 cycles/instructions/cache miss 对比。不同微架构结论不同，测量无差异就不作为默认步骤。",
+      "expectations": [
+        "要求 PMU/反汇编证据",
+        "按 load-store 间距和寄存器分组实施",
+        "无差异时不作为默认步骤"
+      ]
+    }
+  ]
+}
