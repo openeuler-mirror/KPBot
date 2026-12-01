@@ -1,0 +1,47 @@
+# 用例：tier A —— isa-l-gzip-inflate-optimization 的脚本契约
+#
+# 实际执行并断言（python3 标准库）：
+#   summarize_inflate.py      中位数、配对比值、按语料与总体几何平均；
+#                             奇数轮次取中位数而非均值；err!=0 行给出告警但
+#                             退出码保持 0；仅支持制表符分隔；无数据行或缺少
+#                             baseline 版本时退出 1
+#   verify_dist_formula.py    无参数时 RESULT: PASS；--quiet；正确汇编表 30 项
+#                             通过；错误 base / 错误 extra-bit 数 / 29 项表
+#                             均退出 1；无 dist_scalar_lookup 时跳过并 PASS
+#
+# 仅结构检查（不编译、不运行，不能证明脚本可执行）：
+#   bench_inflate_ab.sh           shebang 在首行、set -euo pipefail、要求
+#                                 --baseline/--candidate、引用的汇总脚本存在
+#   bench_inflate_multistream.sh  shebang 在首行、set -euo pipefail
+#   两者引用的同级脚本均存在
+#
+# 另检查 SKILL.md frontmatter、路由到的 references/scripts 路径全部存在、
+# 不再指向本仓库不存在的 skill、CRC 内核工作指向同级 skill，以及
+# agents/openai.yaml 的 default_prompt。
+#
+# 运行（在技能根目录下）：
+#   bash cases/script-contract/run.sh
+#   # 产物 results/result.json；退出码 0 = 全部通过
+
+name: script-contract
+skill: isa-l-gzip-inflate-optimization
+tier: A
+
+entrypoint: ["bash", "cases/script-contract/run.sh"]
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: checks_failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: checks_ran
+    op: gte
+    expect: 38

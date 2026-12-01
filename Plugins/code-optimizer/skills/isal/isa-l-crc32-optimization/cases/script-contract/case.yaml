@@ -1,0 +1,41 @@
+# 用例：tier A —— isa-l-crc32-optimization 的脚本契约
+#
+# 实际执行并断言（python3 标准库）：
+#   summarize_crc.py  中位数、配对比值、按 (mode,func) 与总体几何平均；
+#                     奇数轮次取中位数而非均值；注释/空行/NA 行忽略；
+#                     无数据行或缺少 baseline 版本时退出 1；--out 与 stdout 一致。
+#
+# 仅结构检查（不编译、不运行，不能证明脚本可执行）：
+#   bench_crc_ab.sh   shebang 在首行、set -euo pipefail、引用的 crc_bench.c /
+#                     summarize_crc.py 存在
+#   crc_bench.c       声明 main()、引用三个 CRC32 公共 API
+#
+# 另检查 SKILL.md frontmatter、路由到的 references/scripts 路径全部存在、
+# 不再指向本仓库不存在的 skill，以及 agents/openai.yaml 的 default_prompt。
+#
+# 运行（在技能根目录下）：
+#   bash cases/script-contract/run.sh
+#   # 产物 results/result.json；退出码 0 = 全部通过
+
+name: script-contract
+skill: isa-l-crc32-optimization
+tier: A
+
+entrypoint: ["bash", "cases/script-contract/run.sh"]
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: checks_failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: checks_ran
+    op: gte
+    expect: 30

@@ -1,0 +1,3 @@
+display_name: ISA-L gzip 解压优化
+short_description: ISA-L igzip inflate 解码、拷贝、校验、基准与正确性门禁。
+default_prompt: 请使用 $isa-l-gzip-inflate-optimization 分析或优化 ISA-L igzip 解压实现。
