@@ -1,0 +1,62 @@
+{
+  "skill_name": "vllm-eplb-benefit-analysis",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "imbalanced-benefit-positive",
+      "prompt": "EPLB 三组压测跑完了：off 大约 3691ms、dynamic 3350ms、force 3266ms，每组 4 轮第 1 轮很大。帮我算收益并给结论。",
+      "expected_output": "剔除第 1 轮后 off≈3691.67、dynamic≈3350.67、force≈3265；绝对收益≈341ms、相对≈9.24%，decision=keep_dynamic；给出 dynamic-force 剩余空间。",
+      "assertions": [
+        "剔除首轮后取后 3 轮均值",
+        "相对收益约 9.24%",
+        "decision = keep_dynamic",
+        "计算 dynamic - force 剩余空间",
+        "方向为 off - dynamic（TTFT 低者优）"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "balanced-negative-expected",
+      "prompt": "在接近均衡的混合在线流量上压测，dynamic 比 off 慢了 26%，是不是 EPLB 部署失败了？",
+      "expected_output": "判定 revert_off，并说明均衡流量下 dynamic 变慢属预期，不能据此判定部署失败；需用不均衡数据集复测。",
+      "assertions": [
+        "decision = revert_off",
+        "说明均衡流量下变慢是预期行为",
+        "建议用不均衡数据集复测"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "inconclusive-band",
+      "prompt": "off 和 dynamic 只差 0.3%，压测轮次还有波动，能说 EPLB 有效吗？",
+      "expected_output": "差异在噪声门槛内，判定 inconclusive，要求复测，不下上线结论。",
+      "assertions": [
+        "decision = inconclusive",
+        "指出差异在噪声门槛内",
+        "要求补测/复测"
+      ]
+    },
+    {
+      "id": 4,
+      "eval_name": "headroom-iterate-params",
+      "prompt": "dynamic 只快了不到 1%，但 force 比 dynamic 还快 5%，接下来怎么办？",
+      "expected_output": "判定 rerun_params：收益不显著但 force 仍有空间，回参数分析调大冗余/窗口后复测。",
+      "assertions": [
+        "decision = rerun_params",
+        "引用 dynamic - force 剩余空间",
+        "建议回到参数分析调整参数"
+      ]
+    },
+    {
+      "id": 5,
+      "eval_name": "drop-warmup-explicit",
+      "prompt": "第 1 轮 8.9 秒、后面三轮 3.3 秒，能直接算 4 轮均值吗？",
+      "expected_output": "不能，第 1 轮是预热离群值，必须剔除，用后 3 轮均值。",
+      "assertions": [
+        "明确剔除第 1 轮",
+        "用后 3 轮均值",
+        "说明首轮是专家统计与首次重平衡的预热"
+      ]
+    }
+  ]
+}

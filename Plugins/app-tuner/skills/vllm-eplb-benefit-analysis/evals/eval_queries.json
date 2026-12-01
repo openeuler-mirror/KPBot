@@ -1,0 +1,23 @@
+{
+  "skill_name": "vllm-eplb-benefit-analysis",
+  "queries": [
+    {"id": "EQ-01", "prompt": "EPLB 到底有没有收益，off 和 dynamic 差多少", "should_trigger": true, "note": "收益计算"},
+    {"id": "EQ-02", "prompt": "off/dynamic/force 三组 TTFT 怎么对比，剩余空间怎么算", "should_trigger": true, "note": "三组判读"},
+    {"id": "EQ-03", "prompt": "压测第 1 轮 28 秒后面 3 秒，均值怎么算", "should_trigger": true, "note": "剔首轮"},
+    {"id": "EQ-04", "prompt": "在均衡流量上 dynamic 变慢了，正常吗要不要回退", "should_trigger": true, "note": "负收益"},
+    {"id": "EQ-05", "prompt": "EPLB 收益只有 0.3%，要不要保留 dynamic", "should_trigger": true, "note": "噪声门槛"},
+    {"id": "EQ-06", "prompt": "force 比 dynamic 还快，接下来调什么", "should_trigger": true, "note": "rerun_params"},
+    {"id": "EQ-07", "prompt": "帮我出一份 EPLB 收益报告，给最终结论", "should_trigger": true, "note": "报告"},
+    {"id": "EQ-08", "prompt": "relative benefit 是 (off-dynamic)/off 还是反过来", "should_trigger": true, "note": "口径"},
+    {"id": "EQ-09", "prompt": "帮我把模板切成 dynamic 并备份", "should_trigger": false, "note": "routes to deploy-validate"},
+    {"id": "EQ-10", "prompt": "冗余专家该给几个、window 设多少", "should_trigger": false, "note": "routes to parameter-analysis"},
+    {"id": "NQ-01", "prompt": "服务到底有没有专家负载不均衡", "should_trigger": false, "note": "vllm-eplb-analysis"},
+    {"id": "NQ-02", "prompt": "allreduce 慢查 RoCE 错包", "should_trigger": false, "note": "network"},
+    {"id": "NQ-03", "prompt": "模型精度掉了对比准确率", "should_trigger": false, "note": "precision"},
+    {"id": "NQ-04", "prompt": "vLLM 分词后端换 fastokens", "should_trigger": false, "note": "fastokens"},
+    {"id": "NQ-05", "prompt": "EP 拓扑设 8 还是 16", "should_trigger": false, "note": "EP 拓扑"},
+    {"id": "NQ-06", "prompt": "MoE router 为什么 top-8", "should_trigger": false, "note": "原理"},
+    {"id": "NQ-07", "prompt": "docker exec 后进程起不来", "should_trigger": false, "note": "shell"},
+    {"id": "NQ-08", "prompt": "抓一份 vLLM profiling", "should_trigger": false, "note": "profiling"}
+  ]
+}
