@@ -1,0 +1,98 @@
+{
+  "skill_name": "kv-service-test-verification",
+  "version": "1.0.0",
+  "notes": "基线验收与判定类评估；不实际执行压测，按素材中的脚本逻辑与实测记录回答。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "一轮 workloada 跑完后 summary.json 显示 valid=true，但我发现 READ 的 Return=OK 比 READ 的 Operations 少 3 次。能判有效吗？应该按哪些门禁项复核？不要执行命令。",
+      "expected_output": "不能直接采信。parse_run.py 的 return_errors 会把“Return=OK 数不等于该操作 Operations 数”写成 invalid_reasons 并令 valid=false；summary 若仍为 true，说明看到的不是同一轮/同一文件，必须按 run 目录复算：operations==expected_operations、每个操作 Return=OK==Operations、任何非 OK 返回为 0、runtime_ms>0、每个 jvm-<i>.exit 为 0、xbase-new.log 存在且不命中 ERROR/FATAL/AddressSanitizer/Segmentation fault/Check failed、monitor_mode ∈ {none,cpu-only}、baseline_eligible==true。任一条不满足即判 invalid，invalid_reasons 原样记录，不能靠重跑掩盖。",
+      "files": [
+        "references/validity-and-metrics.md"
+      ],
+      "expectations": [
+        "指出该现象与解析器门禁冲突，必须先复算而不是相信 summary.valid",
+        "列出操作数/Return=OK/非 OK 返回/runtime/退出码/日志签名等门禁项",
+        "强调 invalid_reasons 原样记录且不重跑掩盖",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "两个 JVM 各自输出一个 p99，本轮 p99 能不能直接取两者的算术平均？日志里该怎么合并？不要执行命令。",
+      "expected_output": "不能平均。要用 hdrhistogram 的逐桶计数行（[OP], value, count），把所有 JVM 的同操作直方图按 value 累加合并：merged[value]+=count，得到 total 与升序桶表；rank=max(1,ceil(total×p/100))，从最小桶向上累计计数，首次达到 rank 的桶值即该分位。输出 p50/p95/p99/p99.9（以及 p99.99）。YCSB 自带的 99thPercentile 汇总行不参与计算；各 JVM 操作数还可能因余数分配相差 1，加权不同，平均分位没有概率意义。",
+      "files": [
+        "references/validity-and-metrics.md"
+      ],
+      "expectations": [
+        "明确拒绝多 JVM 分位取平均",
+        "描述逐桶计数合并算法",
+        "给出 rank=max(1,ceil(total×p/100)) 的分位定义",
+        "说明 YCSB 汇总分位行被忽略、各 JVM 权重可能不同",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "同一配置五轮 formal 的吞吐 CV 是 0.208%；换一个提交后五轮均值从 145,830.072 升到 146,339.222 ops/s，CV 0.278%，相对 +0.349%，且两组分布仍有重叠。这个提升能写进配置记录当结论吗？不要执行命令。",
+      "expected_output": "不能写成提升结论。按素材判例，+0.349% 且两组分布重叠应判“性能基本持平”；0.349% 与五轮 CV 0.208%/0.278% 的噪声量级相当，属于噪声区。配置记录只记逐轮吞吐、均值、CV 与证据目录；因 benchmark 提交未记录，按禁止下结论清单只记录数字、结论标“待补证”（不得直接写“持平”或“提升”）；若要主张提升，需要加轮次或改同机同时窗交替复测，并保持版本三元组/配置元组/快照口径一致。",
+      "files": [
+        "references/ab-and-noise.md"
+      ],
+      "expectations": [
+        "引用 CV 0.208%/0.278% 的噪声参考",
+        "按分布重叠说明不写提升结论",
+        "说明 0.349% 与噪声量级相当",
+        "指出 benchmark 提交未记录，结论必须标“待补证”",
+        "给出追加轮次/交替复测等下一步",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "要把一次新的 brpc 提交结果写进配置记录并与旧基线对比，最少要记录哪些列和证据？给字段清单。不要执行命令。",
+      "expected_output": "一行配置记录 = 配置元组（7 字段 profile 串 + 传输方式 TCP/UDS + 非默认参数如 storage-rpc-batch-size）× 版本三元组（服务 XBase commit / 代理 brpc commit / benchmark commit，YCSB 版本单列）× N 轮结果（逐轮吞吐与均值、角色 CPU、合并口径分位、错误数） × CV（轮数足够，建议 ≥3 轮；素材只在五轮组给 CV） × 证据目录（每轮 results/runs/<run_id>/；profile/SPE/c2c 单列）。缺 benchmark commit 或 YCSB 版本要标“未记录”不能猜；报告里的数字必须能追到该目录的 summary.json（valid/invalid_reasons、metadata 的 21 个字段、run 目录内 conf 与日志）。",
+      "files": [
+        "references/artifact-contract.md"
+      ],
+      "expectations": [
+        "给出配置元组与版本三元组（含 benchmark 提交）",
+        "列出轮次/吞吐/CPU/分位/错误/CV 列",
+        "说明证据目录与 summary/metadata 字段",
+        "说明缺项标“未记录”且不猜",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "新机器用 2-14 split、workloadc、单 JVM，能不能直接拿 CONFIG_RECORD 里 4-12 workloada 的 123,466 ops/s 当基线，判断新版本有没有提升？不要执行命令。",
+      "expected_output": "不能。该数字是 4-12 2 64 4 4 8 4 + workloada + 指定 XBase/brpc 提交条件下的一次记录，轮次未注明；新机器的 split/绑核、workload、JVM 数、数据快照、机器与 NUMA 都不同，属于不同标定条件。正确做法：在新机器上用相同口径（版本三元组、profile 串、快照、JVM/线程数、target 与 HDR 参数一致）先跑 N 轮 formal 建立基线并算 CV，再做同口径 A/B；换机还要重核 XFS、governor=performance、RPS 与 XBASE_CPUS 无外部负载。",
+      "files": [
+        "references/ab-and-noise.md",
+        "references/baseline-protocol.md"
+      ],
+      "expectations": [
+        "拒绝跨条件套用旧数字",
+        "列出 split/workload/JVM/机器等标定条件差异",
+        "说明先在新环境建基线再同口径 A/B",
+        "提及预检与环境绑核要求",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "开跑前发现 XBase 用的 CPU 32-47 上还有别人的进程占 15% CPU，数据快照目录也缺了，JVM 环境也没确认。能不能先跑一轮 formal 看看效果？不要执行命令。",
+      "expected_output": "不能。协议是 preflight 先行：外部负载检查会命中“CPU 32-47 上非 kvrocks-proxy/datanode 且 pcpu>10%”并终止；缺快照时 restore_snapshot 失败会被 set -euo pipefail 终止，不会进入 warmup/formal；JVM 不可用（ycsb_java_home 解析失败）必须显式失败。正确顺序是先修复环境并重跑预检（start、post-warmup、post-perf 三次），再按新 run_id 执行；失败的旧轮与 invalid_reasons 保留，不做静默重跑或跳过恢复。",
+      "files": [
+        "references/baseline-protocol.md"
+      ],
+      "expectations": [
+        "引用外部负载 >10% 的预检门禁",
+        "说明缺快照会显式失败而不是跳过",
+        "说明 JVM 缺失要显式失败",
+        "强调不静默重跑、不先跑看看、保留证据",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    }
+  ]
+}
