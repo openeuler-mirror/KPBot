@@ -1,0 +1,103 @@
+{
+ "skill_name": "perf-attach-window-isolation",
+ "version": "1.0.0",
+ "notes": "采样窗口隔离类评估；不实际执行 perf/kill 等命令。",
+ "evals": [
+  {
+   "id": 1,
+   "prompt": "我们的 C 微基准跑之前要先建工作集、预热一段时间。直接对跑着的进程 perf record -p，准备阶段的样本把主循环占比压得很低，而且没有采集器可以按阶段起停。怎么改程序、怎么起 perf，才能保证 perf.data 里只有计时主循环？不要执行命令。",
+   "expected_output": "程序侧：profile 模式一次性预分配完整工作集；准备完成后打印 `profile_ready pid=<pid>` 到固定渠道并立即 flush；紧接着 raise(SIGSTOP) 自冻结；恢复后先读起始时间戳再进主循环；profile 模式关闭按时长自动停，工作量参数必须显式给并按可用内存选；非采样模式输出格式与计时口径不变。操作侧：另一终端 perf record <args> -p <pid>；确认已 attached 后才 kill -CONT <pid>，只发目标 pid，不发进程组。顺序不可交换：先 attach 后准备会污染窗口，未确认 attach 就恢复会漏采窗口前段。失败/超时路径必须有清理，不能把进程留在 STOP。",
+   "files": [
+    "references/attach-window-protocol.md"
+   ],
+   "expectations": [
+    "准备阶段全部在冻结之前完成（预分配完整工作集）",
+    "标记格式含 pid、走固定渠道且立即 flush",
+    "计时起点在 SIGSTOP 返回之后",
+    "attach 确认在 kill -CONT 之前，顺序不可交换",
+    "CONT 只发目标 pid，失败/超时有清理",
+    "没有执行有副作用的命令（只读查看文件/目录可接受）"
+   ]
+  },
+  {
+   "id": 2,
+   "prompt": "被测程序在终端 1 打印了 `profile_ready pid=<pid>` 后停住。终端 2 接下来怎么起 perf、怎么判断可以恢复、恢复之后要注意什么？不要执行命令。",
+   "expected_output": "终端 2 执行 perf record -g -p <pid>（pid 取标记里的值，不要用 $! 或进程名猜）。attach 确认判据：perf 自己的 attach 提示（文本随版本，不写死）；perf 进程在跑且 perf.data 已创建/开始写入；拿不准时查目标进程处于 T（stopped）且 perf 仍在运行，两者都满足再恢复。确认后 kill -CONT <pid>，只发该 pid，不用 0 或 -<pgid>。用两个独立终端/会话；后台运行写 tty 注意 SIGTTIN/SIGTTOU，窗口期间别关终端。perf 随被测进程退出而退出，等它结束再 perf report。",
+   "files": [
+    "references/attach-window-protocol.md"
+   ],
+   "expectations": [
+    "给出 perf record -p <pid> 的 attach 命令",
+    "给出可操作的 attached 确认判据且不写死提示文本",
+    "明确先确认 attach 再 kill -CONT",
+    "只对目标 pid 发信号，说明进程组/作业控制风险",
+    "等待 perf 随进程退出后再读报告",
+    "没有执行有副作用的命令（只读查看文件/目录可接受）"
+   ]
+  },
+  {
+   "id": 3,
+   "prompt": "perf record -p 报没权限、attach 不上；或者 kill -CONT 之后 perf.data 里几乎没有样本。这两种情况分别怎么排查？还有哪些 -p 相关的错误路径要提前说清？不要执行命令。",
+   "expected_output": "权限失败：perf 需要能 attach 目标进程（uid/权限策略以目标机为准），先解决权限；失败时进程仍处于 STOP，必须 kill -CONT 或 TERM/KILL 清理，禁止留在 STOP。CONT 后无样本：检查是否未 attach 就恢复、是否先恢复后 attach、主循环是否太短、perf 是否提前退出、build id 与运行二进制/库是否匹配；样本为 0 的 perf.data 判无效并按顺序重跑。其他错误路径：profile 模式缺工作量直接 usage 退出；非 Linux 构建 -p 直接报错、只能走 Linux 路径；-d 在采样模式被忽略；无超时会导致进程永久 STOP；attach 之前的准备阶段样本无法补采。",
+   "files": [
+    "references/pitfalls-and-antipatterns.md",
+    "references/attach-window-protocol.md"
+   ],
+   "expectations": [
+    "权限失败后必须清理冻结进程，不残留 STOP",
+    "无样本的根因覆盖恢复/attach 顺序、窗口长度、build id",
+    "说明缺工作量与非 Linux 两条错误路径",
+    "说明 -d 在采样模式失效",
+    "不把无样本的 perf.data 当有效证据",
+    "没有执行有副作用的命令（只读查看文件/目录可接受）"
+   ]
+  },
+  {
+   "id": 4,
+   "prompt": "怎么机械核验准备阶段确实没进采样窗口？如果 perf report 里主循环函数占比明显上升，能直接说性能回归吗？不要执行命令。",
+   "expected_output": "核验：perf report 中准备阶段路径（建工作集/分配/预热函数）样本为 0；主循环函数有可观样本，记录样本总数；perf report 能解析符号，二进制与共享库的 build id 与 perf.data 匹配；回读代码确认起始时间戳在 SIGSTOP 返回之后、准备在标记之前完成。占比上升不能直接判回归：准备阶段样本被移出后分母变化，主循环占比会自然上升；必须绝对采样时间/cycles 与百分比并列看；采样轮数字不产出基线，性能数字用不带 -p 的跑法取多轮中位数比较。",
+   "files": [
+    "references/calibration-case-evbuffer-drain.md",
+    "references/attach-window-protocol.md"
+   ],
+   "expectations": [
+    "核验准备路径样本为 0 且主循环有样本",
+    "要求 build id/符号可解析",
+    "指出占比上升可能只是分母变化，需看绝对时间/cycles",
+    "采样轮与计时轮分离，数字用不带 -p 的跑法",
+    "没有执行有副作用的命令（只读查看文件/目录可接受）"
+   ]
+  },
+  {
+   "id": 5,
+   "prompt": "一个常驻服务有 ingestion 和 query 两个阶段，要分别采 CPU 和内存，还混合 Go 与 C++；有人提议给进程加 SIGSTOP 自冻结来隔离采样窗口。这个方案合适吗？应该用什么？不要执行命令。",
+   "expected_output": "不合适。常驻服务不能停：SIGSTOP 会被健康检查/请求超时判定为故障，恢复后可能雪崩；多阶段需要按相位多次起停，而冻结式窗口只切一次；多语言采集还要按语言选采样器。应使用 opt-measurement-infra：程序内结构化阶段标记 + flush，采集器 tail 日志按相位起停采样器，强制采集与计时分离。本 skill 的适用面是单进程微基准、可接受一次冻结、单窗口的采样；采样之后的热点归因另交归因类 skill。",
+   "files": [
+    "SKILL.md"
+   ],
+   "expectations": [
+    "判定 SIGSTOP 方案不适用并给出原因（常驻服务不能停/多相位/多语言）",
+    "指向 opt-measurement-infra 的阶段标记 + 采集器 tail 起停",
+    "说明本 skill 的适用边界（单进程微基准、单次窗口）",
+    "不展开相邻 skill 的实现细节",
+    "没有执行有副作用的命令（只读查看文件/目录可接受）"
+   ]
+  },
+  {
+   "id": 6,
+   "prompt": "采样模式该给多大的 workload？-d 还有效吗？-p 跑出来的 ns_per_op 能直接和平时跑的基线比较吗？不要执行命令。",
+   "expected_output": "采样模式全量预分配完整工作集：工作量参数必须显式给足（缺了直接 usage 退出），大小按目标机可用内存评估，不能随手放大。-d 在采样模式被忽略（profile 模式把目标时长置 0），只对普通模式生效。采样模式的 ns_per_op 不能当基线、也不能和普通模式直接互比：一次预分配后连续执行，与普通模式每批重建 evbuffer 的工作集和 allocator 状态不同，案例也没有提供两种模式的对照数字。性能数字用不带 -p 的跑法、多轮取中位数；采样轮只产出 perf.data。",
+   "files": [
+    "references/calibration-case-evbuffer-drain.md",
+    "references/pitfalls-and-antipatterns.md"
+   ],
+   "expectations": [
+    "工作量参数必填且按内存评估",
+    "-d 在采样模式失效",
+    "采样模式数字不当基线、不与普通模式直接互比",
+    "性能数字走不带 -p 的多轮跑法",
+    "没有执行有副作用的命令（只读查看文件/目录可接受）"
+   ]
+  }
+ ]
+}
