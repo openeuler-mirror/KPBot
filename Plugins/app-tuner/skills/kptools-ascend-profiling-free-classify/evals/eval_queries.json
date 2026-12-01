@@ -1,0 +1,90 @@
+{
+  "skill_name": "kptools-ascend-profiling-free-classify",
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger",
+  "queries": [
+    {
+      "id": "EQ-01",
+      "prompt": "把这些 Free 窗口按 下发/通信/H2D/AICPU 分一下类",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-02",
+      "prompt": "每类 Free 的占比和时长是多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-03",
+      "prompt": "最大的空闲瓶颈是下发还是通信",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-04",
+      "prompt": "Free 归类汇总、Pareto 和 Top-N 窗口",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-05",
+      "prompt": "else 里都是些什么原因，host_busy 占多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-06",
+      "prompt": "按五类口径统计这份 trace 的空闲时间构成",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-07",
+      "prompt": "空闲窗口里 AICPU 和 H2D 各占多少",
+      "should_trigger": true
+    },
+    {
+      "id": "EQ-08",
+      "prompt": "帮我分析通信等待的 wait/transit/sync 构成和 rank skew",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-comm-bottleneck (T5-8; same-batch PR, 合入前用 kptools-ascend-profiling-analysis 承接)"
+    },
+    {
+      "id": "EQ-09",
+      "prompt": "看 H2D 拷贝方向、带宽和与计算的重叠率",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-h2d-d2h (T5-9)"
+    },
+    {
+      "id": "EQ-10",
+      "prompt": "下发延迟 p50/p95/p99 和阻塞点在哪里",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-host-dispatch (T5-10)"
+    },
+    {
+      "id": "EQ-11",
+      "prompt": "AICPU 算子的 fallback 原因和 shape/dtype 分析",
+      "should_trigger": false,
+      "note": "out of scope for T5-4; no AICPU-bottleneck skill in master (use kptools-ascend-profiling-analysis)"
+    },
+    {
+      "id": "EQ-12",
+      "prompt": "Free 窗口的直方图、周期性、自相关和聚类",
+      "should_trigger": false,
+      "note": "out of scope for T5-4; no free-window-stats skill in master (use kptools-ascend-profiling-analysis)"
+    },
+    {
+      "id": "EQ-13",
+      "prompt": "先给我这份 trace 的 Free 窗口列表",
+      "should_trigger": false,
+      "note": "out of scope for T5-4; no free-windows skill in master (use kptools-ascend-profiling-analysis)"
+    },
+    {
+      "id": "EQ-14",
+      "prompt": "这些空白 Free 是采样缺口还是时钟偏移",
+      "should_trigger": false,
+      "note": "out of scope for T5-4; no blank-free skill in master (use kptools-ascend-profiling-analysis)"
+    },
+    {
+      "id": "EQ-15",
+      "prompt": "优化前后两份 trace 的 Free 五类占比对比",
+      "should_trigger": false,
+      "note": "routes to kptools-ascend-profiling-compare-hub"
+    }
+  ]
+}
