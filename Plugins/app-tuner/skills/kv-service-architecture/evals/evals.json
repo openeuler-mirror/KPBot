@@ -1,0 +1,83 @@
+{
+  "skill_name": "kv-service-architecture",
+  "version": "1.0.0",
+  "notes": "架构知识库评估：只考核结构、职责、判据与数字口径，不执行构建/采集/压测/优化；数值均需带条件。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "XBase 的 kvrocks-proxy 和 kvrocks-datanode 各自负责什么？proxy 里 event worker 和 brpc worker 如何分工？不要执行命令。",
+      "expected_output": "双角色：proxy 负责客户端连接、RESP 解析、命令分发、经 brpc 请求 datanode、编码回复，不持有数据；datanode 负责执行 Redis 命令、读写 RocksDB 与持久化，是唯一数据持有者。proxy 内部：event worker（pthread+libevent，数量=workers）承担前端读/解析/分发/回写，同连接状态只在其所属 worker 上变化；brpc_wkr（bthread，数量=proxy-brpc-num-threads）只做 proxy↔datanode 传输。请求路径在 Worker 线程内联完成（OnRead→parse→DispatchProxyCommandAsync→RequestAsync→CallMethod→writev），响应经 WorkerCompletionQueue 的 eventfd 回到原 Worker 再 Reply。标定中 4 核上有 8 个活跃线程（4 worker+4 brpc_wkr），worker 约占 230% 单核容量，brpc_wkr 的 %wait 58.72–68.08% 是被挤占而非自身瓶颈。",
+      "files": [
+        "references/roles-and-request-path.md"
+      ],
+      "expectations": [
+        "区分 proxy 无状态与 datanode 有状态",
+        "说清 event worker 与 brpc worker 的职责边界",
+        "给出请求与响应两条路径及跨线程交接点",
+        "说明 %wait 高不等于 brpc 瓶颈",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "一轮 4-12 压测里 proxy 4 核 idle 约 5%、sys 高于 usr，datanode 12 核 idle 约 21%，brpc worker %wait 约 60%。怎么判定瓶颈在哪一层？不要执行命令。",
+      "expected_output": "按门禁顺序判：G0 先确认 YCSB 不占 XBase CPU 且 32-47 无外部进程。G1 proxy 先饱和：4 核 idle 4.65–5.14% 已接近打满，且逐核 sys 45.11–47.57% ≥ usr 40.42–43.10%，进程 sys 占 CPU 53%。G2 proxy 内部：worker 的 sys 约为 usr 的 1.6 倍（35.21–35.87 vs 21.58–22.14），%wait 约 28%。G3 datanode 仍有余量：idle 20.19–23.95%，util 77–80%，不要先动引擎。G4 brpc_wkr 的 %wait 58.72–68.08% 而 %CPU 23.77–33.77%，判为被 worker 挤占，仅其 %CPU 接近 worker 时另案。G5 可选看全态 IPC 1.263、Back-End Bound 71.228%、内核 Memory Bound 78.749% > 用户态 65.824%。结论：proxy 的 event worker 前端饱和，瓶颈不在 datanode 也不在 brpc 线程自身。",
+      "files": [
+        "references/bottleneck-layering.md"
+      ],
+      "expectations": [
+        "按 L0→L1→L2 顺序排除",
+        "引用 proxy idle/sys/usr 与 datanode idle 的具体判据",
+        "正确解释 %wait 语义",
+        "结论落在 event worker 前端而非 brpc 或 datanode",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "配置行“4-12 2 64 4 4 8 4”每个字段是什么意思？proxy 连 datanode 用 TCP 还是 UDS，切 UDS 要改哪两处？不要执行命令。",
+      "expected_output": "7 字段格式为 SPLIT JVMS THREADS PROXY_W PROXY_BRPC CORE DN_BRPC：CPU 32-47 上 proxy 4 核、datanode 12 核；JVM×threads=2×64（2 个 JVM、64 线程）；workers=4、proxy-brpc-num-threads=4；datanode core-threads=8、datanode-brpc-num-threads=4。传输由两份配置共同决定且代码不区分 TCP/UDS：datanode 的 bind 决定监听 endpoint，proxy 的 storage-backend-addrs 决定连接 endpoint，两者必须成对。默认 TCP：bind 127.0.0.1 + storage-backend-addrs 127.0.0.1:7667；UDS：bind unix:/tmp/xbase-datanode.sock + storage-backend-addrs 同值。改完 grep 两处核对，并注意结果目录保存的是当轮配置；只改一端会连不上。当前实现每次只监听 bind 指定的一个 endpoint，UDS listener 正常停止时清理 socket 文件。",
+      "files": [
+        "references/config-and-capacity.md"
+      ],
+      "expectations": [
+        "逐字段解释 7 字段配置",
+        "说明 TCP/UDS 由 bind 与 storage-backend-addrs 成对决定",
+        "给出两处修改的具体取值",
+        "强调只改一端会连不上",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "为什么 proxy 做协议透传而不重写 RESP 协议？这个取舍的代价是什么？哪些优化属于用户态、配置层和架构级？不要执行命令。",
+      "expected_output": "硬约束是 Redis 命令的外部功能、返回值、错误、超时与顺序语义不变且不改变命令协议，所以 proxy 只解析 RESP、编码为 brpc RedisRequest 转发、再把回复编码成 RESP，数据结构与语义由 datanode 解释。代价是一次 GET 在 proxy 侧发生 4 次转换（解码客户端 RESP、编码 brpc RedisRequest、解码 brpc 响应、编码 RESP 回复，共 2 次 RESP + 2 次 brpc；datanode 侧对应 1 次 brpc 解码 + 1 次 brpc 编码），且 Channel→IssueRPC→Write→writev 路径在 Worker CPU 中占 15.70%。分层：用户态代码（消除 epoll_ctl、改 UDS、worker 内 batch=8、HGETALL 回复缓存）；brpc 源码（IOBuf move、写路径快路径、pipeline ring buffer、completion handle）；配置层（线程数、CPU split、传输 endpoint、batch size）；架构级（共享内存 D7、自定义二进制协议 D6、跨线程直接回调 D1）——后三者均未实施或仅分析，D7 的 3-5× 是预期值未验证。",
+      "files": [
+        "references/tradeoffs-and-pitfalls.md"
+      ],
+      "expectations": [
+        "给出语义不变的硬约束",
+        "量化透传代价（4 次转换 = 2 RESP + 2 brpc、writev 占比）",
+        "把优化按用户态/brpc/配置/架构四层归类",
+        "明确 D6/D7 未实施，3-5× 是预期值",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "有文档说 UDS 相对 TCP 提升 9.6%，还有说 brpc 优化后提升 28%，这些数字能直接引用吗？换到跨机多 datanode 环境要注意什么？不要执行命令。",
+      "expected_output": "必须先看条件：9.6% 来自同一 commit（5fc162c）下三轮 formal，是单机 proxy/datanode 同机的 UDS 相对两轮 TCP 平均值（129,459.143）的结果，跨机不成立；28.2694% 是 592df063/0d0863d6 → 592df063/da5844b5 的特定轮次对比，不是“brpc 优化”的通用结论。数字不可跨轮拼接，且同一 07-25 profile 目录在 CONFIG_RECORD 记 123,466、在 proxy-bottleneck-analysis 记 125,116，引用要带来源。跨机多 datanode：UDS 失效；HGETALL 回复缓存只验证单 datanode 的 HGETALL/HMSET，无分布式一致性，多 datanode 必须保证 key 单主并在迁移/故障切换时清理缓存，副本读与其他写路径未覆盖；YCSB 只校验返回状态不校验值新鲜度。结论外推前需重做基线与验证。",
+      "files": [
+        "references/config-and-capacity.md",
+        "references/tradeoffs-and-pitfalls.md"
+      ],
+      "expectations": [
+        "指出 9.6% 的单机 UDS 前提",
+        "指出 28% 的版本区间与轮次条件",
+        "点明同一 profile 目录两处数字冲突",
+        "列出多 datanode 的一致性边界",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    }
+  ]
+}
