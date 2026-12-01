@@ -1,0 +1,93 @@
+{
+  "skill_name": "opt-experiment-spec",
+  "version": "1.0.0",
+  "notes": "文档模板类评估：全部为写作与判据类问答，不执行命令、不读写被测项目。files 指向本 skill 的 references。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我要在 Kunpeng 950 上给一个热点函数做实验，但还没想清楚怎么定义成功。先帮我写出 spec 的骨架和 Goal 应该怎么写。不要执行命令。",
+      "expected_output": "给出九节骨架且顺序固定：Goal / Scope and invariants / Evidence / Branch and synchronization model / Measurement protocol / Correctness protocol / Optimization cycle / Failure handling / 二阶段触发条件。Goal 必须含四要素：数值 + 比较方向 + 样本数 + 统计量（如 median < X ns/op、至少七次运行、中位数为主判据）。说明判据只可收紧不可放宽，改判据要另起 cycle 并重跑 RED。证据数字必须带条件（机器/构建/命令/轮次），预测要单独标注待验证，不得混入结论。给出绝对目标与相对目标两种口径示例，并强调口径写死后跨 cycle 不漂移。不写实现代码，只给骨架、填写规则与示例。",
+      "files": [
+        "references/spec-template.md"
+      ],
+      "expectations": [
+        "给出九节骨架且节名与顺序固定",
+        "Goal 含数值/比较方向/样本数/统计量四要素",
+        "说明判据只可收紧、改判据要重跑 RED",
+        "强调数字带条件且预测标待验证"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "把上面的 spec 落成一份 plan：需要哪些 Task、Global Constraints 写哪几类、每一步是什么格式？不要执行命令。",
+      "expected_output": "plan 以头部三行 Goal / Architecture / Tech Stack 开头，接 Global Constraints（六类：目标阈值、构建口径、不变量、禁改文件、实验文档隔离、集成条件），再接 Task。Task 顺序为测试或 RED 覆盖 → 最小实现 → 目标机验证 → 集成或拒绝。每个 Step 三件套：`- [ ]` 复选框、可复制命令、`Expected:` 期望输出；RED 步的 Expected 要写明失败形态（数值、用例名、退出码）。Task 需有 Files（Modify/Test/Server artifact）与 Interfaces（Consumes/Produces）。以 Final result 收尾：accept/reject/blocked、证据清单、稳定线状态、下一轮入口；禁止用 merge 把实验分支连同文档一起带进稳定线。",
+      "files": [
+        "references/plan-template.md"
+      ],
+      "expectations": [
+        "头部三行与 Global Constraints 六类齐全",
+        "Task 顺序为测试/RED→实现→目标机验证→集成",
+        "每步三件套：复选框+命令+Expected",
+        "有 Final result 收尾与拒绝路径"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "同事给我一份 plan，说可以直接开工。我怎么机械判断它够不够格？给我一份可执行的检查清单，不要执行命令。",
+      "expected_output": "给出可执行的检查表而不是笼统建议。spec 侧至少查：九节计数、不可判定措辞（grep -nE '尽量|合理|适当|明显|注意性能' 应无输出）、数字是否带条件、不变量是否可对应代码/测试、预测是否标待验证、二阶段是否为 AND 条件且要求重采 profile。plan 侧至少查：Goal/Architecture/Tech Stack 三行、Global Constraints ≥5 条且可核对、Task 数与 Files/Interfaces 数相等、每步有 Expected（给 awk 单行检查）、RED 步在实现步之前、拒绝路径存在、docs 禁合入写在约束里、artifacts 按 cycle 分目录、行尾空格/制表符/BOM 无输出。任一条不通过不得开工。",
+      "files": [
+        "references/fill-checklist-and-failure-paths.md"
+      ],
+      "expectations": [
+        "给出可执行的 grep/awk 检查命令",
+        "覆盖每步 Expected 与 RED 在实现之前",
+        "覆盖文档禁合入与拒绝路径检查",
+        "明确任一条不过就不得开工"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "实验做完被接受了，我把 docs/ 下的设计文档和 plan 跟代码一起 squash 成一个提交合进 dev，可以吗？另外这跟 opt-acceptance-gate 是什么关系？不要执行命令。",
+      "expected_output": "不可以。实验文档是一次性实验产物，只能留在实验分支；Global Constraints 里必须显式写 'Do not commit any files under docs/' 或 'Do not merge experimental documentation into dev'。集成方式是只 cherry-pick production/test 那一个提交，文档提交留在分支上；拒绝时稳定线不动、保留分支与 artifacts、且不在失败分支上叠加第二个改动。分工上，本 skill 只产实验前文档与判据；accept/reject 判定属于 opt-acceptance-gate（独立 PR 待合入；未合入时按门禁口径自行落三态并注明待复核），文档里写了门禁不等于门禁已通过。",
+      "files": [
+        "references/plan-template.md"
+      ],
+      "expectations": [
+        "明确实验文档不得合入稳定线",
+        "集成只用 cherry-pick 带 production/test 提交",
+        "指出 accept/reject 判定属于 opt-acceptance-gate（独立 PR 待合入）",
+        "说明拒绝时稳定线与分支的处理"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "上一轮实验用 median + bootstrap 95% CI 判 5% 提升，这一轮能不能直接用 11 个样本的算术平均判 2%？两轮数字能直接相减吗？噪声区结果算不算小幅收益？不要执行命令。",
+      "expected_output": "统计口径必须在 spec 里写死并跨 cycle 固定；换口径等于换门禁，必须显式记录并重跑 RED。median 与 arithmetic mean 都可以用，但要各自声明统计量、样本数、置信区间口径；两轮口径不同的数字不能直接相减或互相解释。噪声区、混向、离散度大只能判定为不可判，不是胜利，也不能解释成小幅收益；动作是加样本、换安静 CPU 或换时间窗。guard 观察到接近阈值时应升样本（如从 7 升到 15）再判定。",
+      "files": [
+        "references/calibration-cases.md",
+        "references/fill-checklist-and-failure-paths.md"
+      ],
+      "expectations": [
+        "指出两轮口径不同的数字不能直接相减",
+        "换口径等于换门禁，需重跑 RED 并记录",
+        "明确噪声=不可判，不是收益",
+        "给出加样本/换 CPU/换时间窗的动作"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "第一阶段的功能测试和因果验证都过了，但主指标没到门禁。我能直接用第一阶段之前采的火焰图来设计第二阶段的热路径优化吗？不要执行命令。",
+      "expected_output": "不能。二阶段触发是 AND 条件：第一阶段功能测试全部通过，且因果验证符合预期，且默认环境下主指标仍未达标，三条同时满足才启动。启动前置是重新采集阶段一之后的 profile；禁止用阶段一之前的热点比例推导阶段二方案，因为第一阶段会改变分配器、内核释放和元数据缓存等成本项的相对比例。阶段二必须保留通用 fallback，并重新验证 cleanup、pinned、multicast、multi-thread 等语义。三条不全满足则不进入二阶段，回到失败路径：reject 或关闭该方向，稳定线不动。",
+      "files": [
+        "references/spec-template.md",
+        "references/fill-checklist-and-failure-paths.md"
+      ],
+      "expectations": [
+        "给出二阶段三项 AND 触发条件",
+        "强调必须重采 profile、禁止复用旧热点比例",
+        "说明阶段二需保留 fallback 并重验语义",
+        "条件不全时走拒绝/关闭方向"
+      ]
+    }
+  ]
+}
