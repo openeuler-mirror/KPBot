@@ -6,15 +6,15 @@ Intel ISA-L（Intel Intelligent Storage Acceleration Library）及其衍生实�
 
 | Skill | 职责 |
 |---|---|
-| [`isa-l-crc32-optimization`](isa-l-crc32-optimization/SKILL.md) | ISA-L CRC32（`crc32_ieee` / `crc32_gzip_refl` / `crc32_iscsi`）内核与分派优化：x86_64 PCLMUL 与 AArch64 PMULL/CRC32/SVE2 多流折叠内核、运行时分派、逐长度选核、缓存冷热口径、基准矩阵与位级正确性门禁 |
-| [`isa-l-gzip-inflate-optimization`](isa-l-gzip-inflate-optimization/SKILL.md) | ISA-L igzip inflate（gzip/zlib/raw deflate 解压）流程优化：`isal_inflate` / `isal_inflate_stateless` 状态机、Huffman 解码、stored block、匹配拷贝、校验和调用点、流式缓冲与运行时分派；语料矩阵、ABBA 口径与逐字节正确性门禁 |
+| [`kpbot-isa-l-crc32-optimization`](kpbot-isa-l-crc32-optimization/SKILL.md) | ISA-L CRC32（`crc32_ieee` / `crc32_gzip_refl` / `crc32_iscsi`）内核与分派优化：x86_64 PCLMUL 与 AArch64 PMULL/CRC32/SVE2 多流折叠内核、运行时分派、逐长度选核、缓存冷热口径、基准矩阵与位级正确性门禁 |
+| [`kpbot-isa-l-gzip-inflate-optimization`](kpbot-isa-l-gzip-inflate-optimization/SKILL.md) | ISA-L igzip inflate（gzip/zlib/raw deflate 解压）流程优化：`isal_inflate` / `isal_inflate_stateless` 状态机、Huffman 解码、stored block、匹配拷贝、校验和调用点、流式缓冲与运行时分派；语料矩阵、ABBA 口径与逐字节正确性门禁 |
 
 成员表随串行提交更新；未出现的 skill 尚未提交。
 
 ## 域内边界
 
-- CRC32 内核本身的优化（PCLMUL/PMULL/CRC 指令/多流折叠）归 `isa-l-crc32-optimization`。
-- igzip inflate 流程中的校验和调用点、stored block 与拷贝融合归 `isa-l-gzip-inflate-optimization`；该 skill 不修改 CRC 内核。
+- CRC32 内核本身的优化（PCLMUL/PMULL/CRC 指令/多流折叠）归 `kpbot-isa-l-crc32-optimization`。
+- igzip inflate 流程中的校验和调用点、stored block 与拷贝融合归 `kpbot-isa-l-gzip-inflate-optimization`；该 skill 不修改 CRC 内核。
 - 两个成员互不依赖；上面两条边界在各自的 `SKILL.md` 中同样写明，修改时需同步。
 
 ## 目录约定

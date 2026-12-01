@@ -1,0 +1,65 @@
+# 用例：tier A —— kpbot-isa-l-gzip-inflate-optimization 的脚本契约
+#
+# 实际执行并断言（python3 标准库）：
+#   summarize_inflate.py      中位数、配对比值、按语料与总体几何平均；
+#                             奇数轮次取中位数而非均值；err!=0 的行即使带数字也不
+#                             进入统计并给出告警；各版本轮次不完全配对时默认退出 1
+#                             （--allow-unpaired 仅告警）；某版本没有任何有效样本时
+#                             退出 1；仅支持制表符分隔；无数据行或缺少 baseline 退出 1
+#   verify_dist_formula.py    无参数时 RESULT: PASS；--quiet；正确汇编表 30 项通过
+#                             （每行 4 个或 8 个 .byte、十进制写法都行）；逐项比对出
+#                             差异才退出 1；29/31 项、.hword/.word 布局、.align 夹在
+#                             表中、文件不可读或没有标签都退出 2（不算通过），
+#                             --allow-missing-table 可把“没有标签”降级为跳过
+#   bench_inflate_multistream.sh 内嵌的两段 python（逐流速率解析、汇总）
+#                             从 heredoc 中抽出后真实执行：只认 inflate-> 的速率行、
+#                             每路恰好一行、deflate 行不会被当成 inflate、driver 传入的
+#                             worker 失败数计入错误、聚合/最小/最大、err!=0 行排除、
+#                             配对完整性、每流吞吐与扩展效率列、末列压缩流哈希被忽略、
+#                             表头与注释容忍
+#
+# 仅结构检查（不编译、不运行，不能证明脚本可执行）：
+#   bench_inflate_ab.sh           shebang 在首行、set -euo pipefail、要求
+#                                 --baseline/--candidate、输出含 Error 或多于一行速率
+#                                 的运行记为失败、用 -o 保留压缩流并在汇总前比较两臂
+#                                 哈希、--duration<=0 前置拒绝、汇总阶段读取
+#                                 PIPESTATUS[0]、透传 --allow-unpaired
+#   bench_inflate_multistream.sh  同上，另要求逐个 wait 每个 PID 并统计失败数、
+#                                 经 check_cores 校验 CPU 列表
+#   bench_common.sh               提供被 source 的全部函数；拒绝 --igzip-args 中的
+#                                 -c/-i/-o
+#   两个驱动引用的同级脚本均存在
+#
+# 另检查 SKILL.md frontmatter（kpbot- 前缀的 id 与目录名一致）与路由路径、
+# agents/openai.yaml 的 interface 结构、全部发布文件无行尾空白且以换行结尾、
+# 不含来源项目的仓库名/分支/commit/人名/机型，以及检视指出的内容错误不再出现
+# （不存在的 inflate_stream / crc_out、-d 0 的“跳过”说法、58 与 57 不一致）。
+#
+# 局限：三个 shell 驱动的 bash 控制流没有在本用例中执行，只做了结构检查。
+#
+# 运行（在技能根目录下）：
+#   bash cases/script-contract/run.sh
+#   # 产物 results/result.json；退出码 0 = 全部通过
+
+name: script-contract
+skill: kpbot-isa-l-gzip-inflate-optimization
+tier: A
+
+entrypoint: ["bash", "cases/script-contract/run.sh"]
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: checks_failures
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: checks_ran
+    op: gte
+    expect: 110
