@@ -29,12 +29,8 @@ pipeline.object-reuse are set per cell in the config file Flink actually reads
 afterwards — also on failure or interrupt. A backup is published atomically
 (same-directory temporary, then renamed in), created 0600 (never world-readable
 during the copy, whatever the umask) and given the original's own permission
-bits before the rename. A kernel flock on the lock file beside each conf keeps
-every member of the family off the same conf pair for the whole swap window:
-<conf>.flink-velox-bench.lock carries no skill name, so performance-verify /
-nexmark-join / -agg / -expr / -rank and this engine all flock the very same
-file. A restore only counts when the conf reads back byte-identical, with the
-original's uid/gid chowned back.
+bits before the rename. A restore only counts when the conf reads back
+byte-identical, with the original's uid/gid chowned back.
 
 Evidence lands in <project>/e2e/perf/bench/ (qNN.p<P>.r0.out, r1 with
 --object-reuse, and *.submit.log, refreshed in place). Every evidence path and
@@ -44,13 +40,20 @@ anywhere refuses — the kernel resolves links before ..), the fully resolved
 target must sit inside the resolved project directory, a non-regular file is
 never opened, and the write opens the resolved path with O_NOFOLLOW. A cell
 whose runner times out or is interrupted (SIGINT/SIGTERM) has its whole process
-group killed, drops the runner's partial output as its *.submit.log and has
-its cluster job cancelled best-effort over REST — exactly the jid the runner's
-own output named, via the Flink 1.19 termination call (PATCH /jobs/<jid>
-?mode=cancel). Without a receipt jid nothing is cancelled and the detail says
-so (a time window would collect other users' jobs on a shared cluster). Rows
-off the calibre are marked not comparable; the interpretation stays with the
-reader.
+group killed, drops what the runner printed before that as its *.submit.log
+and has its cluster job cancelled best-effort over REST — exactly the jid the
+runner's own output named, via the Flink 1.19 termination call (PATCH
+/jobs/<jid>?mode=cancel). Without a receipt jid nothing is cancelled and the
+detail says so (a time window would collect other users' jobs on a shared
+cluster). Rows off the calibre are marked not comparable; the interpretation
+stays with the reader.
+
+The run lock is a kernel flock on <conf>.flink-velox-bench.lock beside each
+conf, held until the restore is verified. That name is the one the agg / expr /
+rank category skills flock too, so this engine and those three keep one another
+off the conf pair; performance-verify (.flink-velox-perf.lock) and nexmark-join
+(.flink-velox-join.lock) still flock names of their own and do not arbitrate
+against this engine — a gap of the family, stated as found, not papered over.
 
 The 1.19 entry contract is enforced before anything is touched: the version is
 read off the flink-dist jar's file name in $FLINK_HOME/lib and an unsupported
@@ -98,10 +101,11 @@ CONF_FILES = ('flink-conf.yaml', 'config.yaml')  # Flink 1.19 reads flink-conf.y
 GLUTEN_JARS = ('gluten', 'velox')  # a jar whose name carries one of these means the GlutenFlink side
 REST_KEYS = ('rest.address', 'rest.port')
 BACKUP_SUFFIX = '.flink-nexmark-bench.bak'
-# The run lock is the one family-wide lock beside each conf: its name carries no
-# skill name, so flink-velox-performance-verify / nexmark-join / nexmark-agg /
-# nexmark-expr / nexmark-rank and this engine all flock the very same file —
-# whichever holds it keeps every other off the conf pair.
+# The run lock beside each conf: its name carries no skill name and is the one
+# the agg / expr / rank category skills flock too, so this engine and those
+# three keep one another off the conf pair. performance-verify and nexmark-join
+# flock names of their own (.flink-velox-perf.lock / .flink-velox-join.lock) and
+# do not arbitrate against this engine.
 LOCK_SUFFIX = '.flink-velox-bench.lock'
 RESULTS_BANNER = 'Nexmark Results'
 DEFAULT_PARALLELISM = (1, 4, 8, 16)
@@ -523,10 +527,10 @@ def sibling_backups(path):
 def take_lock(path, changes):
     """The run lock beside a conf for the whole leftover-repair + swap + restore
     window: a kernel flock on the lock file (LOCK_EX|LOCK_NB, the fd held until
-    the restore is verified). The lock file is the family-wide one — every
-    benchmark-family member flocks the same <conf>.flink-velox-bench.lock, so a
-    member holding it keeps every other member off the conf pair, not just a
-    second run of this skill. Kernel arbitration means no check-then-unlink
+    the restore is verified). The lock file is the one the agg / expr / rank
+    category skills flock as well (<conf>.flink-velox-bench.lock), so a holder
+    keeps every one of those and every other run of this skill off the conf
+    pair. Kernel arbitration means no check-then-unlink
     race: a crashed holder's flock evaporates with the process and the next run
     truncates and rewrites the file (the pid text is diagnostics, never the
     lock; the file itself is never unlinked). A lock that is a symlink is
@@ -895,10 +899,21 @@ def kill_group(proc):
         pass
 
 
+class Interrupted(Exception):
+    """The runner was interrupted (SIGINT / SIGTERM) and its whole process group
+    killed; output holds what it printed before that — the cell's evidence and
+    the only place its receipt jid can come from."""
+
+    def __init__(self, output):
+        super().__init__('interrupted')
+        self.output = output
+
+
 def run_runner(argv, timeout, env):
     """The runner as a subprocess in its own session: (exit code, output bytes,
     timed_out). On a timeout the whole process group is killed first and the
-    output captured so far is still returned (it is the cell's evidence)."""
+    output captured so far is still returned (it is the cell's evidence); on an
+    interrupt the same, raised as Interrupted so the cell can file it."""
     proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             env=env, start_new_session=True)
     try:
@@ -910,8 +925,8 @@ def run_runner(argv, timeout, env):
         return None, out or b'', True
     except KeyboardInterrupt:
         kill_group(proc)
-        proc.communicate()
-        raise
+        out, _ = proc.communicate()  # the group is dead: the pipes close, what was printed is ours
+        raise Interrupted(out or b'') from None
 
 
 def run_cell(record, opts, swap, rest):
@@ -932,14 +947,26 @@ def run_cell(record, opts, swap, rest):
     try:
         code, out, timed_out = run_runner([runner, 'oa', query], opts['timeout'],
                                           dict(os.environ, FLINK_HOME=opts['flink_home']))
-    except KeyboardInterrupt:  # SIGINT / SIGTERM: this cell is interrupted, the confs still restore
-        # the runner's whole process group is dead, its output is gone and no
-        # receipt jid survives, so nothing is cancelled (a time window would
-        # catch other users' jobs too) and the detail says so
-        cancelled, problem, how = cancel_running_jobs(rest['address'], rest['port'])
+    except Interrupted as exc:  # SIGINT / SIGTERM: this cell is interrupted, the confs still restore
+        # symmetric with the timeout path: what the runner printed before the
+        # group was killed is its evidence (dropped as this cell's submit.log)
+        # and names its receipt jid — exactly that job is cancelled, never a
+        # time window (other users' jobs on a shared cluster); no jid, no cancel
+        out, jid = exc.output, submitted_jid(exc.output.decode('utf-8', errors='replace'))
+        record['jid'] = jid
+        detail = 'interrupted (SIGINT / SIGTERM)'
+        partial_problem = evidence_problem(log_path)  # the log is the only evidence written here
+        if out and not partial_problem:
+            write_file(log_path, out, overwrite=True)
+            detail = '%s — the output before the interrupt: %s' % (detail, log_path)
+        elif out:
+            detail = '%s (the partial runner output was not written: %s)' % (detail, partial_problem)
+        else:
+            detail = '%s (no runner output captured before the interrupt)' % detail
+        cancelled, problem, how = cancel_running_jobs(rest['address'], rest['port'], jids=(jid,))
         record.update(status='failed', duration_s=round(time.monotonic() - started, 1),
-                      detail='interrupted (SIGINT / SIGTERM)' + cancel_outcome_note(cancelled, problem, how))
-        raise
+                      detail=detail + cancel_outcome_note(cancelled, problem, how))
+        raise KeyboardInterrupt from None  # the run stops here; the confs restore as on any stop
     except OSError as exc:
         record.update(status='failed', duration_s=round(time.monotonic() - started, 1),
                       detail='the runner did not start: %s' % (exc.strerror or exc))

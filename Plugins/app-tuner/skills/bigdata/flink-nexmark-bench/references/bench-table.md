@@ -38,8 +38,7 @@
 ## 4. conf 纪律
 
 - 备份：`<conf>.flink-nexmark-bench.bak`，同目录临时文件 → fsync → 以原件 `mode & 0o777` chmod → rename；临时文件创建即 0600
-- 锁：`<conf>.flink-velox-bench.lock`，**家族唯一**——performance-verify / nexmark-join / nexmark-agg / nexmark-expr / nexmark-rank
-  与本引擎 flock 同一个文件（名字不带 skill 名）；fd 握到恢复校验完成为止；崩溃持有者的 flock 随进程消亡，文件本身永不删除
+- 锁：`<conf>.flink-velox-bench.lock`——nexmark-agg / nexmark-expr / nexmark-rank 与本引擎 flock 同一个文件（名字不带 skill 名），互相互斥；**performance-verify（`.flink-velox-perf.lock`）与 nexmark-join（`.flink-velox-join.lock`）各用自家锁名，与本引擎不互斥**（家族现状，tier-A 读兄弟脚本钉死）。fd 握到恢复校验完成为止；崩溃持有者的 flock 随进程消亡，文件本身永不删除
 - 恢复：读备份 → rename 回位 → 读回逐字节相同才算恢复；原件 uid/gid chown 回去（copystat 不复制属主）
 - 遗留：有本引擎 `.bak` → run 开始时先放回；conf 里是固定口径而没有 `.bak` → 拒绝，并点名旁边其它成员后缀的备份（原件可能在它下面）
 - 链接：conf / 备份 / 锁任一是符号链接 → 拒绝
@@ -50,7 +49,7 @@
 |---|---|
 | runner 超时 | 杀整个进程组（自有会话，SIGKILL）；部分输出落 `*.submit.log`；`PATCH /jobs/<jid>?mode=cancel` **只取消回执 jid** |
 | 无回执 jid | 一个都不取消（时间窗会误伤共享集群上别人的作业），detail 写明 |
-| SIGINT / SIGTERM | 同上杀进程组；runner 输出已丢、无 jid 可取消，detail 写明；conf 照常恢复（`_no_interrupts` 守住恢复段） |
+| SIGINT / SIGTERM | 同上杀进程组；runner 被杀前已打印的输出落 `*.submit.log`，其中的回执 jid 同样只取消它自己；没有 jid 一个都不取消，detail 写明；conf 照常恢复（`_no_interrupts` 守住恢复段） |
 | 取消被拒 / REST 不通 | 不致命（格子已经因超时失败），detail 如实说明可能仍在跑、请手工取消 |
 
 ## 6. 路径规则（`--out` 与证据同一条）
@@ -67,7 +66,8 @@
 - `runs[]` 13 键恒定：`query` `parallelism` `object_reuse` `status` `runner_exit` `duration_s` `metrics` `comparable`
   `jid` `table` `submit_log` `flink` `detail`
 - 拒绝态 `refused:`（exit 2，`confs_restored: true`，零子进程）；中止态 `tool aborted:`（exit 2，`confs_restored: null`）
-- 用法级拒绝（q6 / 未知查询、`--timeout` 非正、`--out` 或证据目录违反路径规则、`run` 不带 `--yes`）在契约之前：stderr 说明、exit 2、无 JSON、零子进程
+- `run` 不带 `--yes` 是拒绝态的契约分支（`refused:` JSON、exit 2、`confs_restored: true`、零子进程）
+- 用法级拒绝（q6 / 未知查询、`--timeout` 非正、`--out` 或证据目录违反路径规则）在契约之前：stderr 说明、exit 2、无 JSON、零子进程
 
 ## 8. 退出码
 

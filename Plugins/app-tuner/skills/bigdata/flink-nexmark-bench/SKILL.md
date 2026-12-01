@@ -74,13 +74,12 @@ python3 scripts/nexmark_bench.py run --yes --queries q0 [--parallelism 1,4,8,16]
 1. `plan`：探测（Flink home / bin/flink / **版本从 flink-dist jar 文件名读，非 1.19 线或认不出即 BLOCKED** /
    conf 可写且不是链接 / nexmark runner 与 conf 在 / 上次崩溃遗留），REST 与槽位只出 `warnings[]` 不拦
    （`--skip-check` 跳过两项探测）；打印矩阵（查询 × 并行度 × r0/r1）与 conf 预览，**不碰任何文件**
-2. `run --yes`：复核 conf 与备份路径不是链接 → 取**家族共享锁** `<conf>.flink-velox-bench.lock`（内核 flock，
-   performance-verify / nexmark-join / agg / expr / rank 与本引擎锁的是同一个文件，谁持有谁挡住其它）→
+2. `run --yes`：复核 conf 与备份路径不是链接 → 取**共享锁** `<conf>.flink-velox-bench.lock`（内核 flock；nexmark-agg / expr / rank 与本引擎锁的是同一个文件，谁持有谁挡住其它。**performance-verify（`.flink-velox-perf.lock`）与 nexmark-join（`.flink-velox-join.lock`）各用自家锁名，与本引擎不互斥**——家族现状，如实记录）→
    修复上次崩溃遗留（有本引擎 `.bak` 就先放回）→ 备份两份 conf（同目录临时文件 → fsync → 以原件 mode chmod
    → rename；创建即 0600，任何 umask 下都不短暂可读）→ nexmark.yaml 整份换成固定口径（REST 地址端口来自
    Flink 实际读的那份 conf）→ 逐格：设 parallelism.default 与 object-reuse → 子进程跑 `bin/run_query.sh oa <q>`
    （自有会话；超时 / Ctrl-C / SIGTERM **杀整个进程组**）→ 解析 "Nexmark Results" 表 → 写证据
-3. 失败即停：第一格失败后其余格 NOT RUN；超时 / 中断格把 runner 的部分输出落为 `*.submit.log`，并经
+3. 失败即停：第一格失败后其余格 NOT RUN；超时格 / 中断格把 runner 被杀前已打印的输出落为 `*.submit.log`，并经
    `PATCH /jobs/<jid>?mode=cancel`（Flink 1.19 的终止端点）**只取消 runner 自己输出点名的 jid**——
    没有回执 jid 就一个都不取消（时间窗会误伤共享集群上别人的作业），detail 如实说明
 4. 退出前逐字节校验恢复两份 conf（原件 uid/gid chown 回去）；`confs_restored` 按实际核对置值，
@@ -107,7 +106,8 @@ python3 scripts/nexmark_bench.py run --yes --queries q0 [--parallelism 1,4,8,16]
 | `table` / `submit_log` | 证据路径：`qNN.p<P>.r<N>.out`（指标表节选）与 `*.submit.log`（runner 全输出） |
 | `detail` | 人读说明（含取消结果 / 为什么没取消） |
 
-- 拒绝态（`refused:`）：缺件、`--out` 非法、锁被占、timeout 非正——零子进程，`confs_restored: true`
+- 拒绝态（`refused:`，完整契约 JSON）：缺件、锁被占、`run` 不带 `--yes`——零子进程，`confs_restored: true`
+- 用法级拒绝（q6 / 未知查询、`--timeout` 非正、`--out` 或证据目录违反路径规则）：在契约之前——stderr 说明、exit 2、无 JSON、零子进程
 - 中止态（`tool aborted:`）：`confs_restored: null`，退出码 2
 - 退出码：0 全部格子完成且 conf 已恢复；1 有格失败 / 未跑 / 中断 / conf 未恢复；2 拒绝 / 中止
 - 人读报告：WARN / REFUSED 行、PLAN 行（格数）、逐格 DONE / FAILED / NOT RUN、confs 恢复结论、BENCHMARK / NOT DONE + `next:` 行
@@ -121,6 +121,7 @@ python3 scripts/nexmark_bench.py run --yes --queries q0 [--parallelism 1,4,8,16]
 - 子 skill 定位不适用：本 skill 只依赖 `$FLINK_HOME`（或 `--flink-home`）与 `$NEXMARK_HOME`（或 `--nexmark-home`，默认 /opt/nexmark）
 - 证据默认落 `<project>/e2e/perf/bench/`，`--evidence-dir` 可改（仍受路径规则约束）
 - 固定口径 conf：`conf/nexmark-bench.yaml`，与 performance-verify / nexmark-join / agg / expr / rank 的同名文件逐字节相同
+- 锁的覆盖面：`.flink-velox-bench.lock` 由本引擎与 agg / expr / rank 共用；performance-verify / nexmark-join 各用自家锁名，与前者**不互斥**（tier-A 用例读兄弟脚本钉死这张锁名表，谁改了锁名用例会红）
 
 ## 边界与相邻 skill
 

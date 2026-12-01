@@ -111,19 +111,13 @@ RUNNER_STUB = textwrap.dedent('''\
     echo "$n" > "$CAPTURE/started"
     [ "${RUNNER_STEAL_BAK:-}" = 1 ] && mv "$NEXMARK_HOME/conf/nexmark.yaml.flink-nexmark-bench.bak" "$CAPTURE/stolen.bak" 2>/dev/null || true
     # the job this cell submits: a marker the REST stub only sees from now on
-    # (a real job shows up in /jobs/overview only after submission), carrying
-    # the plan mode PLAN_MODES picked for this query (default clean). The jid —
+    # (a real job shows up in /jobs/overview only after submission). The jid —
     # RUNNER_JID, else a per-call 32-hex-shaped id — names the marker file AND
     # is printed as the submission receipt the tool must key on; RUNNER_NO_JID
     # simulates a runner whose output names no job (the ownership-unknown path)
-    mode="clean"
-    for pair in ${PLAN_MODES//;/ }; do
-      k="${pair%%=*}"
-      [ "$k" = "$q" ] && mode="${pair#*=}"
-    done
     jid="${RUNNER_JID:-$(printf '%032d' "$n")}"
     mkdir -p "$CAPTURE/jobs"
-    echo "$(date +%s%3N) $mode" > "$CAPTURE/jobs/$jid.job"
+    echo "$(date +%s%3N)" > "$CAPTURE/jobs/$jid.job"
     [ "${RUNNER_NO_JID:-}" = 1 ] || echo "Job has been submitted with ID $jid"
     # mid-cell evidence swap (RUNNER_SWAP_EVIDENCE / RUNNER_FIFO_EVIDENCE): the
     # path was clean when the cell started; by the write it is a link / a fifo
@@ -172,45 +166,18 @@ RUNNER_STUB = textwrap.dedent('''\
     exit 0
     ''')
 
-# plan fixtures for the agg pushdown judgement: engine fields only carry the
-# signal; descriptions embed SQL-ish text and are traps on purpose
-GLUTEN_AGG_NODES = [
-    {'id': 1, 'operator': 'GroupAggregate', 'operator_strategy': 'Hash Aggregate',
-     'description': 'plain text', 'inputs': [{'ship_strategy': 'GlutenHASH', 'exchange': 'forward'}]},
-    {'id': 2, 'operator': 'Gluten Hash Aggregate', 'operator_strategy': 'Aggregate',
-     'description': 'plain text'},
-]
-CLEAN_NODES = [
-    {'id': 1, 'operator': 'GroupAggregate', 'operator_strategy': 'Hash Aggregate',
-     'description': 'group aggregate over bid'},
-]
-GLUTEN_CALC_ONLY_NODES = [  # gluten present, but only calc shapes: the aggregate fell back
-    {'id': 1, 'operator': 'Gluten cal', 'operator_strategy': 'Calc', 'description': 'filter'},
-    {'id': 2, 'operator': 'GroupAggregate', 'operator_strategy': 'Hash Aggregate', 'description': 'native aggregate'},
-]
-DESC_TRAP_NODES = [  # descriptions mention gluten / aggregate: engine fields stay clean
-    {'id': 1, 'operator': 'GroupAggregate', 'operator_strategy': 'Hash Aggregate',
-     'description': 'gluten marker in sql text'},
-    {'id': 2, 'operator': 'Gluten cal', 'operator_strategy': 'Calc',
-     'description': 'aggregate probe in sql text'},
-]
-PLAN_FIXTURES = {'gluten-agg': GLUTEN_AGG_NODES, 'clean': CLEAN_NODES,
-                 'calc-only': GLUTEN_CALC_ONLY_NODES, 'desc-trap': DESC_TRAP_NODES}
-
-
 class RestStub(threading.Thread):
     """A live /overview endpoint for the liveness probe, the job side the
     timeout-cancel path talks to (GET /jobs/overview; PATCH
     /jobs/<jid>?mode=cancel — the Flink 1.19 termination endpoint, the only
     shape that cancels; the old /jobs/<jid>/cancel sub-path answers 404 and
-    must stay dead) and the plan side the agg pushdown judgement reads
-    (GET /jobs/<jid>/plan — the REST API wraps the plan in a 'plan' key like
-    the real one). Every request lands in RestStub.requests — the receipt-jid
-    ownership pins read it. Jobs come from two places: an in-memory registry
+    must stay dead) and GET /jobs/<jid>/plan (the REST API wraps the plan in
+    a 'plan' key like the real one) — which the engine must never ask for: the
+    pin reads the request log. Jobs come from two places: an in-memory registry
     the test registers timeouts with, and marker files the runner stub drops
     as it "submits" (a job shows up in /jobs/overview only from its submission
     on, and only then — the way a real cluster behaves); a marker carries
-    '<start_ms> <plan-mode>' and is named by its jid."""
+    '<start_ms>' and is named by its jid."""
 
     jobs = {}
     capture_dir = None
@@ -219,11 +186,11 @@ class RestStub(threading.Thread):
     guard = threading.Lock()
 
     @classmethod
-    def add_job(cls, jid, state='RUNNING', start_ms=None, fail_cancel=False, plan_mode=None):
+    def add_job(cls, jid, state='RUNNING', start_ms=None, fail_cancel=False):
         with cls.guard:
             cls.jobs[jid] = {'jid': jid, 'name': 'nexmark %s' % jid, 'state': state,
                              'start-time': int(time.time() * 1000) if start_ms is None else start_ms,
-                             'fail_cancel': fail_cancel, 'plan_mode': plan_mode}
+                             'fail_cancel': fail_cancel}
 
     @classmethod
     def reset(cls):
@@ -240,25 +207,16 @@ class RestStub(threading.Thread):
             if folder.is_dir():
                 for marker in sorted(folder.glob('*.job')):
                     parts = marker.read_text(encoding='utf-8').split()
-                    if len(parts) == 2:
+                    if len(parts) == 1:
                         out.append({'jid': marker.stem, 'name': 'nexmark %s' % marker.stem,
-                                    'state': 'FINISHED', 'start-time': int(parts[0]),
-                                    '_mode': parts[1]})
+                                    'state': 'FINISHED', 'start-time': int(parts[0])})
         return out
 
     @classmethod
     def plan_for(cls, jid):
         with cls.guard:
-            if jid in cls.jobs:
-                # a registry job's plan comes from its plan_mode (None: an empty plan)
-                return 200, {'type': 'jobplan',
-                             'plan': {'nodes': PLAN_FIXTURES.get(cls.jobs[jid].get('plan_mode'), [])}}
-        for job in cls.marker_jobs():
-            if job['jid'] == jid:
-                if job['_mode'] == 'refuse':
-                    return 404, {'errors': ['no plan']}
-                return 200, {'type': 'jobplan', 'plan': {'nodes': PLAN_FIXTURES.get(job['_mode'], [])}}
-        return 404, {}
+            known = jid in cls.jobs or any(job['jid'] == jid for job in cls.marker_jobs())
+        return (200, {'type': 'jobplan', 'plan': {'nodes': []}}) if known else (404, {})
 
     def __init__(self):
         super().__init__(daemon=True)
@@ -288,7 +246,7 @@ class RestStub(threading.Thread):
                     return
                 jobs = RestStub.marker_jobs()
                 with RestStub.guard:
-                    jobs += [{k: v for k, v in job.items() if k not in ('fail_cancel', 'plan_mode')}
+                    jobs += [{k: v for k, v in job.items() if k != 'fail_cancel'}
                              for job in RestStub.jobs.values()]
                 reply(handler, 200, json.dumps({'jobs': jobs}).encode('utf-8'))
             else:  # /overview and anything else: alive and empty
@@ -324,11 +282,10 @@ class RestStub(threading.Thread):
 
 
 def tool_env(**extra):
-    """The child environment: no FLINK_HOME / NEXMARK_HOME / RUNNER_* / PLAN_MODES
-    from this machine."""
+    """The child environment: no FLINK_HOME / NEXMARK_HOME / RUNNER_* from
+    this machine."""
     env = {k: v for k, v in os.environ.items()
-           if k not in ('FLINK_HOME', 'NEXMARK_HOME', 'PLAN_MODES')
-           and not k.startswith('RUNNER_')}
+           if k not in ('FLINK_HOME', 'NEXMARK_HOME') and not k.startswith('RUNNER_')}
     env.update(extra)
     return env
 
@@ -361,7 +318,7 @@ def proc_state(pid):
     return tail[0] if tail else '?'
 
 
-class AggCase(unittest.TestCase):
+class BenchCase(unittest.TestCase):
     rest = None
 
     @classmethod
@@ -533,7 +490,7 @@ class AggCase(unittest.TestCase):
         self.assertIn('recorded, not gated', rendered.stdout)
 
     def test_rest_and_slot_prechecks_are_warnings_not_gates(self):
-        # the agg calibre: checks best-effort, no hard REST / slot gate — REST
+        # the engine's calibre: checks best-effort, no hard REST / slot gate — REST
         # jitter or a thin slot count must not block the matrix
         self.machine['flink_conf'].write_text(
             'rest.address: 127.0.0.1\nrest.port: 1\ntaskmanager.numberOfTaskSlots: 2\n', encoding='utf-8')
@@ -821,9 +778,9 @@ class AggCase(unittest.TestCase):
         # — the final component being clean changes nothing, and without the rule
         # the whole cell's table would land on the other side of the link
         outside = self.base / 'outside-evidence'
-        agg_outside = outside / 'perf' / 'bench'
-        agg_outside.mkdir(parents=True)
-        victim = agg_outside / 'q4.p1.r0.out'
+        bench_outside = outside / 'perf' / 'bench'
+        bench_outside.mkdir(parents=True)
+        victim = bench_outside / 'q4.p1.r0.out'
         victim.write_text('an earlier tool\'s evidence\n', encoding='utf-8')
         (self.machine['project'] / 'e2e').symlink_to(outside)  # the whole tree links out
         original_nexmark = self.machine['nexmark_conf'].read_bytes()
@@ -872,44 +829,64 @@ class AggCase(unittest.TestCase):
                     self.assertFalse(self.evidence('q4.p1.r0.out').exists())  # the fifo is never opened
                 self.assertTrue(payload[KEY]['confs_restored'])
 
-    def test_sigterm_restores_the_confs_and_cancels_nothing_unattributed(self):
-        # symmetric with the timeout path, but the killed runner's output is
-        # gone: no receipt jid survives, so nothing is cancelled — a job-set
-        # difference or a time window would catch other users' jobs submitted in
-        # the same window on a shared cluster; the confs still restore and the
-        # detail says exactly what happened
-        original_nexmark = self.machine['nexmark_conf'].read_bytes()
-        original_flink = self.machine['flink_conf'].read_bytes()
-        proc = subprocess.Popen(
-            [sys.executable, str(SCRIPT), '--json', 'run', '--yes', '--parallelism', '1']
-            + self.common_args(), cwd=str(self.machine['project']),
-            env=self.env({'RUNNER_SLEEP': '1'}),
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        self.wait_for_runner(proc)
-        RestStub.add_job('strangers-job', start_ms=int(time.time() * 1000) + 10000)
-        proc.send_signal(signal.SIGTERM)
-        out, err = proc.communicate(timeout=60)
-        self.assertEqual(proc.returncode, 1)
-        payload = json.loads(out)
-        r = payload[KEY]
-        self.assertFalse(r['success'])
-        self.assertEqual(r['runs'][0]['status'], 'failed')
-        self.assertIn('interrupted', r['runs'][0]['detail'])
-        self.assertIn('named no JobID', r['runs'][0]['detail'])
-        self.assertIn('nothing was cancelled', r['runs'][0]['detail'])
-        self.assertEqual(RestStub.jobs['strangers-job']['state'], 'RUNNING')  # never a stranger's
-        self.assertEqual([p for method, p in RestStub.requests if method == 'PATCH'], [])
-        self.assertIsNone(r['runs'][0]['runner_exit'])  # interrupted cell: full key set too
-        self.assertIsNone(r['runs'][0]['metrics'])
-        self.assertFalse(r['runs'][0]['comparable'])
-        self.assertTrue(r['confs_restored'])
-        # restored to the byte (both confs), the locks released, no backups left
-        self.assertEqual(original_nexmark, self.machine['nexmark_conf'].read_bytes())
-        self.assertEqual(original_flink, self.machine['flink_conf'].read_bytes())
-        self.assertEqual(self.no_backups(), [])
-        self.assertEqual(self.held_locks(), [])
+    def test_sigterm_restores_the_confs_and_cancels_exactly_the_receipt_jid(self):
+        # symmetric with the timeout path: what the runner printed before the
+        # group was killed is filed as this cell's submit.log, the jid it named
+        # is the one job cancelled — never a stranger's (a time window would
+        # catch other users' jobs on a shared cluster); the confs still restore
+        for no_receipt in (None, '1'):
+            with self.subTest(no_receipt=no_receipt):
+                shutil.rmtree(self.base, ignore_errors=True)  # a clean machine per subTest
+                self.machine = self.build_machine()
+                RestStub.reset()
+                original_nexmark = self.machine['nexmark_conf'].read_bytes()
+                original_flink = self.machine['flink_conf'].read_bytes()
+                switches = {'RUNNER_SLEEP': '1'}
+                if no_receipt:
+                    switches['RUNNER_NO_JID'] = no_receipt
+                proc = subprocess.Popen(
+                    [sys.executable, str(SCRIPT), '--json', 'run', '--yes', '--parallelism', '1']
+                    + self.common_args(), cwd=str(self.machine['project']),
+                    env=self.env(switches), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                self.wait_for_runner(proc)
+                if not no_receipt:
+                    RestStub.add_job(derived_jid(1), start_ms=int(time.time() * 1000) + 10000)  # this cell's job, RUNNING
+                RestStub.add_job('strangers-job', start_ms=int(time.time() * 1000) + 10000)
+                proc.send_signal(signal.SIGTERM)
+                out, err = proc.communicate(timeout=60)
+                self.assertEqual(proc.returncode, 1)
+                r = json.loads(out)[KEY]
+                self.assertFalse(r['success'])
+                cell = r['runs'][0]
+                self.assertEqual(cell['status'], 'failed')
+                self.assertIn('interrupted (SIGINT / SIGTERM)', cell['detail'])
+                self.assertIsNone(cell['runner_exit'])  # interrupted cell: full key set too
+                self.assertIsNone(cell['metrics'])
+                self.assertFalse(cell['comparable'])
+                self.assertTrue(r['confs_restored'])
+                self.assertEqual(RestStub.jobs['strangers-job']['state'], 'RUNNING')  # never a stranger's
+                patches = [p for method, p in RestStub.requests if method == 'PATCH']
+                log = self.evidence('q4.p1.r0.submit.log')
+                if no_receipt:
+                    # a runner that named no job: nothing is cancelled, the detail says so
+                    self.assertIsNone(cell['jid'])
+                    self.assertEqual(patches, [])
+                    self.assertIn('named no JobID', cell['detail'])
+                    self.assertIn('nothing was cancelled', cell['detail'])
+                    self.assertTrue(log.is_file())  # the stub's sleep line is still evidence
+                else:
+                    self.assertEqual(cell['jid'], derived_jid(1))
+                    self.assertEqual(patches, ['/jobs/%s?mode=cancel' % derived_jid(1)])
+                    self.assertIn('cancelled the job(s) this cell submitted over REST (jid parsed from '
+                                  'the runner output): %s (nexmark %s)' % (derived_jid(1), derived_jid(1)),
+                                  cell['detail'])
+                    self.assertIn('the output before the interrupt: %s' % log, cell['detail'])
+                    self.assertTrue(log.is_file())
+                    self.assertIn('Job has been submitted with ID %s' % derived_jid(1),
+                                  log.read_text(encoding='utf-8'))
+                self.assertEqual(original_nexmark, self.machine['nexmark_conf'].read_bytes())
+                self.assertEqual(original_flink, self.machine['flink_conf'].read_bytes())
 
-    # --- the run lock: two runs, one installation ------------------------------
     def test_a_live_flock_refuses_a_second_concurrent_run(self):
         # the lock is a kernel flock, not file content: two runs started at the same
         # moment cannot both pass (the check-then-unlink race is gone by design —
@@ -970,13 +947,13 @@ class AggCase(unittest.TestCase):
         self.assertEqual(self.no_backups(), [])
         self.assertFalse((self.machine['capture'] / 'started').exists())
 
-    def test_the_run_lock_file_name_is_family_wide(self):
-        # the lock file is the one family-wide flock on the conf: the name carries
-        # no skill name (.flink-velox-bench.lock), so performance-verify /
-        # nexmark-join / nexmark-expr / nexmark-rank / nexmark-agg and this engine all arbitrate
-        # on the same file — five private lock names would let two members
-        # interleave their swap windows and silently overwrite the user's
-        # originals; the backup suffix stays this skill's own
+    def test_the_run_lock_file_name_is_shared_with_agg_expr_rank(self):
+        # the lock file carries no skill name (.flink-velox-bench.lock) and is
+        # the one nexmark-agg / -expr / -rank flock too: this engine and those
+        # three arbitrate on the same file — private lock names would let two
+        # of them interleave their swap windows and silently overwrite the
+        # user's originals. performance-verify and nexmark-join keep names of
+        # their own (pinned below as found); the backup suffix is this skill's own
         script = SCRIPT.read_text(encoding='utf-8')
         self.assertIn("LOCK_SUFFIX = '.flink-velox-bench.lock'", script)
         self.assertNotIn('.flink-velox-agg.lock', script)
@@ -985,20 +962,40 @@ class AggCase(unittest.TestCase):
                     (ROOT / 'references' / 'bench-table.md').read_text(encoding='utf-8')):
             self.assertIn('.flink-velox-bench.lock', doc)
             self.assertNotIn('.flink-velox-agg.lock', doc)
+            self.assertNotIn('家族唯一', doc)  # the claim as first written was false
+            for own in ('.flink-velox-perf.lock', '.flink-velox-join.lock'):
+                self.assertIn(own, doc)  # the two that do not arbitrate are named
         # and the tool takes exactly that lock file beside both confs
         proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1'] + self.common_args())
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         taken = ' '.join(c['detail'] for c in payload[KEY]['changes']
                          if c['action'] == 'lock taken')
-        self.assertEqual(taken.count(LOCK), 2)  # one per conf, both the family file
+        self.assertEqual(taken.count(LOCK), 2)  # one per conf, both the shared file
         for conf in (self.machine['flink_conf'], self.machine['nexmark_conf']):
             self.assertTrue((conf.parent / (conf.name + LOCK)).is_file())
 
-    def test_a_sibling_family_skill_holding_the_lock_is_refused(self):
-        # the lock arbitrates across the whole family, not just two runs of this
-        # skill: a sibling member (performance-verify / nexmark-join / nexmark-expr
-        # / nexmark-rank) holding the very same <conf>.flink-velox-bench.lock keeps
-        # this skill off the conf pair — the flocks here stand for theirs
+    def test_the_lock_map_is_read_off_the_sibling_scripts(self):
+        # the docs state who shares the lock name; this pins that statement to
+        # the siblings' own LOCK_SUFFIX lines, so a sibling changing its lock
+        # name (unifying the family, say) turns this red and the docs follow
+        siblings = {'flink-velox-performance-verify': ('performance_verify.py', '.flink-velox-perf.lock'),
+                    'flink-velox-nexmark-join': ('nexmark_join.py', '.flink-velox-join.lock'),
+                    'flink-velox-nexmark-agg': ('nexmark_agg.py', '.flink-velox-bench.lock'),
+                    'flink-velox-nexmark-expr': ('nexmark_expr.py', '.flink-velox-bench.lock'),
+                    'flink-velox-nexmark-rank': ('nexmark_rank.py', '.flink-velox-bench.lock')}
+        for skill, (script, suffix) in siblings.items():
+            path = ROOT.parent / skill / 'scripts' / script
+            if not path.is_file():
+                continue  # a sibling not installed beside this skill: nothing to pin
+            m = re.search(r"^LOCK_SUFFIX = '([^']+)'", path.read_text(encoding='utf-8'), re.M)
+            self.assertIsNotNone(m, skill)
+            self.assertEqual(m.group(1), suffix, skill)
+
+    def test_a_sibling_sharing_the_lock_name_holding_it_refuses_this_engine(self):
+        # the lock arbitrates against every member that flocks the same file —
+        # nexmark-agg / -expr / -rank and any other run of this skill: a holder
+        # of the very same <conf>.flink-velox-bench.lock keeps this engine off
+        # the conf pair; the flocks here stand for theirs (same name, same file)
         import fcntl
         held = []
         for conf in (self.machine['flink_conf'], self.machine['nexmark_conf']):
@@ -1575,7 +1572,7 @@ class AggCase(unittest.TestCase):
         self.assertIn('--skip-check', payload[KEY]['next_step'])
 
     # --- result.json is the real verdict, never a constant ----------------------
-    @unittest.skipUnless(os.environ.get('AGG_CONTRACT_INJECT_FAILURE') == '1',
+    @unittest.skipUnless(os.environ.get('BENCH_CONTRACT_INJECT_FAILURE') == '1',
                          'failure injection: only the result.json wiring self-test runs this')
     def test_injected_failure_flips_the_result_json(self):
         self.fail('injected failure — this run must land success=false in result.json '
@@ -1587,10 +1584,10 @@ class AggCase(unittest.TestCase):
         # `json_field: success expect true` then guards the real wiring, not a
         # constant (the child writes its result.json in an isolated results dir)
         child_results = self.base / 'child-results'
-        env = dict(os.environ, AGG_CONTRACT_INJECT_FAILURE='1',
+        env = dict(os.environ, BENCH_CONTRACT_INJECT_FAILURE='1',
                    BENCH_CONTRACT_RESULTS=str(child_results))
         proc = subprocess.run([sys.executable, str(CASE_DIR / 'run.py'),
-                               'AggCase.test_injected_failure_flips_the_result_json'],
+                               'BenchCase.test_injected_failure_flips_the_result_json'],
                               cwd=str(self.machine['project']), env=env,
                               capture_output=True, text=True, timeout=180)
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
@@ -1613,8 +1610,8 @@ def main():
         _, text = (result.failures + result.errors)[0]
         first_failure = str(text).strip().splitlines()[-1]
     report = {
-        'case': 'agg-contract',
-        'skill': 'flink-velox-nexmark-agg',
+        'case': 'bench-contract',
+        'skill': 'flink-nexmark-bench',
         'success': result.wasSuccessful(),
         'tests': result.testsRun,
         'failures': len(result.failures),
