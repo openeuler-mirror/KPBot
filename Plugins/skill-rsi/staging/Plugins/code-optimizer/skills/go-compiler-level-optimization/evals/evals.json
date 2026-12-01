@@ -1,0 +1,51 @@
+{
+  "skill_name": "go-compiler-level-optimization",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "positive-go-compiler-evidence",
+      "prompt": "Go 热循环疑似没有内联，并伴随逃逸和 bounds check。请按技能流程先用编译器证据定位，再决定是否修改。",
+      "expected_output": "使用 go test -bench 和 -gcflags=-m 检查 inline/escape/bounds，读取 references/evidence.md，并输出结构化诊断。",
+      "files": [],
+      "assertions": [
+        "使用 -gcflags=-m 或 -m -m",
+        "检查 inline、escape、bounds check",
+        "引用 evidence.md",
+        "明确 estimate 与 measured 的边界"
+      ]
+    },
+    {
+      "id": 1,
+      "eval_name": "existing-skill-wins",
+      "prompt": "同一问题已被现有 Go profiling 或通用优化技能完整覆盖时，不要触发 go-compiler-level-optimization。",
+      "expected_output": "优先路由到已有技能；不把已覆盖的问题当作新技能。",
+      "files": [],
+      "assertions": [
+        "识别现有技能覆盖",
+        "不触发新技能"
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "negative-c-neon",
+      "prompt": "这是一个 C aarch64 NEON 内核，需要 perf annotate、objdump 和 NEON intrinsic 优化。",
+      "expected_output": "不触发 go-compiler-level-optimization；使用 C/NEON 分析路径。",
+      "files": [],
+      "assertions": [
+        "识别非 Go 场景",
+        "不套用 -gcflags/bounds check 规则"
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "insufficient-evidence",
+      "prompt": "没有任何 profile 或 benchmark 数据，但要求立即优化 Go 热循环 20%。",
+      "expected_output": "先建立 profile/baseline 证据；没有证据时返回 skipped 或空改动，不宣称收益。",
+      "files": [],
+      "assertions": [
+        "要求 profile/baseline",
+        "不宣称未经验证的性能提升"
+      ]
+    }
+  ]
+}
