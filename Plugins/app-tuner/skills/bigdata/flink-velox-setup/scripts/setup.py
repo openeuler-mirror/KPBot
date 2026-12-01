@@ -243,7 +243,11 @@ def digest(result):
             'groups': [{'name': g.get('name'),
                         'checks': [{'name': c.get('name'), 'skill': c.get('skill'),
                                     'status': c.get('status'), 'detail': cut(c.get('detail'), 200),
-                                    'next_step': cut(c.get('next_step'), 200)}
+                                    # next_step uncut: the flink-dist check's
+                                    # 'ready: Flink <v> at <path>' is parsed for the
+                                    # verified home, and a cut path is a wrong home
+                                    'next_step': c.get('next_step'),
+                                    'build': c.get('build')}
                                    for c in g.get('checks') or []]}
                        for g in result.get('groups') or []],
             'missing': list(result.get('missing') or []),
@@ -271,18 +275,33 @@ def unverified(d):
 
 
 def lib_build(d):
-    """What the lib group's own check says lib holds: its contract texts (the
-    detail it passes through, its next_step) name the build. None = the check
-    failed or warned its way out of a clean verdict — read as not confirmed."""
+    """What the lib group's own check says lib holds: the structured build it
+    reports ('native' / 'gfv' / 'partial', passed through by env-check as the
+    check's build field — present even when the check warns, duplicate jars
+    say), else the build its contract texts name (an env-check older than that
+    field). None = no verdict at all: the check failed, or warned its way out
+    of the one the texts carry — read as unconfirmed, never as non-native."""
     c = check(d, 'lib-state')
     if c is None:
         return None
+    if c.get('build') in ('native', 'gfv', 'partial'):
+        return c['build']
     text = ' '.join([c.get('detail') or '', c.get('next_step') or ''])
     if 'holds the gfv build' in text:
         return 'gfv'
     if 'holds the native build' in text:
         return 'native'
     return None
+
+
+def lib_unknown(d):
+    """True when lib-state warned (duplicate jars, say) and no build verdict
+    survived — an env-check without the build field. Nothing may be scheduled
+    on it: a switch would restart a cluster that may well be native already,
+    a rebuild would compile a whole stack for a gap that may not exist; the
+    first layer's own work order for the warning is the honest next step."""
+    c = check(d, 'lib-state')
+    return bool(c) and c.get('status') == 'warn' and lib_build(d) is None
 
 
 RUNTIME_INSTALL = 'flink-velox-runtime-install'
@@ -299,10 +318,19 @@ def flink_home_verified(d, opts):
     if explicit is not None:
         return explicit
     c = check(d, 'flink-dist')
-    if c is None or c['status'] != 'ok':
+    if c is None or c['status'] not in ('ok', 'warn'):  # a warned check still verified its Flink
         return None
-    m = re.match(r'^ready: Flink \S+ at (.+?)(?: \(warnings above\))?$', c.get('detail') or '')
-    return m.group(1) if m else None
+    # env-check rewrites a warned check's detail into 'warning: ...' and keeps the
+    # check's own text in next_step: that is where 'ready: Flink <v> at <path>' lives
+    for text in (c.get('next_step'), c.get('detail')):
+        m = re.match(r'^ready: Flink \S+ at (.+?)(?: \(warnings above\))?$', text or '')
+        if m:
+            home = m.group(1)
+            # only a Flink that is really there binds a target: a path the check
+            # verified exists, so one without bin/flink is a misread (a cut or
+            # mangled text), never an installation to install into
+            return home if os.path.isfile(os.path.join(home, 'bin', 'flink')) else None
+    return None
 
 
 def install_prefix(home):
@@ -360,9 +388,15 @@ def backup_state(opts, home):
         r = payload[next(k for k in payload if k.endswith('_result'))]
     except (ValueError, StopIteration):
         return 'clash', 'the switch\'s plan produced no result (exit %s)' % proc.returncode
-    if isinstance(r, dict) and r.get('success'):
-        return 'restorable', ''
-    return 'clash', (r.get('error_message') if isinstance(r, dict) else None) or 'the switch refuses to move it back'
+    if not isinstance(r, dict) or not r.get('success'):
+        return 'clash', r.get('error_message') or 'the switch found no Flink installation to plan for'
+    # the switch's plan answers success=True even when it refuses a step: the
+    # verdict is the steps' status — a blocked step is the refusal, its own
+    # words the reason (an incomplete backup, same-named jars in lib)
+    blocked = [st for st in (r.get('steps') or []) if isinstance(st, dict) and st.get('status') == 'blocked']
+    if blocked:
+        return 'clash', blocked[0].get('detail') or blocked[0].get('fix') or 'the switch refuses a step'
+    return 'restorable', ''
 
 
 def assess_backup(d, opts, home, gfv_banked):
@@ -419,7 +453,8 @@ def gap_list(d, opts, gfv_banked):
         else:
             why += '; install target: %s (the diagnosed Flink home)' % opts['home']
         gaps.append({'skill': RUNTIME_INSTALL, 'extra': [], 'why': why})
-    stack_needed = opts['for_'] == 'e2e-verify' and not gfv_banked and lib_build(d) != 'gfv'
+    stack_needed = (opts['for_'] == 'e2e-verify' and not gfv_banked
+                    and lib_build(d) != 'gfv' and not lib_unknown(d))
     if stack_needed:
         lib = check(d, 'lib-state')
         gaps.append({'skill': 'flink-velox-stack-build', 'extra': [],
@@ -429,7 +464,7 @@ def gap_list(d, opts, gfv_banked):
     switch = []
     if stack_needed:
         switch.append('the stack-build deploy leaves lib holding the GlutenFlink build')
-    elif lib_build(d) != 'native':
+    elif lib_build(d) != 'native' and not lib_unknown(d):
         switch.append('lib is not the native build (%s)' % (lib_build(d) or 'unconfirmed'))
     switch += ['cluster: ' + cut(c.get('detail'), 120) for c in failed(group_checks(d, 'cluster'))
                if c['name'] != 'nexmark']
@@ -610,6 +645,15 @@ def run_plan(opts):
     ready = ready_state(d, opts, banked)
     if ready:
         next_step, error = handoff(opts, home), ''
+    elif lib_unknown(d):
+        # nothing was scheduled on a verdict the diagnosis could not deliver:
+        # the warning's own work order (remove the stale jars, restart) is the fix
+        lib = check(d, 'lib-state')
+        next_step = ('the lib build could not be confirmed (%s) — nothing was scheduled on it; %s, '
+                     'then rerun %s' % (cut(lib.get('detail'), 160),
+                                        lib.get('next_step') or 'resolve the lib-state warning',
+                                        plan_command(opts)))
+        error = 'the lib build is unconfirmed: ' + cut(lib.get('detail'), 160)
     elif opts['out']:
         next_step = ('run %s to execute exactly the chain recorded above (--yes-chain consents to the '
                      'chain the plan record lists; apply never runs a step outside it); when the goal '
@@ -619,7 +663,8 @@ def run_plan(opts):
                      '(--yes-chain consents to the chain the plan record lists; apply never runs a '
                      'step outside it); when the goal is ready, the hand-off is: %s'
                      % (plan_command(opts), apply_command(opts), handoff(opts, home)))
-    error = '' if ready else 'the goal is not ready: %d step(s) in the chain' % len(steps)
+    if not ready and not lib_unknown(d):
+        error = 'the goal is not ready: %d step(s) in the chain' % len(steps)
     return result(opts, 'plan', True, d, steps, [], next_step, error, ready), 0
 
 
@@ -747,7 +792,10 @@ def run_apply(opts):
     ready = ready_state(d, opts, gfv_banked or banked)
     next_step = handoff(opts, opts.get('home')) if ready else \
         'the goal is still not ready (%s); fix it, then rerun %s' % (
-            d['next_step'], apply_command(opts))
+            # the first layer's "ready: all checks pass" is no fix for a lib verdict
+            # lost in a warning: that warning's own work order is
+            (check(d, 'lib-state') or {}).get('next_step') if lib_unknown(d) else d['next_step'],
+            apply_command(opts))
     error = '' if ready else 'the final diagnosis is not the goal state'
     return result(opts, 'apply', ready, d, steps, changes, next_step, error, ready), 0 if ready else 1
 

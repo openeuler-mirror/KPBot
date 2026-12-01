@@ -139,6 +139,15 @@ ENV_CHECK_STUB = textwrap.dedent('''\
                 status, detail, nxt = 'ok', '%s ok (stub)' % name, 'ready: %s (stub)' % name
                 if name == 'flink-dist' and os.environ.get('SETUP_STUB_FLINK_DIST_DETAIL'):
                     detail = nxt = os.environ['SETUP_STUB_FLINK_DIST_DETAIL']
+                # the real checks' warn shapes: lib-state with duplicate jars (its build
+                # verdict still reported as the structured build field unless the
+                # legacy switch is on — an env-check older than that field), flink-dist
+                # without a conf file (detail rewritten to 'warning: ...' by env-check,
+                # the check's own 'ready: Flink <v> at <path>' kept in next_step)
+                if name == 'flink-dist' and 'warn:flink-dist' in tokens:
+                    status, detail, nxt = 'warn', ('warning: conf: neither conf/config.yaml nor '
+                                                   'conf/flink-conf.yaml exists'), \
+                        'ready: Flink 1.19.2 at %s (warnings above)' % os.environ.get('SETUP_STUB_FLINK_HOME', '/opt/flink')
                 if skill in missing_skills:
                     status = 'missing'
                     detail = '%s is not installed next to this skill' % skill
@@ -157,9 +166,21 @@ ENV_CHECK_STUB = textwrap.dedent('''\
                     elif lib_token == 'partial':
                         status, detail = 'fail', 'an incomplete GlutenFlink set is in lib (stub)'
                         nxt = 'deploy the complete GlutenFlink build into lib (stub work order)'
+            if name == 'lib-state' and 'warn:lib-state' in tokens:
+                # duplicate jars: the check warns, and (unless the legacy switch is on)
+                # still reports the build it judged as the structured field
+                status, detail, nxt = 'warn', ('warning: duplicates: several versions of guava in lib: '
+                                               'guava-31.1-jre.jar, guava-33.4.0-jre.jar — remove the stale '
+                                               'ones and restart the cluster'), \
+                    'remove the stale duplicate jars (guava) and restart the cluster (a restart needs ' \
+                    'the user consent), then rerun'
+            build = None  # the structured verdict only lib-state reports, as the real check does
+            if name == 'lib-state' and not os.environ.get('SETUP_STUB_LEGACY_NO_BUILD'):
+                build = ('native' if lib_token == 'native' else 'gfv' if lib_token == 'gfv'
+                         else 'partial' if lib_token == 'partial' else None)
             checks.append({'name': name, 'skill': skill, 'status': status,
                            'success': None if status == 'disabled' else status not in ('fail', 'missing'),
-                           'detail': detail, 'missing': [], 'next_step': nxt})
+                           'detail': detail, 'missing': [], 'next_step': nxt, 'build': build})
         groups.append({'name': g, 'checks': checks})
 
     flat = [c for g in groups for c in g['checks']]
@@ -203,12 +224,19 @@ if TAG == 'switch' and sys.argv[1] == 'plan' and '--to' in sys.argv and sys.argv
     if log:
         with open(log, 'a', encoding='utf-8') as fh:
             fh.write(json.dumps({{'stub': 'switch-backup-probe', 'argv': sys.argv[1:]}}) + '\\n')
+    # the real plan contract: success is True even when a step is refused — the
+    # verdict is steps[].status, the reason that step's detail / fix
+    jars = ({{'name': 'jars', 'status': 'todo', 'detail': 'move 18 jar(s) back from the backup into lib'}}
+            if ok else {{'name': 'jars', 'status': 'blocked',
+                        'detail': 'moving the backup back would still leave the GlutenFlink set incomplete '
+                                  '(missing: gluten-flink-runtime; runtime dependencies: guava)',
+                        'fix': 'deploy the complete GlutenFlink build into lib, or remove every gluten/velox '
+                               'jar, then restart the cluster'}})
     print(json.dumps({{'flink_velox_cluster_switch_result': {{
-        'success': ok, 'command': 'plan', 'to': 'gfv',
-        'steps': [{{'name': 'jars', 'status': 'todo' if ok else 'blocked', 'detail': 'stub'}}],
-        'changes': [], 'next_step': 'stub backup restorable' if ok else 'stub backup incomplete',
-        'error_message': '' if ok else 'blocked: stub backup incomplete'}}}}))
-    sys.exit(0 if ok else 1)
+        'success': True, 'command': 'plan', 'to': 'gfv', 'steps': [jars],
+        'changes': [], 'next_step': ('stub: the backup restores the set' if ok else jars['fix']),
+        'error_message': ''}}}}))
+    sys.exit(0)
 log = os.environ.get('SETUP_STUB_LOG')
 if log:
     with open(log, 'a', encoding='utf-8') as fh:
@@ -872,7 +900,8 @@ class SetupContractCase(unittest.TestCase):
         # native would refuse — the backup is asked first, read-only, through
         # the switch's own plan, and reused when it can restore a complete set
         home = self.base / 'flink-home'
-        home.mkdir()
+        (home / 'bin').mkdir(parents=True)
+        (home / 'bin' / 'flink').write_text('#!/bin/sh\n', encoding='utf-8')
         backup = home / 'lib.gfv-backup'
         detail = {'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % home}
         # no backup at all (the first run): rebuild, and no probe spent
@@ -905,8 +934,10 @@ class SetupContractCase(unittest.TestCase):
             'SETUP_STUB_ROUND1': 'all-green,lib=native', 'SETUP_STUB_SWITCH_BACKUP_OK': '0', **detail})
         self.assertEqual(proc.returncode, 1)
         self.assertEqual(payload[KEY]['steps'], [])
-        self.assertIn('backup beside lib cannot be moved back as a complete set (blocked: stub backup incomplete)',
-                      payload[KEY]['error_message'])
+        # the switch's plan says success=True even as it refuses: the verdict is the
+        # blocked step, and that step's own words are the reason
+        self.assertIn('backup beside lib cannot be moved back as a complete set (moving the backup back would '
+                      'still leave the GlutenFlink set incomplete', payload[KEY]['error_message'])
         self.assertIn('complete or clean %s by hand' % backup, payload[KEY]['next_step'])
         self.assertEqual(self.calls('stack'), [])
         # apply stops the same way, before the rebuild, with an approved record
@@ -941,7 +972,9 @@ class SetupContractCase(unittest.TestCase):
         # name that very installation, or run-sql.sh / the switch / the
         # benchmark fall back on their own discovery from another shell
         home = self.base / 'flink-home'
-        (home / 'lib.gfv-backup').mkdir(parents=True)
+        (home / 'bin').mkdir(parents=True)
+        (home / 'bin' / 'flink').write_text('#!/bin/sh\n', encoding='utf-8')
+        (home / 'lib.gfv-backup').mkdir()
         (home / 'lib.gfv-backup' / 'gluten-flink-runtime-1.19.2.jar').write_text('jar', encoding='utf-8')
         detail = {'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % home}
         self.build_tree()
@@ -963,6 +996,114 @@ class SetupContractCase(unittest.TestCase):
         self.assertIn('run --yes --flink-home /p/flink', payload[KEY]['next_step'])
         self.assertNotIn(str(home), payload[KEY]['next_step'])
 
+    # --- 9c: verdicts that survive a warning -------------------------------------
+    def test_a_warned_flink_dist_check_still_names_the_verified_home(self):
+        # the check warns (no conf file) and env-check rewrites its detail into
+        # 'warning: ...'; the check's own 'ready: Flink <v> at <path>' lives on in
+        # next_step — the home is still verified and still binds every target
+        home = self.base / 'p' / 'flink'  # <prefix>/flink: the shape the installer can target
+        (home / 'bin').mkdir(parents=True)
+        (home / 'bin' / 'flink').write_text('#!/bin/sh\n', encoding='utf-8')
+        switches = {'SETUP_STUB_ROUND1': 'fail:nexmark,warn:flink-dist',  # a nexmark gap, a warned Flink
+                    'SETUP_STUB_FLINK_HOME': str(home)}
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'], switches=switches)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(payload[KEY]['steps'][0]['skill'], 'flink-velox-runtime-install')
+        self.assertIn('--prefix %s' % self.base, payload[KEY]['steps'][0]['command'])
+        self.assertIn('install target: %s (the diagnosed Flink home)' % home, payload[KEY]['steps'][0]['why'])
+        # and a warned check on an otherwise green machine still hands off with the home
+        self.remove(self.capture)
+        (home / 'lib.gfv-backup').mkdir()
+        (home / 'lib.gfv-backup' / 'gluten-flink-runtime-1.19.2.jar').write_text('jar', encoding='utf-8')
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'], switches={
+            'SETUP_STUB_ROUND1': 'all-green,warn:flink-dist', 'SETUP_STUB_FLINK_HOME': str(home)})
+        self.assertTrue(payload[KEY]['ready'], proc.stdout + proc.stderr)
+        self.assertIn('performance_verify.py run --yes --flink-home %s' % home, payload[KEY]['next_step'])
+
+    def test_a_long_home_path_is_not_cut_in_the_verdict_text(self):
+        # the digest keeps the check's next_step whole: a home path long enough to
+        # run past any summary cut is still read whole — a cut path would be a
+        # wrong home (and, no longer ending in flink, an unrepresentable one)
+        deep = self.base
+        for part in ('a-very-long-directory-name-' * 2, 'another-long-one-' * 3, 'p'):
+            deep = deep / part
+        home = deep / 'flink'
+        (home / 'bin').mkdir(parents=True)
+        (home / 'bin' / 'flink').write_text('#!/bin/sh\n', encoding='utf-8')
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--nexmark-home', '/opt/nexmark'], switches={
+            'SETUP_STUB_ROUND1': 'fail:nexmark',
+            'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % home})
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn('--prefix %s' % deep, payload[KEY]['steps'][0]['command'])
+        self.assertGreater(len(str(home)), 200)  # the path the old 200-char cut would have broken
+        # a path the text names but that is not a Flink on disk (a misread, a
+        # mangled text) binds nothing: the installer keeps its default and says so
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify', '--nexmark-home', '/opt/nexmark'], switches={
+            'SETUP_STUB_ROUND1': 'fail:nexmark',
+            'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % (self.base / 'nowhere' / 'flink')})
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertNotIn('--prefix', payload[KEY]['steps'][0]['command'])
+        self.assertIn("install target: the installer's default prefix (/opt)", payload[KEY]['steps'][0]['why'])
+
+    def test_a_warned_lib_state_check_keeps_its_build_verdict(self):
+        # duplicate jars make lib-state warn; the build it judged is still
+        # reported as the structured field and env-check passes it on — a native
+        # lib with a warning is native: no cluster restart, READY, not a
+        # no-progress loop after a needless switch
+        home = self.base / 'flink-home'
+        home.mkdir()
+        switches = {'SETUP_STUB_ROUND1': 'all-green,lib=native,warn:lib-state'}
+        self.build_tree()
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'], switches=switches)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertTrue(payload[KEY]['ready'], proc.stdout + proc.stderr)
+        self.assertEqual(payload[KEY]['steps'], [])
+        self.assertEqual(payload[KEY]['diagnosis']['groups'][4]['checks'][0]['build'], 'native')
+        self.assertEqual(payload[KEY]['diagnosis']['groups'][4]['checks'][0]['status'], 'warn')
+        # e2e: a warned native lib is native — only the set question remains
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'], switches={
+            'SETUP_STUB_ROUND1': 'all-green,lib=native,warn:lib-state',
+            'SETUP_STUB_FLINK_DIST_DETAIL': 'ready: Flink 1.19.2 at %s' % home})
+        self.assertEqual([x['skill'] for x in payload[KEY]['steps']],
+                         ['flink-velox-stack-build', 'flink-velox-cluster-switch'])
+        # a warned gfv lib is gfv: switch to native, no rebuild
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'], switches={
+            'SETUP_STUB_ROUND1': 'all-green,lib=gfv,warn:lib-state'})
+        self.assertEqual([x['skill'] for x in payload[KEY]['steps']], ['flink-velox-cluster-switch'])
+
+    def test_an_env_check_without_the_build_field_never_schedules_on_a_warned_lib(self):
+        # the fallback: an older env-check carries no build field and a warned
+        # lib-state names no build in its texts either — the verdict is unknown,
+        # and unknown is not non-native: no switch (a needless restart), no
+        # rebuild (a whole stack compiled for a gap that may not exist); the
+        # first layer's own work order for the warning is the next step
+        self.build_tree()
+        legacy = {'SETUP_STUB_LEGACY_NO_BUILD': '1'}
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'all-green,lib=native,warn:lib-state', **legacy})
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        r = payload[KEY]
+        self.assertEqual(r['steps'], [])
+        self.assertFalse(r['ready'])
+        self.assertIn('the lib build is unconfirmed: warning: duplicates: several versions of guava in lib', r['error_message'])
+        self.assertIn('nothing was scheduled on it; remove the stale duplicate jars (guava) and restart the cluster', r['next_step'])
+        self.assertIsNone(r['diagnosis']['groups'][4]['checks'][0]['build'])
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'all-green,lib=native,warn:lib-state', **legacy})
+        self.assertEqual(payload[KEY]['steps'], [])  # no stack-build either
+        self.assertFalse(payload[KEY]['ready'])
+        # the texts still naming a build (an older env-check, a clean warn) keep working
+        self.remove(self.capture)
+        proc, payload = self.run_tool(['plan', '--for', 'performance-verify'],
+                                      switches={'SETUP_STUB_ROUND1': 'all-green,lib=gfv', **legacy})
+        self.assertEqual([x['skill'] for x in payload[KEY]['steps']], ['flink-velox-cluster-switch'])
+
     # --- 10: the key set is constant, the aborted shape included --------------
     def test_key_set_constant_including_refused_and_abort(self):
         self.build_tree()
@@ -972,7 +1113,7 @@ class SetupContractCase(unittest.TestCase):
         for group in payload[KEY]['diagnosis']['groups']:
             self.assertEqual(set(group), {'name', 'checks'})
             for c in group['checks']:
-                self.assertEqual(set(c), {'name', 'skill', 'status', 'detail', 'next_step'}, c)
+                self.assertEqual(set(c), {'name', 'skill', 'status', 'detail', 'next_step', 'build'}, c)
         # a multi-step plan: the step entries carry the same key set
         proc, payload = self.run_tool(['plan', '--for', 'e2e-verify'],
                                       switches={'SETUP_STUB_ROUND1': 'fail:jdk,lib=gfv'})
