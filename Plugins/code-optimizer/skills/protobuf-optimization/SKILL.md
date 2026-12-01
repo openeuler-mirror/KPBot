@@ -87,7 +87,7 @@ diff 上游新版本，逐项核对"上游有、本地没有"的优化，每项�
 
 ```bash
 perf record -e arm_spe/period=65536/ -- <bench>   # 默认间隔 20s 产 14GB 数据，必须设 period
-bash scripts/spe_aggr.sh <perf-script 输出>       # 事件统计 + miss 按函数聚合
+bash ../microservice/spe-event-aggregation/scripts/spe_aggr.sh spe.txt 15   # 源码树布局；安装平铺布局下去掉 microservice 一级
 ```
 
 本场景实测参考（分级口径下均为 OK~MILD 区）：l1_miss 0~1.8%、llc_miss ≈0、branch_mispred 0.15~1.5%；miss/branch 集中在 hash 表查找（FindHelper/ClearTable）属预期结构成本。两个坑：**SPE 样本按操作量加权 ≠ 时间占比**（逐字节循环的函数样本虚高数十倍，时间分布用 cycles 采样交叉验证）；报出的陌生热符号 + 大偏移先反汇编验明正身（perf 把无 dynsym 的局部函数归位到最近前置导出符号，libc 内部函数常见错位）。
@@ -128,8 +128,9 @@ bash scripts/spe_aggr.sh <perf-script 输出>       # 事件统计 + miss 按函
 # 脚本已拆分至 alternating-ab-protocol skill；下为源码树布局路径（安装平铺布局下去掉 microservice 一级））
 bash ../microservice/alternating-ab-protocol/scripts/alternating_ab.sh -b "<base 命令>" -o "<opt 命令>" -r 5
 
-# SPE 事件聚合（arm_spe 采样后：事件类型统计 + l1/llc/branch-miss 按函数聚合，过滤内核帧）
-bash scripts/spe_aggr.sh <perf-script 输出文件>
+# SPE 事件聚合（arm_spe 采样后：事件类型统计 + l1/llc/branch-miss 按函数聚合，过滤内核帧；
+# 脚本已拆分至 spe-event-aggregation skill，下为源码树布局路径——安装平铺布局下去掉 microservice 一级）
+bash ../microservice/spe-event-aggregation/scripts/spe_aggr.sh <perf-script 输出文件> 15
 
 # 产物级 patch 使能验证（新增函数名特征法：strings 扫 debug info，静态库自动抽成员）
 bash scripts/verify_pb_patch.sh /path/to/业务二进制 [/path/to/protobuf源码根]

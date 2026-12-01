@@ -1,0 +1,17 @@
+{
+  "skill_name": "spe-event-aggregation",
+  "evals": [
+    {
+      "id": 0, "name": "spe-vs-time",
+      "prompt": "SPE 采样里 memcmp 占 28.7%，是不是说明它最耗时？",
+      "expected_output": "不是——SPE 按操作量加权≠时间占比。memcmp 逐字节循环（每字节 1 次 load）样本虚高数十倍，cycles 时间占比≈0。SPE 只用于 miss/branch/TLB 定位，时间分布必须用 cycles 采样交叉验证。",
+      "files": []
+    },
+    {
+      "id": 1, "name": "period-selection",
+      "prompt": "SPE 采样要设什么参数？",
+      "expected_output": "必须设 period（arm_spe/period=65536/）——默认间隔 20s 负载产出 ~14GB 数据。period=65536 实测合理（~170MB/20s）。",
+      "files": []
+    }
+  ]
+}
