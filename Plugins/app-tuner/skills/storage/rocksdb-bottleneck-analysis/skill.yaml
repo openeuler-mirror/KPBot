@@ -1,0 +1,35 @@
+id: rocksdb-bottleneck-analysis
+name: rocksdb-bottleneck-analysis
+version: 1.0.0
+description: 消费基线产物与运行中进程，定位 RocksDB 瓶颈类别并输出带证据的结论与优化路由。
+resources:
+  - SKILL.md
+  - scripts
+  - references
+  - evals
+  - cases
+supervisor:
+  action: diagnose
+  inputs:
+    - name: deploy_env
+      contract: rocksdb-baseline-deploy/v1
+      required: false
+    - name: baseline_report
+      contract: rocksdb-baseline-result/v1
+      required: false
+    - name: data_dir
+      contract: rocksdb-baseline/data-dir/v1
+      required: false
+    - name: target_pid
+      contract: process/pid/v1
+      required: false
+  outputs:
+    - name: bottleneck_conclusion
+      contract: rocksdb-bottleneck/v1
+      path: bottleneck.json
+    - name: hotspot_evidence
+      contract: perf-evidence/v1
+      path: evidence/
+capabilities:
+  - id: rocksdb.bottleneck.analyze
+    contract: rocksdb-bottleneck-analysis/v1
