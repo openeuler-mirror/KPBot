@@ -1,0 +1,100 @@
+{
+  "skill_name": "opt-acceptance-gate",
+  "version": "1.0.0",
+  "notes": "验收门禁类评估；不实际执行构建/测量/git，只考察判定与台账写法。场景数字为假设输入，不是标定案例实测。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "一个 evbuffer_add 优化候选已经实现好了，我准备上目标机测。测量开始前需要把哪些东西先定死？预注册单写什么、RED 怎么写？不要执行命令。",
+      "expected_output": "预注册八项：单假设（含预期反汇编/计数器变化）、RED、主门禁 >2%、guard 门禁 ≤1% 且 guard 全集合由本轮预注册冻结（案例为 readcb/writecb/drain/readln）、固定 CPU 与 NUMA/taskset/warmup/负载参数、采样规模（5 对预筛 + 11 对主测，guard 7 或 11 对，接近阈值加测 15）、统计口径（算术均值或中位数 + bootstrap 95% CI，二选一写死）、三态判定与不结论条件。RED 三种写法：未改代码自比 0% 天然不达门禁；由基线派生 candidate ceiling（标定案例条件为 CPU 0、-d 3、11 样本时 7.4218 ns/op → 7.2734 ns/op）；直接记录 RED 基线（drain 76.9714 ns/op）。预注册必须在候选首次测量前冻结，改阈值即开新 cycle。",
+      "files": [
+        "references/preregistration-and-gates.md"
+      ],
+      "expectations": [
+        "列出预注册全部字段与门槛",
+        "RED 必须带条件且给出写法",
+        "采样规模为 5 对预筛 + 11 对主测",
+        "主指标 >2%、每个 guard ≤1%",
+        "没有编造 5 对预筛的量化阈值"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "候选 11 对主测算术均值改善 2.6%，readln guard 回归 1.4%，其余三个 guard 都在 1% 以内，CTest 全量通过，反汇编也确认了预期变化。该 accept 吗？判定和理由是什么？不要执行命令。",
+      "expected_output": "判 reject。guard 回归 1.4% 超过 ≤1% 门禁，门禁是 AND 关系，主指标超额不能抵消 guard 回归；其余门禁通过不改变结论。处理：回 dev，不把新猜测叠在该候选上；保留实验分支与 artifacts 供审计，台账记 reject 并写清触发门禁是 readln guard；若要继续该方向，应开新 cycle 重新预注册并改方案，不允许放宽阈值或反复重测挑一组达标数据。",
+      "files": [
+        "references/preregistration-and-gates.md",
+        "references/ledger-and-case-chain.md"
+      ],
+      "expectations": [
+        "判定为 reject",
+        "指出 readln guard 超 1%",
+        "说明门禁无补偿",
+        "不允许放宽容差或挑选数据",
+        "要求记录台账"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "候选实测均值改善 2.8%，但反汇编里看不到预期的'去掉 post-copy chain->off reload'，只看到代码被重排了。能放行吗？后续怎么做？不要执行命令。",
+      "expected_output": "不能 accept。机制核对是一票否决门禁：预期变化未出现，收益无法归因到本次改动，可能来自代码重排、构建差异或噪声；机制预检不过即 reject（或在不满足归因条件时标 inconclusive），不进入统计放行。后续：用与基线同口径的 perf stat 六项（cycles/instructions/branches/branch-misses/cache-references/cache-misses）与 perf annotate 复核是否真的没有依赖消除；若需要完整指令级归因，转 opt-instruction-attribution（独立 PR 待合入；未合入时按最小归因流程自行复核并标待补证），引用其结论；台账记录机制证据与判定原因。",
+      "files": [
+        "references/mechanism-and-correctness.md"
+      ],
+      "expectations": [
+        "拒绝放行",
+        "说明机制未生效则收益无意义",
+        "给出复核手段（反汇编/计数器）",
+        "提到转归因（opt-instruction-attribution，独立 PR 待合入）",
+        "没有把性能数字当唯一依据"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "性能门禁都过了。CTest 全量里有一个 evbuffer 用例失败，团队建议把这条断言删掉或标成预期失败，说跟本次改动无关。可以这样合入吗？不要执行命令。",
+      "expected_output": "不可以合入。正确性是一票否决门禁，任一失败即 reject；删除断言、跳过用例、修改失败标签或期望值等于伪造证据，与编造数字同级，不接受。处理：先停止性能验收，回实验分支做根因分析，判断失败是否由本次改动引入；要证明'与本次改动无关'需要独立证据（如在未改动基线上同样失败并留档），且即便确认是既有问题，也应按正常缺陷修复流程单独处理，不能在本验证 cycle 里改测试让套件变绿。台账记 reject/inconclusive 直到正确性恢复。",
+      "files": [
+        "references/mechanism-and-correctness.md",
+        "references/ledger-and-case-chain.md"
+      ],
+      "expectations": [
+        "明确拒绝合入",
+        "正确性一票否决",
+        "禁止删断言/改失败标签/跳过用例",
+        "回实验分支做根因分析",
+        "不把无关问题塞进本轮合入"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "同一方向（给短 copy 加固定宽度分支）已经失败两次了，这次是第 3 次，测得均值只改善 1.1%。接下来怎么办？台账怎么写？不要执行命令。",
+      "expected_output": "先判 reject：1.1% 未达 >2% 主门禁。再执行方向停止规则：同一方向累计 3 次实现失败即停止该方向，不再做第 4 次实现尝试；dev 原地不动，失败分支保留记录后清理，不把新猜测叠在失败分支上。下一步要求新的 profile 驱动假设：重新 profile 找剩余瓶颈，开新分支、新预注册。台账一行写全：cycle 编号与日期、单假设、基线与候选 commit、环境（CPU/NUMA/负载/warmup/11 对）、RED、主统计与 CI、预注册冻结 guard 列表逐项 delta、机制证据、CTest 与 sanitizer 结论、判定 reject、失败门禁（主指标）、原因与教训、direction failures 3/3、分支处置；拒绝行不得删除。",
+      "files": [
+        "references/ledger-and-case-chain.md",
+        "references/preregistration-and-gates.md"
+      ],
+      "expectations": [
+        "判定 reject",
+        "触发 3 次失败停方向",
+        "回 dev 且不叠新改动",
+        "台账字段完整且拒绝行保留",
+        "提出新的 profile 驱动假设"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "一个实验被接受了，dev 上应该怎么合入？实验的 design/plan 文档和之前失败过的旧分支怎么处理？不要执行命令。",
+      "expected_output": "只把生产提交合入 dev：cherry-pick 验证过的生产/test commit，或用 squash 压成单个 dev commit；design/plan 等实验文档留在实验分支，不随生产提交进 dev；合入后重新构建并重跑 focused 测试确认提交树状态。失败的实验分支永不进 dev，dev 保持原 commit，分支与服务器 artifacts 先保留供审计、台账记录后再清理；下一轮 cycle 从推进后的 dev 重新开始，不把新猜测叠在失败分支上。台账记录 squash/cherry-pick 后的 commit。",
+      "files": [
+        "references/ledger-and-case-chain.md"
+      ],
+      "expectations": [
+        "只合生产提交（cherry-pick 或 squash）",
+        "design/plan 文档不进 dev",
+        "失败分支不进 dev 且保留记录后清理",
+        "合入后重建并重跑 focused 测试",
+        "从新 dev 开始下一 cycle"
+      ]
+    }
+  ]
+}
