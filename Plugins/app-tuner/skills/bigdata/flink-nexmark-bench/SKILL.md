@@ -81,7 +81,9 @@ python3 scripts/nexmark_bench.py run --yes --queries q0 [--parallelism 1,4,8,16]
    （自有会话；超时 / Ctrl-C / SIGTERM **杀整个进程组**）→ 解析 "Nexmark Results" 表 → 写证据
 3. 失败即停：第一格失败后其余格 NOT RUN；超时格 / 中断格把 runner 被杀前已打印的输出落为 `*.submit.log`，并经
    `PATCH /jobs/<jid>?mode=cancel`（Flink 1.19 的终止端点）**只取消 runner 自己输出点名的 jid**——
-   没有回执 jid 就一个都不取消（时间窗会误伤共享集群上别人的作业），detail 如实说明
+   没有回执 jid 就一个都不取消（时间窗会误伤共享集群上别人的作业），detail 如实说明；
+   **落日志与取消解耦**：日志写失败（磁盘满等）只写进 detail，回执 jid 照样取消。失败后的重跑**从第一格重新开始**
+   （已完成的格会被重新测量、证据原位刷新），不按格续跑
 4. 退出前逐字节校验恢复两份 conf（原件 uid/gid chown 回去）；`confs_restored` 按实际核对置值，
    恢复不了的名字进 error_message，锁 fd 握到恢复校验完成为止
 
@@ -106,7 +108,7 @@ python3 scripts/nexmark_bench.py run --yes --queries q0 [--parallelism 1,4,8,16]
 | `table` / `submit_log` | 证据路径：`qNN.p<P>.r<N>.out`（指标表节选）与 `*.submit.log`（runner 全输出） |
 | `detail` | 人读说明（含取消结果 / 为什么没取消） |
 
-- 拒绝态（`refused:`，完整契约 JSON）：缺件、锁被占、`run` 不带 `--yes`——零子进程，`confs_restored: true`
+- 拒绝态（`refused:`，完整契约 JSON）：缺件、锁被占、`run` 不带 `--yes`、**Flink conf 含本引擎读不了的 YAML 形态**（行内映射 / 序列 `parallelism: {default: 4}`、锚点 / 别名、合并键 `<<`、引号键——plan 阶段就拒绝，否则会追加扁平键却把该格记为已设置）——零子进程，`confs_restored: true`
 - 用法级拒绝（q6 / 未知查询、`--timeout` 非正、`--out` 或证据目录违反路径规则）：在契约之前——stderr 说明、exit 2、无 JSON、零子进程
 - 中止态（`tool aborted:`）：`confs_restored: null`，退出码 2
 - 退出码：0 全部格子完成且 conf 已恢复；1 有格失败 / 未跑 / 中断 / conf 未恢复；2 拒绝 / 中止
@@ -115,13 +117,14 @@ python3 scripts/nexmark_bench.py run --yes --queries q0 [--parallelism 1,4,8,16]
 ## 环境约定
 
 - **只跑不判**：本 skill 不取 plan、不判下推、不做平均；侧别只记录
-- **路径规则**（`--out` 与每个证据路径同一条，启动前查、每次写再查）：对**原始参数逐段** lstat，任何一段是符号链接即拒
+- **路径规则**（`--out` 与每个证据路径同一条，启动前查、每次写再查；`--evidence-dir` 按原始参数逐段检查，不先 abspath 折叠 `..`——折叠会藏掉符号链接）：对**原始参数逐段** lstat，任何一段是符号链接即拒
   （内核先解析链接再处理 `..`，所以 `link/../x.json` 不能靠词法折叠放行）；完整解析后的目标须在项目目录（当前工作目录）内；
-  非普通文件不开；写入用 `os.open(... O_NOFOLLOW ...)` 打开解析后的路径。`run` 的证据目录在启动前就按此检查
+  非普通文件不开；写入用 `os.open(... O_NOFOLLOW ...)` 打开解析后的路径。`run` 的证据目录在启动前就按此检查。
+  **`--out` 不得是本轮换装 / 备份 / 锁定的任一文件**（两种形态的 Flink conf、nexmark.yaml 及其 `.bak` / `.lock`；按解析后路径与 inode 比对，硬链接也算）——`--out` 在恢复校验之后才写盘，指向 conf 会用 JSON 把它覆盖掉而结果仍报 `confs_restored: true`
 - 子 skill 定位不适用：本 skill 只依赖 `$FLINK_HOME`（或 `--flink-home`）与 `$NEXMARK_HOME`（或 `--nexmark-home`，默认 /opt/nexmark）
 - 证据默认落 `<project>/e2e/perf/bench/`，`--evidence-dir` 可改（仍受路径规则约束）
 - 固定口径 conf：`conf/nexmark-bench.yaml`，与 performance-verify / nexmark-join / agg / expr / rank 的同名文件逐字节相同
-- 锁的覆盖面：`.flink-velox-bench.lock` 由五成员与本引擎共用（tier-A 用例读五个兄弟脚本的 `LOCK_SUFFIX` 钉死这张锁名表，谁改了锁名用例会红）
+- 锁的覆盖面：`.flink-velox-bench.lock` 由五成员与本引擎共用（tier-A 用例读五个兄弟脚本的 `LOCK_SUFFIX` 钉死这张锁名表，谁改了锁名用例会红）；锁文件永不删除，管理员代跑后可能以 0644 留在原地——**已有锁文件只读也能取 flock**（`O_RDWR` 被拒则退到 `O_RDONLY`，pid 诊断文本写不进去就不写）
 
 ## 边界与相邻 skill
 

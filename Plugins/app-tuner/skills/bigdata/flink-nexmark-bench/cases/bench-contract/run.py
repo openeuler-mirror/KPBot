@@ -583,7 +583,7 @@ class BenchCase(unittest.TestCase):
         self.assertFalse(self.evidence('q5.p1.r0.out').exists())
         self.assertTrue(r['confs_restored'])
         self.assertEqual(original_nexmark, self.machine['nexmark_conf'].read_bytes())
-        self.assertIn('matrix resumes', r['next_step'])
+        self.assertIn('the matrix runs again from the first cell', r['next_step'])
 
     def test_runner_timeout_fails_the_cell_and_cancels_over_rest(self):
         original_nexmark = self.machine['nexmark_conf'].read_bytes()
@@ -613,7 +613,7 @@ class BenchCase(unittest.TestCase):
         self.assertIn('stub output before the long sleep', log.read_text(encoding='utf-8'))
         self.assertIn('Job has been submitted with ID %s' % derived_jid(1),
                       log.read_text(encoding='utf-8'))
-        self.assertIn('see %s' % log, run['detail'])
+        self.assertIn('the output before the timeout: %s' % log, run['detail'])
         self.assertFalse(self.evidence('q4.p1.r0.out').exists())
         self.assertTrue(payload[KEY]['confs_restored'])
         self.assertEqual(original_nexmark, self.machine['nexmark_conf'].read_bytes())
@@ -1303,6 +1303,171 @@ class BenchCase(unittest.TestCase):
         script = SCRIPT.read_text(encoding='utf-8')
         self.assertIn('GlutenFlink', script)
         self.assertIsNone(re.search(r'\bGFV\b', script), 'the bare abbreviation must not appear')
+
+    # --- second review round ------------------------------------------------------
+    def test_out_cannot_be_a_conf_a_backup_or_a_lock(self):
+        # --out is written after the restore is verified: pointed at one of the
+        # files the run swaps, backs up or locks it would overwrite a conf with
+        # JSON while the result said confs_restored: true — refused before
+        # anything runs, with or without --overwrite. The scenario needs an
+        # installation inside the project directory: the machine root is the
+        # working directory here, so the confs sit "inside the project".
+        root = self.machine['flink'].parent
+        flink_conf, nexmark_conf = self.machine['flink_conf'], self.machine['nexmark_conf']
+        texts = {flink_conf: flink_conf.read_text(encoding='utf-8'), nexmark_conf: nexmark_conf.read_bytes()}
+        for target in (flink_conf, nexmark_conf, type(flink_conf)(str(flink_conf) + BAK),
+                       type(flink_conf)(str(flink_conf) + LOCK)):
+            for extra in ([], ['--overwrite']):
+                with self.subTest(target=target.name, extra=extra):
+                    proc, payload = self.run_tool(['plan', '--parallelism', '1', '--out', str(target)] + extra
+                                                  + self.common_args(), cwd=root)
+                    self.assertEqual(proc.returncode, 2, extra)
+                    self.assertIn('--out must not be one of the files this run swaps, backs up or locks: %s is %s'
+                                  % (target, target), proc.stderr)
+                    self.assertFalse((self.machine['capture'] / 'started').exists())
+        self.assertEqual(flink_conf.read_text(encoding='utf-8'), texts[flink_conf])
+        self.assertEqual(nexmark_conf.read_bytes(), texts[nexmark_conf])
+        # a path that resolves to a conf is refused as well: through a link the
+        # per-segment rule catches it first, a hard link meets the resolved-path
+        # comparison — either way the conf is not clobbered
+        alias = root / 'alias.json'
+        os.link(str(nexmark_conf), str(alias))  # same file, no symlink in the way
+        try:
+            proc, _ = self.run_tool(['plan', '--parallelism', '1', '--out', 'alias.json'] + self.common_args(), cwd=root)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn('must not be one of the files this run swaps, backs up or locks', proc.stderr)
+            self.assertEqual(nexmark_conf.read_bytes(), texts[nexmark_conf])
+        finally:
+            alias.unlink()
+
+    def test_a_lock_file_left_unwritable_is_still_lockable(self):
+        # an admin-run leaves the family lock file behind 0644 root-owned; the
+        # installing owner — who can write the confs — has read access only:
+        # the flock is the lock and is taken on a read-only descriptor, the pid
+        # text simply stays as it is, the run proceeds
+        lock = self.machine['flink_conf'].parent / (self.machine['flink_conf'].name + LOCK)
+        lock.write_text('999999 2026-11-30T00:00:00\n', encoding='utf-8')
+        os.chmod(str(lock), 0o444)  # read-only for everyone: the O_RDWR open is refused
+        try:
+            if os.access(str(lock), os.W_OK):  # running as root: the permission model does not apply
+                self.skipTest('root bypasses file permissions; the read-only fallback cannot be exercised')
+            proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1'] + self.common_args())
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertEqual(len([c for c in payload[KEY]['changes'] if c['action'] == 'lock taken']), 2)
+            self.assertEqual(lock.read_text(encoding='utf-8'), '999999 2026-11-30T00:00:00\n')  # not rewritten
+            self.assertTrue(payload[KEY]['confs_restored'])
+            self.assertEqual(self.held_locks(), [])
+        finally:
+            os.chmod(str(lock), 0o644)
+
+    def test_the_read_only_lock_fallback_is_exercised_even_for_root(self):
+        # the process-level case above is skipped under root (root bypasses the
+        # permission bits); this pins the fallback itself: os.open refusing the
+        # writable descriptor is answered with a read-only one, the flock is
+        # taken on it, the pid text is left alone — never a refusal
+        mod = load_tool_module()
+        real_open = os.open
+        opened = []
+
+        def fake_open(path, flags, *mode):
+            opened.append(flags)
+            if flags & os.O_ACCMODE == os.O_RDWR:
+                raise PermissionError(13, 'Permission denied', path)
+            return real_open(path, flags, *mode)
+        scratch = self.base / 'lock-scratch'
+        scratch.mkdir()
+        lock = scratch / ('nexmark.yaml' + LOCK)
+        lock.write_text('4242 2026-11-30T00:00:00\n', encoding='utf-8')
+        with mock.patch.object(mod.os, 'open', side_effect=fake_open):
+            fd, refusal = mod.take_lock(str(scratch / 'nexmark.yaml'), [])
+        self.assertIsNone(refusal, refusal)
+        self.assertIsNotNone(fd)
+        self.assertEqual(opened, [os.O_CREAT | os.O_RDWR, os.O_RDONLY])
+        self.assertEqual(lock.read_text(encoding='utf-8'), '4242 2026-11-30T00:00:00\n')  # diagnostics not rewritten
+        os.close(fd)  # releases the flock
+
+    def test_a_failed_partial_log_write_does_not_skip_the_cancel(self):
+        # the partial submit.log is evidence, the cancel is the job: when the
+        # write fails (here the evidence path turns into a fifo mid-cell) the
+        # cell detail says so and the receipt jid is still cancelled
+        RestStub.add_job(derived_jid(1), state='RUNNING', start_ms=int(time.time() * 1000) + 10000)
+        proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1', '--timeout', '2']
+                                      + self.common_args(), switches={'RUNNER_SLEEP': '1', 'RUNNER_FIFO_EVIDENCE': '1'},
+                                      timeout=120)
+        self.assertEqual(proc.returncode, 1)
+        cell = payload[KEY]['runs'][0]
+        self.assertEqual(cell['status'], 'failed')
+        self.assertIn('did not finish within 2s', cell['detail'])
+        self.assertIn('the partial runner output was not written', cell['detail'])
+        self.assertIn('cancelled the job(s) this cell submitted over REST', cell['detail'])
+        self.assertEqual(cell['jid'], derived_jid(1))
+        self.assertIn(('PATCH', '/jobs/%s?mode=cancel' % derived_jid(1)), RestStub.requests)
+
+    def test_a_partial_log_write_that_raises_is_reported_not_raised(self):
+        # the process-level case above has the path problem caught before the
+        # write; a write that itself fails (disk full) is the one that used to
+        # skip the cancel — drop_partial turns it into a sentence, never an
+        # exception, so the cancel that follows still runs
+        mod = load_tool_module()
+        scratch = self.base / 'drop-scratch'
+        scratch.mkdir()
+        log = scratch / 'q4.p1.r0.submit.log'
+        with mock.patch.object(mod, 'evidence_problem', return_value=None), \
+                mock.patch.object(mod, 'write_file', side_effect=OSError(28, 'No space left on device')):
+            sentence = mod.drop_partial(str(log), b'Job has been submitted with ID ' + b'0' * 32,
+                                        'timeout')
+        self.assertEqual(sentence, ' (the partial runner output could not be written: No space left on device)')
+        self.assertFalse(log.exists())
+
+    def test_an_evidence_dir_with_dotdot_keeps_its_symlink_visible_to_the_guard(self):
+        # --evidence-dir link/../ev with link -> a directory: folding the ..
+        # first (abspath) hides the symlink from the per-segment guard and the
+        # evidence would land elsewhere; the dir is checked as given
+        outside = self.base / 'outside'
+        outside.mkdir()
+        (self.machine['project'] / 'link').symlink_to(outside)
+        before = self.snapshot(self.machine['flink_conf'], self.machine['nexmark_conf'])
+        proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1', '--evidence-dir', 'link/../ev']
+                                      + self.common_args())
+        self.assertEqual(proc.returncode, 2)
+        self.assertIsNone(payload)
+        self.assertIn('a symbolic link in the path', proc.stderr)
+        self.assertFalse((self.machine['capture'] / 'started').exists())
+        self.assertFalse((outside / 'ev').exists())
+        self.assertFalse((self.machine['project'] / 'ev').exists())
+        self.assertEqual(before, self.snapshot(self.machine['flink_conf'], self.machine['nexmark_conf']))
+
+    def test_a_config_in_flow_style_is_refused_in_plan(self):
+        # Flink 1.19's config.yaml is standard YAML: a flow mapping is invisible
+        # to the block-style reader, which would append a flat key next to it and
+        # record the cell's parallelism as set — such a file is refused before
+        # anything is touched; the block form of the same keys passes
+        for line, why in (('parallelism: {default: 4}\n', 'flow mapping'),
+                          ('pipeline: [object-reuse]\n', 'flow'),
+                          ('rest: &r {address: localhost}\n', 'anchor'),
+                          ('<<: *base\n', 'merge'),
+                          ('- parallelism.default: 1\n', 'sequence item'),
+                          ('"rest.port": 8081\n', 'quoted')):
+            with self.subTest(line=line):
+                self.machine['flink_conf'].write_text('rest.port: %d\n%s' % (self.rest.port, line), encoding='utf-8')
+                proc, payload = self.run_tool(['plan', '--parallelism', '1'] + self.common_args())
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertIn('cannot read or edit the Flink config reliably', payload[KEY]['error_message'])
+                self.assertIn(why, payload[KEY]['error_message'])
+                self.assertIn('rewrite that file in block style', payload[KEY]['next_step'])
+        self.machine['flink_conf'].write_text(
+            'rest.port: %d\nparallelism:\n  default: 1\n  maximum: 4\n' % self.rest.port, encoding='utf-8')
+        proc, payload = self.run_tool(['plan', '--parallelism', '1'] + self.common_args())
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_the_failure_hint_says_the_matrix_starts_over(self):
+        # the rerun does not resume at the failed cell: it runs the matrix again
+        # from the first cell — the hint says so, instead of "resumes"
+        proc, payload = self.run_tool(['run', '--yes', '--parallelism', '1'] + self.common_args(),
+                                      switches={'RUNNER_FAIL': '1'})
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn('the matrix runs again from the first cell', payload[KEY]['next_step'])
+        self.assertNotIn('resumes', payload[KEY]['next_step'])
 
     # --- --out -----------------------------------------------------------------
     def test_out_guardrails(self):

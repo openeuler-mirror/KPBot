@@ -59,7 +59,14 @@ interleave their swap windows and silently overwrite the user's originals).
 
 The 1.19 entry contract is enforced before anything is touched: the version is
 read off the flink-dist jar's file name in $FLINK_HOME/lib and an unsupported
-or unrecognisable line is a blocked finding.
+or unrecognisable line is a blocked finding. So is a config file in a YAML
+form the block-style reader cannot see — flow mappings or sequences
+(parallelism: {default: 4}), anchors, aliases, merge keys, quoted keys: a
+flat key appended next to such a line would leave the cell's parallelism or
+object-reuse not what the record says. --out is refused when it names one of
+the files the run swaps, backs up or locks (by resolved path or inode): it is
+written after the restore is verified and would overwrite a conf with JSON
+while the result said confs_restored: true.
 
 REST and slot prechecks are best-effort warnings, never gates (--skip-check
 skips the probes). plan (default) probes and prints the matrix and touches
@@ -146,6 +153,39 @@ def load_flink_conf(conf_path):
             else:
                 stack.append((len(indent), prefix + key))
     return conf
+
+
+def yaml_form_problem(conf_path):
+    """Why the Flink config file cannot be read or edited reliably by this
+    engine's block-style reader, or None. Flink 1.19's config.yaml is standard
+    YAML: flow mappings and sequences (parallelism: {default: 4}), anchors and
+    aliases, tags, merge keys and quoted keys are all legal — and all invisible
+    to a line-oriented reader, which would append a flat key next to a mapping
+    it never saw and still record the cell's parallelism or object-reuse as
+    set. Such a file is refused in plan, before anything is touched."""
+    try:
+        with open(conf_path, encoding='utf-8', errors='replace') as fh:
+            lines = fh.readlines()
+    except OSError:
+        return None
+    for number, raw in enumerate(lines, 1):
+        line = re.sub(r'(^|\s)#.*$', r'\1', raw.rstrip()).rstrip()
+        if not line or line in ('---', '...'):
+            continue
+        if line.lstrip().startswith('- '):
+            return '%s line %d is a sequence item — this engine reads one key: value per line' % (conf_path, number)
+        m = re.match(r'^(\s*)([^:]*?):(?:\s+(.*))?$', line)
+        if not m:
+            continue
+        key, value = m.group(2).strip(), (m.group(3) or '').strip()
+        if key and (key[0] in '"\'&*!' or key == '<<'):
+            return ('%s line %d: %s — a quoted, anchored, aliased, tagged or merge key is not '
+                    'something this engine reads' % (conf_path, number, key))
+        if value and value[0] in '{[&*!':
+            return ('%s line %d: %s: %s… — a flow mapping / sequence, anchor, alias or tag '
+                    'is not something this engine edits; a flat key would be appended next to '
+                    'it and the cell recorded as set' % (conf_path, number, key, value[:12]))
+    return None
 
 
 def read_conf_key(conf, key):
@@ -428,6 +468,11 @@ def probe(opts):
     if not os.path.isfile(conf):
         findings.append(blocked('no config file under %s/conf (flink-conf.yaml / config.yaml)' % flink_home,
                                 'install Flink or point --flink-home elsewhere'))
+    form = yaml_form_problem(conf) if os.path.isfile(conf) else None
+    if form:
+        findings.append(blocked('cannot read or edit the Flink config reliably: %s' % form,
+                                'rewrite that file in block style (one key: value per line, no '
+                                '{...} / [...] / anchors), then rerun plan'))
     conf_link = link_problem(conf)  # a conf and its backup path must both be regular files
     if conf_link:
         findings.append(blocked(*conf_link))
@@ -543,6 +588,16 @@ def take_lock(path, changes):
                       'check the link by hand and remove it, then rerun')
     try:
         fd = os.open(lock, os.O_CREAT | os.O_RDWR, 0o644)
+    except PermissionError:
+        # a lock file an admin-run left behind is readable but not writable by
+        # the installing owner: the flock is the lock and is taken on a
+        # read-only descriptor as well; the pid text below is diagnostics and
+        # simply stays as it is
+        try:
+            fd = os.open(lock, os.O_RDONLY)
+        except OSError as exc:
+            return None, ('cannot open the run lock %s: %s' % (lock, exc.strerror or exc),
+                          'check the lock path, then rerun')
     except OSError as exc:
         return None, ('cannot open the run lock %s: %s' % (lock, exc.strerror or exc),
                       'check the lock path, then rerun')
@@ -886,6 +941,24 @@ def write_file(path, data, overwrite):
     return True
 
 
+def drop_partial(log_path, out, what):
+    """File what the runner printed before it was killed as the cell's
+    submit.log and return the sentence for the detail. The write is evidence,
+    never a precondition: a failed write (disk full, a path gone bad mid-cell)
+    is reported and must not skip the cancel that follows — a job whose receipt
+    is in hand is cancelled whether or not its output could be filed."""
+    if not out:
+        return ' (no runner output captured before the %s)' % what
+    problem = evidence_problem(log_path)  # the log is the only evidence written here
+    if problem:
+        return ' (the partial runner output was not written: %s)' % problem
+    try:
+        write_file(log_path, out, overwrite=True)
+    except OSError as exc:
+        return ' (the partial runner output could not be written: %s)' % (exc.strerror or exc)
+    return ' — the output before the %s: %s' % (what, log_path)
+
+
 def kill_group(proc):
     """Take the runner down whole: it runs in its own session, and the group
     signal reaches the flink CLI and its JVM — killing the direct child alone
@@ -956,15 +1029,7 @@ def run_cell(record, opts, swap, rest):
         # time window (other users' jobs on a shared cluster); no jid, no cancel
         out, jid = exc.output, submitted_jid(exc.output.decode('utf-8', errors='replace'))
         record['jid'] = jid
-        detail = 'interrupted (SIGINT / SIGTERM)'
-        partial_problem = evidence_problem(log_path)  # the log is the only evidence written here
-        if out and not partial_problem:
-            write_file(log_path, out, overwrite=True)
-            detail = '%s — the output before the interrupt: %s' % (detail, log_path)
-        elif out:
-            detail = '%s (the partial runner output was not written: %s)' % (detail, partial_problem)
-        else:
-            detail = '%s (no runner output captured before the interrupt)' % detail
+        detail = 'interrupted (SIGINT / SIGTERM)' + drop_partial(log_path, out, 'interrupt')
         cancelled, problem, how = cancel_running_jobs(rest['address'], rest['port'], jids=(jid,))
         record.update(status='failed', duration_s=round(time.monotonic() - started, 1),
                       detail=detail + cancel_outcome_note(cancelled, problem, how))
@@ -981,15 +1046,7 @@ def run_cell(record, opts, swap, rest):
         # submit.log (partial is better than nothing) and point the detail at what landed;
         # the job it submitted may live on — cancel exactly the jid its own receipt named
         # (no receipt jid means no cancel: a time window would catch other users' jobs too)
-        detail = 'the runner did not finish within %ss' % opts['timeout']
-        partial_problem = evidence_problem(log_path)  # the log is the only evidence written here
-        if out and not partial_problem:
-            write_file(log_path, out, overwrite=True)
-            detail = '%s — see %s' % (detail, log_path)
-        elif out:
-            detail = '%s (the partial runner output was not written: %s)' % (detail, partial_problem)
-        else:
-            detail = '%s (no runner output captured before the timeout)' % detail
+        detail = 'the runner did not finish within %ss' % opts['timeout'] + drop_partial(log_path, out, 'timeout')
         cancelled, problem, how = cancel_running_jobs(rest['address'], rest['port'], jids=(jid,))
         record.update(status='failed', duration_s=round(time.monotonic() - started, 1),
                       detail=detail + cancel_outcome_note(cancelled, problem, how))
@@ -1083,8 +1140,9 @@ def next_step_for(command, findings, matrix, opts, runs=None):
         return 'review the plan above, then run %s' % run_cmd
     failed = [r for r in (runs or []) if r['status'] == 'failed']
     if failed:
-        return 'fix the failed cell above (%s), then rerun %s — the matrix resumes' % (
-            failed[0]['detail'], run_cmd)
+        return ('fix the failed cell above (%s), then rerun %s — the matrix runs again from the '
+                'first cell (a done cell is re-measured, its evidence refreshed in place)'
+                % (failed[0]['detail'], run_cmd))
     return '%d cell(s) done; the metrics are in %s and in this result' % (len(matrix), opts['evidence_dir'])
 
 
@@ -1212,16 +1270,47 @@ def aborted(exc, command, opts):
                   'error_message': 'tool aborted: %r' % exc}}
 
 
+def guarded_files(opts):
+    """The files a run must never write its result over: both config-file forms
+    under the Flink home (the one not read now may be the one read next run),
+    the nexmark conf, and beside each its backup and lock."""
+    flink_conf = os.path.join(opts['flink_home'], 'conf')
+    files = [os.path.join(flink_conf, name) for name in CONF_FILES]
+    files.append(os.path.join(opts['nexmark_home'], 'conf', 'nexmark.yaml'))
+    for path in list(files):
+        files += [backup_path(path), lock_path(path)]
+    return files
+
+
 # --- --out -------------------------------------------------------------------
-def out_problem(path, overwrite):
+def same_file(a, b):
+    """Whether two paths name one file: the same resolved path, or one inode
+    (a hard link to a conf is that conf)."""
+    if os.path.realpath(a) == os.path.realpath(b):
+        return True
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+def out_problem(path, overwrite, protected=()):
     """Why --out cannot be written, or None — the same path rule as every evidence
     file (path_problem), plus the existing-file rule: kept unless --overwrite, and
-    a non-regular file is refused even with it. Checked before anything runs and
-    again at the write; the path checked is the path written."""
+    a non-regular file is refused even with it — plus one of its own: --out is
+    written after the restore is verified, so a path that is one of the confs,
+    their backups or their locks (an installation inside the project directory
+    makes that possible) would overwrite a conf with JSON while the result said
+    confs_restored: true. Checked before anything runs and again at the write;
+    the path checked is the path written."""
     problem = path_problem(path, '--out')
     if problem:
         return problem
     real = os.path.realpath(path)
+    for guarded in protected:
+        if same_file(real, guarded):
+            return ('--out must not be one of the files this run swaps, backs up or locks: %s is %s'
+                    % (path, guarded))
     if os.path.lexists(real):
         if not overwrite:
             return '--out already exists, pass --overwrite to replace it: %s' % path
@@ -1230,8 +1319,8 @@ def out_problem(path, overwrite):
     return None
 
 
-def write_out(path, result, overwrite):
-    problem = out_problem(path, overwrite)
+def write_out(path, result, overwrite, protected=()):
+    problem = out_problem(path, overwrite, protected)
     if problem:
         print('nexmark_bench.py: %s' % problem, file=sys.stderr)
         return 2
@@ -1336,13 +1425,16 @@ def main(argv=None):
             'queries': queries, 'parallelism_int': parallelism, 'object_reuse': args.object_reuse,
             'skip_check': args.skip_check,
             'timeout': args.timeout if args.timeout is not None else DEFAULT_TIMEOUT,
-            'evidence_dir': os.path.abspath(args.evidence_dir or os.path.join(os.getcwd(), 'e2e', 'perf', 'bench')),
+            # as given — never abspath()'d: abspath folds .. lexically before the
+            # per-segment guard could see a symlink the folding hides
+            'evidence_dir': args.evidence_dir or os.path.join(os.getcwd(), 'e2e', 'perf', 'bench'),
             'explicit': {flag: getattr(args, flag) for flag in
                          ('flink_home', 'nexmark_home', 'queries', 'parallelism', 'timeout')
                          if getattr(args, flag) is not None}}
 
+    guarded = guarded_files(opts)  # the confs this run would swap, their backups and locks
     if args.out:
-        problem = out_problem(args.out, args.overwrite)  # before anything runs: a bad --out must not touch the machine
+        problem = out_problem(args.out, args.overwrite, guarded)  # before anything runs: a bad --out must not touch the machine
         if problem:
             print('nexmark_bench.py: %s' % problem, file=sys.stderr)
             return 2
@@ -1366,7 +1458,7 @@ def main(argv=None):
     except Exception as exc:
         result, code = aborted(exc, args.command, opts), 2
     if args.out:
-        code = max(code, write_out(args.out, result, args.overwrite))
+        code = max(code, write_out(args.out, result, args.overwrite, guarded))  # re-checked at the write
     print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else render(result, preview))
     return code
 

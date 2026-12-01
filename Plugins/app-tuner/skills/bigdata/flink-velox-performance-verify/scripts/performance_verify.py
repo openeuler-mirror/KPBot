@@ -436,6 +436,16 @@ def take_lock(path, changes):
                       'check the link by hand and remove it, then rerun')
     try:
         fd = os.open(lock, os.O_CREAT | os.O_RDWR, 0o644)
+    except PermissionError:
+        # a lock file an admin-run left behind is readable but not writable by
+        # the installing owner: the flock is the lock and is taken on a
+        # read-only descriptor as well; the pid text below is diagnostics and
+        # simply stays as it is
+        try:
+            fd = os.open(lock, os.O_RDONLY)
+        except OSError as exc:
+            return None, ('cannot open the run lock %s: %s' % (lock, exc.strerror or exc),
+                          'check the lock path, then rerun')
     except OSError as exc:
         return None, ('cannot open the run lock %s: %s' % (lock, exc.strerror or exc),
                       'check the lock path, then rerun')
