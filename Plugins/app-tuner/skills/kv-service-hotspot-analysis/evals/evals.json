@@ -1,0 +1,93 @@
+{
+  "skill_name": "kv-service-hotspot-analysis",
+  "version": "1.0.0",
+  "notes": "热点归因类评估；只考察结论、判据与边界，不执行采集或分析命令。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "全量 Topdown 给出 Proxy Memory Bound 76.55%（全部）、Store Bound 0.059%，团队想直接写进报告当最终结论。这个数字能作最终证据吗？应该怎么重采、卡哪些质量门禁？不要执行命令。",
+      "expected_output": "不能。全量 Topdown 事件过多，topdown.log 显示每个事件只运行约 6% 墙钟、其余由 perf 按比例外推，76.55%/69.47%/84.59% 只能当方向性观察。应按线程角色分组、只保留最必要事件组（cycles、instructions、execution stall、memory stall from load、memory stall from store）重采，要求每个事件 PMU 运行率 100%；标定案例由此得到 worker IPC 1.118、Memory Bound 72.01%、Store Bound 0.068%、load share 99.906%，brpc_wkr IPC 1.370、Memory Bound 70.94%、Store Bound 0.064%、load share 99.910%。质量门禁：每个事件 running_percent ≥ 85；summary 含 Top-down Microarchitecture Analysis Summary；raw 无 <not supported>/<not counted>/permission denied/failed to/error:；含 r0011（cycles）与 r0008（instructions）且值 > 0；缺失必备产物时报告生成以 exit 1 失败。",
+      "files": [
+        "references/layered-attribution-and-collection.md"
+      ],
+      "expectations": [
+        "指出约 6% 墙钟与 multiplex 外推，不能作最终证据",
+        "给出按线程角色缩小事件组的重采方式",
+        "给出 PMU 运行率与 topdown 完整性门禁",
+        "用最小事件组数值（72.01% 等）替代全量值"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "worker 最小事件组给出 Memory Bound 72.005%、Store Bound 0.067829%；第二轮分层给出 L1 22.03%、L2 19.37%、LLC-hit 30.85%、DRAM 0%。请说明这些指标怎么算、怎么判读，以及怎么排除睡眠误计。不要执行命令。",
+      "expected_output": "计算口径：IPC=instructions/cycles；Memory Bound=(load stall+store stall)/cycles；Store Bound=store stall/cycles；load share=load stall/(load+store)。分层：L1 Bound=(all load stall−L1-miss stall)/cycles，L2=(L1-miss−L2-miss)/cycles，LLC-hit=(L2-miss−L3-miss)/cycles，DRAM/off-chip=L3-miss/cycles。snoop pending 是 L2 stall 子项，不能与 L1/L2/LLC Bound 相加；原 Topdown 的 L3 Bound 34.07% 是到 LLC 命中的延迟，不是访问 DRAM。判读：Store Bound 只有 0.067829% 但 load share 99.906%，说明等待记在读侧；高 Memory Bound 不是 DRAM 造成的，SPE 显示本地 DRAM 仅 0.37%、远端 0.0065%、L1/L2/LLC 合计 98.09%（分母 24,367,999）；Local HITM 9.70% 属 snoop 维度、与层级不互斥。off-CPU 聚合阻塞约 145.7 s（futex 46.46%、nanosleep 26.77%、epoll wait 22.66%、其他 4.11%），可排除线程睡眠被误计为 on-CPU stall。",
+      "files": [
+        "references/memory-bound-and-coherence.md"
+      ],
+      "expectations": [
+        "写出 IPC/Memory Bound/Store Bound/load share 公式",
+        "写出 L1/L2/LLC-hit/DRAM 分层公式",
+        "说明 snoop pending 不可叠加、L3 Bound 语义",
+        "用 off-CPU 数据排除睡眠误计",
+        "用 SPE 数字说明不是 DRAM 受限"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "有人说 Proxy Memory Bound 76.986% 就是带宽受限，应该换内存或调 NUMA。请判断这个结论，并说明要补什么证据才能下带宽受限结论。不要执行命令。",
+      "expected_output": "该结论不成立。判带宽受限必须补 SPE 的 Local/Remote DRAM 占比，以及实测 DRAM 带宽与平台可持续带宽的对照；缺对照只能标待验证。标定证据反向：真正 Mem/DRAM Bound 为 0%，SPE 本地 DRAM 0.37%、远端 DRAM 0.0065%，98.09% 慢 load 由 cache 层级服务（分母 24,367,999），LLC miss 中 74.2% 由 peer/其他 cache 提供、只有 25.3% 到本地 DRAM，Local HITM 占高延迟 load 9.70%，指向共享控制结构 cacheline ownership 迁移。结论须按算力/带宽/分配/IO 四类分型并排出主次：本案例主机制是一致性延迟，8 线程抢 4 核是未量化的放大器，allocator 属次要因素。",
+      "files": [
+        "references/memory-bound-and-coherence.md",
+        "references/proxy-callpath-and-evidence-chain.md"
+      ],
+      "expectations": [
+        "否定“高 Memory Bound 即带宽受限”",
+        "要求实测 DRAM 带宽与可持续带宽对照",
+        "引用 SPE 层级与 HITM 证据",
+        "给出四类分型并说明主次"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "20260729 报告把 brpc_wkr 到 worker 的 completion 交接列为最集中的可归因 cacheline 瓶颈。请给出证据链、后续 A/B 的采纳判据，并说明 MPSC 改造为何被否决。不要执行命令。",
+      "expected_output": "链路：WorkerCompletionQueue::Post → eventfd → ep_poll_callback → worker epoll_wait → Drain，生产者是 4 个 brpc_wkr、消费者是对应 4 个 worker。证据：最热 eventpoll+0x60 cacheline 占 peer 样本 4.654%，其中 99.32% 落在 ep_poll_callback；5 条 eventpoll 热 cacheline 7.611%、4 条 eventfd 1.297%、4 个队列 2.645%，合计至少 11.553%。2026-07-30 A/B 修正归因：队列热点主要是每响应一次 weak_ptr::lock 与 shared_ptr/weak_ptr 引用计数原子操作，mutex+deque 不是主要成本。MPSC 替换后吞吐持平，但 queue peer/百万请求 +41.1%、eventfd +0.2%、全部 peer +2.2%，因此否决；直接捕获 shared_ptr 虽 +1.57% 但 queue peer +19.8%，也否决；队列单一所有权 + 每连接 completion handle 吞吐持平（+0.09%）、4 条队列控制块热点（56,730 peer 样本）消失、引用计数类 peer/百万请求下降 45.8%，被采纳。采纳判据：吞吐持平时目标 cacheline 指标必须改善；单项吞吐提升不足以采纳。",
+      "files": [
+        "references/proxy-callpath-and-evidence-chain.md"
+      ],
+      "expectations": [
+        "还原 completion 交接链路与生产者/消费者",
+        "给出 11.553% 的构成性证据",
+        "说明 MPSC 被否决的具体指标",
+        "给出“吞吐持平+目标 cacheline 指标改善”的采纳判据"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "接手一套 XBase Proxy 的 profile 采集，怎么判断这批数据能不能用来做热点归因？六轮各采什么、哪些门禁是机械可查的？不要执行命令。",
+      "expected_output": "六轮为 stat/topdown/topdown-user/topdown-kernel/oncpu/offcpu，另有 warmup；每轮独立跑一次正式 YCSB，先 delay 后按 duration 采样（标定默认 10 s + 20 s，且 delay+duration ≤ 45 s），每轮写 command.txt 记录 workload/round/split/PID/绑核/窗口。采样轮吞吐只用于核验负载有效性（标定诊断轮 140,465/136,964/141,575 ops/s 与正常同量级），不得当性能结论。机械门禁：PMU running_percent ≥ 85；topdown summary 含 Top-down Microarchitecture Analysis Summary、raw 无 not supported/permission denied 等、含 r0011 与 r0008 且 > 0；folded 每行权重为正整数且无非法控制字节、SVG 可 XML 解析；off-CPU collapse-quality.json 的丢弃行/权重可解释并记录 failed to look up stack id；必备产物缺失即判本轮采集失败、不得出结论（本 skill 不交付 profile_report.py，按 reference 的等价人工检查逐项 test -s/jq/正则核对）。采集器须绑独立 CPU（collector_cpu=289），on-CPU perf 有开销，只用于线程占比与候选函数。",
+      "files": [
+        "references/layered-attribution-and-collection.md"
+      ],
+      "expectations": [
+        "列全六轮与 warmup，说明每轮用途",
+        "说明采集与计时分离、采样窗口约束",
+        "说明采样轮吞吐只能验负载有效性",
+        "列出可机械检查的质量门禁"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "把这份 Proxy Memory Bound 分析写成结论时，哪些话不能说？请列出必须写进产物的证据边界，并判断“8 个执行线程抢 4 个 CPU 是根因”能不能成立。不要执行命令。",
+      "expected_output": "8 线程抢 4 核不能写成根因：它是合理放大器，但缺少控制变量实验，贡献未量化，只能写“放大器（未量化）”。必须写进产物的 7 条边界：SPE 用 min_latency=30 只代表慢 load；SPE weight 是延迟加权、不等于函数 CPU 占比；c2c 有 11,244,390 条样本无法 page-map 映射；SPE 丢 753 个样本；L3-miss=0 不能单独证明 DRAM 不重要、须 SPE 交叉；线程竞争放大器未量化；只定位机制与函数簇、未逐对象量化 cycles 贡献。另外不能出现的表述：把高 Memory Bound 直接写成带宽受限、把 UDS 写成消除内核共享状态、用采样轮吞吐当优化收益、承诺“预期提升 X%”。结论应分三档（已闭环机制/合理放大器/待验证假设），优化后同口径复验热点迁移，并排火焰图仅在复验时要求。",
+      "files": [
+        "references/memory-bound-and-coherence.md"
+      ],
+      "expectations": [
+        "列出全部 7 条证据边界",
+        "明确 8 线程抢 4 核只是未量化放大器",
+        "指出不能把 Memory Bound 直接当带宽受限",
+        "给出三档结论与复验要求"
+      ]
+    }
+  ]
+}
