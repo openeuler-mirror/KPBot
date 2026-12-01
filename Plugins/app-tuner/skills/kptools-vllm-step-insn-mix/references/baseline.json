@@ -1,0 +1,27 @@
+{
+  "_comment": "Acceptance baselines from the field-proven vllm3 stack (2026-11-15/16). total ~20M +-5%, group-to-group class share <1pp, asimd+scalar-fp <0.1%. Absolute spread across the three groups was +-0.6%.",
+  "self-case-stub": {
+    "ld-st": 7891734,
+    "br": 4171856,
+    "asimd": 16037,
+    "scalar-fp": 4038,
+    "dp-gpr": 8891254,
+    "total": 20974919
+  },
+  "serve-real": {
+    "ld-st": 7819868,
+    "br": 4106320,
+    "asimd": 15888,
+    "scalar-fp": 4008,
+    "dp-gpr": 8767145,
+    "total": 20713229
+  },
+  "self-case-npu": {
+    "ld-st": 7846604,
+    "br": 4141673,
+    "asimd": 15925,
+    "scalar-fp": 4183,
+    "dp-gpr": 8847969,
+    "total": 20856354
+  }
+}
