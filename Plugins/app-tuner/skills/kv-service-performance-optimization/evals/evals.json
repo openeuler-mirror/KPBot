@@ -1,0 +1,106 @@
+{
+  "skill_name": "kv-service-performance-optimization",
+  "version": "1.0.0",
+  "notes": "优化编排类评估：只考察杠杆选择、约束、门禁与回退判断，不实际执行命令、不改代码。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "单机 4-12 配置（proxy 4 核、datanode 12 核），workloada 实测 proxy 4 核 idle 约 5%，datanode idle 20–24%，proxy sys 约 46% 高于 usr 约 41%，event worker 的 off-CPU 栈停在 bthread_id_join。团队想直接上异步派发。先说明你的判断和杠杆顺序，不要执行命令。",
+      "expected_output": "先确认瓶颈在 proxy 内部：proxy 核接近打满、datanode 有余量、sys>usr 指向内核网络栈与系统调用，bthread_id_join 说明同步等待确实存在。默认杠杆顺序为异步派发 → 完成队列交接 → worker-local 批处理 → accept 轮转 → 消 epoll_ctl → brpc 热路径，但顺序由证据与依赖决定、不是历史实施顺序：标定案例先做消 epoll_ctl（125,116→126,457，+1.07%），异步/交接的独立 A/B 只有 +0.35%（145,830.072→146,339.222，判持平），所以要说明异步派发解决的是“同步等待”这一机制问题，不能承诺大幅吞吐提升。若 datanode 先饱和或加 JVM 明显提升，应先处理那一侧。一次只落一个提交/配置项。",
+      "files": [
+        "references/levers-and-order.md"
+      ],
+      "expectations": [
+        "先做瓶颈层判断而不是直接改",
+        "给出六个杠杆的默认顺序",
+        "指出顺序依据是证据与依赖、不是历史顺序",
+        "说明异步派发的独立吞吐证据只是持平（+0.35%）",
+        "要求单变量、一项一提交",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "要把 proxy 的同步 brpc 调用改成异步派发，但不允许改变 Redis 语义。请列出硬约束、每连接在途模型、完成队列与连接状态机的关键点，以及提交前的测试门禁。不要执行命令。",
+      "expected_output": "硬约束：返回值/错误/超时/顺序语义不变，同一连接按请求顺序执行和回复，不以忙等制造利用率，服务固定在约定核且采样器在约定采样核，正式对比每轮 500 万操作。每连接 1 个在途请求：只阻塞等待中的连接，后端并发由 YCSB 多连接提供；同连接多 RPC 并发+响应重排被否决（语义风险）。完成队列：eventfd(EFD_NONBLOCK|EFD_CLOEXEC)、EV_READ|EV_PERSIST 注册到连接所属 event_base；完成记录只用值类型（fd、connection_id、Status、reply），回调不得捕获 Connection/Worker/Server/bufferevent 指针；Post 合并唤醒、EAGAIN 视为成功；Drain 先清 eventfd 再 swap 批量处理，处理期间新到记录要重通知防丢唤醒；Stop 幂等。状态机：OnRead/ExecuteCommands 入口 pending 早退 → 提交成功置 pending → 回调先校验 pending 再清标志 → 续跑队列、恢复读、输入非空时 trigger；错误回与同步路径一致的 ERR。Worker 侧 fd+connection_id 双校验、不持锁调用 Connection、已关闭连接丢弃迟到完成。测试门禁：单测+集成+流水线顺序+在途断开+超时/错误语义+停止时在途，ASAN/LSan 无报告；集成用例包含 HMSET/HMSET/HMGET 顺序断言与 128 条 HMGET 后立即断开再重连 PING。",
+      "files": [
+        "references/async-dispatch-constraints.md"
+      ],
+      "expectations": [
+        "列出语义/顺序/忙等/绑核等硬约束",
+        "说明每连接 1 在途及只阻塞该连接",
+        "完成记录为值类型、回调不捕获裸指针",
+        "eventfd 唤醒合并与 Drain 防丢唤醒",
+        "状态机的早退/清标志/续跑/trigger 四段",
+        "测试矩阵覆盖顺序、断开、超时、停止并含 ASAN",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "同事说“异步派发把吞吐从 142,090 提到 153,012，brpc 优化又到 196,560，所以异步派发贡献最大”。请核对这个说法，并给出 125,116 到 196,560 每一步的口径。不要执行命令。",
+      "expected_output": "说法不成立。142,090 是 B1+A4+C1/C2/C3 的组合（XBase dd98bea / brpc edd8f775，CPU 87.7%），不是单变量异步派发；异步链路上有独立 A/B 的是完成队列/handle 结构改造：五轮 formal 145,830.072→146,339.222（+0.349%，CV 0.208%/0.278%，分布重叠判持平），采纳理由是 c2c 中 4 条 completion queue 控制块热点（56,730 peer 样本）全部消失、引用计数类 peer/百万请求 -45.8%。链条应为：125,116（07-25 基线）→126,457（消 epoll_ctl，+1.07%）→141,924（07-28 UDS formal 复测，相对两轮 TCP 平均 129,459.143 +9.63%）→142,090（组合）→153,012.822（batch=8，benchmark ed45584/brpc 0d0863d，batch=16 退化到 147,331.821）→196,560.420（brpc da5844b5，相对 153,240.276 +28.27%）。每一步都要带配置/提交/轮次条件，不能把组合数字记到单一杠杆上；90% CPU 目标也未闭环。",
+      "files": [
+        "references/evidence-and-vetoes.md"
+      ],
+      "expectations": [
+        "指出 142,090 是多项组合、不是异步单变量收益",
+        "给出异步/交接独立 A/B 的持平结论与 +0.349%",
+        "复述完整链条并区分各步条件",
+        "说明 batch=16 退化、保留 batch=8",
+        "不宣称 90% CPU 目标已达成",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "异步派发改完，短压没看到旧栈。合入前要过哪些验收门禁？给出可机械检查的清单与判定口径。不要执行命令。",
+      "expected_output": "门禁按层：①正确性：单测+集成+错误/超时/断开用例通过，formal 轮 valid=true、错误数 0；②ASAN/生命周期：build-asan 跑指定 gtest filter，无 ASAN/LSan/UAF/double-free；③吞吐不倒退：与改动前同配置短压+正式 A/B，差值在重复轮噪声内按持平处理（标定案例五轮 CV 0.208%/0.278%，两轮 TCP 相差 1.55%，只能同环境复用）；④目标机制指标下降：该杠杆预期指标（sys%、epoll_ctl 占比、c2c 控制块热点、IPC/Backend Bound 等）；⑤旧阻塞栈消失：在固定采样核抓 on-CPU 与 switch-out 栈，确认 bthread_id_join/同步 CallMethod 不在 event worker 热点；⑥无外部干扰、无 busy-wait：服务核无非 XBase 进程 >10%；⑦单变量与口径一致：两腿只差一个变量、配置元组逐项一致；⑧证据归档。判定顺序：机制生效→短压→正式 A/B→采纳/回退，正确性优先于性能。持平但机制指标明显改善可采纳，但记录写“持平+机制改善”，不得宣称吞吐提升。",
+      "files": [
+        "references/acceptance-and-rollback.md"
+      ],
+      "expectations": [
+        "区分正确性/ASAN/吞吐/机制指标/旧栈/干扰/单变量等门禁",
+        "给出门禁的机械检查方法",
+        "说明噪声判定与轮次口径",
+        "正确性优先于性能",
+        "持平采纳需写明理由、不得宣称吞吐提升",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "一次优化失败需要回退：批量改成 16 后吞吐下降，UDS 收益想保留，brpc 侧改过源码。请给出回退与开关方案，以及失败时必须保留的证据。不要执行命令。",
+      "expected_output": "先按单变量回退：batch=16 退化（153,012.822→147,331.821），把 storage-rpc-batch-size 恢复为试验前记录的旧值 8（不是代码默认值 1），属于配置回退、无需重编译；UDS 收益可保留，但它只适用单机、默认仍是 TCP；UDS 不是单侧开关，回退时 datanode 的 bind/port 与 proxy 的 storage-backend-addrs 要两端一起改回 127.0.0.1:7667。源码项一项一提交，revert 对应提交后重编译并复跑正确性与短压；brpc 侧回退必须清理 build/_deps/brpc-subbuild 与 third_party/toolchain/brpc-build 再重编译，否则链接旧库，并用 strings libbrpc.a / objdump -d 核对产物；回退后用同一配置元组复跑基线与门禁。失败/回退时保留：每轮结果目录、perf data/report、SPE/c2c、switch-out 栈、summary、完整配置元组与命令、版本三元组、ERROR/FATAL 日志检查，否则无法区分优化退化与环境漂移。",
+      "files": [
+        "references/acceptance-and-rollback.md",
+        "references/levers-and-order.md"
+      ],
+      "expectations": [
+        "批大小回退到试验前旧值 8（默认 1 仅记录，不作回退目标）",
+        "UDS 保留但说明单机限制、默认 TCP 且须两端成对切换/回退",
+        "源码/brpc 回退需清理构建目录并重编译",
+        "用 strings/objdump 核对产物",
+        "回退后复跑同口径基线与门禁",
+        "列出必须保留的证据",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "有人拿着 120K ops/s 的曲线说 proxy 明显没打满，要求先把六个优化杠杆全部合入再统一测。请判断这个要求，并说明哪些场景不该触发本 skill。不要执行命令。",
+      "expected_output": "拒绝“全上再测”：违反单变量与可归因原则，失败时无法定位、也无法回退。先确认瓶颈层：如果 proxy 未饱和而 datanode 已饱和，应先解决 datanode；如果加 JVM/加压明显提升，是客户端压力不足。误触发场景包括：只跑基线或验证功能（→ kv-service-test-verification）、理解架构与瓶颈分层（→ kv-service-architecture）、构建部署与配置/快照/传输切换（→ kv-service-build-deployment）、热点归因（→ kv-service-hotspot-analysis）、通用异步改造流程（→ blocking-to-async-dispatch）、完成队列交接实现（→ cross-thread-completion-handoff，C5）、RPC 批处理实现（→ rpc-request-batching，C6）、RocksDB 引擎内部（→ rocksdb-perf-diagnostics）。此外，只有单连接且无并发源时要求同连接多并发或批量、或不能改 brpc 版本却要求复现 brpc 热路径收益，也不该由本 skill 承担。注：上述路由目标中 kv-service 姊妹 skill 属同系列待合入，code-optimizer 侧 skill 属本批其他 PR 待合入；未合入时按本 skill 内降级步骤执行。",
+      "files": [
+        "references/levers-and-order.md",
+        "references/acceptance-and-rollback.md"
+      ],
+      "expectations": [
+        "拒绝一次性合入六个杠杆",
+        "要求先确认瓶颈层（proxy/datanode/客户端）",
+        "给出主要误触发路由",
+        "声明单变量与可回退原则",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    }
+  ]
+}
