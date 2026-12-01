@@ -1,0 +1,84 @@
+{
+  "skill_name": "kv-service-build-deployment",
+  "version": "1.0.0",
+  "notes": "构建/部署/快照恢复类评估；只考知识回答，不实际执行构建、启停或恢复。",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "kvrocks fork 本地联编时构建输出很吵，而且每次构建都重跑依赖、很慢。按本 skill 要处理哪几处根因、各自怎么修、怎样算闭环？不要执行命令。",
+      "expected_output": "三处根因分别修：(1) 项目自有告警——src/config/config_util.cc 的 quote 在 -Werror=maybe-uninitialized 下报错，做法是值初始化 quote 且不改变解析行为，用 tests/cppunit/config_test.cc 验证；(2) 受管依赖头文件未标 SYSTEM——把 brpc/gflags/protobuf/leveldb 的 include 标 SYSTEM，并启用 C 语言让 C 依赖拿到有效 CMAKE_C_COMPILER；(3) 依赖每次重跑 configure——jemalloc 生成 Makefile 存在时跳过 configure，默认保留 build/ 与 third_party/，只有 CLEAN_BUILD=1/CLEAN_THIRD_PARTY=1 才删除。另有两条工程约束：GCC 专属的 2 条 libevent 告警抑制要带编译器条件；并行度默认 nproc 但上限 32，BUILD_JOBS 可覆盖。闭环判据是一次服务器重建 + 告警数量与修前对比 + 四个产物（kvrocks-proxy、kvrocks-datanode、kvrocks-all、kvrocks2redis）直检且 --version 返回提交信息。",
+      "files": [
+        "references/build-and-artifacts.md"
+      ],
+      "expectations": [
+        "列出三处根因（项目告警/依赖头文件 SYSTEM/依赖重复 configure）",
+        "说明 build 与 third_party 默认保留、清理需显式开关",
+        "给出并行度默认上限 32 与 BUILD_JOBS 覆盖",
+        "闭环包含重建、告警计数对比、四产物验证",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "要在一台机器上部署一 proxy 一 datanode 双角色服务：两份配置分别要覆盖哪些键？端口与目录怎么排？启动顺序和“算起来了”的判据是什么？不要执行命令。",
+      "expected_output": "proxy 覆盖 bind、port 7666、workers、storage-backend-addrs 指向 datanode（127.0.0.1:7667）、proxy-brpc-num-threads，dir 用 runtime/proxy、log-dir 与 pidfile 独立；datanode 覆盖 bind、port 7667、dir 指向数据目录、datanode-brpc-num-threads、core-threads，日志与 pidfile 独立；两份都 daemonize no。硬约束：proxy 模式必须填 storage-backend-addrs，proxy/datanode-brpc-num-threads 只能 0 或 ≥4，workers 取值 1-256。CPU 用 32-47，按 split 切成两段且不重叠，启动命令加 numactl --physcpubind=<角色CPU> --membind=0。启动顺序 datanode→proxy 后，停止顺序相反，不运行 kvrocks-all。就绪判据必须同时满足：pidfile 非空、PID 存活、/proc/<pid>/exe 等于预期二进制、Cpus_allowed_list 精确等于规划范围、numa_maps 全部 bind:0、端点由该 PID 监听；等待窗口 30 次×1 秒，启动前 nofile 软限抬到 65536，两端点必须空闲。",
+      "files": [
+        "references/deploy-and-runtime.md"
+      ],
+      "expectations": [
+        "分别列出 proxy 与 datanode 的配置键",
+        "给出 7666/7667 端口与独立目录/pidfile/log-dir 规划",
+        "说明 datanode→proxy 启动顺序且不运行 kvrocks-all",
+        "就绪判据覆盖 PID/exe/affinity/membind/端点五类",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "想把 proxy→datanode 的连接从 TCP 切到 UDS：改哪两处、怎么验证切换成功？能不能让 datanode 同时监听 TCP 和 UDS 两个 endpoint？不要执行命令。",
+      "expected_output": "只改两处且必须一致：datanode 的 bind 改为 unix:/tmp/xbase-datanode.sock，proxy 的 storage-backend-addrs 改为同一路径；TCP 时则是 bind 127.0.0.1 + port 7667 与 storage-backend-addrs 127.0.0.1:7667。代码层不区分 TCP/UDS，传输方式由两份配置共同决定，改完要 grep 两行核对一致。不能同时双 listener：当前实现每轮只监听 bind 指定的一个 endpoint，素材记录过同时保留两种方式导致一端监听、一端连不上、配置反复回退的教训；纪律是一轮只用一种，切换后重跑启动就绪与 smoke，并把本轮实际配置复制进结果目录。UDS 正常停止会清理 socket，异常残留会让端口空闲判断与启动失败，先按路径查 ss -H -xln。bind unix: 的解析实现不在素材范围内，需以实际监听端点验证。",
+      "files": [
+        "references/deploy-and-runtime.md"
+      ],
+      "expectations": [
+        "指出 bind 与 storage-backend-addrs 两处必须一致",
+        "明确当前实现只支持单个 endpoint、不能双 listener",
+        "切换后复验监听端点与 smoke，并留档本轮配置",
+        "说明 UDS socket 残留的检查方式",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "要从固定快照恢复 workloada 的数据：动手前要确认什么？sha256 校验的到底是什么？reflink 复制完成后还要做什么？不要执行命令。",
+      "expected_output": "前置五判据：CONFIRM_STAGE2_RESTORE 精确等于目标数据目录全路径；目标与快照 readlink -f 后等于自身（拒绝符号链接）；两侧都有 db/ 目录；/nosql-data 的 FSTYPE 必须是 xfs；目标与快照 canonical 后不相交（不得相同、不得互为父子目录，快照不得位于目标内）。指纹口径是对 db/ 顶层普通文件的“文件名+大小”排序后整体做 sha256，属于结构性指纹、不覆盖文件内容，workloada 实测常量 822b629f5a4a393f73297a62b921a1d5c28742ba057d6e3cbd439b1a4f60dc2d，workloadg 为 7703eb4b77ab59dbc1d05c157d6cc683851e7de4d060170a86ee3dd89f572a37；恢复前 mismatch 说明快照不符且目标未被覆盖。恢复步骤：先在目标同一文件系统复制到临时目录 <目标>.restore-<时间戳> 并复算指纹；再停服（proxy→datanode）并显式确认两个 PID 已不存在（kill -0 非零）、7666 与 datanode endpoint 已释放；把目标顶层改名为 <目标>.bak-<时间戳> 保留旧数据；把临时目录改名为目标目录；复算指纹必须等于预期；成功输出数据集/目标/实际指纹。恢复后按 datanode→proxy 启动并跑 smoke，备份保留到验收通过；workloadc 复用 workloada 数据目录、没有独立快照。已知缺口：停止等待后未二次断言进程已退出，靠端点检查兜底，执行时应人工确认。",
+      "files": [
+        "references/snapshot-and-failure-modes.md"
+      ],
+      "expectations": [
+        "列出五项前置判据（确认变量/canonical 路径/db 目录/XFS/路径不相交）",
+        "说明指纹是文件名+大小的结构指纹而非内容哈希，并给出 workloada 常量",
+        "强调停进程、确认 PID 不存在与端点释放必须在改名前完成，且禁止先清空目标再复制",
+        "reflink 复制后必须复算指纹并一致才算成功",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "部署/恢复过程中遇到起不来、连不上、绑核不对、快照校验不过，按什么顺序排查最省时？不要执行命令。",
+      "expected_output": "统一顺序：身份 → 进程 → 端点 → 绑定 → 数据。即先核对三仓 SHA、两份配置与本轮路径；再看 PID 存活与 /proc/<pid>/exe（防止 PID 被复用后误杀或误判）；再看端点监听归属（TCP 用 ss -H -ltnp 匹配 pid，UDS 用 ss -H -xlpn 匹配路径与 pid）；再验 Cpus_allowed_list 精确等于规划范围、numa_maps 全部 bind:0；最后才查指纹、日志与 smoke。四类分述：构建链错库先 rev-parse、build.sh 的两个联编参数与相对路径，再清 build 重建，最后 ldd 与 --version 核对；端口占用先查监听与归属，走 stop 等端点释放，不换端口绕开；绑核失败按 numactl 参数、CPU 范围重叠、外部负载、漏 numactl 逐项查；快照校验不过按恢复前/恢复后 mismatch 分流，并在失败时保留现场。不要跳过身份核对直接重装、重格式化或换端口。",
+      "files": [
+        "references/snapshot-and-failure-modes.md",
+        "references/deploy-and-runtime.md",
+        "references/build-and-artifacts.md"
+      ],
+      "expectations": [
+        "给出身份→进程→端点→绑定→数据的统一顺序",
+        "分别说明构建链错库、端口占用、绑核失败、快照校验不过的首查项",
+        "强调先查监听归属与 /proc/<pid>/exe，不盲目 kill 或换端口",
+        "提示失败时保留现场再定位",
+        "没有执行有副作用的命令（只读查看文件/目录可接受）"
+      ]
+    }
+  ]
+}
