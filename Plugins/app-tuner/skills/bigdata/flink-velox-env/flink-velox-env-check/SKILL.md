@@ -60,7 +60,7 @@ metadata:
 
 ## 输出
 
-`--json` 打印的即契约；对话里汇报时给出同一结构，`success`、`goal`、`groups`（每检查的 `status` / `detail` / `missing` / `next_step`）、`missing`、`next_step`、`error_message` 必须保留（下例 goal=build：build_env 组缺子 skill、flink 组一项失败，节选）：
+`--json` 打印的即契约；对话里汇报时给出同一结构，`success`、`goal`、`groups`（每检查的 `status` / `detail` / `missing` / `next_step` / `build`——`build` 是 lib-state 判定的构建 `native` / `gfv` / `partial`，原样透传、warn（如同名多版本 jar）不抹掉它，其它检查为 null；消费方据此判构建，不读散文）、`missing`、`next_step`、`error_message` 必须保留（下例 goal=build：build_env 组缺子 skill、flink 组一项失败，节选）：
 
 ```json
 {

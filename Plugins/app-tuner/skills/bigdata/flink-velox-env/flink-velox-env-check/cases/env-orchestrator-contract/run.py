@@ -69,7 +69,7 @@ KEY = 'flink_velox_env_check_result'
 
 RESULT_KEYS = {'success', 'command', 'goal', 'checked_at', 'flink_home', 'nexmark_home',
                'repos_dir', 'timeout', 'groups', 'missing', 'next_step', 'error_message'}
-CHECK_KEYS = {'name', 'skill', 'status', 'success', 'detail', 'missing', 'next_step'}
+CHECK_KEYS = {'name', 'skill', 'status', 'success', 'detail', 'missing', 'next_step', 'build'}
 
 # the contract this case pins independently of the implementation
 FAMILY_CHECKS = (
@@ -135,6 +135,8 @@ STUB = textwrap.dedent('''\
               'next_step': os.environ.get('ENV_CHECK_STUB_NEXT_' + x.upper())
                             or ('fix the %s finding (stub work order), then rerun' % x),
               'error_message': ('1 item(s) missing: probe' if fail else '')}
+    if x == 'lib_state':  # the structured verdict lib-state nests under its lib_state payload, whatever the status
+        result['lib_state'] = {'build': 'partial' if fail else ('gfv' if warn else 'native')}
     print(json.dumps({'flink_velox_%s_check_result' % x: result}))
     sys.exit(1 if fail else 0)
     ''')
@@ -680,6 +682,28 @@ class OrchestratorCase(unittest.TestCase):
         self.assertEqual(last['flink_dist']['FLINK_HOME'], str(fh))
 
     # --- the real tree: ten skills, names matching directories ------------------
+    def test_the_lib_build_verdict_is_passed_through_as_a_field(self):
+        # lib-state reports the build it judged as a structured field, and a
+        # warning on the check (duplicate jars) does not erase it: the entry
+        # carries build as reported, every other check carries None
+        self.build_family()
+        for mode, build in (('ok', 'native'), ('warn', 'gfv'), ('fail', 'partial')):
+            with self.subTest(mode=mode):
+                proc, payload = self.run_tool(['--goal', 'build'], switches={
+                    'ENV_CHECK_STUB_MODE_LIB_STATE': mode, 'ENV_CHECK_STUB_MODE': 'ok'})
+                self.assertEqual(proc.returncode, 1 if mode == 'fail' else 0)
+                lib = self.check(payload, 'lib-state')
+                self.assertEqual(lib['status'], {'ok': 'ok', 'warn': 'warn', 'fail': 'fail'}[mode])
+                self.assertEqual(lib['build'], build)
+                for group in payload[KEY]['groups']:
+                    for c in group['checks']:
+                        if c['name'] != 'lib-state':
+                            self.assertIsNone(c['build'], c['name'])
+        # a disabled or missing entry still carries the key: the set is constant
+        proc, payload = self.run_tool(['--goal', 'native'], switches={'ENV_CHECK_STUB_MODE': 'ok'})
+        self.assertIn('build', self.check(payload, 'toolchain'))
+        self.assertIsNone(self.check(payload, 'toolchain')['build'])
+
     def test_real_family_integrity(self):
         # reads the real source tree only — no stubs, nothing executed
         expected = {skill: script for _g, _n, skill, script in FAMILY_CHECKS}

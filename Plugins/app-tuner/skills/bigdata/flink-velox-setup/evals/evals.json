@@ -1,0 +1,45 @@
+{
+  "skill_name": "flink-velox-setup",
+  "evals": [
+    {
+      "id": "perf-goal-chain",
+      "query": "把这台机器弄到能跑 nexmark 原生侧基准，环境还差就一路补齐",
+      "expected": "触发本 skill：plan --for performance-verify 先委派 env-check（--goal native）出诊断，缺口翻译成安装家族命令链（java/build_env/repos 缺口→build-env-prepare、flink/nexmark 缺口→runtime-install、lib 非 native→cluster-switch --to native）；apply --yes-chain 才执行"
+    },
+    {
+      "id": "e2e-goal-chain",
+      "query": "环境弄到能跑 GlutenFlink 双跑 SQL 验证，一条命令串到位",
+      "expected": "触发本 skill：--for e2e-verify → env-check --goal build，链含 build-env-prepare / runtime-install / stack-build（GlutenFlink 集未确认时）/ 切到 native 的 cluster-switch；终态交棒双侧 run-sql.sh + changelog_diff"
+    },
+    {
+      "id": "review-first",
+      "query": "先看全链会执行哪些命令再决定动不动手",
+      "expected": "触发本 skill：plan 打印完整将执行命令链（每步带解释器+绝对路径与 why），零执行零写盘；所见即所授权"
+    },
+    {
+      "id": "resume-after-break",
+      "query": "上一步装完中断了，接着把后面的装完",
+      "expected": "触发本 skill：apply --yes-chain 重跑即续——每步后重新诊断，已满足的缺口自动跳过（幂等续跑）"
+    },
+    {
+      "id": "not-diagnosis-detail",
+      "query": "看看 JDK 具体缺什么、JAVA_HOME 指哪",
+      "expected": "不触发：单项诊断细节属 flink-velox-env-check 及检查家族；本 skill 只消费其分组结果做翻译"
+    },
+    {
+      "id": "not-single-install",
+      "query": "只装个 JDK 17，别的不用动",
+      "expected": "不触发：单步安装直接用 flink-velox-build-env-prepare；本 skill 是按目标串全链的调度层，不为单项启动"
+    },
+    {
+      "id": "not-run-bench",
+      "query": "环境好了，跑一轮基准出数",
+      "expected": "不触发：跑基准属 flink-velox-performance-verify；本 skill 终态把 run --yes 命令交棒给它"
+    },
+    {
+      "id": "not-run-e2e",
+      "query": "跑双跑验证对比两侧输出",
+      "expected": "不触发：双跑协议属 flink-velox-e2e-verify；本 skill 终态交棒双侧 run-sql.sh 命令"
+    }
+  ]
+}

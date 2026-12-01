@@ -178,7 +178,7 @@ def kill_group(proc):
 
 def blank_check(entry, status, success, detail, next_step):
     return {'name': entry[1], 'skill': entry[2], 'status': status, 'success': success,
-            'detail': detail, 'missing': [], 'next_step': next_step}
+            'detail': detail, 'missing': [], 'next_step': next_step, 'build': None}
 
 
 def run_check(entry, opts):
@@ -249,10 +249,17 @@ def run_check(entry, opts):
             detail = r.get('next_step') or ''
         # a result that is not an object is left to raise: the tool aborts
         # rather than guess what a malformed sibling result meant
+        # build: the structured verdict lib-state reports — it nests it under its
+        # lib_state payload (native / gfv / partial, judged whatever --expect says)
+        # — passed on as a flat field so a consumer never has to read the build
+        # out of prose; a check that reports no build (every other one) carries None
+        state = r.get('lib_state') if isinstance(r.get('lib_state'), dict) else {}
+        build = r.get('build') if isinstance(r.get('build'), str) else state.get('build')
         return {'name': name, 'skill': skill, 'status': status, 'success': ok,
                 'detail': detail,
                 'missing': list(missing) if isinstance(missing, list) else [],
-                'next_step': r.get('next_step') or ''}
+                'next_step': r.get('next_step') or '',
+                'build': build if isinstance(build, str) else None}
     except (ValueError, StopIteration, TypeError):
         return blank_check(entry, 'fail', False,
                            '%s produced no result (exit %s)' % (skill, proc.returncode),
