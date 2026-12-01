@@ -1,0 +1,21 @@
+# 用例：kptools-ebpf-runqlat 调度延迟采集（家族其余入口同构，本用例为代表冒烟）
+# 依据 docs/case-spec.md（tier C，host-runtime：真机 root + bcc-tools 为声明式前置，
+# 环境不具备时按 SKIP 语义 exit 0，对齐 kptools-py-spy native-torch-npu 约定）。
+
+name: smoke
+skill: kptools-ebpf-runqlat
+tier: C
+image: host-runtime
+entrypoint: ["./entrypoint.sh"]
+
+env_requires:
+  - root 权限
+  - bcc-tools（/usr/share/bcc/tools/，openEuler: yum install bcc-tools）
+
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: skipped_or_success
+    expect: true

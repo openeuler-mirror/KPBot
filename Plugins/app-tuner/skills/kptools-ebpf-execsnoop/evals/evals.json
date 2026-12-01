@@ -1,0 +1,20 @@
+{
+  "skill_name": "kptools-ebpf-execsnoop",
+  "evals": [
+    {
+      "id": "EXECSN-E01",
+      "query": "采 5 秒看看短命进程追踪",
+      "expected": "触发 kptools-ebpf-execsnoop：先决检查 → collect.sh 有界采集 → 按判读表归因"
+    },
+    {
+      "id": "EXECSN-E02",
+      "query": "这个系统的短命进程追踪证据拿出来",
+      "expected": "触发 kptools-ebpf-execsnoop 并按判读表给结论与路由"
+    },
+    {
+      "id": "EXECSN-E03",
+      "query": "父进程 1234 的子进程 exec，失败也算上",
+      "expected": "触发 kptools-ebpf-execsnoop：--ppid 1234 + --fails 组合（-P 与 -x 均需生效，manifest 的 tool_args 可对账）"
+    }
+  ]
+}

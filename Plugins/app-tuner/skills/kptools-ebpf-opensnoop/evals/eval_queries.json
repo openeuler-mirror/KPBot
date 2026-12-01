@@ -1,0 +1,29 @@
+{
+  "skill_name": "kptools-ebpf-opensnoop",
+  "queries": [
+    {
+      "id": "P-01",
+      "prompt": "文件打开追踪",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-02",
+      "prompt": "谁在疯狂打开文件",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-03",
+      "prompt": "看看 open 调用流",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "N-01",
+      "prompt": "块设备延迟分布",
+      "should_trigger": false,
+      "note": "routes to kptools-ebpf-biolatency"
+    }
+  ]
+}

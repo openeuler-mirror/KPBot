@@ -1,0 +1,35 @@
+{
+  "skill_name": "kptools-ebpf-offcpu",
+  "queries": [
+    {
+      "id": "P-01",
+      "prompt": "off-CPU 栈分析",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-02",
+      "prompt": "线程都在睡觉，看看睡眠栈",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-03",
+      "prompt": "CPU 使用率不高但吞吐上不去，看 off-CPU",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "N-01",
+      "prompt": "on-CPU 热点火焰图",
+      "should_trigger": false,
+      "note": "routes to kptools-devkit"
+    },
+    {
+      "id": "N-02",
+      "prompt": "Java 方法耗时",
+      "should_trigger": false,
+      "note": "routes to arthas/kptools-jvmjit"
+    }
+  ]
+}

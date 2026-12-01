@@ -1,0 +1,29 @@
+{
+  "skill_name": "kptools-ebpf-tcplatecy",
+  "queries": [
+    {
+      "id": "P-01",
+      "prompt": "TCP 建连延迟与重传",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-02",
+      "prompt": "建连延迟怎么样",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-03",
+      "prompt": "有没有 TCP 重传",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "N-01",
+      "prompt": "网卡 IRQ 绑核调优",
+      "should_trigger": false,
+      "note": "routes to network-optimization"
+    }
+  ]
+}

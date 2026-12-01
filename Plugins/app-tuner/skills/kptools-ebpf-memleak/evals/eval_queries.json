@@ -1,0 +1,35 @@
+{
+  "skill_name": "kptools-ebpf-memleak",
+  "queries": [
+    {
+      "id": "P-01",
+      "prompt": "内存分配泄漏归因",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-02",
+      "prompt": "C++ 服务内存缓慢增长，查泄漏分配栈",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-03",
+      "prompt": "RSS 涨了不落，找分配源头",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "N-01",
+      "prompt": "Java 堆内存分析",
+      "should_trigger": false,
+      "note": "routes to arthas"
+    },
+    {
+      "id": "N-02",
+      "prompt": "内核内存占用",
+      "should_trigger": false,
+      "note": "出界：本 skill 仅用户态分配"
+    }
+  ]
+}

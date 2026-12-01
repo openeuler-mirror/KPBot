@@ -1,0 +1,20 @@
+{
+  "skill_name": "kptools-ebpf-syscount",
+  "evals": [
+    {
+      "id": "SYSCOU-E01",
+      "query": "采 5 秒看看syscall 计数画像",
+      "expected": "触发 kptools-ebpf-syscount：先决检查 → collect.sh 有界采集 → 按判读表归因"
+    },
+    {
+      "id": "SYSCOU-E02",
+      "query": "这个系统的syscall 计数画像证据拿出来",
+      "expected": "触发 kptools-ebpf-syscount 并按判读表给结论与路由"
+    },
+    {
+      "id": "SYSCOU-E03",
+      "query": "1234 进程的 syscall 统计，带上每次延迟",
+      "expected": "触发 kptools-ebpf-syscount：-p 1234 + --latency（bcc -L）"
+    }
+  ]
+}

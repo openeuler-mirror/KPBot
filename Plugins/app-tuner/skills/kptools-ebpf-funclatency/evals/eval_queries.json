@@ -1,0 +1,29 @@
+{
+  "skill_name": "kptools-ebpf-funclatency",
+  "queries": [
+    {
+      "id": "P-01",
+      "prompt": "内核函数延迟分布",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-02",
+      "prompt": "这个内核函数单次耗时分布",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-03",
+      "prompt": "确认一下 vfs_read 的延迟分布",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "N-01",
+      "prompt": "全景 CPU 采样",
+      "should_trigger": false,
+      "note": "routes to kptools-devkit"
+    }
+  ]
+}

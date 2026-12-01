@@ -1,0 +1,29 @@
+{
+  "skill_name": "kptools-ebpf-execsnoop",
+  "queries": [
+    {
+      "id": "P-01",
+      "prompt": "短命进程追踪",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-02",
+      "prompt": "CPU 被短命进程偷走了吗",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-03",
+      "prompt": "perf 采不到热点，怀疑 exec 风暴",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "N-01",
+      "prompt": "syscall 计数榜",
+      "should_trigger": false,
+      "note": "routes to kptools-ebpf-syscount"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "skill_name": "kptools-ebpf-funclatency",
+  "evals": [
+    {
+      "id": "FUNCLA-E01",
+      "query": "采 5 秒看看内核函数延迟分布",
+      "expected": "触发 kptools-ebpf-funclatency：先决检查 → collect.sh 有界采集 → 按判读表归因"
+    },
+    {
+      "id": "FUNCLA-E02",
+      "query": "这个系统的内核函数延迟分布证据拿出来",
+      "expected": "触发 kptools-ebpf-funclatency 并按判读表给结论与路由"
+    },
+    {
+      "id": "FUNCLA-E03",
+      "query": "vfs_read 单函数延迟分布",
+      "expected": "触发 kptools-ebpf-funclatency：--symbol vfs_read（符号走位置参数，bcc -u 是无参 --microseconds）"
+    }
+  ]
+}

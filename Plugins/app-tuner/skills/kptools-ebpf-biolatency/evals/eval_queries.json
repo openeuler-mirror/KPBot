@@ -1,0 +1,35 @@
+{
+  "skill_name": "kptools-ebpf-biolatency",
+  "queries": [
+    {
+      "id": "P-01",
+      "prompt": "块层 IO 延迟直方图",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-02",
+      "prompt": "磁盘 IO 延迟分布什么样",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "P-03",
+      "prompt": "iowait 高，看每次 IO 多慢",
+      "should_trigger": true,
+      "note": "core scenario"
+    },
+    {
+      "id": "N-01",
+      "prompt": "网络建连慢",
+      "should_trigger": false,
+      "note": "routes to kptools-ebpf-tcplatecy"
+    },
+    {
+      "id": "N-02",
+      "prompt": "IOPS 趋势图",
+      "should_trigger": false,
+      "note": "routes to kptools-nmon"
+    }
+  ]
+}

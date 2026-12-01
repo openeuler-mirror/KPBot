@@ -1,0 +1,20 @@
+{
+  "skill_name": "kptools-ebpf-biolatency",
+  "evals": [
+    {
+      "id": "BIOLAT-E01",
+      "query": "采 5 秒看看块层 IO 延迟直方图",
+      "expected": "触发 kptools-ebpf-biolatency：先决检查 → collect.sh 有界采集 → 按判读表归因"
+    },
+    {
+      "id": "BIOLAT-E02",
+      "query": "这个系统的块层 IO 延迟直方图证据拿出来",
+      "expected": "触发 kptools-ebpf-biolatency 并按判读表给结论与路由"
+    },
+    {
+      "id": "BIOLAT-E03",
+      "query": "sda 盘的 IO 延迟，把排队时间也算进去",
+      "expected": "触发 kptools-ebpf-biolatency：--disk sda + --queue 组合（追加式组参，两者都生效，manifest 记 tool_args/queued/disk）"
+    }
+  ]
+}
