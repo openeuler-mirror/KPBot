@@ -148,18 +148,20 @@ check_compressed_stream() {
 check_duration() {
   # igzip_perf reads -i with atoi(): "0.5" becomes 0 and skips inflate, "1.9"
   # runs for 1 s while the log says 1.9, and anything above INT_MAX is not
-  # the number that was measured. So only whole seconds up to INT_MAX are
-  # accepted.
+  # the number that was measured. So only whole seconds from 1 to INT_MAX
+  # are accepted.
+  #
+  # The range is compared with awk, not with [ -gt ]: a value with more
+  # digits than bash's arithmetic can hold makes [ ] fail with "integer
+  # expression expected", and a failed test counts as "false" on both
+  # comparisons, which let a 20-digit --duration through.
   case "$1" in
     ''|*[!0-9]*)
-      die "--duration must be a whole number of seconds > 0 (igzip_perf parses -i with atoi: 0.5 would skip inflate, 1.9 would run 1 s); got '$1'"
+      die "--duration must be a whole number of seconds from 1 to 2147483647 (igzip_perf parses -i with atoi: 0.5 would skip inflate, 1.9 would run 1 s); got '$1'"
       ;;
   esac
-  if [ "$1" -lt 1 ]; then
-    die "--duration must be a whole number of seconds > 0; got '$1'"
-  fi
-  if [ "$1" -gt 2147483647 ]; then
-    die "--duration must fit the int that igzip_perf's atoi() reads (at most 2147483647); got '$1'"
+  if ! awk -v v="$1" 'BEGIN { exit !(v >= 1 && v <= 2147483647) }'; then
+    die "--duration must be a whole number of seconds from 1 to 2147483647 (the int that igzip_perf's atoi() reads); got '$1'"
   fi
   return 0
 }

@@ -376,29 +376,29 @@ def test_embedded_python(tmp):
     # Output: aggregate, per-worker min, per-worker max, error count,
     #         union-window seconds, overlap of the longest window with the union.
     p = streams([rate_line(), rate_line()], ends=[2.0, 2.0])
-    record("multistream rate parser: two workers timed over the same window -> '400.00 200.00 200.00 0 2.000 1.00'",
-           fields(p) == ["400.00", "200.00", "200.00", "0", "2.000", "1.00"], repr(p.stdout) + p.stderr[-120:])
+    record("multistream rate parser: two workers timed over the same window -> '400.00 200.00 200.00 0 2.000 1.0000'",
+           fields(p) == ["400.00", "200.00", "200.00", "0", "2.000", "1.0000"], repr(p.stdout) + p.stderr[-120:])
     p = streams([rate_line(200.0, 1.0), rate_line(200.0, 1.0)], ends=[1.0, 3.0])
     record("multistream rate parser: windows that do not intersect give no aggregate (not the 400 MB/s a sum would claim) and the round is flagged",
-           fields(p) == ["NA", "200.00", "200.00", "1", "0.000", "0.00"], repr(p.stdout))
+           fields(p) == ["NA", "200.00", "200.00", "1", "0.000", "0.0000"], repr(p.stdout))
     p = streams([rate_line(), rate_line()], ends=[2.0, 2.6])
     record("multistream rate parser: a common window covering only 70% of the timed window is flagged",
-           fields(p) == ["400.00", "200.00", "200.00", "1", "1.400", "0.70"], repr(p.stdout))
+           fields(p) == ["400.00", "200.00", "200.00", "1", "1.400", "0.7000"], repr(p.stdout))
     p = streams([rate_line(), rate_line()], ends=[2.0, 2.4])
     record("multistream rate parser: a small start skew (common window 80%) is accepted and the aggregate is the sum of the rates",
-           fields(p) == ["400.00", "200.00", "200.00", "0", "1.600", "0.80"], repr(p.stdout))
+           fields(p) == ["400.00", "200.00", "200.00", "0", "1.600", "0.8000"], repr(p.stdout))
     p = streams([rate_line(200.0, 5.0), rate_line(200.0, 1.0)], ends=[105.0, 106.1])
     record("multistream rate parser: review counterexample [100,105] + [105.1,106.1] does not intersect -> no aggregate, flagged (was overlap 0.82)",
-           fields(p) == ["NA", "200.00", "200.00", "1", "0.000", "0.00"], repr(p.stdout))
+           fields(p) == ["NA", "200.00", "200.00", "1", "0.000", "0.0000"], repr(p.stdout))
     p = streams([rate_line(), rate_line()], ends=[2.0, 2.3])
     record("multistream rate parser: review counterexample: a 0.3 s start skew with equal rates does not create a throughput difference",
-           fields(p) == ["400.00", "200.00", "200.00", "0", "1.700", "0.85"], repr(p.stdout))
+           fields(p) == ["400.00", "200.00", "200.00", "0", "1.700", "0.8500"], repr(p.stdout))
     p = streams([rate_line(200.0, 2.0), rate_line(200.0, 1.0)], ends=[2.0, 1.5])
     record("multistream rate parser: a short window nested in a long one is judged against the longest window (0.50, flagged)",
-           fields(p) == ["400.00", "200.00", "200.00", "1", "1.000", "0.50"], repr(p.stdout))
+           fields(p) == ["400.00", "200.00", "200.00", "1", "1.000", "0.5000"], repr(p.stdout))
     p = streams([rate_line(), rate_line()], ends=[2.0, None])
     record("multistream rate parser: a worker without a recorded exit time gives no aggregate and an error",
-           fields(p) == ["NA", "200.00", "200.00", "2", "0.000", "0.00"], repr(p.stdout))
+           fields(p) == ["NA", "200.00", "200.00", "2", "0.000", "0.0000"], repr(p.stdout))
     p = streams([rate_line(), "    Error in isal stateless inflate\n"])
     record("multistream rate parser: a stream that printed Error and no rate -> errors != 0",
            fields(p)[0] == "200.00" and fields(p)[3] != "0", repr(p.stdout))
@@ -410,7 +410,7 @@ def test_embedded_python(tmp):
            fields(p)[3] != "0", repr(p.stdout))
     p = streams([rate_line()], n=2)  # two streams were started, only one produced output
     record("multistream rate parser: fewer rates than streams -> two errors (no rate line, count mismatch)",
-           fields(p) == ["200.00", "200.00", "200.00", "2", "2.000", "1.00"], repr(p.stdout))
+           fields(p) == ["200.00", "200.00", "200.00", "2", "2.000", "1.0000"], repr(p.stdout))
     p = streams([rate_line(), rate_line()], logged=2)  # two workers exited non-zero after printing a rate
     record("multistream rate parser: worker exit failures counted by the driver are added to the error count",
            fields(p)[:4] == ["400.00", "200.00", "200.00", "2"], repr(p.stdout))
@@ -565,6 +565,11 @@ def test_structure(tmp):
         record(f"{name}: the same-library exception is decided by the build roots, not by the lib directories",
                'is_self_check "$BASELINE" "$CANDIDATE"' in text
                and 'readlink -f "$BASE_LIB")" != "$(readlink -f "$CAND_LIB")"' not in text, "")
+    record("bench_common.sh: the duration range is compared with awk, not [ -gt ] (a 20-digit value made [ ] fail as false)",
+           "awk -v v=\"$1\" 'BEGIN { exit !(v >= 1 && v <= 2147483647) }'" in cm, "")
+    record("run.sh: the shell helpers are executed by the case runner, with accepted and rejected values (not only text-checked)",
+           "check_duration" in (open(os.path.join(HERE, "run.sh"), encoding="utf-8").read())
+           and "99999999999999999999" in open(os.path.join(HERE, "run.sh"), encoding="utf-8").read(), "")
     record("bench_common.sh: is_self_check compares the canonical build roots",
            'readlink -f "$1")" = "$(readlink -f "$2")"' in cm, "")
     record("bench_common.sh: check_compressed_stream also refuses a clean run whose hash is NA",
@@ -591,6 +596,8 @@ def test_structure(tmp):
            worker_block is not None and 'date +%s.%N > "$tmpd/$k.end"' not in ms, "")
     record("bench_inflate_multistream.sh: the worker subshell hands igzip_perf's exit status back to wait()",
            "|| rc=$?" in ms and 'exit "$rc"' in ms, "")
+    record("bench_inflate_multistream.sh: the overlap column keeps four decimals so that the logged value agrees with the gate",
+           'ovl = "%.4f" % (common / longest)' in ms and 'ovl = "%.2f"' not in ms, "")
     record("bench_inflate_multistream.sh: records the union window and overlap in raw.log and pre-reads the input",
            '"$win" "$ovl"' in ms and "page cache" in ms, "")
     record("bench_inflate_multistream.sh: validates the CPU list with check_cores (existence, affinity, duplicates, SMT siblings)",

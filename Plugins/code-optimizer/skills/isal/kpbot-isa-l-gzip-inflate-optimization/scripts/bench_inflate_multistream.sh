@@ -362,11 +362,14 @@ if rates:
         bytes_common = sum(rate * common * 1e6 for rate in rates)  # rate is MB/s
         agg = "%.2f" % (bytes_common / common / 1e6)
         win = "%.3f" % common
-        ovl = "%.2f" % (common / longest) if longest > 0 else "0.00"
+        # four decimals, so that the column does not round a failing 0.795
+        # and a passing 0.804 to the same 0.80; the gate itself is decided
+        # on the unrounded value
+        ovl = "%.4f" % (common / longest) if longest > 0 else "0.0000"
         if longest <= 0 or common / longest < 0.8:
             errors += 1  # the workers were not concurrent for most of their windows
     else:
-        win, ovl = "0.000", "0.00"
+        win, ovl = "0.000", "0.0000"
         errors += 1  # the timed windows do not intersect: no aggregate at all
 else:
     mn = mx = "NA"
