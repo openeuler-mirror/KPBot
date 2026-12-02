@@ -20,11 +20,12 @@
 #
 # Aggregate throughput is not the sum of the workers' MB/s: each worker times
 # its own window, and windows that barely overlap would be added up as if they
-# had run concurrently. A worker exits right after its timed section, so its
-# window is taken to end when wait() returned and to last the reported number
-# of seconds; the aggregate is the total bytes decompressed in the union of
-# these windows divided by the union's length. A round whose union is more than
-# a quarter longer than the longest single window is reported as failed.
+# had run concurrently. A worker exits right after its timed section, and its
+# own subshell stamps the time when it exits; that stamp is taken as the end
+# of its window, which is taken to last the reported number of seconds. The
+# aggregate is the total bytes decompressed in the union of these windows
+# divided by the union's length. A round whose union is more than a quarter
+# longer than the longest single window is reported as failed.
 #
 # Each arm is checked with ldd: it must load the libisal under the directory it
 # was given, and the two arms must not load the same library. Only a run whose
@@ -246,25 +247,33 @@ for f in "${FILES[@]}"; do
           [ "$i" -ge "$n" ] && break
           # -o keeps the bytes this worker compressed, so that both arms can be
           # shown to have inflated the same stream.
-          ( LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" taskset -c "$core" \
-              "$bin" "${IGZIP_ARGS[@]}" -i "$DURATION" -o "$tmpd/$i.bin" "$f" > "$tmpd/$i.out" 2>&1 ) &
+          #
+          # The end of a worker's timed window is stamped inside the worker's
+          # own subshell, right after igzip_perf exits (it leaves right after
+          # its timed section). It must not be stamped after wait(): wait is
+          # serial, so a worker that finished before an earlier-started one
+          # would get that other worker's exit time, and windows that do not
+          # overlap would look as if they did.
+          (
+            rc=0
+            LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" taskset -c "$core" \
+              "$bin" "${IGZIP_ARGS[@]}" -i "$DURATION" -o "$tmpd/$i.bin" "$f" > "$tmpd/$i.out" 2>&1 || rc=$?
+            date +%s.%N > "$tmpd/$i.end"
+            exit "$rc"
+          ) &
           pids+=("$!")
           i=$((i + 1))
         done
         # A `wait` with no argument does not report the children's statuses.
-        # Wait for every worker: one that printed a rate and then crashed must
-        # not count as a success. A worker exits right after its timed section,
-        # so the moment wait() returns is kept as the end of its timed window.
+        # Wait for every worker only to collect its exit status: one that
+        # printed a rate and then crashed must not count as a success.
         failed_workers=0
-        k=0
         for pid in "${pids[@]}"; do
           if wait "$pid"; then
             :
           else
             failed_workers=$((failed_workers + 1))
           fi
-          date +%s.%N > "$tmpd/$k.end"
-          k=$((k + 1))
         done
         # All workers of a round compress the same file with the same build, so
         # their streams must be identical. A missing stream, or one that cannot
@@ -309,7 +318,7 @@ errors = int(sys.argv[3])  # workers that failed, wrote no stream, wrote a diffe
 RATE_RE = re.compile(r"inflate->.*?bandwidth \d+ MB in ([0-9.]+) sec = ([0-9.]+) MB/s")
 rates = []   # each worker's own MB/s
 starts = []  # start of a worker's timed window, taken as its end minus T
-ends = []    # end of a worker's timed window, taken as when wait() returned
+ends = []    # end of a worker's timed window, stamped by the worker's own subshell when it exited
 bytes_total = 0.0
 for k in range(n):
     try:

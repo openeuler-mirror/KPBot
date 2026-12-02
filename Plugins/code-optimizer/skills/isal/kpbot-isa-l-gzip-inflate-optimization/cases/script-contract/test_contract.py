@@ -541,8 +541,19 @@ def test_structure(tmp):
     record("bench_inflate_multistream.sh: waits for every worker by PID and counts the ones that failed",
            'for pid in "${pids[@]}"' in ms and 'wait "$pid"' in ms and "failed_workers" in ms
            and "wait || true" not in ms, "")
-    record("bench_inflate_multistream.sh: stamps each worker's exit time after wait() and records the union window in raw.log",
-           'date +%s.%N > "$tmpd/$k.end"' in ms and '"$win" "$ovl"' in ms and "page cache" in ms, "")
+    # The exit stamp must be taken inside the worker's own subshell: wait is
+    # serial, so stamping after wait() gives an early finisher the exit time
+    # of an earlier-started worker (review P1).
+    worker_block = re.search(
+        r'\(\s*\n\s*rc=0\s*\n\s*LD_LIBRARY_PATH=.*?\|\| rc=\$\?\s*\n\s*'
+        r'date \+%s\.%N > "\$tmpd/\$i\.end"\s*\n\s*exit "\$rc"\s*\n\s*\)\s*&',
+        ms, re.S)
+    record("bench_inflate_multistream.sh: the worker exit stamp is taken in the worker's own subshell, before its exit, never after wait()",
+           worker_block is not None and 'date +%s.%N > "$tmpd/$k.end"' not in ms, "")
+    record("bench_inflate_multistream.sh: the worker subshell hands igzip_perf's exit status back to wait()",
+           "|| rc=$?" in ms and 'exit "$rc"' in ms, "")
+    record("bench_inflate_multistream.sh: records the union window and overlap in raw.log and pre-reads the input",
+           '"$win" "$ovl"' in ms and "page cache" in ms, "")
     record("bench_inflate_multistream.sh: validates the CPU list with check_cores (existence, affinity, duplicates, SMT siblings)",
            'check_cores "${CORES[@]}"' in ms and "/sys/devices/system/cpu/cpu$c" not in ms
            and "affinity" in cm and "SMT siblings" in cm, "")

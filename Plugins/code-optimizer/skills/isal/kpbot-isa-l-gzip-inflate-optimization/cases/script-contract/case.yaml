@@ -29,8 +29,10 @@
 #                                 哈希（算不出哈希也算失败）、--duration 不是正整数秒
 #                                 即拒绝、同库例外只按构建根目录判断、汇总阶段读取
 #                                 PIPESTATUS[0]、透传 --allow-unpaired
-#   bench_inflate_multistream.sh  同上，另要求逐个 wait 每个 PID 并统计失败数、记录
-#                                 每个 worker 的退出时刻与窗口并集、经 check_cores
+#   bench_inflate_multistream.sh  同上，另要求逐个 wait 每个 PID 并统计失败数、
+#                                 退出时刻在 worker 自己的子 shell 里打戳（不在
+#                                 串行 wait 之后，否则先退出的 worker 会拿到别人的
+#                                 退出时刻）并记录窗口并集、经 check_cores
 #                                 校验 CPU 列表
 #   bench_common.sh               提供被 source 的全部函数；拒绝 --igzip-args 中的
 #                                 -c/-i/-o
