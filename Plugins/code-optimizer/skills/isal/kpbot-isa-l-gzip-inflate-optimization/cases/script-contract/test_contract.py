@@ -262,6 +262,35 @@ def test_verify_dist_formula(tmp):
     p = run_py("verify_dist_formula.py", ["--asm", good, good])
     record("verify_dist_formula: --asm and a positional file together -> usage error 2", p.returncode == 2 and "not both" in p.stderr,
            f"rc={p.returncode}")
+    # Review counterexample: a correct table inside `#if 0` ahead of the wrong
+    # table that is really compiled. The compiled one must be the one checked.
+    text = ("#if 0\ndist_scalar_lookup:\n" + table_src() + "#endif\n"
+            "dist_scalar_lookup:\n" + table_src(wrong) + "\t.size dist_scalar_lookup, .-dist_scalar_lookup\n")
+    p = run_py("verify_dist_formula.py", [write(tmp, "c4.S", text)])
+    record("verify_dist_formula: a correct table in #if 0 before a wrong real table -> FAIL 1 (was PASS)",
+           p.returncode == 1 and "RESULT: FAIL" in p.stdout and "s= 5" in p.stdout, f"rc={p.returncode} {p.stdout[-160:]}")
+    text = ("#if 0\ndist_scalar_lookup:\n" + table_src(wrong) + "#endif\n"
+            "dist_scalar_lookup:\n" + table_src() + "\t.size dist_scalar_lookup, .-dist_scalar_lookup\n")
+    p = run_py("verify_dist_formula.py", [write(tmp, "c5.S", text)])
+    record("verify_dist_formula: a wrong table in #if 0 before the correct real table -> PASS 0",
+           p.returncode == 0 and "RESULT: PASS" in p.stdout, f"rc={p.returncode}")
+    text = "#if defined(FAKE_FEATURE)\ndist_scalar_lookup:\n" + table_src() + "#endif\n"
+    p = run_py("verify_dist_formula.py", [write(tmp, "c6.S", text)])
+    record("verify_dist_formula: the label exists only inside a conditional -> exit 2, asks for preprocessed assembly (never PASS or FAIL)",
+           p.returncode == 2 and "preprocessor conditional" in p.stderr and "preprocessed" in p.stderr
+           and "RESULT: PASS" not in p.stdout and "MISMATCH" not in p.stdout, f"rc={p.returncode} stderr={p.stderr[:160]}")
+    text = ("dist_scalar_lookup:\n" + table_src(RFC[:10]) + "#ifdef X\n" + table_src(RFC[10:]) + "#endif\n"
+            "\t.size dist_scalar_lookup, .-dist_scalar_lookup\n")
+    p = run_py("verify_dist_formula.py", [write(tmp, "c7.S", text)])
+    record("verify_dist_formula: a conditional inside the table -> exit 2, not performed",
+           p.returncode == 2 and "inside the table" in p.stderr and "RESULT: PASS" not in p.stdout, f"rc={p.returncode}")
+    # a conditional section elsewhere in the file (the common .note.GNU-stack
+    # case) must not block a table that sits at the top level
+    text = ("dist_scalar_lookup:\n" + table_src() + "\t.size dist_scalar_lookup, .-dist_scalar_lookup\n"
+            "#if defined(__linux__) && defined(__ELF__)\n.section .note.GNU-stack,\"\",%progbits\n#endif\n")
+    p = run_py("verify_dist_formula.py", [write(tmp, "c8.S", text)])
+    record("verify_dist_formula: a conditional section elsewhere does not block a top-level table -> PASS 0",
+           p.returncode == 0 and "RESULT: PASS" in p.stdout, f"rc={p.returncode} {p.stderr[:120]}")
 
     # An explicitly requested cross-check that cannot be performed is not a pass.
     p = run_py("verify_dist_formula.py", [os.path.join(tmp, "no-such-file.S")])
@@ -350,17 +379,26 @@ def test_embedded_python(tmp):
     record("multistream rate parser: two workers timed over the same window -> '400.00 200.00 200.00 0 2.000 1.00'",
            fields(p) == ["400.00", "200.00", "200.00", "0", "2.000", "1.00"], repr(p.stdout) + p.stderr[-120:])
     p = streams([rate_line(200.0, 1.0), rate_line(200.0, 1.0)], ends=[1.0, 3.0])
-    record("multistream rate parser: windows that do not overlap are not added up (400 MB/s claimed, 133.33 measured) and the round is flagged",
-           fields(p) == ["133.33", "200.00", "200.00", "1", "3.000", "0.33"], repr(p.stdout))
+    record("multistream rate parser: windows that do not intersect give no aggregate (not the 400 MB/s a sum would claim) and the round is flagged",
+           fields(p) == ["NA", "200.00", "200.00", "1", "0.000", "0.00"], repr(p.stdout))
     p = streams([rate_line(), rate_line()], ends=[2.0, 2.6])
-    record("multistream rate parser: overlap 0.77 (union a quarter longer than the longest window) is flagged",
-           fields(p) == ["307.69", "200.00", "200.00", "1", "2.600", "0.77"], repr(p.stdout))
+    record("multistream rate parser: a common window covering only 70% of the timed window is flagged",
+           fields(p) == ["400.00", "200.00", "200.00", "1", "1.400", "0.70"], repr(p.stdout))
     p = streams([rate_line(), rate_line()], ends=[2.0, 2.4])
-    record("multistream rate parser: a small start skew (overlap 0.83) is still accepted, aggregate follows the union window",
-           fields(p) == ["333.33", "200.00", "200.00", "0", "2.400", "0.83"], repr(p.stdout))
+    record("multistream rate parser: a small start skew (common window 80%) is accepted and the aggregate is the sum of the rates",
+           fields(p) == ["400.00", "200.00", "200.00", "0", "1.600", "0.80"], repr(p.stdout))
+    p = streams([rate_line(200.0, 5.0), rate_line(200.0, 1.0)], ends=[105.0, 106.1])
+    record("multistream rate parser: review counterexample [100,105] + [105.1,106.1] does not intersect -> no aggregate, flagged (was overlap 0.82)",
+           fields(p) == ["NA", "200.00", "200.00", "1", "0.000", "0.00"], repr(p.stdout))
+    p = streams([rate_line(), rate_line()], ends=[2.0, 2.3])
+    record("multistream rate parser: review counterexample: a 0.3 s start skew with equal rates does not create a throughput difference",
+           fields(p) == ["400.00", "200.00", "200.00", "0", "1.700", "0.85"], repr(p.stdout))
+    p = streams([rate_line(200.0, 2.0), rate_line(200.0, 1.0)], ends=[2.0, 1.5])
+    record("multistream rate parser: a short window nested in a long one is judged against the longest window (0.50, flagged)",
+           fields(p) == ["400.00", "200.00", "200.00", "1", "1.000", "0.50"], repr(p.stdout))
     p = streams([rate_line(), rate_line()], ends=[2.0, None])
     record("multistream rate parser: a worker without a recorded exit time gives no aggregate and an error",
-           fields(p) == ["NA", "200.00", "200.00", "2", "NA", "NA"], repr(p.stdout))
+           fields(p) == ["NA", "200.00", "200.00", "2", "0.000", "0.00"], repr(p.stdout))
     p = streams([rate_line(), "    Error in isal stateless inflate\n"])
     record("multistream rate parser: a stream that printed Error and no rate -> errors != 0",
            fields(p)[0] == "200.00" and fields(p)[3] != "0", repr(p.stdout))
@@ -519,7 +557,8 @@ def test_structure(tmp):
                ' -o "' in text and "check_compressed_stream" in text and "different compressed bytes" in cm
                and "hash_stream" in text, "")
         record(f"{name}: refuses a --duration that is not a whole number of seconds > 0 (atoi, -i 0 skips inflate)",
-               'check_duration "$DURATION"' in text and "whole number of seconds" in cm and "atoi" in cm, "")
+               'check_duration "$DURATION"' in text and "whole number of seconds" in cm and "atoi" in cm
+               and "2147483647" in cm, "")
         record(f"{name}: a compressed stream that cannot be hashed fails the run instead of being skipped as NA",
                {"bench_inflate_ab.sh": "cannot hash", "bench_inflate_multistream.sh": "nohash=$((nohash + 1))"}[name] in text
                and '|| chash="NA"' not in text and '|| h="NA"' not in text, "")
@@ -673,8 +712,14 @@ def test_skill(tmp):
            "`_NO_HDR_VER` 还会校验紧跟在 deflate 数据之后的 trailer" in arch and "不验证 header 版本/校验" not in arch, "")
     record("inflate-benchmark-and-validation.md: no longer points external pre-compressed streams at igzip_inflate_test",
            "compress2" in bv and "或 `igzip_inflate_test`，不要误用" not in bv, "")
-    record("inflate-benchmark-and-validation.md: documents atoi, the union window and the build-root self-check rule",
-           "atoi" in bv and "计时窗" in bv and "`overlap` < 0.8" in bv and "构建根目录" in bv, "")
+    record("inflate-benchmark-and-validation.md: documents atoi, the common window (not the union span), the int bound and the build-root self-check rule",
+           "atoi" in bv and "共同窗口" in bv and "`overlap` ≥ 0.8" in bv and "2147483647" in bv and "构建根目录" in bv
+           and "并集" not in bv, "")
+    record("inflate-benchmark-and-validation.md: states where the hash column sits in each raw.log and how conditional compilation is handled",
+           "第 7 列" in bv and "第 9 列" in bv and "预处理" in bv and "`#if 0`" in bv, "")
+    record("references: the three duplicated passages are replaced by pointers",
+           "原因见 `inflate-benchmark-and-validation.md` §3.1" in ev and "单列在 §9" in cands and "不再重复" in cands
+           and "会跳过 inflate，校验必须" not in ev, "")
     record("inflate-case-evidence.md: corpus size is stated consistently (57 files everywhere)",
            "57 文件" in ev and "58 文件" not in ev, "")
 

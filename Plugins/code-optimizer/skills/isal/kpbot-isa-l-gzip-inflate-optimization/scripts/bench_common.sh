@@ -147,16 +147,21 @@ check_compressed_stream() {
 
 check_duration() {
   # igzip_perf reads -i with atoi(): "0.5" becomes 0 and skips inflate, "1.9"
-  # runs for 1 s while the log says 1.9. So only whole seconds are accepted.
+  # runs for 1 s while the log says 1.9, and anything above INT_MAX is not
+  # the number that was measured. So only whole seconds up to INT_MAX are
+  # accepted.
   case "$1" in
     ''|*[!0-9]*)
       die "--duration must be a whole number of seconds > 0 (igzip_perf parses -i with atoi: 0.5 would skip inflate, 1.9 would run 1 s); got '$1'"
       ;;
   esac
-  if [ "$1" -gt 0 ]; then
-    return 0
+  if [ "$1" -lt 1 ]; then
+    die "--duration must be a whole number of seconds > 0; got '$1'"
   fi
-  die "--duration must be a whole number of seconds > 0; got '$1'"
+  if [ "$1" -gt 2147483647 ]; then
+    die "--duration must fit the int that igzip_perf's atoi() reads (at most 2147483647); got '$1'"
+  fi
+  return 0
 }
 
 is_self_check() {

@@ -188,6 +188,9 @@ def test_structure(tmp):
            '%s,%zu,warm,' in csrc and '%s,%zu,cold,' in csrc, "")
     record("crc_bench.c: crc32_iscsi keeps its 'int len' ABI and is capped at INT_MAX (structural)",
            "(int) len" in csrc and "INT_MAX" in csrc, "")
+    record("crc_bench.c: the page rounding and the extra page are checked against size_t before the allocation (no wrap to 0)",
+           "SIZE_MAX - 2 * 4096" in csrc and "too large to allocate" in csrc
+           and csrc.find("too large to allocate") < csrc.find("aligned_alloc(4096"), "")
     record("crc_bench.c: a size is checked after its unit is applied and must be at least 1 byte (no divide by zero in cold mode)",
            "!(value >= 1.0)" in csrc and "must be at least 1 byte after its unit" in csrc
            and "too many or too large" not in csrc, "")

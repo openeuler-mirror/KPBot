@@ -20,8 +20,11 @@ i.e. a `dist_scalar_lookup:` label followed by nothing but `.byte` values
 (any number per line, hex or decimal) up to `.size` or the next label, four
 bytes per entry. Comments are ignored, and block comments are blanked before
 the label is searched, so a table quoted inside a comment is never the one
-being checked. A table written any other way (.hword/.word, another field
-order) is "not recognised" and gives exit 2, not a mismatch.
+being checked. A label that only exists inside a preprocessor conditional
+(`#if 0`, `#if defined(X)`) is not used either: pass assembly preprocessed
+for the target build (`gcc -E` / `clang -E` output). A table written any
+other way (.hword/.word, another field order) is "not recognised" and gives
+exit 2, not a mismatch.
 
 Exit code: 0 = all checks pass; 1 = mismatch (the formula or the assembly
 table differs from RFC 1951); 2 = invalid input, i.e. an --asm file was given
@@ -111,6 +114,32 @@ def _blank_block_comments(text: str) -> str:
     return re.sub(r"/\*.*?(\*/|\Z)", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
 
 
+_PP_OPEN_RE = re.compile(r"#\s*(?:if|ifdef|ifndef)\b")
+_PP_MID_RE = re.compile(r"#\s*(?:elif|else)\b")
+_PP_ANY_RE = re.compile(r"#\s*(?:if|ifdef|ifndef|elif|else|endif)\b")
+_LABEL_LINE_RE = re.compile(r"^\s*" + TABLE_LABEL + r"\s*:")
+
+
+def _conditional_depths(lines):
+    """Preprocessor nesting level of each line.
+
+    A `#if`/`#ifdef`/`#ifndef` opens one level, `#endif` closes it; `#else`
+    and `#elif` stay inside the level they belong to. Code inside a level is
+    only compiled for some build configurations, which this script cannot
+    know: `#if 0` never is, `#if defined(X)` depends on X.
+    """
+    depths, depth = [], 0
+    for line in lines:
+        if _PP_OPEN_RE.match(line.strip()):
+            depth += 1
+        elif _PP_MID_RE.match(line.strip()):
+            pass
+        elif _PP_ANY_RE.match(line.strip()):  # #endif
+            depth = max(depth - 1, 0)
+        depths.append(depth)
+    return depths
+
+
 def parse_dist_table(text: str):
     """Parse the distance table in the only layout this script recognises.
 
@@ -119,7 +148,12 @@ def parse_dist_table(text: str):
     number per line, hex or decimal -- up to `.size` or the next label. Every
     4 bytes are one entry: start_lo, start_hi (little-endian base distance),
     extra_bits, pad. There must be exactly 30 entries, for codes 0..29.
-    Comments are ignored, block comments before the label are not searched.
+
+    Only a label that is not inside a preprocessor conditional is used: a
+    table inside `#if 0` or `#if defined(X)` may not be the one the build
+    compiles, so if that is the only label there is, the caller gets "not
+    performed" and is asked for preprocessed assembly. Comments are ignored,
+    and block comments are blanked before the label is searched.
 
     Returns (entries, None), or ([], reason) when the layout is not
     recognised. The caller must then report "not performed", not a mismatch:
@@ -129,12 +163,24 @@ def parse_dist_table(text: str):
     text = _blank_block_comments(text)
     # join line continuations first, so a long .byte list may wrap
     lines = text.replace("\\\r\n", " ").replace("\\\n", " ").split("\n")
-    first = next((i for i, l in enumerate(lines) if re.match(r"^\s*" + TABLE_LABEL + r"\s*:", l)), None)
-    if first is None:
+    depths = _conditional_depths(lines)
+    hits = [i for i, l in enumerate(lines) if _LABEL_LINE_RE.match(l)]
+    if not hits:
         return [], "%s label not found" % TABLE_LABEL
+    first = next((i for i in hits if depths[i] == 0), None)
+    if first is None:
+        return [], (
+            "the %s label appears only inside a preprocessor conditional (#if/#ifdef/#ifndef): pass assembly "
+            "preprocessed for the target build (for example `gcc -E` output), so the table that is really "
+            "compiled is the one checked" % TABLE_LABEL
+        )
 
     data = []
     for line in lines[first + 1:]:
+        if _PP_ANY_RE.match(line.strip()):
+            # a conditional starting or ending here means part of the table
+            # may not be compiled; this script cannot tell which part
+            return [], "a preprocessor conditional (#if/#else/#endif) starts or ends inside the table; pass preprocessed assembly"
         stripped = _strip_comment(line).strip()
         if not stripped:
             continue

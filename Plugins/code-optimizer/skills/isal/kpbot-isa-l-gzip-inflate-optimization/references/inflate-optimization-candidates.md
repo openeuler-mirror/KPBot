@@ -50,7 +50,7 @@
 
 - 调整 short/long 查找位宽、表项打包和 duplicate symbol 表示，减少长码路径。
 - 对 distance 的 base/extra-bit 用 ALU 计算替代关键链上的表加载（RFC 1951 的 30 个距离符号可穷举验证）。
-- 复用预生成 static/dynamic header 表；缓存最近 header；减少小 block 的表构建。
+- header 表的构建与复用单列在 §9，这里不重复。
 - 在证据充分时考虑 NEON/SVE/AVX2 向量查表；不要仅因为“有向量指令”就上。
 
 **适用**：Huffman 解码占比高的字面量/短匹配语料；小 block/重复 header 场景。
@@ -182,7 +182,7 @@
 - 跳过或弱化 gzip/zlib 校验，改变 trailer 比较，或只验证部分输出。
 - 改变压缩输入、压缩级别、wrapper、block 类型或分块方式来制造收益。
 - 只测单个语料/单个文件，或只报总几何平均、隐藏回退类别。
-- 把 zlib inflate 与 ISA-L inflate、stateless 与 stateful、warm 与 cold 混为一个数字。
+- 与 `SKILL.md`「硬门禁」同义的混比条目（zlib 与 ISA-L、stateless 与 stateful、warm 与 cold）不再重复，以 `SKILL.md` 为准。
 - 无 HWCAP/VL 门控地执行 SVE2/NEON/AVX2；假设固定 VL。
 - 宽 store 越过 `avail_out`；重叠拷贝用普通 `memcpy` 语义替代。
 - 只优化解码而忽略 `tmp_out_buffer`/校验双遍；或只优化 stored block 却宣称通用 inflate 提升。

@@ -18,14 +18,14 @@
 # Every worker is waited for individually and its exit status recorded; a
 # worker that printed a rate and then crashed makes the round unusable.
 #
-# Aggregate throughput is not the sum of the workers' MB/s: each worker times
-# its own window, and windows that barely overlap would be added up as if they
-# had run concurrently. A worker exits right after its timed section, and its
-# own subshell stamps the time when it exits; that stamp is taken as the end
-# of its window, which is taken to last the reported number of seconds. The
-# aggregate is the total bytes decompressed in the union of these windows
-# divided by the union's length. A round whose union is more than a quarter
-# longer than the longest single window is reported as failed.
+# Each worker times its own window. A worker exits right after its timed
+# section, and its own subshell stamps the time when it exits; that stamp is
+# taken as the end of its window, which is taken to last the reported number
+# of seconds. The workers are concurrent only where all of these windows
+# intersect: throughput is the sum of the rates inside that common window, and
+# a round counts as an N-stream measurement only if the common window covers at
+# least 80% of every worker's timed window (no intersection -> no aggregate).
+# Simply adding the rates would count windows that never overlapped.
 #
 # Each arm is checked with ldd: it must load the libisal under the directory it
 # was given, and the two arms must not load the same library. Only a run whose
@@ -319,7 +319,6 @@ RATE_RE = re.compile(r"inflate->.*?bandwidth \d+ MB in ([0-9.]+) sec = ([0-9.]+)
 rates = []   # each worker's own MB/s
 starts = []  # start of a worker's timed window, taken as its end minus T
 ends = []    # end of a worker's timed window, stamped by the worker's own subshell when it exited
-bytes_total = 0.0
 for k in range(n):
     try:
         with open(os.path.join(directory, "%d.out" % k), errors="replace") as fh:
@@ -343,26 +342,32 @@ for k in range(n):
         continue
     ends.append(end)
     starts.append(end - secs)
-    bytes_total += rate * secs * 1e6
 if len(rates) != n:
     errors += 1
 agg = win = ovl = "NA"
 if rates:
     mn, mx = "%.2f" % min(rates), "%.2f" % max(rates)
-    window = max(ends) - min(starts) if ends else 0.0
-    if len(ends) == len(rates) and window > 0:
-        # Aggregate throughput is what the union of the timed windows delivered:
-        # total bytes decompressed divided by the union's length. Adding up the
-        # workers' MB/s instead would count windows that hardly overlap as if
-        # they had run concurrently.
-        agg = "%.2f" % (bytes_total / window / 1e6)
-        win = "%.3f" % window
-        longest = max(e - s for s, e in zip(starts, ends))
-        ovl = "%.2f" % (longest / window)
-        if longest / window < 0.8:
-            errors += 1  # too little overlap to call this an N-stream measurement
+    longest = max(e - s for s, e in zip(starts, ends)) if ends else 0.0
+    # The workers are concurrent only where all of their timed windows
+    # intersect: [max(starts), min(ends)]. Throughput is counted inside that
+    # common window (every worker runs at its own rate there, so it is the sum
+    # of the rates), and the round counts as an N-stream measurement only if
+    # the common window covers most of every worker's timed window. A span
+    # from the earliest start to the latest end would not do: it counts bytes
+    # decompressed while other workers were not running, turning start skew
+    # into a throughput difference, and it can look well overlapped even when
+    # the windows do not intersect at all.
+    common = min(ends) - max(starts) if len(ends) == len(rates) and ends else 0.0
+    if common > 0:
+        bytes_common = sum(rate * common * 1e6 for rate in rates)  # rate is MB/s
+        agg = "%.2f" % (bytes_common / common / 1e6)
+        win = "%.3f" % common
+        ovl = "%.2f" % (common / longest) if longest > 0 else "0.00"
+        if longest <= 0 or common / longest < 0.8:
+            errors += 1  # the workers were not concurrent for most of their windows
     else:
-        errors += 1
+        win, ovl = "0.000", "0.00"
+        errors += 1  # the timed windows do not intersect: no aggregate at all
 else:
     mn = mx = "NA"
 print("%s %s %s %d %s %s" % (agg, mn, mx, errors, win, ovl))

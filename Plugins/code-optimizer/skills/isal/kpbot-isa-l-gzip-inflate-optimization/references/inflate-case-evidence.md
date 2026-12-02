@@ -46,7 +46,7 @@
 
 - `igzip_rand_test`：随机往返、有状态 FULL/Change flush、大输入、标准 inflate 向量，全过。
 - `igzip_perf -t`：计时前解压并与原文件逐字节 `memcmp`；5 个合法配置（`-l 0/1/2/3`、`-z 1`）× 57 文件，0 错误。
-- 注意：`igzip_perf -i 0` 会跳过 inflate，校验必须 `-i >= 1`。
+- 校验时 inflate 的计时窗须 `-i >= 1`；原因见 `inflate-benchmark-and-validation.md` §3.1。
 - 边界覆盖：各长度档、重叠/非重叠、流末尾、输出溢出、非法符号、全部 30 个距离符号与 0~13 额外位。
 
 ## 5. 适用边界与风险

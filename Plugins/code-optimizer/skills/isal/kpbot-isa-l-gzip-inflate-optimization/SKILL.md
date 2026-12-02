@@ -34,7 +34,7 @@ ISA-L 的 igzip 解压由 C 状态机加架构相关 Huffman 解码汇编组成�
 - igzip inflate AArch64 历史优化案例及适用边界（来源仓库未随本 Skill 迁入，属 `[unverified]` 历史证据，不可直接外推）→ `references/inflate-case-evidence.md`
 - 两版本单流 A/B（编译检查、ABBA、逐文件原始日志与汇总；输出含 `Error` 或无速率行的运行记为失败并以非零退出；每次运行保留实际压缩出的字节流，两臂压缩流不一致即退出 4）→ `scripts/bench_inflate_ab.sh`
 - 对单流 raw 日志计算中位数、配对比值、按语料/总体几何平均（`err≠0` 的行不计入统计；默认要求各版本轮次完全配对，否则非零退出，`--allow-unpaired` 仅告警）→ `scripts/summarize_inflate.py`
-- 多流聚合吞吐（N 进程绑不同物理核，CPU 列表须存在、不重复、在亲和性范围内且不含同一物理核的 SMT 兄弟；逐个 `wait` 每个 worker 并记录退出码，聚合吞吐按计时窗并集计算、重叠不足即判失败；汇总含聚合、每流、相对单流的扩展效率，`env.txt` 记录各核当前频率；两臂压缩流不一致即退出 4）→ `scripts/bench_inflate_multistream.sh`
+- 多流聚合吞吐（N 进程绑不同物理核，CPU 列表须存在、不重复、在亲和性范围内且不含同一物理核的 SMT 兄弟；逐个 `wait` 每个 worker 并记录退出码，聚合吞吐按计时窗交集（共同窗口）计算、共同窗口覆盖不足 80% 即判失败；汇总含聚合、每流、相对单流的扩展效率，`env.txt` 记录各核当前频率；两臂压缩流不一致即退出 4）→ `scripts/bench_inflate_multistream.sh`
 - 两个 inflate 驱动共用的前置检查（定位 `igzip_perf`/`libisal.so`、校验两臂加载的库不同、校验 `--igzip-args` 只含一个模式且不含 `-c`/`-i`/`-o`、压缩流哈希与一致性检查、CPU 列表校验；由驱动 `source`，不单独运行）→ `scripts/bench_common.sh`
 - RFC 1951 距离 base/extra-bit 公式与可选汇编表对拍（只识别 `dist_scalar_lookup:` 下每项 4 字节 `.byte`、共 30 项的布局；文件不可读、无该标签或布局无法识别时退出 2，不算通过；布局与退出码见 `references/inflate-benchmark-and-validation.md` §3.5）→ `scripts/verify_dist_formula.py`
 - 需要跨项目公平比较、ABBA 或统计口径时 → `references/inflate-benchmark-and-validation.md` 的测量方法一节

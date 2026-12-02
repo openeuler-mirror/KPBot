@@ -279,6 +279,14 @@ main(int argc, char **argv)
                 fprintf(stderr, "no sizes selected\n");
                 return 2;
         }
+        /* The buffer is rounded up to a page and gets one page more. Both
+         * must still fit in size_t: with SIZE_MAX - 4095 the rounded size
+         * plus one page wraps to 0, and the CRC would read far past what
+         * aligned_alloc() handed back for a zero-byte request. */
+        if (max_size > SIZE_MAX - 2 * 4096) {
+                fprintf(stderr, "largest size %zu is too large to allocate\n", max_size);
+                return 2;
+        }
 
         size_t alloc_size = ((max_size + 4095) / 4096) * 4096 + 4096;
         unsigned char *buf = aligned_alloc(4096, alloc_size);
