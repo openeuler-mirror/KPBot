@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "app-tuner": {
+      "source": "Plugins/app-tuner/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "skills": {
+        "include": [
+          "package:app-tuner"
+        ],
+        "exclude": {}
+      }
+    },
+    "code-optimizer": {
+      "source": "Plugins/code-optimizer/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "skills": {
+        "include": [
+          "package:code-optimizer"
+        ],
+        "exclude": {
+          "opencode": [
+            "drive-claude-optimize-pipeline",
+            "batch-drive-optimize-pipeline",
+            "multimedia-code-optimizer"
+          ],
+          "codex": [
+            "drive-claude-optimize-pipeline",
+            "batch-drive-optimize-pipeline",
+            "kpbot-code-optimizer-workflow",
+            "multimedia-code-optimizer",
+            "tf-inference-optimizer",
+            "tf-env-verify",
+            "tf-profile-collector",
+            "tf-graph-optimize",
+            "tf-kernel-optimize",
+            "tf-result-verify",
+            "tf-benchmark"
+          ],
+          "dsh": [
+            "drive-claude-optimize-pipeline",
+            "batch-drive-optimize-pipeline",
+            "kpbot-code-optimizer-workflow",
+            "multimedia-code-optimizer",
+            "tf-inference-optimizer",
+            "tf-env-verify",
+            "tf-profile-collector",
+            "tf-graph-optimize",
+            "tf-kernel-optimize",
+            "tf-result-verify",
+            "tf-benchmark"
+          ]
+        }
+      }
+    },
+    "common": {
+      "source": "Plugins/common/",
+      "platforms": [
+        "codex"
+      ],
+      "skills": {
+        "include": [
+          "package:common"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-pr-maintainer": {
+      "source": "Plugins/public/kpbot-pr-maintainer/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-pr-maintainer"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-skill-quality-review": {
+      "source": "Plugins/public/kpbot-skill-quality-review/",
+      "platforms": [
+        "claude",
+        "opencode"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-skill-quality-review"
+        ],
+        "exclude": {}
+      }
+    },
+    "kunpeng-knowledge": {
+      "source": "Plugins/public/kunpeng-knowledge/",
+      "platforms": [
+        "opencode"
+      ],
+      "skills": {
+        "include": [
+          "package:kunpeng-knowledge"
+        ],
+        "exclude": {}
+      }
+    },
+    "memoryhub": {
+      "source": "Plugins/public/memoryhub/",
+      "platforms": [
+        "claude",
+        "opencode"
+      ],
+      "skills": {
+        "include": [
+          "package:memoryhub"
+        ],
+        "exclude": {}
+      }
+    },
+    "openwiki-sync": {
+      "source": "Plugins/public/openwiki-sync/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "skills": {
+        "include": [
+          "package:openwiki-sync"
+        ],
+        "exclude": {}
+      }
+    }
+  }
+}

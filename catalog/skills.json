@@ -1,0 +1,6805 @@
+{
+  "schema_version": 1,
+  "generated_from": "Plugins/",
+  "skills": [
+    {
+      "id": "3fs-deployment-installation",
+      "source": "Plugins/app-tuner/skills/3fs-deployment-installation/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "3fs-deployment-installation"
+    },
+    {
+      "id": "3fs-hotspot-code-optimization",
+      "source": "Plugins/code-optimizer/skills/3fs-hotspot-code-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "3fs-hotspot-code-optimization"
+    },
+    {
+      "id": "3fs-parameter-tuning",
+      "source": "Plugins/app-tuner/skills/3fs-parameter-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "3fs-parameter-tuning"
+    },
+    {
+      "id": "adversarial-review",
+      "source": "Plugins/code-optimizer/skills/adversarial-review/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "adversarial-review"
+    },
+    {
+      "id": "agent-memory-bench-gate",
+      "source": "Plugins/code-optimizer/skills/agent-memory-bench-gate/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-bench-gate"
+    },
+    {
+      "id": "agent-memory-bench-matrix",
+      "source": "Plugins/code-optimizer/skills/agent-memory-bench-matrix/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-bench-matrix"
+    },
+    {
+      "id": "agent-memory-bottleneck-classification",
+      "source": "Plugins/code-optimizer/skills/agent-memory-bottleneck-classification/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-bottleneck-classification"
+    },
+    {
+      "id": "agent-memory-cache-miss-analysis",
+      "source": "Plugins/code-optimizer/skills/agent-memory-cache-miss-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-cache-miss-analysis"
+    },
+    {
+      "id": "agent-memory-cost-attribution",
+      "source": "Plugins/code-optimizer/skills/agent-memory-cost-attribution/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-cost-attribution"
+    },
+    {
+      "id": "agent-memory-negative-results",
+      "source": "Plugins/code-optimizer/skills/agent-memory-negative-results/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-negative-results"
+    },
+    {
+      "id": "agent-memory-optimize",
+      "source": "Plugins/code-optimizer/skills/agent-memory-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-optimize"
+    },
+    {
+      "id": "agent-memory-payload-slimming",
+      "source": "Plugins/code-optimizer/skills/agent-memory-payload-slimming/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-payload-slimming"
+    },
+    {
+      "id": "agent-memory-read-scale-curve",
+      "source": "Plugins/code-optimizer/skills/agent-memory-read-scale-curve/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-read-scale-curve"
+    },
+    {
+      "id": "agent-memory-read-scaling",
+      "source": "Plugins/code-optimizer/skills/agent-memory-read-scaling/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-read-scaling"
+    },
+    {
+      "id": "agent-memory-retrieval-recipe",
+      "source": "Plugins/code-optimizer/skills/agent-memory-retrieval-recipe/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-retrieval-recipe"
+    },
+    {
+      "id": "agent-memory-runtime-config",
+      "source": "Plugins/code-optimizer/skills/agent-memory-runtime-config/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-runtime-config"
+    },
+    {
+      "id": "agent-memory-topdown-analysis",
+      "source": "Plugins/code-optimizer/skills/agent-memory-topdown-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-topdown-analysis"
+    },
+    {
+      "id": "agent-memory-workload-freeze",
+      "source": "Plugins/code-optimizer/skills/agent-memory-workload-freeze/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "agent-memory-workload-freeze"
+    },
+    {
+      "id": "agentenv-dtlbi-pr30652",
+      "source": "Plugins/app-tuner/skills/agentic-infra/agentenv-dtlbi-pr30652/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "agentenv-dtlbi-pr30652"
+    },
+    {
+      "id": "allocation-path-optimization",
+      "source": "Plugins/code-optimizer/skills/allocation-path-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "allocation-path-optimization"
+    },
+    {
+      "id": "allocator-ab-trial",
+      "source": "Plugins/code-optimizer/skills/microservice/allocator-ab-trial/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "allocator-ab-trial"
+    },
+    {
+      "id": "alternating-ab-protocol",
+      "source": "Plugins/code-optimizer/skills/microservice/alternating-ab-protocol/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "alternating-ab-protocol"
+    },
+    {
+      "id": "analyze-architecture",
+      "source": "Plugins/code-optimizer/skills/analyze-architecture/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "analyze-architecture"
+    },
+    {
+      "id": "analyze-caller-context",
+      "source": "Plugins/code-optimizer/skills/analyze-caller-context/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "analyze-caller-context"
+    },
+    {
+      "id": "analyze-hotspot",
+      "source": "Plugins/code-optimizer/skills/analyze-hotspot/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "analyze-hotspot"
+    },
+    {
+      "id": "analyze-prefetch-policy",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/analyze-prefetch-policy/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "analyze-prefetch-policy"
+    },
+    {
+      "id": "analyze-testcase",
+      "source": "Plugins/code-optimizer/skills/analyze-testcase/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "analyze-testcase"
+    },
+    {
+      "id": "apply-generic-optimization",
+      "source": "Plugins/code-optimizer/skills/apply-generic-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "apply-generic-optimization"
+    },
+    {
+      "id": "apply-optimization",
+      "source": "Plugins/code-optimizer/skills/apply-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "apply-optimization"
+    },
+    {
+      "id": "apply-vectorization",
+      "source": "Plugins/code-optimizer/skills/apply-vectorization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "apply-vectorization"
+    },
+    {
+      "id": "arm-instructions-query",
+      "source": "Plugins/code-optimizer/skills/arm-instructions-query/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "arm-instructions-query"
+    },
+    {
+      "id": "arm-spe-analysis",
+      "source": "Plugins/code-optimizer/skills/arm-spe-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "arm-spe-analysis"
+    },
+    {
+      "id": "arm64-gcc-pgo-tuning",
+      "source": "Plugins/code-optimizer/skills/arm64-gcc-pgo-tuning/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "arm64-gcc-pgo-tuning"
+    },
+    {
+      "id": "ascend-pd-p2p-layerwise-admission",
+      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-admission/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ascend-pd-p2p-layerwise-admission"
+    },
+    {
+      "id": "ascend-pd-p2p-layerwise-config",
+      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-config/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ascend-pd-p2p-layerwise-config"
+    },
+    {
+      "id": "ascend-pd-p2p-layerwise-troubleshooting",
+      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-troubleshooting/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ascend-pd-p2p-layerwise-troubleshooting"
+    },
+    {
+      "id": "ascend-pd-p2p-layerwise-verification",
+      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-verification/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ascend-pd-p2p-layerwise-verification"
+    },
+    {
+      "id": "ascend-pd-p2p-layerwise-workflow",
+      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-workflow/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ascend-pd-p2p-layerwise-workflow"
+    },
+    {
+      "id": "asm-optimization",
+      "source": "Plugins/code-optimizer/skills/asm-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "asm-optimization"
+    },
+    {
+      "id": "batch-drive-optimize-pipeline",
+      "source": "Plugins/code-optimizer/skills/batch-drive-optimize-pipeline/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "batch-drive-optimize-pipeline"
+    },
+    {
+      "id": "benchmark-codeclash-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-codeclash-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-codeclash-protocol"
+    },
+    {
+      "id": "benchmark-cpu-efficiency-variance",
+      "source": "Plugins/app-tuner/skills/benchmark-update/benchmark-cpu-efficiency-variance/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-cpu-efficiency-variance"
+    },
+    {
+      "id": "benchmark-gaia-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-gaia-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-gaia-protocol"
+    },
+    {
+      "id": "benchmark-genartist-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-genartist-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-genartist-protocol"
+    },
+    {
+      "id": "benchmark-golden-volume-replay",
+      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-golden-volume-replay/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-golden-volume-replay"
+    },
+    {
+      "id": "benchmark-multirunner-topology",
+      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-multirunner-topology/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-multirunner-topology"
+    },
+    {
+      "id": "benchmark-paperqa-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-paperqa-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-paperqa-protocol"
+    },
+    {
+      "id": "benchmark-phase-isolation",
+      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-phase-isolation/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-phase-isolation"
+    },
+    {
+      "id": "benchmark-pinchbench-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-pinchbench-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-pinchbench-protocol"
+    },
+    {
+      "id": "benchmark-seed-stability",
+      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-seed-stability/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-seed-stability"
+    },
+    {
+      "id": "benchmark-statistical-design",
+      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-statistical-design/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-statistical-design"
+    },
+    {
+      "id": "benchmark-swebench-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-swebench-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-swebench-protocol"
+    },
+    {
+      "id": "benchmark-terminalbench-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-terminalbench-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-terminalbench-protocol"
+    },
+    {
+      "id": "benchmark-toolbench-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-toolbench-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-toolbench-protocol"
+    },
+    {
+      "id": "benchmark-univa-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-univa-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-univa-protocol"
+    },
+    {
+      "id": "benchmark-visualization",
+      "source": "Plugins/code-optimizer/skills/benchmark-visualization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-visualization"
+    },
+    {
+      "id": "benchmark-vitabench-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-vitabench-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-vitabench-protocol"
+    },
+    {
+      "id": "benchmark-wait-variance",
+      "source": "Plugins/app-tuner/skills/benchmark-update/benchmark-wait-variance/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-wait-variance"
+    },
+    {
+      "id": "benchmark-webarena-protocol",
+      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-webarena-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-webarena-protocol"
+    },
+    {
+      "id": "benchmark-workload-variance",
+      "source": "Plugins/app-tuner/skills/benchmark-update/benchmark-workload-variance/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "benchmark-workload-variance"
+    },
+    {
+      "id": "binary-compile-forensics",
+      "source": "Plugins/code-optimizer/skills/microservice/binary-compile-forensics/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "binary-compile-forensics"
+    },
+    {
+      "id": "blocking-to-async-dispatch",
+      "source": "Plugins/code-optimizer/skills/blocking-to-async-dispatch/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "blocking-to-async-dispatch"
+    },
+    {
+      "id": "bolt-decode-offload",
+      "source": "Plugins/code-optimizer/skills/bolt-decode-offload/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "bolt-decode-offload"
+    },
+    {
+      "id": "branch-elimination",
+      "source": "Plugins/code-optimizer/skills/branch-elimination/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "branch-elimination"
+    },
+    {
+      "id": "brgemm-optimization",
+      "source": "Plugins/code-optimizer/skills/brgemm-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "brgemm-optimization"
+    },
+    {
+      "id": "ceph-ansible-deployment",
+      "source": "Plugins/app-tuner/skills/storage/ceph-ansible-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-ansible-deployment"
+    },
+    {
+      "id": "ceph-block-expansion",
+      "source": "Plugins/app-tuner/skills/storage/ceph-block-expansion/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-block-expansion"
+    },
+    {
+      "id": "ceph-block-storage-deployment",
+      "source": "Plugins/app-tuner/skills/storage/ceph-block-storage-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-block-storage-deployment"
+    },
+    {
+      "id": "ceph-build",
+      "source": "Plugins/app-tuner/skills/storage/ceph-build/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-build"
+    },
+    {
+      "id": "ceph-file-expansion",
+      "source": "Plugins/app-tuner/skills/storage/ceph-file-expansion/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-file-expansion"
+    },
+    {
+      "id": "ceph-file-storage-deployment",
+      "source": "Plugins/app-tuner/skills/storage/ceph-file-storage-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-file-storage-deployment"
+    },
+    {
+      "id": "ceph-install",
+      "source": "Plugins/app-tuner/skills/storage/ceph-install/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-install"
+    },
+    {
+      "id": "ceph-object-expansion",
+      "source": "Plugins/app-tuner/skills/storage/ceph-object-expansion/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-object-expansion"
+    },
+    {
+      "id": "ceph-object-storage-deployment",
+      "source": "Plugins/app-tuner/skills/storage/ceph-object-storage-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-object-storage-deployment"
+    },
+    {
+      "id": "ceph-parameter-tuning",
+      "source": "Plugins/app-tuner/skills/storage/ceph-parameter-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "ceph-parameter-tuning"
+    },
+    {
+      "id": "clickhouse-deployment-benchmark",
+      "source": "Plugins/app-tuner/skills/bigdata/clickhouse-deployment-benchmark/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "clickhouse-deployment-benchmark"
+    },
+    {
+      "id": "codegen-hw-capability-guard",
+      "source": "Plugins/code-optimizer/skills/codegen-hw-capability-guard/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "codegen-hw-capability-guard"
+    },
+    {
+      "id": "codegen-interface-threading",
+      "source": "Plugins/code-optimizer/skills/codegen-interface-threading/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "codegen-interface-threading"
+    },
+    {
+      "id": "codegen-openmp-integration",
+      "source": "Plugins/code-optimizer/skills/codegen-openmp-integration/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "codegen-openmp-integration"
+    },
+    {
+      "id": "codegen-semantic-path-split",
+      "source": "Plugins/code-optimizer/skills/codegen-semantic-path-split/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "codegen-semantic-path-split"
+    },
+    {
+      "id": "compiler-flag-tuning",
+      "source": "Plugins/code-optimizer/skills/compiler-flag-tuning/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "compiler-flag-tuning"
+    },
+    {
+      "id": "cpu-model-whitelist-gap",
+      "source": "Plugins/code-optimizer/skills/cpu-model-whitelist-gap/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cpu-model-whitelist-gap"
+    },
+    {
+      "id": "cross-arch-regression-audit",
+      "source": "Plugins/code-optimizer/skills/cross-arch-regression-audit/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cross-arch-regression-audit"
+    },
+    {
+      "id": "cross-cpu-generation-diff",
+      "source": "Plugins/code-optimizer/skills/cross-cpu-generation-diff/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cross-cpu-generation-diff"
+    },
+    {
+      "id": "cross-thread-completion-handoff",
+      "source": "Plugins/code-optimizer/skills/cross-thread-completion-handoff/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cross-thread-completion-handoff"
+    },
+    {
+      "id": "cross-version-patch-porter",
+      "source": "Plugins/code-optimizer/skills/cross-version-patch-porter/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cross-version-patch-porter"
+    },
+    {
+      "id": "cubesandbox-agent-preconnect",
+      "source": "Plugins/code-optimizer/skills/cubesandbox-agent-preconnect/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-agent-preconnect"
+    },
+    {
+      "id": "cubesandbox-async-spec-write",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-async-spec-write/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-async-spec-write"
+    },
+    {
+      "id": "cubesandbox-bench-preflight",
+      "source": "Plugins/app-tuner/skills/cubesandbox-bench-preflight/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-bench-preflight"
+    },
+    {
+      "id": "cubesandbox-bench-prepare",
+      "source": "Plugins/app-tuner/skills/cubesandbox-bench-prepare/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-bench-prepare"
+    },
+    {
+      "id": "cubesandbox-bench-protocol",
+      "source": "Plugins/app-tuner/skills/cubesandbox-bench-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-bench-protocol"
+    },
+    {
+      "id": "cubesandbox-clone-bench",
+      "source": "Plugins/app-tuner/skills/cubesandbox-clone-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-clone-bench"
+    },
+    {
+      "id": "cubesandbox-create-optimize",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-create-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-create-optimize"
+    },
+    {
+      "id": "cubesandbox-density-bench",
+      "source": "Plugins/app-tuner/skills/cubesandbox-density-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-density-bench"
+    },
+    {
+      "id": "cubesandbox-deployment",
+      "source": "Plugins/app-tuner/skills/agentic-infra/cubesandbox-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-deployment"
+    },
+    {
+      "id": "cubesandbox-deployment-preflight",
+      "source": "Plugins/app-tuner/skills/agentic-infra/cubesandbox-deployment-preflight/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-deployment-preflight"
+    },
+    {
+      "id": "cubesandbox-deployment-verify",
+      "source": "Plugins/app-tuner/skills/agentic-infra/cubesandbox-deployment-verify/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-deployment-verify"
+    },
+    {
+      "id": "cubesandbox-dirty-page-bench",
+      "source": "Plugins/app-tuner/skills/cubesandbox-dirty-page-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-dirty-page-bench"
+    },
+    {
+      "id": "cubesandbox-guest-rpc-overlap",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-guest-rpc-overlap/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-guest-rpc-overlap"
+    },
+    {
+      "id": "cubesandbox-lifecycle-bench",
+      "source": "Plugins/app-tuner/skills/cubesandbox-lifecycle-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-lifecycle-bench"
+    },
+    {
+      "id": "cubesandbox-master-create-path",
+      "source": "Plugins/code-optimizer/skills/cubesandbox-master-create-path/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-master-create-path"
+    },
+    {
+      "id": "cubesandbox-monitor-connection-reuse",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-monitor-connection-reuse/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-monitor-connection-reuse"
+    },
+    {
+      "id": "cubesandbox-origin-fsync-group-commit",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-origin-fsync-group-commit/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-origin-fsync-group-commit"
+    },
+    {
+      "id": "cubesandbox-pause-resume-bench",
+      "source": "Plugins/app-tuner/skills/cubesandbox-pause-resume-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-pause-resume-bench"
+    },
+    {
+      "id": "cubesandbox-replica-metadata-ttl",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-replica-metadata-ttl/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-replica-metadata-ttl"
+    },
+    {
+      "id": "cubesandbox-replica-query-singleflight",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-replica-query-singleflight/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-replica-query-singleflight"
+    },
+    {
+      "id": "cubesandbox-restore-runtime-reuse",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-restore-runtime-reuse/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-restore-runtime-reuse"
+    },
+    {
+      "id": "cubesandbox-restore-source-negative-cache",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-restore-source-negative-cache/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-restore-source-negative-cache"
+    },
+    {
+      "id": "cubesandbox-rollback-bench",
+      "source": "Plugins/app-tuner/skills/cubesandbox-rollback-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-rollback-bench"
+    },
+    {
+      "id": "cubesandbox-rootfs-origin-lookup",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-rootfs-origin-lookup/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-rootfs-origin-lookup"
+    },
+    {
+      "id": "cubesandbox-rootfs-refill-budget",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-rootfs-refill-budget/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-rootfs-refill-budget"
+    },
+    {
+      "id": "cubesandbox-rootfs-shadow-pool",
+      "source": "Plugins/code-optimizer/skills/cubesandbox-rootfs-shadow-pool/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-rootfs-shadow-pool"
+    },
+    {
+      "id": "cubesandbox-single-node-install",
+      "source": "Plugins/app-tuner/skills/agentic-infra/cubesandbox-single-node-install/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-single-node-install"
+    },
+    {
+      "id": "cubesandbox-snapshot-bench",
+      "source": "Plugins/app-tuner/skills/cubesandbox-snapshot-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-snapshot-bench"
+    },
+    {
+      "id": "cubesandbox-snapshot-binding-read",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-snapshot-binding-read/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-snapshot-binding-read"
+    },
+    {
+      "id": "cubesandbox-snapshot-create-bench",
+      "source": "Plugins/app-tuner/skills/cubesandbox-snapshot-create-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-snapshot-create-bench"
+    },
+    {
+      "id": "cubesandbox-spec-final-encoding",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-spec-final-encoding/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-spec-final-encoding"
+    },
+    {
+      "id": "cubesandbox-template-cache-encoding",
+      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-template-cache-encoding/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-template-cache-encoding"
+    },
+    {
+      "id": "cubesandbox-template-create-bench",
+      "source": "Plugins/app-tuner/skills/cubesandbox-template-create-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "cubesandbox-template-create-bench"
+    },
+    {
+      "id": "decide-optimization",
+      "source": "Plugins/code-optimizer/skills/decide-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "decide-optimization"
+    },
+    {
+      "id": "decompose-tasks",
+      "source": "Plugins/code-optimizer/skills/decompose-tasks/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "decompose-tasks"
+    },
+    {
+      "id": "diskann-benchmark-baseline",
+      "source": "Plugins/code-optimizer/skills/diskann-benchmark-baseline/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "diskann-benchmark-baseline"
+    },
+    {
+      "id": "diskann-optimize",
+      "source": "Plugins/code-optimizer/skills/diskann-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "diskann-optimize"
+    },
+    {
+      "id": "diskann-source-analysis",
+      "source": "Plugins/code-optimizer/skills/diskann-source-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "diskann-source-analysis"
+    },
+    {
+      "id": "doris-deployment-benchmark",
+      "source": "Plugins/app-tuner/skills/bigdata/doris-deployment-benchmark/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "doris-deployment-benchmark"
+    },
+    {
+      "id": "dpdk-optimization",
+      "source": "Plugins/code-optimizer/skills/dpdk-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "dpdk-optimization"
+    },
+    {
+      "id": "drive-claude-optimize-pipeline",
+      "source": "Plugins/code-optimizer/skills/drive-claude-optimize-pipeline/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "drive-claude-optimize-pipeline"
+    },
+    {
+      "id": "evolve-skill",
+      "source": "Plugins/code-optimizer/skills/evolve-skill/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "evolve-skill"
+    },
+    {
+      "id": "faiss-algorithm-optimization",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-algorithm-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-algorithm-optimization"
+    },
+    {
+      "id": "faiss-benchmark-baseline",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-benchmark-baseline/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-benchmark-baseline"
+    },
+    {
+      "id": "faiss-build",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-build/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-build"
+    },
+    {
+      "id": "faiss-early-exit",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-early-exit/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-early-exit"
+    },
+    {
+      "id": "faiss-hnsw-optimization",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-hnsw-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-hnsw-optimization"
+    },
+    {
+      "id": "faiss-ivfpq-optimization",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-ivfpq-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-ivfpq-optimization"
+    },
+    {
+      "id": "faiss-ivfpqfs-optimization",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-ivfpqfs-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-ivfpqfs-optimization"
+    },
+    {
+      "id": "faiss-lut-layout",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-lut-layout/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-lut-layout"
+    },
+    {
+      "id": "faiss-memory-latency",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-memory-latency/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-memory-latency"
+    },
+    {
+      "id": "faiss-optimization-selection",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-optimization-selection/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-optimization-selection"
+    },
+    {
+      "id": "faiss-optimize",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-optimize"
+    },
+    {
+      "id": "faiss-perf-profile",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-perf-profile/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-perf-profile"
+    },
+    {
+      "id": "faiss-pq-accumulate-kernel",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-pq-accumulate-kernel/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-pq-accumulate-kernel"
+    },
+    {
+      "id": "faiss-pq-group-scan",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-pq-group-scan/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-pq-group-scan"
+    },
+    {
+      "id": "faiss-rabitq-optimization",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-rabitq-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-rabitq-optimization"
+    },
+    {
+      "id": "faiss-scan-loop-overhead",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-scan-loop-overhead/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-scan-loop-overhead"
+    },
+    {
+      "id": "faiss-simd-layer-port",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-simd-layer-port/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-simd-layer-port"
+    },
+    {
+      "id": "faiss-simd-optimization",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-simd-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-simd-optimization"
+    },
+    {
+      "id": "faiss-source-analysis",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-source-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-source-analysis"
+    },
+    {
+      "id": "faiss-sra-test",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-sra-test/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-sra-test"
+    },
+    {
+      "id": "faiss-turboquant-optimization",
+      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-turboquant-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "faiss-turboquant-optimization"
+    },
+    {
+      "id": "fix-code",
+      "source": "Plugins/code-optimizer/skills/fix-code/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "fix-code"
+    },
+    {
+      "id": "flamegraph-libopt",
+      "source": "Plugins/code-optimizer/skills/microservice/flamegraph-libopt/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "flamegraph-libopt"
+    },
+    {
+      "id": "flamegraph-parsing",
+      "source": "Plugins/code-optimizer/skills/microservice/flamegraph-parsing/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "flamegraph-parsing"
+    },
+    {
+      "id": "flink-native-bench-protocol",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-native-bench-protocol/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-native-bench-protocol"
+    },
+    {
+      "id": "flink-native-jni-transport-tax",
+      "source": "Plugins/code-optimizer/skills/flink-native/flink-native-jni-transport-tax/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-native-jni-transport-tax"
+    },
+    {
+      "id": "flink-native-stateful-operator-tuning",
+      "source": "Plugins/code-optimizer/skills/flink-native/flink-native-stateful-operator-tuning/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-native-stateful-operator-tuning"
+    },
+    {
+      "id": "flink-nexmark-bench",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-nexmark-bench/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-nexmark-bench"
+    },
+    {
+      "id": "flink-velox-build-env-prepare",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-install/flink-velox-build-env-prepare/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-build-env-prepare"
+    },
+    {
+      "id": "flink-velox-build-tools-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-build-tools-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-build-tools-check"
+    },
+    {
+      "id": "flink-velox-cluster-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-cluster-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-cluster-check"
+    },
+    {
+      "id": "flink-velox-cluster-switch",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-install/flink-velox-cluster-switch/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-cluster-switch"
+    },
+    {
+      "id": "flink-velox-cpp-deps-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-cpp-deps-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-cpp-deps-check"
+    },
+    {
+      "id": "flink-velox-e2e-verify",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-e2e-verify/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-e2e-verify"
+    },
+    {
+      "id": "flink-velox-env-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-env-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-env-check"
+    },
+    {
+      "id": "flink-velox-flink-dist-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-flink-dist-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-flink-dist-check"
+    },
+    {
+      "id": "flink-velox-jdk-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-jdk-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-jdk-check"
+    },
+    {
+      "id": "flink-velox-lib-state-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-lib-state-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-lib-state-check"
+    },
+    {
+      "id": "flink-velox-nexmark-agg",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-nexmark-agg/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-nexmark-agg"
+    },
+    {
+      "id": "flink-velox-nexmark-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-nexmark-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-nexmark-check"
+    },
+    {
+      "id": "flink-velox-nexmark-expr",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-nexmark-expr/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-nexmark-expr"
+    },
+    {
+      "id": "flink-velox-nexmark-join",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-nexmark-join/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-nexmark-join"
+    },
+    {
+      "id": "flink-velox-nexmark-rank",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-nexmark-rank/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-nexmark-rank"
+    },
+    {
+      "id": "flink-velox-performance-verify",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-performance-verify/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-performance-verify"
+    },
+    {
+      "id": "flink-velox-quick-verify",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-quick-verify/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-quick-verify"
+    },
+    {
+      "id": "flink-velox-runtime-install",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-install/flink-velox-runtime-install/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-runtime-install"
+    },
+    {
+      "id": "flink-velox-setup",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-setup/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-setup"
+    },
+    {
+      "id": "flink-velox-source-repos-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-source-repos-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-source-repos-check"
+    },
+    {
+      "id": "flink-velox-stack-build",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-install/flink-velox-stack-build/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-stack-build"
+    },
+    {
+      "id": "flink-velox-toolchain-check",
+      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-toolchain-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "flink-velox-toolchain-check"
+    },
+    {
+      "id": "folly-future-optimization",
+      "source": "Plugins/code-optimizer/skills/folly-future-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "folly-future-optimization"
+    },
+    {
+      "id": "fp8-lossless-compression-selection",
+      "source": "Plugins/code-optimizer/skills/fp8-lossless-compression-selection/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "fp8-lossless-compression-selection"
+    },
+    {
+      "id": "gather-context",
+      "source": "Plugins/code-optimizer/skills/gather-context/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "gather-context"
+    },
+    {
+      "id": "gcov-coverage-analysis",
+      "source": "Plugins/code-optimizer/skills/gcov-coverage-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "gcov-coverage-analysis"
+    },
+    {
+      "id": "gemm-abi-std-testing",
+      "source": "Plugins/code-optimizer/skills/gemm-abi-std-testing/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "gemm-abi-std-testing"
+    },
+    {
+      "id": "generic-timer-optimization",
+      "source": "Plugins/code-optimizer/skills/generic-timer-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "generic-timer-optimization"
+    },
+    {
+      "id": "git-track-changes",
+      "source": "Plugins/code-optimizer/skills/git-track-changes/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "git-track-changes"
+    },
+    {
+      "id": "go-cacheline-optimization",
+      "source": "Plugins/app-tuner/skills/microservice/go/go-cacheline-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "go-cacheline-optimization"
+    },
+    {
+      "id": "go-gc-bottleneck-diagnosis",
+      "source": "Plugins/code-optimizer/skills/microservice/go-gc-bottleneck-diagnosis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "go-gc-bottleneck-diagnosis"
+    },
+    {
+      "id": "go-pprof-analysis",
+      "source": "Plugins/code-optimizer/skills/microservice/go-pprof-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "go-pprof-analysis"
+    },
+    {
+      "id": "go-protobuf-fixed-slice-bulk-copy",
+      "source": "Plugins/code-optimizer/skills/go-protobuf-fixed-slice-bulk-copy/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "go-protobuf-fixed-slice-bulk-copy"
+    },
+    {
+      "id": "go-runtime-patch-build",
+      "source": "Plugins/app-tuner/skills/microservice/go/go-runtime-patch-build/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "go-runtime-patch-build"
+    },
+    {
+      "id": "go-runtime-tuning",
+      "source": "Plugins/app-tuner/skills/microservice/go/go-runtime-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "go-runtime-tuning"
+    },
+    {
+      "id": "go-syncpool-optimization",
+      "source": "Plugins/app-tuner/skills/microservice/go/go-syncpool-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "go-syncpool-optimization"
+    },
+    {
+      "id": "graph-server-flamegraph",
+      "source": "Plugins/code-optimizer/skills/graph-server-flamegraph/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "graph-server-flamegraph"
+    },
+    {
+      "id": "graph-store-readpath-patch",
+      "source": "Plugins/code-optimizer/skills/graph-store-readpath-patch/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "graph-store-readpath-patch"
+    },
+    {
+      "id": "hashmap-optimization",
+      "source": "Plugins/code-optimizer/skills/hashmap-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "hashmap-optimization"
+    },
+    {
+      "id": "hot-library-version-gap",
+      "source": "Plugins/code-optimizer/skills/hot-library-version-gap/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "hot-library-version-gap"
+    },
+    {
+      "id": "hot-path-overhead-elimination",
+      "source": "Plugins/code-optimizer/skills/hot-path-overhead-elimination/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "hot-path-overhead-elimination"
+    },
+    {
+      "id": "incremental-e2e-validation",
+      "source": "Plugins/code-optimizer/skills/incremental-e2e-validation/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "incremental-e2e-validation"
+    },
+    {
+      "id": "interactive-optimizer",
+      "source": "Plugins/code-optimizer/skills/interactive-optimizer/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "interactive-optimizer"
+    },
+    {
+      "id": "interface-microbench-suite",
+      "source": "Plugins/code-optimizer/skills/interface-microbench-suite/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "interface-microbench-suite"
+    },
+    {
+      "id": "kafka-deployment-benchmark",
+      "source": "Plugins/app-tuner/skills/bigdata/kafka-deployment-benchmark/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kafka-deployment-benchmark"
+    },
+    {
+      "id": "kernel-business-performance-validation",
+      "source": "Plugins/code-optimizer/skills/kernel-business-performance-validation/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kernel-business-performance-validation"
+    },
+    {
+      "id": "kernel-paired-benchmark",
+      "source": "Plugins/code-optimizer/skills/kernel-paired-benchmark/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kernel-paired-benchmark"
+    },
+    {
+      "id": "kitex-allocation-hotspot-tuning",
+      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-allocation-hotspot-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kitex-allocation-hotspot-tuning"
+    },
+    {
+      "id": "kitex-hot-path-analysis",
+      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-hot-path-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kitex-hot-path-analysis"
+    },
+    {
+      "id": "kitex-profiling",
+      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-profiling/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kitex-profiling"
+    },
+    {
+      "id": "kitex-thrift-codec-selection",
+      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-thrift-codec-selection/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kitex-thrift-codec-selection"
+    },
+    {
+      "id": "kitex-transport-protocol-selection",
+      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-transport-protocol-selection/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kitex-transport-protocol-selection"
+    },
+    {
+      "id": "kitex-transport-tuning",
+      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-transport-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kitex-transport-tuning"
+    },
+    {
+      "id": "kitex-troubleshooting",
+      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-troubleshooting/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kitex-troubleshooting"
+    },
+    {
+      "id": "kitex-version-upgrade-audit",
+      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-version-upgrade-audit/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kitex-version-upgrade-audit"
+    },
+    {
+      "id": "kml-fft-tuning",
+      "source": "Plugins/app-tuner/skills/mathlib/kml-fft-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kml-fft-tuning"
+    },
+    {
+      "id": "kpbot-4plus1-architecture",
+      "source": "Plugins/common/skills/kpbot-4plus1-architecture/",
+      "package": "common",
+      "platforms": [
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-4plus1-architecture"
+    },
+    {
+      "id": "kpbot-ai-host-insight",
+      "source": "Plugins/common/skills/kpbot-ai-host-insight/",
+      "package": "common",
+      "platforms": [
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-ai-host-insight"
+    },
+    {
+      "id": "kpbot-app-tuner",
+      "source": "Plugins/app-tuner/skills/kpbot-app-tuner/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-app-tuner"
+    },
+    {
+      "id": "kpbot-cannlab-webide",
+      "source": "Plugins/common/skills/kpbot-cannlab-webide/",
+      "package": "common",
+      "platforms": [
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-cannlab-webide"
+    },
+    {
+      "id": "kpbot-code-optimizer",
+      "source": "Plugins/code-optimizer/skills/kpbot-code-optimizer/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-code-optimizer"
+    },
+    {
+      "id": "kpbot-code-optimizer-workflow",
+      "source": "Plugins/code-optimizer/skills/kpbot-code-optimizer-workflow/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-code-optimizer-workflow"
+    },
+    {
+      "id": "kpbot-eat-task-prepare",
+      "source": "Plugins/code-optimizer/skills/kpbot-eat-task-prepare/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-eat-task-prepare"
+    },
+    {
+      "id": "kpbot-excalidraw-diagrams",
+      "source": "Plugins/common/skills/kpbot-excalidraw-diagrams/",
+      "package": "common",
+      "platforms": [
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-excalidraw-diagrams"
+    },
+    {
+      "id": "kpbot-isa-l-crc32-optimization",
+      "source": "Plugins/code-optimizer/skills/isal/kpbot-isa-l-crc32-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-isa-l-crc32-optimization"
+    },
+    {
+      "id": "kpbot-isa-l-gzip-inflate-optimization",
+      "source": "Plugins/code-optimizer/skills/isal/kpbot-isa-l-gzip-inflate-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-isa-l-gzip-inflate-optimization"
+    },
+    {
+      "id": "kpbot-milestone-gantt",
+      "source": "Plugins/common/skills/kpbot-milestone-gantt/",
+      "package": "common",
+      "platforms": [
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-milestone-gantt"
+    },
+    {
+      "id": "kpbot-pr-maintainer",
+      "source": "Plugins/public/kpbot-pr-maintainer/skills/kpbot-pr-maintainer/",
+      "package": "kpbot-pr-maintainer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-pr-maintainer"
+    },
+    {
+      "id": "kpbot-profiling-advisor",
+      "source": "Plugins/app-tuner/skills/kpbot-profiling-advisor/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-profiling-advisor"
+    },
+    {
+      "id": "kpbot-ray-data-performance-analysis",
+      "source": "Plugins/app-tuner/skills/kpbot-ray-data-performance-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-ray-data-performance-analysis"
+    },
+    {
+      "id": "kpbot-ray-imagenet-setup",
+      "source": "Plugins/app-tuner/skills/kpbot-ray-imagenet-setup/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-ray-imagenet-setup"
+    },
+    {
+      "id": "kpbot-skill-quality-review",
+      "source": "Plugins/public/kpbot-skill-quality-review/skills/kpbot-skill-quality-review/",
+      "package": "kpbot-skill-quality-review",
+      "platforms": [
+        "claude",
+        "opencode"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-skill-quality-review"
+    },
+    {
+      "id": "kpbot-training-inference-host-insights",
+      "source": "Plugins/app-tuner/skills/kpbot-training-inference-host-insights/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kpbot-training-inference-host-insights"
+    },
+    {
+      "id": "kptools-agentenv-tuning",
+      "source": "Plugins/app-tuner/skills/agentic-infra/kptools-agentenv-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-agentenv-tuning"
+    },
+    {
+      "id": "kptools-arthas",
+      "source": "Plugins/app-tuner/skills/kptools-arthas/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-arthas"
+    },
+    {
+      "id": "kptools-ascend-hccn",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-hccn/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-hccn"
+    },
+    {
+      "id": "kptools-ascend-pd-env",
+      "source": "Plugins/app-tuner/skills/ascend_kunpeng/kptools-ascend-pd-env/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-pd-env"
+    },
+    {
+      "id": "kptools-ascend-profiling",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling"
+    },
+    {
+      "id": "kptools-ascend-profiling-aicpu-bottleneck",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-aicpu-bottleneck/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-aicpu-bottleneck"
+    },
+    {
+      "id": "kptools-ascend-profiling-analysis",
+      "source": "Plugins/app-tuner/skills/ascend_kunpeng/kptools-ascend-profiling-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-analysis"
+    },
+    {
+      "id": "kptools-ascend-profiling-analysis-nostack",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-analysis-nostack/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-analysis-nostack"
+    },
+    {
+      "id": "kptools-ascend-profiling-blank-free",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-blank-free/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-blank-free"
+    },
+    {
+      "id": "kptools-ascend-profiling-comm-bottleneck",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-comm-bottleneck/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-comm-bottleneck"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-bubble",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-bubble/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-bubble"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-dequeue",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-dequeue/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-dequeue"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-enqueue",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-enqueue/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-enqueue"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-free",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-free/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-free"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-fusion",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-fusion/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-fusion"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-h2d-d2h",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-h2d-d2h/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-h2d-d2h"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-hub",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-hub/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-hub"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-opstats",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-opstats/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-opstats"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-stack",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-stack/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-stack"
+    },
+    {
+      "id": "kptools-ascend-profiling-compare-steps",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-steps/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-compare-steps"
+    },
+    {
+      "id": "kptools-ascend-profiling-dispatch-bottleneck",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-dispatch-bottleneck/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-dispatch-bottleneck"
+    },
+    {
+      "id": "kptools-ascend-profiling-free-breakdown",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-breakdown/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-free-breakdown"
+    },
+    {
+      "id": "kptools-ascend-profiling-free-classify",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-classify/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-free-classify"
+    },
+    {
+      "id": "kptools-ascend-profiling-free-function-behavior",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-function-behavior/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-free-function-behavior"
+    },
+    {
+      "id": "kptools-ascend-profiling-free-host-stack",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-host-stack/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-free-host-stack"
+    },
+    {
+      "id": "kptools-ascend-profiling-free-next-op",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-next-op/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-free-next-op"
+    },
+    {
+      "id": "kptools-ascend-profiling-free-prev-op",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-prev-op/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-free-prev-op"
+    },
+    {
+      "id": "kptools-ascend-profiling-free-window-stats",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-window-stats/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-free-window-stats"
+    },
+    {
+      "id": "kptools-ascend-profiling-free-windows",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-windows/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-free-windows"
+    },
+    {
+      "id": "kptools-ascend-profiling-h2d-bottleneck",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-h2d-bottleneck/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-h2d-bottleneck"
+    },
+    {
+      "id": "kptools-ascend-profiling-host-dispatch",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-host-dispatch/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-host-dispatch"
+    },
+    {
+      "id": "kptools-ascend-profiling-prefill-decode",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-prefill-decode/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-prefill-decode"
+    },
+    {
+      "id": "kptools-ascend-profiling-step-split",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-step-split/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-step-split"
+    },
+    {
+      "id": "kptools-ascend-profiling-stream",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-stream/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-stream"
+    },
+    {
+      "id": "kptools-ascend-profiling-timeline-align",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-timeline-align/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-timeline-align"
+    },
+    {
+      "id": "kptools-ascend-smi",
+      "source": "Plugins/app-tuner/skills/kptools-ascend-smi/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-smi"
+    },
+    {
+      "id": "kptools-bios-collector",
+      "source": "Plugins/app-tuner/skills/kptools-bios-collector/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-bios-collector"
+    },
+    {
+      "id": "kptools-cannlab-env",
+      "source": "Plugins/app-tuner/skills/kptools-cannlab-env/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-cannlab-env"
+    },
+    {
+      "id": "kptools-clickhouse-benchmark",
+      "source": "Plugins/app-tuner/skills/kptools-clickhouse-benchmark/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-clickhouse-benchmark"
+    },
+    {
+      "id": "kptools-clickhouse-environment-check",
+      "source": "Plugins/app-tuner/skills/kptools-clickhouse-environment-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-clickhouse-environment-check"
+    },
+    {
+      "id": "kptools-cpuoffload-analyzer",
+      "source": "Plugins/app-tuner/skills/kptools-cpuoffload-analyzer/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-cpuoffload-analyzer"
+    },
+    {
+      "id": "kptools-cpuoffload-collector",
+      "source": "Plugins/app-tuner/skills/kptools-cpuoffload-collector/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-cpuoffload-collector"
+    },
+    {
+      "id": "kptools-devkit",
+      "source": "Plugins/app-tuner/skills/kptools-devkit/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-devkit"
+    },
+    {
+      "id": "kptools-doris-benchmark",
+      "source": "Plugins/app-tuner/skills/kptools-doris-benchmark/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-doris-benchmark"
+    },
+    {
+      "id": "kptools-doris-environment-check",
+      "source": "Plugins/app-tuner/skills/kptools-doris-environment-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-doris-environment-check"
+    },
+    {
+      "id": "kptools-dpdk-tuning",
+      "source": "Plugins/app-tuner/skills/kptools-dpdk-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-dpdk-tuning"
+    },
+    {
+      "id": "kptools-dplb-optimization",
+      "source": "Plugins/app-tuner/skills/kptools-dplb-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-dplb-optimization"
+    },
+    {
+      "id": "kptools-dplb-optimization-install",
+      "source": "Plugins/app-tuner/skills/kptools-dplb-optimization-install/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-dplb-optimization-install"
+    },
+    {
+      "id": "kptools-dplb-profiler",
+      "source": "Plugins/app-tuner/skills/kptools-dplb-profiler/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-dplb-profiler"
+    },
+    {
+      "id": "kptools-dplb-report",
+      "source": "Plugins/app-tuner/skills/kptools-dplb-report/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-dplb-report"
+    },
+    {
+      "id": "kptools-ebpf-biolatency",
+      "source": "Plugins/app-tuner/skills/kptools-ebpf-biolatency/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ebpf-biolatency"
+    },
+    {
+      "id": "kptools-ebpf-execsnoop",
+      "source": "Plugins/app-tuner/skills/kptools-ebpf-execsnoop/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ebpf-execsnoop"
+    },
+    {
+      "id": "kptools-ebpf-funclatency",
+      "source": "Plugins/app-tuner/skills/kptools-ebpf-funclatency/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ebpf-funclatency"
+    },
+    {
+      "id": "kptools-ebpf-memleak",
+      "source": "Plugins/app-tuner/skills/kptools-ebpf-memleak/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ebpf-memleak"
+    },
+    {
+      "id": "kptools-ebpf-offcpu",
+      "source": "Plugins/app-tuner/skills/kptools-ebpf-offcpu/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ebpf-offcpu"
+    },
+    {
+      "id": "kptools-ebpf-opensnoop",
+      "source": "Plugins/app-tuner/skills/kptools-ebpf-opensnoop/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ebpf-opensnoop"
+    },
+    {
+      "id": "kptools-ebpf-runqlat",
+      "source": "Plugins/app-tuner/skills/kptools-ebpf-runqlat/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ebpf-runqlat"
+    },
+    {
+      "id": "kptools-ebpf-syscount",
+      "source": "Plugins/app-tuner/skills/kptools-ebpf-syscount/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ebpf-syscount"
+    },
+    {
+      "id": "kptools-ebpf-tcplatecy",
+      "source": "Plugins/app-tuner/skills/kptools-ebpf-tcplatecy/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ebpf-tcplatecy"
+    },
+    {
+      "id": "kptools-env-collect",
+      "source": "Plugins/app-tuner/skills/kptools-env-collect/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-env-collect"
+    },
+    {
+      "id": "kptools-jvmjit",
+      "source": "Plugins/app-tuner/skills/kptools-jvmjit/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-jvmjit"
+    },
+    {
+      "id": "kptools-kafka-benchmark",
+      "source": "Plugins/app-tuner/skills/kptools-kafka-benchmark/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kafka-benchmark"
+    },
+    {
+      "id": "kptools-kafka-environment-check",
+      "source": "Plugins/app-tuner/skills/kptools-kafka-environment-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kafka-environment-check"
+    },
+    {
+      "id": "kptools-kperf-topdown-capture",
+      "source": "Plugins/app-tuner/skills/kptools-kperf-topdown-capture/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kperf-topdown-capture"
+    },
+    {
+      "id": "kptools-kvc-bench-matrix",
+      "source": "Plugins/app-tuner/skills/kptools-kvc-bench-matrix/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kvc-bench-matrix"
+    },
+    {
+      "id": "kptools-kvc-concurrency-analyzer",
+      "source": "Plugins/app-tuner/skills/kptools-kvc-concurrency-analyzer/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kvc-concurrency-analyzer"
+    },
+    {
+      "id": "kptools-kvc-crosscheck-analyzer",
+      "source": "Plugins/app-tuner/skills/kptools-kvc-crosscheck-analyzer/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kvc-crosscheck-analyzer"
+    },
+    {
+      "id": "kptools-kvc-engine-log-collect",
+      "source": "Plugins/app-tuner/skills/kptools-kvc-engine-log-collect/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kvc-engine-log-collect"
+    },
+    {
+      "id": "kptools-kvc-packet-size-analyzer",
+      "source": "Plugins/app-tuner/skills/kptools-kvc-packet-size-analyzer/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kvc-packet-size-analyzer"
+    },
+    {
+      "id": "kptools-kvc-rate-profile-analyzer",
+      "source": "Plugins/app-tuner/skills/kptools-kvc-rate-profile-analyzer/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kvc-rate-profile-analyzer"
+    },
+    {
+      "id": "kptools-kvc-report-builder",
+      "source": "Plugins/app-tuner/skills/kptools-kvc-report-builder/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kvc-report-builder"
+    },
+    {
+      "id": "kptools-kvc-roce-counter-poll",
+      "source": "Plugins/app-tuner/skills/kptools-kvc-roce-counter-poll/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kvc-roce-counter-poll"
+    },
+    {
+      "id": "kptools-kvc-structure-analyzer",
+      "source": "Plugins/app-tuner/skills/kptools-kvc-structure-analyzer/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-kvc-structure-analyzer"
+    },
+    {
+      "id": "kptools-mooncake-instrumentation",
+      "source": "Plugins/app-tuner/skills/kptools-mooncake-instrumentation/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-mooncake-instrumentation"
+    },
+    {
+      "id": "kptools-mooncake-log-trace",
+      "source": "Plugins/app-tuner/skills/kptools-mooncake-log-trace/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-mooncake-log-trace"
+    },
+    {
+      "id": "kptools-network-collector",
+      "source": "Plugins/app-tuner/skills/kptools-network-collector/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-network-collector"
+    },
+    {
+      "id": "kptools-nmon",
+      "source": "Plugins/app-tuner/skills/kptools-nmon/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-nmon"
+    },
+    {
+      "id": "kptools-node-profiler",
+      "source": "Plugins/app-tuner/skills/kptools-node-profiler/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-node-profiler"
+    },
+    {
+      "id": "kptools-openeuler-agentenv",
+      "source": "Plugins/app-tuner/skills/kptools-openeuler-agentenv/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-openeuler-agentenv"
+    },
+    {
+      "id": "kptools-openeuler-swegym-image-rebuilding",
+      "source": "Plugins/app-tuner/skills/kptools-openeuler-swegym-image-rebuilding/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-openeuler-swegym-image-rebuilding"
+    },
+    {
+      "id": "kptools-os-collector",
+      "source": "Plugins/app-tuner/skills/kptools-os-collector/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-os-collector"
+    },
+    {
+      "id": "kptools-perf-collect",
+      "source": "Plugins/app-tuner/skills/kptools-perf-collect/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-perf-collect"
+    },
+    {
+      "id": "kptools-perf-report",
+      "source": "Plugins/app-tuner/skills/kptools-perf-report/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-perf-report"
+    },
+    {
+      "id": "kptools-proc-collector",
+      "source": "Plugins/app-tuner/skills/kptools-proc-collector/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-proc-collector"
+    },
+    {
+      "id": "kptools-prompt-capture",
+      "source": "Plugins/app-tuner/skills/kptools-prompt-capture/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-prompt-capture"
+    },
+    {
+      "id": "kptools-py-spy",
+      "source": "Plugins/app-tuner/skills/kptools-py-spy/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-py-spy"
+    },
+    {
+      "id": "kptools-pypto-deploy",
+      "source": "Plugins/app-tuner/skills/kptools-pypto-deploy/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-pypto-deploy"
+    },
+    {
+      "id": "kptools-pypto-monitor",
+      "source": "Plugins/app-tuner/skills/kptools-pypto-monitor/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-pypto-monitor"
+    },
+    {
+      "id": "kptools-pypto-monitor-viz",
+      "source": "Plugins/app-tuner/skills/kptools-pypto-monitor-viz/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-pypto-monitor-viz"
+    },
+    {
+      "id": "kptools-pypto-sim-deploy",
+      "source": "Plugins/app-tuner/skills/kptools-pypto-sim-deploy/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-pypto-sim-deploy"
+    },
+    {
+      "id": "kptools-ray-data-benchmark",
+      "source": "Plugins/app-tuner/skills/kptools-ray-data-benchmark/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ray-data-benchmark"
+    },
+    {
+      "id": "kptools-ray-data-environment-check",
+      "source": "Plugins/app-tuner/skills/kptools-ray-data-environment-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ray-data-environment-check"
+    },
+    {
+      "id": "kptools-ray-imagenet-benchmark",
+      "source": "Plugins/app-tuner/skills/kptools-ray-imagenet-benchmark/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ray-imagenet-benchmark"
+    },
+    {
+      "id": "kptools-ray-imagenet-environment-check",
+      "source": "Plugins/app-tuner/skills/kptools-ray-imagenet-environment-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-ray-imagenet-environment-check"
+    },
+    {
+      "id": "kptools-shell-format-quality-checker",
+      "source": "Plugins/app-tuner/skills/kptools-shell-format-quality-checker/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-shell-format-quality-checker"
+    },
+    {
+      "id": "kptools-thread-affinity-analyzer",
+      "source": "Plugins/app-tuner/skills/kptools-thread-affinity-analyzer/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-thread-affinity-analyzer"
+    },
+    {
+      "id": "kptools-thread-affinity-collector",
+      "source": "Plugins/app-tuner/skills/kptools-thread-affinity-collector/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-thread-affinity-collector"
+    },
+    {
+      "id": "kptools-torchtitan-deploy",
+      "source": "Plugins/app-tuner/skills/kptools-torchtitan-deploy/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-torchtitan-deploy"
+    },
+    {
+      "id": "kptools-tpsplit-check",
+      "source": "Plugins/app-tuner/skills/kptools-tpsplit-check/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-tpsplit-check"
+    },
+    {
+      "id": "kptools-tpsplit-log-analysis",
+      "source": "Plugins/app-tuner/skills/kptools-tpsplit-log-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-tpsplit-log-analysis"
+    },
+    {
+      "id": "kptools-tpsplit-log-collector",
+      "source": "Plugins/app-tuner/skills/kptools-tpsplit-log-collector/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-tpsplit-log-collector"
+    },
+    {
+      "id": "kptools-tpsplit-log-trace",
+      "source": "Plugins/app-tuner/skills/kptools-tpsplit-log-trace/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-tpsplit-log-trace"
+    },
+    {
+      "id": "kptools-tpsplit-optimization",
+      "source": "Plugins/app-tuner/skills/kptools-tpsplit-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-tpsplit-optimization"
+    },
+    {
+      "id": "kptools-tpsplit-optimization-verify",
+      "source": "Plugins/app-tuner/skills/kptools-tpsplit-optimization-verify/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-tpsplit-optimization-verify"
+    },
+    {
+      "id": "kptools-tpsplit-report",
+      "source": "Plugins/app-tuner/skills/kptools-tpsplit-report/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-tpsplit-report"
+    },
+    {
+      "id": "kptools-train-mem-affinity",
+      "source": "Plugins/app-tuner/skills/kptools-train-mem-affinity/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-train-mem-affinity"
+    },
+    {
+      "id": "kptools-vllm-ascend-ttft-instrumentation",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-ascend-ttft-instrumentation/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-ascend-ttft-instrumentation"
+    },
+    {
+      "id": "kptools-vllm-kernel-analysis",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-kernel-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-kernel-analysis"
+    },
+    {
+      "id": "kptools-vllm-offline-cann",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-offline-cann/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-offline-cann"
+    },
+    {
+      "id": "kptools-vllm-offline-env-src",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-offline-env-src/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-offline-env-src"
+    },
+    {
+      "id": "kptools-vllm-offline-pyvenv",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-offline-pyvenv/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-offline-pyvenv"
+    },
+    {
+      "id": "kptools-vllm-src-analysis",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-src-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-src-analysis"
+    },
+    {
+      "id": "kptools-vllm-step-insn-mix",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-step-insn-mix/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-step-insn-mix"
+    },
+    {
+      "id": "kptools-vllm-thread-hotspots",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-thread-hotspots/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-thread-hotspots"
+    },
+    {
+      "id": "kptools-vllm-ttft",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-ttft"
+    },
+    {
+      "id": "kptools-vllm-ttft-collect",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft-collect/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-ttft-collect"
+    },
+    {
+      "id": "kptools-vllm-ttft-instrumentation",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft-instrumentation/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-ttft-instrumentation"
+    },
+    {
+      "id": "kptools-vllm-ttft-report",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft-report/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-ttft-report"
+    },
+    {
+      "id": "kptools-vllm-ttft-workflow",
+      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft-workflow/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-vllm-ttft-workflow"
+    },
+    {
+      "id": "kunpeng-knowledge",
+      "source": "Plugins/public/kunpeng-knowledge/skills/kunpeng-knowledge/",
+      "package": "kunpeng-knowledge",
+      "platforms": [
+        "opencode"
+      ],
+      "requires": [],
+      "frontmatter_name": "kunpeng-knowledge"
+    },
+    {
+      "id": "kunpeng-llama-cpp-tuning",
+      "source": "Plugins/code-optimizer/skills/kunpeng-llama-cpp-tuning/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kunpeng-llama-cpp-tuning"
+    },
+    {
+      "id": "kunpeng-microarch",
+      "source": "Plugins/code-optimizer/skills/kunpeng-microarch/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kunpeng-microarch"
+    },
+    {
+      "id": "kunpeng-pmu-event-remap",
+      "source": "Plugins/code-optimizer/skills/kunpeng-pmu-event-remap/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "kunpeng-pmu-event-remap"
+    },
+    {
+      "id": "kunpeng-precision-optimization",
+      "source": "Plugins/app-tuner/skills/precision/kunpeng-precision-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kunpeng-precision-optimization"
+    },
+    {
+      "id": "kv-service-architecture",
+      "source": "Plugins/app-tuner/skills/kv-service-architecture/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kv-service-architecture"
+    },
+    {
+      "id": "kv-service-build-deployment",
+      "source": "Plugins/app-tuner/skills/kv-service-build-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kv-service-build-deployment"
+    },
+    {
+      "id": "kv-service-hotspot-analysis",
+      "source": "Plugins/app-tuner/skills/kv-service-hotspot-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kv-service-hotspot-analysis"
+    },
+    {
+      "id": "kv-service-performance-optimization",
+      "source": "Plugins/app-tuner/skills/kv-service-performance-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kv-service-performance-optimization"
+    },
+    {
+      "id": "kv-service-test-verification",
+      "source": "Plugins/app-tuner/skills/kv-service-test-verification/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "kv-service-test-verification"
+    },
+    {
+      "id": "lance-bp-neon-optimize",
+      "source": "Plugins/code-optimizer/skills/lance-bp-neon-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "lance-bp-neon-optimize"
+    },
+    {
+      "id": "lance-rle-sve-optimize",
+      "source": "Plugins/code-optimizer/skills/lance-rle-sve-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "lance-rle-sve-optimize"
+    },
+    {
+      "id": "libco-aarch64-context-switch",
+      "source": "Plugins/code-optimizer/skills/libco/libco-aarch64-context-switch/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "libco-aarch64-context-switch"
+    },
+    {
+      "id": "libco-schedule-tier-optimization",
+      "source": "Plugins/code-optimizer/skills/libco-schedule-tier-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "libco-schedule-tier-optimization"
+    },
+    {
+      "id": "libco-stack-copy-optimization",
+      "source": "Plugins/code-optimizer/skills/libco-stack-copy-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "libco-stack-copy-optimization"
+    },
+    {
+      "id": "link-mode-layout-sensitivity",
+      "source": "Plugins/code-optimizer/skills/link-mode-layout-sensitivity/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "link-mode-layout-sensitivity"
+    },
+    {
+      "id": "llm-cache-canonicalization",
+      "source": "Plugins/code-optimizer/skills/llm-cache-canonicalization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "llm-cache-canonicalization"
+    },
+    {
+      "id": "llm-call-replay-cache",
+      "source": "Plugins/code-optimizer/skills/llm-call-replay-cache/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "llm-call-replay-cache"
+    },
+    {
+      "id": "llvm-mca-analysis",
+      "source": "Plugins/code-optimizer/skills/llvm-mca-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "llvm-mca-analysis"
+    },
+    {
+      "id": "llvm-mca-visualize",
+      "source": "Plugins/code-optimizer/skills/llvm-mca-visualize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "llvm-mca-visualize"
+    },
+    {
+      "id": "locomo-benchmark-replay",
+      "source": "Plugins/code-optimizer/skills/agent-memory/locomo-benchmark-replay/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "locomo-benchmark-replay"
+    },
+    {
+      "id": "loop-unrolling",
+      "source": "Plugins/code-optimizer/skills/loop-unrolling/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "loop-unrolling"
+    },
+    {
+      "id": "lustre-deployment",
+      "source": "Plugins/app-tuner/skills/storage/lustre-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "lustre-deployment"
+    },
+    {
+      "id": "lz4-hash-candidate-optimization",
+      "source": "Plugins/code-optimizer/skills/lz4-hash-candidate-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "lz4-hash-candidate-optimization"
+    },
+    {
+      "id": "mariadb-architecture",
+      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-architecture/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mariadb-architecture"
+    },
+    {
+      "id": "mariadb-build-deployment",
+      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-build-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mariadb-build-deployment"
+    },
+    {
+      "id": "mariadb-hotspot-analysis",
+      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-hotspot-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mariadb-hotspot-analysis"
+    },
+    {
+      "id": "mariadb-performance-optimization",
+      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-performance-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mariadb-performance-optimization"
+    },
+    {
+      "id": "mariadb-test-verification",
+      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-test-verification/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mariadb-test-verification"
+    },
+    {
+      "id": "mem0-flatidx-scalar-index",
+      "source": "Plugins/code-optimizer/skills/agent-memory/mem0-flatidx-scalar-index/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "mem0-flatidx-scalar-index"
+    },
+    {
+      "id": "mem0-schema-aware-seed-insert",
+      "source": "Plugins/code-optimizer/skills/agent-memory/mem0-schema-aware-seed-insert/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "mem0-schema-aware-seed-insert"
+    },
+    {
+      "id": "memory-access-optimization",
+      "source": "Plugins/code-optimizer/skills/memory-access-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "memory-access-optimization"
+    },
+    {
+      "id": "memoryhub",
+      "source": "Plugins/public/memoryhub/skills/memoryhub/",
+      "package": "memoryhub",
+      "platforms": [
+        "claude",
+        "opencode"
+      ],
+      "requires": [],
+      "frontmatter_name": "memoryhub"
+    },
+    {
+      "id": "microservice-ab-testing",
+      "source": "Plugins/app-tuner/skills/microservice/microservice-ab-testing/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "microservice-ab-testing"
+    },
+    {
+      "id": "milvus-go-alloc-reduction",
+      "source": "Plugins/code-optimizer/skills/vectordb/milvus-go-alloc-reduction/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "milvus-go-alloc-reduction"
+    },
+    {
+      "id": "milvus-offline-build-packaging",
+      "source": "Plugins/code-optimizer/skills/vectordb/milvus-offline-build-packaging/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "milvus-offline-build-packaging"
+    },
+    {
+      "id": "milvus-sve-hnsw-kernel",
+      "source": "Plugins/code-optimizer/skills/vectordb/milvus-sve-hnsw-kernel/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "milvus-sve-hnsw-kernel"
+    },
+    {
+      "id": "model-precision-analysis",
+      "source": "Plugins/app-tuner/skills/model-precision-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "model-precision-analysis"
+    },
+    {
+      "id": "multimedia-code-optimizer",
+      "source": "Plugins/code-optimizer/skills/multimedia-code-optimizer/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "multimedia-code-optimizer"
+    },
+    {
+      "id": "mysql-app-config-optimization",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-app-config-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-app-config-optimization"
+    },
+    {
+      "id": "mysql-architecture",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-architecture/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-architecture"
+    },
+    {
+      "id": "mysql-build-deployment",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-build-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-build-deployment"
+    },
+    {
+      "id": "mysql-container-deployment",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-container-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-container-deployment"
+    },
+    {
+      "id": "mysql-hotspot-analysis",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-hotspot-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-hotspot-analysis"
+    },
+    {
+      "id": "mysql-os-optimization",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-os-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-os-optimization"
+    },
+    {
+      "id": "mysql-performance-optimization",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-performance-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-performance-optimization"
+    },
+    {
+      "id": "mysql-source-optimization",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-source-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-source-optimization"
+    },
+    {
+      "id": "mysql-test-verification",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-test-verification/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-test-verification"
+    },
+    {
+      "id": "mysql-vm-deployment",
+      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-vm-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "mysql-vm-deployment"
+    },
+    {
+      "id": "nebula-architecture",
+      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-architecture/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nebula-architecture"
+    },
+    {
+      "id": "nebula-build-deployment",
+      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-build-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nebula-build-deployment"
+    },
+    {
+      "id": "nebula-hotspot-analysis",
+      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-hotspot-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nebula-hotspot-analysis"
+    },
+    {
+      "id": "nebula-performance-optimization",
+      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-performance-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nebula-performance-optimization"
+    },
+    {
+      "id": "nebula-test-verification",
+      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-test-verification/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nebula-test-verification"
+    },
+    {
+      "id": "nginx-baseline-setup",
+      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-baseline-setup/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nginx-baseline-setup"
+    },
+    {
+      "id": "nginx-bottleneck-analysis",
+      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-bottleneck-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nginx-bottleneck-analysis"
+    },
+    {
+      "id": "nginx-conf-tuning",
+      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-conf-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nginx-conf-tuning"
+    },
+    {
+      "id": "nginx-env-tuning",
+      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-env-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nginx-env-tuning"
+    },
+    {
+      "id": "nginx-kunpeng-tuning",
+      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-kunpeng-tuning/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "nginx-kunpeng-tuning"
+    },
+    {
+      "id": "oceanbase-architecture",
+      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-architecture/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "oceanbase-architecture"
+    },
+    {
+      "id": "oceanbase-build-deployment",
+      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-build-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "oceanbase-build-deployment"
+    },
+    {
+      "id": "oceanbase-hotspot-analysis",
+      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-hotspot-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "oceanbase-hotspot-analysis"
+    },
+    {
+      "id": "oceanbase-performance-optimization",
+      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-performance-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "oceanbase-performance-optimization"
+    },
+    {
+      "id": "oceanbase-test-verification",
+      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-test-verification/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "oceanbase-test-verification"
+    },
+    {
+      "id": "openviking-deploy",
+      "source": "Plugins/app-tuner/skills/openviking-deploy/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "openviking-deploy"
+    },
+    {
+      "id": "openviking-sve-optimization",
+      "source": "Plugins/code-optimizer/skills/vectordb/openviking-sve-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "openviking-sve-optimization"
+    },
+    {
+      "id": "openwiki-sync",
+      "source": "Plugins/public/openwiki-sync/skills/openwiki-sync/",
+      "package": "openwiki-sync",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "openwiki-sync"
+    },
+    {
+      "id": "openzl-bench-protocol",
+      "source": "Plugins/code-optimizer/skills/openzl-bench-protocol/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "openzl-bench-protocol"
+    },
+    {
+      "id": "openzl-compression-tuning",
+      "source": "Plugins/code-optimizer/skills/openzl-compression-tuning/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "openzl-compression-tuning"
+    },
+    {
+      "id": "operation-fusion",
+      "source": "Plugins/code-optimizer/skills/operation-fusion/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "operation-fusion"
+    },
+    {
+      "id": "operator-cache-prepack",
+      "source": "Plugins/code-optimizer/skills/pytorch-inference/operator-cache-prepack/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "operator-cache-prepack"
+    },
+    {
+      "id": "operator-stage-profiling",
+      "source": "Plugins/code-optimizer/skills/pytorch-inference/operator-stage-profiling/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "operator-stage-profiling"
+    },
+    {
+      "id": "opt-acceptance-gate",
+      "source": "Plugins/code-optimizer/skills/opt-acceptance-gate/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-acceptance-gate"
+    },
+    {
+      "id": "opt-anti-fake-speedup",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-anti-fake-speedup/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-anti-fake-speedup"
+    },
+    {
+      "id": "opt-bottleneck-migration",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-bottleneck-migration/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-bottleneck-migration"
+    },
+    {
+      "id": "opt-bottleneck-mining",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-bottleneck-mining/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-bottleneck-mining"
+    },
+    {
+      "id": "opt-candidate-falsification",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-candidate-falsification/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-candidate-falsification"
+    },
+    {
+      "id": "opt-clean-attribution",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-clean-attribution/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-clean-attribution"
+    },
+    {
+      "id": "opt-experiment-spec",
+      "source": "Plugins/code-optimizer/skills/opt-experiment-spec/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-experiment-spec"
+    },
+    {
+      "id": "opt-instruction-attribution",
+      "source": "Plugins/code-optimizer/skills/opt-instruction-attribution/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-instruction-attribution"
+    },
+    {
+      "id": "opt-measurement-infra",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-measurement-infra/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-measurement-infra"
+    },
+    {
+      "id": "opt-minimal-implementation",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-minimal-implementation/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-minimal-implementation"
+    },
+    {
+      "id": "opt-onboarding-and-baseline",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-onboarding-and-baseline/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-onboarding-and-baseline"
+    },
+    {
+      "id": "opt-quantify-and-decide",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-quantify-and-decide/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-quantify-and-decide"
+    },
+    {
+      "id": "opt-traceability-and-reverify",
+      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-traceability-and-reverify/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "opt-traceability-and-reverify"
+    },
+    {
+      "id": "ort-build-test",
+      "source": "Plugins/code-optimizer/skills/onnxruntime-e2e-build-test/ort-build-test/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "ort-build-test"
+    },
+    {
+      "id": "ort-kdnn-attention-opt",
+      "source": "Plugins/code-optimizer/skills/ort-kdnn-attention-opt/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "ort-kdnn-attention-opt"
+    },
+    {
+      "id": "parallel-accumulator",
+      "source": "Plugins/code-optimizer/skills/parallel-accumulator/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "parallel-accumulator"
+    },
+    {
+      "id": "parallel-unique-pytorch",
+      "source": "Plugins/code-optimizer/skills/parallel-unique-pytorch/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "parallel-unique-pytorch"
+    },
+    {
+      "id": "parse-intent",
+      "source": "Plugins/code-optimizer/skills/parse-intent/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "parse-intent"
+    },
+    {
+      "id": "perf-attach-window-isolation",
+      "source": "Plugins/code-optimizer/skills/perf-attach-window-isolation/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "perf-attach-window-isolation"
+    },
+    {
+      "id": "perf-optimization-report",
+      "source": "Plugins/code-optimizer/skills/microservice/perf-optimization-report/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "perf-optimization-report"
+    },
+    {
+      "id": "pggraph-architecture",
+      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-architecture/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pggraph-architecture"
+    },
+    {
+      "id": "pggraph-build-deployment",
+      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-build-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pggraph-build-deployment"
+    },
+    {
+      "id": "pggraph-hotspot-analysis",
+      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-hotspot-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pggraph-hotspot-analysis"
+    },
+    {
+      "id": "pggraph-performance-optimization",
+      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-performance-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pggraph-performance-optimization"
+    },
+    {
+      "id": "pggraph-test-verification",
+      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-test-verification/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pggraph-test-verification"
+    },
+    {
+      "id": "pgsql-architecture",
+      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-architecture/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pgsql-architecture"
+    },
+    {
+      "id": "pgsql-build-deployment",
+      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-build-deployment/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pgsql-build-deployment"
+    },
+    {
+      "id": "pgsql-hotspot-analysis",
+      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-hotspot-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pgsql-hotspot-analysis"
+    },
+    {
+      "id": "pgsql-performance-optimization",
+      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-performance-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pgsql-performance-optimization"
+    },
+    {
+      "id": "pgsql-test-verification",
+      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-test-verification/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pgsql-test-verification"
+    },
+    {
+      "id": "pgvector-deploy",
+      "source": "Plugins/app-tuner/skills/vectordb/pgvector-deploy/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "pgvector-deploy"
+    },
+    {
+      "id": "pgvector-optimize",
+      "source": "Plugins/code-optimizer/skills/pgvector-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "pgvector-optimize"
+    },
+    {
+      "id": "precision-transform",
+      "source": "Plugins/code-optimizer/skills/precision-transform/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "precision-transform"
+    },
+    {
+      "id": "prefetch-optimization",
+      "source": "Plugins/code-optimizer/skills/prefetch-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "prefetch-optimization"
+    },
+    {
+      "id": "prepare-project",
+      "source": "Plugins/code-optimizer/skills/prepare-project/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "prepare-project"
+    },
+    {
+      "id": "protobuf-optimization",
+      "source": "Plugins/code-optimizer/skills/protobuf-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "protobuf-optimization"
+    },
+    {
+      "id": "pytorch-compile-analysis",
+      "source": "Plugins/code-optimizer/skills/pytorch-inference/pytorch-compile-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "pytorch-compile-analysis"
+    },
+    {
+      "id": "pytorch-kdnn-compile",
+      "source": "Plugins/code-optimizer/skills/pytorch-inference/pytorch-kdnn-compile/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "pytorch-kdnn-compile"
+    },
+    {
+      "id": "pytorch-kdnn-dispatch",
+      "source": "Plugins/code-optimizer/skills/pytorch-inference/pytorch-kdnn-dispatch/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "pytorch-kdnn-dispatch"
+    },
+    {
+      "id": "pytorch-operator-accuracy",
+      "source": "Plugins/code-optimizer/skills/pytorch-inference/pytorch-operator-accuracy/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "pytorch-operator-accuracy"
+    },
+    {
+      "id": "redis-deploy",
+      "source": "Plugins/app-tuner/skills/redis-deploy/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "redis-deploy"
+    },
+    {
+      "id": "redis-optimize",
+      "source": "Plugins/app-tuner/skills/redis-optimize/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "redis-optimize"
+    },
+    {
+      "id": "register-pressure-analysis",
+      "source": "Plugins/code-optimizer/skills/register-pressure-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "register-pressure-analysis"
+    },
+    {
+      "id": "remote-runner",
+      "source": "Plugins/code-optimizer/skills/remote-runner/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "remote-runner"
+    },
+    {
+      "id": "repo-analysis-arch",
+      "source": "Plugins/app-tuner/skills/repo-analysis-arch/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-analysis-arch"
+    },
+    {
+      "id": "repo-analysis-class",
+      "source": "Plugins/app-tuner/skills/repo-analysis-class/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-analysis-class"
+    },
+    {
+      "id": "repo-analysis-dataflow",
+      "source": "Plugins/app-tuner/skills/repo-analysis-dataflow/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-analysis-dataflow"
+    },
+    {
+      "id": "repo-analysis-process",
+      "source": "Plugins/app-tuner/skills/repo-analysis-process/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-analysis-process"
+    },
+    {
+      "id": "repo-analysis-sequence",
+      "source": "Plugins/app-tuner/skills/repo-analysis-sequence/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-analysis-sequence"
+    },
+    {
+      "id": "repo-analysis-tree",
+      "source": "Plugins/app-tuner/skills/repo-analysis-tree/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-analysis-tree"
+    },
+    {
+      "id": "repo-view-engine",
+      "source": "Plugins/app-tuner/skills/repo-view-engine/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-view-engine"
+    },
+    {
+      "id": "repo-view-render",
+      "source": "Plugins/app-tuner/skills/repo-view-render/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-view-render"
+    },
+    {
+      "id": "repo-view-skills",
+      "source": "Plugins/app-tuner/skills/repo-view-skills/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-view-skills"
+    },
+    {
+      "id": "repo-view-verify",
+      "source": "Plugins/app-tuner/skills/repo-view-verify/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "repo-view-verify"
+    },
+    {
+      "id": "rocksdb-bottleneck-analysis",
+      "source": "Plugins/app-tuner/skills/storage/rocksdb-bottleneck-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "rocksdb-bottleneck-analysis"
+    },
+    {
+      "id": "rocksdb-crc-optimization",
+      "source": "Plugins/app-tuner/skills/storage/rocksdb-crc-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "rocksdb-crc-optimization"
+    },
+    {
+      "id": "rocksdb-deploy-baseline",
+      "source": "Plugins/app-tuner/skills/storage/rocksdb-deploy-baseline/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "rocksdb-deploy-baseline"
+    },
+    {
+      "id": "rocksdb-perf-diagnostics",
+      "source": "Plugins/app-tuner/skills/storage/rocksdb-perf-diagnostics/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "rocksdb-perf-diagnostics"
+    },
+    {
+      "id": "rocksdb-tcmalloc-optimization",
+      "source": "Plugins/app-tuner/skills/storage/rocksdb-tcmalloc-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "rocksdb-tcmalloc-optimization"
+    },
+    {
+      "id": "rocksdb-test-baseline",
+      "source": "Plugins/app-tuner/skills/storage/rocksdb-test-baseline/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "rocksdb-test-baseline"
+    },
+    {
+      "id": "rocksdb-workflow-baseline",
+      "source": "Plugins/app-tuner/skills/storage/rocksdb-workflow-baseline/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "rocksdb-workflow-baseline"
+    },
+    {
+      "id": "rpc-request-batching",
+      "source": "Plugins/code-optimizer/skills/rpc-request-batching/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "rpc-request-batching"
+    },
+    {
+      "id": "rust-compiler-tuning",
+      "source": "Plugins/code-optimizer/skills/rust-compiler-tuning/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "rust-compiler-tuning"
+    },
+    {
+      "id": "sandbox-bench-flame",
+      "source": "Plugins/app-tuner/skills/agentic-infra/sandbox-bench-flame/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sandbox-bench-flame"
+    },
+    {
+      "id": "sandbox-bench-topdown",
+      "source": "Plugins/app-tuner/skills/agentic-infra/sandbox-bench-topdown/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sandbox-bench-topdown"
+    },
+    {
+      "id": "sandbox-dirty-page-timeline-profile",
+      "source": "Plugins/app-tuner/skills/sandbox-dirty-page-timeline-profile/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sandbox-dirty-page-timeline-profile"
+    },
+    {
+      "id": "sandbox-profile-evidence-collect",
+      "source": "Plugins/app-tuner/skills/sandbox-profile-evidence-collect/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sandbox-profile-evidence-collect"
+    },
+    {
+      "id": "sandbox-profile-report",
+      "source": "Plugins/app-tuner/skills/sandbox-profile-report/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sandbox-profile-report"
+    },
+    {
+      "id": "sandbox-rollback-timeline-profile",
+      "source": "Plugins/app-tuner/skills/sandbox-rollback-timeline-profile/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sandbox-rollback-timeline-profile"
+    },
+    {
+      "id": "sandbox-stage-latency-analyze",
+      "source": "Plugins/app-tuner/skills/sandbox-stage-latency-analyze/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sandbox-stage-latency-analyze"
+    },
+    {
+      "id": "sandbox-timeline-profile",
+      "source": "Plugins/app-tuner/skills/sandbox-timeline-profile/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sandbox-timeline-profile"
+    },
+    {
+      "id": "sandbox-timeline-svg-render",
+      "source": "Plugins/app-tuner/skills/sandbox-timeline-svg-render/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sandbox-timeline-svg-render"
+    },
+    {
+      "id": "scalar-vector-hybrid",
+      "source": "Plugins/code-optimizer/skills/scalar-vector-hybrid/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "scalar-vector-hybrid"
+    },
+    {
+      "id": "simdjson-optimization",
+      "source": "Plugins/code-optimizer/skills/simdjson-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "simdjson-optimization"
+    },
+    {
+      "id": "sme-small-m-fused-read",
+      "source": "Plugins/code-optimizer/skills/sme-small-m-fused-read/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sme-small-m-fused-read"
+    },
+    {
+      "id": "sonic-go-pool-optimization",
+      "source": "Plugins/app-tuner/skills/microservice/sonic-go/sonic-go-pool-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "sonic-go-pool-optimization"
+    },
+    {
+      "id": "source-transform-autovec",
+      "source": "Plugins/code-optimizer/skills/source-transform-autovec/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "source-transform-autovec"
+    },
+    {
+      "id": "spe-event-aggregation",
+      "source": "Plugins/code-optimizer/skills/microservice/spe-event-aggregation/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "spe-event-aggregation"
+    },
+    {
+      "id": "special-case-optimization",
+      "source": "Plugins/code-optimizer/skills/special-case-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "special-case-optimization"
+    },
+    {
+      "id": "sql-hash-join-fast-path",
+      "source": "Plugins/code-optimizer/skills/sql-hash-join-fast-path/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-hash-join-fast-path"
+    },
+    {
+      "id": "sql-join-string-materialization",
+      "source": "Plugins/code-optimizer/skills/sql-join-string-materialization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-join-string-materialization"
+    },
+    {
+      "id": "sql-q51-cumulative-window",
+      "source": "Plugins/code-optimizer/skills/sql-q51-cumulative-window/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-q51-cumulative-window"
+    },
+    {
+      "id": "sql-q51-daily-preaggregation",
+      "source": "Plugins/code-optimizer/skills/sql-q51-daily-preaggregation/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-q51-daily-preaggregation"
+    },
+    {
+      "id": "sql-q51-final-topn",
+      "source": "Plugins/code-optimizer/skills/sql-q51-final-topn/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-q51-final-topn"
+    },
+    {
+      "id": "sql-q51-full-outer-alignment",
+      "source": "Plugins/code-optimizer/skills/sql-q51-full-outer-alignment/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-q51-full-outer-alignment"
+    },
+    {
+      "id": "sql-q72-bloom-partition-binding",
+      "source": "Plugins/code-optimizer/skills/sql-q72-bloom-partition-binding/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-q72-bloom-partition-binding"
+    },
+    {
+      "id": "sql-q72-join-filter-bitmask",
+      "source": "Plugins/code-optimizer/skills/sql-q72-join-filter-bitmask/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-q72-join-filter-bitmask"
+    },
+    {
+      "id": "sql-q72-join-quantity-pruning",
+      "source": "Plugins/code-optimizer/skills/sql-q72-join-quantity-pruning/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-q72-join-quantity-pruning"
+    },
+    {
+      "id": "sql-q72-parquet-split-pruning",
+      "source": "Plugins/code-optimizer/skills/sql-q72-parquet-split-pruning/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-q72-parquet-split-pruning"
+    },
+    {
+      "id": "sql-rollup-reuse",
+      "source": "Plugins/code-optimizer/skills/sql-rollup-reuse/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-rollup-reuse"
+    },
+    {
+      "id": "sql-runtime-filter-pushdown",
+      "source": "Plugins/code-optimizer/skills/sql-runtime-filter-pushdown/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-runtime-filter-pushdown"
+    },
+    {
+      "id": "sql-shuffle-fixed-width-copy",
+      "source": "Plugins/code-optimizer/skills/sql-shuffle-fixed-width-copy/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-shuffle-fixed-width-copy"
+    },
+    {
+      "id": "sql-shuffle-string-codec",
+      "source": "Plugins/code-optimizer/skills/sql-shuffle-string-codec/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-shuffle-string-codec"
+    },
+    {
+      "id": "sql-shuffle-string-reconstruction",
+      "source": "Plugins/code-optimizer/skills/sql-shuffle-string-reconstruction/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sql-shuffle-string-reconstruction"
+    },
+    {
+      "id": "sra-dag-tuning",
+      "source": "Plugins/code-optimizer/skills/sra/sra-dag-tuning/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sra-dag-tuning"
+    },
+    {
+      "id": "sra-scenario-analysis",
+      "source": "Plugins/code-optimizer/skills/sra/sra-scenario-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "sra-scenario-analysis"
+    },
+    {
+      "id": "temporal-hydration-offload",
+      "source": "Plugins/code-optimizer/skills/temporal-hydration-offload/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "temporal-hydration-offload"
+    },
+    {
+      "id": "tf-benchmark",
+      "source": "Plugins/code-optimizer/skills/tf-benchmark/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "tf-benchmark"
+    },
+    {
+      "id": "tf-env-verify",
+      "source": "Plugins/code-optimizer/skills/tf-env-verify/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "tf-env-verify"
+    },
+    {
+      "id": "tf-graph-optimize",
+      "source": "Plugins/code-optimizer/skills/tf-graph-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "tf-graph-optimize"
+    },
+    {
+      "id": "tf-inference-opt",
+      "source": "Plugins/code-optimizer/skills/tf-inference-opt/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "tf-inference-opt"
+    },
+    {
+      "id": "tf-inference-optimizer",
+      "source": "Plugins/code-optimizer/skills/tf-inference-optimizer/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "tf-inference-optimizer"
+    },
+    {
+      "id": "tf-kernel-optimize",
+      "source": "Plugins/code-optimizer/skills/tf-kernel-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "tf-kernel-optimize"
+    },
+    {
+      "id": "tf-profile-collector",
+      "source": "Plugins/code-optimizer/skills/tf-profile-collector/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "tf-profile-collector"
+    },
+    {
+      "id": "tf-result-verify",
+      "source": "Plugins/code-optimizer/skills/tf-result-verify/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "tf-result-verify"
+    },
+    {
+      "id": "topdown-analysis-advisor",
+      "source": "Plugins/app-tuner/skills/topdown-analysis-advisor/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "topdown-analysis-advisor"
+    },
+    {
+      "id": "topdown-quality-diagnosis",
+      "source": "Plugins/app-tuner/skills/topdown-quality-diagnosis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "topdown-quality-diagnosis"
+    },
+    {
+      "id": "tuner-degenerate-axis",
+      "source": "Plugins/code-optimizer/skills/tuner-degenerate-axis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "tuner-degenerate-axis"
+    },
+    {
+      "id": "unix-domain-socket-migration",
+      "source": "Plugins/code-optimizer/skills/unix-domain-socket-migration/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "unix-domain-socket-migration"
+    },
+    {
+      "id": "use-analysis",
+      "source": "Plugins/code-optimizer/skills/use-analysis/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "use-analysis"
+    },
+    {
+      "id": "utf8-validation-neon",
+      "source": "Plugins/code-optimizer/skills/utf8-validation-neon/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "utf8-validation-neon"
+    },
+    {
+      "id": "variant-build-safety",
+      "source": "Plugins/code-optimizer/skills/microservice/variant-build-safety/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "variant-build-safety"
+    },
+    {
+      "id": "vector-db-optimization-migration",
+      "source": "Plugins/code-optimizer/skills/vector-db-optimization-migration/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "vector-db-optimization-migration"
+    },
+    {
+      "id": "vector-experiment-methodology",
+      "source": "Plugins/code-optimizer/skills/vector-experiment-methodology/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "vector-experiment-methodology"
+    },
+    {
+      "id": "vector-search-optimize",
+      "source": "Plugins/code-optimizer/skills/vector-search-optimize/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "vector-search-optimize"
+    },
+    {
+      "id": "vector-ut-st-validation",
+      "source": "Plugins/code-optimizer/skills/vector-ut-st-validation/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "vector-ut-st-validation"
+    },
+    {
+      "id": "vectordbbench-deploy",
+      "source": "Plugins/app-tuner/skills/vectordb/vectordbbench-deploy/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "vectordbbench-deploy"
+    },
+    {
+      "id": "verify-optimization",
+      "source": "Plugins/code-optimizer/skills/verify-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "verify-optimization"
+    },
+    {
+      "id": "vllm-eplb-analysis",
+      "source": "Plugins/app-tuner/skills/vllm-eplb-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "vllm-eplb-analysis"
+    },
+    {
+      "id": "vllm-eplb-benefit-analysis",
+      "source": "Plugins/app-tuner/skills/vllm-eplb-benefit-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "vllm-eplb-benefit-analysis"
+    },
+    {
+      "id": "vllm-eplb-deploy-validate",
+      "source": "Plugins/app-tuner/skills/vllm-eplb-deploy-validate/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "vllm-eplb-deploy-validate"
+    },
+    {
+      "id": "vllm-eplb-optimization",
+      "source": "Plugins/app-tuner/skills/vllm-eplb-optimization/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "vllm-eplb-optimization"
+    },
+    {
+      "id": "vllm-eplb-parameter-analysis",
+      "source": "Plugins/app-tuner/skills/vllm-eplb-parameter-analysis/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "vllm-eplb-parameter-analysis"
+    },
+    {
+      "id": "vllm-fastokens-segment-cache-migration",
+      "source": "Plugins/app-tuner/skills/vllm-fastokens-segment-cache-migration/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex"
+      ],
+      "requires": [],
+      "frontmatter_name": "vllm-fastokens-segment-cache-migration"
+    },
+    {
+      "id": "vsag-rabitq-optimization",
+      "source": "Plugins/code-optimizer/skills/vectordb/vsag-rabitq-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "vsag-rabitq-optimization"
+    },
+    {
+      "id": "zipnn-bench-protocol",
+      "source": "Plugins/code-optimizer/skills/zipnn-bench-protocol/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "zipnn-bench-protocol"
+    },
+    {
+      "id": "zipnn-compression-optimization",
+      "source": "Plugins/code-optimizer/skills/zipnn-compression-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh"
+      ],
+      "requires": [],
+      "frontmatter_name": "zipnn-compression-optimization"
+    }
+  ]
+}

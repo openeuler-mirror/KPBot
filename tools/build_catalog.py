@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Generate catalog/skills.json and catalog/packages.json from the skill tree.
+
+The catalog is the single source of truth for which skills exist, where their
+main source lives and which package/platform they belong to (see
+docs/skill-manifest-schema.md). It is GENERATED from Plugins/ and must not be
+hand-edited: rerun this script after adding, moving or removing a skill.
+
+    python3 tools/build_catalog.py            # rewrite catalog/*.json
+    python3 tools/build_catalog.py --check    # exit 1 if the files are stale
+
+Discovery mirrors the primary installers (install.sh list_skills and
+install.ps1 Get-SkillDirectories): a directory holding SKILL.md is a skill; a
+directory holding DOMAIN.md is a group that is searched recursively (<= 4
+levels); anything else is internal to a skill and is not a catalog entry.
+Overlays under Plugins/*/opencode and Plugins/*/dsh are platform copies and
+are not catalog entries either.
+
+adapters/dsh/catalog.mjs is slightly more permissive: it also descends into a
+legacy group that has member skills but no DOMAIN.md. The catalog deliberately
+follows the stricter rule, because a group without DOMAIN.md is exactly the
+case that made the oceanbase-optimize skills uninstallable (!578). The DSH
+behaviour is reconciled when the installers are switched to read the catalog.
+
+Per-skill governance fields (type, domain, layer, visibility, parent,
+requires, platforms, package) come from the skill's own skill.yaml when
+present; otherwise platform and package are derived from the plugin.json of
+the enclosing package and the rest are left null. That keeps the catalog
+useful before every skill has a skill.yaml, and the validator reports what is
+still missing.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+PLUGINS = REPO / "Plugins"
+CATALOG = REPO / "catalog"
+
+PLATFORM_IDS = ("claude", "opencode", "codex", "dsh", "trae", "workbuddy")
+SKILL_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+FRONTMATTER_NAME = re.compile(r"^name:\s*(.+?)\s*$", re.M)
+GROUP_MAX_DEPTH = 4
+
+
+def is_overlay_dir(path):
+    parts = path.relative_to(PLUGINS).parts
+    return "opencode" in parts or "dsh" in parts
+
+
+def skill_id_from_frontmatter(skill_md):
+    text = skill_md.read_text(encoding="utf-8", errors="replace")
+    match = FRONTMATTER_NAME.match(text) if text.startswith("---") else None
+    if not match:
+        # name: may not be the first frontmatter line
+        end = text.find("\n---", 3)
+        if text.startswith("---") and end != -1:
+            match = FRONTMATTER_NAME.search(text[3:end])
+    if not match:
+        return None
+    return match.group(1).strip().strip("\"'")
+
+
+_NESTED = object()  # marks a key whose value is a nested mapping we do not parse
+
+
+def _scalar(text):
+    """Strip quotes; map YAML null spellings to None."""
+    value = text.strip().strip("\"'")
+    return None if value.lower() in ("null", "~", "") else value
+
+
+def top_level_yaml(skill_yaml):
+    """Return the top-level fields of a small YAML file.
+
+    Handles the three forms the skill manifest uses: ``key: value``,
+    ``key: [a, b]`` and block lists::
+
+        requires:
+          - kptools-env-collect
+          - kptools-env-analyze
+
+    Deeper nested mappings (supervisor.inputs, workflow steps) are skipped;
+    the catalog does not need them. Scalars are returned as str, lists as list.
+    """
+    data = {}
+    if not skill_yaml.is_file():
+        return data
+    current_key = None
+    for raw in skill_yaml.read_text(encoding="utf-8").splitlines():
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        if indent == 0:
+            current_key = None
+            if ":" not in stripped:
+                continue
+            key, _, value = stripped.partition(":")
+            value = value.strip()
+            key = key.strip()
+            if not value:
+                # Could open a block list, a nested mapping, or be an explicit
+                # empty value. Use a sentinel so an explicit null survives the
+                # final cleanup while a nested mapping's placeholder is removed.
+                data[key] = _NESTED
+                current_key = key
+                continue
+            if value.startswith("[") and value.endswith("]"):
+                data[key] = [_scalar(v) for v in value[1:-1].split(",") if v.strip()]
+            else:
+                data[key] = _scalar(value)
+            continue
+        # indented line: only a block-list item belongs to a top-level key we track
+        if current_key is not None and stripped.startswith("- "):
+            if data[current_key] is _NESTED:
+                data[current_key] = []
+            if isinstance(data[current_key], list):
+                data[current_key].append(_scalar(stripped[2:]))
+        else:
+            # a nested mapping under this key: drop the placeholder
+            if current_key is not None and data[current_key] is _NESTED:
+                del data[current_key]
+                current_key = None
+    return {k: v for k, v in data.items() if v is not _NESTED}
+
+
+def plugin_manifests():
+    """Package roots: directories holding .claude-plugin/plugin.json (stop there)."""
+    found = []
+    for dirpath, dirnames, filenames in os.walk(PLUGINS):
+        if ".claude-plugin" in dirnames and (Path(dirpath) / ".claude-plugin" / "plugin.json").is_file():
+            found.append(Path(dirpath))
+            dirnames[:] = []  # a manifest marks a package boundary
+    return sorted(found)
+
+
+def read_plugin_json(plugin_root):
+    path = plugin_root / ".claude-plugin" / "plugin.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    platforms = data.get("platforms")
+    if not isinstance(platforms, list) or not platforms:
+        # Never guess: a package without an explicit platform list would otherwise
+        # be advertised on platforms whose installers do not exist yet.
+        raise SystemExit(f"{path}: plugin.json must declare a non-empty platforms list")
+    excludes = {}
+    for pid in PLATFORM_IDS:
+        cfg = data.get(pid) or {}
+        if isinstance(cfg, dict) and cfg.get("exclude"):
+            excludes[pid] = list(cfg["exclude"])
+    return data.get("name", plugin_root.name), platforms, excludes
+
+
+def walk_skills(root, depth=1):
+    """Yield skill directories the way the installers enumerate them."""
+    if not root.is_dir():
+        return
+    for child in sorted(root.iterdir(), key=lambda p: p.name):
+        if not child.is_dir() or is_overlay_dir(child):
+            continue
+        if (child / "SKILL.md").is_file():
+            yield child
+        elif (child / "DOMAIN.md").is_file() and depth < GROUP_MAX_DEPTH:
+            yield from walk_skills(child, depth + 1)
+
+
+def build():
+    skills = []
+    packages = {}
+    for plugin_root in plugin_manifests():
+        pkg_name, platforms, excludes = read_plugin_json(plugin_root)
+        skills_root = plugin_root / "skills"
+        if not skills_root.is_dir():
+            continue
+        for skill_dir in walk_skills(skills_root):
+            rel = skill_dir.relative_to(REPO).as_posix()
+            manifest = top_level_yaml(skill_dir / "skill.yaml")
+            sid = skill_dir.name
+            fm_name = skill_id_from_frontmatter(skill_dir / "SKILL.md")
+            skill_platforms = manifest.get("platforms")
+            if isinstance(skill_platforms, list):
+                pass
+            elif isinstance(skill_platforms, str):
+                skill_platforms = [p.strip() for p in skill_platforms.split(",") if p.strip()]
+            else:
+                skill_platforms = list(platforms)
+            entry = {
+                "id": sid,
+                "source": rel + "/",
+                "package": manifest.get("package", pkg_name),
+                "platforms": skill_platforms,
+                "type": manifest.get("type"),
+                "domain": manifest.get("domain"),
+                "layer": manifest.get("layer"),
+                "visibility": manifest.get("visibility"),
+                "parent": manifest.get("parent"),
+                "requires": manifest.get("requires") if isinstance(manifest.get("requires"), list) else (
+                    [s.strip() for s in manifest["requires"].split(",")] if isinstance(manifest.get("requires"), str) else []),
+            }
+            if fm_name is not None:
+                entry["frontmatter_name"] = fm_name
+            skills.append(entry)
+        packages[pkg_name] = {
+            "source": plugin_root.relative_to(REPO).as_posix() + "/",
+            "platforms": platforms,
+            "skills": {"include": ["package:" + pkg_name], "exclude": excludes},
+        }
+
+    skills.sort(key=lambda e: e["id"])
+    for e in skills:
+        # keep key order stable
+        for k in ("type", "domain", "layer", "visibility", "parent"):
+            if e[k] is None:
+                del e[k]
+    return {
+        "skills": {"schema_version": 1, "generated_from": "Plugins/", "skills": skills},
+        "packages": {"schema_version": 1, "packages": dict(sorted(packages.items()))},
+    }
+
+
+def dump(obj):
+    return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--check", action="store_true", help="exit 1 if catalog files are stale")
+    args = parser.parse_args(argv)
+    result = build()
+    CATALOG.mkdir(exist_ok=True)
+    stale = []
+    for name in ("skills", "packages"):
+        target = CATALOG / (name + ".json")
+        new = dump(result[name])
+        old = target.read_text(encoding="utf-8") if target.is_file() else None
+        if old == new:
+            print("up to date: " + target.relative_to(REPO).as_posix())
+            continue
+        if args.check:
+            stale.append(target.relative_to(REPO).as_posix())
+            continue
+        # Path.write_text(newline=) needs Python 3.10; the repo supports 3.8.
+        with open(target, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(new)
+        print("wrote: " + target.relative_to(REPO).as_posix())
+    if stale:
+        print("stale (rerun tools/build_catalog.py): " + ", ".join(stale), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

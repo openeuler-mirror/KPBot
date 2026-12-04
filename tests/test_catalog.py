@@ -1,0 +1,216 @@
+"""catalog/*.json must describe exactly the skills the installers enumerate.
+
+tools/build_catalog.py is the only writer of catalog/skills.json and
+catalog/packages.json. These tests pin three properties the rest of the
+restructuring depends on:
+
+1. idempotence: regenerating produces byte-identical files;
+2. agreement: the catalog's skill set equals what install.sh / install.ps1
+   enumerate from Plugins/ (a directory holding SKILL.md, or a DOMAIN.md group
+   searched recursively), and equals the set adapters/codex/install.py keys by
+   frontmatter name;
+3. integrity: every entry points at a real directory whose frontmatter name
+   matches the id, and every package/platform value is well-formed.
+
+Run: python3 -m unittest discover -s tests -p test_catalog.py
+"""
+
+import importlib.util
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+PLUGINS = REPO / "Plugins"
+CATALOG = REPO / "catalog"
+
+
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build_catalog = load_module("build_catalog", REPO / "tools" / "build_catalog.py")
+
+
+def installer_enumeration():
+    """Mirror install.sh list_skills / install.ps1 Get-SkillDirectories."""
+    names = set()
+    stack = [(p / "skills", 1) for p in sorted(PLUGINS.iterdir()) if p.is_dir()]
+    stack += [(q / "skills", 1) for p in sorted(PLUGINS.iterdir()) if p.is_dir()
+              for q in sorted(p.iterdir()) if q.is_dir()]
+    while stack:
+        root, depth = stack.pop()
+        if not root.is_dir():
+            continue
+        for child in sorted(root.iterdir()):
+            if not child.is_dir():
+                continue
+            if (child / "SKILL.md").is_file():
+                names.add(child.name)
+            elif (child / "DOMAIN.md").is_file() and depth < 4:
+                stack.append((child, depth + 1))
+    return names
+
+
+def codex_enumeration():
+    """Mirror adapters/codex/install.py discover_skills (keyed by frontmatter name)."""
+    module = load_module("codex_install", REPO / "adapters" / "codex" / "install.py")
+    return set(module.discover_skills(REPO))
+
+
+def read(name):
+    return json.loads((CATALOG / (name + ".json")).read_text(encoding="utf-8"))
+
+
+class CatalogTests(unittest.TestCase):
+    def test_generator_is_idempotent(self):
+        result = build_catalog.build()
+        for name in ("skills", "packages"):
+            current = (CATALOG / (name + ".json")).read_text(encoding="utf-8")
+            self.assertEqual(build_catalog.dump(result[name]), current,
+                             f"catalog/{name}.json is stale; rerun tools/build_catalog.py")
+
+    def test_catalog_matches_installer_enumeration(self):
+        catalog_ids = {s["id"] for s in read("skills")["skills"]}
+        self.assertEqual(catalog_ids, installer_enumeration())
+
+    def test_catalog_covers_codex_enumeration(self):
+        """Codex installs a subset: it skips packages that do not declare codex,
+        honours codex.exclude, and only looks one level into grouped packages.
+        The catalog must therefore be a superset; the installers are unified to
+        read the catalog in a later PR."""
+        catalog_names = {s.get("frontmatter_name", s["id"]) for s in read("skills")["skills"]}
+        self.assertTrue(codex_enumeration() <= catalog_names,
+                        sorted(codex_enumeration() - catalog_names))
+
+    def test_every_source_is_a_skill_directory_with_matching_name(self):
+        for skill in read("skills")["skills"]:
+            src = REPO / skill["source"]
+            self.assertTrue((src / "SKILL.md").is_file(), skill["source"])
+            self.assertEqual(skill.get("frontmatter_name"), skill["id"], skill["source"])
+            self.assertEqual(src.name, skill["id"], skill["source"])
+
+    def test_platforms_and_packages_are_well_formed(self):
+        packages = read("packages")["packages"]
+        valid = {"claude", "opencode", "codex", "dsh", "trae", "workbuddy"}
+        for skill in read("skills")["skills"]:
+            self.assertIn(skill["package"], packages, skill["id"])
+            self.assertTrue(skill["platforms"], skill["id"])
+            self.assertTrue(set(skill["platforms"]) <= valid, skill["id"])
+
+    def test_packages_json_agrees_with_plugin_json(self):
+        """platforms and per-platform excludes in packages.json come from each
+        package's plugin.json; they must not drift from it."""
+        for name, pkg in read("packages")["packages"].items():
+            plugin_json = json.loads((REPO / pkg["source"] / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+            self.assertEqual(pkg["platforms"], plugin_json.get("platforms"), name)
+            for pid in ("codex", "dsh", "opencode"):
+                expected = (plugin_json.get(pid) or {}).get("exclude", [])
+                self.assertEqual(pkg["skills"]["exclude"].get(pid, []), expected, f"{name}.{pid}")
+
+    def test_check_mode_reports_stale(self):
+        proc = subprocess.run([sys.executable, str(REPO / "tools" / "build_catalog.py"), "--check"],
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_check_mode_fails_when_stale(self):
+        target = CATALOG / "skills.json"
+        original = target.read_text(encoding="utf-8")
+        try:
+            target.write_text(original.replace('"schema_version": 1', '"schema_version": 999', 1), encoding="utf-8")
+            proc = subprocess.run([sys.executable, str(REPO / "tools" / "build_catalog.py"), "--check"],
+                                  capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 1, proc.stderr)
+            self.assertIn("stale", proc.stderr)
+        finally:
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(original)
+
+    def test_manifest_parser_handles_block_lists(self):
+        """The schema example writes requires: as a block list; the parser must
+        not silently drop it, otherwise dependency validation never sees it."""
+        sample = REPO / ".test-tmp" / "skill.yaml"
+        sample.parent.mkdir(exist_ok=True)
+        sample.write_text(
+            "id: x\ntype: tool\nrequires:\n  - kptools-env-collect\n  - kptools-env-analyze\n"
+            "supervisor:\n  action: deploy\n  inputs:\n    - name: a\nplatforms: [claude, opencode]\n",
+            encoding="utf-8")
+        data = build_catalog.top_level_yaml(sample)
+        self.assertEqual(data["requires"], ["kptools-env-collect", "kptools-env-analyze"])
+        self.assertEqual(data["platforms"], ["claude", "opencode"])
+        self.assertNotIn("supervisor", data)
+        sample.unlink()
+
+    def test_manifest_parser_maps_yaml_null_to_none(self):
+        """The schema example writes `parent: null`; it must not become the
+        string "null", which the validator would then treat as a skill id."""
+        sample = REPO / ".test-tmp" / "skill.yaml"
+        sample.parent.mkdir(exist_ok=True)
+        sample.write_text("id: x\nparent: null\nvisibility: ~\npackage: \"pkg\"\n", encoding="utf-8")
+        data = build_catalog.top_level_yaml(sample)
+        self.assertIsNone(data["parent"])
+        self.assertIsNone(data["visibility"])
+        self.assertEqual(data["package"], "pkg")
+        sample.unlink()
+
+    def test_generator_does_not_invent_visibility(self):
+        """A skill without skill.yaml must not get a synthesized visibility;
+        otherwise the validator cannot report the field as missing."""
+        for skill in build_catalog.build()["skills"]["skills"]:
+            src = REPO / skill["source"]
+            if not (src / "skill.yaml").is_file():
+                self.assertNotIn("visibility", skill, skill["id"])
+
+    def test_validator_detects_hand_edited_catalog(self):
+        """Editing catalog/skills.json by hand to add a governance field that
+        skill.yaml does not declare must be reported (R6)."""
+        import tools.validate_catalog as validator  # noqa: F401  (import check only)
+        target = CATALOG / "skills.json"
+        original = target.read_text(encoding="utf-8")
+        try:
+            # rocksdb-bottleneck-analysis has a skill.yaml without `type`
+            edited = original.replace(
+                '"id": "rocksdb-bottleneck-analysis",',
+                '"id": "rocksdb-bottleneck-analysis",\n      "type": "tool",', 1)
+            self.assertNotEqual(edited, original)
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(edited)
+            proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py"), "--strict"],
+                                  capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("[R6] rocksdb-bottleneck-analysis: type is set in catalog but not declared in skill.yaml", proc.stdout)
+        finally:
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(original)
+
+    def test_r6_ignores_fallback_fields_but_compares_declared_ones(self):
+        """package/platforms are derived from plugin.json when skill.yaml does
+        not declare them, so that direction is not drift (R5 owns their
+        validity). When skill.yaml declares them, a mismatch is drift."""
+        proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py")],
+                              capture_output=True, text=True)
+        # the 8 pilot manifests do not declare package; that must not be R6
+        self.assertNotIn("[R6]", proc.stdout)
+        target = CATALOG / "skills.json"
+        original = target.read_text(encoding="utf-8")
+        try:
+            edited = original.replace('"package": "app-tuner"', '"package": "code-optimizer"', 1)
+            self.assertNotEqual(edited, original, "fixture replacement did not match")
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(edited)
+            proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py")],
+                                  capture_output=True, text=True)
+            self.assertIn("[R6]", proc.stdout)
+            self.assertIn("is not under", proc.stdout)
+        finally:
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(original)
+
+
+if __name__ == "__main__":
+    unittest.main()
