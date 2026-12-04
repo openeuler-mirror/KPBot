@@ -111,7 +111,7 @@ for (i = 0; i < nb_rx; i++) {
 
 ### L3.5 NEON 批量解析 [经验]
 - 批量场景用 NEON 一次解析/校验多个 header 字段（校验和预筛、类型分类、
-  地址截取）。aarch64 上注意对齐要求与 NEON/SVE 选择（`kunpeng_microarch`）。
+  地址截取）。aarch64 上注意对齐要求与 NEON/SVE 选择（`kunpeng-microarch`）。
 - 验证：/tmp 探针 objdump 确认指令映射；A/B 实测。
 
 ## §4 同步与统计（sync-syscall 类首选）
@@ -160,7 +160,7 @@ for (i = 0; i < nb_rx; i++) {
 | 软件预取距离调优 | SPE 延迟归因 + 预取未命中窗口 | `prefetch-optimization` |
 | 分支消除/likely | `br_mis_pred` 事件占比 | `branch-elimination` |
 | NEON/SVE 向量化 | Retiring 段标量指令密集 | `apply-vectorization` |
-| 指令选择（位运算/浮点延迟） | `kunpeng_microarch` 延迟表核对 | `kunpeng_microarch` |
+| 指令选择（位运算/浮点延迟） | `kunpeng-microarch` 延迟表核对 | `kunpeng-microarch` |
 
 - **先微验证再实施**：/tmp 写 5 行探针函数 objdump 确认 intrinsic/builtin → 实际
   指令映射符合预期；实施后核对热点函数反汇编确认指令真的落地，防静默回退 [经验]。

@@ -330,7 +330,7 @@ objdump -d build-Release/benchmark/dom/parse | grep -c 'str[[:space:]]*q.*\[sp' 
 ## 协作
 
 - SPE 环境检查、采集参数与通用解析：`arm-spe-analysis` skill
-- Kunpeng 微架构参数（流水线、缓存、指令延迟）：`kunpeng_microarch` skill
+- Kunpeng 微架构参数（流水线、缓存、指令延迟）：`kunpeng-microarch` skill
 - 通用 NEON/SVE 向量化改写：`apply-vectorization` skill
 - 编译选项、LTO/PGO：`compiler-flag-tuning` skill
 - 优化后的正确性/性能门控与提交：`verify-optimization` skill

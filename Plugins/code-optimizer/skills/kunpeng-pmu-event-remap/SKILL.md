@@ -36,7 +36,7 @@ metadata:
 | 需要确认某型号某事件"是否有已收录的修正记录" | 使用（无记录时返回 `no_mapping`，不是编造映射） |
 | ARM SPE 采样路径（l1_miss/llc_miss 事件类型模型、指令级延迟） | 不用，转 `arm-spe-analysis` |
 | DevKit Top-down 报告的采集范围、时间窗口、异常数值审核 | 先走 `topdown-quality-diagnosis`；确认属于事件口径问题后再回本技能查表 |
-| 鲲鹏微架构/ISA 能力查询 | 转 `kunpeng_microarch` |
+| 鲲鹏微架构/ISA 能力查询 | 转 `kunpeng-microarch` |
 
 ## 工作流程
 
@@ -125,4 +125,4 @@ KPBOT_RELEASE_GATE=1 python3 cases/unit-event-map/test_event_map.py
 
 - `arm-spe-analysis`：SPE 采样与 PMU 计数器口径不得互相外推；其 `l1_miss` 是 L1 数据缓存未命中样本占比，不能作为本技能 L1i 公式的独立验证证据。
 - `topdown-quality-diagnosis`：采集质量审核在前；其异常手册中"缺少公式时不自创归一化修正"的场景，由本技能提供有据可查的事件与公式来源。
-- `kunpeng_microarch`：微架构与 ISA 能力知识；本技能只维护 PMU 事件口径映射，不重复其内容。
+- `kunpeng-microarch`：微架构与 ISA 能力知识；本技能只维护 PMU 事件口径映射，不重复其内容。

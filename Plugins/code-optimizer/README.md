@@ -251,7 +251,7 @@ pgvector 专项由 [`pgvector-optimize`](skills/pgvector-optimize/SKILL.md) 编�
 ### 平台知识 (Platform)
 | 技能 | 描述 |
 |------|------|
-| `kunpeng_microarch` | Kunpeng-0xd01/0xd03/0xd06 微架构知识库 |
+| `kunpeng-microarch` | Kunpeng-0xd01/0xd03/0xd06 微架构知识库 |
 | `arm-instructions-query` | ARM 指令集查询工具 |
 | `kunpeng-pmu-event-remap` | 鲲鹏型号级 PMU 事件修正映射（修正事件/编码与配套公式，已收录 Kunpeng-920B L1i cache miss 口径） |
 

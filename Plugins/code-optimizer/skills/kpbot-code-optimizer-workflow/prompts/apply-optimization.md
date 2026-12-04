@@ -29,7 +29,7 @@
 ## 可用资源
 - ARCHITECTURE.md：若 `{{PREPARE_PROJECT}}` 中含 `architecture_file` 字段，Read 该文件（数据结构布局/现有优化位置）
 - 微架构文档：若 `{{PREPARE_PROJECT}}` 中含 `microarch_file` 字段，Read 该文件（指令延迟/端口分配/SVE 可用性/cache 层次）
-- 指令性能数据：`python3 skills/kunpeng_microarch/scripts/query_tsv110.py <指令名>`（TSV110）或 `query_uarch_b.py <指令名>`（0xd03）
+- 指令性能数据：`python3 skills/kunpeng-microarch/scripts/query_tsv110.py <指令名>`（TSV110）或 `query_uarch_b.py <指令名>`（0xd03）
 
 ## 执行步骤
 

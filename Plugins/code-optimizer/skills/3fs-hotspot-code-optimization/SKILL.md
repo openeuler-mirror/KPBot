@@ -683,6 +683,6 @@ bash scripts/verify_hw_path.sh <binary> [symbol_regex] [detect_fn_regex]
 
 - 编译部署、二进制上集群、替换备份与 md5 记录、服务停启顺序：`3fs-deployment-installation` skill（app-tuner 插件）
 - 配置面杠杆（enableChecksum / sync_when_write / traffic_control 等）、配置快照与热更新、标准压测 harness：`3fs-parameter-tuning` skill（app-tuner 插件）—— **归因前先固定配置面并快照**
-- 鲲鹏微架构参数（IPC 校准/指令延迟）：`kunpeng_microarch` skill
+- 鲲鹏微架构参数（IPC 校准/指令延迟）：`kunpeng-microarch` skill
 - 计算侧静态流水线仿真：`llvm-mca-analysis` skill
 - 无 CRC32 扩展时的向量化替代：`apply-vectorization` skill

@@ -35,8 +35,8 @@ description: ARM 汇编指令级优化，支持 LDP/STP 合并、后索引寻址
 - `language`：`pure_asm`（纯汇编文件 .s/.S）或 `inline_asm`（C/C++ 中的 `__asm__ volatile` 块）
 - `context.prepareProject`：prepare-project 输出（包含 microarch_file 微架构文档、instruction_perf_file 指令性能数据）
   - `instruction_perf_file`：指令延迟/吞吐量/端口压力数据。根据微架构选择查询脚本：
-	  - TSV110 (Kunpeng-0xd01)：207 条指令模式（LLVM 调度模型），`python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_tsv110.py <指令名>`
-	  - 0xd03 (Kunpeng-0xd03/0xd06)：29 张表、754 条助记符（硬件优化手册），`python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_uarch_b.py <指令名>`
+	  - TSV110 (Kunpeng-0xd01)：207 条指令模式（LLVM 调度模型），`python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_tsv110.py <指令名>`
+	  - 0xd03 (Kunpeng-0xd03/0xd06)：29 张表、754 条助记符（硬件优化手册），`python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_uarch_b.py <指令名>`
 	  指令调度、端口分配、展开因子计算、uarch_substitution 替换决策均需查询此数据
 - `context.analyzeHotspot`：analyze-hotspot 输出（包含 perf 数据和优化点证据）
 
@@ -300,8 +300,8 @@ NEON 同理：`ld1 {v0.4s}, [x0]; add x0, x0, #16` → `ld1 {v0.4s}, [x0], #16`�
 
 | CPU | 微架构 | 查询脚本 |
 |-----|--------|---------|
-| Kunpeng-0xd01 | TSV110 | `python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_tsv110.py <指令>` |
-| Kunpeng-0xd03/0xd06 | 0xd03 | `python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_uarch_b.py <指令>` |
+| Kunpeng-0xd01 | TSV110 | `python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_tsv110.py <指令>` |
+| Kunpeng-0xd03/0xd06 | 0xd03 | `python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_uarch_b.py <指令>` |
 | 未知/非鲲鹏 | — | 使用 arm64-instruction-patterns.md 的通用参考表作为 fallback |
 
 #### 10.2 候选替换检测与量化评估

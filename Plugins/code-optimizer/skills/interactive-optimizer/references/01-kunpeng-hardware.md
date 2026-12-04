@@ -1,7 +1,7 @@
 # 鲲鹏硬件快速参考
 
 > 用途：interactive-optimizer 性能分析过程中快速查阅微架构参数，避免每次派生子代理查询。
-> 完整细节见 `pipeline/skills/kunpeng_microarch/kunpeng*-microarchitecture.md`。
+> 完整细节见 `pipeline/skills/kunpeng-microarch/kunpeng*-microarchitecture.md`。
 
 ---
 
@@ -207,9 +207,9 @@ grep -m1 'CPU part' /proc/cpuinfo
 
 | 场景 | 查阅文档 |
 |------|---------|
-| 需要完整微架构细节（指令延迟表、竞品对比等） | `pipeline/skills/kunpeng_microarch/kunpeng920-microarchitecture.md` |
-| 需要 0xd03/0xd06 完整参数（预取器详情、架构扩展列表等） | `pipeline/skills/kunpeng_microarch/kunpeng_uarch_b-microarchitecture.md` / `kunpeng950-microarchitecture.md` |
+| 需要完整微架构细节（指令延迟表、竞品对比等） | `pipeline/skills/kunpeng-microarch/kunpeng920-microarchitecture.md` |
+| 需要 0xd03/0xd06 完整参数（预取器详情、架构扩展列表等） | `pipeline/skills/kunpeng-microarch/kunpeng_uarch_b-microarchitecture.md` / `kunpeng950-microarchitecture.md` |
 | 需要编译选项推荐和 ISA 推导规则 | `pipeline/skills/compiler-flag-tuning/SKILL.md` |
-| 需要指令级延迟/吞吐量精确数据 | `pipeline/skills/kunpeng_microarch/tsv110_full.json` (TSV110 only) |
+| 需要指令级延迟/吞吐量精确数据 | `pipeline/skills/kunpeng-microarch/tsv110_full.json` (TSV110 only) |
 | ARM NEON/SVE 指令查询 | 调用 `arm-instructions-query` skill |
 | ARM SPE 微架构分析 | 调用 `arm-spe-analysis` skill |

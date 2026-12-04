@@ -40,7 +40,7 @@ python3 scripts/arm_query.py intrinsic-search --keyword "<关键词>" --family <
 
 **微架构延迟/吞吐查询**（TSV110 / 0xd03）：
 ```bash
-cd pipeline/skills/kunpeng_microarch/scripts
+cd pipeline/skills/kunpeng-microarch/scripts
 python3 query_tsv110.py <mnemonic>     # Kunpeng-0xd01
 python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
 ```

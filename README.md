@@ -300,7 +300,7 @@ code-optimizer 在 Claude Code 中安装其全部 skill，在 OpenCode 中跳过
 - `batch-drive-optimize-pipeline` — 批量自动化评估 _(claude-only)_
 
 **平台知识**
-- `kunpeng_microarch` — Kunpeng-0xd01/0xd03/0xd06 微架构知识库（含目标平台 ISA 能力矩阵，供向量化选型判断 SVE/SME/DotProd/BF16 等是否可用）
+- `kunpeng-microarch` — Kunpeng-0xd01/0xd03/0xd06 微架构知识库（含目标平台 ISA 能力矩阵，供向量化选型判断 SVE/SME/DotProd/BF16 等是否可用）
 - `arm-instructions-query` — ARM 指令集查询（1527+ 条）
 - `kunpeng-pmu-event-remap` — 鲲鹏型号级 PMU 事件修正映射（标准事件统计不准时按型号返回修正事件/编码与配套公式，已收录 Kunpeng-920B 的 L1i cache miss 口径 `(R0001-R102F)/R0014`）
 

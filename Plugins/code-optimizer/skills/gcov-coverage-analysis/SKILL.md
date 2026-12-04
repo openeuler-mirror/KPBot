@@ -91,7 +91,7 @@ grep -oE 'class="coverFn"[^>]*><a[^>]*>[^<]*|class="coverFn(Hi|Med|Lo)"[^>]*>[0-
 ### 4. 桥接与验证
 
 - 画像结论交给 `decide-optimization` 做策略门控；循环迭代估算直接作为向量化/展开的收益输入
-- 平台能力判断（SVE/SME/DotProd 可用性）查 `kunpeng_microarch`
+- 平台能力判断（SVE/SME/DotProd 可用性）查 `kunpeng-microarch`
 - 优化实施后的回归验证由 `verify-optimization` 负责；若用户需要优化后的覆盖率对比，请用户提供新一轮覆盖率 HTML 报告后再分析
 
 ## 数据语义与误区（必读）

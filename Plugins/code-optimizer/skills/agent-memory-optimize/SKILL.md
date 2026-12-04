@@ -69,7 +69,7 @@ L8 过滤/索引下推（mem0 + Milvus 形态：把 metadata 高频过滤键提�
 ## 协作指针
 
 - 平台层（BIOS/OS/NUMA/绑核/性能库）：`kpbot-app-tuner`
-- ARM 专项采集（SPE、微架构参数）：`arm-spe-analysis`、`kunpeng_microarch`
+- ARM 专项采集（SPE、微架构参数）：`arm-spe-analysis`、`kunpeng-microarch`
 - 通用热点代码手法（内联、分派、拷贝消除）：`hot-path-overhead-elimination`
 - 分配路径成本与抖动：`allocation-path-optimization`
 - 访存布局改写（AoS→SoA、分块、对齐）：`memory-access-optimization`

@@ -115,8 +115,8 @@ perf stat 默认给出整条命令或进程范围的计数器。只有测试路�
 
 1. **提取热点循环体**：从 perf annotate 中定位 CPU 占比最高的循环（通常标注循环标签），提取循环体内完整指令序列
 2. **查询指令延迟/吞吐**：对每条指令，用微架构对应脚本查询：
-   - TSV110：`python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_tsv110.py <操作码>`
-   - 0xd03：`python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_uarch_b.py <操作码>`
+   - TSV110：`python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_tsv110.py <操作码>`
+   - 0xd03：`python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_uarch_b.py <操作码>`
    - 未知微架构：使用 `references/arm64-instruction-patterns.md` 的通用参考表
 3. **计算理论下限**：
    - `latency_bound = max(每条依赖链上指令延迟之和)` — 关键路径

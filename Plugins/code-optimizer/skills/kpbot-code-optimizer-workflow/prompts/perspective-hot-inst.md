@@ -58,9 +58,9 @@ objdump -d "$BINARY" | awk '/<{{FUNCTION_NAME}}>:/{p=1} p{print} /^[0-9a-f]+ </ 
 
 ```bash
 # TSV110 (Kunpeng-0xd01)
-python3 skills/kunpeng_microarch/scripts/query_tsv110.py <mnemonic>
+python3 skills/kunpeng-microarch/scripts/query_tsv110.py <mnemonic>
 # 0xd03 (Kunpeng-0xd03/0xd06)
-python3 skills/kunpeng_microarch/scripts/query_uarch_b.py <mnemonic>
+python3 skills/kunpeng-microarch/scripts/query_uarch_b.py <mnemonic>
 ```
 
 **查询注意事项**：
@@ -215,5 +215,5 @@ python3 skills/kunpeng_microarch/scripts/query_uarch_b.py <mnemonic>
 
 **`objdump_available`**：binary 可用且 objdump 成功提取函数体时为 `true`，否则仅依赖 perf annotate。
 
-**query 脚本路径**：步骤 3.1 的 `query_tsv110.py`/`query_uarch_b.py` 路径相对于项目根目录 `skills/kunpeng_microarch/scripts/`。执行前检查文件是否存在，若缺失 → `theoretical_cycles.used: false`，降级为同类指令估算。
+**query 脚本路径**：步骤 3.1 的 `query_tsv110.py`/`query_uarch_b.py` 路径相对于项目根目录 `skills/kunpeng-microarch/scripts/`。执行前检查文件是否存在，若缺失 → `theoretical_cycles.used: false`，降级为同类指令估算。
 ```

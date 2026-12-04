@@ -187,4 +187,4 @@ float dot_sve4(const float *restrict a, const float *restrict b, int n) {
 ## 6. 参考来源
 
 - Intel Performance Skills `performance-patterns/patterns/parallel-accumulator.md`（串行累加器改写三级方案）。
-- ARM AArch64 `fadd`/`fmul`/`fmla` 延迟与吞吐数据（`kunpeng_microarch` skill 的微架构知识库）。
+- ARM AArch64 `fadd`/`fmul`/`fmla` 延迟与吞吐数据（`kunpeng-microarch` skill 的微架构知识库）。
