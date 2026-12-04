@@ -105,7 +105,9 @@ class PlatformAdapterTests(unittest.TestCase):
                                       capture_output=True, text=True)
                 self.assertEqual(proc.returncode, 1, label + "\n" + proc.stdout)
             finally:
-                target.write_text(original, encoding="utf-8", newline="\n")
+                # Path.write_text(newline=) is Python 3.10+; the repo supports 3.8.
+                with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(original)
 
     def test_opencode_web_search_maps_to_builtin(self):
         """websearch_web_search_exa only exists with the exa MCP server; the
