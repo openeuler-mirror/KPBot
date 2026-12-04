@@ -3,15 +3,16 @@
 
     python3 tools/validate_platform_adapters.py
 
-Checks structural rules (required keys, value types, enum membership) and
-cross-platform consistency (every platform named in catalog/packages.json and
-every tool name in the neutral vocabulary is mapped or explicitly null). The
-installer-path agreement with install.sh / install.ps1 / adapters/* is pinned by
-tests/test_platform_adapters.py rather than here, because it needs the
-installers' own logic.
+Checks structural rules (required keys, nested key types, enum membership) and
+the neutral tool vocabulary (every neutral tool name is mapped or explicitly
+null on every platform). The platform set is the fixed PLATFORM_IDS below; it is
+not yet cross-checked against catalog/packages.json, which lives in a separate
+PR. The installer-path agreement with install.sh / install.ps1 / adapters/* is
+pinned by tests/test_platform_adapters.py rather than here, because it needs
+the installers' own logic.
 
-Standard library only; the small YAML subset parser from build_catalog is
-reused so no PyYAML dependency is introduced.
+Standard library only; the YAML subset parser in tools/platform_yaml.py is used
+so no PyYAML dependency is introduced.
 """
 
 import sys
@@ -63,6 +64,30 @@ def main():
             value = install.get(key)
             if not isinstance(value, str) or not value.startswith((".", "~")):
                 rep.error(f"{where}: install.{key} must be a relative dot-directory or a ~/ path")
+        config_file = install.get("config_file", "missing")
+        if config_file == "missing":
+            rep.error(f"{where}: install.config_file is required (string or null)")
+        elif config_file is not None and not isinstance(config_file, str):
+            rep.error(f"{where}: install.config_file must be a string or null")
+
+        frontmatter = data.get("frontmatter") or {}
+        inject = frontmatter.get("inject")
+        if not isinstance(inject, dict) or "internal_visibility" not in inject:
+            rep.error(f"{where}: frontmatter.inject.internal_visibility is required (mapping)")
+        elif not isinstance(inject["internal_visibility"], dict):
+            rep.error(f"{where}: frontmatter.inject.internal_visibility must be a mapping")
+        strip = frontmatter.get("strip")
+        if not isinstance(strip, list):
+            rep.error(f"{where}: frontmatter.strip must be a list")
+
+        paths = data.get("paths") or {}
+        if not isinstance(paths.get("SKILL_DIR"), str):
+            rep.error(f"{where}: paths.SKILL_DIR is required (string; empty means relative)")
+        rewrite = paths.get("rewrite", [])
+        if not isinstance(rewrite, list) or any(
+                not isinstance(r, dict) or not isinstance(r.get("from"), str) or not isinstance(r.get("to"), str)
+                for r in rewrite):
+            rep.error(f"{where}: paths.rewrite must be a list of from/to string pairs")
         tools = data.get("tools") or {}
         missing = NEUTRAL_TOOLS - set(tools)
         if missing:
@@ -74,8 +99,17 @@ def main():
         for key in ("skill_tool_whitelist", "subagents", "dynamic_workflows"):
             if key not in caps:
                 rep.error(f"{where}: capabilities lacks {key}")
+        for key in ("skill_tool_whitelist", "dynamic_workflows"):
+            if key in caps and not isinstance(caps[key], bool):
+                rep.error(f"{where}: capabilities.{key} must be true or false")
         if caps.get("subagents") not in SUBAGENT_VALUES:
             rep.error(f"{where}: capabilities.subagents must be true/false/solo_only")
+        agents = data.get("agents") or {}
+        if not isinstance(agents.get("strip_frontmatter"), list):
+            rep.error(f"{where}: agents.strip_frontmatter must be a list")
+        sd = agents.get("subagent_dir")
+        if sd is not None and not isinstance(sd, str):
+            rep.error(f"{where}: agents.subagent_dir must be a string or null")
         agents = data.get("agents") or {}
         if "strip_frontmatter" not in agents:
             rep.error(f"{where}: agents.strip_frontmatter missing")

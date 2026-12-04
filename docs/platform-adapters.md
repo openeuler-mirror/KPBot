@@ -94,17 +94,29 @@ frontmatter:
   inject:
     internal_visibility: {metadata.opencode/autoinvoke: false}   # visibility: internal 时注入
   strip: [allowed-tools]                                          # 平台不识别的字段
-tools:
-  TaskCreate: todowrite
-  TaskUpdate: todowrite
-  Read: read
-  Edit: edit
-  Bash: bash
+tools:                              # 键为主源中的中性工具名，值为平台工具名
+  read_file: read
+  edit_file: edit
+  write_file: write
+  run_shell: bash
+  task_list: todowrite
+  task_update: todowrite
+  ask_user: question
+  web_search: websearch
+  web_fetch: webfetch
+  spawn_subagent: null               # 平台不支持时显式写 null
 paths:
   SKILL_DIR: ""                     # OpenCode 以相对路径解析，无需占位符
 agents:
   strip_frontmatter: [tools]        # agents/*.md 的 frontmatter 中需移除的字段
+  subagent_dir: agents
+capabilities:
+  skill_tool_whitelist: false
+  subagents: false
+  dynamic_workflows: true
 ```
+
+以上示例省略了 `display_name`、`docs`、`skill_id_source` 与 `frontmatter.passthrough`，完整字段见 `Plugins/platform/opencode.yaml`；结构校验由 `tools/validate_platform_adapters.py` 执行。
 
 | 键 | 含义 |
 | --- | --- |

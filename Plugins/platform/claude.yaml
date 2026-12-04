@@ -12,7 +12,9 @@ install:
 skill_id_source: directory        # pending verification: see docs/platform-adapters.md
 frontmatter:
   inject:
-    internal_visibility: {}       # Claude has no "hide from model" skill field; rely on body text
+    internal_visibility:
+      disable-model-invocation: true   # documented: prevents Claude from loading it automatically
+      user-invocable: false            # documented: hides it from the / menu
   strip: []
   passthrough: [license, compatibility, metadata]
 tools:

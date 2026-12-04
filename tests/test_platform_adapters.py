@@ -79,8 +79,38 @@ class PlatformAdapterTests(unittest.TestCase):
         self.assertEqual(inject["opencode"], {"metadata.opencode/autoinvoke": False})
         self.assertEqual(inject["dsh"], {"disable-model-invocation": True, "user-invocable": False})
         self.assertEqual(inject["workbuddy"], {"disable-model-invocation": True, "user-invocable": False})
-        for pid in ("claude", "codex", "trae"):
+        # Claude Code documents both fields (code.claude.com/docs/en/skills)
+        self.assertEqual(inject["claude"], {"disable-model-invocation": True, "user-invocable": False})
+        for pid in ("codex", "trae"):
             self.assertEqual(inject[pid], {}, pid)
+
+    def test_validator_rejects_missing_nested_keys(self):
+        """Removing frontmatter.strip, frontmatter.inject.internal_visibility or
+        paths.SKILL_DIR, or giving install.config_file a wrong type, must fail
+        the validator rather than render silently with empty values."""
+        import subprocess
+        target = PLATFORM_DIR / "claude.yaml"
+        original = target.read_text(encoding="utf-8")
+        mutations = {
+            "no strip": original.replace("  strip: []\n", ""),
+            "no inject": original.replace("    internal_visibility:\n      disable-model-invocation: true   # documented: prevents Claude from loading it automatically\n      user-invocable: false            # documented: hides it from the / menu\n", ""),
+            "no SKILL_DIR": original.replace("  SKILL_DIR: ${CLAUDE_SKILL_DIR}\n", ""),
+            "bad config_file type": original.replace("  config_file: CLAUDE.md", "  config_file: [CLAUDE.md]"),
+        }
+        for label, text in mutations.items():
+            self.assertNotEqual(text, original, label)
+            try:
+                target.write_text(text, encoding="utf-8")
+                proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_platform_adapters.py")],
+                                      capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 1, label + "\n" + proc.stdout)
+            finally:
+                target.write_text(original, encoding="utf-8", newline="\n")
+
+    def test_opencode_web_search_maps_to_builtin(self):
+        """websearch_web_search_exa only exists with the exa MCP server; the
+        built-in tool is websearch (opencode.ai/docs/tools)."""
+        self.assertEqual(adapter("opencode")["tools"]["web_search"], "websearch")
 
 
 if __name__ == "__main__":

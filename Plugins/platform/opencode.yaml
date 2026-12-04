@@ -25,7 +25,8 @@ tools:
   task_list: todowrite
   task_update: todowrite
   ask_user: question
-  web_search: websearch_web_search_exa
+  web_search: websearch             # built-in per opencode.ai/docs/tools; the exa MCP variant
+                                    # (websearch_web_search_exa) is an optional add-on, not a default
   web_fetch: webfetch
   spawn_subagent: null               # not supported; render as a serial step in the body
 paths:
