@@ -109,7 +109,11 @@ def main(argv=None):
             # R6: the catalog entry must agree with skill.yaml field by field,
             # otherwise a hand-edited catalog can hide a missing governance field.
             manifest = top_level_yaml(manifest_path)
-            for field in ("type", "domain", "layer", "visibility", "parent", "package"):
+            # package and platforms fall back to the enclosing plugin.json when
+            # skill.yaml does not declare them (see build_catalog docstring), so
+            # "present in catalog but absent from skill.yaml" is expected for
+            # those two and is not a drift signal. Their validity is R5's job.
+            for field in ("type", "domain", "layer", "visibility", "parent"):
                 in_manifest = field in manifest and manifest[field] is not None
                 in_catalog = s.get(field) is not None
                 if in_manifest != in_catalog:
@@ -118,6 +122,11 @@ def main(argv=None):
                     (rep.error if args.strict else rep.warn)(
                         "R6", f"{sid}: {field} is {'set in catalog but not declared in skill.yaml' if in_catalog else 'declared in skill.yaml but missing from catalog'}")
                 elif in_manifest and s.get(field) != manifest[field]:
+                    (rep.error if args.strict else rep.warn)(
+                        "R6", f"{sid}: catalog {field}={s.get(field)!r} but skill.yaml says {manifest[field]!r}")
+            for field in ("package", "platforms"):
+                # derived-with-fallback fields: compare only when skill.yaml declares them
+                if manifest.get(field) is not None and s.get(field) != manifest[field]:
                     (rep.error if args.strict else rep.warn)(
                         "R6", f"{sid}: catalog {field}={s.get(field)!r} but skill.yaml says {manifest[field]!r}")
             if isinstance(manifest.get("requires"), list) and sorted(s.get("requires") or []) != sorted(manifest["requires"]):
