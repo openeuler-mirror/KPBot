@@ -1,0 +1,39 @@
+# Platform adapter declaration: Claude Code.
+# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+# This file is data, not an installer; installers keep their own logic until the
+# catalog-driven installer PR switches them to read this.
+id: claude
+display_name: Claude Code
+docs: https://code.claude.com/docs/en/skills
+install:
+  project: .claude/skills
+  global: ~/.claude/skills
+  config_file: CLAUDE.md          # written next to skills/ by install.sh / install.ps1
+skill_id_source: directory        # pending verification: see docs/platform-adapters.md
+frontmatter:
+  inject:
+    internal_visibility: {}       # Claude has no "hide from model" skill field; rely on body text
+  strip: []
+  passthrough: [license, compatibility, metadata]
+tools:
+  read_file: Read
+  edit_file: Edit
+  write_file: Write
+  run_shell: Bash
+  task_list: TaskCreate           # TaskCreate creates, TaskUpdate transitions; the renderer
+  task_update: TaskUpdate         # expands task_list / task_update calls per body context
+  ask_user: AskUserQuestion
+  web_search: WebSearch
+  web_fetch: WebFetch
+  spawn_subagent: Task            # dispatches agents/<role>.md defined next to the skill
+paths:
+  SKILL_DIR: ${CLAUDE_SKILL_DIR}
+agents:
+  # agents/*.md frontmatter may carry a scalar tools whitelist here; this is the
+  # only platform where that form is valid, so nothing is stripped.
+  strip_frontmatter: []
+  subagent_dir: agents            # relative to the installed skill directory
+capabilities:
+  skill_tool_whitelist: true      # allowed-tools frontmatter
+  subagents: true
+  dynamic_workflows: false

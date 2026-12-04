@@ -1,0 +1,38 @@
+# Platform adapter declaration: DSH (DeepSeek Harness).
+# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+id: dsh
+display_name: DSH
+docs: docs/dsh.md                   # repository document; no public vendor page cited
+install:
+  project: .dsh/skills
+  global: ~/.dsh/skills             # DSH_HOME/skills when DSH_HOME is set
+  config_file: null
+skill_id_source: frontmatter_name   # adapters/dsh/catalog.mjs requires ^[a-z0-9]+(-[a-z0-9]+)*$;
+  # directory names are kept verbatim as install paths but never used as identity
+frontmatter:
+  inject:
+    internal_visibility:
+      disable-model-invocation: true
+      user-invocable: false
+  strip: []
+  passthrough: [license, compatibility]
+tools:
+  read_file: read_file              # pending verification: tool names on DSH
+  edit_file: edit_file
+  write_file: write_file
+  run_shell: run_shell
+  task_list: task_list
+  task_update: task_update
+  ask_user: ask_user
+  web_search: web_search
+  web_fetch: web_fetch
+  spawn_subagent: null               # pending verification
+paths:
+  SKILL_DIR: ""
+agents:
+  strip_frontmatter: []
+  subagent_dir: agents
+capabilities:
+  skill_tool_whitelist: false        # pending verification
+  subagents: false                   # pending verification
+  dynamic_workflows: false

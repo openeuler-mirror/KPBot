@@ -1,0 +1,37 @@
+# Platform adapter declaration: WorkBuddy Code CLI.
+# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+id: workbuddy
+display_name: WorkBuddy Code CLI
+docs: https://www.codebuddy.cn/docs/cli/skills
+install:
+  project: .codebuddy/skills
+  global: ~/.codebuddy/skills
+  config_file: null
+skill_id_source: directory          # frontmatter name defaults to the directory name; pending verification
+frontmatter:
+  inject:
+    internal_visibility:
+      disable-model-invocation: true
+      user-invocable: false
+  strip: []
+  passthrough: [license, compatibility]
+tools:
+  read_file: read_file              # pending verification: WorkBuddy tool names
+  edit_file: edit_file
+  write_file: write_file
+  run_shell: run_shell
+  task_list: task_list
+  task_update: task_update
+  ask_user: ask_user
+  web_search: web_search
+  web_fetch: web_fetch
+  spawn_subagent: null               # expressed as context: fork + agent in frontmatter, not a tool
+paths:
+  SKILL_DIR: ${CODEBUDDY_SKILL_DIR}  # ${CLAUDE_SKILL_DIR} is accepted as an alias
+agents:
+  strip_frontmatter: []
+  subagent_dir: agents
+capabilities:
+  skill_tool_whitelist: true         # allowed-tools (comma separated)
+  subagents: true                    # context: fork with an agent name
+  dynamic_workflows: false

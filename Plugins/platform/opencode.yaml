@@ -1,0 +1,41 @@
+# Platform adapter declaration: OpenCode.
+# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+id: opencode
+display_name: OpenCode
+docs: https://opencode.ai/docs/skills
+install:
+  project: .opencode/skills
+  global: ~/.config/opencode/skills   # install.ps1 honours XDG_CONFIG_HOME; install.sh does not
+  compat_sources:                    # OpenCode also scans these, in ascending precedence
+    - .claude/skills
+    - .agents/skills
+  config_file: AGENTS.md
+skill_id_source: path                # the file path is the skill ID; frontmatter name is a label
+frontmatter:
+  inject:
+    internal_visibility:
+      metadata.opencode/autoinvoke: false   # hidden from the model's list, still loadable by ID
+  strip: [allowed-tools]             # OpenCode rejects a scalar tools whitelist at config load
+  passthrough: [license, compatibility]
+tools:
+  read_file: read
+  edit_file: edit
+  write_file: write
+  run_shell: bash
+  task_list: todowrite
+  task_update: todowrite
+  ask_user: question
+  web_search: websearch_web_search_exa
+  web_fetch: webfetch
+  spawn_subagent: null               # not supported; render as a serial step in the body
+paths:
+  SKILL_DIR: ""                      # resolved relative to SKILL.md; no placeholder needed
+agents:
+  # A scalar tools whitelist in agents/*.md frontmatter aborts the whole session
+  # ("Expected object | undefined"); tests/test_agent_frontmatter_compat.py guards this.
+  strip_frontmatter: [tools]
+  subagent_dir: agents
+capabilities:
+  skill_tool_whitelist: false
+  subagents: false
+  dynamic_workflows: true            # app-tuner uses Dynamic Workflows on this platform

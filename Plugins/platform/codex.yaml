@@ -1,0 +1,46 @@
+# Platform adapter declaration: Codex CLI.
+# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+id: codex
+display_name: Codex
+docs: https://developers.openai.com/codex/skills/
+install:
+  project: .agents/skills
+  global: ~/.agents/skills
+  config_file: null                 # the installer never writes AGENTS.md or .codex/config.toml
+skill_id_source: frontmatter_name   # adapters/codex/install.py keys skills by name; duplicates abort
+frontmatter:
+  inject:
+    internal_visibility: {}         # no hide-from-model field documented; rely on body text
+  strip: []
+  passthrough: [license, compatibility, metadata]
+tools:
+  read_file: read_file              # Codex applies available tools by name from the body; neutral
+  edit_file: edit_file              # names are kept as-is and resolved at run time
+  write_file: write_file
+  run_shell: run_shell
+  task_list: task_list
+  task_update: task_update
+  ask_user: ask_user
+  web_search: web_search
+  web_fetch: web_fetch
+  spawn_subagent: null               # agents/*.md are role references only, never auto-registered
+paths:
+  SKILL_DIR: ""
+  # adapters/codex/install.py rewrites these literals in the body on install
+  # (install.py:245-251); the renderer must apply the same table.
+  rewrite:
+    - from: "$HOME/.config/opencode/skills/"
+      to: "$HOME/.agents/skills/"
+    - from: "$HOME/.claude/skills/"
+      to: "$HOME/.agents/skills/"
+    - from: ".opencode/skills/"
+      to: ".agents/skills/"
+    - from: ".claude/skills/"
+      to: ".agents/skills/"
+agents:
+  strip_frontmatter: []
+  subagent_dir: agents
+capabilities:
+  skill_tool_whitelist: false
+  subagents: false
+  dynamic_workflows: false
