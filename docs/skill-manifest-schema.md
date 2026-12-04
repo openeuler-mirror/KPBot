@@ -1,0 +1,153 @@
+# 技能清单 schema
+
+> 定义 `skill.yaml`、`catalog/skills.json`、`catalog/packages.json` 的字段、取值与校验规则。
+>
+> 📖 配套：[仓库结构与技能规范](repo-structure.md) · [平台适配表](platform-adapters.md)
+
+---
+
+## 1. `skill.yaml`
+
+每个技能目录一份。承载 SKILL.md frontmatter 之外的全部治理信息。
+
+### 1.1 完整示例
+
+```yaml
+id: kptools-ascend-profiling-free-windows   # = 目录名 = frontmatter name
+type: tool                                   # tool | workflow | knowledge | method
+domain: profiling-observability              # repo-structure.md §4 的 16 个领域之一
+layer: tune                                  # tune | optimize | both
+visibility: public                           # public | internal
+parent: null                                 # internal 时指回父技能
+requires:                                    # 依赖的其他技能 ID
+  - kptools-env-collect
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: app-tuner                           # 所属发布包（packages.json 的键）
+version: 1.0.0
+description: 分析 Ascend Profiling 中空闲窗口……
+entrypoint: scripts/collect.sh               # 相对技能目录
+resources:                                   # 随包分发的资源
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+```
+
+### 1.2 字段说明
+
+| 字段 | 必填 | 取值 | 说明 |
+| --- | --- | --- | --- |
+| `id` | 是 | kebab-case，`^[a-z0-9]+(-[a-z0-9]+)*$` | 必须等于目录名与 frontmatter `name` |
+| `type` | 是 | `tool` / `workflow` / `knowledge` / `method` | 文档约定，不做 CI 强校验 |
+| `domain` | 是 | 16 个领域 ID 之一 | 与目录所在的 `domains/<domain>/` 一致；迁移期可先于搬迁填写 |
+| `layer` | 是 | `tune` / `optimize` / `both` | 不改源码的调优 / 改源码的优化 / 两者皆有 |
+| `visibility` | 是 | `public` / `internal` | `internal` 表示供工作流或其他技能调用、不直接面向用户；构建期注入各平台的隐藏字段（见 [平台适配表](platform-adapters.md)） |
+| `parent` | `visibility: internal` 时必填 | 技能 ID | 指回父技能或所属工作流 |
+| `requires` | 否 | 技能 ID 列表 | 被 `install` 用于校验依赖是否同包安装；被工作流用于生成候选列表 |
+| `platforms` | 是 | 平台 ID 列表 | 该技能支持的平台；是 `packages.json` 中平台过滤的输入 |
+| `package` | 是 | `packages.json` 的键 | 所属发布包 |
+| `version` | 否 | 语义化版本 | 沿用现有试点字段 |
+| `description` | 否 | 字符串 | 沿用现有试点字段；与 frontmatter `description` 一致 |
+| `entrypoint` | 否 | 相对路径 | 沿用现有试点字段 |
+| `resources` | 否 | 相对路径列表 | 沿用现有试点字段 |
+| `supervisor` / `capabilities` / `steps` / `outputs` | 否 | 见现有试点 | 8 个 `skill.yaml` 与 3 个 `workflow.yaml` 试点已在使用的契约字段，原样保留，本 schema 不改其语义 |
+
+### 1.3 与现有试点的关系
+
+本仓库已有 8 个 `skill.yaml`（`storage/rocksdb-*`、`benchmark-update/*`）和 3 个 `workflow.yaml` 试点。它们定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`。本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。
+
+`workflow.yaml` 继续用于声明 `steps`；工作流类型的技能同时持有 `skill.yaml`（治理字段）与 `workflow.yaml`（步骤编排）。
+
+---
+
+## 2. `catalog/skills.json`
+
+全部技能的注册表。迁移期由脚本从目录树生成，之后人工补齐治理字段；**不手写整文件**。
+
+```json
+{
+  "schema_version": 1,
+  "generated_from": "Plugins/",
+  "skills": [
+    {
+      "id": "kptools-ascend-profiling-free-windows",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-windows/",
+      "type": "tool",
+      "domain": "profiling-observability",
+      "layer": "tune",
+      "visibility": "public",
+      "parent": null,
+      "requires": ["kptools-env-collect"],
+      "platforms": ["claude", "opencode", "codex", "dsh", "trae", "workbuddy"],
+      "package": "app-tuner"
+    }
+  ]
+}
+```
+
+`source` 是相对仓库根的目录路径。每个条目的字段必须与该目录下 `skill.yaml` 的同名字段一致；不一致时以 `skill.yaml` 为准并重新生成。
+
+---
+
+## 3. `catalog/packages.json`
+
+发布包定义。保留 marketplace 现有的 7 个插件名，并登记 `kunpeng-knowledge`（当前 `.claude-plugin/marketplace.json` 漏登记）。
+
+```json
+{
+  "schema_version": 1,
+  "packages": {
+    "app-tuner": {
+      "platforms": ["claude", "opencode", "codex"],
+      "skills": {"include": ["package:app-tuner"], "exclude": {}}
+    },
+    "code-optimizer": {
+      "platforms": ["claude", "opencode", "codex", "dsh"],
+      "skills": {
+        "include": ["package:code-optimizer"],
+        "exclude": {
+          "codex": ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline", "kpbot-code-optimizer-workflow",
+                    "multimedia-code-optimizer", "tf-inference-optimizer", "tf-env-verify", "tf-profile-collector",
+                    "tf-graph-optimize", "tf-kernel-optimize", "tf-result-verify", "tf-benchmark"],
+          "dsh":   ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline", "kpbot-code-optimizer-workflow",
+                    "multimedia-code-optimizer", "tf-inference-optimizer", "tf-env-verify", "tf-profile-collector",
+                    "tf-graph-optimize", "tf-kernel-optimize", "tf-result-verify", "tf-benchmark"],
+          "opencode": ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline", "multimedia-code-optimizer"]
+        }
+      }
+    },
+    "common": {"platforms": ["codex"], "skills": {"include": ["package:common"]}},
+    "kunpeng-knowledge": {"platforms": ["opencode"], "skills": {"include": ["package:kunpeng-knowledge"]}},
+    "openwiki-sync": {"platforms": ["claude", "opencode", "codex"], "skills": {"include": ["package:openwiki-sync"]}},
+    "memoryhub": {"platforms": ["claude", "opencode"], "skills": {"include": ["package:memoryhub"]}},
+    "kpbot-skill-quality-review": {"platforms": ["claude", "opencode"], "skills": {"include": ["package:kpbot-skill-quality-review"]}},
+    "kpbot-pr-maintainer": {"platforms": ["claude", "opencode", "codex", "dsh"], "skills": {"include": ["package:kpbot-pr-maintainer"]}}
+  }
+}
+```
+
+`skills.include` 支持两种选择器：`package:<name>`（`skill.yaml` 的 `package` 等于该值的全部技能）和直接列出技能 ID。`exclude` 按平台列出排除项，取代各 `plugin.json` 中的 `codex.exclude` / `dsh.exclude` / `opencode.exclude`。
+
+---
+
+## 4. 校验规则
+
+校验脚本（随 catalog 生成器一同落地）在 CI 中执行。迁移期先以**报告模式**运行，不阻断合入；每个包完成迁移后切换为**阻断模式**。
+
+| # | 规则 | 级别 |
+| --- | --- | --- |
+| 1 | 技能 ID 唯一 | 阻断 |
+| 2 | ID = 目录名 = frontmatter `name`，且符合 `^[a-z0-9]+(-[a-z0-9]+)*$` | 阻断 |
+| 3 | frontmatter 至少含 `name` 与 `description` | 阻断 |
+| 4 | 技能目录内（不含自身）没有第二个 `SKILL.md` | 报告 → 阻断 |
+| 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` 取值合法 | 报告 → 阻断 |
+| 6 | `catalog/skills.json` 的条目与 `skill.yaml` 一致；`source` 指向的目录存在 | 报告 → 阻断 |
+| 7 | `Plugins/<插件>/opencode/` 与 `Plugins/<插件>/dsh/` 下不再有整文件 `SKILL.md` | 报告 → 阻断 |
+| 8 | `requires` 与 `parent` 引用的技能 ID 存在 | 报告 → 阻断 |
+| 9 | 生成器重跑后 `catalog/*.json` 无差异（幂等） | 阻断 |
+
+---
+
+## 5. `catalog/capabilities.json`
+
+构建产物，由生成器从各 `skill.yaml` 的 `capabilities` 字段汇总，不手改。键为能力 ID（如 `rocksdb.baseline.deploy`），值为提供该能力的技能与契约版本。
