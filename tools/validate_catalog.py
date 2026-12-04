@@ -5,8 +5,11 @@ docs/skill-manifest-schema.md section 4.
     python3 tools/validate_catalog.py           # report all problems, exit 1 if any
     python3 tools/validate_catalog.py --strict  # also fail on "report-only" rules
 
-Rules marked "report -> block" in the spec are warnings unless --strict is
-given, so the catalog can land before every skill has a skill.yaml.
+Rules marked "report -> block" in the spec (R4, R5, R6, R7, R8) are
+warnings by default and errors under --strict, so the catalog can land before
+every skill has a skill.yaml while --strict remains the end-state gate.
+R9 (regeneration is byte-identical) is enforced by tools/build_catalog.py
+--check and by tests/test_catalog.py, not by this validator.
 """
 
 import argparse
@@ -14,6 +17,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_catalog import top_level_yaml  # noqa: E402  (same tools/ directory)
 
 REPO = Path(__file__).resolve().parents[1]
 PLUGINS = REPO / "Plugins"
@@ -94,12 +100,28 @@ def main(argv=None):
         # R4 no nested SKILL.md inside a skill
         for nested in src.rglob("SKILL.md"):
             if nested != skill_md and "node_modules" not in nested.parts:
-                rep.warn("R4", f"{sid}: contains a nested skill document {nested.relative_to(REPO).as_posix()}")
+                (rep.error if args.strict else rep.warn)("R4", f"{sid}: contains a nested skill document {nested.relative_to(REPO).as_posix()}")
         # R5 skill.yaml governance fields
         manifest_path = src / "skill.yaml"
         if not manifest_path.is_file():
             (rep.error if args.strict else rep.warn)("R5", f"{sid}: no skill.yaml")
         else:
+            # R6: the catalog entry must agree with skill.yaml field by field,
+            # otherwise a hand-edited catalog can hide a missing governance field.
+            manifest = top_level_yaml(manifest_path)
+            for field in ("type", "domain", "layer", "visibility", "parent", "package"):
+                in_manifest = field in manifest and manifest[field] is not None
+                in_catalog = s.get(field) is not None
+                if in_manifest != in_catalog:
+                    # declared in one place only: a hand-edited catalog can add a
+                    # field skill.yaml never set, or drop one it did set
+                    (rep.error if args.strict else rep.warn)(
+                        "R6", f"{sid}: {field} is {'set in catalog but not declared in skill.yaml' if in_catalog else 'declared in skill.yaml but missing from catalog'}")
+                elif in_manifest and s.get(field) != manifest[field]:
+                    (rep.error if args.strict else rep.warn)(
+                        "R6", f"{sid}: catalog {field}={s.get(field)!r} but skill.yaml says {manifest[field]!r}")
+            if isinstance(manifest.get("requires"), list) and sorted(s.get("requires") or []) != sorted(manifest["requires"]):
+                (rep.error if args.strict else rep.warn)("R6", f"{sid}: catalog requires differs from skill.yaml")
             if s.get("type") not in TYPES:
                 (rep.error if args.strict else rep.warn)("R5", f"{sid}: type missing or invalid")
             if s.get("domain") not in DOMAINS:
@@ -124,7 +146,7 @@ def main(argv=None):
     for overlay in PLUGINS.rglob("SKILL.md"):
         parts = overlay.relative_to(PLUGINS).parts
         if "opencode" in parts or "dsh" in parts:
-            rep.warn("R7", f"overlay still present: {overlay.relative_to(REPO).as_posix()}")
+            (rep.error if args.strict else rep.warn)("R7", f"overlay still present: {overlay.relative_to(REPO).as_posix()}")
 
     # packages: every skill package exists; exclude lists reference real skills or directories
     for pname, p in packages.items():

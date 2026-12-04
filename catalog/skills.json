@@ -11,7 +11,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "3fs-deployment-installation"
     },
@@ -25,7 +24,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "3fs-hotspot-code-optimization"
     },
@@ -38,7 +36,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "3fs-parameter-tuning"
     },
@@ -52,7 +49,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "adversarial-review"
     },
@@ -66,7 +62,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-bench-gate"
     },
@@ -80,7 +75,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-bench-matrix"
     },
@@ -94,7 +88,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-bottleneck-classification"
     },
@@ -108,7 +101,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-cache-miss-analysis"
     },
@@ -122,7 +114,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-cost-attribution"
     },
@@ -136,7 +127,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-negative-results"
     },
@@ -150,7 +140,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-optimize"
     },
@@ -164,7 +153,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-payload-slimming"
     },
@@ -178,7 +166,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-read-scale-curve"
     },
@@ -192,7 +179,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-read-scaling"
     },
@@ -206,7 +192,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-retrieval-recipe"
     },
@@ -220,7 +205,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-runtime-config"
     },
@@ -234,7 +218,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-topdown-analysis"
     },
@@ -248,7 +231,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-workload-freeze"
     },
@@ -261,7 +243,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agentenv-dtlbi-pr30652"
     },
@@ -275,7 +256,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "allocation-path-optimization"
     },
@@ -289,7 +269,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "allocator-ab-trial"
     },
@@ -303,7 +282,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "alternating-ab-protocol"
     },
@@ -317,7 +295,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-architecture"
     },
@@ -331,7 +308,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-caller-context"
     },
@@ -345,7 +321,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-hotspot"
     },
@@ -359,7 +334,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-prefetch-policy"
     },
@@ -373,7 +347,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-testcase"
     },
@@ -387,7 +360,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "apply-generic-optimization"
     },
@@ -401,7 +373,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "apply-optimization"
     },
@@ -415,7 +386,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "apply-vectorization"
     },
@@ -429,7 +399,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "arm-instructions-query"
     },
@@ -443,7 +412,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "arm-spe-analysis"
     },
@@ -457,7 +425,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "arm64-gcc-pgo-tuning"
     },
@@ -470,7 +437,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-admission"
     },
@@ -483,7 +449,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-config"
     },
@@ -496,7 +461,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-troubleshooting"
     },
@@ -509,7 +473,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-verification"
     },
@@ -522,7 +485,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-workflow"
     },
@@ -536,7 +498,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "asm-optimization"
     },
@@ -550,7 +511,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "batch-drive-optimize-pipeline"
     },
@@ -563,7 +523,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-codeclash-protocol"
     },
@@ -576,7 +535,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-cpu-efficiency-variance"
     },
@@ -589,7 +547,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-gaia-protocol"
     },
@@ -602,7 +559,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-genartist-protocol"
     },
@@ -616,7 +572,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-golden-volume-replay"
     },
@@ -630,7 +585,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-multirunner-topology"
     },
@@ -643,7 +597,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-paperqa-protocol"
     },
@@ -657,7 +610,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-phase-isolation"
     },
@@ -670,7 +622,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-pinchbench-protocol"
     },
@@ -684,7 +635,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-seed-stability"
     },
@@ -698,7 +648,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-statistical-design"
     },
@@ -711,7 +660,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-swebench-protocol"
     },
@@ -724,7 +672,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-terminalbench-protocol"
     },
@@ -737,7 +684,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-toolbench-protocol"
     },
@@ -750,7 +696,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-univa-protocol"
     },
@@ -764,7 +709,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-visualization"
     },
@@ -777,7 +721,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-vitabench-protocol"
     },
@@ -790,7 +733,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-wait-variance"
     },
@@ -803,7 +745,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-webarena-protocol"
     },
@@ -816,7 +757,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-workload-variance"
     },
@@ -830,7 +770,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "binary-compile-forensics"
     },
@@ -844,7 +783,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "blocking-to-async-dispatch"
     },
@@ -858,7 +796,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "bolt-decode-offload"
     },
@@ -872,7 +809,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "branch-elimination"
     },
@@ -886,7 +822,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "brgemm-optimization"
     },
@@ -899,7 +834,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-ansible-deployment"
     },
@@ -912,7 +846,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-block-expansion"
     },
@@ -925,7 +858,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-block-storage-deployment"
     },
@@ -938,7 +870,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-build"
     },
@@ -951,7 +882,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-file-expansion"
     },
@@ -964,7 +894,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-file-storage-deployment"
     },
@@ -977,7 +906,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-install"
     },
@@ -990,7 +918,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-object-expansion"
     },
@@ -1003,7 +930,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-object-storage-deployment"
     },
@@ -1016,7 +942,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-parameter-tuning"
     },
@@ -1029,7 +954,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "clickhouse-deployment-benchmark"
     },
@@ -1043,7 +967,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "codegen-hw-capability-guard"
     },
@@ -1057,7 +980,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "codegen-interface-threading"
     },
@@ -1071,7 +993,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "codegen-openmp-integration"
     },
@@ -1085,7 +1006,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "codegen-semantic-path-split"
     },
@@ -1099,7 +1019,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "compiler-flag-tuning"
     },
@@ -1113,7 +1032,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cpu-model-whitelist-gap"
     },
@@ -1127,7 +1045,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cross-arch-regression-audit"
     },
@@ -1141,7 +1058,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cross-cpu-generation-diff"
     },
@@ -1155,7 +1071,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cross-thread-completion-handoff"
     },
@@ -1169,7 +1084,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cross-version-patch-porter"
     },
@@ -1183,7 +1097,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-agent-preconnect"
     },
@@ -1197,7 +1110,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-async-spec-write"
     },
@@ -1210,7 +1122,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-preflight"
     },
@@ -1223,7 +1134,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-prepare"
     },
@@ -1236,7 +1146,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-protocol"
     },
@@ -1249,7 +1158,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-clone-bench"
     },
@@ -1263,7 +1171,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-create-optimize"
     },
@@ -1276,7 +1183,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-density-bench"
     },
@@ -1289,7 +1195,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment"
     },
@@ -1302,7 +1207,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment-preflight"
     },
@@ -1315,7 +1219,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment-verify"
     },
@@ -1328,7 +1231,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-dirty-page-bench"
     },
@@ -1342,7 +1244,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-guest-rpc-overlap"
     },
@@ -1355,7 +1256,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-lifecycle-bench"
     },
@@ -1369,7 +1269,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-master-create-path"
     },
@@ -1383,7 +1282,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-monitor-connection-reuse"
     },
@@ -1397,7 +1295,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-origin-fsync-group-commit"
     },
@@ -1410,7 +1307,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-pause-resume-bench"
     },
@@ -1424,7 +1320,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-replica-metadata-ttl"
     },
@@ -1438,7 +1333,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-replica-query-singleflight"
     },
@@ -1452,7 +1346,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-restore-runtime-reuse"
     },
@@ -1466,7 +1359,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-restore-source-negative-cache"
     },
@@ -1479,7 +1371,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-rollback-bench"
     },
@@ -1493,7 +1384,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-origin-lookup"
     },
@@ -1507,7 +1397,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-refill-budget"
     },
@@ -1521,7 +1410,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-shadow-pool"
     },
@@ -1534,7 +1422,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-single-node-install"
     },
@@ -1547,7 +1434,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-bench"
     },
@@ -1561,7 +1447,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-binding-read"
     },
@@ -1574,7 +1459,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-create-bench"
     },
@@ -1588,7 +1472,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-spec-final-encoding"
     },
@@ -1602,7 +1485,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-template-cache-encoding"
     },
@@ -1615,7 +1497,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-template-create-bench"
     },
@@ -1629,7 +1510,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "decide-optimization"
     },
@@ -1643,7 +1523,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "decompose-tasks"
     },
@@ -1657,7 +1536,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "diskann-benchmark-baseline"
     },
@@ -1671,7 +1549,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "diskann-optimize"
     },
@@ -1685,7 +1562,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "diskann-source-analysis"
     },
@@ -1698,7 +1574,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "doris-deployment-benchmark"
     },
@@ -1712,7 +1587,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "dpdk-optimization"
     },
@@ -1726,7 +1600,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "drive-claude-optimize-pipeline"
     },
@@ -1740,7 +1613,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "evolve-skill"
     },
@@ -1754,7 +1626,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-algorithm-optimization"
     },
@@ -1768,7 +1639,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-benchmark-baseline"
     },
@@ -1782,7 +1652,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-build"
     },
@@ -1796,7 +1665,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-early-exit"
     },
@@ -1810,7 +1678,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-hnsw-optimization"
     },
@@ -1824,7 +1691,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-ivfpq-optimization"
     },
@@ -1838,7 +1704,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-ivfpqfs-optimization"
     },
@@ -1852,7 +1717,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-lut-layout"
     },
@@ -1866,7 +1730,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-memory-latency"
     },
@@ -1880,7 +1743,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-optimization-selection"
     },
@@ -1894,7 +1756,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-optimize"
     },
@@ -1908,7 +1769,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-perf-profile"
     },
@@ -1922,7 +1782,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-pq-accumulate-kernel"
     },
@@ -1936,7 +1795,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-pq-group-scan"
     },
@@ -1950,7 +1808,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-rabitq-optimization"
     },
@@ -1964,7 +1821,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-scan-loop-overhead"
     },
@@ -1978,7 +1834,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-simd-layer-port"
     },
@@ -1992,7 +1847,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-simd-optimization"
     },
@@ -2006,7 +1860,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-source-analysis"
     },
@@ -2020,7 +1873,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-sra-test"
     },
@@ -2034,7 +1886,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-turboquant-optimization"
     },
@@ -2048,7 +1899,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "fix-code"
     },
@@ -2062,7 +1912,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flamegraph-libopt"
     },
@@ -2076,7 +1925,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flamegraph-parsing"
     },
@@ -2089,7 +1937,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-native-bench-protocol"
     },
@@ -2103,7 +1950,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-native-jni-transport-tax"
     },
@@ -2117,7 +1963,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-native-stateful-operator-tuning"
     },
@@ -2130,7 +1975,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-nexmark-bench"
     },
@@ -2143,7 +1987,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-build-env-prepare"
     },
@@ -2156,7 +1999,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-build-tools-check"
     },
@@ -2169,7 +2011,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-cluster-check"
     },
@@ -2182,7 +2023,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-cluster-switch"
     },
@@ -2195,7 +2035,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-cpp-deps-check"
     },
@@ -2208,7 +2047,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-e2e-verify"
     },
@@ -2221,7 +2059,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-env-check"
     },
@@ -2234,7 +2071,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-flink-dist-check"
     },
@@ -2247,7 +2083,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-jdk-check"
     },
@@ -2260,7 +2095,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-lib-state-check"
     },
@@ -2273,7 +2107,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-agg"
     },
@@ -2286,7 +2119,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-check"
     },
@@ -2299,7 +2131,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-expr"
     },
@@ -2312,7 +2143,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-join"
     },
@@ -2325,7 +2155,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-rank"
     },
@@ -2338,7 +2167,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-performance-verify"
     },
@@ -2351,7 +2179,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-quick-verify"
     },
@@ -2364,7 +2191,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-runtime-install"
     },
@@ -2377,7 +2203,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-setup"
     },
@@ -2390,7 +2215,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-source-repos-check"
     },
@@ -2403,7 +2227,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-stack-build"
     },
@@ -2416,7 +2239,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-toolchain-check"
     },
@@ -2430,7 +2252,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "folly-future-optimization"
     },
@@ -2444,7 +2265,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "fp8-lossless-compression-selection"
     },
@@ -2458,7 +2278,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "gather-context"
     },
@@ -2472,7 +2291,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "gcov-coverage-analysis"
     },
@@ -2486,7 +2304,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "gemm-abi-std-testing"
     },
@@ -2500,7 +2317,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "generic-timer-optimization"
     },
@@ -2514,7 +2330,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "git-track-changes"
     },
@@ -2527,7 +2342,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-cacheline-optimization"
     },
@@ -2541,7 +2355,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-gc-bottleneck-diagnosis"
     },
@@ -2555,7 +2368,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-pprof-analysis"
     },
@@ -2569,7 +2381,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-protobuf-fixed-slice-bulk-copy"
     },
@@ -2582,7 +2393,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-runtime-patch-build"
     },
@@ -2595,7 +2405,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-runtime-tuning"
     },
@@ -2608,7 +2417,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-syncpool-optimization"
     },
@@ -2622,7 +2430,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "graph-server-flamegraph"
     },
@@ -2636,7 +2443,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "graph-store-readpath-patch"
     },
@@ -2650,7 +2456,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "hashmap-optimization"
     },
@@ -2664,7 +2469,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "hot-library-version-gap"
     },
@@ -2678,7 +2482,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "hot-path-overhead-elimination"
     },
@@ -2692,7 +2495,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "incremental-e2e-validation"
     },
@@ -2706,7 +2508,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "interactive-optimizer"
     },
@@ -2720,7 +2521,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "interface-microbench-suite"
     },
@@ -2733,7 +2533,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kafka-deployment-benchmark"
     },
@@ -2747,7 +2546,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kernel-business-performance-validation"
     },
@@ -2761,7 +2559,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kernel-paired-benchmark"
     },
@@ -2774,7 +2571,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-allocation-hotspot-tuning"
     },
@@ -2787,7 +2583,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-hot-path-analysis"
     },
@@ -2800,7 +2595,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-profiling"
     },
@@ -2813,7 +2607,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-thrift-codec-selection"
     },
@@ -2826,7 +2619,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-transport-protocol-selection"
     },
@@ -2839,7 +2631,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-transport-tuning"
     },
@@ -2852,7 +2643,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-troubleshooting"
     },
@@ -2865,7 +2655,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-version-upgrade-audit"
     },
@@ -2878,7 +2667,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kml-fft-tuning"
     },
@@ -2889,7 +2677,6 @@
       "platforms": [
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-4plus1-architecture"
     },
@@ -2900,7 +2687,6 @@
       "platforms": [
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-ai-host-insight"
     },
@@ -2913,7 +2699,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-app-tuner"
     },
@@ -2924,7 +2709,6 @@
       "platforms": [
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-cannlab-webide"
     },
@@ -2938,7 +2722,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-code-optimizer"
     },
@@ -2952,7 +2735,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-code-optimizer-workflow"
     },
@@ -2966,7 +2748,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-eat-task-prepare"
     },
@@ -2977,7 +2758,6 @@
       "platforms": [
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-excalidraw-diagrams"
     },
@@ -2991,7 +2771,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-isa-l-crc32-optimization"
     },
@@ -3005,7 +2784,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-isa-l-gzip-inflate-optimization"
     },
@@ -3016,7 +2794,6 @@
       "platforms": [
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-milestone-gantt"
     },
@@ -3030,7 +2807,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-pr-maintainer"
     },
@@ -3043,7 +2819,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-profiling-advisor"
     },
@@ -3056,7 +2831,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-ray-data-performance-analysis"
     },
@@ -3069,7 +2843,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-ray-imagenet-setup"
     },
@@ -3081,7 +2854,6 @@
         "claude",
         "opencode"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-skill-quality-review"
     },
@@ -3094,7 +2866,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-training-inference-host-insights"
     },
@@ -3107,7 +2878,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-agentenv-tuning"
     },
@@ -3120,7 +2890,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-arthas"
     },
@@ -3133,7 +2902,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-hccn"
     },
@@ -3146,7 +2914,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-pd-env"
     },
@@ -3159,7 +2926,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling"
     },
@@ -3172,7 +2938,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-aicpu-bottleneck"
     },
@@ -3185,7 +2950,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-analysis"
     },
@@ -3198,7 +2962,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-analysis-nostack"
     },
@@ -3211,7 +2974,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-blank-free"
     },
@@ -3224,7 +2986,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-comm-bottleneck"
     },
@@ -3237,7 +2998,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare"
     },
@@ -3250,7 +3010,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-bubble"
     },
@@ -3263,7 +3022,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-dequeue"
     },
@@ -3276,7 +3034,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-enqueue"
     },
@@ -3289,7 +3046,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-free"
     },
@@ -3302,7 +3058,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-fusion"
     },
@@ -3315,7 +3070,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-h2d-d2h"
     },
@@ -3328,7 +3082,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-hub"
     },
@@ -3341,7 +3094,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-opstats"
     },
@@ -3354,7 +3106,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-stack"
     },
@@ -3367,7 +3118,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-steps"
     },
@@ -3380,7 +3130,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-dispatch-bottleneck"
     },
@@ -3393,7 +3142,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-breakdown"
     },
@@ -3406,7 +3154,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-classify"
     },
@@ -3419,7 +3166,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-function-behavior"
     },
@@ -3432,7 +3178,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-host-stack"
     },
@@ -3445,7 +3190,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-next-op"
     },
@@ -3458,7 +3202,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-prev-op"
     },
@@ -3471,7 +3214,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-window-stats"
     },
@@ -3484,7 +3226,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-windows"
     },
@@ -3497,7 +3238,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-h2d-bottleneck"
     },
@@ -3510,7 +3250,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-host-dispatch"
     },
@@ -3523,7 +3262,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-prefill-decode"
     },
@@ -3536,7 +3274,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-step-split"
     },
@@ -3549,7 +3286,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-stream"
     },
@@ -3562,7 +3298,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-timeline-align"
     },
@@ -3575,7 +3310,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-smi"
     },
@@ -3588,7 +3322,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-bios-collector"
     },
@@ -3601,7 +3334,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-cannlab-env"
     },
@@ -3614,7 +3346,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-clickhouse-benchmark"
     },
@@ -3627,7 +3358,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-clickhouse-environment-check"
     },
@@ -3640,7 +3370,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-cpuoffload-analyzer"
     },
@@ -3653,7 +3382,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-cpuoffload-collector"
     },
@@ -3666,7 +3394,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-devkit"
     },
@@ -3679,7 +3406,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-doris-benchmark"
     },
@@ -3692,7 +3418,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-doris-environment-check"
     },
@@ -3705,7 +3430,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dpdk-tuning"
     },
@@ -3718,7 +3442,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dplb-optimization"
     },
@@ -3731,7 +3454,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dplb-optimization-install"
     },
@@ -3744,7 +3466,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dplb-profiler"
     },
@@ -3757,7 +3478,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dplb-report"
     },
@@ -3770,7 +3490,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-biolatency"
     },
@@ -3783,7 +3502,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-execsnoop"
     },
@@ -3796,7 +3514,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-funclatency"
     },
@@ -3809,7 +3526,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-memleak"
     },
@@ -3822,7 +3538,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-offcpu"
     },
@@ -3835,7 +3550,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-opensnoop"
     },
@@ -3848,7 +3562,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-runqlat"
     },
@@ -3861,7 +3574,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-syscount"
     },
@@ -3874,7 +3586,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-tcplatecy"
     },
@@ -3887,7 +3598,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-env-collect"
     },
@@ -3900,7 +3610,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-jvmjit"
     },
@@ -3913,7 +3622,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kafka-benchmark"
     },
@@ -3926,7 +3634,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kafka-environment-check"
     },
@@ -3939,7 +3646,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kperf-topdown-capture"
     },
@@ -3952,7 +3658,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-bench-matrix"
     },
@@ -3965,7 +3670,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-concurrency-analyzer"
     },
@@ -3978,7 +3682,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-crosscheck-analyzer"
     },
@@ -3991,7 +3694,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-engine-log-collect"
     },
@@ -4004,7 +3706,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-packet-size-analyzer"
     },
@@ -4017,7 +3718,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-rate-profile-analyzer"
     },
@@ -4030,7 +3730,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-report-builder"
     },
@@ -4043,7 +3742,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-roce-counter-poll"
     },
@@ -4056,7 +3754,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-structure-analyzer"
     },
@@ -4069,7 +3766,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-mooncake-instrumentation"
     },
@@ -4082,7 +3778,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-mooncake-log-trace"
     },
@@ -4095,7 +3790,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-network-collector"
     },
@@ -4108,7 +3802,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-nmon"
     },
@@ -4121,7 +3814,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-node-profiler"
     },
@@ -4134,7 +3826,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-openeuler-agentenv"
     },
@@ -4147,7 +3838,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-openeuler-swegym-image-rebuilding"
     },
@@ -4160,7 +3850,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-os-collector"
     },
@@ -4173,7 +3862,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-perf-collect"
     },
@@ -4186,7 +3874,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-perf-report"
     },
@@ -4199,7 +3886,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-proc-collector"
     },
@@ -4212,7 +3898,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-prompt-capture"
     },
@@ -4225,7 +3910,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-py-spy"
     },
@@ -4238,7 +3922,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-pypto-deploy"
     },
@@ -4251,7 +3934,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-pypto-monitor"
     },
@@ -4264,7 +3946,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-pypto-monitor-viz"
     },
@@ -4277,7 +3958,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-pypto-sim-deploy"
     },
@@ -4290,7 +3970,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ray-data-benchmark"
     },
@@ -4303,7 +3982,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ray-data-environment-check"
     },
@@ -4316,7 +3994,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ray-imagenet-benchmark"
     },
@@ -4329,7 +4006,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ray-imagenet-environment-check"
     },
@@ -4342,7 +4018,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-shell-format-quality-checker"
     },
@@ -4355,7 +4030,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-thread-affinity-analyzer"
     },
@@ -4368,7 +4042,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-thread-affinity-collector"
     },
@@ -4381,7 +4054,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-torchtitan-deploy"
     },
@@ -4394,7 +4066,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-check"
     },
@@ -4407,7 +4078,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-analysis"
     },
@@ -4420,7 +4090,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-collector"
     },
@@ -4433,7 +4102,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-trace"
     },
@@ -4446,7 +4114,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-optimization"
     },
@@ -4459,7 +4126,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-optimization-verify"
     },
@@ -4472,7 +4138,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-report"
     },
@@ -4485,7 +4150,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-train-mem-affinity"
     },
@@ -4498,7 +4162,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ascend-ttft-instrumentation"
     },
@@ -4511,7 +4174,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-kernel-analysis"
     },
@@ -4524,7 +4186,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-cann"
     },
@@ -4537,7 +4198,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-env-src"
     },
@@ -4550,7 +4210,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-pyvenv"
     },
@@ -4563,7 +4222,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-src-analysis"
     },
@@ -4576,7 +4234,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-step-insn-mix"
     },
@@ -4589,7 +4246,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-thread-hotspots"
     },
@@ -4602,7 +4258,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft"
     },
@@ -4615,7 +4270,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-collect"
     },
@@ -4628,7 +4282,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-instrumentation"
     },
@@ -4641,7 +4294,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-report"
     },
@@ -4654,7 +4306,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-workflow"
     },
@@ -4665,7 +4316,6 @@
       "platforms": [
         "opencode"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-knowledge"
     },
@@ -4679,7 +4329,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-llama-cpp-tuning"
     },
@@ -4693,7 +4342,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-microarch"
     },
@@ -4707,7 +4355,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-pmu-event-remap"
     },
@@ -4720,7 +4367,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-precision-optimization"
     },
@@ -4733,7 +4379,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-architecture"
     },
@@ -4746,7 +4391,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-build-deployment"
     },
@@ -4759,7 +4403,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-hotspot-analysis"
     },
@@ -4772,7 +4415,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-performance-optimization"
     },
@@ -4785,7 +4427,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-test-verification"
     },
@@ -4799,7 +4440,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "lance-bp-neon-optimize"
     },
@@ -4813,7 +4453,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "lance-rle-sve-optimize"
     },
@@ -4827,7 +4466,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "libco-aarch64-context-switch"
     },
@@ -4841,7 +4479,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "libco-schedule-tier-optimization"
     },
@@ -4855,7 +4492,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "libco-stack-copy-optimization"
     },
@@ -4869,7 +4505,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "link-mode-layout-sensitivity"
     },
@@ -4883,7 +4518,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "llm-cache-canonicalization"
     },
@@ -4897,7 +4531,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "llm-call-replay-cache"
     },
@@ -4911,7 +4544,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "llvm-mca-analysis"
     },
@@ -4925,7 +4557,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "llvm-mca-visualize"
     },
@@ -4939,7 +4570,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "locomo-benchmark-replay"
     },
@@ -4953,7 +4583,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "loop-unrolling"
     },
@@ -4966,7 +4595,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "lustre-deployment"
     },
@@ -4980,7 +4608,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "lz4-hash-candidate-optimization"
     },
@@ -4993,7 +4620,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-architecture"
     },
@@ -5006,7 +4632,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-build-deployment"
     },
@@ -5019,7 +4644,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-hotspot-analysis"
     },
@@ -5032,7 +4656,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-performance-optimization"
     },
@@ -5045,7 +4668,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-test-verification"
     },
@@ -5059,7 +4681,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mem0-flatidx-scalar-index"
     },
@@ -5073,7 +4694,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mem0-schema-aware-seed-insert"
     },
@@ -5087,7 +4707,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "memory-access-optimization"
     },
@@ -5099,7 +4718,6 @@
         "claude",
         "opencode"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "memoryhub"
     },
@@ -5112,7 +4730,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "microservice-ab-testing"
     },
@@ -5126,7 +4743,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "milvus-go-alloc-reduction"
     },
@@ -5140,7 +4756,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "milvus-offline-build-packaging"
     },
@@ -5154,7 +4769,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "milvus-sve-hnsw-kernel"
     },
@@ -5167,7 +4781,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "model-precision-analysis"
     },
@@ -5181,7 +4794,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "multimedia-code-optimizer"
     },
@@ -5194,7 +4806,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-app-config-optimization"
     },
@@ -5207,7 +4818,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-architecture"
     },
@@ -5220,7 +4830,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-build-deployment"
     },
@@ -5233,7 +4842,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-container-deployment"
     },
@@ -5246,7 +4854,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-hotspot-analysis"
     },
@@ -5259,7 +4866,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-os-optimization"
     },
@@ -5272,7 +4878,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-performance-optimization"
     },
@@ -5285,7 +4890,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-source-optimization"
     },
@@ -5298,7 +4902,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-test-verification"
     },
@@ -5311,7 +4914,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-vm-deployment"
     },
@@ -5324,7 +4926,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-architecture"
     },
@@ -5337,7 +4938,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-build-deployment"
     },
@@ -5350,7 +4950,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-hotspot-analysis"
     },
@@ -5363,7 +4962,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-performance-optimization"
     },
@@ -5376,7 +4974,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-test-verification"
     },
@@ -5389,7 +4986,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-baseline-setup"
     },
@@ -5402,7 +4998,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-bottleneck-analysis"
     },
@@ -5415,7 +5010,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-conf-tuning"
     },
@@ -5428,7 +5022,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-env-tuning"
     },
@@ -5441,7 +5034,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-kunpeng-tuning"
     },
@@ -5454,7 +5046,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-architecture"
     },
@@ -5467,7 +5058,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-build-deployment"
     },
@@ -5480,7 +5070,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-hotspot-analysis"
     },
@@ -5493,7 +5082,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-performance-optimization"
     },
@@ -5506,7 +5094,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-test-verification"
     },
@@ -5519,7 +5106,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openviking-deploy"
     },
@@ -5533,7 +5119,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openviking-sve-optimization"
     },
@@ -5546,7 +5131,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openwiki-sync"
     },
@@ -5560,7 +5144,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openzl-bench-protocol"
     },
@@ -5574,7 +5157,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openzl-compression-tuning"
     },
@@ -5588,7 +5170,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "operation-fusion"
     },
@@ -5602,7 +5183,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "operator-cache-prepack"
     },
@@ -5616,7 +5196,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "operator-stage-profiling"
     },
@@ -5630,7 +5209,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-acceptance-gate"
     },
@@ -5644,7 +5222,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-anti-fake-speedup"
     },
@@ -5658,7 +5235,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-bottleneck-migration"
     },
@@ -5672,7 +5248,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-bottleneck-mining"
     },
@@ -5686,7 +5261,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-candidate-falsification"
     },
@@ -5700,7 +5274,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-clean-attribution"
     },
@@ -5714,7 +5287,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-experiment-spec"
     },
@@ -5728,7 +5300,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-instruction-attribution"
     },
@@ -5742,7 +5313,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-measurement-infra"
     },
@@ -5756,7 +5326,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-minimal-implementation"
     },
@@ -5770,7 +5339,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-onboarding-and-baseline"
     },
@@ -5784,7 +5352,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-quantify-and-decide"
     },
@@ -5798,7 +5365,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-traceability-and-reverify"
     },
@@ -5812,7 +5378,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ort-build-test"
     },
@@ -5826,7 +5391,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ort-kdnn-attention-opt"
     },
@@ -5840,7 +5404,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "parallel-accumulator"
     },
@@ -5854,7 +5417,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "parallel-unique-pytorch"
     },
@@ -5868,7 +5430,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "parse-intent"
     },
@@ -5882,7 +5443,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "perf-attach-window-isolation"
     },
@@ -5896,7 +5456,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "perf-optimization-report"
     },
@@ -5909,7 +5468,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-architecture"
     },
@@ -5922,7 +5480,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-build-deployment"
     },
@@ -5935,7 +5492,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-hotspot-analysis"
     },
@@ -5948,7 +5504,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-performance-optimization"
     },
@@ -5961,7 +5516,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-test-verification"
     },
@@ -5974,7 +5528,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-architecture"
     },
@@ -5987,7 +5540,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-build-deployment"
     },
@@ -6000,7 +5552,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-hotspot-analysis"
     },
@@ -6013,7 +5564,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-performance-optimization"
     },
@@ -6026,7 +5576,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-test-verification"
     },
@@ -6039,7 +5588,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgvector-deploy"
     },
@@ -6053,7 +5601,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgvector-optimize"
     },
@@ -6067,7 +5614,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "precision-transform"
     },
@@ -6081,7 +5627,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "prefetch-optimization"
     },
@@ -6095,7 +5640,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "prepare-project"
     },
@@ -6109,7 +5653,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "protobuf-optimization"
     },
@@ -6123,7 +5666,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pytorch-compile-analysis"
     },
@@ -6137,7 +5679,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pytorch-kdnn-compile"
     },
@@ -6151,7 +5692,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pytorch-kdnn-dispatch"
     },
@@ -6165,7 +5705,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pytorch-operator-accuracy"
     },
@@ -6178,7 +5717,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "redis-deploy"
     },
@@ -6191,7 +5729,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "redis-optimize"
     },
@@ -6205,7 +5742,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "register-pressure-analysis"
     },
@@ -6219,7 +5755,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "remote-runner"
     },
@@ -6232,7 +5767,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-arch"
     },
@@ -6245,7 +5779,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-class"
     },
@@ -6258,7 +5791,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-dataflow"
     },
@@ -6271,7 +5803,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-process"
     },
@@ -6284,7 +5815,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-sequence"
     },
@@ -6297,7 +5827,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-tree"
     },
@@ -6310,7 +5839,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-view-engine"
     },
@@ -6323,7 +5851,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-view-render"
     },
@@ -6336,7 +5863,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-view-skills"
     },
@@ -6349,7 +5875,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-view-verify"
     },
@@ -6362,7 +5887,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-bottleneck-analysis"
     },
@@ -6375,7 +5899,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-crc-optimization"
     },
@@ -6388,7 +5911,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-deploy-baseline"
     },
@@ -6401,7 +5923,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-perf-diagnostics"
     },
@@ -6414,7 +5935,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-tcmalloc-optimization"
     },
@@ -6427,7 +5947,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-test-baseline"
     },
@@ -6440,7 +5959,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-workflow-baseline"
     },
@@ -6454,7 +5972,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rpc-request-batching"
     },
@@ -6468,7 +5985,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rust-compiler-tuning"
     },
@@ -6481,7 +5997,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-bench-flame"
     },
@@ -6494,7 +6009,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-bench-topdown"
     },
@@ -6507,7 +6021,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-dirty-page-timeline-profile"
     },
@@ -6520,7 +6033,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-profile-evidence-collect"
     },
@@ -6533,7 +6045,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-profile-report"
     },
@@ -6546,7 +6057,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-rollback-timeline-profile"
     },
@@ -6559,7 +6069,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-stage-latency-analyze"
     },
@@ -6572,7 +6081,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-timeline-profile"
     },
@@ -6585,7 +6093,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-timeline-svg-render"
     },
@@ -6599,7 +6106,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "scalar-vector-hybrid"
     },
@@ -6613,7 +6119,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "simdjson-optimization"
     },
@@ -6627,7 +6132,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sme-small-m-fused-read"
     },
@@ -6640,7 +6144,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sonic-go-pool-optimization"
     },
@@ -6654,7 +6157,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "source-transform-autovec"
     },
@@ -6668,7 +6170,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "spe-event-aggregation"
     },
@@ -6682,7 +6183,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "special-case-optimization"
     },
@@ -6696,7 +6196,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-hash-join-fast-path"
     },
@@ -6710,7 +6209,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-join-string-materialization"
     },
@@ -6724,7 +6222,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q51-cumulative-window"
     },
@@ -6738,7 +6235,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q51-daily-preaggregation"
     },
@@ -6752,7 +6248,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q51-final-topn"
     },
@@ -6766,7 +6261,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q51-full-outer-alignment"
     },
@@ -6780,7 +6274,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q72-bloom-partition-binding"
     },
@@ -6794,7 +6287,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q72-join-filter-bitmask"
     },
@@ -6808,7 +6300,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q72-join-quantity-pruning"
     },
@@ -6822,7 +6313,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q72-parquet-split-pruning"
     },
@@ -6836,7 +6326,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-rollup-reuse"
     },
@@ -6850,7 +6339,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-runtime-filter-pushdown"
     },
@@ -6864,7 +6352,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-shuffle-fixed-width-copy"
     },
@@ -6878,7 +6365,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-shuffle-string-codec"
     },
@@ -6892,7 +6378,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-shuffle-string-reconstruction"
     },
@@ -6906,7 +6391,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sra-dag-tuning"
     },
@@ -6920,7 +6404,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sra-scenario-analysis"
     },
@@ -6934,7 +6417,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "temporal-hydration-offload"
     },
@@ -6948,7 +6430,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-benchmark"
     },
@@ -6962,7 +6443,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-env-verify"
     },
@@ -6976,7 +6456,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-graph-optimize"
     },
@@ -6990,7 +6469,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-inference-opt"
     },
@@ -7004,7 +6482,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-inference-optimizer"
     },
@@ -7018,7 +6495,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-kernel-optimize"
     },
@@ -7032,7 +6508,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-profile-collector"
     },
@@ -7046,7 +6521,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-result-verify"
     },
@@ -7059,7 +6533,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "topdown-analysis-advisor"
     },
@@ -7072,7 +6545,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "topdown-quality-diagnosis"
     },
@@ -7086,7 +6558,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tuner-degenerate-axis"
     },
@@ -7100,7 +6571,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "unix-domain-socket-migration"
     },
@@ -7114,7 +6584,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "use-analysis"
     },
@@ -7128,7 +6597,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "utf8-validation-neon"
     },
@@ -7142,7 +6610,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "variant-build-safety"
     },
@@ -7156,7 +6623,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vector-db-optimization-migration"
     },
@@ -7170,7 +6636,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vector-experiment-methodology"
     },
@@ -7184,7 +6649,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vector-search-optimize"
     },
@@ -7198,7 +6662,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vector-ut-st-validation"
     },
@@ -7211,7 +6674,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vectordbbench-deploy"
     },
@@ -7225,7 +6687,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "verify-optimization"
     },
@@ -7238,7 +6699,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-analysis"
     },
@@ -7251,7 +6711,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-benefit-analysis"
     },
@@ -7264,7 +6723,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-deploy-validate"
     },
@@ -7277,7 +6735,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-optimization"
     },
@@ -7290,7 +6747,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-parameter-analysis"
     },
@@ -7303,7 +6759,6 @@
         "opencode",
         "codex"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-fastokens-segment-cache-migration"
     },
@@ -7317,7 +6772,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vsag-rabitq-optimization"
     },
@@ -7331,7 +6785,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "zipnn-bench-protocol"
     },
@@ -7345,7 +6798,6 @@
         "codex",
         "dsh"
       ],
-      "visibility": "public",
       "requires": [],
       "frontmatter_name": "zipnn-compression-optimization"
     }

@@ -128,7 +128,8 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 1, proc.stderr)
             self.assertIn("stale", proc.stderr)
         finally:
-            target.write_text(original, encoding="utf-8", newline="\n")
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(original)
 
     def test_manifest_parser_handles_block_lists(self):
         """The schema example writes requires: as a block list; the parser must
@@ -144,6 +145,48 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(data["platforms"], ["claude", "opencode"])
         self.assertNotIn("supervisor", data)
         sample.unlink()
+
+    def test_manifest_parser_maps_yaml_null_to_none(self):
+        """The schema example writes `parent: null`; it must not become the
+        string "null", which the validator would then treat as a skill id."""
+        sample = REPO / ".test-tmp" / "skill.yaml"
+        sample.parent.mkdir(exist_ok=True)
+        sample.write_text("id: x\nparent: null\nvisibility: ~\npackage: \"pkg\"\n", encoding="utf-8")
+        data = build_catalog.top_level_yaml(sample)
+        self.assertIsNone(data["parent"])
+        self.assertIsNone(data["visibility"])
+        self.assertEqual(data["package"], "pkg")
+        sample.unlink()
+
+    def test_generator_does_not_invent_visibility(self):
+        """A skill without skill.yaml must not get a synthesized visibility;
+        otherwise the validator cannot report the field as missing."""
+        for skill in build_catalog.build()["skills"]["skills"]:
+            src = REPO / skill["source"]
+            if not (src / "skill.yaml").is_file():
+                self.assertNotIn("visibility", skill, skill["id"])
+
+    def test_validator_detects_hand_edited_catalog(self):
+        """Editing catalog/skills.json by hand to add a governance field that
+        skill.yaml does not declare must be reported (R6)."""
+        import tools.validate_catalog as validator  # noqa: F401  (import check only)
+        target = CATALOG / "skills.json"
+        original = target.read_text(encoding="utf-8")
+        try:
+            # rocksdb-bottleneck-analysis has a skill.yaml without `type`
+            edited = original.replace(
+                '"id": "rocksdb-bottleneck-analysis",',
+                '"id": "rocksdb-bottleneck-analysis",\n      "type": "tool",', 1)
+            self.assertNotEqual(edited, original)
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(edited)
+            proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py"), "--strict"],
+                                  capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("[R6] rocksdb-bottleneck-analysis: type is set in catalog but not declared in skill.yaml", proc.stdout)
+        finally:
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(original)
 
 
 if __name__ == "__main__":

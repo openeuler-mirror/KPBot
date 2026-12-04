@@ -9,12 +9,18 @@ hand-edited: rerun this script after adding, moving or removing a skill.
     python3 tools/build_catalog.py            # rewrite catalog/*.json
     python3 tools/build_catalog.py --check    # exit 1 if the files are stale
 
-Discovery mirrors the installers today (install.sh list_skills,
-install.ps1 Get-SkillDirectories, adapters/dsh/catalog.mjs skillDirectories):
-a directory holding SKILL.md is a skill; a directory holding DOMAIN.md is a
-group that is searched recursively (<= 4 levels); anything else is internal to
-a skill and is not a catalog entry. Overlays under Plugins/*/opencode and
-Plugins/*/dsh are platform copies and are not catalog entries either.
+Discovery mirrors the primary installers (install.sh list_skills and
+install.ps1 Get-SkillDirectories): a directory holding SKILL.md is a skill; a
+directory holding DOMAIN.md is a group that is searched recursively (<= 4
+levels); anything else is internal to a skill and is not a catalog entry.
+Overlays under Plugins/*/opencode and Plugins/*/dsh are platform copies and
+are not catalog entries either.
+
+adapters/dsh/catalog.mjs is slightly more permissive: it also descends into a
+legacy group that has member skills but no DOMAIN.md. The catalog deliberately
+follows the stricter rule, because a group without DOMAIN.md is exactly the
+case that made the oceanbase-optimize skills uninstallable (!578). The DSH
+behaviour is reconciled when the installers are switched to read the catalog.
 
 Per-skill governance fields (type, domain, layer, visibility, parent,
 requires, platforms, package) come from the skill's own skill.yaml when
@@ -59,6 +65,15 @@ def skill_id_from_frontmatter(skill_md):
     return match.group(1).strip().strip("\"'")
 
 
+_NESTED = object()  # marks a key whose value is a nested mapping we do not parse
+
+
+def _scalar(text):
+    """Strip quotes; map YAML null spellings to None."""
+    value = text.strip().strip("\"'")
+    return None if value.lower() in ("null", "~", "") else value
+
+
 def top_level_yaml(skill_yaml):
     """Return the top-level fields of a small YAML file.
 
@@ -89,27 +104,29 @@ def top_level_yaml(skill_yaml):
             value = value.strip()
             key = key.strip()
             if not value:
-                # could open a block list or a nested mapping; decided by the next line
-                data[key] = None
+                # Could open a block list, a nested mapping, or be an explicit
+                # empty value. Use a sentinel so an explicit null survives the
+                # final cleanup while a nested mapping's placeholder is removed.
+                data[key] = _NESTED
                 current_key = key
                 continue
             if value.startswith("[") and value.endswith("]"):
-                data[key] = [v.strip().strip("\"'") for v in value[1:-1].split(",") if v.strip()]
+                data[key] = [_scalar(v) for v in value[1:-1].split(",") if v.strip()]
             else:
-                data[key] = value.strip("\"'")
+                data[key] = _scalar(value)
             continue
         # indented line: only a block-list item belongs to a top-level key we track
         if current_key is not None and stripped.startswith("- "):
-            if data[current_key] is None:
+            if data[current_key] is _NESTED:
                 data[current_key] = []
             if isinstance(data[current_key], list):
-                data[current_key].append(stripped[2:].strip().strip("\"'"))
+                data[current_key].append(_scalar(stripped[2:]))
         else:
-            # a nested mapping under this key: the key is not a top-level list/scalar
-            if current_key is not None and data[current_key] is None:
+            # a nested mapping under this key: drop the placeholder
+            if current_key is not None and data[current_key] is _NESTED:
                 del data[current_key]
                 current_key = None
-    return {k: v for k, v in data.items() if v is not None}
+    return {k: v for k, v in data.items() if v is not _NESTED}
 
 
 def plugin_manifests():
@@ -179,7 +196,7 @@ def build():
                 "type": manifest.get("type"),
                 "domain": manifest.get("domain"),
                 "layer": manifest.get("layer"),
-                "visibility": manifest.get("visibility", "public" if "parent" not in manifest and "subskills" not in skill_dir.parts and "skills" not in skill_dir.relative_to(skills_root).parts[:-1] else None),
+                "visibility": manifest.get("visibility"),
                 "parent": manifest.get("parent"),
                 "requires": manifest.get("requires") if isinstance(manifest.get("requires"), list) else (
                     [s.strip() for s in manifest["requires"].split(",")] if isinstance(manifest.get("requires"), str) else []),
@@ -226,7 +243,9 @@ def main(argv=None):
         if args.check:
             stale.append(target.relative_to(REPO).as_posix())
             continue
-        target.write_text(new, encoding="utf-8", newline="\n")
+        # Path.write_text(newline=) needs Python 3.10; the repo supports 3.8.
+        with open(target, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(new)
         print("wrote: " + target.relative_to(REPO).as_posix())
     if stale:
         print("stale (rerun tools/build_catalog.py): " + ", ".join(stale), file=sys.stderr)
