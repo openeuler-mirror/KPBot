@@ -335,6 +335,37 @@ step "[0/4] Checking items to be installed..."
 # Collect skills from all plugins supported by the target tool (including nested packages)
 SKILL_COUNT=0
 SKILLS_TO_INSTALL=""
+
+# --- Catalog-first selection (docs/repo-structure.md section 1.1) ---
+# catalog/skills.json + catalog/packages.json are the single source of truth for
+# which skills exist and which platforms they support. When they are usable, the
+# install set comes from tools/catalog_select.py; otherwise fall back to the
+# legacy per-plugin walk below and say so, so a missing catalog never blocks an
+# install. Output: <id>\t<source>\t<package_dir>\t<package>\t<plugin_root>.
+CATALOG_ROWS=""
+if [ -f "$PLUGIN_ROOT/catalog/skills.json" ] && [ -f "$PLUGIN_ROOT/catalog/packages.json" ]; then
+    if CATALOG_ROWS="$("${PYTHON_BIN}" "$PLUGIN_ROOT/tools/catalog_select.py" "$TOOL" 2>/dev/null)"; then
+        : # usable
+    else
+        warn "catalog unusable for $TOOL; falling back to legacy plugin discovery"
+        CATALOG_ROWS=""
+    fi
+fi
+if [ -n "$CATALOG_ROWS" ]; then
+    SKILL_SOURCE=""
+    SKILL_PACKAGE_DIR=""
+    while IFS=$'\t' read -r name src pkgdir pkg plugin; do
+        [ -n "$name" ] || continue
+        case " $SKILLS_TO_INSTALL " in
+            *" $name "*) continue ;;
+        esac
+        SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $name"
+        SKILL_COUNT=$((SKILL_COUNT + 1))
+        src="$(python_path "$src")"
+        pkgdir="$(python_path "$pkgdir")"
+        SKILL_SOURCE="${SKILL_SOURCE:+$SKILL_SOURCE$'\n'}$name=$src;$pkgdir"
+    done <<< "$CATALOG_ROWS"
+else
 for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
     [ -d "$plugin_dir" ] || continue
     # Skip plugins that do not declare support for the target tool
@@ -369,6 +400,7 @@ for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
         done
     done < <(list_skills "$skill_src")
 done
+fi
 
 echo ""
 echo -e "${BOLD}以下内容将被安装/替换：${NC}"
@@ -470,6 +502,17 @@ for name in $CLEAN_LIST; do
 done
 
 # 基底：拷贝目标工具支持的 plugins 的 skills（claude 格式）
+if [ -n "$CATALOG_ROWS" ]; then
+    # catalog path: Step 0 recorded <name>=<src>;<package_dir> per skill
+    while IFS= read -r line; do
+        [ -n "$line" ] || continue
+        name="${line%%=*}"
+        rest="${line#*=}"
+        src="${rest%%;*}"
+        rm -rf "${CONFIG_ROOT:?}/skills/$name"
+        cp -r "$src" "$CONFIG_ROOT/skills/$name"
+    done <<< "$SKILL_SOURCE"
+else
 for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
     [ -d "$plugin_dir" ] || continue
     if ! plugin_supports_tool "$plugin_dir"; then
@@ -483,6 +526,7 @@ for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
         cp -r "$skill_src_path" "$CONFIG_ROOT/skills/$name"
     done < <(list_skills "$skill_src")
 done
+fi
 skill_count=$(ls -d "$CONFIG_ROOT/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
 
 if [ "$TOOL" = "opencode" ]; then

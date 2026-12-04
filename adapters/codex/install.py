@@ -174,7 +174,37 @@ def plugin_manifests(directory):
             yield from plugin_manifests(child)
 
 
+def discover_skills_from_catalog(repository):
+    """Select skills via catalog/*.json (tools/catalog_select.py).
+
+    Returns the same {name: (skill_dir, package_dir, plugin_dir)} shape as the
+    legacy discovery, or None when the catalog is missing/unusable so the
+    caller can fall back.
+    """
+    try:
+        sys.path.insert(0, str(repository / "tools"))
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("catalog_select", repository / "tools" / "catalog_select.py")
+        if spec is None or spec.loader is None:
+            return None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        rows = module.load("codex", repository)
+    except Exception:
+        return None
+    result = {}
+    for sid, source, package_dir, package_name, plugin_dir in rows:
+        name, _, _ = skill_document(source / "SKILL.md")
+        if name in result:
+            raise ValueError("Duplicate Codex skill name: " + name)
+        result[name] = (source, package_dir, plugin_dir)
+    return result
+
+
 def discover_skills(repository):
+    selected = discover_skills_from_catalog(repository)
+    if selected is not None:
+        return selected
     catalog = {}
     for metadata in plugin_manifests(repository / "Plugins"):
         plugin = metadata.parent.parent
