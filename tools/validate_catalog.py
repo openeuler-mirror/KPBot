@@ -105,6 +105,14 @@ def main(argv=None):
         manifest_path = src / "skill.yaml"
         if not manifest_path.is_file():
             (rep.error if args.strict else rep.warn)("R5", f"{sid}: no skill.yaml")
+            # Without a skill.yaml the generator falls back to plugin.json for
+            # package/platforms, so the catalog must still carry the enclosing
+            # package's values; anything else is a hand edit.
+            expected_pkg = s.get("source", "").split("/")[1] if s.get("source") else None
+            pkg_source = (packages.get(s.get("package")) or {}).get("source", "").strip("/")
+            if pkg_source and not s["source"].startswith(pkg_source + "/"):
+                (rep.error if args.strict else rep.warn)(
+                    "R6", f"{sid}: package={s.get('package')!r} but source {s['source']} is not under {pkg_source}/")
         else:
             # R6: the catalog entry must agree with skill.yaml field by field,
             # otherwise a hand-edited catalog can hide a missing governance field.

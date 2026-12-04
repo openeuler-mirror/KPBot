@@ -188,6 +188,29 @@ class CatalogTests(unittest.TestCase):
             with open(target, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(original)
 
+    def test_r6_ignores_fallback_fields_but_compares_declared_ones(self):
+        """package/platforms are derived from plugin.json when skill.yaml does
+        not declare them, so that direction is not drift (R5 owns their
+        validity). When skill.yaml declares them, a mismatch is drift."""
+        proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py")],
+                              capture_output=True, text=True)
+        # the 8 pilot manifests do not declare package; that must not be R6
+        self.assertNotIn("[R6]", proc.stdout)
+        target = CATALOG / "skills.json"
+        original = target.read_text(encoding="utf-8")
+        try:
+            edited = original.replace('"package": "app-tuner"', '"package": "code-optimizer"', 1)
+            self.assertNotEqual(edited, original, "fixture replacement did not match")
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(edited)
+            proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py")],
+                                  capture_output=True, text=True)
+            self.assertIn("[R6]", proc.stdout)
+            self.assertIn("is not under", proc.stdout)
+        finally:
+            with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(original)
+
 
 if __name__ == "__main__":
     unittest.main()
