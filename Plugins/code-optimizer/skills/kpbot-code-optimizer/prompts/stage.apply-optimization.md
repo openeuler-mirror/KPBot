@@ -24,7 +24,7 @@ ${context.analyzeHotspot}
 ## 可用资源
 - ARCHITECTURE.md：Read `${context.prepareProject.architecture_file}`（数据结构布局/现有优化位置，避免生成不兼容代码）
 - 微架构文档：Read `${context.prepareProject.microarch_file}`（指令延迟/端口分配/SVE 可用性/cache 层次/预取器类型，辅助代码生成参数选择）
-- 指令性能数据：TSV110(Kunpeng-0xd01)→`python3 skills/kunpeng_microarch/scripts/query_tsv110.py <指令名>`；0xd03(Kunpeng-0xd03/0xd06)→`python3 skills/kunpeng_microarch/scripts/query_uarch_b.py <指令名>`（查询单条指令的实际延迟/吞吐量/端口分配，用于指令选择和调度优化）
+- 指令性能数据：TSV110(Kunpeng-0xd01)→`python3 skills/kunpeng-microarch/scripts/query_tsv110.py <指令名>`；0xd03(Kunpeng-0xd03/0xd06)→`python3 skills/kunpeng-microarch/scripts/query_uarch_b.py <指令名>`（查询单条指令的实际延迟/吞吐量/端口分配，用于指令选择和调度优化）
 
 ## 执行
 使用 Skill tool，skill 名称为 `apply-optimization`

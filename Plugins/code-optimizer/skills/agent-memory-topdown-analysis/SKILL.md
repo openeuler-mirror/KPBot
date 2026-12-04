@@ -16,7 +16,7 @@ description: >
 | 客户端 top-down | `top-down -L1/-L2/-L3` |
 | 客户端火焰图 | `py-spy` / `perf record` / `pprof`（按运行时） |
 | 行级归因（AArch64） | SPE 采样，经 `arm-spe-analysis` 解析 |
-| 微架构参数查询 | `kunpeng_microarch` |
+| 微架构参数查询 | `kunpeng-microarch` |
 
 ## 采集
 

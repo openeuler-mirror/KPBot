@@ -22,7 +22,7 @@
 - **ISA Features**：NEON、SVE、SVE2、AES/SHA/PMULL（crypto）、FP16、DotProd、BFloat16
 - **L1d/L2/L3 缓存参数**：用于评估 `--param` 建议
 
-若 `microarch_file` 非 null，Read 该文件参照 `skills/kunpeng_microarch/kunpeng<型号>-microarchitecture.md` 获取 ISA Features 章节。
+若 `microarch_file` 非 null，Read 该文件参照 `skills/kunpeng-microarch/kunpeng<型号>-microarchitecture.md` 获取 ISA Features 章节。
 
 **编译器版本检测**（后续建议是否可用的前提）：
 ```bash

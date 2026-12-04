@@ -90,8 +90,8 @@ TaskUpdate({ taskId: mapping_task_id, status: "in_progress" })
 对于决定标量化的代码段，逐条映射 NEON 操作到标量 ALU 等价操作。
 
 1. **查询指令性能数据**（必做，不靠经验猜测）：
-   - TSV110：`python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_tsv110.py <指令名>`
-   - 0xd03：`python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_uarch_b.py <指令名>`
+   - TSV110：`python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_tsv110.py <指令名>`
+   - 0xd03：`python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_uarch_b.py <指令名>`
    - 获取每条指令的 `latency`、`throughput`、`ports`
 
 2. **NEON → 标量映射表**：

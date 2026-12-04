@@ -200,9 +200,9 @@ TaskUpdate({ taskId: machine_task_id, status: "in_progress" })
 
    | CPU Part | 芯片型号 | 微架构文档 |
    |----------|---------|-----------|
-   | 0xd01 | Kunpeng-0xd01 (TaiShan v110) | `skills/kunpeng_microarch/kunpeng920-microarchitecture.md` |
-   | 0xd03 | Kunpeng-0xd03 | `skills/kunpeng_microarch/kunpeng_uarch_b-microarchitecture.md` |
-   | 0xd06 | Kunpeng-0xd06 | `skills/kunpeng_microarch/kunpeng950-microarchitecture.md` |
+   | 0xd01 | Kunpeng-0xd01 (TaiShan v110) | `skills/kunpeng-microarch/kunpeng920-microarchitecture.md` |
+   | 0xd03 | Kunpeng-0xd03 | `skills/kunpeng-microarch/kunpeng_uarch_b-microarchitecture.md` |
+   | 0xd06 | Kunpeng-0xd06 | `skills/kunpeng-microarch/kunpeng950-microarchitecture.md` |
 
    若 Part ID 不在上表中 → 鲲鹏型号未知，`microarch_file` 记为 `null`，不依赖微架构特定参数，使用通用 ARM 优化策略。
 
@@ -212,11 +212,11 @@ TaskUpdate({ taskId: machine_task_id, status: "in_progress" })
    - 若 `arch != "aarch64"` → 标记 `platform_match = false`，输出警告：**当前机器为 `$arch`，不是 ARM aarch64 架构。ARM NEON/SVE/SME 向量化优化和鲲鹏专有编译选项（`-mcpu=tsv110` 等）无法在当前机器上验证。优化后需在 ARM 鲲鹏机器上重新验证。**
    - 该警告信息需在输出的 `warnings` 字段中记录
 
-8. **微架构文档路径**：根据 Part ID 查表，将对应文档的绝对路径（`<pipeline_root>/skills/kunpeng_microarch/<file>.md`）填入输出的 `microarch_file` 字段。查不到则 `null`。
+8. **微架构文档路径**：根据 Part ID 查表，将对应文档的绝对路径（`<pipeline_root>/skills/kunpeng-microarch/<file>.md`）填入输出的 `microarch_file` 字段。查不到则 `null`。
 
 9. **指令性能数据**：若 Part ID 匹配且有对应数据文件，将路径填入 `instruction_perf_file`：
-   - `0xd01` (Kunpeng-0xd01) → `<pipeline_root>/skills/kunpeng_microarch/scripts/tsv110_full.json`（207 条指令模式，可用 `python3 query_tsv110.py <指令名>` 查询）
-   - `0xd03` (Kunpeng-0xd03) → `<pipeline_root>/skills/kunpeng_microarch/scripts/[REDACTED]_full.json`（29 张表、754 条助记符，可用 `python3 query_uarch_b.py <指令名>` 查询）
+   - `0xd01` (Kunpeng-0xd01) → `<pipeline_root>/skills/kunpeng-microarch/scripts/tsv110_full.json`（207 条指令模式，可用 `python3 query_tsv110.py <指令名>` 查询）
+   - `0xd03` (Kunpeng-0xd03) → `<pipeline_root>/skills/kunpeng-microarch/scripts/[REDACTED]_full.json`（29 张表、754 条助记符，可用 `python3 query_uarch_b.py <指令名>` 查询）
    - `0xd06` (Kunpeng-0xd06) → 同上 `[REDACTED]_full.json`（0xd06 复用 0xd03 指令性能数据）
    - 其他型号暂无数据 → `null`
    - 下游可查询单条指令的延迟、吞吐量、端口压力
@@ -396,8 +396,8 @@ TaskUpdate({ taskId: arch_task_id, status: "completed" })
     "command_timeout_seconds": 600
   },
   "architecture_file": "<project_path>/optimization_reports/architecture/ARCHITECTURE.md",
-  "microarch_file": "<pipeline_root>/skills/kunpeng_microarch/kunpeng920-microarchitecture.md 或 null>",
-  "instruction_perf_file": "<pipeline_root>/skills/kunpeng_microarch/scripts/tsv110_full.json 或 null>",
+  "microarch_file": "<pipeline_root>/skills/kunpeng-microarch/kunpeng920-microarchitecture.md 或 null>",
+  "instruction_perf_file": "<pipeline_root>/skills/kunpeng-microarch/scripts/tsv110_full.json 或 null>",
   "warnings": [
     "当前机器为 x86_64，不是 ARM aarch64 架构。部分优化策略（NEON/SVE/SME 向量化、-mcpu=tsv110 等）将无法在当前环境验证。"
   ],

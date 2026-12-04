@@ -115,7 +115,7 @@ Read `references/code-levers.md`：
     实施后核对热点函数反汇编确认指令真的落地，防静默回退。
 3d. **联动既有 skills**：向量化 `apply-vectorization`、预取 `prefetch-optimization`、
     分支消除 `branch-elimination`、访存布局 `memory-access-optimization`、
-    微架构参数 `kunpeng_microarch`、静态流水线仿真 `llvm-mca-analysis`。
+    微架构参数 `kunpeng-microarch`、静态流水线仿真 `llvm-mca-analysis`。
 3e. **正确性回归先行**：每轮杠杆落地后先跑阶段 1c 的正确性口径，再进性能 A/B。
 
 ### 阶段 4：A/B 验证与记账

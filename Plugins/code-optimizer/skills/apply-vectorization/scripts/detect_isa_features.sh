@@ -41,7 +41,7 @@ target_platform=""
 capability_json=""
 
 # Path of the Kunpeng microarch ISA capability matrix (relative to this skill).
-ISA_CAPABILITIES_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/kunpeng_microarch/scripts/isa_capabilities.json"
+ISA_CAPABILITIES_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/kunpeng-microarch/scripts/isa_capabilities.json"
 
 apply_target_profile() {
   target_platform="$1"

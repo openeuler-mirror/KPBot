@@ -79,8 +79,8 @@ python3 scripts/arm_query.py instruction --name <mnemonic> --family <neon|sve|sv
 
 - **微架构文档**：Read `context.prepareProject.microarch_file` 获取执行端口数/FPU 吞吐/ROB 深度
 - **指令性能数据**：按微架构查询关键指令的实际延迟/吞吐量，用于精确计算展开因子。
-  - TSV110 (Kunpeng-0xd01)：`python3 skills/kunpeng_microarch/scripts/query_tsv110.py <指令名>`（207 条指令模式，注意：TSV110 数据不含 SIMD FMLA，需用 FMUL+FADD 组合延迟估算）
-  - 0xd03 (Kunpeng-0xd03/0xd06)：`python3 skills/kunpeng_microarch/scripts/query_uarch_b.py <指令名>`（754 条助记符，含完整 ASIMD/SVE 指令）。例如 0xd03 上 FMLA=4c → 需展开至少 4 次才能隐藏延迟
+  - TSV110 (Kunpeng-0xd01)：`python3 skills/kunpeng-microarch/scripts/query_tsv110.py <指令名>`（207 条指令模式，注意：TSV110 数据不含 SIMD FMLA，需用 FMUL+FADD 组合延迟估算）
+  - 0xd03 (Kunpeng-0xd03/0xd06)：`python3 skills/kunpeng-microarch/scripts/query_uarch_b.py <指令名>`（754 条助记符，含完整 ASIMD/SVE 指令）。例如 0xd03 上 FMLA=4c → 需展开至少 4 次才能隐藏延迟
 - **降级方案**：
   ```bash
   lscpu | grep -E "Model name|CPU\(s\):|L1d cache|L1i cache|L2 cache|Flags"

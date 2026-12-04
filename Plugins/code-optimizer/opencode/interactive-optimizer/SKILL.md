@@ -21,7 +21,7 @@ description: 交互式鲲鹏性能优化助手。以对话驱动方式分析热�
 | `references/04-safety-and-gotchas.md` | 安全边界与常见陷阱（拒绝条件、AI 错误模式、自检 Checklist） |
 | `state/optimization_state.md` | 对话状态文件（记录当前阶段、已完成优化、性能历史） |
 | `../arm-instructions-query/scripts/` | ARM 指令/Intrinsic 查询脚本 |
-| `../kunpeng_microarch/scripts/` | 微架构延迟/吞吐查询脚本 |
+| `../kunpeng-microarch/scripts/` | 微架构延迟/吞吐查询脚本 |
 | `../arm-spe-analysis/` | ARM SPE 采样子代理（Skill 方式调用） |
 
 ## 先读什么
@@ -48,7 +48,7 @@ python3 scripts/arm_query.py intrinsic-search --keyword "<关键词>" --family <
 
 **微架构延迟/吞吐查询**（TSV110 / 0xd03）：
 ```bash
-cd SKILL_DIR/../kunpeng_microarch/scripts
+cd SKILL_DIR/../kunpeng-microarch/scripts
 python3 query_tsv110.py <mnemonic>     # Kunpeng-0xd01
 python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
 ```

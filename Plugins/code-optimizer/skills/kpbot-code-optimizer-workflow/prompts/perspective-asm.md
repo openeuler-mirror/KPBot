@@ -238,7 +238,7 @@ awk '/^{{FUNCTION_NAME}}:/{start=NR} /^[a-zA-Z_.][a-zA-Z0-9_.]*:/ && NR>start{pr
    - `fdiv` → `frecpe` + Newton-Raphson 迭代（精度换速度）
    - 串行 `fmul` + `fadd` 对 → `fmla`（融合乘加，1 条替代 2 条）
 3. 对比原指令和替代指令的延迟/吞吐量，若替代方案更快且语义等价 → 标记
-4. **验证**：`python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_tsv110.py <mnemonic>` 或 `query_uarch_b.py <mnemonic>`
+4. **验证**：`python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_tsv110.py <mnemonic>` 或 `query_uarch_b.py <mnemonic>`
 5. **priority**：3（性能取决于微架构和实际数据分布，收益不确定需实测）
 
 #### 2m. specialized_instruction — 专用指令替换
@@ -310,7 +310,7 @@ awk '/^{{FUNCTION_NAME}}:/{start=NR} /^[a-zA-Z_.][a-zA-Z0-9_.]*:/ && NR>start{pr
 |---------|------|------|
 | NEON/SVE/SME 指令 Syntax/Pseudocode/Features | `arm_query.py` | `--family neon|sve|sve2` |
 | 基本 A64 指令编码约束（LDP/STP offset、后索引 imm、融合对规则） | Read `arm64-instruction-patterns.md` | 纯文档查询 |
-| 指令延迟/吞吐量/端口压力（微架构特定） | `kunpeng_microarch/scripts/query_tsv110.py` / `query_uarch_b.py` | 从 `instruction_perf_file` 获取脚本路径 |
+| 指令延迟/吞吐量/端口压力（微架构特定） | `kunpeng-microarch/scripts/query_tsv110.py` / `query_uarch_b.py` | 从 `instruction_perf_file` 获取脚本路径 |
 
 **NEON/SVE 指令查询**：
 ```bash
@@ -321,8 +321,8 @@ python3 scripts/arm_query.py instruction --name <MNEMONIC> --family <neon|sve|sv
 **微架构参数查询**：
 ```bash
 # 从 instruction_perf_file 获取脚本路径，按 CPU 型号选择
-python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_tsv110.py <MNEMONIC>
-python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_uarch_b.py <MNEMONIC>
+python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_tsv110.py <MNEMONIC>
+python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_uarch_b.py <MNEMONIC>
 ```
 
 #### 4.1 领域指令性能验证（必须步骤）
@@ -343,8 +343,8 @@ python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_uarch_b.py <MNEMO
 
 2. **查性能数据**（存在性通过后）：
    ```bash
-   python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_tsv110.py <MNEMONIC>
-   python3 <pipeline_root>/skills/kunpeng_microarch/scripts/query_uarch_b.py <MNEMONIC>
+   python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_tsv110.py <MNEMONIC>
+   python3 <pipeline_root>/skills/kunpeng-microarch/scripts/query_uarch_b.py <MNEMONIC>
    ```
    从输出中提取：
    - `Latency`（周期）：替换后关键路径是否缩短？
