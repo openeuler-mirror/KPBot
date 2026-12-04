@@ -1,0 +1,173 @@
+# KPBot 仓库结构与技能规范
+
+> 定义仓库的顶层布局、技能的唯一结构、清单（catalog）的职责，以及技能 ID 的命名规则。
+>
+> 📖 配套：[技能清单 schema](skill-manifest-schema.md) · [平台适配表](platform-adapters.md) · [覆盖层收敛清单](overlay-convergence.md) · [Skills 开发规范](STANDARDS.md) · [Skills 开发指南](skills-development-guide.md)
+
+---
+
+## 规范速查
+
+| 类别 | 核心规则 |
+| --- | --- |
+| 技能单元 | 一个技能 = 一个目录 + 一个 `SKILL.md`；目录内不得再出现 `SKILL.md` |
+| 技能 ID | 目录名 = frontmatter `name` = 技能 ID；kebab-case；全局唯一 |
+| 分组 | 只由 `catalog/skills.json` 声明，不依赖目录是否有 `DOMAIN.md` |
+| 归属 | 类型、领域、可见性、依赖只写在 `skill.yaml`，不写进 `SKILL.md` 正文，不靠目录位置表达 |
+| 平台差异 | 只出现在 `Plugins/platform/*.yaml` 与构建产物中；主源正文保持平台中立 |
+| 历史内容 | 已有的 `metadata`、`compatibility`、`license` 等字段原样保留，`evals/` 与 `cases/` 并存 |
+
+---
+
+## 1. 顶层布局
+
+```text
+KPBot/
+├─ catalog/                # 清单层（唯一事实源）
+│  ├─ skills.json          # 全部技能的注册表
+│  ├─ packages.json        # 发布包 → 技能集合 + 平台可用性
+│  └─ capabilities.json    # 构建产物：能力索引（生成，不手改）
+├─ Plugins/                # 主源根
+│  ├─ workflows/           # 通用工作流（本身也是技能）
+│  │  ├─ kpbot-app-tuner/
+│  │  └─ kpbot-code-optimizer/
+│  ├─ domains/             # 按领域归类的技能（16 个领域）
+│  │  ├─ <domain>/
+│  │  │  ├─ DOMAIN.md      # 领域范围、成员表、域内路由、边界、准入判据
+│  │  │  └─ <skill-id>/    # 一个技能一个目录
+│  │  └─ ...
+│  ├─ shared/              # 跨领域公共资源
+│  │  ├─ core/             # 被多个技能引用的公共脚本（如 print_logo.sh）
+│  │  ├─ methods/          # 通用方法（如 USE 分析、A/B 协议）
+│  │  ├─ tools/            # 可单装的独立工具
+│  │  └─ templates/        # 报告、用例等模板
+│  └─ platform/            # 平台适配声明（不是 SKILL.md 副本）
+│     ├─ claude.yaml
+│     ├─ opencode.yaml
+│     ├─ codex.yaml
+│     ├─ dsh.yaml
+│     ├─ trae.yaml
+│     └─ workbuddy.yaml
+├─ adapters/               # 各平台的安装器（读 catalog，安装 dist）
+│  ├─ codex/
+│  ├─ dsh/
+│  └─ windows/
+├─ dist/                   # 构建产物，按平台分目录；不入库
+├─ bin/                    # kpbot CLI
+├─ docs/                   # 规范与指南
+└─ tests/                  # 断言对象是 catalog 与 dist，不是源码路径
+```
+
+### 1.1 三条边界
+
+1. **`Plugins/` 是主源，`dist/` 是产物。** 任何平台专有的内容（frontmatter 注入、工具名映射、路径占位符替换）只在 `dist/<platform>/` 中出现，仓库内不提交整文件的 SKILL.md 覆盖层。
+2. **`catalog/` 是唯一事实源。** 安装器、测试、文档统计都读 catalog；目录结构只是主源的存放方式，不承担"发现"职责。
+3. **发布包与主源解耦。** marketplace 的插件名（`app-tuner`、`code-optimizer`、`common`、`public/*`）由 `catalog/packages.json` 映射到新主源集合；`dist/<platform>/` 保持现有插件形态，用户无感。
+
+---
+
+## 2. 技能的唯一结构
+
+```text
+<skill-id>/
+├── SKILL.md          # 必填。只保留 name + description 两个 frontmatter 字段
+├── skill.yaml        # 新增。类型、领域、可见性、依赖、平台、入口、资源清单
+├── references/       # 按需加载的知识文档
+├── scripts/          # 可执行脚本
+├── cases/            # 用例（见 docs/case-spec.md）
+├── evals/            # 评估集（与 cases/ 并存，不合并）
+├── agents/           # 平台中立的角色定义
+└── assets/           # 输出时使用的静态资源
+```
+
+### 2.1 硬规则
+
+| # | 规则 | 依据 |
+| --- | --- | --- |
+| 1 | 一个技能目录内有且只有一个 `SKILL.md`。`subskills/`、嵌套的 `skills/` 等形式的内部技能一律拉平为同级技能，用 `skill.yaml` 的 `parent` 指回父技能 | OpenCode 官方文档："A directory containing `SKILL.md` is one skill. OpenCode does not search inside it for more skills."；本仓库 `install.sh` 的 `list_skills` 同样把这类目录视为技能内部资源 |
+| 2 | 目录名 = frontmatter `name` = 技能 ID，符合 `^[a-z0-9]+(-[a-z0-9]+)*$`，全局唯一 | OpenCode 以路径作 ID、`name` 仅作显示名；Codex 以 `name` 作身份并对重名报错。两端必须同名同目录 |
+| 3 | 分组只由 catalog 声明 | 现有规则"有 `DOMAIN.md` 才递归、否则整组静默跳过"曾导致 `oceanbase-optimize` 的 5 个技能在 Claude Code / OpenCode 中装不上 |
+| 4 | `SKILL.md` 正文保持平台中立：使用 ${SKILL_DIR} 占位符与中性工具名（`read_file` / `edit_file` / `run_shell` / `task_list` / `spawn_subagent`），不出现 `.claude/skills`、`TaskCreate` 等平台专有写法 | 平台词渗透是 27 个 opencode 覆盖层存在的根本原因 |
+| 5 | 历史内容不动：已有的 `metadata`（211 处）、`compatibility`（191 处）、`license`（176 处）字段原样保留；`evals/` 与 `cases/` 并存 | 本轮重构只加清单，不改历史内容 |
+
+### 2.2 新增技能时的 frontmatter
+
+```yaml
+---
+name: kptools-ascend-profiling-free-windows   # = 目录名 = 技能 ID
+description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要……时使用。
+---
+```
+
+类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。
+
+---
+
+## 3. 技能类型（文档约定）
+
+类型只作约定，不做 CI 强校验。按调用方要拿到的主要交付物划分：
+
+| 类型 | 定位 | 正文应说明 | 现有参考 |
+| --- | --- | --- | --- |
+| `tool` | 产出文件、图表、结构化数据 | 依赖、安装、权限、用法、降级与备选、人读输出、AI 可读输出、输出一致性 | [开发指南 §1.1](skills-development-guide.md) |
+| `workflow` | 编排多个技能完成端到端流程 | 门控、状态、输入输出契约、候选路由、回退 | [开发指南 §1.2](skills-development-guide.md) |
+| `knowledge` | 被动只读的知识库 | 来源可追溯、结构化输出、安全边界 | [STANDARDS §一](STANDARDS.md) |
+
+---
+
+## 4. 16 个领域
+
+| 领域 | 范围 |
+| --- | --- |
+| `profiling-observability` | profiling 采集与分析、eBPF、环境信息收集、topdown |
+| `os-system-tuning` | BIOS / OS / 网络 / CPU 亲和性 / 编译参数 / 加速器配置等不改动业务源码的调优 |
+| `arm-isa-microarch` | ARM 指令、鲲鹏微架构、PMU 事件、SPE、llvm-mca |
+| `simd-codegen` | 向量化、循环变换、操作融合、分支消除、预取、访存布局、汇编优化 |
+| `compiler-toolchain` | 编译选项、PGO / BOLT、Rust 编译器、覆盖率、源码变换 |
+| `ai-runtime` | vLLM、TensorFlow、ONNX Runtime、PyTorch、llama.cpp、Ray、KV cache |
+| `database-storage` | MySQL / MariaDB / PostgreSQL 系 / Nebula / OceanBase、RocksDB、ClickHouse、Doris |
+| `bigdata-stream` | Spark / Flink、SQL 执行算子、搜推 DAG |
+| `vectordb-ann` | Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking |
+| `agent-memory` | Agent 记忆系统、mem0、locomo |
+| `agentic-infra` | AgentENV、CubeSandbox、microVM 沙箱 |
+| `benchmark-methodology` | 基准协议、统计设计、性能工程方法 |
+| `compression-codec` | ZipNN、OpenZL、ISA-L、LZ4、FP8 |
+| `concurrency-runtime` | libco、folly、跨线程交接、异步化 |
+| `microservice` | Kitex、Nginx、Go / Sonic 等服务进程性能 |
+| `knowledge-meta` | 鲲鹏知识库、OpenWiki、MemoryHub、技能质量评审、PR 维护、架构视图 |
+
+同一领域内不区分"调优型 / 改源码型"，由 `skill.yaml` 的 `layer` 字段（`tune` / `optimize` / `both`）表达。
+
+---
+
+## 5. 工作流
+
+`Plugins/workflows/` 下的两个通用工作流（`kpbot-app-tuner`、`kpbot-code-optimizer`）本身仍是技能，遵循 §2 的全部规则，此外：
+
+- 不内嵌子技能目录；候选技能通过 catalog 的引用列表表达。
+- 自身的 `scripts/`、状态契约、`cases/` 保留在工作流目录内。
+- `prompts/` 中的阶段提示词归主源，不再只存在于某一平台的覆盖层中。
+
+---
+
+## 6. 迁移期间的双轨规则
+
+重构按 [渐进双轨] 进行，迁移完成前以下规则同时生效：
+
+1. 安装器同时支持旧布局（`Plugins/<插件>/skills/<分组>/<技能>`）与新布局（`Plugins/domains/<领域>/<技能>`），以 catalog 为准。
+2. 新增技能一律按新规范编写（含 `skill.yaml`）；存量技能在搬迁到对应领域时补齐。
+3. 不再新增整文件覆盖层；需要平台差异时写入 `Plugins/platform/<平台>.yaml`。
+4. 不再新增内部嵌套技能；现有 50 个内部子技能在拉平时标记 `visibility: internal`。
+
+---
+
+## 7. 相关文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [skill-manifest-schema.md](skill-manifest-schema.md) | `skill.yaml` 与 `catalog/*.json` 的字段定义与校验规则 |
+| [platform-adapters.md](platform-adapters.md) | 六个平台的安装位置、注入字段、工具映射、能力缺口 |
+| [overlay-convergence.md](overlay-convergence.md) | 现有 28 个 opencode / dsh 覆盖层的逐个处理方式 |
+| [STANDARDS.md](STANDARDS.md) | Skills 分类体系、命名、信息来源 |
+| [skills-development-guide.md](skills-development-guide.md) | 按类型的内容清单与开发流程 |
+| [case-spec.md](case-spec.md) | 用例框架规范 |
