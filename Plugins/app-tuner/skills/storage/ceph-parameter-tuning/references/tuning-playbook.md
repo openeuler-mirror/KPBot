@@ -1,6 +1,6 @@
 # Ceph Tuning Playbook
 
-> **独立使用说明**：本 skill（ceph-parameter-tuning）独立使用时，§1 OS 层参数属本 skill 调优范围（变更动作由本 skill 输出，sysctl 类持久化统一 `/etc/sysctl.d/99-os-optimization.conf`）；作为编排器 subskill 双轨使用时，§1 仅输出只读证据 os_tuning_findings 移交 os-optimization，变更与持久化由 os-optimization 承接（见 kpbot-app-tuner/subskills/ceph-optimization）。§1 归属边界与 §3 变更中步骤均按上述两种模式分叉书写。
+> **独立使用说明**：本 skill（ceph-parameter-tuning）独立使用时，§1 OS 层参数属本 skill 调优范围（变更动作由本 skill 输出，sysctl 类持久化统一 `/etc/sysctl.d/99-os-optimization.conf`）；作为编排器同级子 skill（PR14 起）双轨使用时，§1 仅输出只读证据 os_tuning_findings 移交 os-optimization，变更与持久化由 os-optimization 承接（见 ceph-optimization）。§1 归属边界与 §3 变更中步骤均按上述两种模式分叉书写。
 
 Ceph 存储集群系统级与集群级调优的体检、变更与回退 SOP。事实来源：《鲲鹏 Ceph 官方指南》（2025-06-30，系统调优与 Ceph 调优部分），Ceph 块存储调优指南；参数基线对应 Ceph 14.2/15.2 世代（Nautilus/Octopus），v15.2+/v16.2.10+ 的默认值差异见 tuning-kb.json 各条目 version_note，体检一律以现场读取为准。本 playbook 所有变更命令均为候选动作素材，skill 体检阶段禁止直接执行（只读探测除外）。
 

@@ -169,7 +169,7 @@ def main():
         "inherited_active_changes": load_inherited_changes(args.inherited_active_changes),
 "experience_library_refs": [
                 "references/knowledge-technique-routing.md",
-                f"subskills/{args.subskill}/references/",
+                f"../{args.subskill}/references/",
                 "references/iteration-execution.md",
                 "references/platform-tuning-notes.md",
                 "references/examples.md",

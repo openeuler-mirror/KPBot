@@ -14,7 +14,7 @@ description: 使用该 skill 构建和执行服务器应用优化 Agent 的自�
 当用户明确要求 AgentENV 沙箱的 ublk、Pvspinlock、内核 HZ 或 cluster TLBI
 专项适配/调优时，转交独立的 `kptools-agentenv-tuning` 入口。安装后的同级路径为
 `../kptools-agentenv-tuning/SKILL.md`；源码路径为
-`../../skills/kptools-agentenv-tuning/SKILL.md`。携带已有环境证据、测试命令和授权范围，
+`agentic-infra/kptools-agentenv-tuning/SKILL.md`。携带已有环境证据、测试命令和授权范围，
 由该技能包完成后续流程。普通应用的 OS/亲和性调优仍使用下述通用流程。
 
 ## Startup Banner
@@ -235,7 +235,7 @@ node scripts/dynamic_workflow_manager.js record-execution \
    - 每轮必须启动一个独立的**执行验证 subagent**（OpenCode 使用 `task` 工具，`subagent_type: "executor"`）串行负责当前 skill 的实施、复测、回退和结果记录。**禁止主 agent 自行执行验证、伪造 before/after_metrics 或手写轮次结果**；验证动作必须在独立 subagent 上下文中完成，并通过 `append-subagent-log` 记录真实的 `subagent_id`。**`subagent_id` 必须是主 agent 从平台 `task`/`Agent` 工具返回结果中取得的真实任务 ID（如 OpenCode 的 `ses_<hash>`），禁止使用 subagent 自拟的 ID（如 `ses_exec_<skill>_r<n>`）、禁止用主 agent 簿记号或降级上下文 ID 顶替真实 ID**；主 agent 必须先获取真实 task ID 再调用 `append-subagent-log`（启动时 `status=running`，完成后更新为 `completed`）。同一时间只允许一个执行主体修改环境。未产生 subagent 任务包、subagent ID 或结果 JSON 的 skill 不能标记为完成。主 agent 只负责调度与整理各 skill 的推荐优化方案及最终各方案的优化效果（轮次收益、累计收益、归因表），不代替执行验证。
    - **经验库伴随输入（Experience Library Guidance）**：主 agent 在启动每个候选/coverage skill 的【分析 subagent】和【执行验证 subagent】时，除任务包/证据外，必须同时将**对应 skill 的 reference 经验库路径列表**随提示/任务包一并输入，供 subagent 在独立判断时参考：
       - 通用路由映射：`references/knowledge-technique-routing.md`（技术层→镜像信号→subskill 映射）。
-      - skill 专属经验库：优先读取 `subskills/<skill_name>/references/` 目录下全部 `.md`/`.json` 资源（如 `performance-library-selection/references/allocator-decision-guide.md`、`optimization_kb.json`；`application-config-optimization/references/ascend-torchtitan-training-config.md`；`cpu-affinity-optimization/references/ascend-vllm-binding.md`；`compiler-optimization/references/*-playbook.md`）。
+      - skill 专属经验库：优先读取 `../<skill_name>/references/`（PR14 起子 skill 与本 skill 同级） 目录下全部 `.md`/`.json` 资源（如 `performance-library-selection/references/allocator-decision-guide.md`、`optimization_kb.json`；`application-config-optimization/references/ascend-torchtitan-training-config.md`；`cpu-affinity-optimization/references/ascend-vllm-binding.md`；`compiler-optimization/references/*-playbook.md`）。
       - 生命周期经验库：`references/iteration-execution.md`（单变量/留下回退规则）、`references/platform-tuning-notes.md`（平台调优笔记）、`references/examples.md`（端到端案例）。
       - 用法约束：经验库**只作为候选方向与预期收益范围参考**，不得替代本轮现场证据和独立判断；报告收益必须来自本轮 A/B。subagent 输出候选动作时应在 `findings` 中标注命中的经验库技术名。
    - **验证规则契约（下发给执行验证 subagent）**：主 agent 在启动执行验证 subagent 前，必须把以下规则随任务包/提示一并告知 subagent，subagent 必须逐条遵守：
@@ -309,21 +309,21 @@ node scripts/dynamic_workflow_manager.js record-execution \
 
 | 架构图 skill | 当前目录实现 |
 |---|---|
-| CPU 亲和性 skill | `subskills/cpu-affinity-optimization/SKILL.md` |
-| 网络参数调优 skill | `subskills/network-optimization/SKILL.md` |
-| 性能库选型 skill | `subskills/performance-library-selection/SKILL.md` |
-| 应用配置参数调优 skill | `subskills/application-config-optimization/SKILL.md` |
-| BIOS 优化 skill | `subskills/bios-optimization/SKILL.md` |
-| OS 优化 skill | `subskills/os-optimization/SKILL.md` |
-| 编译优化 skill | `subskills/compiler-optimization/SKILL.md` |
-| 加速卡 skill（HPRE/KAE 密码卸载） | `subskills/accelerator-optimization/SKILL.md` |
-| UADK 硬件加速 skill | `subskills/uadk-accelerator-optimization/SKILL.md` |
-| 更换高规格硬件 | `subskills/hardware-upgrade-analysis/SKILL.md` |
-| Other 优化 skill | `subskills/other-optimization/SKILL.md` |
-| 非 CPU 瓶颈预筛与 IO/内存专项证据 | `subskills/io-optimization/SKILL.md` |
-| 数据库专项 | `subskills/database-workload-analysis/SKILL.md`，由应用配置 skill 按需引用 |
-| Ceph 存储调优 skill | `subskills/ceph-optimization/SKILL.md` |
-| vLLM Ascend NPU profiling | `subskills/vllm-ascend-profiling/SKILL.md`，由 `gpu_npu_bottleneck` 路由直接派发，或由加速卡 skill 在 NPU+vLLM 委托场景按需引用（Stage-1 环境诊断/TTFT profiling 采集） |
+| CPU 亲和性 skill | `../cpu-affinity-optimization/SKILL.md` |
+| 网络参数调优 skill | `../network-optimization/SKILL.md` |
+| 性能库选型 skill | `../performance-library-selection/SKILL.md` |
+| 应用配置参数调优 skill | `../application-config-optimization/SKILL.md` |
+| BIOS 优化 skill | `../bios-optimization/SKILL.md` |
+| OS 优化 skill | `../os-optimization/SKILL.md` |
+| 编译优化 skill | `../compiler-optimization/SKILL.md` |
+| 加速卡 skill（HPRE/KAE 密码卸载） | `../accelerator-optimization/SKILL.md` |
+| UADK 硬件加速 skill | `../uadk-accelerator-optimization/SKILL.md` |
+| 更换高规格硬件 | `../hardware-upgrade-analysis/SKILL.md` |
+| Other 优化 skill | `../other-optimization/SKILL.md` |
+| 非 CPU 瓶颈预筛与 IO/内存专项证据 | `../io-optimization/SKILL.md` |
+| 数据库专项 | `../database-workload-analysis/SKILL.md`，由应用配置 skill 按需引用 |
+| Ceph 存储调优 skill | `../ceph-optimization/SKILL.md` |
+| vLLM Ascend NPU profiling | `../vllm-ascend-profiling/SKILL.md`，由 `gpu_npu_bottleneck` 路由直接派发，或由加速卡 skill 在 NPU+vLLM 委托场景按需引用（Stage-1 环境诊断/TTFT profiling 采集） |
 | 模型精度验证 | `../model-precision-analysis/SKILL.md`，由应用配置 skill 在量化、精度策略、图或算子变更后按需引用；不进入候选列表、不修改环境，只输出精度回归结论 |
 
 ## Framework Ownership Boundary

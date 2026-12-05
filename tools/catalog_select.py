@@ -51,14 +51,14 @@ def load(tool, repo=REPO):
             continue
         # package_dir keeps the legacy meaning of prepare_skill's "package": the
         # directory whose references/scripts/subskills/agents are copied as fallback
-        # resources. For a skill nested in a DOMAIN.md group that is the group dir;
-        # for a top-level skill it is the skill dir itself.
+        # resources when a skill lacks them. Only DOMAIN.md groups use it. A skill
+        # with skill.yaml `parent: P` does NOT: after the flattening its parent is
+        # a sibling at install time and the skill reaches the parent's files through
+        # ../<parent>/ references, so copying the parent's whole resource dirs would
+        # duplicate them (the parent's agents/ once per child) for no benefit.
         rel_parts = skill["source"].rstrip("/").split("/")
         skills_idx = rel_parts.index("skills")
-        if len(rel_parts) - skills_idx - 1 > 1:
-            package_dir = source.parent
-        else:
-            package_dir = source
+        package_dir = source.parent if len(rel_parts) - skills_idx - 1 > 1 else source
         selected.append((skill["id"], source, package_dir, pkg_name, repo / pkg["source"]))
     # stable order: by id, and duplicates must not exist (validator R1)
     selected.sort(key=lambda row: row[0])

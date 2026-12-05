@@ -34,7 +34,11 @@ try {
     $open = Join-Path $project '.opencode'
     Assert-True (Test-Path -LiteralPath (Join-Path $open 'skills/kunpeng-knowledge/SKILL.md')) 'Missing OpenCode-only skill'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $open 'skills/drive-claude-optimize-pipeline'))) 'OpenCode exclusion failed'
-    Assert-True (Test-Path -LiteralPath (Join-Path $open 'skills/agentenv-kernel-hz/references/validation.md')) 'Nested skill fallback missing'
+    # Since PR14 the subskills are flattened to siblings and reach the parent's
+    # resources through ../<parent>/ references instead of a physical copy.
+    Assert-True (Test-Path -LiteralPath (Join-Path $open 'skills/kptools-agentenv-tuning/references/validation.md')) 'Parent skill resource missing'
+    $kernelHzBody = [IO.File]::ReadAllText((Join-Path $open 'skills/agentenv-kernel-hz/SKILL.md'))
+    Assert-True ($kernelHzBody.Contains('../kptools-agentenv-tuning/references/validation.md')) 'Flattened subskill does not reference its parent by relative path'
     Assert-True (Test-Path -LiteralPath (Join-Path $open 'agents/faiss-reviewer.md')) 'Agent registration missing'
     Assert-True (Test-Path -LiteralPath (Join-Path $open 'skills/kpbot-code-optimizer/references/experiment-contract.md')) 'Overlay dropped base resources'
     $overlayFile = 'kpbot-code-optimizer/prompts/stage.parse-intent.md'

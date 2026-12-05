@@ -1,0 +1,9 @@
+id: prepare-fastokens-candidate
+type: tool
+layer: tune
+visibility: internal
+parent: vllm-fastokens-segment-cache-migration
+package: app-tuner
+platforms: [claude, opencode, codex]
+resources:
+  - SKILL.md

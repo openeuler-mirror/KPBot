@@ -14,7 +14,7 @@
 - 主实现以 `skills/kpbot-app-tuner/SKILL.md` 为准。
 - 架构图映射以 `skills/kpbot-app-tuner/references/application-agent-architecture.md` 为准。
 - 细节契约以 `skills/kpbot-app-tuner/references/` 为准。
-- 专项能力以 `skills/kpbot-app-tuner/subskills/` 为准。
+- 专项能力以 `skills/kpbot-app-tuner/` 的同级子 skill 为准（PR14 起不再有 `subskills/` 目录）。
 
 ## 2. 架构设计原则
 
@@ -275,7 +275,7 @@ kpbot-app-tuner 4+1 视图
 - 子 skill 长文档是否拆分。
 - 子 skill 领域细节、案例库、参数库和专家经验补充。
 
-这些问题应作为 `subskills/<name>/SKILL.md` 的专项任务下发给对应开发者；只有当子 skill 缺失、命名不一致、无法被候选列表调用或不满足结果 JSON 契约时，才视为主框架阻塞问题。
+这些问题应作为 `../<name>/SKILL.md`（同级子 skill）的专项任务下发给对应开发者；只有当子 skill 缺失、命名不一致、无法被候选列表调用或不满足结果 JSON 契约时，才视为主框架阻塞问题。
 
 ## 6. 开发视图
 
@@ -294,7 +294,7 @@ skills/kpbot-app-tuner/   # [唯一主源]
     executor.md                     # 统一执行验证 subagent
   references/                       # 22 个契约与流程文档
   scripts/                          # 22 个工具脚本
-  subskills/                        # 候选列表专项 subskill (14 个)
+  ../<name>/                       # 候选列表专项 subskill (15 个，与 kpbot-app-tuner 同级)
     application-config-optimization/
     accelerator-optimization/
     bios-optimization/
@@ -317,7 +317,7 @@ opencode/kpbot-app-tuner/SKILL.md  # OpenCode 平台覆盖层（差异文件，i
 #
 # 轻量入口职责：发现路径 + 名称一致 + 提示加载主源。轻量包装（非软链接），不复制实现。
 # Codex、Cursor 等可直接加载 skills/kpbot-app-tuner/ 主源目录。
-# 扩展规则：新增 subskill → subskills/<name>/SKILL.md；新增脚本 → scripts/；
+# 扩展规则：新增 subskill → 同级目录 <name>/SKILL.md 并在 skill.yaml 写 parent: kpbot-app-tuner；新增脚本 → scripts/；
 #           新增契约 → references/（同步更新 reading-guide.md）；
 #           改动主流程语义 → 同步更新主源 SKILL.md、相关 reference、opencode 覆盖层、本文档。
 ```
@@ -510,7 +510,7 @@ generate_report.py  最终报告
   │
   ├── 直接主源:      skills/kpbot-app-tuner/
   │     ├── ► Codex / Cursor / 其他编程 Agent
-  │     └── 读取 SKILL.md、references/、subskills/、scripts/
+  │     └── 读取 SKILL.md、references/、../<name>/、scripts/
   │
   └── 安装后目标（由 install.sh 在目标项目/用户目录生成）：
         .opencode/skills/kpbot-app-tuner/   # OpenCode 项目级安装

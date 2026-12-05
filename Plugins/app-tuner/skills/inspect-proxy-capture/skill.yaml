@@ -1,0 +1,9 @@
+id: inspect-proxy-capture
+type: tool
+layer: tune
+visibility: internal
+parent: kptools-prompt-capture
+package: app-tuner
+platforms: [claude, opencode, codex]
+resources:
+  - SKILL.md

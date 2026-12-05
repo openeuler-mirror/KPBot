@@ -1,28 +1,28 @@
 # 验证协议与判据（agentenv-snapshot-create-optimize）
 
 正确性先于性能；任何一步失败则停止性能验收并回退。结果字段与状态口径遵循
-共享 `references/validation.md`（源码布局 `../../references/validation.md`）。
+共享 `references/validation.md`。
 
 ## 1. 参考补丁身份
 
 | 项 | 值 |
 |---|---|
-| 文件 | `references/optim-snapcrea-01.patch`（源码布局 `../../references/optim-snapcrea-01.patch`） |
+| 文件 | `references/optim-snapcrea-01.patch` |
 | SHA256 | `dccee53b00235ebd104f4d7ca8ac15fe69d6ea0fca351c14a4b8d627c82b9090` |
 | 基线 | AgentENV @ eb9d335 |
 | 改动面 | 仅 `src/overlaybd/compact.rs`（Raw 分支写出口 + 常量定义） |
 
 ```bash
-# 安装布局；两个命令都必须显式校验固定 SHA256。
-python3 scripts/check_patch.py references/optim-snapcrea-01.patch \
+# 从 agentenv-snapshot-create-optimize 目录执行；脚本与补丁在同级 skill
+# kptools-agentenv-tuning 下（源码树与安装树布局相同）。两个命令都必须显式校验固定 SHA256。
+python3 ../kptools-agentenv-tuning/scripts/check_patch.py ../kptools-agentenv-tuning/references/optim-snapcrea-01.patch \
   --expect-sha256 dccee53b00235ebd104f4d7ca8ac15fe69d6ea0fca351c14a4b8d627c82b9090
-python3 scripts/check_patch.py references/optim-snapcrea-01.patch \
+python3 ../kptools-agentenv-tuning/scripts/check_patch.py ../kptools-agentenv-tuning/references/optim-snapcrea-01.patch \
   --expect-sha256 dccee53b00235ebd104f4d7ca8ac15fe69d6ea0fca351c14a4b8d627c82b9090 \
   --repo /path/to/AgentENV
 ```
 
-直接从仓库中的专项目录执行时，将 `scripts/` 替换为 `../../scripts/`、将
-`references/` 替换为 `../../references/`，其余参数不变。只有退出码为 0 才能继续。
+源码树与安装树中两个 skill 均为同级目录，上述相对路径可直接执行。只有退出码为 0 才能继续。
 
 静态校验：LF 字节、无 BOM、hunk 头与正文行数一致、目标文件唯一，且
 `diff --git`、`---`、`+++` 三类文件头路径一致；

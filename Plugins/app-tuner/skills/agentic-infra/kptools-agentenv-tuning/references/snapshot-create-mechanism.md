@@ -1,7 +1,7 @@
 # 原理与实施：LSMT 封层写缓冲批量化（agentenv-snapshot-create-optimize）
 
 参考补丁：[optim-snapcrea-01.patch](optim-snapcrea-01.patch)（包内 `references/` 下，
-源码布局从专项目录出发为 `../../references/optim-snapcrea-01.patch`），基线
+路径为 `../kptools-agentenv-tuning/references/optim-snapcrea-01.patch`），基线
 AgentENV @ eb9d335，仅改 `src/overlaybd/compact.rs` 一处行为。
 
 保留这份参考补丁是为了固定已验证基线、补丁字节身份和 A/B 自变量，避免每次动态

@@ -6,7 +6,7 @@
 # 执行: sudo bash optimize_network.sh --execute --approved-change-id <id> --iface <iface> --app-cpus <start-end> --port <port>
 # 回退: sudo bash optimize_network.sh --rollback --iface <iface>
 #
-# 配套 skill: subskills/network-optimization/SKILL.md
+# 配套 skill: ../network-optimization/SKILL.md（PR14 拉平后为同级技能）
 
 set -euo pipefail
 

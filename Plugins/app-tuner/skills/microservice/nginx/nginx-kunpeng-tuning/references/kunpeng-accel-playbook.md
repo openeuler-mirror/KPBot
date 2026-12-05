@@ -55,7 +55,7 @@ ldd $NGINX_DIR/sbin/nginx | grep libssl    # 应回到发行版 libssl
 所有 openssl 调用方。
 
 > 设备判定、引擎自检、依赖与 ASF 使能的完整工作流见
-> `accelerator-optimization`（按 skill 名引用；安装后位于 `<config>/skills/kpbot-app-tuner/subskills/accelerator-optimization/`）（采集/使能/验证脚本齐备）。
+> `accelerator-optimization`（按 skill 名引用；安装后位于 `<config>/skills/accelerator-optimization/`）（采集/使能/验证脚本齐备）。
 >
 > 若 `accelerator-optimization` 尚未合入（当前安装树没有其采集/使能脚本），用以下最小路径完成采集与验证；模式切换/回退沿用本节下方命令块：
 >

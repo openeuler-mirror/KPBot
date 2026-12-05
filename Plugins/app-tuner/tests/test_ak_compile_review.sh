@@ -2,7 +2,7 @@
 # Regression cases for target selection, CSS PGO and collection checkpoints.
 set -euo pipefail
 dir=$(cd "$(dirname "$0")" && pwd)
-skill="$dir/../skills/kpbot-app-tuner/subskills/compiler-optimization"
+skill="$dir/../skills/compiler-optimization"  # flattened sibling since PR14
 script="$skill/scripts/ak_compile_optimize.sh"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT

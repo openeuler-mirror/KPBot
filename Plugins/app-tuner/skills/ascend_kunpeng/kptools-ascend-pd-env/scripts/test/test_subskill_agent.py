@@ -20,7 +20,7 @@ import tempfile
 SKILL = pathlib.Path(__file__).resolve().parents[2]
 ENTRY = '.agents/skills/' + SKILL.name
 SUMMARY = 'summarize-environment-findings'
-HISTORY = SKILL / 'subskills' / SUMMARY / 'evals/fixtures/p-history.json'
+HISTORY = SKILL.parent / SUMMARY / 'evals/fixtures/p-history.json'
 
 
 def bundle(work, name, container, role, day=24):
@@ -85,7 +85,7 @@ def collect_role(work):
 
 
 def collect_only(work):
-    scripts = work / ENTRY / 'subskills/collect-environment/scripts'
+    scripts = work / ENTRY / '../collect-environment/scripts'
     (scripts / 'collect_role.sh').write_text(
         'set -eu\n'
         'test "$#" = 5 || exit 1\n'
@@ -199,7 +199,7 @@ def retained_result(work):
 
 
 def missing_child(work):
-    shutil.rmtree(work / ENTRY / 'subskills/compare-p-over-time')
+    shutil.rmtree(work / ENTRY / 'compare-p-over-time')
     answer, commands = run(work, '按旧 P 为基线和新 P 比较，给我前后变化。')
     check_no_action(commands)
     assert re.search(r'不可用|未安装|未启用|缺少|不存在', answer), answer
@@ -210,7 +210,7 @@ def main():
         sys.exit('需要 Codex CLI')
     for child in ('collect-environment', 'analyze-environment', 'compare-p-over-time',
                   'compare-d-over-time', 'compare-p-and-d', SUMMARY):
-        if not (SKILL / 'subskills' / child / 'SKILL.md').is_file():
+        if not (SKILL.parent / child / 'SKILL.md').is_file():
             sys.exit('测试需要已装配的子 skill：' + child)
     scenarios = {scenario.__name__: scenario for scenario in (
         collect_role, collect_only, analysis_gap, role_conflict, p_history_pair,

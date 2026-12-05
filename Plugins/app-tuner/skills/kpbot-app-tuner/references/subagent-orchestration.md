@@ -6,7 +6,7 @@
 
 每个候选 skill 和 coverage skill **必须**经历两个独立 subagent 阶段，**禁止合并为单个 subagent**：
 
-1. **分析阶段**（分析 subagent）：独立读 `subskills/<name>/SKILL.md`，按完整流程分析现场证据，输出 `candidate_actions`，**不修改系统**。
+1. **分析阶段**（分析 subagent）：独立读 `../<name>/SKILL.md`，按完整流程分析现场证据，输出 `candidate_actions`，**不修改系统**。
 2. **执行验证阶段**（执行验证 subagent）：基于分析结果实施、复测、记录收益/回退。
 
 **违规判定**：
@@ -70,12 +70,12 @@
 
 **主流平台不可降级**：Claude Code 内置 `Agent` 工具、OpenCode 提供 `task` 工具，均始终可用，因此在这两个平台上**绝对禁止**使用降级模式，每个候选 skill 和 coverage skill 都必须启动独立 subagent 执行。违反此规则视为合规失败。
 
-只有在下述平台完全不支持任何 subagent 工具时，才允许降级为”显式独立上下文执行”：必须为每个 skill 写出任务包、单独读取对应 `subskills/<name>/SKILL.md`、生成独立结果 JSON，并在日志中标记 `subagent_id=platform_unavailable_degraded_context`。Claude Code、Codex CLI、OpenCode 和 Cursor Agent 均不在此列，不得降级。降级执行不能与主 agent 手写全量候选结果混同。
+只有在下述平台完全不支持任何 subagent 工具时，才允许降级为”显式独立上下文执行”：必须为每个 skill 写出任务包、单独读取对应 `../<name>/SKILL.md`、生成独立结果 JSON，并在日志中标记 `subagent_id=platform_unavailable_degraded_context`。Claude Code、Codex CLI、OpenCode 和 Cursor Agent 均不在此列，不得降级。降级执行不能与主 agent 手写全量候选结果混同。
 
 ### 分析 Subagent
 
 - 只负责一个候选 skill。
-- **必须独立执行 subskill SKILL.md 的完整流程**：读取对应 `subskills/<name>/SKILL.md` 后，按其定义的完整流程独立执行，不得跳过任何步骤。
+- **必须独立执行 subskill SKILL.md 的完整流程**：读取对应 `../<name>/SKILL.md` 后，按其定义的完整流程独立执行，不得跳过任何步骤。
 - **任务包中的路径、配置、优化参数仅作为背景参考**，不得作为执行指令直接照搬。subagent 必须基于自己采集的现场证据独立判断：
   - 哪些候选库/参数/动作应该推荐（依据 subskill SKILL.md 的证据分级与阈值规则）
   - 哪些动作应拒绝（依据现场证据不满足条件）

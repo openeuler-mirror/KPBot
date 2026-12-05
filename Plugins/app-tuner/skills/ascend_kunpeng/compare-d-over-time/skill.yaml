@@ -1,0 +1,10 @@
+id: compare-d-over-time
+type: tool
+layer: tune
+visibility: internal
+parent: kptools-ascend-pd-env
+package: app-tuner
+platforms: [claude, opencode, codex]
+resources:
+  - SKILL.md
+  - evals

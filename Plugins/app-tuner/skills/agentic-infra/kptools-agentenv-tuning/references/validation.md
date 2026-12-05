@@ -4,8 +4,8 @@
 
 在安装后的专项 Skill 中，本文件位于 `references/validation.md`，共享采集脚本
 位于 `scripts/collect_environment.sh`。直接读取仓库中的专项 Skill 时，从其目录
-向上两层进入 `kptools-agentenv-tuning/`，使用 `../../references/validation.md` 和
-`../../scripts/collect_environment.sh`。命令中的路径始终按实际 Skill 目录解析。
+向上两层进入 `kptools-agentenv-tuning/`，使用 `../kptools-agentenv-tuning/references/validation.md` 和
+`../kptools-agentenv-tuning/scripts/collect_environment.sh`。命令中的路径始终按实际 Skill 目录解析。
 
 ## 证据分层
 

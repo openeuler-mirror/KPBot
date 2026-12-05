@@ -73,24 +73,28 @@ check_agentenv_package() {
         'grep -qx "name: kptools-agentenv-tuning" "$skills/kptools-agentenv-tuning/SKILL.md"'
     check "app-tuner handoff resolves" \
         '[ -r "$skills/kpbot-app-tuner/../kptools-agentenv-tuning/SKILL.md" ]'
-    for source_skill in "$ROOT"/Plugins/app-tuner/skills/agentic-infra/kptools-agentenv-tuning/skills/agentenv-*/SKILL.md; do
+    for source_skill in "$ROOT"/Plugins/app-tuner/skills/agentic-infra/agentenv-*/SKILL.md; do
         [ -f "$source_skill" ] || continue
         name="$(basename "$(dirname "$source_skill")")"
         found=$((found + 1))
         check "discovers $name" '[ -f "$skills/$name/SKILL.md" ]'
+        # Since PR14 the agentenv-* skills are siblings of kptools-agentenv-tuning
+        # and reach its shared references/scripts through ../kptools-agentenv-tuning/
+        # (no physical copy), so assert on the sibling path the skills themselves use.
+        local shared="$skills/$name/../kptools-agentenv-tuning"
         check "$name shared references resolve" \
-            '[ -r "$skills/$name/references/validation.md" ]'
+            '[ -r "'"$shared"'/references/validation.md" ]'
         check "$name shared collector works" \
-            'bash "$skills/$name/scripts/collect_environment.sh" --help >/dev/null'
+            'bash "'"$shared"'/scripts/collect_environment.sh" --help >/dev/null'
         check "$name functional validation guide resolves" \
-            '[ -r "$skills/$name/references/functional-validation.md" ]'
+            '[ -r "'"$shared"'/references/functional-validation.md" ]'
         check "$name benchmark checker works" \
-            '"$PY3" "$skills/$name/scripts/check_benchmark_output.py" --help >/dev/null'
+            '"$PY3" "'"$shared"'/scripts/check_benchmark_output.py" --help >/dev/null'
         check "$name case supervisor resolves" \
-            '[ -r "$skills/$name/scripts/agent_case_supervisor.py" ]'
+            '[ -r "'"$shared"'/scripts/agent_case_supervisor.py" ]'
         if [ "$name" = "agentenv-cluster-tlbi" ]; then
             check "$name benchmark guide resolves" \
-                '[ -r "$skills/$name/references/tlbi-benchmark.md" ]'
+                '[ -r "'"$shared"'/references/tlbi-benchmark.md" ]'
         fi
     done
     check "at least one AgentENV specialization is present" '[ "$found" -gt 0 ]'
@@ -106,13 +110,18 @@ check_pdenv_package() {
     local parent="$skills/kptools-ascend-pd-env"
     local source_skill name
     check "installs P/D environment entry at skill root" '[ -f "$parent/SKILL.md" ]'
-    check "installs P/D summary subskill" \
-        '[ -r "$parent/subskills/summarize-environment-findings/SKILL.md" ]'
-    for source_skill in "$source"/subskills/*/SKILL.md; do
+    # Since PR14 the P/D subskills are flattened to siblings of the parent skill
+    # (declared via skill.yaml parent) and install at the top level like any
+    # other skill; the parent no longer carries a subskills/ directory.
+    check "parent skill no longer embeds subskills" '[ ! -e "$parent/subskills" ]'
+    check "installs P/D summary subskill at top level" \
+        '[ -r "$skills/summarize-environment-findings/SKILL.md" ]'
+    for source_skill in "$ROOT/Plugins/app-tuner/skills/ascend_kunpeng"/*/SKILL.md; do
         [ -f "$source_skill" ] || continue
         name="$(basename "$(dirname "$source_skill")")"
-        check "keeps P/D $name inside the parent skill" \
-            'cmp -s "$source_skill" "$parent/subskills/$name/SKILL.md" && [ ! -e "$skills/$name" ]'
+        case "$name" in collect-environment|analyze-environment|compare-p-over-time|compare-d-over-time|compare-p-and-d|summarize-environment-findings) ;; *) continue ;; esac
+        check "installs flattened P/D $name from its own directory" \
+            "cmp -s \"$source_skill\" \"$skills/$name/SKILL.md\""
     done
 }
 
@@ -240,7 +249,9 @@ check "preserves Faiss benchmark contract"    '[ -f "$OPENCODE_SKILLS/faiss-ivfp
 check "opencode overlay keeps base references" '[ -f "$OPENCODE_SKILLS/kpbot-code-optimizer/references/experiment-contract.md" ]'
 check "opencode overlay keeps base scripts"    '[ -f "$OPENCODE_SKILLS/kpbot-code-optimizer/scripts/experiment_feedback.py" ]'
 check "opencode overlay keeps base prompts"    '[ -f "$OPENCODE_SKILLS/kpbot-code-optimizer/prompts/stage.validate-experiment.md" ]'
-check "opencode overlay keeps app-tuner parts" '[ -d "$OPENCODE_SKILLS/kpbot-app-tuner/subskills/accelerator-optimization" ]'
+# PR14 flattened the subskills: the overlay still applies to kpbot-app-tuner, and the
+# former subskill is a top-level skill in the opencode install.
+check "opencode overlay keeps app-tuner parts" '[ -f "$OPENCODE_SKILLS/kpbot-app-tuner/SKILL.md" ] && [ -d "$OPENCODE_SKILLS/accelerator-optimization" ]'
 check "opencode overlay applies diff files"    'cmp -s "$OPENCODE_SKILLS/kpbot-code-optimizer/prompts/stage.parse-intent.md" "$ROOT/Plugins/code-optimizer/opencode/kpbot-code-optimizer/prompts/stage.parse-intent.md"'
 for role in analyzer profiler candidate-planner implementer reviewer; do
     check "registers Faiss $role agent" '[ -f "$TMPROOT/opencode/.opencode/agents/faiss-'"$role"'.md" ]'

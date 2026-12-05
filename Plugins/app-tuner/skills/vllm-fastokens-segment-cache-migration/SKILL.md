@@ -31,7 +31,7 @@ description: 评估 vLLM 部署将分词后端切换为 fastokens 官方最新�
 | 路径 | 说明 |
 |---|---|
 | `scripts/fastokens_segment_cache.py` | 检查工具，含迁移判定逻辑；仅依赖 Python 3.9 及以上版本的标准库 |
-| `subskills/` | 可按任务使用的六项技能 |
+| 同级 `../<目录>/` | 可按任务使用的六项技能（PR14 起与本 skill 同级，由 skill.yaml parent 关联） |
 | `tests/` | 检查工具的单元测试与端到端测试 |
 | `evals/` | 技能评测用例 |
 
@@ -72,20 +72,20 @@ description: 评估 vLLM 部署将分词后端切换为 fastokens 官方最新�
 
 | 任务 | 子技能 |
 |---|---|
-| 核对当前分词后端及迁移条件；复核切换或回退结果 | [当前分词后端分析](subskills/inspect-tokenizer-backend/SKILL.md) |
-| 准备指定 fastokens 版本并确认能加载 | [候选版本准备与加载验证](subskills/prepare-fastokens-candidate/SKILL.md) |
-| 保存已有构建及恢复配置 | [迁移快照与回退准备](subskills/snapshot-tokenizer-environment/SKILL.md) |
-| 生成多轮合成回放 | [生成多轮回放数据](subskills/generate-replay-sessions/SKILL.md) |
-| 检查一致性、并发、缓存命中及分词性能 | [分词回放验证](subskills/verify-tokenizer-replay/SKILL.md) |
-| 用已有证据给出迁移结论 | [迁移评估报告](subskills/summarize-fastokens-migration/SKILL.md) |
+| 核对当前分词后端及迁移条件；复核切换或回退结果 | [当前分词后端分析](../inspect-tokenizer-backend/SKILL.md) |
+| 准备指定 fastokens 版本并确认能加载 | [候选版本准备与加载验证](../prepare-fastokens-candidate/SKILL.md) |
+| 保存已有构建及恢复配置 | [迁移快照与回退准备](../snapshot-tokenizer-environment/SKILL.md) |
+| 生成多轮合成回放 | [生成多轮回放数据](../generate-replay-sessions/SKILL.md) |
+| 检查一致性、并发、缓存命中及分词性能 | [分词回放验证](../verify-tokenizer-replay/SKILL.md) |
+| 用已有证据给出迁移结论 | [迁移评估报告](../summarize-fastokens-migration/SKILL.md) |
 
 ## 操作流程
 
-1. 用 [当前分词后端分析](subskills/inspect-tokenizer-backend/SKILL.md) 确认实际后端及适用性。不支持时说明原因；缺少目标版本时，向用户索取官方 wheel。
-2. 用 [迁移快照与回退准备](subskills/snapshot-tokenizer-environment/SKILL.md) 保存原环境，再按 [候选版本准备与加载验证](subskills/prepare-fastokens-candidate/SKILL.md) 准备候选版本。环境已安装指定官方版本时仍做加载核对；加载不符则停止回放。
-3. 使用已有回放文件，或按 [生成多轮回放数据](subskills/generate-replay-sessions/SKILL.md) 生成，再运行 [分词回放验证](subskills/verify-tokenizer-replay/SKILL.md)。
-4. 按 [迁移评估报告](subskills/summarize-fastokens-migration/SKILL.md) 汇总验证及回退准备。如果满足切换条件，给出指定版本的安装方案（容器部署则更新镜像），把 `VLLM_USE_FASTOKENS=1` 与 `FASTOKENS_SEGMENT_CACHE=<段缓存预算（MiB）>` 配置到所有 API 进程的启动环境。使用服务原有的发布和安装方式。
-5. 切换或回退由用户执行。执行后用 [当前分词后端分析](subskills/inspect-tokenizer-backend/SKILL.md) 核对进程读到的配置和加载的原生库。回退时以快照的 `RESTORE.md` 为准。
+1. 用 [当前分词后端分析](../inspect-tokenizer-backend/SKILL.md) 确认实际后端及适用性。不支持时说明原因；缺少目标版本时，向用户索取官方 wheel。
+2. 用 [迁移快照与回退准备](../snapshot-tokenizer-environment/SKILL.md) 保存原环境，再按 [候选版本准备与加载验证](../prepare-fastokens-candidate/SKILL.md) 准备候选版本。环境已安装指定官方版本时仍做加载核对；加载不符则停止回放。
+3. 使用已有回放文件，或按 [生成多轮回放数据](../generate-replay-sessions/SKILL.md) 生成，再运行 [分词回放验证](../verify-tokenizer-replay/SKILL.md)。
+4. 按 [迁移评估报告](../summarize-fastokens-migration/SKILL.md) 汇总验证及回退准备。如果满足切换条件，给出指定版本的安装方案（容器部署则更新镜像），把 `VLLM_USE_FASTOKENS=1` 与 `FASTOKENS_SEGMENT_CACHE=<段缓存预算（MiB）>` 配置到所有 API 进程的启动环境。使用服务原有的发布和安装方式。
+5. 切换或回退由用户执行。执行后用 [当前分词后端分析](../inspect-tokenizer-backend/SKILL.md) 核对进程读到的配置和加载的原生库。回退时以快照的 `RESTORE.md` 为准。
 
 ## 报告要求
 

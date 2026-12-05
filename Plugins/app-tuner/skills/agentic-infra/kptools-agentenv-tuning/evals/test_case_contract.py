@@ -25,7 +25,7 @@ def load_module(name, path):
 SUPERVISOR = load_module("agent_case_supervisor", PACKAGE / "scripts/agent_case_supervisor.py")
 CHECK_PATCH = load_module("agentenv_check_patch", PACKAGE / "scripts/check_patch.py")
 COUNT_SYSCALLS = load_module("agentenv_count_syscalls", PACKAGE / "scripts/count_syscalls.py")
-SNAPSHOT_CASE = PACKAGE / "skills/agentenv-snapshot-create-optimize/cases/agent-triage-small-pwrite-batching"
+SNAPSHOT_CASE = PACKAGE / "../agentenv-snapshot-create-optimize//cases/agent-triage-small-pwrite-batching"
 PATCH_PATH = PACKAGE / "references/optim-snapcrea-01.patch"
 PATCH_SHA256 = "dccee53b00235ebd104f4d7ca8ac15fe69d6ea0fca351c14a4b8d627c82b9090"
 
@@ -61,7 +61,9 @@ class CaseContractTests(unittest.TestCase):
 
 
     def test_specialist_documents_exist(self):
-        skills = list((PACKAGE / "skills").glob("*/SKILL.md"))
+        # Since PR14 the agentenv-* specialists are siblings of this package
+        # (skill.yaml parent: kptools-agentenv-tuning), no longer under skills/.
+        skills = sorted(PACKAGE.parent.glob("agentenv-*/SKILL.md"))
         self.assertTrue(skills)
         for skill in skills:
             text = skill.read_text(encoding="utf-8")
@@ -302,11 +304,11 @@ class SnapshotCreateRegressionTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
 
     def test_snapshot_create_commands_cover_installed_layout_and_privacy(self):
-        specialist = (PACKAGE / "skills/agentenv-snapshot-create-optimize/SKILL.md").read_text(encoding="utf-8")
+        specialist = (PACKAGE / "../agentenv-snapshot-create-optimize//SKILL.md").read_text(encoding="utf-8")
         validation = (PACKAGE / "references/snapshot-create-validation.md").read_text(encoding="utf-8")
         reproduction = (PACKAGE / "references/snapshot-create-reproduction.md").read_text(encoding="utf-8")
         for text in (specialist, validation):
-            self.assertIn("python3 scripts/check_patch.py references/optim-snapcrea-01.patch", text)
+            self.assertIn("python3 ../kptools-agentenv-tuning/scripts/check_patch.py ../kptools-agentenv-tuning/references/optim-snapcrea-01.patch", text)
             self.assertIn(f"--expect-sha256 {PATCH_SHA256}", text)
         self.assertIn("counts.before.json", reproduction)
         self.assertIn("counts.after.json", reproduction)

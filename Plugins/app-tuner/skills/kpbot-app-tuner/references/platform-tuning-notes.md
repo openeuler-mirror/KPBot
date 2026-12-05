@@ -256,9 +256,9 @@ perf 直接用 x86 事件名在 Kunpeng 上会报 "event not found"，必须查 
 
 A+K = Ascend NPU（A）+ Kunpeng CPU（K），常见于国产化推理集群。联合优化除了各自平台调优外，还要处理编译链与运行时库的交叉依赖。
 
-> **编译器与编译顺序依赖**：BiSheng 编译器选型、Python→PyTorch→torch_npu 编译顺序、PGO/LTO 编译参数属 `compiler-optimization` subskill 职责，详见 `subskills/compiler-optimization/references/ak-compiler-playbook.md`。本文件不重复编译器内容。
+> **编译器与编译顺序依赖**：BiSheng 编译器选型、Python→PyTorch→torch_npu 编译顺序、PGO/LTO 编译参数属 `compiler-optimization` subskill 职责，详见 `../compiler-optimization//references/ak-compiler-playbook.md`。本文件不重复编译器内容。
 
-> **tcmalloc + libarcher 陷阱**：tcmalloc 部署的运行时依赖陷阱属 `performance-library-selection` subskill 职责，详见 `subskills/performance-library-selection/references/ascend-playbook.md` "tcmalloc 运行时依赖陷阱"章节。本文件不重复。
+> **tcmalloc + libarcher 陷阱**：tcmalloc 部署的运行时依赖陷阱属 `performance-library-selection` subskill 职责，详见 `../performance-library-selection//references/ascend-playbook.md` "tcmalloc 运行时依赖陷阱"章节。本文件不重复。
 
 ### NPU NUMA 亲和 × CPU 绑核
 
