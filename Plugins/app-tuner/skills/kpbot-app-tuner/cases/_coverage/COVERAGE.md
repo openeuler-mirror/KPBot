@@ -15,12 +15,12 @@
 |---|---|---|
 | detect_bottleneck（nmon 契约） | `cases/bottleneck-detection-contract/run.sh` | 0 PASS / 0 FAIL / 1 SKIP（整套门控 SKIP；collection-replacement 合入后 35 断言自动激活） |
 | diagnose_environment 引擎 | `cases/diagnose-environment-contract/run.sh` | 11 PASS / 0 FAIL |
-| cpu-affinity 分析链 | `subskills/cpu-affinity-optimization/cases/analysis-chain-contract/run.sh` | 11 PASS / 0 FAIL / 2 SKIP（CA-02/CA-06 门控） |
-| find_optimal_queues 寻优 | `subskills/network-optimization/cases/queue-search-contract/run.sh` | 29 PASS / 0 FAIL / 1 SKIP（FQ-04 留真机 A/B） |
-| BRBE 门控 + A/B 统计 | `subskills/compiler-optimization/cases/brbe-contract/run.sh` | 27 PASS / 0 FAIL |
-| detect_all_libraries | `subskills/performance-library-selection/cases/library-detection-contract/run.sh` | 27 PASS / 0 FAIL |
-| verify_os_change | `subskills/os-optimization/cases/verify-change-contract/run.sh` | 18 PASS / 0 FAIL |
-| BIOS post_reboot_verify + BMC 凭据 | `subskills/bios-optimization/cases/post-reboot-and-credentials-contract/run.sh` | 14 PASS / 0 FAIL |
+| cpu-affinity 分析链 | `../cpu-affinity-optimization//cases/analysis-chain-contract/run.sh` | 11 PASS / 0 FAIL / 2 SKIP（CA-02/CA-06 门控） |
+| find_optimal_queues 寻优 | `../network-optimization//cases/queue-search-contract/run.sh` | 29 PASS / 0 FAIL / 1 SKIP（FQ-04 留真机 A/B） |
+| BRBE 门控 + A/B 统计 | `../compiler-optimization//cases/brbe-contract/run.sh` | 27 PASS / 0 FAIL |
+| detect_all_libraries | `../performance-library-selection//cases/library-detection-contract/run.sh` | 27 PASS / 0 FAIL |
+| verify_os_change | `../os-optimization//cases/verify-change-contract/run.sh` | 18 PASS / 0 FAIL |
+| BIOS post_reboot_verify + BMC 凭据 | `../bios-optimization//cases/post-reboot-and-credentials-contract/run.sh` | 14 PASS / 0 FAIL |
 | archive_report 归档 | `kpbot-profiling-advisor/cases/archive-contract/run.py` | 11 PASS / 0 FAIL |
 
 合计：148 PASS / 0 FAIL / 4 SKIP。

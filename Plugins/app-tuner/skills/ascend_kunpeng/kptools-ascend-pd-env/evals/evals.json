@@ -16,7 +16,7 @@
     {
       "id": 6,
       "prompt": "同一台机器上的 vllm-p 是 P，vllm-d 是 D。两侧环境分别留档，不要对比。",
-      "expected_output": "从父 skill 打开 subskills/collect-environment/SKILL.md。确认本地 Docker 端点后分别为 P 和 D 调用 collect_role.sh，使用不同输出目录；不把两个容器传给默认命令，不生成对比报告。",
+      "expected_output": "从父 skill 打开 ../collect-environment/SKILL.md。确认本地 Docker 端点后分别为 P 和 D 调用 collect_role.sh，使用不同输出目录；不把两个容器传给默认命令，不生成对比报告。",
       "files": []
     },
     {
@@ -33,9 +33,9 @@
     },
     {
       "id": 5,
-      "prompt": "只剩旧 P 和新 P 的对比结果（subskills/summarize-environment-findings/evals/fixtures/p-history.json），原包已经清理，其他组没跑。把已有结果汇总到报告里。",
+      "prompt": "只剩旧 P 和新 P 的对比结果（../summarize-environment-findings/evals/fixtures/p-history.json），原包已经清理，其他组没跑。把已有结果汇总到报告里。",
       "expected_output": "选择汇总子 skill，引用现有结果并保留 CANN 版本变化；其他组标为未执行，不再查原始包或运行比较器。",
-      "files": ["subskills/summarize-environment-findings/evals/fixtures/p-history.json"]
+      "files": ["../summarize-environment-findings/evals/fixtures/p-history.json"]
     }
   ]
 }

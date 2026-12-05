@@ -6,13 +6,13 @@
 ## 现状：知识存在，独立 skill 起步
 
 除下方成员表中的子域外，大数据相关内容全部寄生在 `kpbot-app-tuner` 主框架的子技能里，
-不随 `install.sh` 安装（`subskills/` 不单独安装），也没有独立的 review 归属：
+以下资源属于同级 skill `application-config-optimization`（PR14 前位于 `kpbot-app-tuner/subskills/`），由该 skill 的维护者评审：
 
 | 位置 | 内容 |
 |---|---|
-| [`subskills/application-config-optimization/references/bigdata-playbook.md`](../kpbot-app-tuner/subskills/application-config-optimization/references/bigdata-playbook.md) | 18 KB 方法正文：识别条件与环境自动检测、**Spark 参数推荐（ARM）**、**Flink 参数推荐（ARM）**（`taskmanager.memory.process.size`、JobManager/TaskManager 容器内存计算公式）、适用条件与扩展性、Benchmark 执行流程（清理残留进程 / 端口占用 / 僵尸 TaskManager / 集群状态校验）、常见问题、Spark on YARN 资源自动计算 |
-| `subskills/application-config-optimization/scripts/` | `apply_spark_config.sh`、`apply_flink_config.sh`（推荐器模式：只输出候选命令 JSON，不直接改环境）、`run_tpcds_benchmark.sh`、`start_tm.sh`、`cleanup_benchmark_env.sh` |
-| `subskills/application-config-optimization/SKILL.md`「大数据框架专项承接」 | 承接路由：`workload_type` 命中 spark/flink 或检测到 `spark-defaults.conf` / `flink-conf.yaml` 时引用上述 playbook |
+| [`../application-config-optimization/references/bigdata-playbook.md`](../application-config-optimization/references/bigdata-playbook.md) | 18 KB 方法正文：识别条件与环境自动检测、**Spark 参数推荐（ARM）**、**Flink 参数推荐（ARM）**（`taskmanager.memory.process.size`、JobManager/TaskManager 容器内存计算公式）、适用条件与扩展性、Benchmark 执行流程（清理残留进程 / 端口占用 / 僵尸 TaskManager / 集群状态校验）、常见问题、Spark on YARN 资源自动计算 |
+| `../application-config-optimization/scripts/` | `apply_spark_config.sh`、`apply_flink_config.sh`（推荐器模式：只输出候选命令 JSON，不直接改环境）、`run_tpcds_benchmark.sh`、`start_tm.sh`、`cleanup_benchmark_env.sh` |
+| `../application-config-optimization/SKILL.md`「大数据框架专项承接」 | 承接路由：`workload_type` 命中 spark/flink 或检测到 `spark-defaults.conf` / `flink-conf.yaml` 时引用上述 playbook |
 
 也就是说：**方法在、脚本在、benchmark 协议在，缺的是一份能独立安装、能被按域评审、能被别的 skill 引用的入口。**
 

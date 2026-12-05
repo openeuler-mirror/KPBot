@@ -9,7 +9,11 @@ import tempfile
 import unittest
 
 SKILL = pathlib.Path(__file__).resolve().parents[2]
-CHILD = pathlib.Path('subskills/collect-environment/scripts/collect_role.sh')
+# Since PR14 collect-environment is a sibling of this skill. The source file is
+# read from the source tree; the temp layout mirrors the install tree, where both
+# skills are siblings under one root, so CHILD is relative to that root.
+CHILD_SRC = SKILL.parent / 'collect-environment' / 'scripts' / 'collect_role.sh'
+CHILD = pathlib.Path('collect-environment/scripts/collect_role.sh')
 CONTAINER_ID = 'a' * 64
 SECOND_ID = 'b' * 64
 
@@ -20,9 +24,9 @@ class CollectRole(unittest.TestCase):
             root = pathlib.Path(tmp)
             wrapper = root / CHILD
             wrapper.parent.mkdir(parents=True)
-            shutil.copyfile(str(SKILL / CHILD), str(wrapper))
-            scripts = root / 'scripts'
-            scripts.mkdir()
+            shutil.copyfile(str(CHILD_SRC), str(wrapper))
+            scripts = root / 'kptools-ascend-pd-env' / 'scripts'
+            scripts.mkdir(parents=True)
             (root / 'docker').write_text(
                 '#!/bin/bash\nset -eu\n'
                 'test -z "${DOCKER_CONTEXT+x}"\n'
@@ -90,7 +94,7 @@ class CollectRole(unittest.TestCase):
             self.assertTrue((root / 'p-out/采集.tar.gz').exists())
             self.assertTrue((root / 'd-out/采集/SUMMARY.txt').exists())
             self.assertFalse((root / 'd-out/采集.tar.gz').exists())
-            fixture = SKILL / CHILD.parent.parent / 'evals/fixtures/partial-collection.json'
+            fixture = CHILD_SRC.parent.parent / 'evals/fixtures/partial-collection.json'
             with fixture.open(encoding='utf-8') as stream:
                 outcomes = json.load(stream)
             self.assertEqual((outcomes['P']['exit_code'], outcomes['D']['exit_code']), (0, 130))

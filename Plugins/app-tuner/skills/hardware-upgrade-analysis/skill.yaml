@@ -1,0 +1,9 @@
+id: hardware-upgrade-analysis
+type: tool
+layer: tune
+visibility: internal
+parent: kpbot-app-tuner
+package: app-tuner
+platforms: [claude, opencode, codex]
+resources:
+  - SKILL.md

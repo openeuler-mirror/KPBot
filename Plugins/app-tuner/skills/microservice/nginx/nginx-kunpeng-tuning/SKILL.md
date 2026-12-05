@@ -9,7 +9,7 @@ description: Nginx 性能优化·加速级（调优链第三环之一，最高�
 
 **链路定位**：调优链最高级别，仅在配置级（`../nginx-conf-tuning/`）与环境级（`../nginx-env-tuning/`）优化后仍不达标、且瓶颈分析（`../nginx-bottleneck-analysis/`）确认收益空间在加解密/内存分配时进入。A/B 验证纪律与基线复测见 `../nginx-baseline-setup/`。
 
-**KAE/UADK 提示**：hisi_hpre 密码卸载与 `kpbot-app-tuner` 插件的 `accelerator-optimization` skill 同域（源码树 `skills/kpbot-app-tuner/subskills/accelerator-optimization/`；安装后 `<config>/skills/kpbot-app-tuner/subskills/accelerator-optimization/`）——该 skill 提供 UADK 引擎判定、使能与验证的完整工作流（含采集/使能/验证脚本），涉及 KAE 引擎配置与 uacce 设备判定时优先引用之；若该 skill 尚未合入，playbook 的 KAE/UADK 节提供最小采集与验证命令。本 skill 聚焦 nginx 场景的加速组合与风险纪律。
+**KAE/UADK 提示**：hisi_hpre 密码卸载与 `kpbot-app-tuner` 插件的 `accelerator-optimization` skill 同域（源码树 `skills/accelerator-optimization/`；安装后 `<config>/skills/accelerator-optimization/`）——该 skill 提供 UADK 引擎判定、使能与验证的完整工作流（含采集/使能/验证脚本），涉及 KAE 引擎配置与 uacce 设备判定时优先引用之；若该 skill 尚未合入，playbook 的 KAE/UADK 节提供最小采集与验证命令。本 skill 聚焦 nginx 场景的加速组合与风险纪律。
 
 约定占位符：`$NGINX_DIR`、`$CONF`、`$MASTER_CORE`、`$SNAP`（回退快照目录）。
 

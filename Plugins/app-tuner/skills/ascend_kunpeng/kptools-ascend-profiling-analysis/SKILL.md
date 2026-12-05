@@ -4,7 +4,7 @@ description: |
   分析 torch_npu/Ascend profiler 的有栈 trace（trace_view.json 含 python_function，LLM/vLLM 推理场景）。
   能力：① 任意时间段或任意函数时段的 Computing/Communication/Free 精确占比
   ② 函数定位、消歧与跨层调用链重建 ③ host bound 归因分析
-  ④ 版本源码对照解读（vllm-src 子 skill）。
+  ④ 版本源码对照解读（ascend-vllm-src 子 skill）。
   当用户提供 profiling 数据、询问某函数/时间段占比、free 过高原因、host bound、
   卡间通信等待时使用。
   无栈 trace（无 python_function / 无 ProfilerStep#N）请使用 kptools-ascend-profiling-analysis-nostack。
@@ -19,7 +19,7 @@ description: |
 
 - 输入：`trace_view.json`（torch_npu profiler 导出，chrome trace 格式，单行大文件）；同目录侧车 `communication.json`/`api_statistic.csv` 若存在则一并入索引
 - 产物：sqlite 索引（默认 `./.ascend_prof_index/`，可用 `-o` 指向本轮输出目录；一份 trace 只建一次，5s；零点自动取全事件最早 ts，仅手动 calibrate 过的重建才继承；meta 含各层 pid（python/device/cann/oa）、coord_streams 协调流、has_stack、ui_zero_source、step_source（step 边界来源））
-- 源码对照：`vllm-src/` 子 skill（版本知识库 + repos/vllm、repos/vllm-ascend 浅克隆）
+- 源码对照：`ascend-vllm-src/` 子 skill（拉平后为同级技能）（版本知识库 + repos/vllm、repos/vllm-ascend 浅克隆）
 
 ## 工作流（铁律，按序执行）
 
@@ -79,7 +79,7 @@ description: |
 ## vLLM 常见函数识别（消歧启发式）
 
 - **P2 模型前向锚点铁律**：优先 `model_runner_v1.py: _model_forward`（eager / FX eager / **整图回放步都存在**）。模型级 `qwen3_5.py(626): forward` 只在非回放步存在——**整图回放步没有模型级 forward python 帧**（回放不进 python），用旧锚点会误回退到 `_execute_model_orig`（窗口混入 P1）。`_model_forward` 与模型级 forward 在 eager 步几乎重合（~30µs）
-- **执行模式三分**（P2 语义判别，源码依据见 vllm-src/knowledge）：
+- **执行模式三分**（P2 语义判别，源码依据见 ../ascend-vllm-src/knowledge）：
   - **整图回放**：窗口内有 `torch_npu/npu/graphs.py(638): replay` → 纯（均匀）decode 步：每请求恰好 `uniform_decode_query_len`（无 spec=1，有 spec=1+draft数）个 token 且全部 prefill 完（spec decode 下还要求 is_all_decode）→ FULL 模式。host 仅 ~3ms 下发 + `_update_full_graph_params_if_needed`（update_stream 上 graph_task_update_begin/end ×N 更新 KV 地址等）；设备异步执行整图，P3 期间继续执行到结束，步尾同步长（设备还有任务没跑完）。**图捕获发生在 profiler 启动前（引擎初始化 dummy run），trace 不可见**
   - **FX eager**：窗口内有 `fx_run_eagerly`（torch_npu/dynamo/npugraph_ex/.../acl_graph.py:895）→ torch.compile FX 图**逐算子 eager 执行，不是回放**；批内含 prefill 请求的步专属（混合批或纯 prefill，非均匀 decode）。所有步的 `self.model` 都是 ACLGraphWrapper（`vllm_ascend/compilation/acl_graph.py(138): __call__` 每步必现）：模式不匹配时直接内联执行 runnable（其时长=整段 forward），模式匹配时 replay
   - MTP draft 三轮 forward 在所有步都走 FX eager（不走整图回放）
@@ -229,7 +229,7 @@ P3-C end_step: _should_profile → npu/utils.py(62): synchronize（设备级同�
 7. 编译图（torch.compile+acl_graph）FX eager 段 python 树被拍平，流程分析须 python 树+cpu_op 双层重建（见 P2 标准结构）
 8. **Free 禁止直接加 OA free 区间**（2026-09-29 修复）：OA 不覆盖窗口边缘（步首 ~1-2.3ms），小窗口直接加会丢九成 free（实测 2.5ms 窗口只显示 6.1%）；必须用补集 `Free = 窗口 − (Computing ∪ Communication)`。与 CANN csv 对比时 Stage 窗口口径本身不等长，三分类（Computing/Comm/CommNO）不受影响
 9. **整图回放步没有模型级 forward python 帧**（图回放不进 python）：P2 锚点必须用 `_model_forward`，否则误回退 `_execute_model_orig`（窗口混入 P1）；图捕获发生在 profiler 启动前（引擎初始化 dummy run），trace 内无 capture 帧——看到 `graphs.py(638): replay` 才是真图回放，`fx_run_eagerly` 是 FX 图逐算子 eager（名字无 replay，别叫回放）
-10. **生产 vllm-ascend 常为 tag + 内部补丁，行号会漂移**：识别特征 = `*_orig` 包装函数（`_execute_model_orig`/`_sample_tokens_orig`，tag 里没有）；先查 `vllm-src/knowledge/<版本>.md` 的行号映射表，行号锚定失败时按函数名+邻近文件行号偏移推断
+10. **生产 vllm-ascend 常为 tag + 内部补丁，行号会漂移**：识别特征 = `*_orig` 包装函数（`_execute_model_orig`/`_sample_tokens_orig`，tag 里没有）；先查 `ascend-vllm-src/knowledge/<版本>.md` 的行号映射表，行号锚定失败时按函数名+邻近文件行号偏移推断
 11. **四分类在报告中必须可加和**：Computing + 未重叠 + Free = 100%；用户看到加不满 100% 会质疑全部分析（实测教训）
 12. **各层 pid 不固定**（2026-10-14 修复）：8B 环境实测 python=149/设备=153024/OA=153568，与 27B 的 176/180672/181216 完全不同——写任何查询一律从 meta 读 pid（`pids()`），OA 按 name 匹配（任意 pid）；硬编码 176 会导致锚点全部找不到、AI 事件全部漏分（实测教训）
 13. **报告列语义必须自解释**（2026-10-16 需求方反馈）：批成分表旧"decode（带 draft）"列只数带 draft 的 decode，无 spec decode 模型（8B）恒 0，与"新增 prefill=0"并列 = 看起来批内没有请求；decode 列 = 批内 − 新增，draft 另列"其中带draft"（修法见消歧节）。同日修复模型结构图溢出：`.mslayer`（×N 层单元）原为不可断行 inline-flex 一整行，层多必超 sect 容器——加 `flex-wrap:wrap;max-width:100%`
@@ -287,5 +287,5 @@ trace 无 python_function 事件时，以下路径仍可用（**已在真实 wit
 
 ## 局限
 
-- P2 锚点 `_model_forward` 为 vllm-ascend v0.23.0rc1(+补丁) 实测；其他版本先查 vllm-src/knowledge 行号映射
+- P2 锚点 `_model_forward` 为 vllm-ascend v0.23.0rc1(+补丁) 实测；其他版本先查 ../ascend-vllm-src/knowledge 行号映射
 - P1~P3 标准节结构来自 Qwen3.5-VL + MTP + torch.compile 单一场景，其他模型/配置需复验（纯 LLM 无 P1-E、无 spec decode 无 draft 段、纯 decode 步 P1 极短且 P2 为整图回放）

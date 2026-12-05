@@ -1,8 +1,8 @@
 # snapshot_creation 优化复现协议（agentenv-snapshot-create-optimize）
 
-环境采集使用共享采集器 `scripts/collect_environment.sh`（源码布局
-`../../scripts/collect_environment.sh`），结果契约见共享
-`references/validation.md`（源码布局 `../../references/validation.md`）。
+环境采集使用共享采集器 `collect_environment.sh`（位于同级 skill，从本专项目录执行时为
+`../kptools-agentenv-tuning/scripts/collect_environment.sh`），结果契约见共享
+`references/validation.md`。
 本文件只约定本专项的实验与采样口径。
 
 ## 1. 冻结实验身份
@@ -69,17 +69,17 @@ lmbench 底价（可选）：`lat_syscall write`、`bw_mem cp` 层级曲线、
 ## 5. strace 调用计数（批量化直接证据）
 
 ```bash
-# 安装布局；源码布局将 scripts/ 替换为 ../../scripts/。
+# 汇总脚本在同级 skill kptools-agentenv-tuning 下（源码树与安装树布局相同）。
 # -s 0 禁止把快照缓冲区字符串内容写入日志，仅保留调用计数所需信息。
 strace --seccomp-bpf -f -s 0 -e trace=pwrite64,process_vm_readv \
   -o /absolute/run/before.strace.log <优化前 bench 命令>
-python3 scripts/count_syscalls.py --strace /absolute/run/before.strace.log \
+python3 ../kptools-agentenv-tuning/scripts/count_syscalls.py --strace /absolute/run/before.strace.log \
   --output /absolute/run/counts.before.json
 strace --seccomp-bpf -f -s 0 -e trace=pwrite64,process_vm_readv \
   -o /absolute/run/after.strace.log <优化后 bench 命令>
-python3 scripts/count_syscalls.py --strace /absolute/run/after.strace.log \
+python3 ../kptools-agentenv-tuning/scripts/count_syscalls.py --strace /absolute/run/after.strace.log \
   --output /absolute/run/counts.after.json
-python3 scripts/count_syscalls.py --compare \
+python3 ../kptools-agentenv-tuning/scripts/count_syscalls.py --compare \
   /absolute/run/counts.before.json /absolute/run/counts.after.json
 ```
 

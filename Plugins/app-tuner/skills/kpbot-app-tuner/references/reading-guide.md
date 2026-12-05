@@ -29,7 +29,7 @@ skills/kpbot-app-tuner/
     report-schema.md       ← 报告字段定义（report-template.md 的 schema）
     examples.md            ← 端到端优化场景走查示例
     reading-guide.md       ← 本文件
-  subskills/               ← 子 skill（各专项分析逻辑）
+  ../<name>/               ← 子 skill（各专项分析逻辑；PR14 起与本 skill 同级）
     bios-optimization/SKILL.md + scripts/ + references/
     os-optimization/SKILL.md + scripts/ + references/
     network-optimization/SKILL.md + scripts/ + references/ + evals/

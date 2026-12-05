@@ -3,7 +3,7 @@
 # 运行: bash test_ak_compile_helpers.sh
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SKILL_SCRIPT="${SCRIPT_DIR}/../skills/kpbot-app-tuner/subskills/compiler-optimization/scripts/ak_compile_optimize.sh"
+SKILL_SCRIPT="${SCRIPT_DIR}/../skills/compiler-optimization/scripts/ak_compile_optimize.sh"
 
 PASS=0; FAIL=0
 ok()   { PASS=$((PASS+1)); echo "  PASS: $1"; }

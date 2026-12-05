@@ -94,7 +94,7 @@
 | `lscpu` | CPU 拓扑与 SMT 信息 | 推荐 | 降级拓扑与物理核映射分析 |
 | `numactl` | NUMA 拓扑与亲和性 | 推荐 | 降级 NUMA 分析 |
 | `perf` | 线程迁移监控 | 推荐 | 跳过迁移分析，仅保留静态分布判断 |
-| `subskills/cpu-affinity-optimization/scripts` | CPU 亲和性诊断脚本集 | 推荐 | 回退到内部轻量规则路径 |
+| `../cpu-affinity-optimization//scripts` | CPU 亲和性诊断脚本集 | 推荐 | 回退到内部轻量规则路径 |
 
 ### `network-optimization`
 
@@ -105,7 +105,7 @@
 | `netstat` | 丢包与错误统计 | 推荐 | 降级丢包分析 |
 | `ethtool` | 队列与 NIC 统计 | 推荐 | 降级队列平衡分析 |
 | `irqtop` | IRQ 负载热点分析 | 推荐 | 跳过中断负载热点识别 |
-| `subskills/network-optimization/scripts` | 网络采集脚本集 | 推荐 | 回退到内部通用网络路径 |
+| `../network-optimization//scripts` | 网络采集脚本集 | 推荐 | 回退到内部通用网络路径 |
 
 ### `os-optimization`
 
@@ -158,8 +158,8 @@
 | `perf` | 热点采样 | 推荐 | 库替换路径降级 |
 | `lsof` | 库依赖识别 | 推荐 | 仅保留有限静态判断 |
 | `readelf` | 库/符号补充识别 | 推荐 | 降低识别覆盖率 |
-| `subskills/performance-library-selection/references/optimization_kb.json` | 全类别库替换知识库（子 skill 内置） | 推荐 | aarch64 全类别检测路径阻断，回退通用经验路径 |
-| `subskills/performance-library-selection/scripts/detect_all_libraries.sh` | 统一库类型识别 | 推荐 | 库类型识别降级 |
+| `../performance-library-selection//references/optimization_kb.json` | 全类别库替换知识库（子 skill 内置） | 推荐 | aarch64 全类别检测路径阻断，回退通用经验路径 |
+| `../performance-library-selection//scripts/detect_all_libraries.sh` | 统一库类型识别 | 推荐 | 库类型识别降级 |
 
 ## 标准降级策略
 

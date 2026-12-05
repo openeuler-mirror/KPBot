@@ -1,6 +1,6 @@
 # 线程角色模式表 — comm → 角色映射
 
-> 真源：`kpbot-app-tuner/subskills/cpu-affinity-optimization/SKILL.md`（PTA 热点分级模型
+> 真源：`cpu-affinity-optimization/SKILL.md`（PR14 起与 kpbot-app-tuner 同级）（PTA 热点分级模型
 > 与 vLLM/torchrun 实名映射表）。本表是它在 `analyze.py` 中的落地形式，只做
 > **标注**（报告按角色组织结论），不做绑核策略推导；策略与动作归
 > `cpu-affinity-optimization`。

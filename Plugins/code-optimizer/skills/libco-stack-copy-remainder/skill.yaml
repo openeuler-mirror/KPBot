@@ -1,0 +1,10 @@
+id: libco-stack-copy-remainder
+type: tool
+layer: optimize
+visibility: internal
+parent: libco-stack-copy-optimization
+package: code-optimizer
+platforms: [claude, opencode, codex, dsh]
+resources:
+  - SKILL.md
+  - evals

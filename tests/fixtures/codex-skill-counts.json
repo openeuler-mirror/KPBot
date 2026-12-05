@@ -1,8 +1,8 @@
 {
-  "measured_source_commit": "catalog-driven discovery (PR13); same tree as fixtures measured on",
-  "upstream_commit": "07bb1bdc",
-  "manifest_skills": 534,
+  "measured_source_commit": "catalog-driven discovery after the PR14 subskill flattening; same tree as fixtures measured on",
+  "upstream_commit": "739e9fac",
+  "manifest_skills": 584,
   "installed_skill_documents": 584,
   "source_skill_documents_before_exclusions": 595,
-  "note": "Since PR13 the Codex installer selects skills from catalog/skills.json via tools/catalog_select.py. manifest_skills counts selected top-level skills. installed_skill_documents counts every SKILL.md in the install tree: prepare_skill copies each selected source directory recursively, so the 8 skills that still embed subskills (kpbot-app-tuner 16, kptools-agentenv-tuning 9, kptools-prompt-capture 9, kptools-ascend-pd-env 7, vllm-fastokens-segment-cache-migration 7, libco-stack-copy-optimization 5, libco-schedule-tier-optimization 3, kptools-ascend-profiling-analysis 2) contribute 584 - 534 = 50 nested documents. Before PR13 the same copy behaviour applied to a 476-skill selection (406 manifest / 453 installed). source_skill_documents_before_exclusions counts every SKILL.md under Plugins/*/skills and is unaffected by discovery rules. The +58 selected vs. the old manifest count comes from grouped skills (vectordb/faiss 21, microservice 18, bigdata 14, ascend_kunpeng/layerwise 5) that the one-level legacy glob could not see. installed_skill_documents was measured on Windows by summing rglob('SKILL.md') over the selected source directories (the full-install test errors on long paths here); confirm with test_codex_install.py on Linux."
+  "note": "Since PR13 the Codex installer selects skills from catalog/skills.json via tools/catalog_select.py. PR14 flattened the 50 nested subskills into top-level skills (skill.yaml parent + visibility: internal), so the selection grows from 534 to 584 and no selected skill embeds another SKILL.md any more: installed_skill_documents now equals manifest_skills (584). source_skill_documents_before_exclusions counts every SKILL.md under Plugins/*/skills and is unchanged by the flattening (the same documents just moved), so it stays 595. Both figures were measured on Windows from discover_skills plus a recursive rglob('SKILL.md') over the selected source directories; confirm with test_codex_install.py on Linux."
 }

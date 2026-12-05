@@ -232,7 +232,7 @@ class Topology(object):
 
 # ------------------------------------------------------------------ 角色识别
 # 角色规则外置于 references/roles.json（新增框架 = 加配置，不改代码）；
-# 真源：Plugins/app-tuner/skills/kpbot-app-tuner/subskills/cpu-affinity-optimization/SKILL.md
+# 真源：Plugins/app-tuner/skills/cpu-affinity-optimization/SKILL.md
 # （PTA 分级模型 + vLLM/torchrun 实名映射表）。本表只做 comm→角色标注，
 # 不做绑核策略推导；未匹配线程按观测数据呈现，不猜角色。
 

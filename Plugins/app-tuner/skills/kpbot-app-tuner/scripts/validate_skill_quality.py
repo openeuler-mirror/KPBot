@@ -113,9 +113,10 @@ def check_forbidden_patterns(files: list[Path], errors: list[str]) -> None:
 def check_backtick_refs(skill_dir: Path, errors: list[str]) -> None:
     for path in [skill_dir / "SKILL.md", *sorted((skill_dir / "references").glob("*.md"))]:
         text = path.read_text(encoding="utf-8", errors="ignore")
-        for ref in re.findall(r"`((?:references|scripts|subskills)/[^`<>]+)`", text):
+        for ref in re.findall(r"`((?:references|scripts|subskills|\.\./[a-z0-9-]+)/(?:[^`<>]+)?)`", text):
             if "<" in ref or ">" in ref:
                 continue
+            # `../<name>/...` points at a sibling skill after the subskill flattening.
             if not (skill_dir / ref).exists():
                 errors.append(f"{path}: missing referenced resource `{ref}`")
 
@@ -207,9 +208,24 @@ def check_current_run_gates(skill_dir: Path, errors: list[str]) -> None:
     )
 
 
+def _declares_parent(skill_dir: Path, parent: str) -> bool:
+    manifest = skill_dir / "skill.yaml"
+    if not manifest.is_file():
+        return False
+    for line in manifest.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if line.startswith("parent:"):
+            return line.split(":", 1)[1].strip().strip("\"'") == parent
+    return False
+
+
 def check_subskill_contracts(skill_dir: Path, errors: list[str], warnings: list[str]) -> None:
-    subskills_dir = skill_dir / "subskills"
-    existing = {path.name for path in subskills_dir.iterdir() if path.is_dir()}
+    # Subskills are sibling directories since the flattening (PR14); membership is
+    # declared by each sibling's skill.yaml `parent`, not by a subskills/ folder.
+    subskills_dir = skill_dir.parent
+    existing = {
+        path.name for path in subskills_dir.iterdir()
+        if path.is_dir() and _declares_parent(path, skill_dir.name)
+    }
     missing = sorted(set(REQUIRED_SUBSKILLS) - existing)
     if missing:
         errors.append(f"missing required subskill directories: {','.join(missing)}")

@@ -80,7 +80,7 @@ decode  = 0.24*sample_score + 0.24*(1-size_score) + 0.20*small_score
 | chunked/mixed | 大 attention + 采样类同时出现 | 两类分数接近，判 `mixed` |
 
 版本差异：上述名称参考 vllm/vllm-ascend 0.23.0rc1 的常见算子；
-其他版本需核对 `kptools-ascend-profiling-analysis/vllm-src/knowledge/`，未校准版本结论降置信度。
+其他版本需核对 `ascend-vllm-src/knowledge/`，未校准版本结论降置信度。
 
 ## 7. 校准
 

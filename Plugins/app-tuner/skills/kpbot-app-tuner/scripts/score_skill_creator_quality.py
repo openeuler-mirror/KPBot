@@ -66,13 +66,20 @@ def score(skill_dir: Path) -> dict:
     add(points, "metadata_and_frontmatter", metadata_score, 15, "SKILL.md has valid discovery metadata")
 
     main_lines = line_count(skill_md) if skill_md.exists() else 9999
-    subskill_files = sorted((skill_dir / "subskills").glob("*/SKILL.md"))
+    # Subskills are sibling directories since the flattening (PR14); membership is
+    # declared by each sibling's skill.yaml `parent`.
+    subskill_files = sorted(
+        path / "SKILL.md" for path in skill_dir.parent.iterdir()
+        if path.is_dir() and (path / "skill.yaml").is_file()
+        and any(line.startswith("parent:") and line.split(":", 1)[1].strip().strip("\"'") == skill_dir.name
+                for line in (path / "skill.yaml").read_text(encoding="utf-8").splitlines())
+    )
     subskill_line_counts = [line_count(path) for path in subskill_files]
     progressive = 0
     progressive += 6 if main_lines <= 500 else 0
     progressive += 6 if subskill_line_counts and max(subskill_line_counts) <= 500 else 0
     progressive += 4 if (skill_dir / "references").is_dir() else 0
-    progressive += 4 if (skill_dir / "subskills" / "network-optimization" / "references").is_dir() and (skill_dir / "subskills" / "compiler-optimization" / "references").is_dir() else 0
+    progressive += 4 if (skill_dir.parent / "network-optimization" / "references").is_dir() and (skill_dir.parent / "compiler-optimization" / "references").is_dir() else 0
     add(points, "progressive_disclosure", progressive, 20, f"main_lines={main_lines}, max_subskill_lines={max(subskill_line_counts or [0])}")
 
     required_refs = [

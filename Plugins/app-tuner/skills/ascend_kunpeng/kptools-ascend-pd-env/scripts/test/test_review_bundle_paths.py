@@ -15,7 +15,7 @@ class BundlePaths(unittest.TestCase):
     def test_legacy_mapping_and_package_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            src = SKILL / 'subskills/analyze-environment/evals/fixtures/legacy'
+            src = SKILL / '../analyze-environment//evals/fixtures/legacy'
             data = bundle.load_bundle('old-pd', src, root / 'unpack')
             p, d = [fields.build_entry(c['container'], data, c) for c in data['containers']]
             self.assertEqual(p['items'][fields.CATEGORY_ARGS, '--max-num-seqs'], '256')
@@ -26,7 +26,7 @@ class BundlePaths(unittest.TestCase):
     def test_reject_escaping_mapping_or_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            src = SKILL / 'subskills/analyze-environment/evals/fixtures/legacy'
+            src = SKILL / '../analyze-environment//evals/fixtures/legacy'
             with (src / 'collection_meta.json').open(encoding='utf-8') as stream:
                 meta = json.load(stream)
             for kind in ('mapping', 'folder_link', 'file_link'):

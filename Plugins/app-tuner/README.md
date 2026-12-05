@@ -64,7 +64,7 @@ claude plugins install --plugin-dir /path/to/KPBot/Plugins/app-tuner
 
 ```
 skills/
-├── kpbot-app-tuner/          # 主编排 skill（subskills/ 含分析型子 skill）
+├── kpbot-app-tuner/          # 主编排 skill（候选子 skill 自 PR14 起为同级目录，由 skill.yaml parent 关联）
 ├── kptools-*                 # 工具辅助类 skill（采集、分析、部署）
 ├── microservice/             # 微服务域（nginx 调优链等）
 ├── ascend_kunpeng/           # 昇腾+鲲鹏域

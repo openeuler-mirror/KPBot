@@ -953,7 +953,7 @@ def main():
             "hccl_comm_group": npu_topology_fields["hccl_comm_group"],
             "experience_library_refs": [
                 "references/knowledge-technique-routing.md",
-                f"subskills/{subskill_name}/references/",
+                f"../{subskill_name}/references/",
                 "references/iteration-execution.md",
                 "references/platform-tuning-notes.md",
                 "references/examples.md",
@@ -978,7 +978,7 @@ def main():
             ],
         }
         if subskill_name == "application-config-optimization" and args.database_workload:
-            task["nested_subskills"] = ["database-workload-analysis"]
+            task["nested_subskills"] = ["database-workload-analysis"]  # sibling skill: ../database-workload-analysis/
         elif subskill_name == "accelerator-optimization" and "vllm-ascend-profiling" not in selected_subskills:
             # NPU+vLLM 场景由 accelerator-optimization 按需引用 Stage-1 诊断；
             # 证据信号已单独派发时（selected_subskills 命中）不重复下发。

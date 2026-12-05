@@ -39,7 +39,7 @@ metadata:
 ## 与 `ascend-vllm-src` 的关系
 
 仓库内已有配套子 skill `ascend-vllm-src`
-（`Plugins/app-tuner/skills/ascend_kunpeng/kptools-ascend-profiling-analysis/vllm-src/`），
+（`Plugins/app-tuner/skills/ascend_kunpeng/ascend-vllm-src/`），
 二者都做“版本 → 源码锚点 → 行号 → 漂移”，但分工不同：
 
 | 维度 | `ascend-vllm-src`（已合入） | 本 skill `kptools-vllm-src-analysis` |
