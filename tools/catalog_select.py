@@ -7,7 +7,7 @@ adapters/codex directly; install.ps1 and adapters/dsh reproduce the same three
 rules from the same two files) so the per-platform discovery rules cannot
 diverge again.
 
-    python3 tools/catalog_select.py <tool>            # one "<id>\t<source>\t<package>\t<plugin_root>" per line
+    python3 tools/catalog_select.py <tool>            # one "<id>\t<source>\t<package_dir>\t<package>\t<plugin_root>" per line
     python3 tools/catalog_select.py <tool> --check    # exit 0 if the catalog is usable, 3 otherwise
 
 Rules, in order:

@@ -111,20 +111,24 @@ async function* skillDirectories(directory, excludes, depth = 1) {
       yield { skillDir, resourceDir };
       continue;
     }
-    const marker = await lstatOptional(path.join(resourceDir, 'DOMAIN.md'));
-    if (!marker?.isFile()) {
-      // Legacy one-level groups do not require DOMAIN.md; keep their resource
-      // boundary and validation while marked domains support deeper recursion.
-      let members = 0;
-      for (const nested of await fs.readdir(resourceDir, { withFileTypes: true })) {
-        const nestedRoot = path.join(resourceDir, nested.name);
-        if (nested.isSymbolicLink()) throw new Error(`Symlink not allowed: ${nestedRoot}`);
-        if (!nested.isDirectory() || !(await lstatOptional(path.join(nestedRoot, 'SKILL.md')))) continue;
-        members++;
+    // No SKILL.md: a group (DOMAIN.md, or a legacy one-level group), a skill's
+    // internal resource directory (benchmark/evals, libco/cases), or a broken
+    // skill. Recurse first and decide by what it produced.
+    let produced = 0;
+    if (depth < 4) {
+      for await (const entry of skillDirectories(resourceDir, excludes, depth + 1)) {
+        produced++;
+        yield entry;
       }
-      if (!members) throw new Error(`Missing SKILL.md: ${resourceDir}`);
     }
-    if (depth < 4) yield* skillDirectories(resourceDir, excludes, depth + 1);
+    if (produced) continue;
+    // Nothing underneath is a skill. Skip it when it carries no skill-structured
+    // subdirectory (pure data such as evals.json); otherwise it is a half-written
+    // skill and must still fail so it cannot be installed silently.
+    const names = await fs.readdir(resourceDir);
+    const looksLikeSkill = names.some(n => ['references', 'scripts', 'subskills', 'agents', 'cases'].includes(n));
+    if (looksLikeSkill) throw new Error(`Missing SKILL.md: ${resourceDir}`);
+    process.stderr.write(`DSH: skipping non-skill directory: ${resourceDir}\n`);
   }
 }
 

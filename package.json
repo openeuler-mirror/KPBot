@@ -24,6 +24,8 @@
     "adapters/windows/InstallTree.cs",
     "Plugins/",
     ".claude-plugin/",
+    "catalog/",
+    "tools/catalog_select.py",
     "install.sh",
     "install.ps1",
     "docs/STANDARDS.md",

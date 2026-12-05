@@ -69,6 +69,22 @@ class CodexCatalogCountsTests(unittest.TestCase):
             found = module.discover_skills(repo)
             self.assertEqual(set(found), {"one"})
 
+    def test_falls_back_when_catalog_selects_nothing(self):
+        """A readable catalog whose codex selection is empty must not be treated
+        as a valid empty install set (that would uninstall everything)."""
+        import tempfile, json
+        module = codex()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "Plugins/demo/.claude-plugin").mkdir(parents=True)
+            (repo / "Plugins/demo/.claude-plugin/plugin.json").write_text('{"platforms": ["codex"]}', encoding="utf-8")
+            (repo / "Plugins/demo/skills/one").mkdir(parents=True)
+            (repo / "Plugins/demo/skills/one/SKILL.md").write_text("---\nname: one\ndescription: d\n---\n", encoding="utf-8")
+            (repo / "catalog").mkdir()
+            (repo / "catalog/skills.json").write_text(json.dumps({"schema_version": 1, "skills": []}), encoding="utf-8")
+            (repo / "catalog/packages.json").write_text(json.dumps({"schema_version": 1, "packages": {}}), encoding="utf-8")
+            self.assertEqual(set(module.discover_skills(repo)), {"one"})
+
 
 if __name__ == "__main__":
     unittest.main()

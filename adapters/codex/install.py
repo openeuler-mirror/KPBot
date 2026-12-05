@@ -192,6 +192,11 @@ def discover_skills_from_catalog(repository):
         rows = module.load("codex", repository)
     except Exception:
         return None
+    if not rows:
+        # A readable catalog that selects nothing for codex is not a usable
+        # selection; treating it as one would uninstall every existing skill.
+        # Fall back to the legacy walk like tools/catalog_select.py --check does.
+        return None
     result = {}
     for sid, source, package_dir, package_name, plugin_dir in rows:
         name, _, _ = skill_document(source / "SKILL.md")

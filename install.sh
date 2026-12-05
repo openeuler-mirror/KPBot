@@ -361,6 +361,18 @@ if [ -n "$CATALOG_ROWS" ]; then
         esac
         SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $name"
         SKILL_COUNT=$((SKILL_COUNT + 1))
+        # Same as the legacy loop: a skill that embeds skills/<inner>/SKILL.md
+        # also becomes a top-level discovery link at install time, so it must be
+        # counted in the preview or the preview under-reports the install set.
+        for inner_dir in "$src"/skills/*/; do
+            [ -d "$inner_dir" ] || continue
+            [ -f "$inner_dir/SKILL.md" ] || continue
+            inner_name=$(basename "$inner_dir")
+            case " $SKILLS_TO_INSTALL " in
+                *" $inner_name "*) ;;
+                *) SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $inner_name"; SKILL_COUNT=$((SKILL_COUNT + 1)) ;;
+            esac
+        done
         src="$(python_path "$src")"
         pkgdir="$(python_path "$pkgdir")"
         SKILL_SOURCE="${SKILL_SOURCE:+$SKILL_SOURCE$'\n'}$name=$src;$pkgdir"

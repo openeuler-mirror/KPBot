@@ -120,6 +120,23 @@ test('a corrupted catalog falls back to the legacy walk instead of aborting', as
   assert.deepEqual(entries.map(e => e.name), ['legacy-only']);
 });
 
+test('legacy walk skips a group leaf without SKILL.md instead of aborting', async t => {
+  // Mirrors Plugins/code-optimizer/skills/benchmark/evals: a DOMAIN.md group that
+  // holds skills plus an internal resource directory. The walk used to throw
+  // Missing SKILL.md there, which made the catalog-less fallback fail on the
+  // real tree.
+  const { root } = await fixture(t);
+  const pkg = await plugin(root, 'domain/package', { platforms: ['dsh'] });
+  const group = path.join(pkg, 'skills/group');
+  await put(path.join(group, 'DOMAIN.md'), '# Domain');
+  await put(path.join(group, 'real/SKILL.md'), markdown('real'));
+  await fs.mkdir(path.join(group, 'evals'), { recursive: true });
+  await put(path.join(group, 'evals/evals.json'), '{}');
+
+  const entries = await discoverSkills(root);
+  assert.deepEqual(entries.map(e => e.name), ['real']);
+});
+
 test('catalog path rejects a duplicate skill name like the legacy walk', async t => {
   const { root } = await fixture(t);
   const a = await plugin(root, 'a', { platforms: ['dsh'] });
