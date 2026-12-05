@@ -183,6 +183,54 @@ try {
     $skills = [ordered]@{}
     $overlays = @()
     $excludes = @()
+
+    # --- Catalog-first selection (docs/repo-structure.md section 1.1) ---
+    # Same three rules as tools/catalog_select.py: package declares the tool, the
+    # skill is not in the package's <tool>.exclude, and the skill's platforms
+    # include the tool. Falls back to the legacy per-plugin walk when the catalog
+    # is missing or unreadable so an install never depends on it being present.
+    $useCatalog = $false
+    $catalogSkills = Join-Path $PSScriptRoot 'catalog/skills.json'
+    $catalogPackages = Join-Path $PSScriptRoot 'catalog/packages.json'
+    if ([IO.File]::Exists($catalogSkills) -and [IO.File]::Exists($catalogPackages)) {
+        try {
+            $skillDoc = Read-JsonFile $catalogSkills
+            $packageDoc = Read-JsonFile $catalogPackages
+            $packageMap = @{}
+            foreach ($p in $packageDoc.packages.PSObject.Properties) { $packageMap[$p.Name] = $p.Value }
+            foreach ($s in $skillDoc.skills) {
+                $pkg = $packageMap[$s.package]
+                if (-not $pkg -or $tool -cnotin @($pkg.platforms)) { continue }
+                $excl = @()
+                if ($pkg.skills.exclude -and $pkg.skills.exclude.$tool) { $excl = @($pkg.skills.exclude.$tool) }
+                if ($s.id -cin $excl) { continue }
+                if ($tool -cnotin @($s.platforms)) { continue }
+                # catalog sources end with '/'; the Win32 extended-path copy used below
+                # rejects a trailing separator, so normalise before Join-Path.
+                $rel = $s.source.TrimEnd('/')
+                $src = Join-Path $PSScriptRoot $rel
+                if (-not [IO.File]::Exists((Join-Path $src 'SKILL.md'))) { continue }
+                if (-not $skills.Contains($s.id)) { $skills[$s.id] = $src }
+            }
+            if ($skills.Count -gt 0) { $useCatalog = $true }
+            # Overlays are applied by the opencode install regardless of how the base
+            # set was selected: collect <plugin>/opencode/ from the packages the
+            # catalog names, honouring each package's opencode exclude list.
+            if ($tool -eq 'opencode') {
+                foreach ($p in $packageDoc.packages.PSObject.Properties) {
+                    if ($tool -cnotin @($p.Value.platforms)) { continue }
+                    $overlayRoot = Join-Path (Join-Path $PSScriptRoot $p.Value.source.TrimEnd('/')) 'opencode'
+                    $overlays += @(Get-SkillDirectories $overlayRoot)
+                    if ($p.Value.skills.exclude -and $p.Value.skills.exclude.opencode) { $excludes += @($p.Value.skills.exclude.opencode) }
+                }
+            }
+        } catch {
+            Write-Warning "catalog unusable for $tool; falling back to legacy plugin discovery: $_"
+            $skills = [ordered]@{}
+        }
+    }
+
+    if (-not $useCatalog) {
     foreach ($plugin in $plugins) {
         $skillRoot = Join-Path $plugin.FullName 'skills'
         $overlayRoot = Join-Path $plugin.FullName 'opencode'
@@ -199,6 +247,7 @@ try {
             $overlays += @(Get-SkillDirectories $overlayRoot)
             if ($metadata.opencode.exclude) { $excludes += $metadata.opencode.exclude }
         }
+    }
     }
 
     $skillsRoot = Join-Path $configRoot 'skills'

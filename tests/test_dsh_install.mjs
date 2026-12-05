@@ -59,6 +59,100 @@ async function skill(directory, skillDir = 'example', name = 'example', extra = 
   return target;
 }
 
+
+// --- Catalog-driven selection (docs/repo-structure.md section 1.1) -----------
+// The cases above build fixtures without catalog/, so they exercise the legacy
+// walk. These build a catalog/ directory so the catalog path is covered too.
+
+async function writeCatalog(root, skills, packages) {
+  await json(path.join(root, 'catalog/skills.json'), { schema_version: 1, skills });
+  await json(path.join(root, 'catalog/packages.json'), { schema_version: 1, packages });
+}
+
+test('catalog selects skills and honours package platform and exclude rules', async t => {
+  const { root, options, config } = await fixture(t);
+  const pkg = await plugin(root, 'domain/package', { platforms: ['dsh'] });
+  await skill(pkg, 'keep', 'keep');
+  await skill(pkg, 'skip-me', 'skip-me');
+  await skill(pkg, 'not-for-dsh', 'not-for-dsh');
+  await writeCatalog(root, [
+    { id: 'keep', source: 'Plugins/domain/package/skills/keep/', package: 'p', platforms: ['dsh'] },
+    { id: 'skip-me', source: 'Plugins/domain/package/skills/skip-me/', package: 'p', platforms: ['dsh'] },
+    { id: 'not-for-dsh', source: 'Plugins/domain/package/skills/not-for-dsh/', package: 'p', platforms: ['claude'] },
+    { id: 'other-pkg', source: 'Plugins/domain/package/skills/keep/', package: 'q', platforms: ['dsh'] },
+  ], {
+    p: { source: 'Plugins/domain/package/', platforms: ['dsh'], skills: { exclude: { dsh: ['skip-me'] } } },
+    q: { source: 'Plugins/elsewhere/', platforms: ['claude'], skills: { exclude: {} } },
+  });
+
+  const entries = await discoverSkills(root);
+  assert.deepEqual(entries.map(e => e.name), ['keep']);
+  assert.equal(entries[0].pluginRoot, pkg);
+  await installSkills(options);
+  assert.equal(await exists(path.join(config, 'skills/keep')), true);
+  assert.equal(await exists(path.join(config, 'skills/skip-me')), false);
+});
+
+test('catalog path still applies a dsh overlay to the selected skill', async t => {
+  const { root } = await fixture(t);
+  const pkg = await plugin(root, 'domain/package', { platforms: ['dsh'] });
+  const base = await skill(pkg, 'kunpeng_microarch', 'kunpeng-microarch');
+  await put(path.join(pkg, 'dsh/kunpeng_microarch/SKILL.md'), markdown('kunpeng-microarch', '', 'Overlay body.'));
+  await writeCatalog(root,
+    [{ id: 'kunpeng-microarch', source: 'Plugins/domain/package/skills/kunpeng_microarch/', package: 'p', platforms: ['dsh'] }],
+    { p: { source: 'Plugins/domain/package/', platforms: ['dsh'], skills: { exclude: {} } } });
+
+  const [entry] = await discoverSkills(root);
+  assert.equal(entry.path, path.join(pkg, 'dsh/kunpeng_microarch/SKILL.md'));
+  assert.equal(entry.resourceDir, base);
+  assert.equal((await readSkill(entry, root)).content, 'DSH runtime instructions.\n\nOverlay body.');
+});
+
+test('a corrupted catalog falls back to the legacy walk instead of aborting', async t => {
+  const { root } = await fixture(t);
+  const pkg = await plugin(root, 'domain/package', { platforms: ['dsh'] });
+  await skill(pkg, 'legacy-only', 'legacy-only');
+  await fs.mkdir(path.join(root, 'catalog'), { recursive: true });
+  await put(path.join(root, 'catalog/skills.json'), '{broken');
+  await put(path.join(root, 'catalog/packages.json'), '{}');
+
+  const entries = await discoverSkills(root);
+  assert.deepEqual(entries.map(e => e.name), ['legacy-only']);
+});
+
+test('legacy walk skips a group leaf without SKILL.md instead of aborting', async t => {
+  // Mirrors Plugins/code-optimizer/skills/benchmark/evals: a DOMAIN.md group that
+  // holds skills plus an internal resource directory. The walk used to throw
+  // Missing SKILL.md there, which made the catalog-less fallback fail on the
+  // real tree.
+  const { root } = await fixture(t);
+  const pkg = await plugin(root, 'domain/package', { platforms: ['dsh'] });
+  const group = path.join(pkg, 'skills/group');
+  await put(path.join(group, 'DOMAIN.md'), '# Domain');
+  await put(path.join(group, 'real/SKILL.md'), markdown('real'));
+  await fs.mkdir(path.join(group, 'evals'), { recursive: true });
+  await put(path.join(group, 'evals/evals.json'), '{}');
+
+  const entries = await discoverSkills(root);
+  assert.deepEqual(entries.map(e => e.name), ['real']);
+});
+
+test('catalog path rejects a duplicate skill name like the legacy walk', async t => {
+  const { root } = await fixture(t);
+  const a = await plugin(root, 'a', { platforms: ['dsh'] });
+  const b = await plugin(root, 'b', { platforms: ['dsh'] });
+  await skill(a, 'one', 'same-name');
+  await skill(b, 'two', 'same-name');
+  await writeCatalog(root, [
+    { id: 'one', source: 'Plugins/a/skills/one/', package: 'a', platforms: ['dsh'] },
+    { id: 'two', source: 'Plugins/b/skills/two/', package: 'b', platforms: ['dsh'] },
+  ], {
+    a: { source: 'Plugins/a/', platforms: ['dsh'], skills: { exclude: {} } },
+    b: { source: 'Plugins/b/', platforms: ['dsh'], skills: { exclude: {} } },
+  });
+  await assert.rejects(discoverSkills(root), /Duplicate skill name: same-name/);
+});
+
 // --- Decoupling: the reason the adapter exists -------------------------------
 
 test('finds opted-in packages at any depth and survives moves and splits', async t => {
