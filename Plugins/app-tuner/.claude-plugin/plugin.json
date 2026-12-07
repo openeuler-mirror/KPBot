@@ -40,6 +40,8 @@
   "platforms": [
     "claude",
     "opencode",
-    "codex"
+    "codex",
+    "trae",
+    "workbuddy"
   ]
 }

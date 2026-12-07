@@ -76,7 +76,8 @@ class PlatformAdapterTests(unittest.TestCase):
         injection rather than invent one."""
         inject = {pid: adapter(pid)["frontmatter"]["inject"]["internal_visibility"] for pid in
                   ("claude", "opencode", "codex", "dsh", "trae", "workbuddy")}
-        self.assertEqual(inject["opencode"], {"metadata.opencode/autoinvoke": False})
+        # nested form, as documented by OpenCode (metadata / opencode/autoinvoke)
+        self.assertEqual(inject["opencode"], {"metadata": {"opencode/autoinvoke": False}})
         self.assertEqual(inject["dsh"], {"disable-model-invocation": True, "user-invocable": False})
         self.assertEqual(inject["workbuddy"], {"disable-model-invocation": True, "user-invocable": False})
         # Claude Code documents both fields (code.claude.com/docs/en/skills)

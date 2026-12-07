@@ -14,7 +14,8 @@ skill_id_source: path                # the file path is the skill ID; frontmatte
 frontmatter:
   inject:
     internal_visibility:
-      metadata.opencode/autoinvoke: false   # hidden from the model's list, still loadable by ID
+      metadata:                        # nested form, as documented by OpenCode
+        opencode/autoinvoke: false     # hidden from the model's list, still loadable by ID
   strip: [allowed-tools]             # OpenCode rejects a scalar tools whitelist at config load
   passthrough: [license, compatibility]
 tools:

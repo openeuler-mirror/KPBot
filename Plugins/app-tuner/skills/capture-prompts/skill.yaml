@@ -4,6 +4,6 @@ layer: tune
 visibility: internal
 parent: kptools-prompt-capture
 package: app-tuner
-platforms: [claude, opencode, codex]
+platforms: [claude, opencode, codex, trae, workbuddy]
 resources:
   - SKILL.md
