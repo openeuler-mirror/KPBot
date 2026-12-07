@@ -21,9 +21,9 @@ metadata:
 用户想看代码仓的**运行时并发结构**：起几个进程、每个进程里有哪些线程、谁和谁通过什么机制通信。这不是部署性能分析，是纯代码结构的运行时投射。
 
 **执行链**（三个公共 skill，按阶段加载，缺一不可）：
-1. 读仓前 → 同级 `repo-view-engine/SKILL.md`（考古五步法 + 证据规则）
-2. IR 落盘后 → 同级 `repo-view-verify/SKILL.md`（verify-sources.mjs 自验，`ok:true` 才继续）
-3. 渲染交付前 → 同级 `repo-view-render/SKILL.md`（IR 公共约定 + Mermaid 映射 + 报告契约）
+1. 读仓前 → 同级 `skill://repo-view-engine`（考古五步法 + 证据规则）
+2. IR 落盘后 → 同级 `skill://repo-view-verify`（verify-sources.mjs 自验，`ok:true` 才继续）
+3. 渲染交付前 → 同级 `skill://repo-view-render`（IR 公共约定 + Mermaid 映射 + 报告契约）
 
 # 领域判定规则（本 skill 的核心资产）
 

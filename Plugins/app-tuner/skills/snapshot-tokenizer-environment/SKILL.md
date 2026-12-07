@@ -21,4 +21,4 @@ Linux 上要保存运行配置时，按实际服务追加 `--pid`，可多次指
 
 ## 输出
 
-交付快照目录、`RESTORE.md` 和回退准备状态。由用户执行回退；回退后可用 [当前分词后端分析](../inspect-tokenizer-backend/SKILL.md) 对照变量与原生库哈希。
+交付快照目录、`RESTORE.md` 和回退准备状态。由用户执行回退；回退后可用 [当前分词后端分析](skill://inspect-tokenizer-backend) 对照变量与原生库哈希。

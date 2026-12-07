@@ -11,7 +11,7 @@ description: 综合瓶颈分析结果输出线程数、队列、批量、缓存�
 
 本子 skill 统一承接数据库型工作负载的专项分析。当检测到 `workload_type == database` 时，本子 skill 负责决定是否需要深入数据库内部状态分析，并按需引用：
 
-- `../database-workload-analysis/SKILL.md`
+- `skill://database-workload-analysis`
 
 `database-workload-analysis` 提供数据库通用分析框架、MySQL/InnoDB 示例和 AHI 判断逻辑，但不作为主流程的独立阶段存在。其分析结果由本子 skill 汇总后统一输出给主 skill。
 

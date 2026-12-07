@@ -13,7 +13,7 @@ description: 使用该 skill 构建和执行服务器应用优化 Agent 的自�
 
 当用户明确要求 AgentENV 沙箱的 ublk、Pvspinlock、内核 HZ 或 cluster TLBI
 专项适配/调优时，转交独立的 `kptools-agentenv-tuning` 入口。安装后的同级路径为
-`../kptools-agentenv-tuning/SKILL.md`；源码路径为
+`skill://kptools-agentenv-tuning`；源码路径为
 `agentic-infra/kptools-agentenv-tuning/SKILL.md`。携带已有环境证据、测试命令和授权范围，
 由该技能包完成后续流程。普通应用的 OS/亲和性调优仍使用下述通用流程。
 
@@ -309,22 +309,22 @@ node scripts/dynamic_workflow_manager.js record-execution \
 
 | 架构图 skill | 当前目录实现 |
 |---|---|
-| CPU 亲和性 skill | `../cpu-affinity-optimization/SKILL.md` |
-| 网络参数调优 skill | `../network-optimization/SKILL.md` |
-| 性能库选型 skill | `../performance-library-selection/SKILL.md` |
-| 应用配置参数调优 skill | `../application-config-optimization/SKILL.md` |
-| BIOS 优化 skill | `../bios-optimization/SKILL.md` |
-| OS 优化 skill | `../os-optimization/SKILL.md` |
-| 编译优化 skill | `../compiler-optimization/SKILL.md` |
-| 加速卡 skill（HPRE/KAE 密码卸载） | `../accelerator-optimization/SKILL.md` |
-| UADK 硬件加速 skill | `../uadk-accelerator-optimization/SKILL.md` |
-| 更换高规格硬件 | `../hardware-upgrade-analysis/SKILL.md` |
-| Other 优化 skill | `../other-optimization/SKILL.md` |
-| 非 CPU 瓶颈预筛与 IO/内存专项证据 | `../io-optimization/SKILL.md` |
-| 数据库专项 | `../database-workload-analysis/SKILL.md`，由应用配置 skill 按需引用 |
-| Ceph 存储调优 skill | `../ceph-optimization/SKILL.md` |
-| vLLM Ascend NPU profiling | `../vllm-ascend-profiling/SKILL.md`，由 `gpu_npu_bottleneck` 路由直接派发，或由加速卡 skill 在 NPU+vLLM 委托场景按需引用（Stage-1 环境诊断/TTFT profiling 采集） |
-| 模型精度验证 | `../model-precision-analysis/SKILL.md`，由应用配置 skill 在量化、精度策略、图或算子变更后按需引用；不进入候选列表、不修改环境，只输出精度回归结论 |
+| CPU 亲和性 skill | `skill://cpu-affinity-optimization` |
+| 网络参数调优 skill | `skill://network-optimization` |
+| 性能库选型 skill | `skill://performance-library-selection` |
+| 应用配置参数调优 skill | `skill://application-config-optimization` |
+| BIOS 优化 skill | `skill://bios-optimization` |
+| OS 优化 skill | `skill://os-optimization` |
+| 编译优化 skill | `skill://compiler-optimization` |
+| 加速卡 skill（HPRE/KAE 密码卸载） | `skill://accelerator-optimization` |
+| UADK 硬件加速 skill | `skill://uadk-accelerator-optimization` |
+| 更换高规格硬件 | `skill://hardware-upgrade-analysis` |
+| Other 优化 skill | `skill://other-optimization` |
+| 非 CPU 瓶颈预筛与 IO/内存专项证据 | `skill://io-optimization` |
+| 数据库专项 | `skill://database-workload-analysis`，由应用配置 skill 按需引用 |
+| Ceph 存储调优 skill | `skill://ceph-optimization` |
+| vLLM Ascend NPU profiling | `skill://vllm-ascend-profiling`，由 `gpu_npu_bottleneck` 路由直接派发，或由加速卡 skill 在 NPU+vLLM 委托场景按需引用（Stage-1 环境诊断/TTFT profiling 采集） |
+| 模型精度验证 | `skill://model-precision-analysis`，由应用配置 skill 在量化、精度策略、图或算子变更后按需引用；不进入候选列表、不修改环境，只输出精度回归结论 |
 
 ## Framework Ownership Boundary
 

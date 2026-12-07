@@ -11,7 +11,7 @@ description: 优化原生 Shuffle 序列化热路径中的短字符串拷贝。�
 
 ## 与总入口及其他技能的分工
 
-本 skill 是 [sql-shuffle-string-codec 总入口](../sql-shuffle-string-codec/SKILL.md) 登记的序列化写端实施单元，只改变已获得有效字节视图后的搬运。总入口承担调用链诊断和组合验收；[连接物化](../sql-join-string-materialization/SKILL.md) 负责输出字符串拥有方，[读端重建](../sql-shuffle-string-reconstruction/SKILL.md) 负责接收端布局与宽读边界。仅写端拷贝热点可直接使用本 skill。
+本 skill 是 [sql-shuffle-string-codec 总入口](skill://sql-shuffle-string-codec) 登记的序列化写端实施单元，只改变已获得有效字节视图后的搬运。总入口承担调用链诊断和组合验收；[连接物化](skill://sql-join-string-materialization) 负责输出字符串拥有方，[读端重建](skill://sql-shuffle-string-reconstruction) 负责接收端布局与宽读边界。仅写端拷贝热点可直接使用本 skill。
 
 65 个长度和 88 组边界矩阵继承自旧入口的 shuffle-contract，并增加源目标别名回退验证。旧用例保留为兼容基线；相同矩阵属于迁移的同一份证据，不计作两份独立的原生安全或性能证明。
 

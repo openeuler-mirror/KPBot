@@ -24,16 +24,16 @@ metadata:
 
 | Skill | 固定能力 | 主要证据 |
 |---|---|---|
-| [cubesandbox-bench-preflight](../cubesandbox-bench-preflight/SKILL.md) | 只读 `check` | `preflight.json` |
-| [cubesandbox-bench-prepare](../cubesandbox-bench-prepare/SKILL.md) | 独立 NUMA/TAP prepare 与 readiness | `prepare.json`、复验 `preflight.json` |
-| [cubesandbox-template-create-bench](../cubesandbox-template-create-bench/SKILL.md) | `template_create` / `3.2` | Create 原始 JSON、`create-verdict.json` |
-| [cubesandbox-density-bench](../cubesandbox-density-bench/SKILL.md) | `density` / `3.3` | density JSON、`density.csv`、排空证据 |
-| [cubesandbox-snapshot-bench](../cubesandbox-snapshot-bench/SKILL.md) | `snapshot` / `4.1` | Snapshot 并发日志与汇总 |
-| [cubesandbox-dirty-page-bench](../cubesandbox-dirty-page-bench/SKILL.md) | `dirty_page` / `4.2` | 各 dirty MiB 档日志与汇总 |
-| [cubesandbox-snapshot-create-bench](../cubesandbox-snapshot-create-bench/SKILL.md) | `snapshot_create` / `4.3` | Snapshot 恢复并发日志与汇总 |
-| [cubesandbox-rollback-bench](../cubesandbox-rollback-bench/SKILL.md) | `rollback` / `4.4` | Rollback 日志与汇总 |
-| [cubesandbox-clone-bench](../cubesandbox-clone-bench/SKILL.md) | `clone` / `4.5` | Clone 日志与汇总 |
-| [cubesandbox-pause-resume-bench](../cubesandbox-pause-resume-bench/SKILL.md) | `pause_resume` / `4.6` | Pause/Resume 日志与汇总 |
+| [cubesandbox-bench-preflight](skill://cubesandbox-bench-preflight) | 只读 `check` | `preflight.json` |
+| [cubesandbox-bench-prepare](skill://cubesandbox-bench-prepare) | 独立 NUMA/TAP prepare 与 readiness | `prepare.json`、复验 `preflight.json` |
+| [cubesandbox-template-create-bench](skill://cubesandbox-template-create-bench) | `template_create` / `3.2` | Create 原始 JSON、`create-verdict.json` |
+| [cubesandbox-density-bench](skill://cubesandbox-density-bench) | `density` / `3.3` | density JSON、`density.csv`、排空证据 |
+| [cubesandbox-snapshot-bench](skill://cubesandbox-snapshot-bench) | `snapshot` / `4.1` | Snapshot 并发日志与汇总 |
+| [cubesandbox-dirty-page-bench](skill://cubesandbox-dirty-page-bench) | `dirty_page` / `4.2` | 各 dirty MiB 档日志与汇总 |
+| [cubesandbox-snapshot-create-bench](skill://cubesandbox-snapshot-create-bench) | `snapshot_create` / `4.3` | Snapshot 恢复并发日志与汇总 |
+| [cubesandbox-rollback-bench](skill://cubesandbox-rollback-bench) | `rollback` / `4.4` | Rollback 日志与汇总 |
+| [cubesandbox-clone-bench](skill://cubesandbox-clone-bench) | `clone` / `4.5` | Clone 日志与汇总 |
+| [cubesandbox-pause-resume-bench](skill://cubesandbox-pause-resume-bench) | `pause_resume` / `4.6` | Pause/Resume 日志与汇总 |
 
 聚焦入口的 `scripts/run.sh` 解析到安装后的共享 `cubesandbox_skill.py`；场景入口固定 section，
 可用 `--plan` 调整该场景已支持的参数，拒绝用 `--sections` 越界。`--show-plan` 是聚焦入口生成

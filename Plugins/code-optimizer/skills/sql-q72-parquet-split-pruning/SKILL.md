@@ -11,9 +11,9 @@ description: 消费已验证的分区 Bloom 绑定，在 Gluten 提交普通 Hiv
 
 ## 与相邻技能的分工
 
-本 skill 消费 [Bloom 必要条件与分区绑定](../sql-q72-bloom-partition-binding/SKILL.md) 的结果，负责原类型解析、原探针求值及 split 提交协议，不重复提取表达式。没有有效绑定时保留原提交；绑定生产者不能凭 Bloom 子句存在就代替此处的 split 判断。
+本 skill 消费 [Bloom 必要条件与分区绑定](skill://sql-q72-bloom-partition-binding) 的结果，负责原类型解析、原探针求值及 split 提交协议，不重复提取表达式。没有有效绑定时保留原提交；绑定生产者不能凭 Bloom 子句存在就代替此处的 split 判断。
 
-这是打开文件前的任务剪枝，与 [运行时过滤下推](../sql-runtime-filter-pushdown/SKILL.md) 的扫描列安装、[连接数量预筛](../sql-q72-join-quantity-pruning/SKILL.md) 的探测行淘汰分别计数。跳过 split 不能直接换算成少做多少次哈希探测或实际读取字节。
+这是打开文件前的任务剪枝，与 [运行时过滤下推](skill://sql-runtime-filter-pushdown) 的扫描列安装、[连接数量预筛](skill://sql-q72-join-quantity-pruning) 的探测行淘汰分别计数。跳过 split 不能直接换算成少做多少次哈希探测或实际读取字节。
 
 ## 输入
 

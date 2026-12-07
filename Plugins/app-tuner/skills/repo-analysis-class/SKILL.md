@@ -20,9 +20,9 @@ metadata:
 用户想看代码里的**类型契约体系**：谁继承谁、谁实现哪个接口、谁持有谁。适合面向对象味浓的仓（C++ 类体系、Java、Python class 层、Rust trait）。
 
 **执行链**（三个公共 skill，按阶段加载，缺一不可）：
-1. 读仓前 → 同级 `repo-view-engine/SKILL.md`（考古五步法 + 证据规则）
-2. IR 落盘后 → 同级 `repo-view-verify/SKILL.md`（verify-sources.mjs 自验，`ok:true` 才继续）
-3. 渲染交付前 → 同级 `repo-view-render/SKILL.md`（IR 公共约定 + Mermaid 映射 + 报告契约）
+1. 读仓前 → 同级 `skill://repo-view-engine`（考古五步法 + 证据规则）
+2. IR 落盘后 → 同级 `skill://repo-view-verify`（verify-sources.mjs 自验，`ok:true` 才继续）
+3. 渲染交付前 → 同级 `skill://repo-view-render`（IR 公共约定 + Mermaid 映射 + 报告契约）
 
 # 领域判定规则（本 skill 的核心资产）
 

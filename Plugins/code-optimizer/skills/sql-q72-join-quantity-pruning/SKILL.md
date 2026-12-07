@@ -11,9 +11,9 @@ SQL72 按商品键连接 `catalog_sales` 和 `inventory`，再检查 `inv_quanti
 
 ## 与相邻技能的分工
 
-本 skill 在常规哈希探测之前应用数量上界，只淘汰不可能通过严格比较的探测行。[过滤位图压缩](../sql-q72-join-filter-bitmask/SKILL.md) 在原探测和谓词求值之后搬运行映射；本 skill 必须保留这些后续精确步骤，不能将预筛当作最终匹配。
+本 skill 在常规哈希探测之前应用数量上界，只淘汰不可能通过严格比较的探测行。[过滤位图压缩](skill://sql-q72-join-filter-bitmask) 在原探测和谓词求值之后搬运行映射；本 skill 必须保留这些后续精确步骤，不能将预筛当作最终匹配。
 
-[split 提交前剪枝](../sql-q72-parquet-split-pruning/SKILL.md) 依据分区 Bloom 淘汰读取任务，与这里依赖完整哈希表的数值上界不同。分别计量跳过 split、减少探测行及减少候选配对，再通过单项开关归因。
+[split 提交前剪枝](skill://sql-q72-parquet-split-pruning) 依据分区 Bloom 淘汰读取任务，与这里依赖完整哈希表的数值上界不同。分别计量跳过 split、减少探测行及减少候选配对，再通过单项开关归因。
 
 ## 输入
 

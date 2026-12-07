@@ -13,7 +13,7 @@ description: 使用该 skill 构建和执行服务器应用优化 Agent 的自�
 
 当用户明确要求 AgentENV 沙箱的 ublk、Pvspinlock、内核 HZ 或 cluster TLBI
 专项适配/调优时，转交独立的 `kptools-agentenv-tuning` 入口。安装后的同级路径为
-`../kptools-agentenv-tuning/SKILL.md`；源码路径为
+`skill://kptools-agentenv-tuning`；源码路径为
 `agentic-infra/kptools-agentenv-tuning/SKILL.md`。携带已有环境证据、测试命令和授权范围，
 由该技能包完成后续流程。普通应用的 OS/亲和性调优仍使用下述通用流程。
 
@@ -228,7 +228,7 @@ node scripts/dynamic_workflow_manager.js record-execution \
    - **有效手段继承强制规则（Inheritance of Effective Changes）**：后续 skill/轮次必须在**上一轮有效配置**（含全部已 `accepted` 手段）之上叠加验证，禁止静默回退到原始基线。任何已生效手段，无论变更形态是持久配置还是 **runtime-only**（taskset 临时绑核、LD_PRELOAD、临时环境变量等，训练进程结束即失效），主 agent 在创建后续轮次执行任务包时，必须把该手段的重新应用命令/脚本写入任务包 `inherited_active_changes` 字段并下发 executor；executor 在本轮训练启动时**显式重新应用全部继承手段**，确保 before 基线 = 上一轮有效配置状态。因实际限制无法继承时，该轮收益必须标记 `attribution_degraded=true` 并说明原因，不得按独立基线静默计算。
    - **验证完整性门控（Skill Verification Completeness）**：任意 skill 标记为 `completed` 前，主 agent 必须执行 `node scripts/dynamic_workflow_manager.js verify-skill-completeness --state <workflow_state.json>`。该校验要求**该 skill 分析 subagent 输出的全部 `candidate_actions` 都有结论**：已执行并记录 `applied_changes`/`action_ids`、已显式拒绝并写入 `rejected_optimization_actions`、或在 `stopped`/`blocked` 时记录了 `stop_reason`/`block_reason`。`incomplete_skills` 非空时禁止标记 completed，必须先补齐未验证动作的结论。**禁止把"验证了部分推荐"当作 skill 完成**。
    - OpenCode 按 Dynamic Workflows 调度候选 skill：优先执行 `candidate_skill_list` 命中的 workflow，再进入未命中主优化 skill 的 coverage workflow；未进入当前候选或 coverage 阶段的 subskill 不得提前加载或执行。
-   - 基线确认后，不得对每个 skill 或每轮动作逐个询问用户是否继续。主 agent 只校验已确认的 `agent_action_mode`、`change_scope`、重启/重编译/远程执行/硬件建议等授权边界；若候选动作都在已确认边界内，直接串行下发执行验证 subagent。只有出现超出已确认边界的新动作、风险等级升级、需要新增权限、需要重启/重编译/硬件调整但未授权，或用户显式要求人工确认时，才返回用户确认门控。
+   - 基线确认后，不得对每个 skill 或每轮动作逐个询问用户是否继续。主 agent 只校验已确认的 `agent_action_mode`、`change_scope`、重启/重编译/远程执行/硬件建议等授权边界；若候选动作都在已确认边界内，直接串行下发执行验证 subagent。只有出现超出已确认边界的新动作、风险等级升级、**成本等级升级（正收益但实施成本高的候选——如源码重编译类——必须生成成本-收益卡片交用户裁决，不得以耗时或未现场验证的可行性假设静默排除）**、需要新增权限、需要重启/重编译/硬件调整但未授权，或用户显式要求人工确认时，才返回用户确认门控。
    - 真实危险动作仍必须处于 `approved_execute` 且有回退计划；但该批准应来自启动阶段或基线确认后的批量执行授权，不得退化为每个子 skill 的重复确认。
    - 每个 skill、每轮候选动作和每次验证都必须记录 `analysis_seconds`、`implementation_seconds`、`validation_seconds`、`total_seconds`，并写入 `optimization_timing`、`optimization_timing_details` 和 `timing_jsonl_path`。推荐使用 `scripts/record_timing.py`，也可生成等价 JSONL。
    - **单 skill 收益归因要求**：每个 skill 完成后必须记录其独立可量化的收益归因，写入 `per_skill_gain_summary`。归因必须包含 skill 名称、执行轮次、各轮阶段收益、累计收益、归因方法（`single_variable_round` / `baseline_reset` / `merged_unresolvable` / `confounded`）、证据路径和停止原因。合并轮次或无法隔离的收益必须标记为 `confounded` 并说明不可归因的原因。
@@ -309,22 +309,22 @@ node scripts/dynamic_workflow_manager.js record-execution \
 
 | 架构图 skill | 当前目录实现 |
 |---|---|
-| CPU 亲和性 skill | `../cpu-affinity-optimization/SKILL.md` |
-| 网络参数调优 skill | `../network-optimization/SKILL.md` |
-| 性能库选型 skill | `../performance-library-selection/SKILL.md` |
-| 应用配置参数调优 skill | `../application-config-optimization/SKILL.md` |
-| BIOS 优化 skill | `../bios-optimization/SKILL.md` |
-| OS 优化 skill | `../os-optimization/SKILL.md` |
-| 编译优化 skill | `../compiler-optimization/SKILL.md` |
-| 加速卡 skill（HPRE/KAE 密码卸载） | `../accelerator-optimization/SKILL.md` |
-| UADK 硬件加速 skill | `../uadk-accelerator-optimization/SKILL.md` |
-| 更换高规格硬件 | `../hardware-upgrade-analysis/SKILL.md` |
-| Other 优化 skill | `../other-optimization/SKILL.md` |
-| 非 CPU 瓶颈预筛与 IO/内存专项证据 | `../io-optimization/SKILL.md` |
-| 数据库专项 | `../database-workload-analysis/SKILL.md`，由应用配置 skill 按需引用 |
-| Ceph 存储调优 skill | `../ceph-optimization/SKILL.md` |
-| vLLM Ascend NPU profiling | `../vllm-ascend-profiling/SKILL.md`，由 `gpu_npu_bottleneck` 路由直接派发，或由加速卡 skill 在 NPU+vLLM 委托场景按需引用（Stage-1 环境诊断/TTFT profiling 采集） |
-| 模型精度验证 | `../model-precision-analysis/SKILL.md`，由应用配置 skill 在量化、精度策略、图或算子变更后按需引用；不进入候选列表、不修改环境，只输出精度回归结论 |
+| CPU 亲和性 skill | `skill://cpu-affinity-optimization` |
+| 网络参数调优 skill | `skill://network-optimization` |
+| 性能库选型 skill | `skill://performance-library-selection` |
+| 应用配置参数调优 skill | `skill://application-config-optimization` |
+| BIOS 优化 skill | `skill://bios-optimization` |
+| OS 优化 skill | `skill://os-optimization` |
+| 编译优化 skill | `skill://compiler-optimization` |
+| 加速卡 skill（HPRE/KAE 密码卸载） | `skill://accelerator-optimization` |
+| UADK 硬件加速 skill | `skill://uadk-accelerator-optimization` |
+| 更换高规格硬件 | `skill://hardware-upgrade-analysis` |
+| Other 优化 skill | `skill://other-optimization` |
+| 非 CPU 瓶颈预筛与 IO/内存专项证据 | `skill://io-optimization` |
+| 数据库专项 | `skill://database-workload-analysis`，由应用配置 skill 按需引用 |
+| Ceph 存储调优 skill | `skill://ceph-optimization` |
+| vLLM Ascend NPU profiling | `skill://vllm-ascend-profiling`，由 `gpu_npu_bottleneck` 路由直接派发，或由加速卡 skill 在 NPU+vLLM 委托场景按需引用（Stage-1 环境诊断/TTFT profiling 采集） |
+| 模型精度验证 | `skill://model-precision-analysis`，由应用配置 skill 在量化、精度策略、图或算子变更后按需引用；不进入候选列表、不修改环境，只输出精度回归结论 |
 
 ## Framework Ownership Boundary
 

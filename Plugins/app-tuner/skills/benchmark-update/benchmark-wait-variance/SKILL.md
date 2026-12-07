@@ -65,8 +65,8 @@ python3 scripts/classify.py --input comparison.json --output decision.json
 
 ## 域内衔接
 
-- 工作量或单位工作量指令数不等价时，回到 [工作量识别](../benchmark-workload-variance/SKILL.md)。
-- 关键路径 CPU 成本不等价时，转到 [CPU 执行效率识别](../benchmark-cpu-efficiency-variance/SKILL.md)。
+- 工作量或单位工作量指令数不等价时，回到 [工作量识别](skill://benchmark-workload-variance)。
+- 关键路径 CPU 成本不等价时，转到 [CPU 执行效率识别](skill://benchmark-cpu-efficiency-variance)。
 - 三者都可比且等待确认后，交回等待类别和缺项，不在本 skill 内自动改调度、cgroup 或服务配置。
 
 ## 验证
