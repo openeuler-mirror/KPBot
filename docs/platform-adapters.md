@@ -47,8 +47,8 @@
 ### 2.3 Codex
 
 - 安装位置：项目级 `.agents/skills/`，全局 `~/.agents/skills/`（参考 <https://developers.openai.com/codex/skills/>）。
-- 发现规则（`adapters/codex/install.py:194-198`）：只识别 `skills/<包>/SKILL.md`、`skills/<包>/*/SKILL.md`、`skills/<包>/skills/*/SKILL.md` 三种入口。
-- 技能 ID：frontmatter `name`；重名直接报错（`install.py:207`）。
+- 发现规则（`adapters/codex/install.py:229-233`）：只识别 `skills/<包>/SKILL.md`、`skills/<包>/*/SKILL.md`、`skills/<包>/skills/*/SKILL.md` 三种入口。
+- 技能 ID：frontmatter `name`；重名直接报错（`install.py:204`，旧遍历路径为 `:243`）。
 - 子代理：`agents/*.md` 保留为角色参考，不自动注册为 Codex 子代理。
 - 安装器不写入 `AGENTS.md`、`.codex/config.toml`。
 
@@ -82,7 +82,7 @@
 
 ## 3. `Plugins/platform/<platform>.yaml` 的结构
 
-构建期渲染器 `tools/render_skills.py` 读取以下声明，把平台中立的主源渲染为 `dist/<平台>/<id>/`。`dist/` 不入库，由 `python3 tools/render_skills.py` 按需生成：默认渲染试点技能（`apply-optimization`、`arm-instructions-query`、`compiler-flag-tuning`）与全部平台；`--skill <id>` 指定技能（在所有平台渲染）；`--all` 对每个平台只渲染 catalog 为该平台选中的技能（即该平台安装器实际安装的集合；trae、workbuddy 已登记进 catalog，但尚无安装器）；`--platform <id>` 指定平台。渲染器只做四类白名单替换：
+构建期渲染器 `tools/render_skills.py` 读取以下声明，把平台中立的主源渲染为 `dist/<平台>/<id>/`。`install.sh` 与 `install.ps1` 在 OpenCode 安装时调用 `python3 tools/render_skills.py --installed-root <skills 目录> --platform opencode --skill <id> [--skill <id> …]`，只对点名的技能就地渲染（`SKILL.md` 与 `agents/*.md`）。安装器先把本次安装的技能复制到配置目录下的暂存目录，再以 `--installed-root <暂存目录> --skill <id>…` 在暂存副本上渲染，成功后才替换已安装的目录，所以用户自建技能不会被触碰。手工对已有目录调用该模式时：必须逐个点名技能，符号链接目录会被跳过并报告，任一技能失败则退出码为 1。`install.sh` 随后才合并尚未收敛的 `opencode/` 覆盖层；因此一个技能只要主源中立、覆盖层删除，OpenCode 的安装结果即由渲染得到。`dist/` 不入库，由 `python3 tools/render_skills.py` 按需生成：默认渲染试点技能（`apply-optimization`、`arm-instructions-query`、`compiler-flag-tuning`）与全部平台；`--skill <id>` 指定技能（在所有平台渲染）；`--all` 对每个平台只渲染 catalog 为该平台选中的技能（即该平台安装器实际安装的集合；trae、workbuddy 已登记进 catalog，但尚无安装器）；`--platform <id>` 指定平台。渲染器只做四类白名单替换：
 
 1. `tools` 中的中性工具名 → 平台工具名。映射为 `null` 的保持中性写法；只在正文行替换，带语言标记的代码块（python、bash 等）内不替换。
 2. `${SKILL_DIR}` → `paths.SKILL_DIR`，对所有行生效（包括代码块内）。`${SKILL_DIR}/x` 在值为 `X` 时变为 `X/x`，值为空时变为 `x`；单独出现的 `${SKILL_DIR}` 变为该值，值为空时为 `.`（占位符的含义就是技能目录自身）。
@@ -142,8 +142,8 @@ capabilities:
 | --- | --- | --- | --- |
 | `${SKILL_DIR}/scripts/x.sh` | `${CLAUDE_SKILL_DIR}/scripts/x.sh` | `scripts/x.sh` | 相对 SKILL.md 所在目录 |
 | `read_file` / `edit_file` / `run_shell` | `Read` / `Edit` / `Bash` | `read` / `edit` / `bash` | Trae / Codex / DSH 保持中性写法 |
-| `task_list` | `TaskCreate` / `TaskUpdate` | `todowrite` | 其余平台退化为正文中的检查清单 |
-| `spawn_subagent(<role>)` | 调用 `agents/<role>.md` | 不支持 | Trae 仅 SOLO 模式；WorkBuddy 用 `context: fork` + `agent` |
+| `task_list` | `TaskCreate` | `todowrite` | 渲染器做 1:1 的字面替换，不按上下文展开；`task_update` 同样 1:1 映射为 `TaskUpdate` / `todowrite`。其余平台保留 `task_list` 字面量，由正文约定如何跟踪 |
+| `spawn_subagent(<role>)` | 渲染为 `Task(<role>)`，由模型按 `Task` 的参数形式调用，角色名放入 `subagent_type`，加载技能目录下的 `agents/<role>.md` | 渲染器不改写，仍为 `spawn_subagent(<role>)` 字面量 | 不支持子代理的平台（OpenCode、Codex、DSH）与仅在 SOLO 模式支持的 Trae 都保留字面量，由正文约定串行执行；WorkBuddy 同样保留字面量 |
 
 ---
 

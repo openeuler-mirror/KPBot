@@ -34,7 +34,10 @@ class LegacyInstallTests(unittest.TestCase):
         self.directory = Path(self.temp.name)
         self.repository = self.directory / "package's \u4e2d\u6587"
         self.project = self.directory / "project's \u4e2d\u6587 \U0001f680"
-        for relative in ("install.sh", "bin/_uninstall.sh"):
+        # install.sh renders the opencode install with tools/render_skills.py; the fixture package needs it.
+        for relative in ("install.sh", "bin/_uninstall.sh",
+                        "tools/render_skills.py", "tools/platform_yaml.py", "tools/catalog_select.py",
+                        "Plugins/platform/opencode.yaml"):
             target = self.repository / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPOSITORY / relative, target)
