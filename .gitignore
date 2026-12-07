@@ -11,6 +11,9 @@ __pycache__/
 /test-results.log
 /test-results-latest.log
 
+# 构建期渲染产物（python3 tools/render_skills.py 生成，不入库）
+/dist/
+
 # OS
 .DS_Store
 Thumbs.db

@@ -82,7 +82,12 @@
 
 ## 3. `Plugins/platform/<platform>.yaml` 的结构
 
-构建期渲染器读取以下声明，把平台中立的主源渲染为 `dist/<platform>/`。
+构建期渲染器 `tools/render_skills.py` 读取以下声明，把平台中立的主源渲染为 `dist/<平台>/<id>/`。`dist/` 不入库，由 `python3 tools/render_skills.py` 按需生成：默认渲染试点技能（`apply-optimization`、`arm-instructions-query`、`compiler-flag-tuning`）与全部平台；`--skill <id>` 指定技能（在所有平台渲染）；`--all` 对每个平台只渲染 catalog 为该平台选中的技能（即该平台安装器实际安装的集合；trae、workbuddy 已登记进 catalog，但尚无安装器）；`--platform <id>` 指定平台。渲染器只做四类白名单替换：
+
+1. `tools` 中的中性工具名 → 平台工具名。映射为 `null` 的保持中性写法；只在正文行替换，带语言标记的代码块（python、bash 等）内不替换。
+2. `${SKILL_DIR}` → `paths.SKILL_DIR`，对所有行生效（包括代码块内）。`${SKILL_DIR}/x` 在值为 `X` 时变为 `X/x`，值为空时变为 `x`；单独出现的 `${SKILL_DIR}` 变为该值，值为空时为 `.`（占位符的含义就是技能目录自身）。
+3. `paths.rewrite` 中的字面替换（如 codex 把 `.claude/skills/` 改写为 `.agents/skills/`），在占位符替换之后按表顺序执行。
+4. frontmatter：按 `strip` 删除字段，技能 `visibility: internal` 时按 `inject.internal_visibility` 追加字段；`agents/*.md` 按 `agents.strip_frontmatter` 删除。
 
 ```yaml
 # Plugins/platform/opencode.yaml
@@ -92,7 +97,7 @@ install:
   global: ~/.config/opencode/skills
 frontmatter:
   inject:
-    internal_visibility: {metadata.opencode/autoinvoke: false}   # visibility: internal 时注入
+    internal_visibility: {metadata: {opencode/autoinvoke: false}}   # visibility: internal 时注入；嵌套映射按 YAML 嵌套输出
   strip: [allowed-tools]                                          # 平台不识别的字段
 tools:                              # 键为主源中的中性工具名，值为平台工具名
   read_file: read
@@ -126,6 +131,8 @@ capabilities:
 | `tools` | 主源中的中性工具名 → 平台工具名 |
 | `paths.SKILL_DIR` | 主源中 `${SKILL_DIR}` 的替换值；空字符串表示该平台按相对路径解析 |
 | `agents.strip_frontmatter` | agents 定义中该平台不兼容的字段 |
+
+`python3 tools/render_skills.py --check` 在临时目录重新渲染并核对：(a) 正文的每处差异都逐 token 归因到上述第 1–3 类替换，否则失败；(b) frontmatter 的差异只能是 `strip` 列表内的键被删除与 `inject` 期望的行被追加，其余行必须逐行相同，否则失败；(c) 若 `dist/<平台>/<id>/` 已存在，其整个目录（`SKILL.md`、`agents/` 及其余文件）必须与新渲染结果一致，多出或缺少的文件同样报错。`--audit` 列出主源正文中仍在使用的平台专有工具名与安装路径，这些主源尚未改为中性写法，由覆盖层收敛处理（见 [覆盖层收敛清单](overlay-convergence.md)）。
 
 ---
 
