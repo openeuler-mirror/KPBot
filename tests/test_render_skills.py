@@ -5,6 +5,7 @@ so the substitution rules are exercised on a neutral fixture here, and the pilot
 is smoke-tested on all six platforms.
 """
 
+import shutil
 import sys
 import tempfile
 import unittest
@@ -272,6 +273,53 @@ class CheckMode(unittest.TestCase):
             self.assertTrue(any("agents/reviewer.md is stale" in p for p in problems), problems)
 
 
+class InPlaceRendering(unittest.TestCase):
+    def test_installed_tree_is_rendered_in_place(self):
+        skill = fixture_skill(internal=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            shutil.copytree(skill, root / "fixture-skill")
+            (root / "not-a-skill").mkdir()
+            targets = rs.render_in_place(root / "fixture-skill", PLATFORMS["opencode"])
+            self.assertEqual(sorted(t.name for t in targets), ["SKILL.md", "reviewer.md"])
+            self.assertNotIn("tools:", (root / "fixture-skill" / "agents" / "reviewer.md").read_text(encoding="utf-8"))
+            self.assertTrue((root / "fixture-skill" / "scripts" / "x.sh").is_file())
+            self.assertTrue((root / "not-a-skill").is_dir())
+
+    def test_installed_root_renders_only_the_named_skills(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            shutil.copytree(fixture_skill(True), root / "fixture-skill")
+            shutil.copytree(fixture_skill(True), root / "user-skill")  # not the installer's
+            before = (root / "user-skill" / "SKILL.md").read_bytes()
+            # without names the tree is refused rather than rendered wholesale
+            self.assertEqual(rs.main(["--installed-root", str(root), "--platform", "opencode"]), 2)
+            self.assertEqual(rs.main(["--installed-root", str(root), "--platform", "opencode", "--skill", "fixture-skill"]), 0)
+            self.assertNotIn("tools:", (root / "fixture-skill" / "agents" / "reviewer.md").read_text(encoding="utf-8"))
+            self.assertEqual((root / "user-skill" / "SKILL.md").read_bytes(), before)
+            self.assertIn("tools:", (root / "user-skill" / "agents" / "reviewer.md").read_text(encoding="utf-8"))
+
+    def test_installed_root_skips_symlinks_and_isolates_failures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            outside = Path(tmp) / "user-repo" / "linked-skill"
+            shutil.copytree(fixture_skill(True), outside)
+            before = (outside / "SKILL.md").read_bytes()
+            root.mkdir()
+            try:
+                (root / "linked-skill").symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("symbolic links are not available on this machine")
+            shutil.copytree(fixture_skill(True), root / "good-skill")
+            shutil.copytree(fixture_skill(True), root / "broken-skill")
+            (root / "broken-skill" / "SKILL.md").write_text("---" + NL + "name: x" + NL + "body without a closing fence" + NL, encoding="utf-8")
+            code = rs.main(["--installed-root", str(root), "--platform", "opencode",
+                            "--skill", "linked-skill", "--skill", "broken-skill", "--skill", "good-skill", "--skill", "absent"])
+            self.assertEqual(code, 1)
+            self.assertEqual((outside / "SKILL.md").read_bytes(), before)
+            self.assertNotIn("tools:", (root / "good-skill" / "agents" / "reviewer.md").read_text(encoding="utf-8"))
+
+
 class Pilot(unittest.TestCase):
     def test_pilot_skills_render_on_all_six_platforms(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -289,14 +337,15 @@ class Pilot(unittest.TestCase):
         skills = by_platform(rs.pilot_skills())
         problems, edits, compared = rs.check(skills, PLATFORMS)
         self.assertEqual(problems, [])
-        # The pilot sources are not neutral yet; the only whitelisted edit today is the
-        # codex rewrite of the ~/.claude/skills/ path in arm-instructions-query.
-        self.assertEqual(edits, 1)
+        # The pilot sources are neutral (overlay convergence pilot): nothing in them
+        # needs a tool-name or path substitution, so no edit is recorded.
+        self.assertEqual(edits, 0)
         self.assertEqual(compared, 0)
 
-    def test_audit_reports_the_claude_wording_left_in_the_pilot_sources(self):
-        findings = rs.audit(by_platform(rs.pilot_skills(), ["claude"]), {"claude": PLATFORMS["claude"]})
-        self.assertIn(("apply-optimization", "claude", "TaskCreate", "task_list", 5), findings)
+    def test_audit_finds_no_platform_wording_in_the_pilot_sources(self):
+        for pid in ALL:
+            findings = rs.audit(by_platform(rs.pilot_skills(), [pid]), {pid: PLATFORMS[pid]})
+            self.assertEqual(findings, [], pid)
 
 
 if __name__ == "__main__":

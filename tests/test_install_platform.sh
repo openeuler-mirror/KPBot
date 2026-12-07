@@ -106,6 +106,7 @@ check_agentenv_package() {
 
 check_pdenv_package() {
     local skills="$1"
+    local tool="${2:-claude}"
     local source="$ROOT/Plugins/app-tuner/skills/ascend_kunpeng/kptools-ascend-pd-env"
     local parent="$skills/kptools-ascend-pd-env"
     local source_skill name
@@ -120,8 +121,27 @@ check_pdenv_package() {
         [ -f "$source_skill" ] || continue
         name="$(basename "$(dirname "$source_skill")")"
         case "$name" in collect-environment|analyze-environment|compare-p-over-time|compare-d-over-time|compare-p-and-d|summarize-environment-findings) ;; *) continue ;; esac
-        check "installs flattened P/D $name from its own directory" \
-            "cmp -s \"$source_skill\" \"$skills/$name/SKILL.md\""
+        if [ "$tool" = claude ]; then
+            # claude installs the main source as is
+            check "installs flattened P/D $name from its own directory" \
+                "cmp -s \"$source_skill\" \"$skills/$name/SKILL.md\""
+        else
+            # opencode renders on install: the installed file must equal the renderer's output
+            # (these skills are internal, so OpenCode's autoinject line is added to the frontmatter)
+            local expected="$TMPROOT/expected-$name.md"
+            "$PY3" - "$ROOT" "$source_skill" "$expected" <<'PYEOF' >/dev/null 2>&1
+import sys
+from pathlib import Path
+root, source, expected = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+sys.path.insert(0, str(root / "tools"))
+import render_skills as rs
+platform = rs.load_platforms(["opencode"])["opencode"]
+text = source.read_bytes().decode("utf-8")  # keep the source's line endings, as the installer does
+expected.write_bytes(rs.render_skill_md(text, platform, rs.is_internal(source.parent)).encode("utf-8"))
+PYEOF
+            check "installs flattened P/D $name rendered for opencode" \
+                "cmp -s \"$expected\" \"$skills/$name/SKILL.md\""
+        fi
     done
 }
 
@@ -257,7 +277,7 @@ for role in analyzer profiler candidate-planner implementer reviewer; do
     check "registers Faiss $role agent" '[ -f "$TMPROOT/opencode/.opencode/agents/faiss-'"$role"'.md" ]'
 done
 check_agentenv_package "$OPENCODE_SKILLS"
-check_pdenv_package "$OPENCODE_SKILLS"
+check_pdenv_package "$OPENCODE_SKILLS" opencode
 check_cubesandbox_split "$OPENCODE_SKILLS"
 check_sandbox_profile_install "$OPENCODE_SKILLS"
 check_cubesandbox_deployment_package "$OPENCODE_SKILLS"

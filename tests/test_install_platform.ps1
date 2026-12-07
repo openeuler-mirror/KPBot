@@ -46,6 +46,15 @@ try {
     $expectedOverlay = [IO.File]::ReadAllText((Join-Path $repo "Plugins/code-optimizer/opencode/$overlayFile"))
     Assert-True ($actualOverlay -ceq $expectedOverlay) 'Overlay failed to replace base file'
 
+    # Platform rendering runs on install (same renderer as install.sh): an internal skill gets
+    # OpenCode's autoinvoke injection, a public one does not, and a converged skill is the main source.
+    $internal = [IO.File]::ReadAllText((Join-Path $open 'skills/accelerator-optimization/SKILL.md'))
+    Assert-True ($internal.Contains("metadata:`n" + '  opencode/autoinvoke: false') -or $internal.Contains("metadata:`r`n" + '  opencode/autoinvoke: false')) 'Internal skill was not hidden for OpenCode by the renderer'
+    $public = [IO.File]::ReadAllText((Join-Path $open 'skills/compiler-flag-tuning/SKILL.md'))
+    Assert-True (-not $public.Contains('opencode/autoinvoke')) 'Public skill unexpectedly hidden for OpenCode'
+    $main = [IO.File]::ReadAllText((Join-Path $repo 'Plugins/code-optimizer/skills/compiler-flag-tuning/SKILL.md'))
+    Assert-True ($public -ceq $main) 'Converged skill differs from its neutral main source after rendering'
+
     $fixture = Join-Path $temp ('source fixture ' + ('s' * 77))
     [void][IO.Directory]::CreateDirectory($fixture)
     $fixtureInstaller = Join-Path $fixture 'install.ps1'
@@ -54,6 +63,12 @@ try {
     $fixtureAdapter = Join-Path $fixture $windowsAdapter
     [void][IO.Directory]::CreateDirectory((Split-Path -Parent $fixtureAdapter))
     [IO.File]::Copy((Join-Path $repo $windowsAdapter), $fixtureAdapter)
+    # install.ps1 renders the opencode install with the shared renderer; the fixture needs it too.
+    foreach ($toolFile in 'tools/render_skills.py', 'tools/platform_yaml.py', 'tools/catalog_select.py', 'Plugins/platform/opencode.yaml') {
+        $target = Join-Path $fixture $toolFile
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $target))
+        [IO.File]::Copy((Join-Path $repo $toolFile), $target)
+    }
     Write-Fixture (Join-Path $fixture 'package.json') '{"version":"test"}'
     Write-Fixture (Join-Path $fixture 'CLAUDE.md') '[Reference](Plugins/demo/guide.md)'
     Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/group/DOMAIN.md') 'Group'

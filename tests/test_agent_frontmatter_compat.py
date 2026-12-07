@@ -4,13 +4,17 @@ Background: claude accepts a comma-separated scalar ``tools`` whitelist in
 agent frontmatter, but opencode rejects it at config load time ("Expected
 object | undefined") and the whole session fails to start. The repo-wide
 policy is therefore: agents may carry a claude-side ``tools`` whitelist only
-when an opencode overlay (``<plugin>/opencode/<skill>/agents/<same file>``)
-provides a counterpart without the ``tools`` key. Overlay skill directories
-must also contain a SKILL.md, because both installers enumerate overlays by
-SKILL.md and silently skip a directory that lacks one.
+when OpenCode never sees it. Two ways provide that: an opencode overlay
+(``<plugin>/opencode/<skill>/agents/<same file>``) without the ``tools`` key,
+or, for skills whose overlay has been removed, the install-time renderer, which
+drops the keys listed in ``Plugins/platform/opencode.yaml``
+(``agents.strip_frontmatter``) from every installed agent definition.
+Overlay skill directories must also contain a SKILL.md, because both installers
+enumerate overlays by SKILL.md and silently skip a directory that lacks one.
 """
 
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -36,6 +40,21 @@ def surface_agents():
     return sorted(set(out))
 
 
+def opencode_agent_strip():
+    sys.path.insert(0, str(REPO / "tools"))
+    import platform_yaml
+    data = platform_yaml.load(REPO / "Plugins" / "platform" / "opencode.yaml")
+    return (data.get("agents") or {}).get("strip_frontmatter") or []
+
+
+def rendered_agent(path):
+    sys.path.insert(0, str(REPO / "tools"))
+    import render_skills
+    platform = render_skills.load_platforms(["opencode"])["opencode"]
+    with path.open(encoding="utf-8") as stream:
+        return render_skills.render_agent_md(stream.read(), platform)
+
+
 def overlay_root(skill_md):
     """opencode overlay skill dir for a skill: <plugin>/opencode/<skill-name>."""
     parts = skill_md.relative_to(REPO).parts
@@ -53,7 +72,10 @@ def overlay_agents():
 
 
 def frontmatter(path):
-    text = path.read_text(encoding="utf-8")
+    return frontmatter_of(path.read_text(encoding="utf-8"))
+
+
+def frontmatter_of(text):
     match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
     if not match:
         return {}
@@ -91,18 +113,23 @@ class AgentFrontmatterCompatTests(unittest.TestCase):
                 problems.append(f"{rel(path)}: missing description")
         self.assertEqual(problems, [])
 
-    def test_tools_whitelist_requires_opencode_overlay(self):
+    def test_tools_whitelist_is_removed_for_opencode(self):
         problems = []
+        strip = set(opencode_agent_strip())
         for skill_md, path in surface_agents():
             meta = frontmatter(path)
             if "tools" not in meta:
                 continue
             counterpart = overlay_root(skill_md) / "agents" / path.name
             if not counterpart.is_file():
-                problems.append(
-                    f"{rel(path)}: claude-only tools whitelist needs an "
-                    f"opencode overlay counterpart at {rel(counterpart)}"
-                )
+                # no overlay: the install-time renderer must drop the key
+                if "tools" not in strip:
+                    problems.append(
+                        f"{rel(path)}: claude-only tools whitelist needs an opencode overlay "
+                        f"counterpart at {rel(counterpart)} or 'tools' in opencode.yaml agents.strip_frontmatter"
+                    )
+                elif "tools" in frontmatter_of(rendered_agent(path)):
+                    problems.append(f"{rel(path)}: renderer keeps the tools key for opencode")
                 continue
             ometa = frontmatter(counterpart)
             if "tools" in ometa:

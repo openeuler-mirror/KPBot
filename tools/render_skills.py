@@ -28,6 +28,13 @@ Nothing else is touched. dist/ is not committed.
     python3 tools/render_skills.py --platform claude     # chosen platforms
     python3 tools/render_skills.py --check               # re-render and verify (see below)
     python3 tools/render_skills.py --audit               # list platform-specific wording left in sources
+    python3 tools/render_skills.py --installed-root <dir> --platform opencode --skill <id> [--skill <id> ...]
+                                                            # render the named installed skills in place
+
+In --installed-root mode only the named --skill directories are touched: never
+the whole tree, which may hold skills the installer does not own. Symbolic-link
+directories are skipped and reported, each skill is rendered independently, and
+the exit code is 1 when any named skill could not be rendered.
 
 --check renders into a temporary directory and verifies, for each skill and
 platform: every differing body line is explained token by token as one of the
@@ -292,8 +299,14 @@ def render_skill(skill_dir, platform, out_dir):
     if out_dir.exists():
         shutil.rmtree(out_dir)
     shutil.copytree(skill_dir, out_dir, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "results"))
-    targets = [out_dir / "SKILL.md"]
-    agents_dir = out_dir / ((platform.get("agents") or {}).get("subagent_dir") or "agents")
+    render_in_place(out_dir, platform)
+    return out_dir / "SKILL.md"
+
+
+def render_in_place(skill_dir, platform):
+    """Render SKILL.md and agents/*.md inside skill_dir itself (used on installed trees)."""
+    targets = [skill_dir / "SKILL.md"]
+    agents_dir = skill_dir / ((platform.get("agents") or {}).get("subagent_dir") or "agents")
     if agents_dir.is_dir():
         targets += sorted(agents_dir.glob("*.md"))
     for path in targets:
@@ -303,7 +316,7 @@ def render_skill(skill_dir, platform, out_dir):
         else:
             rendered = render_agent_md(text, platform)
         path.write_bytes(rendered.encode("utf-8"))
-    return out_dir / "SKILL.md"
+    return targets
 
 
 def render(skills_by_platform, platforms, dist_dir):
@@ -468,15 +481,53 @@ def audit(skills_by_platform, platforms):
 # ---------------------------------------------------------------- cli
 
 def main(argv=None):
+    # A path with characters the console cannot encode (an emoji on a GBK Windows
+    # terminal) must not turn a successful render into a crash.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(errors="backslashreplace")
+            except (ValueError, OSError):
+                pass
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--skill", action="append", help="skill id to render on every platform (repeatable)")
     parser.add_argument("--all", action="store_true", help="every skill the platform installs")
     parser.add_argument("--platform", action="append", help="platform id (repeatable)")
     parser.add_argument("--dist", type=Path, default=DIST)
+    parser.add_argument("--installed-root", type=Path,
+                        help="render the --skill directories under DIR in place for one --platform "
+                             "(what installers call; never the whole tree, which may hold user skills)")
     parser.add_argument("--check", action="store_true", help="verify instead of writing")
     parser.add_argument("--audit", action="store_true", help="report platform-specific wording in sources")
     args = parser.parse_args(argv)
     try:
+        if args.installed_root:
+            if not args.platform or len(args.platform) != 1:
+                raise RenderError("--installed-root needs exactly one --platform")
+            platform = load_platforms(args.platform)[args.platform[0]]
+            if not args.installed_root.is_dir():
+                raise RenderError(f"{args.installed_root} is not a directory")
+            if not args.skill:
+                raise RenderError("--installed-root renders only named skills; pass --skill for each one")
+            failed = []
+            for skill_id in args.skill:
+                skill_dir = args.installed_root / skill_id
+                # A symlinked directory is somebody else's tree (for example a user's own
+                # repository); writing through it would edit files the installer does not own.
+                if skill_dir.is_symlink():
+                    failed.append(f"{skill_id}: skipped, the directory is a symbolic link")
+                elif not (skill_dir / "SKILL.md").is_file():
+                    failed.append(f"{skill_id}: no SKILL.md under {args.installed_root}")
+                else:
+                    try:
+                        render_in_place(skill_dir, platform)
+                    except (RenderError, UnicodeDecodeError, OSError) as error:
+                        failed.append(f"{skill_id}: {error}")
+            print(f"rendered {len(args.skill) - len(failed)} of {len(args.skill)} installed skill "
+                  f"director(y/ies) under {args.installed_root} for {args.platform[0]}")
+            for item in failed:
+                print("  " + item, file=sys.stderr)
+            return 1 if failed else 0
         platforms = load_platforms(args.platform)
         explicit = args.skill or (None if args.all else list(PILOT_SKILLS))
         skills_by_platform = {pid: skills_for_platform(pid, explicit) for pid in platforms}

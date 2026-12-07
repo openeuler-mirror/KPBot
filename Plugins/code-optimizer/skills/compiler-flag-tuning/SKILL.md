@@ -57,7 +57,7 @@ description: 调优编译选项以充分利用鲲鹏硬件能力，包括 -march
      - 查找 `meson.build`
      - 检查 `c_args`、`cpp_args`
 
-2. 用 Read 工具读取构建配置文件，提取当前编译选项
+2. 读取构建配置文件，提取当前编译选项
 
 3. 检查实际编译命令：
    ```bash
@@ -118,7 +118,7 @@ description: 调优编译选项以充分利用鲲鹏硬件能力，包括 -march
 
 ### 推导规则
 
-1. **先读微架构文档**：Read `skills/kunpeng-microarch/kunpeng<型号>-microarchitecture.md`，定位 ISA Features 章节
+1. **先读微架构文档**：读取 `skills/kunpeng-microarch/kunpeng<型号>-microarchitecture.md`，定位 ISA Features 章节
 2. isa_features 中**存在**的特性 → 对应的 `-march` 扩展可以加
 3. isa_features 中**不存在**的特性 → **严禁**加（会 SIGILL）
 4. **Kunpeng-0xd01 必须检查 SVE**：文档第 110 行明确"SVE 支持情况：不支持"，不要默认给 0xd01 加 `+sve`
@@ -306,7 +306,7 @@ size <binary>
 
 ### 步骤 3：交互式确认
 
-用 `AskUserQuestion` 向用户展示推荐选项，让用户确认：
+向用户展示推荐选项，请用户确认：
 
 ```json
 {

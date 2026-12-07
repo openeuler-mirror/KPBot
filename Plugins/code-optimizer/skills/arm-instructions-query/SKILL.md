@@ -86,7 +86,7 @@ python3 scripts/arm_query.py instruction --name FMLA --family neon --json
 python3 scripts/arm_query.py instruction-search --keyword "table lookup" --family sve --json
 ```
 
-如果当前 skill 是通过 `~/.claude/skills/...` 软链接安装的，先用 `pwd -P` / resolved path 定位真实 repo，再进入 repo 内 `<pipeline_root>/skills/arm-instructions-query`，避免调用过期拷贝。
+如果当前 skill 目录是通过软链接安装的，先用 `pwd -P` / resolved path 定位真实 repo，再进入 repo 内 `<pipeline_root>/skills/arm-instructions-query`，避免调用过期拷贝。
 
 底层脚本均位于 `scripts/` 目录下，**必须在 skill 根目录执行**：
 
