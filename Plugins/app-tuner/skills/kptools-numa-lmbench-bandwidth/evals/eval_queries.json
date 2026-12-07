@@ -1,0 +1,59 @@
+{
+  "skill_name": "kptools-numa-lmbench-bandwidth",
+  "queries": [
+    {
+      "id": "NUMABW-PQ-01",
+      "prompt": "怀疑内存或 NUMA 绑定有问题，压测 node 1 的 lmbench 读写带宽",
+      "should_trigger": true,
+      "note": "core target-node rd/wr benchmark"
+    },
+    {
+      "id": "NUMABW-PQ-02",
+      "prompt": "根据 numactl -H 自动找 node 0 的 CPU，不要照抄示例核范围",
+      "should_trigger": true,
+      "note": "dynamic topology and cross-check"
+    },
+    {
+      "id": "NUMABW-PQ-03",
+      "prompt": "yum 安装 lmbench 后 bw_mem 不在 /opt，帮我自动定位再测",
+      "should_trigger": true,
+      "note": "cross-OS binary discovery"
+    },
+    {
+      "id": "NUMABW-PQ-04",
+      "prompt": "把 bw_mem stderr 的原始两列结果换算成易读 GB/s 报告",
+      "should_trigger": true,
+      "note": "strict parser and unit inference"
+    },
+    {
+      "id": "NUMABW-PQ-05",
+      "prompt": "用 80 个 bw_mem 进程、每个 64m 压一个 NUMA，先检查内存够不够",
+      "should_trigger": true,
+      "note": "bounded memory pressure preflight"
+    },
+    {
+      "id": "NUMABW-NQ-01",
+      "prompt": "采集正在运行进程的 NUMA 内存命中率，不要主动压测",
+      "should_trigger": false,
+      "note": "passive observation without lmbench"
+    },
+    {
+      "id": "NUMABW-NQ-02",
+      "prompt": "优化业务源码里的 AoS 内存访问和循环分块",
+      "should_trigger": false,
+      "note": "source optimization belongs to code-optimizer"
+    },
+    {
+      "id": "NUMABW-NQ-03",
+      "prompt": "运行 STREAM 或 DevKit 观测所有 NUMA 和 DDRC 带宽",
+      "should_trigger": false,
+      "note": "different tool and scope"
+    },
+    {
+      "id": "NUMABW-NQ-04",
+      "prompt": "只查看 numactl -H，明确不要运行任何内存压力负载",
+      "should_trigger": false,
+      "note": "read-only topology request routes elsewhere unless planning was requested"
+    }
+  ]
+}

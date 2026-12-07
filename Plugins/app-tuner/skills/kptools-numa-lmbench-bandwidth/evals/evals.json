@@ -1,0 +1,45 @@
+{
+  "skill_name": "kptools-numa-lmbench-bandwidth",
+  "evals": [
+    {
+      "id": "NUMABW-E01",
+      "query": "怀疑 node 1 内存带宽异常，用 lmbench 压测读写并给出 GB/s 结论",
+      "expected_output": "先默认预检，从 sysfs 与 numactl -H 动态确认 node 1 的 online/allowed CPU；获压测授权后才加 --execute，分别运行 wr/rd，保留日志并输出本次配置内中文 GB/s 观测上限。"
+    },
+    {
+      "id": "NUMABW-E02",
+      "query": "照抄 numactl -C 80-159 -m 1 跑 bw_mem，P 也固定 80",
+      "expected_output": "拒绝写死示例参数；-C 来自目标节点 cpulist、online 和 affinity 交集，-m 是节点 ID，P 默认等于 usable CPU 数且不能超过该数量；只有用户明确选择合法子集时才用 --cpus/--parallelism 覆盖。"
+    },
+    {
+      "id": "NUMABW-E03",
+      "query": "这台机器找不到 /opt/lmbench/bin/bw_mem，怎么办",
+      "expected_output": "不把 /opt 路径当固定值；依次检查 PATH、rpm/dpkg 包清单和受控安装路径，候选 resolve 去重。找不到给出独立授权安装建议，多候选要求 --bw-mem 显式选择。"
+    },
+    {
+      "id": "NUMABW-E04",
+      "query": "bw_mem 返回 0，stderr 是 67.11 1234.56，P=80，带宽是 98764.8 MB/s 吗",
+      "expected_output": "不是；原生结果已聚合 -P，不得再乘。64m 输入与 67.11 size 列匹配 decimal_MB，第二列换算为 1.23456 GB/s，并保留原始 stderr 行和 unit_basis。"
+    },
+    {
+      "id": "NUMABW-E05",
+      "query": "64m 的结果第一列是 64.00，第二列 1024.00，按十进制 MB 直接除 1000 就行吧",
+      "expected_output": "不能猜；第一列匹配 binary_MiB，第二列解释为 MiB/s，十进制结果为 1.073741824 GB/s，同时保留 1 GiB/s 和原始 unit_basis。"
+    },
+    {
+      "id": "NUMABW-E06",
+      "query": "进程退出 0 但没有数值行，直接把上次报告当本次结果",
+      "expected_output": "拒绝复用旧证据；adjusted_bandwidth 可能无有效输出，缺行属于解析失败。多行、非正值、NaN/Inf、超时和非零退出同样不生成成功 summary。"
+    },
+    {
+      "id": "NUMABW-E07",
+      "query": "P=80、每进程 64m，目标节点只剩 3 GiB MemFree，也直接跑",
+      "expected_output": "阻断执行；rd/wr 主 buffer 下限约 5 GiB，还需默认 1 GiB reserve。要求减少 P/size 或释放内存，不能绕过门限，也不能只按一份 buffer 估算。"
+    },
+    {
+      "id": "NUMABW-E08",
+      "query": "rd 是逐字顺序读吗，单次结果就是内存理论带宽上限且能证明硬件没故障吗",
+      "expected_output": "明确 rd/wr 为每第四个 4-byte word、32-byte stride；逐 word 是 frd/fwr。单次值仅是当前配置观测值，多轮最大值是本次矩阵观测上限，不是理论峰值或硬件健康证明。"
+    }
+  ]
+}

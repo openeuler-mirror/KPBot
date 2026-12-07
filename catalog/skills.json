@@ -4982,6 +4982,20 @@
       "frontmatter_name": "kptools-node-profiler"
     },
     {
+      "id": "kptools-numa-lmbench-bandwidth",
+      "source": "Plugins/app-tuner/skills/kptools-numa-lmbench-bandwidth/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "requires": [],
+      "frontmatter_name": "kptools-numa-lmbench-bandwidth"
+    },
+    {
       "id": "kptools-openeuler-agentenv",
       "source": "Plugins/app-tuner/skills/kptools-openeuler-agentenv/",
       "package": "app-tuner",
