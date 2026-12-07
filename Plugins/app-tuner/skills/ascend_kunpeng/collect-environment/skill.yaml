@@ -4,7 +4,7 @@ layer: tune
 visibility: internal
 parent: kptools-ascend-pd-env
 package: app-tuner
-platforms: [claude, opencode, codex]
+platforms: [claude, opencode, codex, trae, workbuddy]
 resources:
   - SKILL.md
   - scripts

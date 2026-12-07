@@ -9,7 +9,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "3fs-deployment-installation"
@@ -22,7 +24,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "3fs-hotspot-code-optimization"
@@ -34,7 +38,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "3fs-parameter-tuning"
@@ -46,7 +52,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -62,7 +70,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -79,7 +89,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "adversarial-review"
@@ -91,7 +103,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -108,7 +122,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-bench-gate"
@@ -121,7 +137,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-bench-matrix"
@@ -134,7 +152,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-bottleneck-classification"
@@ -147,7 +167,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-cache-miss-analysis"
@@ -160,7 +182,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-cost-attribution"
@@ -173,7 +197,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-negative-results"
@@ -186,7 +212,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-optimize"
@@ -199,7 +227,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-payload-slimming"
@@ -212,7 +242,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-read-scale-curve"
@@ -225,7 +257,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-read-scaling"
@@ -238,7 +272,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-retrieval-recipe"
@@ -251,7 +287,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-runtime-config"
@@ -264,7 +302,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-topdown-analysis"
@@ -277,7 +317,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agent-memory-workload-freeze"
@@ -289,7 +331,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -305,7 +349,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -321,7 +367,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "agentenv-dtlbi-pr30652"
@@ -333,7 +381,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -349,7 +399,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -365,7 +417,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -381,7 +435,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -398,7 +454,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "allocation-path-optimization"
@@ -411,7 +469,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "allocator-ab-trial"
@@ -424,7 +484,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "alternating-ab-protocol"
@@ -437,7 +499,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "analyze-architecture"
@@ -450,7 +514,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "analyze-caller-context"
@@ -462,7 +528,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -479,7 +547,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "analyze-hotspot"
@@ -492,7 +562,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "analyze-prefetch-policy"
@@ -504,7 +576,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -520,7 +594,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -537,7 +613,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "analyze-testcase"
@@ -549,7 +627,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -566,7 +646,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "apply-generic-optimization"
@@ -579,7 +661,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "apply-optimization"
@@ -592,7 +676,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "apply-vectorization"
@@ -605,7 +691,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "arm-instructions-query"
@@ -618,7 +706,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "arm-spe-analysis"
@@ -631,7 +721,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "arm64-gcc-pgo-tuning"
@@ -643,7 +735,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-admission"
@@ -655,7 +749,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-config"
@@ -667,7 +763,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-troubleshooting"
@@ -679,7 +777,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-verification"
@@ -691,7 +791,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-workflow"
@@ -703,7 +805,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -720,7 +824,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "asm-optimization"
@@ -733,7 +839,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "batch-drive-optimize-pipeline"
@@ -745,7 +853,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-codeclash-protocol"
@@ -757,7 +867,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-cpu-efficiency-variance"
@@ -769,7 +881,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-gaia-protocol"
@@ -781,7 +895,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-genartist-protocol"
@@ -794,7 +910,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-golden-volume-replay"
@@ -807,7 +925,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-multirunner-topology"
@@ -819,7 +939,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-paperqa-protocol"
@@ -832,7 +954,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-phase-isolation"
@@ -844,7 +968,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-pinchbench-protocol"
@@ -857,7 +983,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-seed-stability"
@@ -870,7 +998,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-statistical-design"
@@ -882,7 +1012,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-swebench-protocol"
@@ -894,7 +1026,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-terminalbench-protocol"
@@ -906,7 +1040,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-toolbench-protocol"
@@ -918,7 +1054,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-univa-protocol"
@@ -931,7 +1069,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-visualization"
@@ -943,7 +1083,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-vitabench-protocol"
@@ -955,7 +1097,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-wait-variance"
@@ -967,7 +1111,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-webarena-protocol"
@@ -979,7 +1125,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "benchmark-workload-variance"
@@ -992,7 +1140,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "binary-compile-forensics"
@@ -1004,7 +1154,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1021,7 +1173,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "blocking-to-async-dispatch"
@@ -1034,7 +1188,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "bolt-decode-offload"
@@ -1047,7 +1203,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "branch-elimination"
@@ -1060,7 +1218,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "brgemm-optimization"
@@ -1072,7 +1232,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1088,7 +1250,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-ansible-deployment"
@@ -1100,7 +1264,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-block-expansion"
@@ -1112,7 +1278,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-block-storage-deployment"
@@ -1124,7 +1292,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-build"
@@ -1136,7 +1306,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-file-expansion"
@@ -1148,7 +1320,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-file-storage-deployment"
@@ -1160,7 +1334,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-install"
@@ -1172,7 +1348,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-object-expansion"
@@ -1184,7 +1362,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-object-storage-deployment"
@@ -1196,7 +1376,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1212,7 +1394,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ceph-parameter-tuning"
@@ -1224,7 +1408,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "clickhouse-deployment-benchmark"
@@ -1237,7 +1423,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "codegen-hw-capability-guard"
@@ -1250,7 +1438,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "codegen-interface-threading"
@@ -1263,7 +1453,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "codegen-openmp-integration"
@@ -1276,7 +1468,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "codegen-semantic-path-split"
@@ -1288,7 +1482,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1304,7 +1500,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1320,7 +1518,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1336,7 +1536,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1353,7 +1555,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "compiler-flag-tuning"
@@ -1365,7 +1569,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1381,7 +1587,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1397,7 +1605,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1414,7 +1624,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cpu-model-whitelist-gap"
@@ -1427,7 +1639,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cross-arch-regression-audit"
@@ -1440,7 +1654,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cross-cpu-generation-diff"
@@ -1453,7 +1669,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cross-thread-completion-handoff"
@@ -1466,7 +1684,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cross-version-patch-porter"
@@ -1479,7 +1699,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-agent-preconnect"
@@ -1492,7 +1714,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-async-spec-write"
@@ -1504,7 +1728,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-preflight"
@@ -1516,7 +1742,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-prepare"
@@ -1528,7 +1756,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-protocol"
@@ -1540,7 +1770,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-clone-bench"
@@ -1553,7 +1785,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-create-optimize"
@@ -1565,7 +1799,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-density-bench"
@@ -1577,7 +1813,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment"
@@ -1589,7 +1827,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment-preflight"
@@ -1601,7 +1841,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment-verify"
@@ -1613,7 +1855,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-dirty-page-bench"
@@ -1626,7 +1870,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-guest-rpc-overlap"
@@ -1638,7 +1884,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-lifecycle-bench"
@@ -1651,7 +1899,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-master-create-path"
@@ -1664,7 +1914,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-monitor-connection-reuse"
@@ -1677,7 +1929,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-origin-fsync-group-commit"
@@ -1689,7 +1943,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-pause-resume-bench"
@@ -1702,7 +1958,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-replica-metadata-ttl"
@@ -1715,7 +1973,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-replica-query-singleflight"
@@ -1728,7 +1988,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-restore-runtime-reuse"
@@ -1741,7 +2003,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-restore-source-negative-cache"
@@ -1753,7 +2017,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-rollback-bench"
@@ -1766,7 +2032,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-origin-lookup"
@@ -1779,7 +2047,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-refill-budget"
@@ -1792,7 +2062,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-shadow-pool"
@@ -1804,7 +2076,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-single-node-install"
@@ -1816,7 +2090,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-bench"
@@ -1829,7 +2105,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-binding-read"
@@ -1841,7 +2119,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-create-bench"
@@ -1854,7 +2134,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-spec-final-encoding"
@@ -1867,7 +2149,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-template-cache-encoding"
@@ -1879,7 +2163,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "cubesandbox-template-create-bench"
@@ -1891,7 +2177,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -1908,7 +2196,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "decide-optimization"
@@ -1921,7 +2211,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "decompose-tasks"
@@ -1934,7 +2226,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "diskann-benchmark-baseline"
@@ -1947,7 +2241,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "diskann-optimize"
@@ -1960,7 +2256,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "diskann-source-analysis"
@@ -1972,7 +2270,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "doris-deployment-benchmark"
@@ -1985,7 +2285,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "dpdk-optimization"
@@ -1998,7 +2300,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "drive-claude-optimize-pipeline"
@@ -2011,7 +2315,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "evolve-skill"
@@ -2024,7 +2330,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-algorithm-optimization"
@@ -2037,7 +2345,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-benchmark-baseline"
@@ -2050,7 +2360,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-build"
@@ -2063,7 +2375,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-early-exit"
@@ -2076,7 +2390,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-hnsw-optimization"
@@ -2089,7 +2405,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-ivfpq-optimization"
@@ -2102,7 +2420,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-ivfpqfs-optimization"
@@ -2115,7 +2435,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-lut-layout"
@@ -2128,7 +2450,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-memory-latency"
@@ -2141,7 +2465,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-optimization-selection"
@@ -2154,7 +2480,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-optimize"
@@ -2167,7 +2495,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-perf-profile"
@@ -2180,7 +2510,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-pq-accumulate-kernel"
@@ -2193,7 +2525,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-pq-group-scan"
@@ -2206,7 +2540,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-rabitq-optimization"
@@ -2219,7 +2555,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-scan-loop-overhead"
@@ -2232,7 +2570,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-simd-layer-port"
@@ -2245,7 +2585,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-simd-optimization"
@@ -2258,7 +2600,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-source-analysis"
@@ -2271,7 +2615,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-sra-test"
@@ -2284,7 +2630,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "faiss-turboquant-optimization"
@@ -2297,7 +2645,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "fix-code"
@@ -2310,7 +2660,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flamegraph-libopt"
@@ -2323,7 +2675,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flamegraph-parsing"
@@ -2335,7 +2689,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-native-bench-protocol"
@@ -2348,7 +2704,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-native-jni-transport-tax"
@@ -2361,7 +2719,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-native-stateful-operator-tuning"
@@ -2373,7 +2733,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-nexmark-bench"
@@ -2385,7 +2747,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-build-env-prepare"
@@ -2397,7 +2761,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-build-tools-check"
@@ -2409,7 +2775,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-cluster-check"
@@ -2421,7 +2789,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-cluster-switch"
@@ -2433,7 +2803,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-cpp-deps-check"
@@ -2445,7 +2817,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-e2e-verify"
@@ -2457,7 +2831,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-env-check"
@@ -2469,7 +2845,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-flink-dist-check"
@@ -2481,7 +2859,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-jdk-check"
@@ -2493,7 +2873,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-lib-state-check"
@@ -2505,7 +2887,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-agg"
@@ -2517,7 +2901,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-check"
@@ -2529,7 +2915,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-expr"
@@ -2541,7 +2929,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-join"
@@ -2553,7 +2943,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-rank"
@@ -2565,7 +2957,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-performance-verify"
@@ -2577,7 +2971,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-quick-verify"
@@ -2589,7 +2985,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-runtime-install"
@@ -2601,7 +2999,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-setup"
@@ -2613,7 +3013,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-source-repos-check"
@@ -2625,7 +3027,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-stack-build"
@@ -2637,7 +3041,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "flink-velox-toolchain-check"
@@ -2650,7 +3056,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "folly-future-optimization"
@@ -2663,7 +3071,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "fp8-lossless-compression-selection"
@@ -2676,7 +3086,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "gather-context"
@@ -2689,7 +3101,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "gcov-coverage-analysis"
@@ -2702,7 +3116,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "gemm-abi-std-testing"
@@ -2714,7 +3130,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -2731,7 +3149,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "generic-timer-optimization"
@@ -2744,7 +3164,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "git-track-changes"
@@ -2756,7 +3178,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "go-cacheline-optimization"
@@ -2769,7 +3193,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "go-gc-bottleneck-diagnosis"
@@ -2782,7 +3208,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "go-pprof-analysis"
@@ -2795,7 +3223,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "go-protobuf-fixed-slice-bulk-copy"
@@ -2807,7 +3237,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "go-runtime-patch-build"
@@ -2819,7 +3251,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "go-runtime-tuning"
@@ -2831,7 +3265,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "go-syncpool-optimization"
@@ -2844,7 +3280,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "graph-server-flamegraph"
@@ -2857,7 +3295,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "graph-store-readpath-patch"
@@ -2869,7 +3309,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -2886,7 +3328,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "hashmap-optimization"
@@ -2899,7 +3343,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "hot-library-version-gap"
@@ -2912,7 +3358,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "hot-path-overhead-elimination"
@@ -2925,7 +3373,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "incremental-e2e-validation"
@@ -2937,7 +3387,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -2953,7 +3405,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -2970,7 +3424,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "interactive-optimizer"
@@ -2983,7 +3439,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "interface-microbench-suite"
@@ -2995,7 +3453,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -3011,7 +3471,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kafka-deployment-benchmark"
@@ -3024,7 +3486,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kernel-business-performance-validation"
@@ -3037,7 +3501,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kernel-paired-benchmark"
@@ -3049,7 +3515,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kitex-allocation-hotspot-tuning"
@@ -3061,7 +3529,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kitex-hot-path-analysis"
@@ -3073,7 +3543,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kitex-profiling"
@@ -3085,7 +3557,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kitex-thrift-codec-selection"
@@ -3097,7 +3571,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kitex-transport-protocol-selection"
@@ -3109,7 +3585,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kitex-transport-tuning"
@@ -3121,7 +3599,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kitex-troubleshooting"
@@ -3133,7 +3613,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kitex-version-upgrade-audit"
@@ -3145,7 +3627,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kml-fft-tuning"
@@ -3177,7 +3661,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-app-tuner"
@@ -3200,7 +3686,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-code-optimizer"
@@ -3213,7 +3701,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-code-optimizer-workflow"
@@ -3226,7 +3716,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-eat-task-prepare"
@@ -3249,7 +3741,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-isa-l-crc32-optimization"
@@ -3262,7 +3756,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-isa-l-gzip-inflate-optimization"
@@ -3285,7 +3781,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-pr-maintainer"
@@ -3297,7 +3795,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-profiling-advisor"
@@ -3309,7 +3809,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-ray-data-performance-analysis"
@@ -3321,7 +3823,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-ray-imagenet-setup"
@@ -3332,7 +3836,9 @@
       "package": "kpbot-skill-quality-review",
       "platforms": [
         "claude",
-        "opencode"
+        "opencode",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-skill-quality-review"
@@ -3344,7 +3850,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kpbot-training-inference-host-insights"
@@ -3356,7 +3864,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-agentenv-tuning"
@@ -3368,7 +3878,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-arthas"
@@ -3380,7 +3892,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-hccn"
@@ -3392,7 +3906,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-pd-env"
@@ -3404,7 +3920,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling"
@@ -3416,7 +3934,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-aicpu-bottleneck"
@@ -3428,7 +3948,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-analysis"
@@ -3440,7 +3962,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-analysis-nostack"
@@ -3452,7 +3976,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-blank-free"
@@ -3464,7 +3990,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-comm-bottleneck"
@@ -3476,7 +4004,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare"
@@ -3488,7 +4018,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-bubble"
@@ -3500,7 +4032,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-dequeue"
@@ -3512,7 +4046,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-enqueue"
@@ -3524,7 +4060,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-free"
@@ -3536,7 +4074,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-fusion"
@@ -3548,7 +4088,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-h2d-d2h"
@@ -3560,7 +4102,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-hub"
@@ -3572,7 +4116,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-opstats"
@@ -3584,7 +4130,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-stack"
@@ -3596,7 +4144,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-steps"
@@ -3608,7 +4158,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-dispatch-bottleneck"
@@ -3620,7 +4172,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-breakdown"
@@ -3632,7 +4186,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-classify"
@@ -3644,7 +4200,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-function-behavior"
@@ -3656,7 +4214,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-host-stack"
@@ -3668,7 +4228,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-next-op"
@@ -3680,7 +4242,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-prev-op"
@@ -3692,7 +4256,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-window-stats"
@@ -3704,7 +4270,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-windows"
@@ -3716,7 +4284,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-h2d-bottleneck"
@@ -3728,7 +4298,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-host-dispatch"
@@ -3740,7 +4312,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-prefill-decode"
@@ -3752,7 +4326,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-step-split"
@@ -3764,7 +4340,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-stream"
@@ -3776,7 +4354,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-timeline-align"
@@ -3788,7 +4368,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ascend-smi"
@@ -3800,7 +4382,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-bios-collector"
@@ -3812,7 +4396,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-cannlab-env"
@@ -3824,7 +4410,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-clickhouse-benchmark"
@@ -3836,7 +4424,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-clickhouse-environment-check"
@@ -3848,7 +4438,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-cpuoffload-analyzer"
@@ -3860,7 +4452,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-cpuoffload-collector"
@@ -3872,7 +4466,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-devkit"
@@ -3884,7 +4480,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-doris-benchmark"
@@ -3896,7 +4494,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-doris-environment-check"
@@ -3908,7 +4508,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-dpdk-tuning"
@@ -3920,7 +4522,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-dplb-optimization"
@@ -3932,7 +4536,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-dplb-optimization-install"
@@ -3944,7 +4550,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-dplb-profiler"
@@ -3956,7 +4564,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-dplb-report"
@@ -3968,7 +4578,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ebpf-biolatency"
@@ -3980,7 +4592,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ebpf-execsnoop"
@@ -3992,7 +4606,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ebpf-funclatency"
@@ -4004,7 +4620,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ebpf-memleak"
@@ -4016,7 +4634,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ebpf-offcpu"
@@ -4028,7 +4648,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ebpf-opensnoop"
@@ -4040,7 +4662,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ebpf-runqlat"
@@ -4052,7 +4676,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ebpf-syscount"
@@ -4064,7 +4690,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ebpf-tcplatecy"
@@ -4076,7 +4704,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-env-collect"
@@ -4088,7 +4718,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-jvmjit"
@@ -4100,7 +4732,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kafka-benchmark"
@@ -4112,7 +4746,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kafka-environment-check"
@@ -4124,7 +4760,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -4140,7 +4778,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kperf-topdown-capture"
@@ -4152,7 +4792,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kvc-bench-matrix"
@@ -4164,7 +4806,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kvc-concurrency-analyzer"
@@ -4176,7 +4820,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kvc-crosscheck-analyzer"
@@ -4188,7 +4834,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kvc-engine-log-collect"
@@ -4200,7 +4848,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kvc-packet-size-analyzer"
@@ -4212,7 +4862,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kvc-rate-profile-analyzer"
@@ -4224,7 +4876,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kvc-report-builder"
@@ -4236,7 +4890,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kvc-roce-counter-poll"
@@ -4248,7 +4904,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-kvc-structure-analyzer"
@@ -4260,7 +4918,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-mooncake-instrumentation"
@@ -4272,7 +4932,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-mooncake-log-trace"
@@ -4284,7 +4946,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-network-collector"
@@ -4296,7 +4960,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-nmon"
@@ -4308,7 +4974,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-node-profiler"
@@ -4320,7 +4988,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-openeuler-agentenv"
@@ -4332,7 +5002,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-openeuler-swegym-image-rebuilding"
@@ -4344,7 +5016,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-os-collector"
@@ -4356,7 +5030,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-perf-collect"
@@ -4368,7 +5044,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-perf-report"
@@ -4380,7 +5058,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-proc-collector"
@@ -4392,7 +5072,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-prompt-capture"
@@ -4404,7 +5086,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-py-spy"
@@ -4416,7 +5100,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-pypto-deploy"
@@ -4428,7 +5114,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-pypto-monitor"
@@ -4440,7 +5128,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-pypto-monitor-viz"
@@ -4452,7 +5142,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-pypto-sim-deploy"
@@ -4464,7 +5156,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ray-data-benchmark"
@@ -4476,7 +5170,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ray-data-environment-check"
@@ -4488,7 +5184,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ray-imagenet-benchmark"
@@ -4500,7 +5198,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-ray-imagenet-environment-check"
@@ -4512,7 +5212,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-shell-format-quality-checker"
@@ -4524,7 +5226,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-thread-affinity-analyzer"
@@ -4536,7 +5240,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-thread-affinity-collector"
@@ -4548,7 +5254,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-torchtitan-deploy"
@@ -4560,7 +5268,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-check"
@@ -4572,7 +5282,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-analysis"
@@ -4584,7 +5296,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-collector"
@@ -4596,7 +5310,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-trace"
@@ -4608,7 +5324,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-optimization"
@@ -4620,7 +5338,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-optimization-verify"
@@ -4632,7 +5352,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-report"
@@ -4644,7 +5366,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-train-mem-affinity"
@@ -4656,7 +5380,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-ascend-ttft-instrumentation"
@@ -4668,7 +5394,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-kernel-analysis"
@@ -4680,7 +5408,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-cann"
@@ -4692,7 +5422,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-env-src"
@@ -4704,7 +5436,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-pyvenv"
@@ -4716,7 +5450,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-src-analysis"
@@ -4728,7 +5464,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-step-insn-mix"
@@ -4740,7 +5478,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-thread-hotspots"
@@ -4752,7 +5492,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft"
@@ -4764,7 +5506,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-collect"
@@ -4776,7 +5520,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-instrumentation"
@@ -4788,7 +5534,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-report"
@@ -4800,7 +5548,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-workflow"
@@ -4823,7 +5573,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kunpeng-llama-cpp-tuning"
@@ -4836,7 +5588,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kunpeng-microarch"
@@ -4849,7 +5603,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kunpeng-pmu-event-remap"
@@ -4861,7 +5617,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kunpeng-precision-optimization"
@@ -4873,7 +5631,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kv-service-architecture"
@@ -4885,7 +5645,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kv-service-build-deployment"
@@ -4897,7 +5659,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kv-service-hotspot-analysis"
@@ -4909,7 +5673,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kv-service-performance-optimization"
@@ -4921,7 +5687,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "kv-service-test-verification"
@@ -4934,7 +5702,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "lance-bp-neon-optimize"
@@ -4947,7 +5717,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "lance-rle-sve-optimize"
@@ -4960,7 +5732,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "libco-aarch64-context-switch"
@@ -4973,7 +5747,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "libco-schedule-tier-optimization"
@@ -4986,7 +5762,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "optimize",
@@ -5003,7 +5781,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "optimize",
@@ -5020,7 +5800,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "optimize",
@@ -5037,7 +5819,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "libco-stack-copy-optimization"
@@ -5050,7 +5834,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "optimize",
@@ -5067,7 +5853,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "optimize",
@@ -5084,7 +5872,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "optimize",
@@ -5101,7 +5891,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "link-mode-layout-sensitivity"
@@ -5114,7 +5906,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "llm-cache-canonicalization"
@@ -5127,7 +5921,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "llm-call-replay-cache"
@@ -5140,7 +5936,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "llvm-mca-analysis"
@@ -5153,7 +5951,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "llvm-mca-visualize"
@@ -5166,7 +5966,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "locomo-benchmark-replay"
@@ -5179,7 +5981,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "loop-unrolling"
@@ -5191,7 +5995,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "lustre-deployment"
@@ -5204,7 +6010,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "lz4-hash-candidate-optimization"
@@ -5216,7 +6024,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mariadb-architecture"
@@ -5228,7 +6038,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mariadb-build-deployment"
@@ -5240,7 +6052,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mariadb-hotspot-analysis"
@@ -5252,7 +6066,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mariadb-performance-optimization"
@@ -5264,7 +6080,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mariadb-test-verification"
@@ -5277,7 +6095,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mem0-flatidx-scalar-index"
@@ -5290,7 +6110,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mem0-schema-aware-seed-insert"
@@ -5303,7 +6125,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "memory-access-optimization"
@@ -5314,7 +6138,9 @@
       "package": "memoryhub",
       "platforms": [
         "claude",
-        "opencode"
+        "opencode",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "memoryhub"
@@ -5326,7 +6152,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "microservice-ab-testing"
@@ -5339,7 +6167,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "milvus-go-alloc-reduction"
@@ -5352,7 +6182,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "milvus-offline-build-packaging"
@@ -5365,7 +6197,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "milvus-sve-hnsw-kernel"
@@ -5377,7 +6211,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "model-precision-analysis"
@@ -5390,7 +6226,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "multimedia-code-optimizer"
@@ -5402,7 +6240,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-app-config-optimization"
@@ -5414,7 +6254,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-architecture"
@@ -5426,7 +6268,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-build-deployment"
@@ -5438,7 +6282,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-container-deployment"
@@ -5450,7 +6296,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-hotspot-analysis"
@@ -5462,7 +6310,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-os-optimization"
@@ -5474,7 +6324,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-performance-optimization"
@@ -5486,7 +6338,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-source-optimization"
@@ -5498,7 +6352,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-test-verification"
@@ -5510,7 +6366,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "mysql-vm-deployment"
@@ -5522,7 +6380,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nebula-architecture"
@@ -5534,7 +6394,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nebula-build-deployment"
@@ -5546,7 +6408,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nebula-hotspot-analysis"
@@ -5558,7 +6422,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nebula-performance-optimization"
@@ -5570,7 +6436,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nebula-test-verification"
@@ -5582,7 +6450,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -5598,7 +6468,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nginx-baseline-setup"
@@ -5610,7 +6482,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nginx-bottleneck-analysis"
@@ -5622,7 +6496,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nginx-conf-tuning"
@@ -5634,7 +6510,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nginx-env-tuning"
@@ -5646,7 +6524,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "nginx-kunpeng-tuning"
@@ -5658,7 +6538,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "oceanbase-architecture"
@@ -5670,7 +6552,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "oceanbase-build-deployment"
@@ -5682,7 +6566,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "oceanbase-hotspot-analysis"
@@ -5694,7 +6580,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "oceanbase-performance-optimization"
@@ -5706,7 +6594,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "oceanbase-test-verification"
@@ -5718,7 +6608,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "openviking-deploy"
@@ -5731,7 +6623,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "openviking-sve-optimization"
@@ -5743,7 +6637,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "openwiki-sync"
@@ -5756,7 +6652,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "openzl-bench-protocol"
@@ -5769,7 +6667,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "openzl-compression-tuning"
@@ -5782,7 +6682,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "operation-fusion"
@@ -5795,7 +6697,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "operator-cache-prepack"
@@ -5808,7 +6712,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "operator-stage-profiling"
@@ -5821,7 +6727,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-acceptance-gate"
@@ -5834,7 +6742,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-anti-fake-speedup"
@@ -5847,7 +6757,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-bottleneck-migration"
@@ -5860,7 +6772,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-bottleneck-mining"
@@ -5873,7 +6787,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-candidate-falsification"
@@ -5886,7 +6802,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-clean-attribution"
@@ -5899,7 +6817,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-experiment-spec"
@@ -5912,7 +6832,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-instruction-attribution"
@@ -5925,7 +6847,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-measurement-infra"
@@ -5938,7 +6862,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-minimal-implementation"
@@ -5951,7 +6877,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-onboarding-and-baseline"
@@ -5964,7 +6892,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-quantify-and-decide"
@@ -5977,7 +6907,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "opt-traceability-and-reverify"
@@ -5990,7 +6922,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ort-build-test"
@@ -6003,7 +6937,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "ort-kdnn-attention-opt"
@@ -6015,7 +6951,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -6031,7 +6969,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -6048,7 +6988,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "parallel-accumulator"
@@ -6061,7 +7003,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "parallel-unique-pytorch"
@@ -6074,7 +7018,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "parse-intent"
@@ -6087,7 +7033,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "perf-attach-window-isolation"
@@ -6100,7 +7048,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "perf-optimization-report"
@@ -6112,7 +7062,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -6128,7 +7080,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pggraph-architecture"
@@ -6140,7 +7094,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pggraph-build-deployment"
@@ -6152,7 +7108,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pggraph-hotspot-analysis"
@@ -6164,7 +7122,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pggraph-performance-optimization"
@@ -6176,7 +7136,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pggraph-test-verification"
@@ -6188,7 +7150,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pgsql-architecture"
@@ -6200,7 +7164,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pgsql-build-deployment"
@@ -6212,7 +7178,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pgsql-hotspot-analysis"
@@ -6224,7 +7192,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pgsql-performance-optimization"
@@ -6236,7 +7206,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pgsql-test-verification"
@@ -6248,7 +7220,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pgvector-deploy"
@@ -6261,7 +7235,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pgvector-optimize"
@@ -6274,7 +7250,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "precision-transform"
@@ -6287,7 +7265,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "prefetch-optimization"
@@ -6299,7 +7279,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -6316,7 +7298,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "prepare-project"
@@ -6329,7 +7313,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "protobuf-optimization"
@@ -6342,7 +7328,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pytorch-compile-analysis"
@@ -6355,7 +7343,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pytorch-kdnn-compile"
@@ -6368,7 +7358,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pytorch-kdnn-dispatch"
@@ -6381,7 +7373,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "pytorch-operator-accuracy"
@@ -6393,7 +7387,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "redis-deploy"
@@ -6405,7 +7401,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "redis-optimize"
@@ -6418,7 +7416,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "register-pressure-analysis"
@@ -6431,7 +7431,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "remote-runner"
@@ -6443,7 +7445,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-analysis-arch"
@@ -6455,7 +7459,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-analysis-class"
@@ -6467,7 +7473,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-analysis-dataflow"
@@ -6479,7 +7487,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-analysis-process"
@@ -6491,7 +7501,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-analysis-sequence"
@@ -6503,7 +7515,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-analysis-tree"
@@ -6515,7 +7529,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-view-engine"
@@ -6527,7 +7543,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-view-render"
@@ -6539,7 +7557,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-view-skills"
@@ -6551,7 +7571,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "repo-view-verify"
@@ -6563,7 +7585,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "rocksdb-bottleneck-analysis"
@@ -6575,7 +7599,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "rocksdb-crc-optimization"
@@ -6587,7 +7613,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "rocksdb-deploy-baseline"
@@ -6599,7 +7627,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "rocksdb-perf-diagnostics"
@@ -6611,7 +7641,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "rocksdb-tcmalloc-optimization"
@@ -6623,7 +7655,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "rocksdb-test-baseline"
@@ -6635,7 +7669,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "rocksdb-workflow-baseline"
@@ -6648,7 +7684,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "rpc-request-batching"
@@ -6661,7 +7699,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "rust-compiler-tuning"
@@ -6673,7 +7713,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sandbox-bench-flame"
@@ -6685,7 +7727,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sandbox-bench-topdown"
@@ -6697,7 +7741,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sandbox-dirty-page-timeline-profile"
@@ -6709,7 +7755,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sandbox-profile-evidence-collect"
@@ -6721,7 +7769,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sandbox-profile-report"
@@ -6733,7 +7783,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sandbox-rollback-timeline-profile"
@@ -6745,7 +7797,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sandbox-stage-latency-analyze"
@@ -6757,7 +7811,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sandbox-timeline-profile"
@@ -6769,7 +7825,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sandbox-timeline-svg-render"
@@ -6782,7 +7840,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "scalar-vector-hybrid"
@@ -6795,7 +7855,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "simdjson-optimization"
@@ -6808,7 +7870,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sme-small-m-fused-read"
@@ -6820,7 +7884,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -6836,7 +7902,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sonic-go-pool-optimization"
@@ -6849,7 +7917,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "source-transform-autovec"
@@ -6862,7 +7932,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "spe-event-aggregation"
@@ -6875,7 +7947,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "special-case-optimization"
@@ -6888,7 +7962,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-hash-join-fast-path"
@@ -6901,7 +7977,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-join-string-materialization"
@@ -6914,7 +7992,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-q51-cumulative-window"
@@ -6927,7 +8007,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-q51-daily-preaggregation"
@@ -6940,7 +8022,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-q51-final-topn"
@@ -6953,7 +8037,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-q51-full-outer-alignment"
@@ -6966,7 +8052,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-q72-bloom-partition-binding"
@@ -6979,7 +8067,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-q72-join-filter-bitmask"
@@ -6992,7 +8082,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-q72-join-quantity-pruning"
@@ -7005,7 +8097,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-q72-parquet-split-pruning"
@@ -7018,7 +8112,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-rollup-reuse"
@@ -7031,7 +8127,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-runtime-filter-pushdown"
@@ -7044,7 +8142,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-shuffle-fixed-width-copy"
@@ -7057,7 +8157,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-shuffle-string-codec"
@@ -7070,7 +8172,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sql-shuffle-string-reconstruction"
@@ -7083,7 +8187,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sra-dag-tuning"
@@ -7096,7 +8202,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "sra-scenario-analysis"
@@ -7108,7 +8216,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -7124,7 +8234,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -7140,7 +8252,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -7157,7 +8271,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "temporal-hydration-offload"
@@ -7170,7 +8286,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "tf-benchmark"
@@ -7183,7 +8301,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "tf-env-verify"
@@ -7196,7 +8316,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "tf-graph-optimize"
@@ -7209,7 +8331,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "tf-inference-opt"
@@ -7222,7 +8346,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "tf-inference-optimizer"
@@ -7235,7 +8361,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "tf-kernel-optimize"
@@ -7248,7 +8376,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "tf-profile-collector"
@@ -7261,7 +8391,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "tf-result-verify"
@@ -7273,7 +8405,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "topdown-analysis-advisor"
@@ -7285,7 +8419,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "topdown-quality-diagnosis"
@@ -7298,7 +8434,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "tuner-degenerate-axis"
@@ -7310,7 +8448,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -7327,7 +8467,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "unix-domain-socket-migration"
@@ -7340,7 +8482,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "use-analysis"
@@ -7353,7 +8497,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "utf8-validation-neon"
@@ -7365,7 +8511,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -7382,7 +8530,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "variant-build-safety"
@@ -7395,7 +8545,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vector-db-optimization-migration"
@@ -7408,7 +8560,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vector-experiment-methodology"
@@ -7421,7 +8575,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vector-search-optimize"
@@ -7434,7 +8590,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vector-ut-st-validation"
@@ -7446,7 +8604,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vectordbbench-deploy"
@@ -7459,7 +8619,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "verify-optimization"
@@ -7471,7 +8633,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -7487,7 +8651,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "type": "tool",
       "layer": "tune",
@@ -7503,7 +8669,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vllm-eplb-analysis"
@@ -7515,7 +8683,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vllm-eplb-benefit-analysis"
@@ -7527,7 +8697,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vllm-eplb-deploy-validate"
@@ -7539,7 +8711,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vllm-eplb-optimization"
@@ -7551,7 +8725,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vllm-eplb-parameter-analysis"
@@ -7563,7 +8739,9 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex"
+        "codex",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vllm-fastokens-segment-cache-migration"
@@ -7576,7 +8754,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "vsag-rabitq-optimization"
@@ -7589,7 +8769,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "zipnn-bench-protocol"
@@ -7602,7 +8784,9 @@
         "claude",
         "opencode",
         "codex",
-        "dsh"
+        "dsh",
+        "trae",
+        "workbuddy"
       ],
       "requires": [],
       "frontmatter_name": "zipnn-compression-optimization"

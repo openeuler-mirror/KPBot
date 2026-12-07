@@ -112,7 +112,9 @@
     "claude",
     "opencode",
     "codex",
-    "dsh"
+    "dsh",
+    "trae",
+    "workbuddy"
   ],
   "codex": {
     "exclude": [
@@ -145,6 +147,13 @@
     ]
   },
   "opencode": {
+    "exclude": [
+      "drive-claude-optimize-pipeline",
+      "batch-drive-optimize-pipeline",
+      "multimedia-code-optimizer"
+    ]
+  },
+  "trae": {
     "exclude": [
       "drive-claude-optimize-pipeline",
       "batch-drive-optimize-pipeline",

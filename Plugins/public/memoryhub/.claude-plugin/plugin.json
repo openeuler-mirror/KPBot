@@ -19,6 +19,8 @@
   ],
   "platforms": [
     "claude",
-    "opencode"
+    "opencode",
+    "trae",
+    "workbuddy"
   ]
 }
