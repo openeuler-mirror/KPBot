@@ -19,7 +19,7 @@ metadata:
 
 # kptools-ascend-pd-env — vLLM-Ascend P/D 环境采集与对比
 
-只为指定容器按 P/D 角色留档时，先读 [P/D 环境采集](../collect-environment/SKILL.md)。
+只为指定容器按 P/D 角色留档时，先读 [P/D 环境采集](skill://collect-environment)。
 同机或跨机都按容器单独采，角色不明确就先确认，不执行下文的默认对比流程。
 
 P/D 分离部署里，P 侧和 D 侧跑在不同容器甚至不同机器上，环境一旦漂移（CANN 版本、
@@ -38,12 +38,12 @@ torch_npu 版本、HCCL 环境变量、cpuset、启动参数），表现出来�
 
 | 用户要做什么 | 子 skill 文件 |
 |-------------|---------------|
-| 按 P/D 角色单独留档，或需要标角色但尚未确认 | `../collect-environment/SKILL.md` |
-| 分析指定 P 或 D 的一份环境快照 | `../analyze-environment/SKILL.md` |
-| 以旧 P 为基线对比新 P | `../compare-p-over-time/SKILL.md` |
-| 以旧 D 为基线对比新 D | `../compare-d-over-time/SKILL.md` |
-| 比较指定的 P 和 D | `../compare-p-and-d/SKILL.md` |
-| 汇总已有的分析和对比结果 | `../summarize-environment-findings/SKILL.md` |
+| 按 P/D 角色单独留档，或需要标角色但尚未确认 | `skill://collect-environment` |
+| 分析指定 P 或 D 的一份环境快照 | `skill://analyze-environment` |
+| 以旧 P 为基线对比新 P | `skill://compare-p-over-time` |
+| 以旧 D 为基线对比新 D | `skill://compare-d-over-time` |
+| 比较指定的 P 和 D | `skill://compare-p-and-d` |
+| 汇总已有的分析和对比结果 | `skill://summarize-environment-findings` |
 
 子 skill 中的 `scripts/` 相对该子 skill 自身的根目录，本 skill 经 `../<子 skill>/` 访问。指定配对需要现场快照时，先按角色采
 用户指定的容器，再选择对应的对比。只有现场采集才检查 Docker；已有快照的对比、

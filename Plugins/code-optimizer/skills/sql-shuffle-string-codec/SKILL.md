@@ -11,10 +11,10 @@ description: 定位列式 SQL 连接输出与原生 Shuffle 跨阶段的字符�
 
 | 实际问题 | 专用实施单元 | 该单元负责的证据 |
 | --- | --- | --- |
-| RowContainer 到输出向量的物化或长串引用寿命 | [sql-join-string-materialization](../sql-join-string-materialization/SKILL.md) | 内联布局、独立拥有/retain、输入释放后输出值 |
-| 序列化循环中短串变长拷贝 | [sql-shuffle-fixed-width-copy](../sql-shuffle-fixed-width-copy/SKILL.md) | 源目标容量、别名、固定拷贝几何与逐字节一致 |
-| 解压后逐条创建字符串视图 | [sql-shuffle-string-reconstruction](../sql-shuffle-string-reconstruction/SKILL.md) | 实际可读边界、布局/ISA、输出引用寿命 |
-| 压缩器候选哈希查找 | [lz4-hash-candidate-optimization](../lz4-hash-candidate-optimization/SKILL.md) | 表模式、加载边界、真实匹配及四向编解码 |
+| RowContainer 到输出向量的物化或长串引用寿命 | [sql-join-string-materialization](skill://sql-join-string-materialization) | 内联布局、独立拥有/retain、输入释放后输出值 |
+| 序列化循环中短串变长拷贝 | [sql-shuffle-fixed-width-copy](skill://sql-shuffle-fixed-width-copy) | 源目标容量、别名、固定拷贝几何与逐字节一致 |
+| 解压后逐条创建字符串视图 | [sql-shuffle-string-reconstruction](skill://sql-shuffle-string-reconstruction) | 实际可读边界、布局/ISA、输出引用寿命 |
+| 压缩器候选哈希查找 | [lz4-hash-candidate-optimization](skill://lz4-hash-candidate-optimization) | 表模式、加载边界、真实匹配及四向编解码 |
 
 ## 输入
 

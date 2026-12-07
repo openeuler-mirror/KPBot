@@ -65,8 +65,8 @@ python3 scripts/classify.py --input comparison.json --output decision.json
 
 ## 域内衔接
 
-- 工作量或执行路径尚不可比时，先回到 [工作量识别](../benchmark-workload-variance/SKILL.md)。
-- 单位工作量 CPU 时间没有增加但墙钟变慢时，转到 [等待时间识别](../benchmark-wait-variance/SKILL.md)。
+- 工作量或执行路径尚不可比时，先回到 [工作量识别](skill://benchmark-workload-variance)。
+- 单位工作量 CPU 时间没有增加但墙钟变慢时，转到 [等待时间识别](skill://benchmark-wait-variance)。
 - 多线程聚合计数不能确认 CPU 效率原因，先补关键路径计数再重跑本 skill。
 
 ## 验证

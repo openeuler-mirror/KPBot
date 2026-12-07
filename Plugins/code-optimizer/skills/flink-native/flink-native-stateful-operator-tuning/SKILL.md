@@ -121,5 +121,5 @@ description: >
   vertex 数据边为何必是序列化边、拷贝计数对账方法、批的生死边界。
 
 与姊妹 skill 的关系：传输税的机制与消除细节在
-[`flink-native-jni-transport-tax`](../flink-native-jni-transport-tax/SKILL.md)；
+[`flink-native-jni-transport-tax`](skill://flink-native-jni-transport-tax)；
 本 skill 引用其结论做归因（Core finding 4 / Methodology 第 2 步）。

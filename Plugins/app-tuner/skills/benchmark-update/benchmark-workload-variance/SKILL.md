@@ -72,8 +72,8 @@ python3 scripts/classify.py --input comparison.json --output decision.json
 ## 域内衔接
 
 - 工作量或单位工作量指令数未冻结时，停在本 skill 补证。
-- 工作量与单位工作量指令数可比后，转到 [CPU 执行效率识别](../benchmark-cpu-efficiency-variance/SKILL.md)。
-- CPU 成本也可比但墙钟仍变慢时，转到 [等待时间识别](../benchmark-wait-variance/SKILL.md)。
+- 工作量与单位工作量指令数可比后，转到 [CPU 执行效率识别](skill://benchmark-cpu-efficiency-variance)。
+- CPU 成本也可比但墙钟仍变慢时，转到 [等待时间识别](skill://benchmark-wait-variance)。
 
 ## 验证
 

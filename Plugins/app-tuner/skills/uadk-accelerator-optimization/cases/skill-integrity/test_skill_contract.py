@@ -70,7 +70,7 @@ class ReferenceTests(unittest.TestCase):
 class RegistrationTests(unittest.TestCase):
     def test_catalog_row_in_main_skill(self):
         self.assertIn(
-            "| UADK 硬件加速 skill | `../uadk-accelerator-optimization/SKILL.md` |",
+            "| UADK 硬件加速 skill | `skill://uadk-accelerator-optimization` |",
             read(MAIN_SKILL),
         )
 

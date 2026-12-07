@@ -10,9 +10,9 @@ description: 分析 HPRE/KAE 密码加速卡瓶颈：用 UADK/ASF（e_sse、uadk
 | 范围 | 内容 | 处理方式 |
 |---|---|---|
 | 覆盖 | HPRE/KAE + UADK/ASF + OpenSSL 1.1 引擎，把 TLS 握手 RSA 卸载到硬件 | 走密码卸载流程（已实现完整工作流） |
-| 委托路由 | NPU + vLLM 推理服务场景 | 直接转 `../vllm-ascend-profiling/SKILL.md` 执行其完整工作流，见"NPU+vLLM 专项引用" |
+| 委托路由 | NPU + vLLM 推理服务场景 | 直接转 `skill://vllm-ascend-profiling` 执行其完整工作流，见"NPU+vLLM 专项引用" |
 | 不覆盖 | AES 等对称加密体数据、ECDSA/Ed25519 证书 | HPRE RSA 卸载不适用，直接给 `stop_or_reject_condition` |
-| 不覆盖 | GPU/NPU 通用计算卡分析（利用率/显存/算子/CPU feed） | 不在本 skill 范围；被 `gpu_npu_bottleneck` 误派发时输出 `stop_or_reject_condition` 并指向 `../vllm-ascend-profiling/SKILL.md`（vLLM 推理）或 `../hardware-upgrade-analysis/SKILL.md`（规格/容量），不得给空结论 |
+| 不覆盖 | GPU/NPU 通用计算卡分析（利用率/显存/算子/CPU feed） | 不在本 skill 范围；被 `gpu_npu_bottleneck` 误派发时输出 `stop_or_reject_condition` 并指向 `skill://vllm-ascend-profiling`（vLLM 推理）或 `skill://hardware-upgrade-analysis`（规格/容量），不得给空结论 |
 
 ## 判定（密码加速卡）
 
@@ -42,7 +42,7 @@ description: 分析 HPRE/KAE 密码加速卡瓶颈：用 UADK/ASF（e_sse、uadk
 ### Workflow
 
 1. 采集证据：`scripts/collect_hpre_evidence.sh --evidence-dir <evidence_snapshot_dir> --current-run-id <id> --current-run-started-at <ts> --target-identity <identity.json> --nginx-conf <path> --pid <worker-pid>`（只读）。绑定模式四项必填（`--evidence-dir`/`--current-run-id`/`--current-run-started-at`/`--target-identity`），且 `snapshot_time` 与 `current_run_started_at` 必须为可解析的 ISO 8601。退出码契约：成功 exit 0 并原子写入 `hpre_offload_evidence.json`；落盘失败 exit 1；`snapshot_metadata.json` 缺失或不可解析 exit 4；元数据可解析但 run_id/状态/时间/身份不匹配或缺失 exit 3；失败均不改变已有证据文件。未传 `--evidence-dir` 时以 unbound 模式运行（stdout 输出 `current_evidence_status=unbound` 的证据 JSON，exit 0），unbound 证据不参与门控，仅供人工预检。
-2. 用“判定”表做四项门控，不满足时只输出修复动作。若本节点无 HPRE（`crypto_accelerator_present=false`），输出 `status=degraded`、`crypto_offload_status=not_present`，并给一条 `accel-uadk-000` 空操作（`change_mode=analysis_only`）——`../kpbot-app-tuner/scripts/merge_subagent_results.py --gate-check` 会把空 `candidate_actions` 判为 `candidate_actions_empty`，也会把 `status=blocked/failed` 判为 gate 失败。若本次派发来自 `gpu_npu_bottleneck` 且现场是 GPU/NPU 通用计算卡问题（无 HPRE 证据），不按“无卡降级”处理，而是输出 `stop_or_reject_condition` 指向 `../vllm-ascend-profiling/SKILL.md`（vLLM 推理）或 `../hardware-upgrade-analysis/SKILL.md`（规格/容量）。
+2. 用“判定”表做四项门控，不满足时只输出修复动作。若本节点无 HPRE（`crypto_accelerator_present=false`），输出 `status=degraded`、`crypto_offload_status=not_present`，并给一条 `accel-uadk-000` 空操作（`change_mode=analysis_only`）——`../kpbot-app-tuner/scripts/merge_subagent_results.py --gate-check` 会把空 `candidate_actions` 判为 `candidate_actions_empty`，也会把 `status=blocked/failed` 判为 gate 失败。若本次派发来自 `gpu_npu_bottleneck` 且现场是 GPU/NPU 通用计算卡问题（无 HPRE 证据），不按“无卡降级”处理，而是输出 `stop_or_reject_condition` 指向 `skill://vllm-ascend-profiling`（vLLM 推理）或 `skill://hardware-upgrade-analysis`（规格/容量）。
 3. 使能：`scripts/enable_uadk_offload.sh --nginx-conf <path> --ssl-cnf <path>`（默认 dry-run；真实执行需 `--execute --approved-change-id <id>`）。脚本负责 `uacce_mode=2`、依赖与引擎安装、OpenSSL 引擎 cnf、`/etc/asf_conf/*`、nginx `ssl_engine e_sse;` 与引擎自检；覆盖写 `/etc/asf_conf/*`、已有 `$SSL_CNF` 与 nginx 配置前均生成 `.bak.<ts>`，改写后用 `--nginx-bin`（缺省自动探测）跑 `nginx -t`。`ssl_engine` 是 nginx **main 上下文**指令（全文件唯一，顶层），脚本会删除 http/server 内的错误位置并保留/插入一条顶层 `ssl_engine e_sse;`。`nginx -t` 失败或无法执行（缺二进制、缺运行库）时自动用 `.bak` 回滚 nginx.conf 与本次改写的 cnf 并 exit 1 / exit 3，不得以 exit 0 留下未校验的配置。
 4. 调优：`--only-quota` 单变量逐档调整 `quota`（不得超过 `throughput`），worker 数按 `1×/2×/4× vCPU` 扫描。脚本在写 `scheduler.json`/`dev_metadata` 前强制校验同单位下 `quota <= throughput`；`--only-quota --all-quotas` 会按 `scheduler.json` 的 SN/processor/device 逐项匹配 `dev_metadata` 的 throughput，任一上限缺失、单位不可比或超限即 exit 2，不做“只校验第一条”的宽松处理。
 5. 验证：`scripts/verify_hpre_offload.sh --url https://<host>:<port>/index.html --requests 50 --concurrency 20`（非 nginx 服务端加 `--pid <pid>`），要求 HTTPS 握手成功、SQE 计数增量与成功握手数匹配且进程已加载引擎；再做“仅增删 `ssl_engine` 一行”的 A/B。脚本限制总请求数 ≤10000、在途并发 ≤200 并分批等待；记录成功握手数与 HTTP 状态；共享 PF 计数无法归因（增量低于成功握手数或超过 3 倍容差）时返回 `INSUFFICIENT` 而非 PASS。`--url` 必须为 https，`--requests`/`--concurrency`/`--pid` 校验为数字，远端 `--ssh` 使用 `StrictHostKeyChecking=accept-new`（可用 `SSH_OPTS` 显式收紧）。
@@ -123,7 +123,7 @@ description: 分析 HPRE/KAE 密码加速卡瓶颈：用 UADK/ASF（e_sse、uadk
 
 ## NPU+vLLM 专项引用（vllm-ascend-profiling）
 
-当现场同时满足 NPU 与 vLLM 推理服务时，本 skill 必须引用 `../vllm-ascend-profiling/SKILL.md`（相对本目录即 `../vllm-ascend-profiling/SKILL.md`）执行其完整工作流（Stage-1 环境诊断与 TTFT 分解 profiling），诊断与采集结论回流到本 skill 的结果 JSON，不得由主 agent 手写替代。
+当现场同时满足 NPU 与 vLLM 推理服务时，本 skill 必须引用 `skill://vllm-ascend-profiling`执行其完整工作流（Stage-1 环境诊断与 TTFT 分解 profiling），诊断与采集结论回流到本 skill 的结果 JSON，不得由主 agent 手写替代。
 
 触发条件（任一命中即引用）：
 

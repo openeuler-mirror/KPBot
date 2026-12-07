@@ -10,7 +10,7 @@ description: 非 CPU 瓶颈统一预筛子 skill，基于 iostat、vmstat、sar�
 1. **非 CPU 瓶颈统一预筛**：主 skill 必须先完成该预筛，再决定进入 CPU 深挖还是转向网络、磁盘、内存、硬件等路线。
 2. **磁盘 I/O 与内存瓶颈的专项证据与方向分析**：当预筛结论落在磁盘或内存时，由本子 skill 采集专项证据、评估优化方向并路由到执行方；具体参数动作（含取值、验证与回退）由相邻 skill 统一生成。
 
-网络瓶颈已拆分到 `network-optimization`：本子 skill 只保留网络轻量判定作为路由信号，网络侧深度分析（网卡、IRQ、队列、RSS/RPS/XPS、协议栈）全部移交 `../network-optimization/SKILL.md`。
+网络瓶颈已拆分到 `network-optimization`：本子 skill 只保留网络轻量判定作为路由信号，网络侧深度分析（网卡、IRQ、队列、RSS/RPS/XPS、协议栈）全部移交 `skill://network-optimization`。
 
 ## Recommended Inputs
 
@@ -44,7 +44,7 @@ description: 非 CPU 瓶颈统一预筛子 skill，基于 iostat、vmstat、sar�
 2. 采样窗口内网络 drop 计数增量 > 0
 3. `tx_pps > 50000` 且平均 `%irq > 10`（mpstat）
 
-命中任一网络信号时，输出 `bottleneck_type=network_bottleneck` 并直接路由到 `../network-optimization/SKILL.md`；本子 skill 不输出网卡、队列、中断亲和等网络侧候选动作。`sar -n DEV` 带宽接近物理上限、TCP 重传率等属于人工补充检查，不参与脚本自动判定。
+命中任一网络信号时，输出 `bottleneck_type=network_bottleneck` 并直接路由到 `skill://network-optimization`；本子 skill 不输出网卡、队列、中断亲和等网络侧候选动作。`sar -n DEV` 带宽接近物理上限、TCP 重传率等属于人工补充检查，不参与脚本自动判定。
 
 ### 判定优先级（脚本顺序）
 
@@ -124,7 +124,7 @@ description: 非 CPU 瓶颈统一预筛子 skill，基于 iostat、vmstat、sar�
 
 主 skill 应按以下方式解释返回值：
 
-- 若为 `network_bottleneck`，直接转交 `../network-optimization/SKILL.md` 执行网络优化链路，本子 skill 不再补采网络证据
+- 若为 `network_bottleneck`，直接转交 `skill://network-optimization` 执行网络优化链路，本子 skill 不再补采网络证据
 - 若为 `disk_bottleneck` 或内存瓶颈，进入本子 skill 的 IO 专项证据与路由流程（见下节）
 - 若为 `cpu_bottleneck`，进入火焰图、热点函数、线程和 topdown 深挖
 - 若为 `unknown_bottleneck`，补充采集，不得盲目调优
@@ -155,8 +155,8 @@ description: 非 CPU 瓶颈统一预筛子 skill，基于 iostat、vmstat、sar�
 ### 内存优化方向
 
 - 容量压力：swappiness 调整、大页/THP 路线评估（动作回流 `os-optimization` 统一执行）
-- 内存带宽：NUMA 远端访问占比高时，转交 `../cpu-affinity-optimization/SKILL.md` 做设备-NUMA 对齐与绑核
-- 应用层缓存/批量/队列配置：回流 `../application-config-optimization/SKILL.md`
+- 内存带宽：NUMA 远端访问占比高时，转交 `skill://cpu-affinity-optimization` 做设备-NUMA 对齐与绑核
+- 应用层缓存/批量/队列配置：回流 `skill://application-config-optimization`
 
 ### 与相邻 skill 的边界
 

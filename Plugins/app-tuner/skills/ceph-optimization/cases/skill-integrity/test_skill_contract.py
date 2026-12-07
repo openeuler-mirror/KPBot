@@ -85,7 +85,7 @@ class ReferenceTests(unittest.TestCase):
 class RegistrationTests(unittest.TestCase):
     def test_catalog_row_in_main_skill(self):
         self.assertIn(
-            "| Ceph 存储调优 skill | `../ceph-optimization/SKILL.md` |",
+            "| Ceph 存储调优 skill | `skill://ceph-optimization` |",
             read(MAIN_SKILL),
         )
 

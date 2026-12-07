@@ -20,9 +20,9 @@ metadata:
 用户想看**一次具体交互**的全过程：谁先发起、经过谁、返回什么。焦点是一条链路的时序，不是整个系统（那是 repo-analysis-arch 的事）。
 
 **执行链**（三个公共 skill，按阶段加载，缺一不可）：
-1. 读仓前 → 同级 `repo-view-engine/SKILL.md`（考古五步法 + 证据规则）
-2. IR 落盘后 → 同级 `repo-view-verify/SKILL.md`（verify-sources.mjs 自验，`ok:true` 才继续）
-3. 渲染交付前 → 同级 `repo-view-render/SKILL.md`（IR 公共约定 + Mermaid 映射 + 报告契约）
+1. 读仓前 → 同级 `skill://repo-view-engine`（考古五步法 + 证据规则）
+2. IR 落盘后 → 同级 `skill://repo-view-verify`（verify-sources.mjs 自验，`ok:true` 才继续）
+3. 渲染交付前 → 同级 `skill://repo-view-render`（IR 公共约定 + Mermaid 映射 + 报告契约）
 
 # 领域判定规则（本 skill 的核心资产）
 

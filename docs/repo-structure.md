@@ -88,6 +88,7 @@ KPBot/
 | 2 | 目录名 = frontmatter `name` = 技能 ID，符合 `^[a-z0-9]+(-[a-z0-9]+)*$`，全局唯一 | OpenCode 以路径作 ID、`name` 仅作显示名；Codex 以 `name` 作身份并对重名报错。两端必须同名同目录 |
 | 3 | 分组只由 catalog 声明 | 现有规则"有 `DOMAIN.md` 才递归、否则整组静默跳过"曾导致 `oceanbase-optimize` 的 5 个技能在 Claude Code / OpenCode 中装不上 |
 | 4 | `SKILL.md` 正文保持平台中立：使用 ${SKILL_DIR} 占位符与中性工具名（`read_file` / `edit_file` / `run_shell` / `task_list` / `spawn_subagent`），不出现 `.claude/skills`、`TaskCreate` 等平台专有写法 | 平台词渗透是 27 个 opencode 覆盖层存在的根本原因 |
+| 4a | 技能正文引用另一个技能的 `SKILL.md`（路由、转交、"见某技能"）时只用 `skill://<id>`，不写 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 等相对路径；指向另一个技能目录内脚本或参考资料的路径不在此规则内（见 §2.3） | 相对路径把源码树的层级写进了技能正文，技能一旦搬迁或拉平就会断链；见 §2.3 |
 | 5 | 历史内容不动：已有的 `metadata`（211 处）、`compatibility`（191 处）、`license`（176 处）字段原样保留；`evals/` 与 `cases/` 并存 | 本轮重构只加清单，不改历史内容 |
 
 ### 2.2 新增技能时的 frontmatter
@@ -100,6 +101,27 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 ```
 
 类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。
+
+### 2.3 技能之间的引用：`skill://<id>`
+
+技能正文需要指向另一个技能时，统一写成 `skill://<id>`，其中 `<id>` 是目标技能的 ID（= 目录名 = 其 frontmatter `name`），可带 `#章节锚点`。
+
+```markdown
+- 工作量尚不可比时，先回到 [工作量识别](skill://benchmark-workload-variance)。
+- 回放验收未通过时，见 [回放验收](skill://verify-tokenizer-replay#回放验收)。
+```
+
+**解析规则**：`skill://<id>` 指向同级已安装技能目录 `<id>/SKILL.md`；`#锚点` 指向该文件中同名的章节。所有技能安装后都平铺在 `<tool>/skills/<id>/` 下，因此"同级目录"在任何一个宿主工具上都成立，与技能在源码树中的位置无关。
+
+**由谁解析**：`skill://` 不是宿主工具或安装脚本识别的协议。安装脚本原样拷贝 `SKILL.md`，不做改写；宿主工具不解析该 scheme。解析者是读取该 `SKILL.md` 的 agent：它把 `<id>` 当作技能 ID，到当前安装树的 `skills/` 下定位 `<id>/SKILL.md` 并读取。`tests/test_skill_references.py` 校验 `<id>` 对应一个会被安装到顶层的技能，并校验 `#锚点` 对应目标 `SKILL.md` 中现有的章节标题。
+
+**与相对路径的区别**：`../<id>/SKILL.md` 在安装后的平铺布局里恰好也能用，但它把"两个技能在源码树里相邻"这一布局假设写进了正文——一旦其中一个技能被拉平（`subskills/<id>` → 同级）或搬迁到另一个领域目录，链接就失效。`skill://<id>` 只依赖 ID，不依赖布局。
+
+**资源引用不在此规则内**：指向另一个技能目录内脚本或参考资料的路径（如拉平后的内部技能用 `../<父技能>/scripts/x.sh` 访问父技能的资源）仍是文件路径，`skill://<id>` 不表达文件路径，这类引用保持相对写法；安装后相关技能同级，相对路径在安装树中可解析。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中指向其他 `SKILL.md` 的链接（`../<id>/`、`subskills/<id>/` 与无前缀的 `<id>/SKILL.md` 三种写法）；技能目录内其它 Markdown 中的同类链接暂不校验。
+
+**不适用的情况**：`skills/<id>/SKILL.md` 这种仓库相对路径，当它出现在 `evolve-skill` 等技能中、用途是告诉维护者"去编辑这个文件"时，是真实的源码路径而不是运行时引用，保持原样。
+
+**内部子技能**：原来以 `subskills/<id>/` 随父技能安装的 50 个内部子技能已拉平为父技能的同级目录（`skill.yaml` 标记 `visibility: internal`），安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
 
 ---
 
@@ -157,7 +179,8 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 1. 安装器同时支持旧布局（`Plugins/<插件>/skills/<分组>/<技能>`）与新布局（`Plugins/domains/<领域>/<技能>`），以 catalog 为准。
 2. 新增技能一律按新规范编写（含 `skill.yaml`）；存量技能在搬迁到对应领域时补齐。
 3. 不再新增整文件覆盖层；需要平台差异时写入 `Plugins/platform/<平台>.yaml`。
-4. 不再新增内部嵌套技能；现有 50 个内部子技能在拉平时标记 `visibility: internal`。
+4. 不再新增内部嵌套技能；现有 50 个内部子技能已拉平为同级目录并标记 `visibility: internal`。
+5. 新增或修改技能正文时，引用另一个技能的 `SKILL.md` 一律使用 `skill://<id>`（§2.3，范围与硬规则 4a 相同：指向另一技能目录内脚本或参考资料的路径保持相对写法）；`tests/test_skill_references.py` 对此进行校验。
 
 ---
 
