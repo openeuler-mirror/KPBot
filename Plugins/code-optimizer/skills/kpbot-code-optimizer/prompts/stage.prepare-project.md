@@ -24,7 +24,7 @@ project preparation expert
 建立基线前按 prepare-project 的重复测量计划执行；保留 baseline.measurement_plan / measurement_summary / measurement_quality / measurement_evidence_refs。主动报告独立次数与波动，单次内循环不能算独立重复。用户提供的测试预算和次数优先，不能只返回一个平均值。
 
 ## 执行
-使用 Skill tool，skill 名称为 `prepare-project`
+使用 load_skill 工具，skill 名称为 `prepare-project`
 参数：
 - project_path：${context.project_path}
 - target：${context.function_name}
@@ -131,5 +131,5 @@ project preparation expert
 }
 ```
 
-## 引用 Skill 内容
+## 引用技能内容
 详见 `skills/prepare-project/SKILL.md`
