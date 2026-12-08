@@ -14,6 +14,8 @@ import unittest
 from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "run_numa_bandwidth.py"
+CLI = ROOT = SCRIPT.parents[1]
+CLI = CLI / "tests" / "fake_numa_cli.py"
 SPEC = importlib.util.spec_from_file_location("numa_bandwidth", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
@@ -121,7 +123,7 @@ class NumaBandwidthContractTests(unittest.TestCase):
         node_cpus = node_cpus or self.cpulist
         online = online or self.cpulist
         node = self.sysfs / "devices/system/node/node0"
-        node.mkdir(parents=True)
+        node.mkdir(parents=True, exist_ok=True)
         (node / "cpulist").write_text(node_cpus + "\n", encoding="utf-8")
         online_path = self.sysfs / "devices/system/cpu/online"
         online_path.parent.mkdir(parents=True, exist_ok=True)
@@ -131,10 +133,10 @@ class NumaBandwidthContractTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-    def invoke(self, output, extra=(), execute=False, bounded=True):
+    def invoke(self, output, extra=(), execute=False, bounded=True, popen=False):
         command = [
             sys.executable,
-            str(SCRIPT),
+            str(CLI),
             "--node",
             "0",
             "--numactl",
@@ -151,14 +153,11 @@ class NumaBandwidthContractTests(unittest.TestCase):
         if execute:
             command.append("--execute")
         command += list(map(str, extra))
-        return subprocess.run(
-            command,
-            cwd=self.root,
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
-        )
+        if popen:
+            return subprocess.Popen(command, cwd=self.root, stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE, text=True)
+        return subprocess.run(command, cwd=self.root, capture_output=True, text=True,
+                              timeout=10, check=False)
 
     def result(self, output):
         return json.loads((output / "result.json").read_text(encoding="utf-8"))
@@ -441,6 +440,74 @@ class NumaBandwidthContractTests(unittest.TestCase):
         self.assertEqual(list(result["summary"]), ["rd"])
         self.assertEqual([call[-1] for call in self.workload_calls()], ["rd"])
 
+    def test_uppercase_size_suffixes_fail_instead_of_changing_bw_mem_units(self):
+        for token in ("64K", "64M", "64G"):
+            with self.subTest(token=token), self.assertRaises(MODULE.BenchmarkError):
+                MODULE.parse_size(token)
+        self.assertEqual(MODULE.parse_size("64m"), 64 * 1024 ** 2)
+
+    def test_non_target_memory_only_node_is_allowed_but_target_stays_strict(self):
+        nodes = MODULE.parse_numactl_hardware("node 0 cpus:\nnode 1 cpus: 0 1\n")
+        self.assertEqual(nodes[0], set())
+        self.assertEqual(nodes[1], {0, 1})
+        self.make_sysfs(node_cpus=" ")
+        with self.assertRaises(MODULE.BenchmarkError):
+            MODULE.topology_from_sysfs(0, self.sysfs, None)
+
+    def test_explicit_empty_cpus_and_synthetic_execute_fail_closed(self):
+        output = self.root / "empty-cpus"
+        completed = self.invoke(output, execute=True, extra=["--cpus", ""])
+        self.assertNotEqual(completed.returncode, 0)
+        self.assertFalse(output.exists())
+        self.assertEqual(self.workload_calls(), [])
+        command = [sys.executable, str(SCRIPT), "--node", "0", "--numactl", str(self.numactl), "--bw-mem", str(self.bw_mem), "--sysfs-root", str(self.sysfs), "--output", str(self.root / "real-cli-guard"), "--execute"]
+        real = subprocess.run(command, capture_output=True, text=True, timeout=10)
+        self.assertEqual(real.returncode, 2)
+        self.assertIn("real /sys", real.stderr)
+
+    def test_manifest_preflight_summary_and_access_stride_contract(self):
+        output = self.root / "summary-commands"
+        completed = self.invoke(output)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        summary = (output / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("拟授权完整命令", summary)
+        self.assertIn("bw_mem", summary)
+        manifest = (ROOT / "skill.yaml").read_text(encoding="utf-8")
+        for needle in ("id: kptools-numa-lmbench-bandwidth", "type: tool", "layer: tune", "visibility: internal"):
+            self.assertIn(needle, manifest)
+        semantics = (ROOT / "references" / "semantics.md").read_text(encoding="utf-8")
+        self.assertIn("4 字节访问、16 字节跨步", semantics)
+
+    def test_each_round_rereads_real_memfree_and_blocks_reduced_headroom(self):
+        topology = MODULE.topology_from_sysfs(0, self.sysfs)
+        estimated = len(self.cpus) * 64 * 1024 ** 2
+        check = MODULE.refresh_memory_gate(topology, estimated, 1024 ** 3)
+        self.assertTrue(check["sampled_before_each_round"])
+        self.make_sysfs(free_kib=1)
+        with self.assertRaisesRegex(MODULE.BenchmarkError, "MemFree"):
+            MODULE.refresh_memory_gate(topology, estimated, 1024 ** 3)
+
+    def test_sigterm_kills_workload_group_and_writes_failed_report(self):
+        child_pid_path = self.root / "sigterm-child.pid"
+        self.fake_tools(sleep_seconds=30, spawn_child=True, child_pid_file=str(child_pid_path))
+        output = self.root / "sigterm"
+        process = self.invoke(output, execute=True, popen=True)
+        time.sleep(0.4)
+        process.send_signal(__import__("signal").SIGTERM)
+        stdout, stderr = process.communicate(timeout=10)
+        self.assertEqual(process.returncode, 143, stderr)
+        result = self.result(output)
+        self.assertEqual(result["status"], "failed")
+        self.assertTrue(child_pid_path.exists())
+        child_pid = int(child_pid_path.read_text())
+        try:
+            os.kill(child_pid, 0)
+        except ProcessLookupError:
+            return
+        stat = Path("/proc/{}/stat".format(child_pid))
+        if stat.exists():
+            self.assertEqual(stat.read_text().split()[2], "Z")
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
@@ -461,7 +528,7 @@ if __name__ == "__main__":
             "stderr parsing, unique native row, positive finite values and zero-exit rejection",
             "default preflight, bounded rounds/arguments and target-node MemFree gate",
             "exclusive output preservation and failed/partial results without a success summary",
-            "timeout process-group cleanup including a SIGTERM-ignoring descendant",
+            "timeout and script-signal process-group cleanup including SIGTERM-ignoring descendants",
         ],
     }
     (results / "result.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

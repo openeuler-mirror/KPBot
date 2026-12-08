@@ -21,7 +21,8 @@ import sys
 import time
 
 SCHEMA_VERSION = 1
-SIZE_RE = re.compile(r"^([1-9][0-9]*)([kKmMgG]?)$")
+SIZE_RE = re.compile(r"^([1-9][0-9]*)([kmg]?)$")
+ALLOW_SYNTHETIC_SYSFS_EXECUTE = False
 NUMBER_RE = re.compile(
     r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
 )
@@ -33,6 +34,12 @@ NODE_CPU_RE = re.compile(r"^node\s+([0-9]+)\s+cpus:\s*(.*?)\s*$")
 
 class BenchmarkError(Exception):
     """A preflight, execution, or parse failure with actionable evidence."""
+
+
+class BenchmarkTerminated(Exception):
+    def __init__(self, signum):
+        self.signum = signum
+        super().__init__(signal.Signals(signum).name)
 
 
 def utc_now():
@@ -87,7 +94,7 @@ def parse_size(text, option="size"):
             )
         )
     multiplier = {"": 1, "k": 1024, "m": 1024 ** 2, "g": 1024 ** 3}[
-        match.group(2).lower()
+        match.group(2)
     ]
     return int(match.group(1)) * multiplier
 
@@ -116,7 +123,9 @@ def topology_from_sysfs(node, sysfs_root, explicit_cpus=None):
     except (AttributeError, OSError) as error:
         raise BenchmarkError("cannot determine the process CPU affinity: {}".format(error)) from error
     usable = node_cpus & online_cpus & allowed_cpus
-    if explicit_cpus:
+    if explicit_cpus is not None:
+        if not explicit_cpus.strip():
+            raise BenchmarkError("--cpus was explicitly provided but empty; refusing to expand to the full node")
         requested = parse_cpu_list(explicit_cpus)
         outside = requested - usable
         if outside:
@@ -174,8 +183,9 @@ def parse_numactl_hardware(text):
         if match:
             # numactl -H prints space-separated CPU IDs, unlike sysfs cpulist.
             tokens = match.group(2).split()
-            if not tokens or any(not token.isdigit() for token in tokens):
+            if any(not token.isdigit() for token in tokens):
                 raise BenchmarkError("invalid numactl -H CPU row: {!r}".format(line))
+            # Memory-only NUMA nodes legitimately have an empty CPU set.
             nodes[int(match.group(1))] = {int(token) for token in tokens}
     return nodes
 
@@ -539,6 +549,10 @@ def render_summary(result):
             )
     else:
         lines.append("本次未形成成功带宽结论；请根据错误和原始日志补齐证据，不要使用部分值作为上限。")
+    if result.get("planned_commands"):
+        lines.extend(["", "## 拟授权完整命令", ""])
+        for operation, item in result["planned_commands"].items():
+            lines.append("- {}：`{}`".format(operation, item["display"]))
     if result.get("errors"):
         lines.extend(["", "## 错误", ""])
         lines.extend("- {}".format(error) for error in result["errors"])
@@ -563,7 +577,7 @@ def build_parser():
         description=__doc__,
         epilog=(
             "Exit codes: 0=ready/success; 1=preflight/workload/parse failure; "
-            "2=argument/output error or collision; 3=unknown (reserved); 130=interrupted."
+            "2=argument/output error or collision; 3=unknown (reserved); 130=interrupted; 129/143=SIGHUP/SIGTERM."
         ),
     )
     parser.add_argument("--node", type=int, required=True, help="target NUMA node ID, not a CPU range")
@@ -584,6 +598,10 @@ def build_parser():
 
 
 def _validate_arguments(parser, args):
+    if args.cpus is not None and not args.cpus.strip():
+        parser.error("--cpus must not be empty when explicitly provided")
+    if args.execute and Path(args.sysfs_root) != Path("/sys") and not ALLOW_SYNTHETIC_SYSFS_EXECUTE:
+        parser.error("--execute requires real /sys MemFree; synthetic --sysfs-root is test-only")
     if args.node < 0 or args.node > 1024:
         parser.error("--node must be in 0..1024")
     if args.parallelism is not None and not 1 <= args.parallelism <= 1024:
@@ -650,6 +668,19 @@ def _finish_success(result):
     result["status"] = "success"
 
 
+def refresh_memory_gate(topology, estimated, reserve):
+    meminfo_path = Path(topology["sources"]["meminfo"])
+    fresh = parse_node_meminfo(read_text(meminfo_path))
+    topology["memory"] = fresh
+    check = {"estimated_buffer_bytes": estimated, "free_bytes": fresh["free_bytes"],
+             "reserve_bytes": reserve, "required_plus_reserve_bytes": estimated + reserve,
+             "formula": "P * per-process size + reserve <= target-node MemFree",
+             "sampled_before_each_round": True}
+    if estimated + reserve > fresh["free_bytes"]:
+        raise BenchmarkError("insufficient target-node MemFree: need P*size+reserve={} bytes, free={} bytes; reduce --parallelism/--size or free memory".format(estimated + reserve, fresh["free_bytes"]))
+    return check
+
+
 def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -687,6 +718,10 @@ def main(argv=None):
         "summary": None,
     }
     exit_code = 1
+    def terminated(signum, frame):
+        raise BenchmarkTerminated(signum)
+    for signum in (signal.SIGHUP, signal.SIGTERM):
+        signal.signal(signum, terminated)
     try:
         topology = topology_from_sysfs(args.node, Path(args.sysfs_root), args.cpus)
         result["target"] = topology
@@ -737,21 +772,7 @@ def main(argv=None):
             )
 
         estimated = parallelism * args.size_bytes
-        free_bytes = topology["memory"]["free_bytes"]
-        result["memory_check"] = {
-            "estimated_buffer_bytes": estimated,
-            "free_bytes": free_bytes,
-            "reserve_bytes": args.reserve_bytes,
-            "required_plus_reserve_bytes": estimated + args.reserve_bytes,
-            "formula": "P * per-process size + reserve <= target-node MemFree",
-        }
-        if estimated + args.reserve_bytes > free_bytes:
-            raise BenchmarkError(
-                "insufficient target-node MemFree: need P*size+reserve={} bytes, free={} bytes; "
-                "reduce --parallelism/--size or free memory".format(
-                    estimated + args.reserve_bytes, free_bytes
-                )
-            )
+        result["memory_check"] = refresh_memory_gate(topology, estimated, args.reserve_bytes)
 
         commands = {
             operation: [
@@ -797,6 +818,8 @@ def main(argv=None):
                     "stdout_log": "logs/{}-round-{}.stdout.log".format(operation, round_number),
                     "stderr_log": "logs/{}-round-{}.stderr.log".format(operation, round_number),
                 }
+                result["memory_check"] = refresh_memory_gate(topology, estimated, args.reserve_bytes)
+                run["memory_check"] = dict(result["memory_check"])
                 result["runs"].append(run)
                 stdout_path = output / run["stdout_log"]
                 stderr_path = output / run["stderr_log"]
@@ -830,6 +853,10 @@ def main(argv=None):
         else:
             _finish_success(result)
         exit_code = 0 if result["status"] == "success" else 1
+    except BenchmarkTerminated as error:
+        result["errors"].append("interrupted by {}; the current benchmark process group was killed".format(error))
+        result["status"] = "failed"
+        exit_code = 128 + error.signum
     except KeyboardInterrupt:
         result["errors"].append("interrupted; the current benchmark process group was killed")
         result["status"] = "failed"

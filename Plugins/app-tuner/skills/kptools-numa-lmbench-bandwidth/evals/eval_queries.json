@@ -32,6 +32,12 @@
       "note": "bounded memory pressure preflight"
     },
     {
+      "id": "NUMABW-PQ-06",
+      "prompt": "机器有 memory-only NUMA 节点，只压指定目标节点并逐轮复核可用内存，其他空 CPU 节点不要误判失败",
+      "should_trigger": true,
+      "note": "memory-only topology tolerance and per-run memory gate"
+    },
+    {
       "id": "NUMABW-NQ-01",
       "prompt": "采集正在运行进程的 NUMA 内存命中率，不要主动压测",
       "should_trigger": false,
@@ -55,5 +61,7 @@
       "should_trigger": false,
       "note": "read-only topology request routes elsewhere unless planning was requested"
     }
-  ]
+  ],
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger"
 }

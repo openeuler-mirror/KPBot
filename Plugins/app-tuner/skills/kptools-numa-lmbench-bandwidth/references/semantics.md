@@ -8,7 +8,7 @@
 
 - `-P` 是并行 **benchmark 进程数**，不是线程数。官方 `lmbench(8)` 将 parallelism 定义为并行运行的 benchmark 进程数量。
 - `-N` 是计时框架执行的测量重复次数，用于提高统计强度；不能期待它打印 N 行彼此独立的样本。本脚本的 `--rounds` 才是独立进程执行轮次。
-- Debian lmbench 3.0-a9 源码中 `TYPE=int`，`rd` 对整数数组求和，`wr` 写常量；二者都访问每第四个 4 字节 word，即 4 字节访问、32 字节跨步。逐 word 访问对应 `frd/fwr`，不在本 skill 范围。
+- Debian lmbench 3.0-a9 源码中 `TYPE=int`，`rd` 对整数数组求和，`wr` 写常量；二者都访问每第四个 4 字节 word，即 4 字节访问、16 字节跨步。逐 word 访问对应 `frd/fwr`，不在本 skill 范围。
 - `rd/wr` 的 `init_loop` 各分配并清零一块 `state.nbytes` 主 buffer；`cp/fcp/bcopy` 才设置 `need_buf2`。并行时每个 benchmark 进程有自己的 buffer，所以本脚本用 `P × size` 估算 rd/wr 主 buffer 下限，而不是只算一份。
 - size 参数的 `k/m` 分别是 1024、1024×1024。脚本同样按二进制后缀解释，并同时保存用户 token 和精确字节数。
 
@@ -70,3 +70,5 @@ adjusted_bandwidth(gettime(), nbytes,
 - [lmbench(8)：parallelism、warmup、repetitions 与带宽解释边界](https://lmbench.sourceforge.net/man/lmbench.8.html)
 - [bw_mem(8)：两列输出、size 后缀及 rd/wr/frd/fwr 语义](https://lmbench.sourceforge.net/man/bw_mem.8.html)
 - [Debian Sources：lmbench 3.0-a9 bw_mem.c](https://sources.debian.org/src/lmbench/3.0-a9%2Bdebian.1-3/src/bw_mem.c)：`TYPE=int`、buffer 初始化、`get_n() * parallel`、stderr 和 decimal MB 的具体实现。
+
+- 上游文件头的“32 byte stride”注释与代码不符；实际为每 4 个 int 取一个，512 字节块内 32 次访问。
