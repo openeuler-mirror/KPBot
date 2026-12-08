@@ -8,7 +8,7 @@
 
 ## 1. 为什么要收敛
 
-当前平台差异原先通过“整份复制 SKILL.md 再修改”实现：OpenCode 覆盖层 27 个、DSH 覆盖层 1 个，共 28 个文件。每一份都是需要手工同步的副本，并且已经出现语义漂移——例如 `apply-vectorization` 的 OpenCode 覆盖层删掉了主源里的目标平台能力矩阵与“以目标平台 `available` 为 ISA 许可”的判定规则（见 §2.3）；`kpbot-app-tuner` 的覆盖层则曾缺少“成本等级升级门控”一句（已在 !586 同步，现属冗余）。!588 收敛 5 个、本 PR 删除 2 个死代码覆盖层后，剩余 21 个（20 个 opencode + 1 个 dsh）。
+当前平台差异原先通过“整份复制 SKILL.md 再修改”实现：OpenCode 覆盖层 27 个、DSH 覆盖层 1 个，共 28 个文件。每一份都是需要手工同步的副本，并且已经出现语义漂移——例如 `apply-vectorization` 的 OpenCode 覆盖层删掉了主源里的目标平台能力矩阵与“以目标平台 `available` 为 ISA 许可”的判定规则（见 §2.3）；`kpbot-app-tuner` 的覆盖层则曾缺少“成本等级升级门控”一句（已在 !586 同步，现属冗余）。!588 收敛 5 个（§2.1 的 2 个冗余，加 §5 中的 arm-instructions-query / compiler-flag-tuning / apply-optimization）、本 PR 删除 2 个死代码覆盖层后，剩余 21 个（20 个 opencode + 1 个 dsh）。
 
 目标：仓库内不再有整文件覆盖层。按差异性质分六类处理（逐个归类见 §2）：
 
@@ -21,7 +21,7 @@
 | 内容新增（与平台无关的段落） | 3 | 回流主源或抽到 `shared/` |
 | 死代码（所在技能已被该平台排除） | 2 | 删除（已删除，见 §5） |
 
-合计 28 个。!588 收敛 5 个（见 §5），本 PR 删除 2 个死代码覆盖层（见 §5），剩余 21 个（20 个 opencode + 1 个 dsh）。`decide-optimization` 与 `verify-optimization` 以语义漂移为主、同时含任务跟踪的结构改写，归入语义漂移；`batch-drive-optimize-pipeline` 与 `drive-claude-optimize-pipeline` 所在技能在 `opencode.exclude` 中，覆盖层不会被安装，归入死代码。
+合计 28 个。!588 收敛 5 个、本 PR 删除 2 个死代码覆盖层（§5 逐行标出各自所属 PR），剩余 21 个（20 个 opencode + 1 个 dsh）。`decide-optimization` 与 `verify-optimization` 以语义漂移为主、同时含任务跟踪的结构改写，归入语义漂移；`batch-drive-optimize-pipeline` 与 `drive-claude-optimize-pipeline` 所在技能在 `opencode.exclude` 中，覆盖层不会被安装，归入死代码。
 
 ---
 
@@ -75,9 +75,9 @@
 | `code-optimizer/opencode/apply-optimization/SKILL.md` | +39 / −32 | 覆盖层含 9 处 `todowrite` 结构化任务调用，不只是工具名替换。已删除：主源的任务跟踪改为不点工具名的步骤描述，OpenCode 产物不再含结构化调用（维护者决定，见 §5） | 等价性由正文描述承担；行为未经真实模型用例验证 |
 | `code-optimizer/opencode/apply-vectorization/SKILL.md` | +2 / −18 | 主源含 `target_platform` 参数、目标平台能力矩阵表与"以目标平台 `available` 为 ISA 许可"的判定规则；覆盖层删除了整段，退回"本机 ISA 不满足即拒绝" | 需裁决：目标平台能力矩阵是较新的功能，倾向保留主源版本 |
 | `code-optimizer/opencode/decide-optimization/SKILL.md` | +13 / −15 | 主源含 `analyze-prefetch-policy` 的三条规则（只读诊断不构成优化点、缺证据时调用它补充证据、不在 `strategy` 取值中）；覆盖层全部删除 | 需裁决：倾向保留主源版本 |
-| `code-optimizer/opencode/verify-optimization/SKILL.md` | （1 处） | 主源"`TaskOutput with block=false`"在覆盖层改为泛指"平台可用的后台任务状态/进程查询工具" | 主源改用中性写法，由适配层映射 |
-| `code-optimizer/opencode/kpbot-code-optimizer/SKILL.md` | +107 / −191 | 主入口 1123 行，覆盖层重写了任务创建、子代理调用与阶段提示词加载 | 任务工具 / 子代理 / 阶段提示词加载改为中性写法 + 能力声明；`prompts/stage.*.md` 4 个文件归位主源 |
-| `code-optimizer/opencode/kpbot-code-optimizer-workflow/SKILL.md` | +83 / −57 | 同上；`prompts/perspective-algorithm.md` 仅存在于覆盖层 | 同上 |
+| `code-optimizer/opencode/verify-optimization/SKILL.md` | +30 / −25 | 主源"`TaskOutput with block=false`"在覆盖层改为泛指"平台可用的后台任务状态/进程查询工具"；其余差异是把主源的 `TaskCreate` / `TaskUpdate` 调用改写成 12 处 `todowrite` 列表调用（任务跟踪结构改写，见 §2.2.2） | 主源改用中性写法，由适配层映射；任务跟踪部分按 §2.2.2 处理 |
+| `code-optimizer/opencode/kpbot-code-optimizer/SKILL.md` | +107 / −191 | 主入口 1123 行，覆盖层重写了任务创建、子代理调用与阶段提示词加载 | 任务工具 / 子代理 / 阶段提示词加载改为中性写法 + 能力声明；覆盖层的 3 个 `prompts/stage.*.md`（analyze-hotspot / gather-context / parse-intent）与主源同名文件各差 +2 / −3，需把差异合并进主源 |
+| `code-optimizer/opencode/kpbot-code-optimizer-workflow/SKILL.md` | +83 / −57 | 同上；覆盖层的 `prompts/perspective-algorithm.md` 与主源同名文件差 +15 / −15（`WebSearch` / `WebFetch` → `websearch_web_search_exa` / `webfetch`、`Read` → `read` 等工具名替换），需把差异合并进主源 | 同上 |
 | `code-optimizer/dsh/kpbot-code-optimizer/SKILL.md` | +94 / −1058 | DSH 版是 159 行的重写（主源 1123 行） | 按统一后的主源重新渲染，不再维护独立版本 |
 
 ### 2.4 内容新增 —— 回流主源或公共资源
@@ -119,14 +119,14 @@
 
 ## 5. 已收敛
 
-| 覆盖层 | 处理 | 主源改动 |
-| --- | --- | --- |
-| `app-tuner/opencode/kpbot-app-tuner` | 删除 | 无：与主源逐字节相同 |
-| `code-optimizer/opencode/multimedia-code-optimizer` | 删除 | agents 去掉 `model: inherit`（省略即继承父模型，两种宿主一致）；该技能本就在 `opencode.exclude` 中 |
-| `code-optimizer/opencode/arm-instructions-query` | 删除 | 安装路径不再写平台目录名 |
-| `code-optimizer/opencode/compiler-flag-tuning` | 删除 | `Read` / `AskUserQuestion` 改为动作描述 |
-| `code-optimizer/opencode/apply-optimization` | 删除 | `Read` / `Edit` 改为动作描述；任务跟踪由 `TaskCreate` / `TaskUpdate` 调用改为“四项任务 + 用宿主任务工具跟踪，无任务工具时在回复中逐一说明”的步骤描述。这是行为变更：OpenCode 产物不再含 `todowrite` 结构化调用，依赖模型自行选择工具 |
-| `code-optimizer/opencode/drive-claude-optimize-pipeline` | 删除 | 无：技能在 `opencode.exclude` 中，覆盖层从不被安装 |
-| `code-optimizer/opencode/batch-drive-optimize-pipeline` | 删除 | 无：同上；覆盖层里被删掉的“完成标记必须单独成行”规则不随覆盖层生效，无需回流 |
+| 覆盖层 | PR | 处理 | 主源改动 |
+| --- | --- | --- | --- |
+| `app-tuner/opencode/kpbot-app-tuner` | !588 | 删除 | 无：与主源逐字节相同 |
+| `code-optimizer/opencode/multimedia-code-optimizer` | !588 | 删除 | agents 去掉 `model: inherit`（省略即继承父模型，两种宿主一致）；该技能本就在 `opencode.exclude` 中 |
+| `code-optimizer/opencode/arm-instructions-query` | !588 | 删除 | 安装路径不再写平台目录名 |
+| `code-optimizer/opencode/compiler-flag-tuning` | !588 | 删除 | `Read` / `AskUserQuestion` 改为动作描述 |
+| `code-optimizer/opencode/apply-optimization` | !588 | 删除 | `Read` / `Edit` 改为动作描述；任务跟踪由 `TaskCreate` / `TaskUpdate` 调用改为“四项任务 + 用宿主任务工具跟踪，无任务工具时在回复中逐一说明”的步骤描述。这是行为变更：OpenCode 产物不再含 `todowrite` 结构化调用，依赖模型自行选择工具 |
+| `code-optimizer/opencode/drive-claude-optimize-pipeline` | 本 PR | 删除 | 无：技能在 `opencode.exclude` 中，覆盖层从不被安装 |
+| `code-optimizer/opencode/batch-drive-optimize-pipeline` | 本 PR | 删除 | 无：同上；覆盖层里被删掉的“完成标记必须单独成行”规则不随覆盖层生效，无需回流 |
 
 安装期由 `install.sh` 与 `install.ps1` 调用 `tools/render_skills.py --installed-root … --platform opencode --skill <id>…`，只对本次安装的技能做平台替换；校验见 `tests/test_overlay_convergence.py`。
