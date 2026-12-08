@@ -205,7 +205,7 @@ class MemoryDimmInventoryContractTests(unittest.TestCase):
     def test_missing_awk_fails_before_collection(self):
         limited = self.root / "without-awk"
         limited.mkdir()
-        (limited / "sudo").symlink_to("/bin/true")
+        (limited / "sudo").symlink_to(sys.executable)
         environment_path = limited
         completed = self.invoke(path=environment_path)
         self.assertEqual(completed.returncode, 1)
@@ -230,9 +230,38 @@ class MemoryDimmInventoryContractTests(unittest.TestCase):
         source = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("set -uo pipefail", source)
         self.assertIn("sudo dmidecode -t memory | awk -v RS= -F'\\n'", source)
-        self.assertIn("if($i ~ /^Size: [0-9]/)", source)
-        self.assertIn('data["conf_speed"] = substr($i, 26)', source)
+        self.assertIn("/^Size: [1-9][0-9]*/", source)
+        self.assertIn('data["conf_speed"] = value($i)', source)
+        self.assertIn("/^Configured Clock Speed:/", source)
         self.assertNotIn("dmidecode -t 17 >", source)
+
+
+    def test_pipe_characters_are_escaped_without_repartitioning_summary_fields(self):
+        completed = self.invoke(fixture="dmidecode-pipe-fields.txt")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn(r"|01|BANK\|0|DDR\|5|32 GB|4800 MT/s|4800 MT/s|", completed.stdout)
+        self.assertIn("[一致] 全部 1 根", completed.stdout)
+        self.assertNotIn("Speed=32 GB", completed.stdout)
+
+    def test_zero_size_records_are_not_counted_as_installed_dimms(self):
+        completed = self.invoke(fixture="dmidecode-zero-size.txt")
+        self.assertEqual(completed.returncode, 3, completed.stderr)
+        self.assertIn("Size 为正数且非 0", completed.stdout)
+        self.assertNotIn("内存条数量：1", completed.stdout)
+        self.assertNotIn("ZERO_TB", completed.stdout)
+
+    def test_legacy_configured_clock_speed_populates_the_same_comparison(self):
+        completed = self.invoke(fixture="dmidecode-configured-clock.txt")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("|01|LEGACY|DDR3|8 GB|1600 MHz|1333 MHz|", completed.stdout)
+        self.assertIn("Speed=1600 MHz，Configured Memory Speed=1333 MHz", completed.stdout)
+        self.assertIn("[警告] 发现 1 根", completed.stdout)
+
+    def test_skill_manifest_declares_internal_inventory_governance(self):
+        manifest = (SKILL_DIR / "skill.yaml").read_text(encoding="utf-8")
+        for needle in ("id: kptools-memory-dimm-inventory", "type: tool", "domain: profiling-observability", "layer: tune", "visibility: internal", "parent: kpbot-app-tuner"):
+            self.assertIn(needle, manifest)
+        self.assertNotIn("layer: observe", manifest)
 
 
 if __name__ == "__main__":
@@ -248,7 +277,7 @@ if __name__ == "__main__":
         "requires_live_dmi": False,
         "uses_fake_sudo_and_real_awk": True,
         "semantic_checks": [
-            "reviewed dmidecode and awk pipeline with numeric Size filtering",
+            "reviewed dmidecode and awk pipeline with positive nonzero Size filtering",
             "verbatim six-column table, noncontiguous Bank Locator and three-digit id preservation",
             "empty slots and unrequested DMI asset fields excluded",
             "MT/s and legacy MHz retained without conversion",

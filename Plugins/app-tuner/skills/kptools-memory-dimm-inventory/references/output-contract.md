@@ -11,7 +11,7 @@
 | id | 本次有效记录的连续序号，不是 SMBIOS Handle 或物理槽位号 |
 | Bank Locator | 固件报告的 Bank 标识，用于与厂商插槽／插法规范对照 |
 | Type | 固件报告的内存类型原值 |
-| Size | 单根设备容量原值；仅以数字开头的 Size 进入数量和表格 |
+| Size | 单根设备容量原值；仅正数且非 0的 Size 进入数量和表格 |
 | Speed | Type 17 Memory Speed 的 dmidecode 原值 |
 | Configured Memory Speed | 固件报告的配置运行速率原值 |
 
@@ -66,3 +66,5 @@ bash scripts/show_memory_dimms.sh
 3. 随机抽取至少一根 DIMM，用同一台机器上只读的 `sudo dmidecode -t memory` 输出人工核对六个字段。查看原始输出时避免把序列号等资产信息复制到报告。
 4. 若测试方案给定了预期标称／配置速率，按相同单位逐项比较；若未给定，只报告一致性和原值。
 5. 将“未在真实服务器核验”的限制保留到交付说明，直到上述现场步骤实际完成。
+
+- 表格单元格中的原始 `|` 渲染为 `\|`；汇总直接使用采集时保存的原值，不重新切分表格。旧版 `Configured Clock Speed` 与新版 `Configured Memory Speed` 共用同一比较列。

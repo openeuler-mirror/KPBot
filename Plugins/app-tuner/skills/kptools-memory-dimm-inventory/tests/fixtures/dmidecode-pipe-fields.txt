@@ -1,0 +1,7 @@
+Handle 0x0001, DMI type 17, 92 bytes
+Memory Device
+	Bank Locator: BANK|0
+	Type: DDR|5
+	Size: 32 GB
+	Speed: 4800 MT/s
+	Configured Memory Speed: 4800 MT/s
