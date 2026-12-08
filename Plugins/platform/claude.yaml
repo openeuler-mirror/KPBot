@@ -22,8 +22,8 @@ tools:
   edit_file: Edit
   write_file: Write
   run_shell: Bash
-  task_list: TaskCreate           # TaskCreate creates, TaskUpdate transitions; the renderer
-  task_update: TaskUpdate         # expands task_list / task_update calls per body context
+  task_list: TaskCreate           # the renderer substitutes tool names 1:1; it does not rewrite
+  task_update: TaskUpdate         # call shapes, so the body must already read as a TaskCreate / TaskUpdate call
   ask_user: AskUserQuestion
   web_search: WebSearch
   web_fetch: WebFetch
