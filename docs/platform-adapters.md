@@ -13,7 +13,7 @@
 | 平台 | 项目级技能目录 | 全局技能目录 | 技能 ID 来源 | frontmatter 注入 | 子代理机制 | 工具白名单 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Claude Code | `.claude/skills/<id>/` | `~/.claude/skills/<id>/` | 目录名（待验证） | `allowed-tools`（按需） | `agents/*.md`，frontmatter 支持标量 `tools` | 支持 |
-| OpenCode | `.opencode/skills/<id>/`（兼容 `.claude/skills`、`.agents/skills`） | `~/.config/opencode/skills/<id>/`（兼容 `~/.claude/skills`、`~/.agents/skills`） | **路径**；`name` 仅作显示名 | `metadata.opencode/autoinvoke: false` | agents frontmatter **不能**用标量 `tools`（会导致整个会话启动失败） | 不支持 |
+| OpenCode | `.opencode/skills/<id>/`（兼容 `.claude/skills`、`.agents/skills`） | `~/.config/opencode/skills/<id>/`（兼容 `~/.claude/skills`、`~/.agents/skills`） | **路径**；`name` 仅作显示名 | `metadata.opencode/autoinvoke: false` | subagent 工具调用子代理（按 agent ID，后台运行；内置 General / Explore，自定义角色写在 `opencode.jsonc` 的 `agents` 键下或 `.opencode/agents/<name>.md`）；agents frontmatter **不能**用标量 `tools`（会导致整个会话启动失败） | 不支持 |
 | Codex | `.agents/skills/<id>/` | `~/.agents/skills/<id>/` | frontmatter `name`（重名报错） | — | `agents/*.md` 仅作角色参考，不自动注册 | — |
 | DSH | `.dsh/skills/<id>/` | `$DSH_HOME/skills/<id>/` 或 `~/.dsh/skills/<id>/` | frontmatter `name`（必须是 kebab-case）；目录名原样保留 | `disable-model-invocation` / `user-invocable` / `model-invocable` | 待验证 | 待验证 |
 | Trae | `.trae/skills/<id>/`（需目录可信） | `~/.trae-cn/skills/<id>/`（Windows：`%userprofile%/.trae-cn/skills/<id>/`） | 待验证 | 仅 `name` + `description` | `.trae/agents/<name>.md`（`name` / `description` / `model` / `tools` / `disallowedTools` / `mcpServers`）；**仅 SOLO 模式可用** | 技能级不支持 |
@@ -40,7 +40,9 @@
 - 发现规则：**含 `SKILL.md` 的目录即一个技能，不再向内搜索**；`SKILL.md` 可嵌在分组目录中（如 `skills/teams/release/SKILL.md`）；隐藏目录与 `node_modules` 跳过；向下最多六层。
 - 技能 ID：由文件路径决定；`name` 只是显示名。推荐 ID 符合 `^[a-z0-9]+(-[a-z0-9]+)*$`，与目录名对齐。
 - frontmatter：`name`、`description`、`metadata.opencode/autoinvoke`（`false` 时对模型隐藏但仍可按 ID 显式加载）、`disable-model-invocation`；`license` / `compatibility` 可接受但不解释。
-- 工具映射：`TaskCreate` / `TaskUpdate` → `todowrite`；`Read` / `Edit` / `Bash` → `read` / `edit` / `bash`。
+- 工具映射（V2 工具名，见 <https://opencode.ai/docs/tools/>）：`TaskCreate` / `TaskUpdate` → `todowrite`；`Read` / `Edit` / `Bash` → `read` / `edit` / `shell`（V1 的 `bash` 已改名 `shell`，见 <https://opencode.ai/docs/migrate-v1/>）。
+- 子代理：`subagent` 工具启动子会话，入参为 agent ID、`description` 与完整 `prompt`；子代理始终在后台运行，调用立即返回 `sessionID`，父会话在子代理空闲时收到 `<subagent>` 消息。内置 General 与 Explore；自定义角色定义在 `opencode.jsonc` 的 `agents` 键下，或 `.opencode/agents/<name>.md`（frontmatter `mode: subagent`）（来源 <https://opencode.ai/docs/agents/>、<https://opencode.ai/docs/tools/>）。
+- 技能加载：原生 `skill` 工具，模型按技能 ID 调用 `skill({ id })`，OpenCode 把技能正文（不含 frontmatter）加入会话（来源 <https://opencode.ai/docs/skills/>）。主源用中性写法 `load_skill(<技能名>)`，渲染器不映射；技能名与 ID 对齐（见上）。
 - agents frontmatter 不能含标量 `tools`（OpenCode 在配置加载时报 "Expected object | undefined"，整个会话无法启动）；本仓库 `tests/test_agent_frontmatter_compat.py` 对此有断言。
 - 其他：支持 `opencode.json` 的 `skills` 数组添加本地目录或 HTTP catalog（`index.json`），后续可只发布 `dist` 或 catalog。
 
@@ -103,13 +105,13 @@ tools:                              # 键为主源中的中性工具名，值为
   read_file: read
   edit_file: edit
   write_file: write
-  run_shell: bash
+  run_shell: shell
   task_list: todowrite
   task_update: todowrite
   ask_user: question
   web_search: websearch
   web_fetch: webfetch
-  spawn_subagent: null               # 平台不支持时显式写 null
+  spawn_subagent: null               # OpenCode 支持子代理（subagent 工具）；调用形状不同，渲染器保留中性字面量
 paths:
   SKILL_DIR: ""                     # OpenCode 以相对路径解析，无需占位符
 agents:
@@ -117,7 +119,7 @@ agents:
   subagent_dir: agents
 capabilities:
   skill_tool_whitelist: false
-  subagents: false
+  subagents: true                    # subagent tool; custom roles under `agents` in opencode.jsonc or .opencode/agents/<name>.md
   dynamic_workflows: true
 ```
 
@@ -141,9 +143,10 @@ capabilities:
 | 中性写法 | Claude Code | OpenCode | 备注 |
 | --- | --- | --- | --- |
 | `${SKILL_DIR}/scripts/x.sh` | `${CLAUDE_SKILL_DIR}/scripts/x.sh` | `scripts/x.sh` | 相对 SKILL.md 所在目录 |
-| `read_file` / `edit_file` / `run_shell` | `Read` / `Edit` / `Bash` | `read` / `edit` / `bash` | Trae / Codex / DSH 保持中性写法 |
+| `read_file` / `edit_file` / `run_shell` | `Read` / `Edit` / `Bash` | `read` / `edit` / `shell` | Trae / Codex / DSH 保持中性写法 |
 | `task_list` | `TaskCreate` | `todowrite` | 渲染器做 1:1 的字面替换，不按上下文展开；`task_update` 同样 1:1 映射为 `TaskUpdate` / `todowrite`。其余平台保留 `task_list` 字面量，由正文约定如何跟踪 |
-| `spawn_subagent(<role>)` | 渲染为 `Task(<role>)`，由模型按 `Task` 的参数形式调用，角色名放入 `subagent_type`，加载技能目录下的 `agents/<role>.md` | 渲染器不改写，仍为 `spawn_subagent(<role>)` 字面量 | 不支持子代理的平台（OpenCode、Codex、DSH）与仅在 SOLO 模式支持的 Trae 都保留字面量，由正文约定串行执行；WorkBuddy 同样保留字面量 |
+| `spawn_subagent(<role>)` | 渲染为 `Task(<role>)`，由模型按 `Task` 的参数形式调用，角色名放入 `subagent_type`，加载技能目录下的 `agents/<role>.md` | 渲染器不改写，仍为 `spawn_subagent(<role>)` 字面量 | 不支持子代理的平台（Codex、DSH）与仅在 SOLO 模式支持的 Trae 都保留字面量，由正文约定串行执行；OpenCode 支持子代理（`subagent` 工具），但调用形状与中性写法不同，同样保留字面量；WorkBuddy 同样保留字面量 |
+| `load_skill(<技能名>)` | `Skill` 工具，由模型按其签名调用 | `skill` 工具，签名为 `skill({ id })`，按技能 ID 加载 | 渲染器不映射：`skill` 与 `task` 是常见英文词，映射后 `--audit` 会把主源里的普通用词判为平台专有写法（实测 592 条命中、433/598 个技能）；主源用位置参数写法，由模型按各平台工具签名适配 |
 
 ---
 
