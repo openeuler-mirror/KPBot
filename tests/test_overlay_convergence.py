@@ -25,6 +25,12 @@ CONVERGED = {
 }
 PLATFORMS = rs.load_platforms()
 
+# One token shape for both sides: a dotted reference such as "步骤 5.0" is its own token,
+# so it no longer passes as "步骤 5" when no "### 步骤 5.0" heading exists.
+STEP_TOKEN = r"[0-9]+[a-z]?(?:\.[0-9]+)?"
+STEP_HEADING = re.compile(r"^### 步骤 (" + STEP_TOKEN + r")：", re.M)
+STEP_REFERENCE = re.compile(r"步骤 (" + STEP_TOKEN + r")")
+
 
 def source(skill_id):
     return rs.all_skill_dirs()[skill_id] / "SKILL.md"
@@ -82,9 +88,22 @@ class OverlayConvergencePilot(unittest.TestCase):
 
     def test_apply_optimization_only_references_existing_steps(self):
         text = source("apply-optimization").read_text(encoding="utf-8")
-        headings = set(re.findall(r"^### 步骤 ([0-9]+[a-z]?)：", text, re.M))
-        referenced = set(re.findall(r"步骤 ([0-9]+[a-z]?)(?![0-9a-z])", text))
+        headings = set(STEP_HEADING.findall(text))
+        referenced = set(STEP_REFERENCE.findall(text))
         self.assertTrue(referenced <= headings, sorted(referenced - headings))
+
+    def test_step_reference_guard_rejects_dotted_references(self):
+        # the guard above must fail on the wording it was added for: a dotted step reference
+        text = "### 步骤 5：轻量快速验证\n- 编译成功 → **必须继续做汇编验证**（见步骤 5.0）"
+        headings = set(STEP_HEADING.findall(text))
+        referenced = set(STEP_REFERENCE.findall(text))
+        # the heading's own token is in both sets; the dotted reference is the one that has no heading
+        self.assertEqual(referenced - headings, {"5.0"})
+        self.assertFalse(referenced <= headings)
+        # whole tokens otherwise: 步骤 10 and 步骤 1b are not truncated or split
+        self.assertEqual(set(STEP_REFERENCE.findall("见步骤 10 与步骤 1b")), {"10", "1b"})
+        # a real dotted heading is still a valid target
+        self.assertEqual(set(STEP_HEADING.findall("### 步骤 5.0：汇编验证")), {"5.0"})
 
     def test_npm_package_carries_the_renderer(self):
         # install.sh and install.ps1 run the renderer for the opencode target; the npm package must ship it.
