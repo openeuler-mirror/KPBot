@@ -72,7 +72,7 @@ class OverlayConvergencePilot(unittest.TestCase):
         self.assertIn("步骤 5 已执行时它已经标记过，不要重复", text)
         self.assertIn("步骤 5 已执行时，将“编译验证”标记为完成", text)
         # a failure path jumps to step 6 without running step 5: compile verification stays not started there
-        self.assertIn("步骤 5 已执行时，将“编译验证”标记为完成", text)
+        self.assertIn("从失败分支直接到达这里时，它尚未开始，不要标记为完成", text)
         # the task tracking itself is prose that names no tool, so it is identical on every platform
         self.assertIn("使用宿主提供的任务工具", rs.render_skill_md(text, PLATFORMS["opencode"], False))
 
