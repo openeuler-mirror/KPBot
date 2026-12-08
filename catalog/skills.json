@@ -4722,6 +4722,11 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
+      "layer": "tune",
+      "visibility": "internal",
+      "parent": "kpbot-app-tuner",
       "requires": [],
       "frontmatter_name": "kptools-htop-all-cpu-meters"
     },

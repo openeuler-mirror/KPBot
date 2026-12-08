@@ -2,7 +2,7 @@
 
 ## 固定配置范围
 
-脚本只接受并管理以下四组键值，不推断额外设置：
+脚本接受并管理以下八组键值，不推断额外设置：
 
 | 键 | 固定值 |
 |---|---|
@@ -10,14 +10,27 @@
 | `column_meter_modes_0` | `1 1 1 1` |
 | `column_meters_1` | `RightCPUs4 Tasks LoadAverage Uptime` |
 | `column_meter_modes_1` | `1 2 2 2` |
+| `left_meters` | `LeftCPUs4 CPU Memory Swap` |
+| `left_meter_modes` | `1 1 1 1` |
+| `right_meters` | `RightCPUs4 Tasks LoadAverage Uptime` |
+| `right_meter_modes` | `1 2 2 2` |
 
-htop 官方 `CPUMeter.c` 将 LeftCPUs4 描述为“first half in 4 shorter columns”，RightCPUs4 为“second half in 4 shorter columns”；二者分别覆盖完整 shown CPU 序列的前半和后半。它不是按 NUMA 节点分组，也不是进程 last-CPU 列。
+四个旧版 `left/right_*` 键与四个 `column_*` 键同步，避免仍读取旧键的 htop 使用旧布局。LeftCPUs4／RightCPUs4 分别覆盖 shown CPU 序列的前半和后半；不是按 NUMA 节点分组，也不是进程 last-CPU 列。
 
-只替换精确匹配的非注释 `key=value` 行。重复的管理键折叠为一行；注释、旧版 `left_meters`／`right_meters`、其他配置和非 UTF-8 无关字节保持原值。缺失键按给定顺序追加。已有 CRLF 文件继续使用 CRLF。
+只替换精确匹配的非注释 `key=value` 行。重复的管理键折叠为一行，八个管理键统一放在最后一个 `header_layout` 之后；没有 header 时放在首个原管理键的位置。注释、其他配置和非 UTF-8 无关字节保持原值。已有 CRLF 文件继续使用 CRLF。`header_layout=0` 或 `one_100` 是单栏布局，脚本拒绝应用且不擅自改成双栏。
+
+## 路径与权限边界
+
+- 拒绝 root／sudo；由目标配置所属的非特权用户执行。
+- 默认读取 `$XDG_CONFIG_HOME/htop/htoprc`，未设置时读取 `~/.config/htop/htoprc`。
+- basename 必须是 `htoprc`；拒绝 `/etc`、`/usr`、`/bin`、`/sbin`、`/boot`、`/proc`、`/sys`、`/dev` 下的目标。
+- 逐段拒绝父目录符号链接。预览和写入拒绝最终文件符号链接；只读 `--check` 可跟随最终符号链接，但仍要求普通文件。
+- 已存在文件必须含 htop 特征键，避免把任意文件追加成配置。
+- 默认文件缺失但 `~/.htoprc` 存在时要求先迁移，不猜测实际生效文件。
 
 ## 为什么必须关闭 htop
 
-htop man 页明确说明：用户配置默认是 `~/.config/htop/htoprc`，htop 在 clean exit 时会用界面内 Setup 配置覆盖该文件。脚本因此在 `--apply` 前扫描 `/proc`，只检测与脚本有效 UID 相同且 `comm` 精确为 `htop` 的进程。
+htop 在 clean exit 时会用界面内 Setup 配置覆盖用户 htoprc。脚本因此在 `--apply` 前扫描 `/proc`，只检测目标 UID 且 `comm` 精确为 `htop` 的进程；非 UTF-8 或相似进程名不匹配。
 
 检测到实例时返回 1，列出 PID，不创建目录、备份或新配置，也不发送信号。其他用户的 htop 不会被本工具终止或修改。检查结束到写入之间仍存在用户手动启动 htop 的竞态，因此调用方应在本轮应用期间保持 htop 关闭。
 
@@ -26,10 +39,10 @@ htop man 页明确说明：用户配置默认是 `~/.config/htop/htoprc`，htop 
 ## 写入、备份与恢复
 
 1. 对已存在普通文件先在同目录创建随机后缀的 `htoprc.kpbot-backup-*`，内容与原文件逐字节一致。
-2. 新文件先写同目录临时文件，flush／fsync 后用 `os.replace` 原子替换目标。
-3. 已有文件保留 mode；root 在明确指定他人文件时还保留 UID/GID。新文件使用 0600。脚本不删除旧备份。
-4. 写入后重新读取并核对每个管理键只有一个精确值；失败返回 1，不输出 updated 成功结论。
-5. 符号链接、目录和其他非普通文件一律拒绝，避免越界覆盖。
+2. 新文件先写同目录临时文件，flush／fsync 后用 `os.replace` 原子替换目标；中断或异常清理本次临时文件。
+3. 已有文件保留 mode，新文件使用 0600。脚本不删除旧备份。
+4. 替换前核对原文件 dev/inode；若读取后目标已被替换，则拒绝覆盖。
+5. 写入后重新读取并核对八个管理键各只有一个精确值，且全部位于最后一个 `header_layout` 之后；失败返回 1，不输出 updated 成功结论。
 
 需要恢复时，先关闭 htop，再把输出的备份逐字节复制回目标路径。例如：
 
@@ -44,12 +57,13 @@ cp -- /实际路径/htoprc.kpbot-backup-随机后缀 /实际路径/htoprc
 | 状态／退出码 | 含义 | 写入副作用 |
 |---|---|---|
 | `would_change`，0 | 默认预览，有差异 | 无 |
-| `unchanged`，0 | 四键已精确匹配 | 无，不创建备份 |
+| `unchanged`，0 | 八键及顺序已精确匹配 | 无，不创建备份 |
 | `updated`，0 | 原子写入及回读校验通过 | 有备份（原文件存在时） |
 | `ok`，0 | `--check` 文本检查通过 | 无 |
-| `noncompliant`，1 | 文件缺失、键缺失、值错误或重复 | 无 |
+| `noncompliant`，1 | 文件缺失、键缺失、值错误、重复或布局不支持 | 无 |
 | 1 | htop 运行、路径不安全、权限、I/O 或回读失败 | 阻断时无；写入后失败保留备份 |
 | 2 | 参数错误 | 无 |
+| 130 | 用户中断 | 本次临时文件已清理 |
 
 ## 视觉验收边界
 
@@ -58,7 +72,7 @@ cp -- /实际路径/htoprc.kpbot-backup-随机后缀 /实际路径/htoprc
 - 目标 htop 构建是否识别 LeftCPUs4／RightCPUs4；不要为旧版本自动改写其他键。
 - 是否使用 `htop --no-meters` 隐藏了整个表头。
 - 终端宽高是否足以显示全部 CPU；必要时放大终端或降低字体。
-- `show_cpu_usage` 控制数值使用率的显示。本工具按用户要求不修改该键；若只有条形图而没有数值，应在 htop Setup 中另行核对。
+- `show_cpu_usage` 控制数值使用率的显示。本工具不修改该键；若只有条形图而没有数值，应在 htop Setup 中另行核对。
 - 离线 CPU 可能显示 offline／absent；不能把它当成脚本漏配。
 
 ## tier-A 与 tier-B

@@ -1,6 +1,6 @@
 ---
 name: kptools-htop-all-cpu-meters
-description: 当需要用 htop 查看所有逻辑 CPU 的实时使用率，并要把 ~/.config/htop/htoprc 的左右 CPU 仪表改为 LeftCPUs4/RightCPUs4 时使用。默认预览四个指定配置项，获写入授权后备份、原子更新并回读校验；保留其他配置，检测运行中的 htop，不安装软件、不杀进程，也不把文本校验冒充 TUI 实测。
+description: 当需要用 htop 查看所有逻辑 CPU 的实时使用率，并要把用户 htoprc 的左右 CPU 仪表改为 LeftCPUs4/RightCPUs4 时使用。默认预览八个新旧兼容配置项，获写入授权后备份、原子更新并回读校验；保留其他配置，检测运行中的 htop，不安装软件、不杀进程，也不把文本校验冒充 TUI 实测。
 license: MulanPSL-2.0
 metadata:
   compatibility: Linux；Python 3.8+；目标 htop 版本需识别 LeftCPUs4/RightCPUs4；无需 sudo
@@ -14,13 +14,15 @@ metadata:
 
 ## 职责与安全边界
 
-将用户指定的四个 htop 配置项设为 LeftCPUs4／RightCPUs4 的多列 CPU 仪表，用于观察每个逻辑 CPU 的实时使用情况。只管理这四个键，保留其他 htop 设置、旧版键和注释。
+将用户 htoprc 的左右 CPU 仪表设为 LeftCPUs4／RightCPUs4 多列布局，用于观察每个逻辑 CPU 的实时使用情况。脚本管理四个 `column_*` 键，并同步四个旧版 `left/right_*` 键，避免仍读取旧键的 htop 继续使用旧布局。八个键统一折叠并放在最后一个 `header_layout` 之后；其他 htop 设置、注释和无关字节保留。
 
-默认只预览，不修改文件。只有用户在本轮明确授权修改目标配置时才使用 `--apply`。脚本不安装 htop、不使用 sudo、不启动或终止 htop，也不修改 `/etc/htoprc`。htop 正常退出时会重写配置，因此应用前必须关闭当前用户的所有 htop；脚本检测到同名同 UID 进程时会拒绝写入，而不是替用户 kill。
+默认只预览，不修改文件。只有用户在本轮明确授权修改目标配置时才使用 `--apply`。脚本不安装 htop、不使用 sudo、不启动或终止 htop，也不修改系统配置。拒绝 root／sudo、系统路径、非 `htoprc` basename、父目录符号链接、非普通文件和不含 htop 特征键的已有文件。单栏 `header_layout=0` 或 `one_100` 需先由用户改为双栏，本工具不擅自改变布局。
+
+htop 正常退出时会重写配置，因此应用前必须关闭当前用户的所有 htop；脚本检测到同名同 UID 进程时会拒绝写入，而不是替用户 kill。只读 `--check` 允许跟随最终 `htoprc` 符号链接，预览和写入仍拒绝。
 
 ## 用法
 
-在本 skill 根目录执行。默认目标是当前用户的 `~/.config/htop/htoprc`，不要使用 sudo。
+在本 skill 根目录执行。默认目标是 `$XDG_CONFIG_HOME/htop/htoprc`；未设置该变量时使用 `~/.config/htop/htoprc`。不要使用 sudo。若默认文件不存在但 `~/.htoprc` 存在，先用 htop 迁移实际生效配置，避免选错目标。
 
 先预览差异：
 
@@ -35,18 +37,22 @@ python3 scripts/configure_htop_cpu_meters.py --apply
 python3 scripts/configure_htop_cpu_meters.py --check
 ```
 
-使用 `$HTOPRC` 自定义配置位置或需要在隔离路径验收时，显式传入 `--config /实际路径/htoprc`。不要从 `$HTOPRC` 隐式猜测目标。
+需要在隔离路径验收时，显式传入 `--config /实际路径/htoprc`。不要从 `$HTOPRC` 隐式猜测目标。
 
-应用只修改以下值，不额外修改 `show_cpu_usage` 等设置：
+应用只同步以下八个值，不额外修改 `show_cpu_usage`、`header_layout` 等设置：
 
 ```ini
 column_meters_0=LeftCPUs4 CPU Memory Swap
 column_meter_modes_0=1 1 1 1
 column_meters_1=RightCPUs4 Tasks LoadAverage Uptime
 column_meter_modes_1=1 2 2 2
+left_meters=LeftCPUs4 CPU Memory Swap
+left_meter_modes=1 1 1 1
+right_meters=RightCPUs4 Tasks LoadAverage Uptime
+right_meter_modes=1 2 2 2
 ```
 
-已有文件在写入前生成同目录备份；重复运行且配置已符合要求时不写入，也不新增备份。新文件权限为 0600，已有文件权限保持不变。写入使用同目录临时文件和原子替换，随后重新读取并精确核对四个键。备份保留与恢复方法、失败语义见 [output-contract.md](references/output-contract.md)。
+已有文件在写入前生成同目录备份；重复运行且配置已符合要求时不写入，也不新增备份。新文件权限为 0600，已有文件权限保持不变。写入使用同目录临时文件和原子替换，替换前核对原文件 dev/inode，随后重新读取并精确核对八个键及顺序。备份保留与恢复方法、失败语义见 [output-contract.md](references/output-contract.md)。
 
 ## 结果判读
 
@@ -56,7 +62,7 @@ column_meter_modes_1=1 2 2 2
 - `--check` 的 `ok` 只表示文本配置精确匹配，不证明当前 htop 进程已加载，也不证明终端能完整显示所有核。
 - 重新打开 htop 后，核对左右表头合计覆盖预期逻辑 CPU，并观察百分比随负载变化。终端过小、`--no-meters`、离线 CPU 或旧版 htop 不支持这些 meter 时，不得声称视觉验收通过。
 
-退出码：`0=预览／更新／符合检查成功`，`1=配置不符合、运行中 htop 阻断、权限或 I/O／回读校验失败`，`2=参数错误`。
+退出码：`0=预览／更新／符合检查成功`，`1=配置不符合、运行中 htop 阻断、权限或 I/O／回读校验失败`，`2=参数错误`，`130=用户中断`。
 
 ## 契约回归
 
@@ -64,4 +70,4 @@ column_meter_modes_1=1 2 2 2
 python3 tests/test_contract.py
 ```
 
-tier-A 使用临时 htoprc 和合成 procfs，覆盖预览零写入、精确四值、无关字节保留、重复键、CRLF、无末尾换行、非 UTF-8 无关字节、缺失文件、权限保留、幂等、备份、符号链接拒绝、htop 运行阻断和检查失败。本契约未在真实交互式 htop TUI 上验收；现场应用后仍需按 [output-contract.md](references/output-contract.md) 做 tier-B。
+tier-A 使用临时 htoprc、合成 procfs 和一个受控真实子进程，覆盖预览零写入、精确八值、旧键同步、无关字节保留、重复键与 header 顺序、CRLF、非 UTF-8、缺失文件、权限、幂等、备份、root／路径／符号链接拒绝、htop 运行阻断、中断清理和替换竞态。本契约未在真实交互式 htop TUI 上验收；现场应用后仍需按 [output-contract.md](references/output-contract.md) 做 tier-B。

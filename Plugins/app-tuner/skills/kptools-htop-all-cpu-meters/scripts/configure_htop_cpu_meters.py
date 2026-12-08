@@ -15,10 +15,17 @@ MANAGED_SETTINGS = (
     ("column_meter_modes_0", "1 1 1 1"),
     ("column_meters_1", "RightCPUs4 Tasks LoadAverage Uptime"),
     ("column_meter_modes_1", "1 2 2 2"),
+    ("left_meters", "LeftCPUs4 CPU Memory Swap"),
+    ("left_meter_modes", "1 1 1 1"),
+    ("right_meters", "RightCPUs4 Tasks LoadAverage Uptime"),
+    ("right_meter_modes", "1 2 2 2"),
 )
 MANAGED_KEYS = frozenset(key for key, _ in MANAGED_SETTINGS)
 EXPECTED = dict(MANAGED_SETTINGS)
 DEFAULT_CONFIG = "~/.config/htop/htoprc"
+SYSTEM_PREFIXES = ("/etc", "/usr", "/bin", "/sbin", "/boot", "/proc", "/sys", "/dev")
+HTOP_FEATURE_KEYS = ("fields=", "sort_key=", "column_meters_", "left_meters=", "right_meters=",
+                     "header_layout=", "show_cpu_usage=", "color_scheme=", "htop_version=")
 
 
 class ConfigError(Exception):
@@ -42,12 +49,9 @@ def managed_key(line):
 
 
 def line_ending(line):
-    if line.endswith("\r\n"):
-        return "\r\n"
-    if line.endswith("\n"):
-        return "\n"
-    if line.endswith("\r"):
-        return "\r"
+    if line.endswith("\r\n"): return "\r\n"
+    if line.endswith("\n"): return "\n"
+    if line.endswith("\r"): return "\r"
     return ""
 
 
@@ -56,28 +60,28 @@ def preferred_newline(text):
 
 
 def render_config(original):
-    """Change only managed keys, collapse duplicates, and append missing keys."""
-    output = []
-    seen = set()
+    """Collapse all eight keys and place them after the last header_layout."""
+    unmanaged = []
+    first_managed_unmanaged_index = None
     for line in original.splitlines(keepends=True):
-        key = managed_key(line)
-        if key is None:
-            output.append(line)
+        if managed_key(line) is not None:
+            if first_managed_unmanaged_index is None:
+                first_managed_unmanaged_index = len(unmanaged)
             continue
-        if key in seen:
-            continue
-        output.append(key + "=" + EXPECTED[key] + line_ending(line))
-        seen.add(key)
-
-    missing = [key for key, _ in MANAGED_SETTINGS if key not in seen]
-    if missing:
-        if output and not output[-1].endswith(("\n", "\r")):
-            output[-1] += preferred_newline(original)
-        newline = preferred_newline(original)
-        for key, _ in MANAGED_SETTINGS:
-            if key in missing:
-                output.append(key + "=" + EXPECTED[key] + newline)
-    return "".join(output)
+        unmanaged.append(line)
+    if unmanaged and not unmanaged[-1].endswith(("\n", "\r")):
+        unmanaged[-1] += preferred_newline(original)
+    newline = preferred_newline(original)
+    block = [key + "=" + EXPECTED[key] + newline for key, _ in MANAGED_SETTINGS]
+    header_indexes = [index for index, line in enumerate(unmanaged)
+                      if line.lstrip().startswith("header_layout=")]
+    if header_indexes:
+        insert_at = header_indexes[-1] + 1
+    elif first_managed_unmanaged_index is not None:
+        insert_at = min(first_managed_unmanaged_index, len(unmanaged))
+    else:
+        insert_at = len(unmanaged)
+    return "".join(unmanaged[:insert_at] + block + unmanaged[insert_at:])
 
 
 def managed_values(text):
@@ -89,32 +93,83 @@ def managed_values(text):
     return found
 
 
+def layout_errors(text):
+    errors = []
+    for line in text.splitlines():
+        if line.startswith("header_layout="):
+            value = line.split("=", 1)[1].strip()
+            if value in ("0", "one_100"):
+                errors.append("header_layout 为单栏；请先改为 two_50_50 等双栏布局")
+    return errors
+
+
 def compliance_errors(text):
     found = managed_values(text)
-    errors = []
+    errors = list(layout_errors(text))
     for key, expected in MANAGED_SETTINGS:
         values = found[key]
         if values != [expected]:
             current = values[0] if len(values) == 1 else repr(values)
             errors.append("{}: current={!r}, expected={!r}".format(key, current, expected))
+    lines = text.splitlines()
+    header = [index for index, line in enumerate(lines) if line.startswith("header_layout=")]
+    managed = [index for index, line in enumerate(lines) if managed_key(line) is not None]
+    if header and managed and min(managed) < max(header):
+        errors.append("八个管理键必须全部位于最后一个 header_layout 之后")
     return errors
 
 
-def read_config(path):
+def validate_path(path):
+    if path.name != "htoprc":
+        raise ConfigError("目标 basename 必须是 htoprc，拒绝写入其他配置文件")
+    absolute = Path(os.path.abspath(str(path)))
+    if any(absolute == Path(prefix) or str(absolute).startswith(prefix + "/") for prefix in SYSTEM_PREFIXES):
+        raise ConfigError("拒绝修改系统路径下的配置：{}".format(absolute))
+    current = Path(absolute.anchor)
+    for component in absolute.parts[1:-1]:
+        current = current / component
+        try:
+            metadata = current.lstat()
+        except FileNotFoundError:
+            break
+        if stat.S_ISLNK(metadata.st_mode):
+            raise ConfigError("拒绝跟随父目录符号链接：{}".format(current))
+    return absolute
+
+
+def read_config(path, for_write=True):
+    path = validate_path(path)
+    if not for_write and path.is_symlink():
+        # Only --check follows the final dotfiles symlink; parent symlinks stay forbidden.
+        metadata = path.stat()
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ConfigError("配置路径不是普通文件：{}".format(path))
+        return decode(path.read_bytes()), metadata
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
     try:
-        metadata = path.lstat()
+        descriptor = os.open(str(path), flags)
     except FileNotFoundError:
         return "", None
-    if stat.S_ISLNK(metadata.st_mode):
-        raise ConfigError("拒绝写入符号链接配置：{}".format(path))
-    if not stat.S_ISREG(metadata.st_mode):
-        raise ConfigError("配置路径不是普通文件：{}".format(path))
-    data = path.read_bytes()
+    except OSError as error:
+        if path.is_symlink():
+            raise ConfigError("拒绝写入符号链接配置：{}".format(path)) from error
+        raise
+    try:
+        metadata = os.fstat(descriptor)
+        if not stat.S_ISREG(metadata.st_mode):
+            raise ConfigError("配置路径不是普通文件：{}".format(path))
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = None
+            data = stream.read()
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
     return decode(data), metadata
 
 
-def running_htop_pids(proc_root=Path("/proc")):
-    """Return same-euid htop processes; never signal or terminate them."""
+def running_htop_pids(proc_root=Path("/proc"), uid=None):
+    """Return exact htop processes for the target uid; never signal them."""
+    uid = os.geteuid() if uid is None else uid
     try:
         entries = list(proc_root.iterdir())
     except OSError as error:
@@ -124,11 +179,11 @@ def running_htop_pids(proc_root=Path("/proc")):
         if not re.fullmatch(r"[0-9]+", entry.name):
             continue
         try:
-            if entry.stat().st_uid != os.geteuid():
+            if entry.stat().st_uid != uid:
                 continue
-            if (entry / "comm").read_text(encoding="utf-8").strip() == "htop":
+            if (entry / "comm").read_bytes().strip() == b"htop":
                 pids.append(int(entry.name))
-        except (FileNotFoundError, PermissionError, ProcessLookupError):
+        except (FileNotFoundError, PermissionError, ProcessLookupError, OSError):
             continue
     return sorted(pids)
 
@@ -149,36 +204,28 @@ def write_temporary(directory, prefix, data, mode, metadata=None):
         os.chmod(path, mode)
         set_owner(path, metadata)
         return path
-    except Exception:
+    except BaseException:
         path.unlink(missing_ok=True)
         raise
 
 
 def apply_config(path, original, updated, metadata):
+    validate_path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    validate_path(path)
     if not path.parent.is_dir():
         raise ConfigError("配置父路径不是目录：{}".format(path.parent))
-
     backup = None
     mode = stat.S_IMODE(metadata.st_mode) if metadata is not None else 0o600
     if metadata is not None:
-        backup = write_temporary(
-            path.parent,
-            path.name + ".kpbot-backup-",
-            encode(original),
-            mode,
-            metadata,
-        )
-    temporary = write_temporary(
-        path.parent,
-        "." + path.name + ".kpbot-new-",
-        encode(updated),
-        mode,
-        metadata,
-    )
+        current = path.lstat()
+        if (current.st_dev, current.st_ino) != (metadata.st_dev, metadata.st_ino):
+            raise ConfigError("配置在读取后已变化，拒绝覆盖")
+        backup = write_temporary(path.parent, path.name + ".kpbot-backup-", encode(original), mode, metadata)
+    temporary = write_temporary(path.parent, "." + path.name + ".kpbot-new-", encode(updated), mode, metadata)
     try:
         os.replace(temporary, path)
-    except Exception:
+    except BaseException:
         temporary.unlink(missing_ok=True)
         raise
     return backup
@@ -188,34 +235,35 @@ def printable(text):
     return text.encode("utf-8", errors="backslashreplace").decode("utf-8")
 
 
+def default_config_path():
+    base = os.environ.get("XDG_CONFIG_HOME")
+    return Path(base).expanduser() / "htop" / "htoprc" if base else Path(DEFAULT_CONFIG).expanduser()
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Preview or apply the four htop column meter settings; no sudo required.",
+        description="Preview or apply htop CPU meter settings; no sudo required.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=(
-            "Managed settings:\n"
-            "  column_meters_0=LeftCPUs4 CPU Memory Swap\n"
-            "  column_meter_modes_0=1 1 1 1\n"
-            "  column_meters_1=RightCPUs4 Tasks LoadAverage Uptime\n"
-            "  column_meter_modes_1=1 2 2 2\n\n"
-            "Exit codes:\n"
-            "  0: ok, unchanged, would_change, or updated\n"
-            "  1: noncompliance, running htop, unsafe path, I/O, or verification failure\n"
-            "  2: invalid arguments"
-        ),
+        epilog="Managed columns: LeftCPUs4 / RightCPUs4. Default: ~/.config/htop/htoprc or $XDG_CONFIG_HOME/htop/htoprc.\nExit codes:\n  0: ok/unchanged/would_change/updated\n  1: noncompliance or safety failure\n  2: invalid arguments\n  130: interrupted",
     )
-    parser.add_argument("--config", default=DEFAULT_CONFIG, help="target htoprc (default: %(default)s)")
+    parser.add_argument("--config", help="target htoprc (default: XDG path or ~/.config/htop/htoprc)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--apply", action="store_true", help="atomically update and verify; create a backup first")
-    mode.add_argument("--check", action="store_true", help="read-only exact compliance check; noncompliance returns 1")
+    mode.add_argument("--check", action="store_true", help="read-only compliance check; final symlink may be followed")
     return parser
 
 
 def main(argv=None):
     arguments = build_parser().parse_args(argv)
-    path = Path(arguments.config).expanduser()
+    path = Path(arguments.config).expanduser() if arguments.config else default_config_path()
     try:
-        original, metadata = read_config(path)
+        if os.geteuid() == 0:
+            raise ConfigError("拒绝以 root/sudo 运行；请由目标配置所属的非特权用户执行")
+        original, metadata = read_config(path, for_write=not arguments.check)
+        if metadata is not None and original and not any(key in original for key in HTOP_FEATURE_KEYS):
+            raise ConfigError("现有文件不含 htop 特征键，拒绝追加配置")
+        if arguments.config is None and metadata is None and Path("~/.htoprc").expanduser().exists():
+            raise ConfigError("默认 htoprc 不存在但 ~/.htoprc 存在；请先用 htop 迁移实际生效配置")
         errors = compliance_errors(original)
         if arguments.check:
             if metadata is None:
@@ -223,52 +271,36 @@ def main(argv=None):
                 return 1
             if errors:
                 print("状态：noncompliant\n目标：{}".format(path), file=sys.stderr)
-                for error in errors:
-                    print(printable(error), file=sys.stderr)
+                for error in errors: print(printable(error), file=sys.stderr)
                 return 1
-            print("状态：ok\n目标：{}\n四个 htop 配置项均精确符合要求。".format(path))
+            print("状态：ok\n目标：{}\n八个 htop 配置项及字段顺序均符合要求。".format(path))
             return 0
-
+        if layout_errors(original):
+            raise ConfigError("；".join(layout_errors(original)))
         updated = render_config(original)
         if updated == original:
-            print("状态：unchanged\n目标：{}\n四个配置项已符合要求；未写入，未创建备份。".format(path))
+            print("状态：unchanged\n目标：{}\n八个配置项及字段顺序已符合要求；未写入，未创建备份。".format(path))
             return 0
-
         if not arguments.apply:
-            diff = "".join(difflib.unified_diff(
-                original.splitlines(keepends=True),
-                updated.splitlines(keepends=True),
-                fromfile=str(path),
-                tofile=str(path) + " (proposed)",
-            ))
+            diff = "".join(difflib.unified_diff(original.splitlines(keepends=True), updated.splitlines(keepends=True), fromfile=str(path), tofile=str(path) + " (proposed)"))
             print("状态：would_change\n目标：{}\n未写入任何文件。".format(path))
-            if diff:
-                print(printable(diff), end="" if diff.endswith("\n") else "\n")
+            if diff: print(printable(diff), end="" if diff.endswith("\n") else "\n")
             print("如需应用，请先正常关闭当前用户的 htop，再使用 --apply。")
             return 0
-
-        pids = running_htop_pids()
+        pids = running_htop_pids(uid=metadata.st_uid if metadata is not None else None)
         if pids:
-            raise ConfigError(
-                "检测到当前用户的 htop 正在运行（PID：{}）。htop 正常退出时会重写 htoprc；"
-                "请先正常关闭这些实例，再重新执行 --apply。未写入任何文件。".format(
-                    ", ".join(map(str, pids))
-                )
-            )
+            raise ConfigError("检测到当前用户的 htop 正在运行（PID：{}）。请先正常关闭这些实例，再重新执行 --apply。未写入任何文件。".format(", ".join(map(str, pids))))
         backup = apply_config(path, original, updated, metadata)
         verified, _ = read_config(path)
         verification_errors = compliance_errors(verified)
         if verification_errors:
-            raise ConfigError(
-                "写入后校验失败：{}。原文件备份为：{}".format(
-                    "; ".join(verification_errors), backup or "无"
-                )
-            )
-        print("状态：updated\n目标：{}\n备份：{}\n四个配置项已写入并通过回读校验。".format(
-            path, backup if backup is not None else "无（原文件不存在）"
-        ))
+            raise ConfigError("写入后校验失败：{}。原文件备份为：{}".format("; ".join(verification_errors), backup or "无"))
+        print("状态：updated\n目标：{}\n备份：{}\n八个配置项已写入并通过回读校验。".format(path, backup if backup is not None else "无（原文件不存在）"))
         print("请重新启动 htop，并在足够大的终端中核对各逻辑 CPU 的仪表和百分比。")
         return 0
+    except KeyboardInterrupt:
+        print("错误：用户中断，临时文件已清理。", file=sys.stderr)
+        return 130
     except (ConfigError, OSError, UnicodeError) as error:
         print("错误：{}".format(printable(str(error))), file=sys.stderr)
         return 1

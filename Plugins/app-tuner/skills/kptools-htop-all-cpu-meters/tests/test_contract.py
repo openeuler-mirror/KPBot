@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Offline contract for the htop CPU meter configuration tool.
+"""Offline contract for safe htop all-CPU meter configuration.
 
-No test reads or writes the caller's real htoprc. Process detection is tested
-against a synthetic procfs, and normal CLI invocations mock only the htop PID
-query so the result never depends on an interactive htop running on the host.
+Tests use only temporary configuration files and controlled processes.  The
+production CLI has no root, path, or process-detection bypass; test patches are
+limited to this process and never relax the production implementation.
 """
 
 import contextlib
@@ -15,6 +15,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -24,15 +25,18 @@ FIXTURES = ROOT / "tests" / "fixtures"
 SPEC = importlib.util.spec_from_file_location("htop_cpu_meters_contract", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
-RESULTS = Path(__file__).resolve().parents[1] / "cases" / "contract" / "results"
-RESULTS.mkdir(parents=True, exist_ok=True)
+RESULTS = ROOT / "cases" / "contract" / "results"
 
 
-def invoke(config, *arguments, htop_pids=()):
+def invoke(config, *arguments, htop_pids=(), euid=1000):
     command = ["--config", str(config), *arguments]
     stdout = io.StringIO()
     stderr = io.StringIO()
-    with mock.patch.object(MODULE, "running_htop_pids", return_value=list(htop_pids)):
+    with contextlib.ExitStack() as stack:
+        stack.enter_context(mock.patch.object(MODULE.os, "geteuid", return_value=euid))
+        if htop_pids is not None:
+            stack.enter_context(mock.patch.object(
+                MODULE, "running_htop_pids", return_value=list(htop_pids)))
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             try:
                 returncode = MODULE.main(command)
@@ -62,15 +66,19 @@ class HtopCpuMetersContract(unittest.TestCase):
     def backups(self):
         return sorted(self.directory.glob("htoprc.kpbot-backup-*"))
 
-    def test_01_fixed_values_and_meter_mode_arity(self):
+    def test_01_fixed_eight_values_and_meter_mode_arity(self):
         expected = (
             ("column_meters_0", "LeftCPUs4 CPU Memory Swap"),
             ("column_meter_modes_0", "1 1 1 1"),
             ("column_meters_1", "RightCPUs4 Tasks LoadAverage Uptime"),
             ("column_meter_modes_1", "1 2 2 2"),
+            ("left_meters", "LeftCPUs4 CPU Memory Swap"),
+            ("left_meter_modes", "1 1 1 1"),
+            ("right_meters", "RightCPUs4 Tasks LoadAverage Uptime"),
+            ("right_meter_modes", "1 2 2 2"),
         )
         self.assertEqual(MODULE.MANAGED_SETTINGS, expected)
-        for meters_index, modes_index in ((0, 1), (2, 3)):
+        for meters_index, modes_index in ((0, 1), (2, 3), (4, 5), (6, 7)):
             meters = MODULE.MANAGED_SETTINGS[meters_index][1].split()
             modes = MODULE.MANAGED_SETTINGS[modes_index][1].split()
             self.assertEqual(len(meters), 4)
@@ -86,6 +94,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual((code, error), (0, ""))
         self.assertIn("状态：would_change", output)
         self.assertIn("column_meters_0=LeftCPUs4 CPU Memory Swap", output)
+        self.assertIn("left_meters=LeftCPUs4 CPU Memory Swap", output)
         self.assertIn("未写入任何文件", output)
         self.assertEqual(self.config.read_bytes(), before)
         self.assertEqual(self.config.stat().st_mtime_ns, metadata_before.st_mtime_ns)
@@ -99,10 +108,12 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual((code, error), (0, ""))
         self.assertIn("状态：updated", output)
         self.assertIn("通过回读校验", output)
-        self.assertEqual(MODULE.compliance_errors(MODULE.decode(self.config.read_bytes())), [])
-        self.assertIn(b"show_cpu_usage=0\n", self.config.read_bytes())
-        self.assertIn(b"left_meters=LeftCPUs Memory Swap\n", self.config.read_bytes())
-        self.assertEqual(unmanaged_lines(self.config.read_bytes()), unmanaged_lines(before))
+        text = MODULE.decode(self.config.read_bytes())
+        self.assertEqual(MODULE.compliance_errors(text), [])
+        self.assertIn("show_cpu_usage=0\n", text)
+        self.assertEqual(MODULE.managed_values(text)["left_meters"],
+                         ["LeftCPUs4 CPU Memory Swap"])
+        self.assertEqual(unmanaged_lines(text), unmanaged_lines(before))
         self.assertFalse(list(self.directory.glob(".htoprc.kpbot-new-*")))
 
     def test_04_backup_is_byte_exact_and_original_mode_is_preserved(self):
@@ -155,7 +166,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual((code, error), (0, ""))
         self.assertIn("状态：ok", output)
 
-    def test_08_duplicate_keys_collapse_but_comments_and_legacy_keys_survive(self):
+    def test_08_duplicate_keys_collapse_but_comments_and_unmanaged_lines_survive(self):
         self.use_fixture("htoprc-duplicates.txt")
         code, output, error = invoke(self.config, "--apply")
         self.assertEqual((code, error), (0, ""))
@@ -164,7 +175,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         for key, value in MODULE.MANAGED_SETTINGS:
             self.assertEqual(values[key], [value])
         self.assertEqual(text.count("# column_meters_0=ThisCommentMustStay"), 1)
-        self.assertIn("left_meters=LegacyLeft Memory\n", text)
+        self.assertNotIn("left_meters=LegacyLeft Memory\n", text)
         self.assertIn("fields=0 1 2\n", text)
 
     def test_09_check_rejects_wrong_values_without_modifying_file(self):
@@ -192,16 +203,17 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertIn("配置文件不存在", error)
         self.assertFalse(missing.parent.exists())
 
-    def test_11_symlink_is_rejected_without_touching_target(self):
+    def test_11_final_symlink_apply_is_rejected_without_touching_target(self):
         target = self.root / "target-sentinel"
-        target.write_bytes(b"do-not-touch\n")
+        target.write_bytes(b"fields=0 1\n")
         self.config.symlink_to(target)
+        before = target.read_bytes()
         code, output, error = invoke(self.config, "--apply")
         self.assertEqual(code, 1)
         self.assertEqual(output, "")
         self.assertIn("符号链接", error)
         self.assertTrue(self.config.is_symlink())
-        self.assertEqual(target.read_bytes(), b"do-not-touch\n")
+        self.assertEqual(target.read_bytes(), before)
         self.assertEqual(self.backups(), [])
 
     def test_12_non_regular_path_is_rejected(self):
@@ -213,19 +225,36 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertTrue(self.config.is_dir())
         self.assertEqual(self.backups(), [])
 
-    def test_13_running_same_uid_htop_blocks_apply_without_signals(self):
+    def test_13_real_running_htop_blocks_apply_without_signals(self):
         self.use_fixture("htoprc-existing.txt")
         before = self.config.read_bytes()
-        with mock.patch("os.kill") as kill:
-            code, output, error = invoke(self.config, "--apply", htop_pids=(123, 456))
-        self.assertEqual(code, 1)
-        self.assertEqual(output, "")
-        self.assertIn("检测到当前用户的 htop 正在运行", error)
-        self.assertIn("123, 456", error)
-        self.assertIn("未写入任何文件", error)
-        kill.assert_not_called()
-        self.assertEqual(self.config.read_bytes(), before)
-        self.assertEqual(self.backups(), [])
+        child_code = (
+            "import ctypes,time;"
+            "ctypes.CDLL(None).prctl(15,b'htop',0,0,0);time.sleep(30)"
+        )
+        process = subprocess.Popen([sys.executable, "-c", child_code])
+        self.addCleanup(process.wait)
+        self.addCleanup(process.kill)
+        try:
+            deadline = time.monotonic() + 5
+            comm = Path("/proc") / str(process.pid) / "comm"
+            while time.monotonic() < deadline and comm.read_bytes().strip() != b"htop":
+                time.sleep(0.01)
+            self.assertEqual(comm.read_bytes().strip(), b"htop")
+            with mock.patch("os.kill") as kill:
+                code, output, error = invoke(self.config, "--apply", htop_pids=None)
+            self.assertEqual(code, 1)
+            self.assertEqual(output, "")
+            self.assertIn("检测到当前用户的 htop 正在运行", error)
+            self.assertIn(str(process.pid), error)
+            self.assertIn("未写入任何文件", error)
+            kill.assert_not_called()
+            self.assertEqual(process.poll(), None)
+            self.assertEqual(self.config.read_bytes(), before)
+            self.assertEqual(self.backups(), [])
+        finally:
+            process.kill()
+            process.wait(timeout=5)
 
     def test_14_synthetic_procfs_only_matches_exact_htop_comm(self):
         proc = self.root / "proc"
@@ -237,7 +266,8 @@ class HtopCpuMetersContract(unittest.TestCase):
         (proc / "self").mkdir()
         (proc / "self" / "comm").write_text("htop\n", encoding="utf-8")
         (proc / "105").mkdir()
-        self.assertEqual(MODULE.running_htop_pids(proc), [101, 104])
+        uid = (proc / "101").stat().st_uid
+        self.assertEqual(MODULE.running_htop_pids(proc, uid=uid), [101, 104])
 
     def test_15_crlf_style_is_preserved_for_changed_and_appended_lines(self):
         self.config.write_bytes(
@@ -247,9 +277,8 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual((code, error), (0, ""))
         data = self.config.read_bytes()
         self.assertTrue(data.startswith(b"fields=0 1\r\ncolumn_meters_0=LeftCPUs4 CPU Memory Swap\r\n"))
-        self.assertTrue(data.endswith(b"column_meter_modes_1=1 2 2 2\r\n"))
+        self.assertIn(b"right_meter_modes=1 2 2 2\r\ncolor_scheme=5\r\n", data)
         self.assertNotIn(b"\n", data.replace(b"\r\n", b""))
-        self.assertIn(b"color_scheme=5\r\n", data)
 
     def test_16_no_final_newline_never_glues_an_appended_key(self):
         self.config.write_bytes(b"fields=0 1 2")
@@ -279,25 +308,181 @@ class HtopCpuMetersContract(unittest.TestCase):
     def test_19_real_cli_help_documents_modes_scopes_and_exit_codes(self):
         result = subprocess.run(
             [sys.executable, str(SCRIPT), "--help"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            timeout=30,
-            check=False,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, timeout=30, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         for phrase in ("LeftCPUs4", "RightCPUs4", "--apply", "--check",
-                       "Exit codes:", "0:", "1:", "2:", "~/.config/htop/htoprc"):
+                       "Exit codes:", "0:", "1:", "2:", "130:",
+                       "~/.config/htop/htoprc", "XDG_CONFIG_HOME"):
             self.assertIn(phrase, result.stdout)
+
+    def test_20_root_execution_is_rejected_before_read_or_write(self):
+        self.use_fixture("htoprc-existing.txt")
+        before = self.config.read_bytes()
+        code, output, error = invoke(self.config, "--apply", euid=0)
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("拒绝以 root/sudo 运行", error)
+        self.assertEqual(self.config.read_bytes(), before)
+        self.assertEqual(self.backups(), [])
+
+    def test_21_system_configuration_path_is_rejected(self):
+        code, output, error = invoke(Path("/etc/htoprc"), "--apply")
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("拒绝修改系统路径", error)
+
+    def test_22_non_htoprc_basename_is_rejected(self):
+        target = self.directory / "other.conf"
+        target.write_text("fields=0 1\n", encoding="utf-8")
+        before = target.read_bytes()
+        code, output, error = invoke(target, "--apply")
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("basename 必须是 htoprc", error)
+        self.assertEqual(target.read_bytes(), before)
+
+    def test_23_existing_file_without_htop_feature_is_rejected(self):
+        self.config.write_text("unrelated=value\n", encoding="utf-8")
+        before = self.config.read_bytes()
+        code, output, error = invoke(self.config, "--apply")
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("不含 htop 特征键", error)
+        self.assertEqual(self.config.read_bytes(), before)
+        self.assertEqual(self.backups(), [])
+
+    def test_24_parent_symlink_is_rejected_for_check_and_apply(self):
+        real = self.root / "real"
+        real.mkdir()
+        target = real / "htoprc"
+        target.write_text(MODULE.render_config("fields=0 1\n"), encoding="utf-8")
+        linked = self.root / "linked"
+        linked.symlink_to(real, target_is_directory=True)
+        config = linked / "htoprc"
+        before = target.read_bytes()
+        for mode in ("--check", "--apply"):
+            code, output, error = invoke(config, mode)
+            self.assertEqual((code, output), (1, ""))
+            self.assertIn("父目录符号链接", error)
+        self.assertEqual(target.read_bytes(), before)
+
+    def test_25_read_only_check_may_follow_final_htoprc_symlink(self):
+        target = self.root / "dotfiles-htoprc"
+        target.write_text(MODULE.render_config("fields=0 1\n"), encoding="utf-8")
+        self.config.symlink_to(target)
+        before = target.read_bytes()
+        code, output, error = invoke(self.config, "--check")
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：ok", output)
+        self.assertEqual(target.read_bytes(), before)
+        code, output, error = invoke(self.config)
+        self.assertEqual(code, 1)
+        self.assertIn("符号链接", error)
+
+    def test_26_xdg_default_and_legacy_migration_guard(self):
+        xdg = self.root / "xdg"
+        home = self.root / "home"
+        home.mkdir()
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home)}):
+            self.assertEqual(MODULE.default_config_path(), xdg / "htop" / "htoprc")
+            (home / ".htoprc").write_text("fields=0 1\n", encoding="utf-8")
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.object(MODULE.os, "geteuid", return_value=1000):
+                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                    code = MODULE.main([])
+            self.assertEqual(code, 1)
+            self.assertIn("~/.htoprc", stderr.getvalue())
+            self.assertFalse(xdg.exists())
+
+    def test_27_single_column_layout_is_rejected_without_modification(self):
+        self.config.write_text(
+            "header_layout=one_100\nfields=0 1\ncolumn_meters_0=old\n",
+            encoding="utf-8",
+        )
+        before = self.config.read_bytes()
+        code, output, error = invoke(self.config, "--apply")
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("单栏", error)
+        self.assertEqual(self.config.read_bytes(), before)
+        code, output, error = invoke(self.config, "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("单栏", error)
+        self.assertEqual(self.config.read_bytes(), before)
+
+    def test_28_managed_block_moves_after_last_header_across_duplicate_headers(self):
+        original = (
+            "column_meters_0=before\nfields=0 1\nheader_layout=two_50_50\n"
+            "left_meters=between\ncolor_scheme=5\nheader_layout=three_33_33_34\n"
+            "right_meters=after\nshow_cpu_usage=1\n"
+        )
+        rendered = MODULE.render_config(original)
+        self.assertEqual(MODULE.compliance_errors(rendered), [])
+        lines = rendered.splitlines()
+        last_header = max(i for i, line in enumerate(lines) if line.startswith("header_layout="))
+        managed = [i for i, line in enumerate(lines) if MODULE.managed_key(line)]
+        self.assertEqual(len(managed), 8)
+        self.assertTrue(all(index > last_header for index in managed))
+        self.assertEqual(unmanaged_lines(rendered), unmanaged_lines(original))
+
+    def test_29_non_utf8_process_name_is_safely_ignored(self):
+        proc = self.root / "proc"
+        valid = proc / "201"
+        invalid = proc / "202"
+        valid.mkdir(parents=True)
+        invalid.mkdir()
+        (valid / "comm").write_bytes(b"htop\n")
+        (invalid / "comm").write_bytes(b"htop\xff\n")
+        uid = valid.stat().st_uid
+        self.assertEqual(MODULE.running_htop_pids(proc, uid=uid), [201])
+
+    def test_30_keyboard_interrupt_cleans_temporary_file_and_returns_130(self):
+        with mock.patch.object(MODULE.os, "fsync", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                MODULE.write_temporary(self.directory, ".interrupted-", b"data", 0o600)
+        self.assertEqual(list(self.directory.glob(".interrupted-*")), [])
+        with mock.patch.object(MODULE, "read_config", side_effect=KeyboardInterrupt):
+            code, output, error = invoke(self.config, "--apply")
+        self.assertEqual((code, output), (130, ""))
+        self.assertIn("临时文件已清理", error)
+
+    def test_31_manifest_eval_case_and_documentation_match_eight_key_contract(self):
+        manifest = (ROOT / "skill.yaml").read_text(encoding="utf-8")
+        self.assertIn("id: kptools-htop-all-cpu-meters", manifest)
+        self.assertIn("visibility: internal", manifest)
+        self.assertIn("layer: tune", manifest)
+        queries = json.loads((ROOT / "evals" / "eval_queries.json").read_text(encoding="utf-8"))
+        positive = [item for item in queries["queries"] if item["should_trigger"]]
+        negative = [item for item in queries["queries"] if not item["should_trigger"]]
+        self.assertGreaterEqual(len(positive), 6)
+        self.assertGreaterEqual(len(negative), 4)
+        case = (ROOT / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
+        self.assertIn("expect: 32", case)
+        self.assertNotIn("requires_live_htop_tui", case)
+        for document in (ROOT / "SKILL.md", ROOT / "references" / "output-contract.md"):
+            text = document.read_text(encoding="utf-8")
+            self.assertIn("八个", text)
+            self.assertIn("left_meters", text)
+            self.assertIn("header_layout", text)
+
+    def test_32_inode_change_between_read_and_replace_is_rejected(self):
+        self.use_fixture("htoprc-existing.txt")
+        original, metadata = MODULE.read_config(self.config)
+        replacement = MODULE.render_config(original)
+        changed = self.directory / "changed"
+        changed.write_text("fields=9 9\n", encoding="utf-8")
+        os.replace(changed, self.config)
+        with self.assertRaises(MODULE.ConfigError):
+            MODULE.apply_config(self.config, original, replacement, metadata)
+        self.assertEqual(self.config.read_text(encoding="utf-8"), "fields=9 9\n")
+        self.assertEqual(self.backups(), [])
+        self.assertEqual(list(self.directory.glob(".htoprc.kpbot-new-*")), [])
 
 
 if __name__ == "__main__":
+    RESULTS.mkdir(parents=True, exist_ok=True)
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(HtopCpuMetersContract)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     report = {
         "success": result.wasSuccessful(),
-        "requires_live_htop_tui": False,
-        "uses_temporary_config_and_synthetic_procfs": True,
         "tests": result.testsRun,
         "failures": len(result.failures),
         "errors": len(result.errors),

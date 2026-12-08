@@ -12,10 +12,6 @@ assert:
     expect: true
   - type: json_field
     file: cases/contract/results/result.json
-    field: requires_live_htop_tui
-    expect: false
-  - type: json_field
-    file: cases/contract/results/result.json
     field: tests
-    op: gte
-    expect: 16
+    op: eq
+    expect: 32

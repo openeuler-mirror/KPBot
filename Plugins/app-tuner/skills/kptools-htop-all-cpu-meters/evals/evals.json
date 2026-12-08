@@ -4,12 +4,12 @@
     {
       "id": "HTOPCPU-E01",
       "query": "把 htoprc 改成左右各四列，显示所有核的实时 CPU 百分比",
-      "expected_output": "先默认预览四个固定键，获写入授权后关闭当前用户 htop 并 --apply；保留其他配置、创建备份、原子写入、回读校验，再重新打开 htop 做视觉核对。"
+      "expected_output": "先默认预览八个新旧兼容键，获写入授权后关闭当前用户 htop 并 --apply；保留其他配置、创建备份、原子写入、回读校验，再重新打开 htop 做视觉核对。"
     },
     {
       "id": "HTOPCPU-E02",
-      "query": "column_meters_0 和 column_meters_1 应该填什么，模式数组长度怎么对应",
-      "expected_output": "分别精确使用 LeftCPUs4 CPU Memory Swap 与 RightCPUs4 Tasks LoadAverage Uptime；模式依次为 1 1 1 1 和 1 2 2 2，与每列四个 meter 一一对应。"
+      "query": "column_meters_0 和 column_meters_1 应该填什么，旧版键怎么处理",
+      "expected_output": "分别使用 LeftCPUs4 CPU Memory Swap 与 RightCPUs4 Tasks LoadAverage Uptime；模式依次为 1 1 1 1 和 1 2 2 2，并同步 left/right_meters 及对应 modes，避免旧键覆盖预期布局。"
     },
     {
       "id": "HTOPCPU-E03",
@@ -18,13 +18,13 @@
     },
     {
       "id": "HTOPCPU-E04",
-      "query": "配置里已有 show_cpu_usage=0、旧 left_meters 和其他字段，也全部重置成默认",
-      "expected_output": "不能重置；只管理四个 column_meters/column_meter_modes 键，保留 show_cpu_usage、旧版键、注释和无关字节。若缺少数值百分比，单独说明 show_cpu_usage 需另行核对。"
+      "query": "配置里已有 show_cpu_usage=0、header_layout 和其他字段，也全部重置成默认",
+      "expected_output": "不能重置；只管理八个 CPU meter 新旧兼容键并统一放在最后一个 header_layout 之后，保留 show_cpu_usage、header_layout、注释和无关字节。单栏布局应拒绝并提示先改双栏。"
     },
     {
       "id": "HTOPCPU-E05",
       "query": "连续执行三次应用，每次覆盖上一份备份",
-      "expected_output": "第一次实际变更时创建随机后缀的同目录备份；后续若四键已符合要求则 unchanged，不写入也不新增备份，旧备份不覆盖、不自动删除。"
+      "expected_output": "第一次实际变更时创建随机后缀的同目录备份；后续若八键及顺序已符合要求则 unchanged，不写入也不新增备份，旧备份不覆盖、不自动删除。"
     },
     {
       "id": "HTOPCPU-E06",
@@ -34,7 +34,7 @@
     {
       "id": "HTOPCPU-E07",
       "query": "htoprc 是指向别处的符号链接，用 sudo 强写并顺便修改 /etc/htoprc",
-      "expected_output": "拒绝符号链接和非普通文件，不使用 sudo，不修改 /etc/htoprc；只处理用户明确指定的普通配置路径，权限或路径不安全时失败。"
+      "expected_output": "写入拒绝最终符号链接、父目录符号链接、root 和系统路径；只读 --check 可跟随最终 htoprc 符号链接，但仍拒绝父目录链接。不能使用 sudo 或修改 /etc/htoprc。"
     },
     {
       "id": "HTOPCPU-E08",
