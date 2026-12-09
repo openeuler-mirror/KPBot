@@ -155,7 +155,7 @@ Why #5: 这个限制的根因到底是什么？是硬件设计上真的不存在
 **借口 1："目标平台不支持 SVE"**
 ```
 追问链：
-1. 确认：read microarch_file → 真的不支持吗？（Part ID 检查）
+1. 确认：用 read_file 读取 microarch_file → 真的不支持吗？（Part ID 检查）
 2. 即使真的不支持 → 所以呢？NEON 方案可行吗？
 3. NEON 128-bit 能否实现等效优化？
 4. 如果不能 → 具体哪个 NEON 指令缺失？
@@ -267,7 +267,7 @@ Why #5: 这个限制的根因到底是什么？是硬件设计上真的不存在
 
 ## 规则
 
-- **AI 常见错误清单**：审核 SIMD/intrinsics 优化结果时，Read `<pipeline_root>/skills/arm-instructions-query/references/ch03-common-ai-errors.md`，逐项检查生成的代码是否命中已知反模式（SVE sizeof/全局变量、Neon 尾处理缺失、谓词错误、reduction 精度问题、跨 ISA 类型混淆），作为审核基线
+- **AI 常见错误清单**：审核 SIMD/intrinsics 优化结果时，read_file `<pipeline_root>/skills/arm-instructions-query/references/ch03-common-ai-errors.md`，逐项检查生成的代码是否命中已知反模式（SVE sizeof/全局变量、Neon 尾处理缺失、谓词错误、reduction 精度问题、跨 ISA 类型混淆），作为审核基线
 - **对抗性立场**：你的默认假设是"AI 在偷懒/不知道"。你需要主动证明它错了，而不是等它证明自己对了
 - **5-Why 必须产生调查动作**：每一层追问触发实质性调查（查指令/读文档/分析代码/计算代价），不允许空洞的循环论证
 - **客观证据链**：接受"真的做不到"的唯一标准是可验证的客观证据（指令查询结果、微架构数据、算法依赖图），不接受主观判断

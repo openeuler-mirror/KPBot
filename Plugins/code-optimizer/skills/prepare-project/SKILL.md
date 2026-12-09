@@ -28,20 +28,22 @@ description: 验证项目状态、定位优化目标函数、建立性能基线�
 
 ### 任务初始化
 
-创建本阶段子任务，追踪内部执行进度。执行以下 TaskCreate 并捕获每个返回的 task ID：
+创建本阶段子任务，追踪内部执行进度。任务清单如下：
 
-- validate_task_id = TaskCreate({ subject: "    └ 验证项目", description: "检查项目路径、构建系统和源文件" })
-- compile_task_id = TaskCreate({ subject: "    └ 提取编译参数", description: "提取编译器选项、架构标志和性能flags" })
-- machine_task_id = TaskCreate({ subject: "    └ 收集机器信息", description: "收集CPU架构、ISA特性、缓存层次等" })
-- locate_task_id = TaskCreate({ subject: "    └ 定位目标", description: "定位优化目标函数/模块的源文件" })
-- baseline_task_id = TaskCreate({ subject: "    └ 建立基线", description: "建立编译、测试和性能基线" })
-- arch_task_id = TaskCreate({ subject: "    └ 架构分析", description: "分析仓库架构，生成ARCHITECTURE.md" })
+- 验证项目：检查项目路径、构建系统和源文件
+- 提取编译参数：提取编译器选项、架构标志和性能flags
+- 收集机器信息：收集CPU架构、ISA特性、缓存层次等
+- 定位目标：定位优化目标函数/模块的源文件
+- 建立基线：建立编译、测试和性能基线
+- 架构分析：分析仓库架构，生成ARCHITECTURE.md
+
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 
 ### 步骤 1：验证项目
 
-TaskUpdate({ taskId: validate_task_id, status: "in_progress" })
+将“验证项目”标记为进行中
 
-用 Bash 工具执行以下检查，逐项记录结果：
+用 run_shell 工具执行以下检查，逐项记录结果：
 
 1. **路径检查**：`test -d <project_path>` 确认目录存在
 2. **VCS 检查**：`git -C <project_path> rev-parse --is-inside-work-tree` 确认是 Git 仓库（兼容 `.git` 为文件的 worktree）
@@ -67,50 +69,50 @@ TaskUpdate({ taskId: validate_task_id, status: "in_progress" })
 
 ### 步骤 2：提取编译参数
 
-TaskUpdate({ taskId: validate_task_id, status: "completed" })
-TaskUpdate({ taskId: compile_task_id, status: "in_progress" })
+将“验证项目”标记为完成
+将“提取编译参数”标记为进行中
 
 根据步骤 1 检测到的构建系统，读取构建配置文件提取当前编译参数。
 
 1. **CMake 项目**：
-   - 用 Read 工具读取项目根目录及子目录的 `CMakeLists.txt`，提取以下变量：
+   - 用 read_file 工具读取项目根目录及子目录的 `CMakeLists.txt`，提取以下变量：
      - `CMAKE_C_FLAGS`、`CMAKE_CXX_FLAGS`
      - `CMAKE_BUILD_TYPE`（Release/Debug/RelWithDebInfo/MinSizeRel）
      - `CMAKE_EXE_LINKER_FLAGS`
    - 用 Glob 查找 `toolchain.cmake` 或 `*.cmake` 中的编译选项
-   - 若 `<project_path>/build/CMakeCache.txt` 存在，用 Bash 提取实际生效的 flags：
+   - 若 `<project_path>/build/CMakeCache.txt` 存在，用 run_shell 提取实际生效的 flags：
      ```bash
      grep -E "CMAKE_C_FLAGS:|CMAKE_CXX_FLAGS:|CMAKE_BUILD_TYPE:|CMAKE_EXE_LINKER_FLAGS:" <project_path>/build/CMakeCache.txt
      ```
-   - 若 `<project_path>/build/compile_commands.json` 存在，用 Bash 提取实际编译命令中的 flags：
+   - 若 `<project_path>/build/compile_commands.json` 存在，用 run_shell 提取实际编译命令中的 flags：
      ```bash
      cat <project_path>/build/compile_commands.json | python3 -c "import json,sys; cmds=json.load(sys.stdin); flags=set(); [flags.update(a for a in c['command'].split() if a.startswith('-') and not a.startswith('-I')) for c in cmds]; print(' '.join(sorted(flags)))" 2>/dev/null || echo "parse_failed"
      ```
 
 2. **Makefile 项目**：
-   - 用 Read 工具读取 `Makefile`（及 `Makefile.inc`、`common.mk` 等），提取：
+   - 用 read_file 工具读取 `Makefile`（及 `Makefile.inc`、`common.mk` 等），提取：
      - `CFLAGS`、`CXXFLAGS`、`LDFLAGS`
      - `AM_CFLAGS`、`AM_CXXFLAGS`（autotools 生成的 Makefile）
-   - 若构建目录干净，可用 Bash dry-run 提取：
+   - 若构建目录干净，可用 run_shell dry-run 提取：
      ```bash
      cd <project_path> && make -n 2>&1 | grep -E "gcc|g\+\+" | head -5
      ```
 
 3. **Autotools 项目**：
-   - 用 Read 工具读取 `configure.ac` 或 `configure.in`，提取 `AC_PROG_CC`/`AC_PROG_CXX` 相关 flags
-   - 用 Read 工具读取 `Makefile.am`，提取 `AM_CFLAGS`、`AM_CXXFLAGS`、`AM_LDFLAGS`
-   - 若 `config.log` 存在，用 Bash 提取实际使用的 flags：
+   - 用 read_file 工具读取 `configure.ac` 或 `configure.in`，提取 `AC_PROG_CC`/`AC_PROG_CXX` 相关 flags
+   - 用 read_file 工具读取 `Makefile.am`，提取 `AM_CFLAGS`、`AM_CXXFLAGS`、`AM_LDFLAGS`
+   - 若 `config.log` 存在，用 run_shell 提取实际使用的 flags：
      ```bash
      grep -E "^CFLAGS=|^CXXFLAGS=|^LDFLAGS=" <project_path>/config.log
      ```
 
 4. **Meson 项目**：
-   - 用 Read 工具读取 `meson.build`，提取：
+   - 用 read_file 工具读取 `meson.build`，提取：
      - `c_args`、`cpp_args`、`buildtype` 选项
      - `default_options` 中的编译选项
 
 5. **Bazel 项目**：
-   - 用 Read 工具读取 `WORKSPACE` 和 `BUILD` 文件，提取 `copts`、`linkopts`
+   - 用 read_file 工具读取 `WORKSPACE` 和 `BUILD` 文件，提取 `copts`、`linkopts`
    - 检查 `.bazelrc` 中的编译选项
 
 6. **性能相关标志分类**：从提取的所有 flags 中识别并分类：
@@ -137,12 +139,12 @@ TaskUpdate({ taskId: compile_task_id, status: "in_progress" })
 
 ### 步骤 3：收集机器信息
 
-TaskUpdate({ taskId: compile_task_id, status: "completed" })
-TaskUpdate({ taskId: machine_task_id, status: "in_progress" })
+将“提取编译参数”标记为完成
+将“收集机器信息”标记为进行中
 
 收集当前机器的硬件和系统信息，用于判断优化策略与当前平台是否匹配。
 
-用 Bash 工具执行以下命令，逐项记录结果：
+用 run_shell 工具执行以下命令，逐项记录结果：
 
 1. **架构类型**：
    ```bash
@@ -223,8 +225,8 @@ TaskUpdate({ taskId: machine_task_id, status: "in_progress" })
 
 ### 步骤 4：定位目标
 
-TaskUpdate({ taskId: machine_task_id, status: "completed" })
-TaskUpdate({ taskId: locate_task_id, status: "in_progress" })
+将“收集机器信息”标记为完成
+将“定位目标”标记为进行中
 
 1. 如果用户提供了 `target`（模块名或函数名）：
    - 用 Grep 在项目源码中搜索 `target` 的定义位置（函数定义、结构体定义等）
@@ -238,8 +240,8 @@ TaskUpdate({ taskId: locate_task_id, status: "in_progress" })
 
 ### 步骤 5：建立基线
 
-TaskUpdate({ taskId: locate_task_id, status: "completed" })
-TaskUpdate({ taskId: baseline_task_id, status: "in_progress" })
+将“定位目标”标记为完成
+将“建立基线”标记为进行中
 
 1. **构建项目**：
    - cmake 项目：`mkdir -p build && cd build && cmake .. && make -j$(nproc)`
@@ -276,17 +278,17 @@ TaskUpdate({ taskId: baseline_task_id, status: "in_progress" })
 
 ### 步骤 6：架构分析
 
-TaskUpdate({ taskId: baseline_task_id, status: "completed" })
-TaskUpdate({ taskId: arch_task_id, status: "in_progress" })
+将“建立基线”标记为完成
+将“架构分析”标记为进行中
 
 调用 `analyze-architecture` skill 生成仓库架构文档：
 
-1. 使用 Skill tool，skill 名称为 `analyze-architecture`，参数：`{"project_path": "<project_path>"}`
+1. 使用 load_skill 工具，skill 名称为 `analyze-architecture`，参数：`{"project_path": "<project_path>"}`
 2. 从返回 JSON 中提取 `file` 字段，即为 ARCHITECTURE.md 的绝对路径
 3. 若 `success == true`，将路径填入输出的 `architecture_file` 字段
 4. 若 `success == false`，记录 `architecture_file: null` 和错误原因到 warnings
 
-TaskUpdate({ taskId: arch_task_id, status: "completed" })
+将“架构分析”标记为完成
 
 ## 输出
 

@@ -81,7 +81,7 @@ class BodyRendering(unittest.TestCase):
 
     def test_opencode_maps_what_it_has_and_keeps_the_rest_neutral(self):
         self.assertEqual(rs.render_body(self.LINE, PLATFORMS["opencode"]),
-                         "Use read then bash; delegate with spawn_subagent(reviewer)")
+                         "Use read then shell; delegate with spawn_subagent(reviewer)")
 
     def test_platforms_without_a_mapping_keep_neutral_names(self):
         for platform in ("codex", "dsh", "trae", "workbuddy"):

@@ -190,7 +190,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 | --- | --- |
 | [skill-manifest-schema.md](skill-manifest-schema.md) | `skill.yaml` 与 `catalog/*.json` 的字段定义与校验规则 |
 | [platform-adapters.md](platform-adapters.md) | 六个平台的安装位置、注入字段、工具映射、能力缺口 |
-| [overlay-convergence.md](overlay-convergence.md) | 28 个 opencode / dsh 覆盖层（现余 21 个）的逐个处理方式 |
+| [overlay-convergence.md](overlay-convergence.md) | opencode 覆盖层的收敛结果（27 个已全部删除）与保留的 DSH 覆盖层 |
 | [STANDARDS.md](STANDARDS.md) | Skills 分类体系、命名、信息来源 |
 | [skills-development-guide.md](skills-development-guide.md) | 按类型的内容清单与开发流程 |
 | [case-spec.md](case-spec.md) | 用例框架规范 |
