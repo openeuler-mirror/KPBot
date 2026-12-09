@@ -164,7 +164,7 @@ PowerShell 入口在设置了 `XDG_CONFIG_HOME` 时，将 OpenCode 全局技能�
 
 1. **Skills 拷贝** — 将插件技能拷贝到目标工具的 skills 目录
     - Claude Code：拷贝各插件的 skills（claude 格式）；其中 code-optimizer 包含其全部技能（数量随仓库演进，以安装生成的 `kpbot-manifest.json` 为准）
-    - OpenCode：先拷贝 skills 作基底，再用 `opencode/` 覆盖层替换工具差异文件，并按各插件 `opencode.exclude` 过滤；code-optimizer 跳过 3 个 claude-only skill，安装其余全部技能（数量以 `kpbot-manifest.json` 为准）
+    - OpenCode：先把主源拷贝到配置目录下的暂存目录，再由 `python3 tools/render_skills.py --installed-root <暂存目录> --platform opencode --skill <id> …` 就地渲染 `SKILL.md` 与 `agents/*.md`，最后按各插件 `opencode.exclude` 过滤；code-optimizer 跳过 3 个 claude-only skill，安装其余全部技能（数量以 `kpbot-manifest.json` 为准）
 2. **配置文件** — 当仓库根目录存在 `CLAUDE.md` 时生成 `CLAUDE.md`（Claude Code）或 `AGENTS.md`（OpenCode）；不存在则跳过
 3. **冲突处理** — 已有文件时支持覆盖/合并/跳过（全局模式交互选择）
 4. **健康检查** — 验证安装完整性并生成 `kpbot-manifest.json`
@@ -449,8 +449,7 @@ KPBot/
 │   ├── code-optimizer/            # 代码优化插件 (104 skills)
 │   │   ├── .claude-plugin/
 │   │   │   └── plugin.json        #   插件清单
-│   │   ├── skills/                #   技能源目录（claude 格式，单一源）
-│   │   └── opencode/              #   OpenCode 覆盖层（26 个差异文件，稀疏镜像 skills/ 结构）
+│   │   └── skills/                #   技能源目录（平台中立，单一源；平台差异由 Plugins/platform/*.yaml 声明、安装期渲染）
 │   └── app-tuner/                 # 应用级调优插件
 │       ├── .claude-plugin/
 │       │   └── plugin.json

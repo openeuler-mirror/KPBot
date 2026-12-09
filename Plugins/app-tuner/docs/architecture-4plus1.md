@@ -308,8 +308,6 @@ skills/kpbot-app-tuner/   # [唯一主源]
     network-optimization/
     performance-library-selection/
 
-opencode/kpbot-app-tuner/SKILL.md  # OpenCode 平台覆盖层（差异文件，install 时覆盖主源）
-
 # 安装后目标项目侧（非插件源内目录）：
 #   .opencode/skills/kpbot-app-tuner/   # OpenCode 安装目标（由 install.sh 生成）
 #   ~/.claude/skills/kpbot-app-tuner/   # Claude Code 全局安装目标
@@ -319,7 +317,7 @@ opencode/kpbot-app-tuner/SKILL.md  # OpenCode 平台覆盖层（差异文件，i
 # Codex、Cursor 等可直接加载 skills/kpbot-app-tuner/ 主源目录。
 # 扩展规则：新增 subskill → 同级目录 <name>/SKILL.md 并在 skill.yaml 写 parent: kpbot-app-tuner；新增脚本 → scripts/；
 #           新增契约 → references/（同步更新 reading-guide.md）；
-#           改动主流程语义 → 同步更新主源 SKILL.md、相关 reference、opencode 覆盖层、本文档。
+#           改动主流程语义 → 同步更新主源 SKILL.md、相关 reference、本文档。
 ```
 
 ### 6.2 中间文件与临时目录
@@ -504,9 +502,6 @@ generate_report.py  最终报告
 ```
 仓库 (Repository)
   │
-  │
-  ├── 插件源覆盖层:   opencode/kpbot-app-tuner/SKILL.md
-  │     └── install.sh 拷贝主源后，再用此文件覆盖 OpenCode 平台差异
   │
   ├── 直接主源:      skills/kpbot-app-tuner/
   │     ├── ► Codex / Cursor / 其他编程 Agent

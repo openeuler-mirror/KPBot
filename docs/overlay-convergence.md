@@ -76,7 +76,7 @@ OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/
 
 | 测试 | 现状 |
 | --- | --- |
-| `tests/test_overlays_converged.py` | 新增：无 opencode 覆盖层；19 个主源散文里无 Claude 工具调用；每个主源在六个平台上渲染差异全部可归因；任务跟踪为散文；覆盖层删掉的规则已恢复；安全约束已回流；多选用中性字段 |
+| `tests/test_overlays_converged.py` | 新增：无 opencode 覆盖层；20 个已收敛主源的散文里无 Claude 工具调用；每个主源在六个平台上渲染差异全部可归因；任务跟踪为散文；覆盖层删掉的规则已恢复；安全约束已回流；多选用中性字段 |
 | `tests/test_install_platform.sh` / `.ps1` | 原断言“覆盖层替换了 `stage.parse-intent.md`”改为“安装的 prompt 与主源逐字节相同”（渲染器只改写 `SKILL.md` 与 `agents/*.md`） |
 | `tests/test_agent_frontmatter_compat.py` | 删除了以 opencode 覆盖层为合规途径的两个测试与辅助函数；只保留“渲染器从 agents 定义中去掉 `tools` 键”这一条口径 |
 
