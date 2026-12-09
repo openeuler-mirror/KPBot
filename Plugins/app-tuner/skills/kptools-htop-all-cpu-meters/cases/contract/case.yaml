@@ -14,4 +14,4 @@ assert:
     file: cases/contract/results/result.json
     field: tests
     op: eq
-    expect: 33
+    expect: 34

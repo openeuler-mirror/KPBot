@@ -455,7 +455,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertGreaterEqual(len(positive), 6)
         self.assertGreaterEqual(len(negative), 4)
         case = (ROOT / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
-        self.assertIn("expect: 33", case)
+        self.assertIn("expect: 34", case)
         self.assertNotIn("requires_live_htop_tui", case)
         for document in (ROOT / "SKILL.md", ROOT / "references" / "output-contract.md"):
             text = document.read_text(encoding="utf-8")
@@ -497,6 +497,39 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertIn("系统配置", stderr.getvalue())
         self.assertFalse(xdg.exists())
         self.assertEqual(system.read_bytes(), before)
+
+    def test_34_check_rejects_order_that_apply_would_rewrite(self):
+        canonical = MODULE.render_config("header_layout=two_50_50\nfields=0 1\n")
+        lines = canonical.splitlines(keepends=True)
+        managed_indexes = [index for index, line in enumerate(lines) if MODULE.managed_key(line) is not None]
+        managed_lines = [lines[index] for index in managed_indexes]
+        for index, line in zip(managed_indexes, reversed(managed_lines)):
+            lines[index] = line
+        original = "".join(lines)
+        self.assertNotEqual(original, canonical)
+        self.assertEqual(MODULE.render_config(original), canonical)
+        for key, value in MODULE.MANAGED_SETTINGS:
+            self.assertEqual(MODULE.managed_values(original)[key], [value])
+        self.config.write_text(original, encoding="utf-8")
+        before = self.config.read_bytes()
+
+        code, output, error = invoke(self.config, "--check")
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("状态：noncompliant", error)
+        self.assertIn("顺序或位置", error)
+        self.assertEqual(self.config.read_bytes(), before)
+        self.assertEqual(self.backups(), [])
+
+        code, output, error = invoke(self.config, "--apply")
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：updated", output)
+        self.assertEqual(self.config.read_text(encoding="utf-8"), canonical)
+        backups = self.backups()
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_bytes(), before)
+        code, output, error = invoke(self.config, "--check")
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：ok", output)
 
 
 if __name__ == "__main__":

@@ -117,6 +117,8 @@ def compliance_errors(text):
     managed = [index for index, line in enumerate(lines) if managed_key(line) is not None]
     if header and managed and min(managed) < max(header):
         errors.append("八个管理键必须全部位于最后一个 header_layout 之后")
+    if not errors and render_config(text) != text:
+        errors.append("八个管理键的顺序或位置未精确匹配 --apply 的 unchanged 判据")
     return errors
 
 
