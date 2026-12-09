@@ -455,7 +455,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertGreaterEqual(len(positive), 6)
         self.assertGreaterEqual(len(negative), 4)
         case = (ROOT / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
-        self.assertIn("expect: 32", case)
+        self.assertIn("expect: 33", case)
         self.assertNotIn("requires_live_htop_tui", case)
         for document in (ROOT / "SKILL.md", ROOT / "references" / "output-contract.md"):
             text = document.read_text(encoding="utf-8")
@@ -475,6 +475,28 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual(self.config.read_text(encoding="utf-8"), "fields=9 9\n")
         self.assertEqual(self.backups(), [])
         self.assertEqual(list(self.directory.glob(".htoprc.kpbot-new-*")), [])
+
+    def test_33_system_only_fallback_blocks_default_apply_without_creating_user_file(self):
+        xdg = self.root / "xdg"
+        home = self.root / "home"
+        home.mkdir()
+        system = self.root / "system-htoprc"
+        system.write_text("fields=0 1\ncolor_scheme=5\n", encoding="utf-8")
+        before = system.read_bytes()
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home)}), \
+                mock.patch.object(MODULE, "SYSTEM_CONFIG_PATHS", (str(system),)), \
+                mock.patch.object(MODULE.os, "geteuid", return_value=1000), \
+                contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = MODULE.main(["--apply"])
+        self.assertEqual(code, 1)
+        self.assertEqual(stdout.getvalue(), "")
+        self.assertIn(str(system), stderr.getvalue())
+        self.assertIn("生成默认文件", stderr.getvalue())
+        self.assertIn("系统配置", stderr.getvalue())
+        self.assertFalse(xdg.exists())
+        self.assertEqual(system.read_bytes(), before)
 
 
 if __name__ == "__main__":

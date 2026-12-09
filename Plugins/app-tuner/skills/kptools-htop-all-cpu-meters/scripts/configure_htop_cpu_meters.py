@@ -23,6 +23,7 @@ MANAGED_SETTINGS = (
 MANAGED_KEYS = frozenset(key for key, _ in MANAGED_SETTINGS)
 EXPECTED = dict(MANAGED_SETTINGS)
 DEFAULT_CONFIG = "~/.config/htop/htoprc"
+SYSTEM_CONFIG_PATHS = ("/etc/htoprc", "/usr/local/etc/htoprc")
 SYSTEM_PREFIXES = ("/etc", "/usr", "/bin", "/sbin", "/boot", "/proc", "/sys", "/dev")
 HTOP_FEATURE_KEYS = ("fields=", "sort_key=", "column_meters_", "left_meters=", "right_meters=",
                      "header_layout=", "show_cpu_usage=", "color_scheme=", "htop_version=")
@@ -240,6 +241,12 @@ def default_config_path():
     return Path(base).expanduser() / "htop" / "htoprc" if base else Path(DEFAULT_CONFIG).expanduser()
 
 
+def existing_fallback_configs():
+    candidates = [Path("~/.htoprc").expanduser()]
+    candidates.extend(Path(path) for path in SYSTEM_CONFIG_PATHS)
+    return [path for path in candidates if path.exists()]
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         description="Preview or apply htop CPU meter settings; no sudo required.",
@@ -262,8 +269,15 @@ def main(argv=None):
         original, metadata = read_config(path, for_write=not arguments.check)
         if metadata is not None and original and not any(key in original for key in HTOP_FEATURE_KEYS):
             raise ConfigError("现有文件不含 htop 特征键，拒绝追加配置")
-        if arguments.config is None and metadata is None and Path("~/.htoprc").expanduser().exists():
-            raise ConfigError("默认 htoprc 不存在但 ~/.htoprc 存在；请先用 htop 迁移实际生效配置")
+        if arguments.config is None and metadata is None:
+            fallbacks = existing_fallback_configs()
+            if fallbacks:
+                raise ConfigError(
+                    "默认 htoprc 不存在，但检测到后备配置（{}）；请先通过 htop 生成默认文件，"
+                    "或迁移实际生效的 ~/.htoprc／系统配置，避免遮蔽原有设置".format(
+                        ", ".join(str(item) for item in fallbacks)
+                    )
+                )
         errors = compliance_errors(original)
         if arguments.check:
             if metadata is None:

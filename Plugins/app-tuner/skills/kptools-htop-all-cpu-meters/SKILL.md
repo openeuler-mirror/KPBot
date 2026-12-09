@@ -22,7 +22,7 @@ htop 正常退出时会重写配置，因此应用前必须关闭当前用户的
 
 ## 用法
 
-在本 skill 根目录执行。默认目标是 `$XDG_CONFIG_HOME/htop/htoprc`；未设置该变量时使用 `~/.config/htop/htoprc`。不要使用 sudo。若默认文件不存在但 `~/.htoprc` 存在，先用 htop 迁移实际生效配置，避免选错目标。
+在本 skill 根目录执行。默认目标是 `$XDG_CONFIG_HOME/htop/htoprc`；未设置该变量时使用 `~/.config/htop/htoprc`。不要使用 sudo。若默认文件不存在但 `~/.htoprc`、`/etc/htoprc` 或 `/usr/local/etc/htoprc` 存在，先通过 htop 生成默认文件或迁移实际生效配置，避免新用户文件遮蔽后备配置中的排序、颜色等原有设置。
 
 先预览差异：
 
