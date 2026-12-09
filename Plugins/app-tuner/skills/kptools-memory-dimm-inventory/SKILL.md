@@ -6,7 +6,7 @@ metadata:
   compatibility: Linux；Bash 与 awk；已有 dmidecode 及获授权的 sudo；不自动安装依赖
   skill_type: tool_assisted
   category: inventory
-  domain: memory
+  domain: profiling-observability
   version: 1.0.0
 ---
 

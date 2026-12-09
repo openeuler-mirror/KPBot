@@ -269,9 +269,13 @@ class MemoryDimmInventoryContractTests(unittest.TestCase):
         for needle in ("id: kptools-memory-dimm-inventory", "type: tool", "domain: profiling-observability", "layer: tune", "visibility: internal", "parent: kpbot-app-tuner"):
             self.assertIn(needle, manifest)
         self.assertNotIn("layer: observe", manifest)
+        skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+        metadata_domain = next(line.split(":", 1)[1].strip() for line in skill.splitlines() if line.startswith("  domain:"))
+        self.assertEqual(metadata_domain, "profiling-observability")
         case = (SKILL_DIR / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
         self.assertIn('entrypoint: ["python3", "cases/contract/run.py"]', case)
-        self.assertEqual(case.count("file: results/result.json"), 3)
+        self.assertEqual(case.count("file: cases/contract/results/result.json"), 3)
+        self.assertNotIn("file: results/result.json", case)
         runner = SKILL_DIR / "cases" / "contract" / "run.py"
         self.assertTrue(runner.is_file())
         runner_source = runner.read_text(encoding="utf-8")
