@@ -1,8 +1,8 @@
 {
-  "measured_source_commit": "Plugins tree be59365d66883c1f8560919abfb6df19e4ec6e2f",
+  "measured_source_commit": "Plugins tree 1a968e5a6f065b2112f89b0bd60b1fdcbcabfb38",
   "upstream_commit": "835c1d6a50d83fa5fb9060bfc167541c94f9a54a",
   "manifest_skills": 585,
   "installed_skill_documents": 585,
   "source_skill_documents_before_exclusions": 596,
-  "note": "Measured on Linux from the catalog-driven Codex project install for the kptools-numa-lmbench-bandwidth candidate tree. The upstream 835c1d6a baseline is 584/584/595; this one flat app-tuner skill adds exactly one entry in each count. installed_skill_documents is counted by recursive rglob('SKILL.md') over the installed tree, and source_skill_documents_before_exclusions is counted before platform exclusions. The installed-copy 32-test contract also passed. Rerun test_codex_install.py after any skill-inventory change."
+  "note": "Measured on Linux from the catalog-driven Codex project install for the kptools-numa-lmbench-bandwidth candidate tree. The upstream 835c1d6a baseline is 584/584/595; this one flat app-tuner skill adds exactly one entry in each count. installed_skill_documents is counted by recursive rglob('SKILL.md') over the installed tree, and source_skill_documents_before_exclusions is counted before platform exclusions. The installed-copy 33-test contract also passed. Rerun test_codex_install.py after any skill-inventory change."
 }
