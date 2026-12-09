@@ -46,15 +46,17 @@ description: 代码语法和功能修复专家。当 verify-optimization 报告�
 
 ### 任务初始化
 
-创建本阶段子任务，追踪内部执行进度。执行以下 TaskCreate 并捕获每个返回的 task ID：
+创建本阶段子任务，追踪内部执行进度。任务清单如下：
 
-- gather_task_id = TaskCreate({ subject: "      └ 收集信息", description: "读取错误详情和项目上下文" })
-- iterate_task_id = TaskCreate({ subject: "      └ 迭代修复", description: "分析错误 → 修复代码 → 编译验证 → 功能测试，最多5轮" })
-- output_task_id = TaskCreate({ subject: "      └ 输出结果", description: "汇总修复过程，输出 JSON 契约" })
+- 收集信息：读取错误详情和项目上下文
+- 迭代修复：分析错误 → 修复代码 → 编译验证 → 功能测试，最多5轮
+- 输出结果：汇总修复过程，输出 JSON 契约
+
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 
 ### 步骤 0：收集信息
 
-TaskUpdate({ taskId: gather_task_id, status: "in_progress" })
+将“收集信息”标记为进行中
 
 1. 读取 verify-optimization 输出中的错误信息：
    - 编译错误：`compilation.error` 中的完整编译输出
@@ -63,27 +65,27 @@ TaskUpdate({ taskId: gather_task_id, status: "in_progress" })
 2. 读取 `apply-optimization` 输出中的 `modified_files` 和 `error_message`
 3. 读取 `prepare-project` 输出中的 `repo.path`、`repo.build_system`、`repo.test_framework`
 
-TaskUpdate({ taskId: gather_task_id, status: "completed" })
+将“收集信息”标记为完成
 
 ### 步骤 1：分析错误（每轮迭代开始）
 
-每轮迭代开始时：TaskUpdate({ taskId: iterate_task_id, status: "in_progress", activeForm: "迭代修复 - 第N轮" })（将 N 替换为当前轮次）
+每轮迭代开始时，将“迭代修复”标记为进行中（将 N 替换为当前轮次）
 
 1. **编译错误分析**：
    - 定位编译输出中的错误行号和文件
-   - 用 Read 工具读取出错位置上下文（前后 20 行）
+   - 用 read_file 工具读取出错位置上下文（前后 20 行）
    - 与优化前的代码（git diff 或 apply-optimization 输出中的原始代码）对比
    - 分类错误：类型错误 / 未声明符号 / 参数数量不匹配 / intrinsics 使用错误
    - **汇编编译错误分析**（当 source_file 为 .s/.S 时）：
      - 解析 `as` 输出的 `file:line: Error: ...` 格式
-     - Read 出错行前后 5 行汇编代码
+     - read_file 出错行前后 5 行汇编代码
      - 检查对应 ARM64 指令编码约束（见 `skills/asm-optimization/references/arm64-instruction-patterns.md`）
      - LDP/STP offset 检查：`#imm` 是否在 [-512, 504] 内且 8 字节对齐
      - 后索引 imm 检查：是否在 0-32760 范围内
      - prfm 格式检查：是否使用 `[Xn, #pimm]` 而非裸 `[Xn]`
 
 2. **功能测试错误分析**：
-   - 用 Read 工具读取优化后的完整函数代码
+   - 用 read_file 工具读取优化后的完整函数代码
    - 与原始代码对比，分析优化引入的变更
    - 逐项检查以下常见问题：
      - 循环边界（展开后边界是否正确调整）
@@ -94,7 +96,7 @@ TaskUpdate({ taskId: gather_task_id, status: "completed" })
      - 向量运算的 lane 分配与数据布局是否一致
      - 操作数顺序（乘加指令等）
 
-3. **AI 常见错误对照**：当错误涉及 SIMD/intrinsics 时，Read `<pipeline_root>/skills/arm-instructions-query/references/ch03-common-ai-errors.md`，快速对照是否命中已知的 AI 典型错误（SVE sizeof/全局变量/结构体成员、Neon 尾处理缺失、谓词用法错误、reduction 精度问题、跨 ISA 类型混淆），减少猜测式修复。
+3. **AI 常见错误对照**：当错误涉及 SIMD/intrinsics 时，read_file `<pipeline_root>/skills/arm-instructions-query/references/ch03-common-ai-errors.md`，快速对照是否命中已知的 AI 典型错误（SVE sizeof/全局变量/结构体成员、Neon 尾处理缺失、谓词用法错误、reduction 精度问题、跨 ISA 类型混淆），减少猜测式修复。
 
 ### 步骤 1.5：指令纠错查询（仅汇编/intrinsics 错误）
 
@@ -129,7 +131,7 @@ python3 scripts/arm_query.py instruction-search --keyword <keyword> --family <ne
 
 1. 根据步骤 1 的分析确定修复方案
 2. **若错误涉及汇编指令/intrinsics**（步骤 1.5 已查询），优先使用查询结果中的正确指令名/语法
-3. 用 Edit 工具修改源文件
+3. 用 edit_file 工具修改源文件
 4. 记录修复内容到 `fixes_applied` 列表：
    ```json
    {
@@ -172,12 +174,12 @@ python3 scripts/arm_query.py instruction-search --keyword <keyword> --family <ne
 
 ### 步骤 6：输出结果
 
-TaskUpdate({ taskId: iterate_task_id, status: "completed" })
-TaskUpdate({ taskId: output_task_id, status: "in_progress" })
+将“迭代修复”标记为完成
+将“输出结果”标记为进行中
 
 汇总所有修复过程，输出 JSON 契约。
 
-输出 JSON 完成后：TaskUpdate({ taskId: output_task_id, status: "completed" })
+输出 JSON 完成后，将“输出结果”标记为完成
 
 ## 输出
 
@@ -231,4 +233,4 @@ TaskUpdate({ taskId: output_task_id, status: "in_progress" })
 - **不做 git 操作**：fix-code 只修复代码，不执行 commit 或 stash，仅由协调者在完整验收与 CLI Deliver 后处理精确提交
 - **不做性能测试**：fix-code 只关注正确性（编译+功能），性能验证由后续的 verify-optimization 处理
 - **连续停滞检测**：如果连续 2 轮修复同一位置且错误类型相同，提前终止，避免无意义的循环
-- **源码修改优先使用 Edit 工具**：先 Read 读取源文件获取精确的 `old_string`，再用 Edit 替换。仅当 Edit 无法胜任时（如正则匹配、批量格式调整等），才使用 `sed`/`awk` 辅助
+- **源码修改优先使用 edit_file 工具**：先 read_file 读取源文件获取精确的 `old_string`，再用 edit_file 替换。仅当 edit_file 无法胜任时（如正则匹配、批量格式调整等），才使用 `sed`/`awk` 辅助

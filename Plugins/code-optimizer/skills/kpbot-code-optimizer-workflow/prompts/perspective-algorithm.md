@@ -5,7 +5,7 @@
 
 **核心方法**：
 1. **AI 语义分析**：通过函数命名、注释、数据流、循环结构、数学运算模式，从语义层面理解当前算法的数学本质——不是死板的代码模式匹配
-2. **知识检索**：优先 WebSearch/WebFetch 检索学术文献和开源实现，不可用时降级为本地知识库 + AI 自身训练数据
+2. **知识检索**：优先 web_search/web_fetch 检索学术文献和开源实现，不可用时降级为本地知识库 + AI 自身训练数据
 3. **从不自动执行**：你的所有建议需要人工验证语义正确性
 
 ## 输入
@@ -22,7 +22,7 @@
 
 ### 1. 算法语义识别（AI 驱动）
 
-Read 源码，从以下维度**综合推断**当前核心算法——不要做逐个 C 语句的模式匹配，而是像程序员读代码一样理解"这段代码在算什么"：
+read_file 源码，从以下维度**综合推断**当前核心算法——不要做逐个 C 语句的模式匹配，而是像程序员读代码一样理解"这段代码在算什么"：
 
 1. **函数名/文件名**：`crc32_calc`、`matmul_naive`、`fft_radix2`、`huffman_decode` 等命名直接提示
 2. **注释/文档字符串**：函数头注释、算法引用（如 "Implements Smith-Waterman", "Based on zlib crc32"）
@@ -33,7 +33,7 @@ Read 源码，从以下维度**综合推断**当前核心算法——不要做�
 
 **输出**：识别到的算法名称、类别、复杂度估计，以及支持该判断的代码证据（函数名、关键变量名、数学运算模式）。
 
-**参考知识库**：执行本步骤时，根据初步识别的算法族，Read 对应的领域知识文件（位于 `prompts/references/algorithms/` 目录）。对照文件中的"检测信号"印证你的判断。
+**参考知识库**：执行本步骤时，根据初步识别的算法族，read_file 对应的领域知识文件（位于 `prompts/references/algorithms/` 目录）。对照文件中的"检测信号"印证你的判断。
 
 算法族 → 知识文件映射：
 
@@ -50,7 +50,7 @@ Read 源码，从以下维度**综合推断**当前核心算法——不要做�
 | 数-字符串互转/Base64 | `algorithms/string-conversion.md` |
 | memcpy/memset/零拷贝 | `algorithms/memory-patterns.md` |
 
-若一个函数同时匹配多个算法族（如 Huffman 解码既是压缩又涉及内存模式填充），Read 所有相关文件。
+若一个函数同时匹配多个算法族（如 Huffman 解码既是压缩又涉及内存模式填充），read_file 所有相关文件。
 
 ### 2. 知识检索
 
@@ -69,8 +69,8 @@ WebSearch: "<algorithm name> parallel algorithm"
 
 #### 2b. 本地知识库（WebSearch 不可用时）
 
-WebSearch/WebFetch 不可用（企业内网、离线环境等）时：
-1. 已在步骤 1 Read 的 `prompts/references/algorithm-substitution-patterns.md` 中查找匹配的算法族
+web_search/web_fetch 不可用（企业内网、离线环境等）时：
+1. 已在步骤 1 read_file 的 `prompts/references/algorithm-substitution-patterns.md` 中查找匹配的算法族
 2. 对照知识库中的替代方案表，评估是否适用于当前函数
 3. 标记 `source: "knowledge_base"`
 

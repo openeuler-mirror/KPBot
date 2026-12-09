@@ -55,25 +55,27 @@ description: 对单个函数进行动静态分析，发现多个优化机会，�
 - `baseline`：prepare-project 的基线数据
 - `target_machine`、`verification_commands`、`numeric_constraints`：prepare-project 保留的目标环境和验收条件；目标机器不可用时只做静态分析
 - `test_method`：测试命令，用于 perf 动态分析
-- `architecture_file`：ARCHITECTURE.md 绝对路径（仓库架构分析输出），Read 此文件可获取数据结构布局、现有优化位置、架构特征等客观事实，辅助热路径判断和优化点发现
+- `architecture_file`：ARCHITECTURE.md 绝对路径（仓库架构分析输出），read_file 此文件可获取数据结构布局、现有优化位置、架构特征等客观事实，辅助热路径判断和优化点发现
 - `performance_profile`：测试用例性能画像（来自 analyze-testcase），含 scale/concurrency/bottleneck_type/cache_scenario，辅助确定优化策略方向
-- `microarch_file`：鲲鹏微架构文档绝对路径（含指令延迟/端口分配/FPU 数量/SVE 支持/cache 层次/预取器类型等，Read 此文件校准 IPC 预期和瓶颈判断，非鲲鹏/未知型号时为 null）
+- `microarch_file`：鲲鹏微架构文档绝对路径（含指令延迟/端口分配/FPU 数量/SVE 支持/cache 层次/预取器类型等，read_file 此文件校准 IPC 预期和瓶颈判断，非鲲鹏/未知型号时为 null）
 
 ## 执行步骤
 
 ### 任务初始化
 
-- dynamic_task_id = TaskCreate({ subject: "    └ 动态微架构分析", description: "perf stat/annotate/SPE 多维度动态分析" })
-- static_task_id = TaskCreate({ subject: "    └ 静态代码扫描", description: "代码模式扫描，发现可优化模式" })
-- points_task_id = TaskCreate({ subject: "    └ 生成优化点列表", description: "综合动静态分析结果，输出优化点" })
+- 动态微架构分析：perf stat/annotate/SPE 多维度动态分析
+- 静态代码扫描：代码模式扫描，发现可优化模式
+- 生成优化点列表：综合动静态分析结果，输出优化点
+
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 
 ### 步骤 1：动态微架构分析
 
-TaskUpdate({ taskId: dynamic_task_id, status: "in_progress" })
+将“动态微架构分析”标记为进行中
 
 #### 1p. 读取微架构参数
 
-若 `microarch_file` 非 null，Read 此文件获取硬件参数，用于校准后续分析阈值：
+若 `microarch_file` 非 null，read_file 此文件获取硬件参数，用于校准后续分析阈值：
 
 | 参数 | 来源 | 用途 |
 |------|------|------|
@@ -203,8 +205,8 @@ perf stat 默认给出整条命令或进程范围的计数器。只有测试路�
 
 ### 步骤 2：静态代码扫描
 
-TaskUpdate({ taskId: dynamic_task_id, status: "completed" })
-TaskUpdate({ taskId: static_task_id, status: "in_progress" })
+将“动态微架构分析”标记为完成
+将“静态代码扫描”标记为进行中
 
 对 `sub_task.source_file` 中 `sub_task.lines[0]` 到 `sub_task.lines[1]` 的函数代码执行以下静态分析：
 
@@ -363,8 +365,8 @@ TaskUpdate({ taskId: static_task_id, status: "in_progress" })
 
 ### 步骤 3：生成优化点列表
 
-TaskUpdate({ taskId: static_task_id, status: "completed" })
-TaskUpdate({ taskId: points_task_id, status: "in_progress" })
+将“静态代码扫描”标记为完成
+将“生成优化点列表”标记为进行中
 
 **综合步骤 1 的动态数据和步骤 2 的静态特征**，对每种优化策略逐一评估，符合条件的生成优化点。策略评估规则：
 
@@ -602,7 +604,7 @@ for (i = 0; i < N; i++) dst[i] = src[i];
 
 **priority**：priority=1（零风险，libc 实现已全平台调优）。
 
-**路由说明**：`bulk-memory-opt` 不路由到独立 skill，在 `apply-optimization` 中直接生成 libc 调用替换代码（单文件 Edit，不调用子 Skill）。
+**路由说明**：`bulk-memory-opt` 不路由到独立 skill，在 `apply-optimization` 中直接生成 libc 调用替换代码（单文件 edit_file，不调用子 Skill）。
 
 #### 3i. math-rewrite 优化点（高风险数学/算法改写检测）
 
@@ -880,7 +882,7 @@ for (i = 0; i < N; i++) dst[i] = src[i];
 - 函数体为 I/O/锁/原子等副作用密集型
 - 数据类型在 ARM 向量化下无清晰映射且无可选优化策略
 
-TaskUpdate({ taskId: points_task_id, status: "completed" })
+将“生成优化点列表”标记为完成
 
 ## 输出
 

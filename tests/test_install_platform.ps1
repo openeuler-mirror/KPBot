@@ -41,10 +41,12 @@ try {
     Assert-True ($kernelHzBody.Contains('../kptools-agentenv-tuning/references/validation.md')) 'Flattened subskill does not reference its parent by relative path'
     Assert-True (Test-Path -LiteralPath (Join-Path $open 'agents/faiss-reviewer.md')) 'Agent registration missing'
     Assert-True (Test-Path -LiteralPath (Join-Path $open 'skills/kpbot-code-optimizer/references/experiment-contract.md')) 'Overlay dropped base resources'
-    $overlayFile = 'kpbot-code-optimizer/prompts/stage.parse-intent.md'
-    $actualOverlay = [IO.File]::ReadAllText((Join-Path $open "skills/$overlayFile"))
-    $expectedOverlay = [IO.File]::ReadAllText((Join-Path $repo "Plugins/code-optimizer/opencode/$overlayFile"))
-    Assert-True ($actualOverlay -ceq $expectedOverlay) 'Overlay failed to replace base file'
+    # The opencode overlays are gone (the main sources are neutral): prompts/ is installed from the
+    # main source untouched, since the renderer only rewrites SKILL.md and agents/*.md.
+    $promptFile = 'kpbot-code-optimizer/prompts/stage.parse-intent.md'
+    $actualPrompt = [IO.File]::ReadAllText((Join-Path $open "skills/$promptFile"))
+    $expectedPrompt = [IO.File]::ReadAllText((Join-Path $repo "Plugins/code-optimizer/skills/$promptFile"))
+    Assert-True ($actualPrompt -ceq $expectedPrompt) 'Neutral stage prompt was altered on install'
 
     # Platform rendering runs on install (same renderer as install.sh): an internal skill gets
     # OpenCode's autoinvoke injection, a public one does not, and a converged skill is the main source.

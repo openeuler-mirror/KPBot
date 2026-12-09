@@ -9,7 +9,7 @@ description: 鲲鹏性能优化流水线（Workflow 版）— 与 kpbot-code-opt
 
 **与 `kpbot-code-optimizer` 的区别**：本版本将 Phase 3 的优化核心循环（函数级 AnalyzeHotspot → 优化点级 Decide→Challenge→Apply→Verify→Fix）委托给 Workflow 工具执行。Workflow 提供 `pipeline()`/`parallel()` 确定性编排、结构化 JSON Schema 验证和函数级并行分析。用户交互、环境预检、DecomposeTasks、报告写入仍由 Orchestrator 直接处理。
 
-若 Workflow 不可用，自动回退到 Agent subagent 模式（与 `kpbot-code-optimizer` 行为一致）。
+若 Workflow 不可用，自动回退到子代理模式（与 `kpbot-code-optimizer` 行为一致）。
 
 ## 场景路由（统一入口，流水线启动后、Phase 0 前执行）
 
@@ -64,7 +64,7 @@ rg -i -l --max-depth 2 -g '*.h' -g '*.hpp' -g '*.c' -g '*.cc' -g '*.cpp' -g '*.p
 ```
 1. 平台检查：tf-inference-optimizer 及 tf-* 系列 workflow 仅 OpenCode 可用；
    在 Claude Code 下命中 TF 场景时，提示"该 workflow 目前仅在 OpenCode 下可用"并回到路由
-2. 调用 Skill({ skill: "<路由目标>", args: "$ARGUMENTS" })
+2. 调用 load_skill("<路由目标>")
 3. 当前 orchestrator 终止，后续流程完全由目标 workflow 编排
 ```
 
@@ -79,14 +79,14 @@ kpbot-code-optimizer-workflow (Orchestrator)           ← 主 Agent
   ├── Phase 0: Mode Selection
   ├── Phase 1: 创建任务列表
   │
-  ├── Phase 2: 准备阶段 [inline Skill]              ← 主 Agent 内联执行
+  ├── Phase 2: 准备阶段 [inline load_skill]              ← 主 Agent 内联执行
   │    ├── GatherContext
   │    ├── ParseIntent
   │    └── PrepareProject
   │
   ├── Phase 3: 优化轮次循环 (max 5 rounds)
-  │    ├── DecomposeTasks [inline Skill]             ← 主 Agent 内联执行
-  │    ├── AnalyzeTestcase [inline Skill]            ← 主 Agent 内联执行
+  │    ├── DecomposeTasks [inline load_skill]             ← 主 Agent 内联执行
+  │    ├── AnalyzeTestcase [inline load_skill]            ← 主 Agent 内联执行
   │    │
   │    ├── 3.2 [Workflow 模式, 默认]                 ← ⭐ 核心变更
   │    │   ├── Prompt 组装（模板 + SKILL.md 合并填充）
@@ -95,14 +95,14 @@ kpbot-code-optimizer-workflow (Orchestrator)           ← 主 Agent
   │    │        └── 优化点级 pipeline: Decide → Challenge(3×parallel) → Apply → Verify → [Fix → Re-Verify]
   │    │
   │    ├── 3.2f [Subagent 回退]                      ← Workflow 不可用时
-  │    │   └── 逐函数 Agent() 分发（与 kpbot-code-optimizer 一致）
+  │    │   └── 逐函数 spawn_subagent() 分发（与 kpbot-code-optimizer 一致）
   │    │
   │    └── 轮次汇总 → 继续/停止?
   │
   └── Phase 4: 多轮最终汇总
 ```
 
-五层分析模型与 `kpbot-code-optimizer` 一致：轮次循环 → DecomposeTasks（用例级）→ AnalyzeTestcase（测试用例级）→ AnalyzeHotspot（函数级）→ 优化 Skill（优化点级）。
+五层分析模型与 `kpbot-code-optimizer` 一致：轮次循环 → DecomposeTasks（用例级）→ AnalyzeTestcase（测试用例级）→ AnalyzeHotspot（函数级）→ 优化子技能（优化点级）。
 
 ## 核心分发协议（CRITICAL）
 
@@ -113,7 +113,7 @@ kpbot-code-optimizer-workflow (Orchestrator)           ← 主 Agent
 适用：GatherContext、ParseIntent、PrepareProject、DecomposeTasks、AnalyzeTestcase — 编排准备层，不涉及代码生成。
 
 ```
-Skill({ skill: "<skill-name>", args: "$ARGUMENTS" })
+load_skill("<skill-name>")
 ```
 
 ### Workflow 委托：优化核心循环（新增，默认）
@@ -123,8 +123,8 @@ Skill({ skill: "<skill-name>", args: "$ARGUMENTS" })
 ```
 # Step 1: 组装 prompts
 for stage in [analyze-hotspot, ..., fix-code]:
-  template = Read("skills/kpbot-code-optimizer/prompts/stage.<name>.md")
-  skill_content = Read("skills/<skill-name>/SKILL.md")
+  template = read_file("skills/kpbot-code-optimizer/prompts/stage.<name>.md")
+  skill_content = read_file("skills/<skill-name>/SKILL.md")
   full_prompt = template + skill_content
   填充静态变量，保留 {{动态占位符}}
   assembled_prompts[stage] = full_prompt
@@ -136,12 +136,12 @@ Workflow({
 })
 ```
 
-### Subagent 回退：Agent tool 分发
+### Subagent 回退：子代理工具分发
 
 Workflow 不可用时使用，与原 `kpbot-code-optimizer` 行为完全一致：
 
 ```
-Agent({
+spawn_subagent({
   description: "<阶段名称> 阶段",
   subagent_type: "general-purpose",
   prompt: "<填充了 ${context.xxx} 变量后的完整模板内容>"
@@ -224,7 +224,7 @@ context:
 
 ### 前置步骤 0：模式选择
 
-与 `kpbot-code-optimizer` 完全一致：通过 `AskUserQuestion` 选择 `collaboration` 或 `auto` 模式，存入 `context.pipeline_mode`。
+与 `kpbot-code-optimizer` 完全一致：通过 `ask_user` 选择 `collaboration` 或 `auto` 模式，存入 `context.pipeline_mode`。
 
 ### 前置步骤：环境预检（Sandbox & Permissions）
 
@@ -236,7 +236,7 @@ context:
 
 ### Phase 1：创建任务列表
 
-与 `kpbot-code-optimizer` 完全一致：通过 TaskCreate 创建阶段任务。
+与 `kpbot-code-optimizer` 完全一致：用宿主提供的任务工具创建阶段任务。
 
 ### Phase 2：准备阶段（只跑一次）
 
@@ -265,13 +265,9 @@ while round <= max_rounds:
      - context.assembled_prompts = {}
      - context.stage_versions.DecomposeTasks = 1
   d. 若 round == 1：
-     - TaskUpdate({ taskId: <优化轮次循环 taskId>, status: "in_progress" })
+     - 将“优化轮次循环”标记为进行中
   e. 创建本轮任务组：
-     round_task_id = TaskCreate({
-       subject: "第 ${round} 轮优化",
-       description: "重新 profiling 发现热点 → 分解子任务 → 应用优化（Workflow 模式）",
-       activeForm: "第 ${round} 轮优化"
-     })
+     - 创建“第 ${round} 轮优化”任务（重新 profiling 发现热点 → 分解子任务 → 应用优化）并标记为进行中
 ```
 
 #### 3.1 执行 DecomposeTasks 和 AnalyzeTestcase
@@ -279,10 +275,10 @@ while round <= max_rounds:
 与 `kpbot-code-optimizer` 完全一致，主 Agent 内联执行：
 
 ```
-  a. DecomposeTasks: Skill({ skill: "decompose-tasks", args: "$ARGUMENTS" })
+  a. DecomposeTasks: load_skill("decompose-tasks")
      → context.decomposeTasks
      → status == "empty" → 退出轮次循环
-  b. AnalyzeTestcase: Skill({ skill: "analyze-testcase", args: "$ARGUMENTS" })
+  b. AnalyzeTestcase: load_skill("analyze-testcase")
      → context.testcaseAnalysis
      → 提取 performance_profile
 ```
@@ -293,7 +289,7 @@ while round <= max_rounds:
 
 ##### 3.2.0 Prompt 路径传递（简化版）
 
-协调者**不再手动读取 prompt 文件**。只需确定 prompt 文件目录路径，传给 Workflow。Workflow 内的 agent 在执行时自行 Read 需要的 prompt 文件。
+协调者**不再手动读取 prompt 文件**。只需确定 prompt 文件目录路径，传给 Workflow。Workflow 内的 agent 在执行时自行读取需要的 prompt 文件。
 
 ```
 a. 确定 prompt 根路径：
@@ -303,7 +299,7 @@ a. 确定 prompt 根路径：
    当 skill 位于 ~/.claude/skills/... 软链接下时使用 resolved path。
 
 b. 无需组装 assembled_prompts 对象。
-   无需手动 Read 任何 prompt 文件。
+   无需手动读取任何 prompt 文件。
    标记 context.prompts_assembled = true 即可。
 ```
 
@@ -391,7 +387,7 @@ d. 进入 3.3 轮次收尾
 
 #### 3.2f [Subagent 回退模式] 函数级子任务循环
 
-当 Workflow 不可用时（`context.workflow_failed == true` 或 Workflow 工具不存在），使用与 `kpbot-code-optimizer` 完全一致的 Agent-based 分发逻辑。
+当 Workflow 不可用时（`context.workflow_failed == true` 或 Workflow 工具不存在），使用与 `kpbot-code-optimizer` 完全一致的 子代理分发逻辑。
 
 回退触发条件：
 - Workflow 工具不可用（旧版 Claude Code）
@@ -403,12 +399,12 @@ d. 进入 3.3 轮次收尾
 
 ```
 for sub_task in sub_tasks:
-  Agent({ prompt: "<analyzeHotspot 模板填充>", ... })
+  spawn_subagent({ prompt: "<analyzeHotspot 模板填充>", ... })
   for opt_point in optimization_points:
-    Agent({ prompt: "<decideOptimization 模板填充>", ... })
+    spawn_subagent({ prompt: "<decideOptimization 模板填充>", ... })
     if confirmed:
       # AdversarialReview → Apply → Verify → [FixCode → Re-Verify]
-      Agent({ ... })
+      spawn_subagent({ ... })
 ```
 
 **注意**：Subagent 回退模式下，AnalyzeCallerContext 和用户补充优化点的交互逻辑与 `kpbot-code-optimizer` 完全一致，但不享受 Workflow 的并行化和结构化验证。
@@ -419,7 +415,7 @@ for sub_task in sub_tasks:
 
 ```
   a. 汇总本轮结果
-  b. TaskUpdate({ taskId: <round_task_id>, status: "completed" })
+  b. 将“第 ${round} 轮优化”标记为完成
   c. 终止判断（applied_count == 0 或用户选择停止）
   d. 安全阀（round > max_rounds）
 ```
@@ -461,9 +457,9 @@ Subagent 回退模式下，与 `kpbot-code-optimizer` 的内联 review 完全一
 
 | 资源 | 路径 | 用途 |
 |------|------|------|
-| Workflow Prompt 文件 | `skills/kpbot-code-optimizer-workflow/prompts/*.md` | 预清洗的完整 agent prompt（模板+SKILL.md 合并，去除 TaskCreate/Skill tool/AskUserQuestion） |
+| Workflow Prompt 文件 | `skills/kpbot-code-optimizer-workflow/prompts/*.md` | 预清洗的完整 agent prompt（模板+SKILL.md 合并，去除任务创建/Skill 调用等平台指令，保留提示词正l tool/ask_user） |
 | 最终汇总格式 | `skills/kpbot-code-optimizer/prompts/partials/final-summary.md` | Phase 4 输出格式（复用原文件） |
-| 子 Skill 脚本 | `skills/arm-instructions-query/scripts/` 等 | Workflow agent 通过 Bash 调用（复用原文件） |
+| 子 Skill 脚本 | `skills/arm-instructions-query/scripts/` 等 | Workflow agent 通过命令行调用（复用原文件） |
 | 微架构文档 | `skills/kunpeng-microarch/` | 性能分析参考（复用原文件） |
 | Workflow 脚本 | `skills/kpbot-code-optimizer-workflow/workflows/optimization-round.js` | 优化核心循环编排 |
 
@@ -471,11 +467,11 @@ Subagent 回退模式下，与 `kpbot-code-optimizer` 的内联 review 完全一
 
 | 维度 | kpbot-code-optimizer | kpbot-code-optimizer-workflow |
 |------|------------------|---------------------------|
-| Phase 3 优化执行 | 逐函数 Agent() 分发 subagent | Workflow 委托（pipeline + parallel） |
+| Phase 3 优化执行 | 逐函数 spawn_subagent() 分发 subagent | Workflow 委托（pipeline + parallel） |
 | 函数级并行 | 串行 for 循环 | pipeline() 多函数并行分析 |
 | AdversarialReview | 串行 3 轮 challenge_round | parallel() 3 路并行 skeptics |
 | 结构化输出 | 手动解析 JSON | agent({ schema }) 自动验证 |
 | 控制流 | LLM 理解自然语言控制流 | 确定性 JS 控制流 |
 | 回退机制 | N/A | Workflow 失败 → Subagent 回退 |
-| Skill 内容引用 | subagent 自行 Skill() 加载 | Orchestrator 预组装到 prompt |
+| Skill 内容引用 | subagent 自行加载子技能 | Orchestrator 预组装到 prompt |
 | 用户交互 | 5 个交互点 | 3 个（Workflow 内无交互） |

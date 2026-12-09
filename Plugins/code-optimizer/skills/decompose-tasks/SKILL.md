@@ -33,13 +33,15 @@ description: 分解优化任务，逐用例执行动态 profiling，跨用例综
 
 ### 任务初始化
 
-- profile_task_id = TaskCreate({ subject: "    └ 逐用例Profiling", description: "对每个测试用例执行 perf record 发现热点" })
-- rank_task_id = TaskCreate({ subject: "    └ 跨用例综合排序", description: "加权汇总热点函数，生成优先级排序" })
-- create_task_id = TaskCreate({ subject: "    └ 创建子任务", description: "生成函数级子任务列表" })
+- 逐用例Profiling：对每个测试用例执行 perf record 发现热点
+- 跨用例综合排序：加权汇总热点函数，生成优先级排序
+- 创建子任务：生成函数级子任务列表
+
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 
 ### 步骤 1：逐用例 Profiling
 
-TaskUpdate({ taskId: profile_task_id, status: "in_progress" })
+将“逐用例Profiling”标记为进行中
 
 对 `test_cases` 中的每个用例单独执行 profiling，获取该用例调用路径上的热点函数。
 
@@ -61,7 +63,7 @@ TaskUpdate({ taskId: profile_task_id, status: "in_progress" })
    若无法自动推导，从 `test_method` 中用正则提取并替换 case 名部分。
 
 3. **选择 profiling 工具**（按可用性优先级）：
-   - 用 Bash 检查 `which perf` 是否可用
+   - 用 run_shell 检查 `which perf` 是否可用
    - perf 可用 → 使用 `perf record + perf report`
    - perf 不可用 → 设置 `profiling_fallback = "no profiling tool available"`，跳过 profiling
 
@@ -123,8 +125,8 @@ TaskUpdate({ taskId: profile_task_id, status: "in_progress" })
 
 ### 步骤 2：跨用例综合排序
 
-TaskUpdate({ taskId: profile_task_id, status: "completed" })
-TaskUpdate({ taskId: rank_task_id, status: "in_progress" })
+将“逐用例Profiling”标记为完成
+将“跨用例综合排序”标记为进行中
 
 对多个 case 的热点函数去重合并，综合计算权重：
 
@@ -157,13 +159,13 @@ TaskUpdate({ taskId: rank_task_id, status: "in_progress" })
 
 5. **跳过规则**：以下函数记入 `skipped`，不创建子任务：
    - CPU 占比 < 1%（噪声级，优化收益极低）
-   - 函数名匹配 I/O/锁/原子/系统调用模式（`*write*`、`*read*`、`*malloc*`、`*free*`、`*lock*`、`*atomic*`）
+   - 函数名匹配 I/O/锁/原子/系统调用模式（`*write*`、`*read*`（文件读写类函数名通配）、`*malloc*`、`*free*`、`*lock*`、`*atomic*`）
    - 函数在项目源码外（标准库、内核等）
 
 ### 步骤 3：创建函数级子任务
 
-TaskUpdate({ taskId: rank_task_id, status: "completed" })
-TaskUpdate({ taskId: create_task_id, status: "in_progress" })
+将“跨用例综合排序”标记为完成
+将“创建子任务”标记为进行中
 
 对通过筛选的热点函数，创建函数级子任务：
 
@@ -181,7 +183,7 @@ TaskUpdate({ taskId: create_task_id, status: "in_progress" })
 
 **注意**：本阶段**不读源码做静态分析**——`optimizable` 判断、数据依赖、SIMD 检测等均由下游 `analyze-hotspot` 负责。
 
-TaskUpdate({ taskId: create_task_id, status: "completed" })
+将“创建子任务”标记为完成
 
 ## 输出
 

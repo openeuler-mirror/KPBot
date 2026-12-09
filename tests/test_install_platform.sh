@@ -272,7 +272,9 @@ check "opencode overlay keeps base prompts"    '[ -f "$OPENCODE_SKILLS/kpbot-cod
 # PR14 flattened the subskills: the overlay still applies to kpbot-app-tuner, and the
 # former subskill is a top-level skill in the opencode install.
 check "opencode overlay keeps app-tuner parts" '[ -f "$OPENCODE_SKILLS/kpbot-app-tuner/SKILL.md" ] && [ -d "$OPENCODE_SKILLS/accelerator-optimization" ]'
-check "opencode overlay applies diff files"    'cmp -s "$OPENCODE_SKILLS/kpbot-code-optimizer/prompts/stage.parse-intent.md" "$ROOT/Plugins/code-optimizer/opencode/kpbot-code-optimizer/prompts/stage.parse-intent.md"'
+# The opencode overlays are gone (the main sources are neutral): prompts/ is installed from the
+# main source untouched, since the renderer only rewrites SKILL.md and agents/*.md.
+check "installs neutral stage prompt from main source" 'cmp -s "$OPENCODE_SKILLS/kpbot-code-optimizer/prompts/stage.parse-intent.md" "$ROOT/Plugins/code-optimizer/skills/kpbot-code-optimizer/prompts/stage.parse-intent.md"'
 for role in analyzer profiler candidate-planner implementer reviewer; do
     check "registers Faiss $role agent" '[ -f "$TMPROOT/opencode/.opencode/agents/faiss-'"$role"'.md" ]'
 done
