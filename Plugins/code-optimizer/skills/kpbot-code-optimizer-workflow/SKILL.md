@@ -457,7 +457,7 @@ Subagent 回退模式下，与 `kpbot-code-optimizer` 的内联 review 完全一
 
 | 资源 | 路径 | 用途 |
 |------|------|------|
-| Workflow Prompt 文件 | `skills/kpbot-code-optimizer-workflow/prompts/*.md` | 预清洗的完整 agent prompt（模板+SKILL.md 合并，去除任务创建/Skill 调用等平台指令，保留提示词正l tool/ask_user） |
+| Workflow Prompt 文件 | `skills/kpbot-code-optimizer-workflow/prompts/*.md` | 预清洗的完整 agent prompt（模板+SKILL.md 合并，去除任务创建与技能加载等平台指令，保留 ask_user 交互） |
 | 最终汇总格式 | `skills/kpbot-code-optimizer/prompts/partials/final-summary.md` | Phase 4 输出格式（复用原文件） |
 | 子 Skill 脚本 | `skills/arm-instructions-query/scripts/` 等 | Workflow agent 通过命令行调用（复用原文件） |
 | 微架构文档 | `skills/kunpeng-microarch/` | 性能分析参考（复用原文件） |

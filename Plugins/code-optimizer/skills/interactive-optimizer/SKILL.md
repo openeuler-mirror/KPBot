@@ -121,7 +121,7 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
       ask_user(
         question="检测到 N 个测试用例，请选择用于性能基线和验证的用例：",
         header="选择用例",
-        multiSelect=true,
+        multi_select=true,
         options=[
           {"label": "<用例名 1>", "description": "<类型> | 预估敏感度: <得分>"},
           {"label": "<用例名 2>", "description": "<类型> | 预估敏感度: <得分>"},
@@ -171,7 +171,7 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
         ask_user(
           question="用例 '<用例名>' 覆盖了 N 个算法变体，请选择本次要优化的目标（可多选，建议一次只选一个）：",
           header="选择目标算法",
-          multiSelect=true,
+          multi_select=true,
           options=[
             {"label": "CRC16 (函数: crc16_calc)", "description": "16-bit 查表法"},
             {"label": "CRC32 (函数: crc32_calc)", "description": "32-bit 滑动窗口"},
@@ -262,7 +262,7 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
 
 #### 3.2 用户选择
 
-用 `ask_user` multiSelect 让用户从候选策略中选择本次要实施的策略：
+用 `ask_user` multi_select 让用户从候选策略中选择本次要实施的策略：
 
 ```
 ask_user(
@@ -272,7 +272,7 @@ ask_user(
     {"label": "#2 <strategy_type>", "description": "<一行简述>"},
     ...
   ],
-  multiSelect=true
+  multi_select=true
 )
 ```
 
@@ -422,7 +422,7 @@ for each selected_strategy (ordered by priority):
 
 ### 用户选择模式
 
-- **策略选择**：ask_user multiSelect（Phase 3.2）
+- **策略选择**：ask_user multi_select（Phase 3.2）
 - **流程确认**：在每个 Phase 开始时简要告知用户即将执行的内容；在性能回滚或编译失败时告知用户并继续下一个策略
 - **分阶段展示**：每次只展示当前热点函数的候选策略，处理完一批后再分析下一个函数
 

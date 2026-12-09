@@ -162,7 +162,7 @@ for perf_command in prepareProject.verification_commands.performance:
    perf_command.command
    ```
    捕获本条 task_id/进程身份与独立结果目录，连同 command 和 workload 一起记录。
-2. **轮询本条任务**：每 60 秒通过 TaskOutput with block=false 查询是否退出，并核对本条独立结果目录。max_wait=min(本条 baseline_duration × 1.5, 3600)；仅出现新文件不能证明任务成功或完成。
+2. **轮询本条任务**：每 60 秒通过宿主提供的后台任务状态查询工具（不阻塞等待，如 Claude Code 的 `TaskOutput(block=false)`）查询是否退出，并核对本条独立结果目录。max_wait=min(本条 baseline_duration × 1.5, 3600)；仅出现新文件不能证明任务成功或完成。
 3. **逐条结果检查**：确认对应后台进程退出且 exit_code=0、该命令的全部本次结果完整后，记录指标并处理列表下一条。超时、非零退出或结果缺失时保存该条 command/退出或超时状态/raw 日志，相关 verdict=inconclusive；若还有进程未结束，先停止并确认退出或将后续命令标为未运行，不能并发污染后续对比。
 4. **列表完成判定**：所有配置命令均执行成功、结果完整、指标可比且达到约定验收线才能 system_acceptance=passed。任一命令失败/未运行/结果缺失均不能用其余成功项判定系统通过；保存未完成清单。严禁创建替代测试脚本或在后台分支退回单一 test_method。
 

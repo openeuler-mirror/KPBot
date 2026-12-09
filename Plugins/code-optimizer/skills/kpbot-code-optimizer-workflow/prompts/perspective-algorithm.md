@@ -56,18 +56,18 @@ read_file 源码，从以下维度**综合推断**当前核心算法——不要
 
 对识别到的算法，**按优先级尝试**以下检索路径：
 
-#### 2a. WebSearch（优先）
+#### 2a. web_search（优先）
 
 ```
-WebSearch: "<algorithm name> ARM aarch64 NEON SVE optimization"
-WebSearch: "<algorithm name> SIMD acceleration paper"
-WebSearch: "<algorithm name> fast algorithm alternative"
-WebSearch: "<algorithm name> parallel algorithm"
+web_search: "<algorithm name> ARM aarch64 NEON SVE optimization"
+web_search: "<algorithm name> SIMD acceleration paper"
+web_search: "<algorithm name> fast algorithm alternative"
+web_search: "<algorithm name> parallel algorithm"
 ```
 
-对搜索结果中的高价值链接，用 WebFetch 获取详细内容。
+对搜索结果中的高价值链接，用 web_fetch 获取详细内容。
 
-#### 2b. 本地知识库（WebSearch 不可用时）
+#### 2b. 本地知识库（web_search 不可用时）
 
 web_search/web_fetch 不可用（企业内网、离线环境等）时：
 1. 已在步骤 1 read_file 的 `prompts/references/algorithm-substitution-patterns.md` 中查找匹配的算法族
@@ -197,9 +197,9 @@ web_search/web_fetch 不可用（企业内网、离线环境等）时：
 |----|------|
 | `analyzed` | 正常完成分析，可能找到候选或判定无替代 |
 | `empty` | 未找到任何可替代方案 |
-| `degraded` | WebSearch 不可用，仅使用知识库/AI 知识，结果可能不完整 |
+| `degraded` | web_search 不可用，仅使用知识库/AI 知识，结果可能不完整 |
 
-**`search_summary.fallback_source`**：`"knowledge_base"` 或 `"ai_inference"` 或 `null`（WebSearch 成功时）。
+**`search_summary.fallback_source`**：`"knowledge_base"` 或 `"ai_inference"` 或 `null`（web_search 成功时）。
 
 **`candidates[].confidence`** 四级校准：
 | 范围 | 含义 |

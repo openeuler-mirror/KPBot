@@ -40,7 +40,7 @@ OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/
 | `interactive-optimizer` | 任务跟踪改写；`WebSearch` → `websearch_web_search_exa`（与 `opencode.yaml` 的 `web_search: websearch` 不一致）；`multiSelect` | 任务跟踪改散文；`WebSearch` 按平台声明映射为 `websearch`；多选用中性字段 |
 | `decide-optimization` | 任务跟踪改写；覆盖层删掉了 `analyze-prefetch-policy` 的三条规则 | 任务跟踪改散文；**以主源为准**，这三条规则在 OpenCode 侧恢复生效 |
 | `apply-vectorization` | 覆盖层删掉了 `target_platform` 参数、目标平台能力矩阵与“以目标平台 `available` 为 ISA 许可”的判定规则 | **以主源为准**，这些规则在 OpenCode 侧恢复生效；`.claude/skills` 路径改由渲染器处理 |
-| `verify-optimization` | 任务跟踪改写；`Read` / `Edit` 改名；`TaskOutput with block=false` 改为泛指 | 任务跟踪改散文；中性名；`TaskOutput` 一句改为“宿主提供的后台任务状态查询工具” |
+| `verify-optimization` | 任务跟踪改写；`Read` / `Edit` 改名；`TaskOutput with block=false` 改为泛指 | 任务跟踪改散文；中性名；`TaskOutput with block=false` 改为“宿主提供的后台任务状态查询工具（不阻塞等待，如 Claude Code 的 `TaskOutput(block=false)`）” |
 | `operation-fusion`、`precision-transform`、`special-case-optimization` | +9 / −0，“安全约束”段（容器化 A/B 用例的硬边界） | 三份相同，回流到各自主源末尾 |
 | `kpbot-code-optimizer-workflow` | +83 / −57：`Skill` / `Agent` / `TaskCreate` / `Read` 改写；`prompts/perspective-algorithm.md` +15 / −15 | 与 !599 同样的改写；prompt 同步中性化 |
 
