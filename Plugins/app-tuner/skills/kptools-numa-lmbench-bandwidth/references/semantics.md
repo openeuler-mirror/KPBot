@@ -72,3 +72,4 @@ adjusted_bandwidth(gettime(), nbytes,
 - [Debian Sources：lmbench 3.0-a9 bw_mem.c](https://sources.debian.org/src/lmbench/3.0-a9%2Bdebian.1-3/src/bw_mem.c)：`TYPE=int`、buffer 初始化、`get_n() * parallel`、stderr 和 decimal MB 的具体实现。
 
 - 上游文件头的“32 byte stride”注释与代码不符；实际为每 4 个 int 取一个，即 4 字节访问、16 字节跨步，512 字节块内 32 次访问（512/16=32）。
+- 压测进程从 `Popen` 返回起即进入异常清理保护，覆盖进入 `wait()` 前的启动窗口；清理发送信号前确认 leader 尚未回收，避免把已回收 PID 当作本次进程组。

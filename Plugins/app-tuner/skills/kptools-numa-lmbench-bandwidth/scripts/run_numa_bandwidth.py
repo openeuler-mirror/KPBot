@@ -407,22 +407,25 @@ def run_workload(command, stdout_path, stderr_path, timeout):
     with stdout_path.open("x", encoding="utf-8") as stdout_file, stderr_path.open(
         "x", encoding="utf-8"
     ) as stderr_file:
-        process = subprocess.Popen(
-            list(map(str, command)),
-            stdin=subprocess.DEVNULL,
-            stdout=stdout_file,
-            stderr=stderr_file,
-            start_new_session=True,
-        )
-        timed_out = False
+        process = None
 
         def reap_after_kill():
+            if process is None:
+                return None
             try:
                 return process.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 return None
 
         try:
+            process = subprocess.Popen(
+                list(map(str, command)),
+                stdin=subprocess.DEVNULL,
+                stdout=stdout_file,
+                stderr=stderr_file,
+                start_new_session=True,
+            )
+            timed_out = False
             returncode = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
@@ -432,10 +435,14 @@ def run_workload(command, stdout_path, stderr_path, timeout):
                 pass
             returncode = reap_after_kill()
         except BaseException:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
+            # Cover the startup gap after Popen returns but before wait begins.
+            # Once wait has reaped the leader, its numeric PID must not be reused
+            # as a signal target.
+            if process is not None and process.returncode is None:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
             reap_after_kill()
             raise
     return {

@@ -18,4 +18,4 @@ assert:
     file: results/result.json
     field: tests
     op: eq
-    expect: 32
+    expect: 33

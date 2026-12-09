@@ -529,6 +529,67 @@ class NumaBandwidthContractTests(unittest.TestCase):
         if stat.exists():
             self.assertEqual(stat.read_text().split()[2], "Z")
 
+    def test_startup_interrupt_after_popen_still_reaps_the_whole_group(self):
+        import linecache
+
+        child_pid_path = self.root / "startup-child.pid"
+        child_code = (
+            "import subprocess,time; "
+            "p=subprocess.Popen(['sleep','30']); "
+            "open(%r,'w').write(str(p.pid)); time.sleep(30)" % str(child_pid_path)
+        )
+        real_popen = subprocess.Popen
+        created = []
+
+        def popen_after_descendant_is_ready(*args, **kwargs):
+            process = real_popen(*args, **kwargs)
+            created.append(process)
+            deadline = time.monotonic() + 10
+            while not child_pid_path.exists():
+                if process.poll() is not None:
+                    self.fail("压测进程在写出后代 PID 前已退出")
+                self.assertLess(time.monotonic(), deadline, "等待启动后代超过 10 秒")
+                time.sleep(0.01)
+            return process
+
+        def interrupt_before_legacy_try(frame, event, argument):
+            if frame.f_code is MODULE.run_workload.__code__ and event == "line":
+                source = linecache.getline(frame.f_code.co_filename, frame.f_lineno).strip()
+                if source == "timed_out = False":
+                    sys.settrace(None)
+                    raise KeyboardInterrupt
+            return interrupt_before_legacy_try
+
+        try:
+            with mock.patch.object(MODULE.subprocess, "Popen", side_effect=popen_after_descendant_is_ready):
+                sys.settrace(interrupt_before_legacy_try)
+                with self.assertRaises(KeyboardInterrupt):
+                    MODULE.run_workload(
+                        [sys.executable, "-c", child_code],
+                        self.root / "startup.stdout", self.root / "startup.stderr", 30,
+                    )
+        finally:
+            sys.settrace(None)
+            if created and created[0].poll() is None:
+                os.killpg(created[0].pid, signal.SIGKILL)
+                created[0].wait(timeout=10)
+
+        self.assertEqual(len(created), 1)
+        self.assertIsNotNone(created[0].returncode)
+        child_pid = int(child_pid_path.read_text())
+        deadline = time.monotonic() + 5
+        while True:
+            try:
+                os.kill(child_pid, 0)
+                data = Path("/proc/{}/stat".format(child_pid)).read_text()
+            except (ProcessLookupError, FileNotFoundError):
+                break
+            state = data[data.rfind(")") + 2:].split()[0]
+            if state == "Z":
+                break
+            self.assertLess(time.monotonic(), deadline, "启动窗口中断后后代仍存活")
+            time.sleep(0.01)
+
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
