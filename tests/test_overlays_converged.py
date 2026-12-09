@@ -59,6 +59,23 @@ class OverlaysConverged(unittest.TestCase):
             self.assertNotRegex(body, r"(?<![A-Za-z0-9_])Edit(?![A-Za-z0-9_])", skill_id)
             self.assertNotRegex(body, r"(?<![A-Za-z0-9_])Bash(?![A-Za-z0-9_])", skill_id)
 
+    def test_prompts_carry_no_claude_tool_name(self):
+        # prompts/ is installed as is (the renderer only rewrites SKILL.md and agents/*.md), so a
+        # Claude tool name left in a prompt reaches OpenCode unchanged
+        prompts = 0
+        for skill_id in CONVERGED:
+            for path in sorted((skill_dir(skill_id) / "prompts").glob("**/*.md")):
+                prompts += 1
+                body = prose(path)
+                where = f"{skill_id}/{path.relative_to(skill_dir(skill_id))}"
+                for literal in ("Skill({", "Agent({", "Skill tool", "Agent tool"):
+                    self.assertNotIn(literal, body, f"{where}: {literal}")
+                for word in ("TaskCreate", "TaskUpdate", "AskUserQuestion", "Read", "Edit", "Write", "Bash",
+                             "WebSearch", "WebFetch"):
+                    self.assertNotRegex(body, r"(?<![A-Za-z0-9_])" + word + r"(?![A-Za-z0-9_])",
+                                        f"{where}: {word}")
+        self.assertGreater(prompts, 14)  # the glob must actually reach the prompt files
+
     def test_neutral_tool_names_are_what_the_sources_use(self):
         # the renderer maps these 1:1 on every platform, so the edit is explainable
         hits = 0
@@ -102,9 +119,15 @@ class OverlaysConverged(unittest.TestCase):
             self.assertIn("禁止任何网络访问", text, skill_id)
 
     def test_multi_select_uses_the_neutral_field(self):
+        # the field appears as JSON ("multiSelect": true), as a bare keyword (multiSelect=true)
+        # and in prose (ask_user multiSelect); none of the three may survive
         for skill_id in CONVERGED:
             text = (skill_dir(skill_id) / "SKILL.md").read_text(encoding="utf-8")
-            self.assertNotRegex(text, r'"multiSelect": (true|false)', skill_id)
+            for m in re.finditer(r"(?<![A-Za-z0-9_])multiSelect(?![A-Za-z0-9_])", text):
+                # the one allowed form: naming Claude Code's field as the mapping target
+                line = text[:m.start()].count("\n") + 1
+                context = text[max(0, m.start() - 40):m.end() + 20]
+                self.assertIn("Claude Code", context, f"{skill_id}:{line}: {context}")
         # at least gather-context keeps a multi-select question, under the neutral field name
         self.assertIn('"multi_select": true', (skill_dir("gather-context") / "SKILL.md").read_text(encoding="utf-8"))
 
