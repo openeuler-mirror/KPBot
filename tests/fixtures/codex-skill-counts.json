@@ -1,8 +1,8 @@
 {
-  "measured_source_commit": "candidate Plugins tree 42f58a464ba28264237808f43029731a3d113a89 on upstream 835c1d6a50d83fa5fb9060bfc167541c94f9a54a",
+  "measured_source_commit": "candidate Plugins tree 5b164605614bed720b0c5784a6d5cd83588ca3d2 on upstream 835c1d6a50d83fa5fb9060bfc167541c94f9a54a",
   "upstream_commit": "835c1d6a50d83fa5fb9060bfc167541c94f9a54a",
   "manifest_skills": 585,
   "installed_skill_documents": 585,
   "source_skill_documents_before_exclusions": 596,
-  "note": "Measured with a real project-level Codex installation on Linux after adding kptools-htop-all-cpu-meters. The upstream 835c1d6a baseline measured 584 / 584 / 595; this candidate adds one flat skill with one SKILL.md, so all three counts increase by one. The installed-copy tier-A contract also passed all 32 tests."
+  "note": "Measured with a real project-level Codex installation on Linux after adding kptools-htop-all-cpu-meters. The upstream 835c1d6a baseline measured 584 / 584 / 595; this candidate adds one flat skill with one SKILL.md, so all three counts increase by one. The installed-copy tier-A contract also passed all 37 tests."
 }

@@ -74,7 +74,7 @@ kvc-crosscheck-analyzer PR 在合并上游 `2359dde7`（mysql-optimize 十件套
 
 lustre-deployment PR 在合并上游 `29f19a49`（较上表基线 `635987e0` 新增 8 个技能根）后的候选合并树上重新安装核对：主干 `29f19a49` 实测 `manifest_skills=405` / `installed_skill_documents=452` / `source_skill_documents_before_exclusions=521`，加入 `lustre-deployment` 后为 `406` / `453` / `522`；`tests/fixtures/codex-skill-counts.json` 已按候选合并树（`Plugins` 树 `f0f419bc`）同步。
 
-`kptools-htop-all-cpu-meters` PR 在上游 `835c1d6a` 的候选树上做真实项目级安装：基线为 `584` / `584` / `595`，加入该平铺技能后为 `manifest_skills=585` / `installed_skill_documents=585` / `source_skill_documents_before_exclusions=596`；计数快照已按候选 `Plugins` 树 `42f58a464ba28264237808f43029731a3d113a89` 同步，安装副本的 32 项离线契约全部通过。
+`kptools-htop-all-cpu-meters` PR 在上游 `835c1d6a` 的候选树上做真实项目级安装：基线为 `584` / `584` / `595`，加入该平铺技能后为 `manifest_skills=585` / `installed_skill_documents=585` / `source_skill_documents_before_exclusions=596`；计数快照已按候选 `Plugins` 树 `5b164605614bed720b0c5784a6d5cd83588ca3d2` 同步，安装副本的 37 项离线契约全部通过。
 
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”
