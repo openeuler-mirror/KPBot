@@ -125,8 +125,11 @@ def compliance_errors(text):
 def validate_path(path):
     if path.name != "htoprc":
         raise ConfigError("目标 basename 必须是 htoprc，拒绝写入其他配置文件")
-    absolute = Path(os.path.abspath(str(path)))
-    if any(absolute == Path(prefix) or str(absolute).startswith(prefix + "/") for prefix in SYSTEM_PREFIXES):
+    # POSIX abspath preserves exactly two leading slashes. Rebuild from path
+    # components under / so //etc and similar spellings cannot bypass policy;
+    # this lexical normalization deliberately does not resolve any symlink.
+    absolute = Path("/") / Path(*Path(os.path.abspath(str(path))).parts[1:])
+    if any(absolute == Path(prefix) or Path(prefix) in absolute.parents for prefix in SYSTEM_PREFIXES):
         raise ConfigError("拒绝修改系统路径下的配置：{}".format(absolute))
     current = Path(absolute.anchor)
     for component in absolute.parts[1:-1]:

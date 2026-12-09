@@ -455,7 +455,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertGreaterEqual(len(positive), 6)
         self.assertGreaterEqual(len(negative), 4)
         case = (ROOT / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
-        self.assertIn("expect: 34", case)
+        self.assertIn("expect: 35", case)
         self.assertNotIn("requires_live_htop_tui", case)
         for document in (ROOT / "SKILL.md", ROOT / "references" / "output-contract.md"):
             text = document.read_text(encoding="utf-8")
@@ -530,6 +530,20 @@ class HtopCpuMetersContract(unittest.TestCase):
         code, output, error = invoke(self.config, "--check")
         self.assertEqual((code, error), (0, ""))
         self.assertIn("状态：ok", output)
+
+    def test_35_system_path_equivalents_cannot_bypass_prefix_guards(self):
+        protected = (
+            "/etc/htoprc", "//etc/htoprc", "///etc/htoprc", "/etc//htoprc",
+            "/etc/htoprc/", "//usr/local/etc/htoprc", "//proc/htoprc",
+        )
+        for target in protected:
+            for mode in ("--check", "--apply"):
+                with self.subTest(target=target, mode=mode):
+                    code, output, error = invoke(Path(target), mode)
+                    self.assertEqual((code, output), (1, ""))
+                    self.assertIn("拒绝修改系统路径", error)
+        safe = MODULE.validate_path(Path("//tmp//kpbot-lexical/htoprc"))
+        self.assertEqual(safe, Path("/tmp/kpbot-lexical/htoprc"))
 
 
 if __name__ == "__main__":

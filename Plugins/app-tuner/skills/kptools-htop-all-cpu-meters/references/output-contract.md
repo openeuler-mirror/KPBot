@@ -23,7 +23,7 @@
 
 - 拒绝 root／sudo；由目标配置所属的非特权用户执行。
 - 默认读取 `$XDG_CONFIG_HOME/htop/htoprc`，未设置时读取 `~/.config/htop/htoprc`。
-- basename 必须是 `htoprc`；拒绝 `/etc`、`/usr`、`/bin`、`/sbin`、`/boot`、`/proc`、`/sys`、`/dev` 下的目标。
+- basename 必须是 `htoprc`；拒绝 `/etc`、`/usr`、`/bin`、`/sbin`、`/boot`、`/proc`、`/sys`、`/dev` 下的目标。路径先按 POSIX 组件做词法规范化，`//etc/htoprc` 等写法与 `/etc/htoprc` 同等拒绝；该步骤不跟随最终或父目录符号链接。
 - 逐段拒绝父目录符号链接。预览和写入拒绝最终文件符号链接；只读 `--check` 可跟随最终符号链接，但仍要求普通文件。
 - 已存在文件必须含 htop 特征键，避免把任意文件追加成配置。
 - 默认文件缺失但 `~/.htoprc`、`/etc/htoprc` 或 `/usr/local/etc/htoprc` 存在时，预览和 `--apply` 都停止并提示先生成默认文件或迁移实际生效配置；不创建只含仪表键的新用户文件，避免遮蔽后备配置。
