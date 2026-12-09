@@ -492,9 +492,24 @@ class NumaBandwidthContractTests(unittest.TestCase):
         self.fake_tools(sleep_seconds=30, spawn_child=True, child_pid_file=str(child_pid_path))
         output = self.root / "sigterm"
         process = self.invoke(output, execute=True, popen=True)
-        time.sleep(0.4)
-        process.send_signal(__import__("signal").SIGTERM)
-        stdout, stderr = process.communicate(timeout=10)
+        try:
+            deadline = time.monotonic() + 10
+            while not child_pid_path.exists():
+                if process.poll() is not None:
+                    stdout, stderr = process.communicate()
+                    self.fail("压测启动前进程已退出（returncode={}）：{}".format(process.returncode, stderr))
+                self.assertLess(time.monotonic(), deadline, "等待压测子进程启动超过 10 秒")
+                time.sleep(0.05)
+            process.send_signal(__import__("signal").SIGTERM)
+            stdout, stderr = process.communicate(timeout=10)
+        finally:
+            if process.poll() is None:
+                process.send_signal(__import__("signal").SIGTERM)
+                try:
+                    process.communicate(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.communicate(timeout=10)
         self.assertEqual(process.returncode, 143, stderr)
         result = self.result(output)
         self.assertEqual(result["status"], "failed")
