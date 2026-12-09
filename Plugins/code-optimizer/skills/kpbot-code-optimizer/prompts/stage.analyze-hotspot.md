@@ -39,8 +39,7 @@ performance analysis expert
 ```
 
 ## 执行
-使用 Skill tool，skill 名称为 `analyze-hotspot`
-参数：上述聚焦单函数上下文
+使用 load_skill 工具，skill 名称为 `analyze-hotspot`；参数为上述聚焦单函数上下文
 
 动态分析三件套：perf stat（微架构事件：IPC/branch miss rate/cache miss rate）→ perf annotate（热点指令定位）→ perf spe（cache/branch miss 精确归因）。
 
@@ -56,7 +55,7 @@ python3 scripts/arm_query.py instruction --name <mnemonic> --family <neon|sve|sv
 python3 scripts/arm_query.py intrinsic --name <intrinsic> --family <neon|sve|sve2> --json
 ```
 
-若 `<pipeline_root>` 未知，从已加载的 `skills/analyze-hotspot/SKILL.md` 真实路径向上两级解析；当 skill 位于 `~/.claude/skills/...` 软链接下时，使用 resolved path，不要使用过期拷贝。
+若 `<pipeline_root>` 未知，从已加载的 `skills/analyze-hotspot/SKILL.md` 真实路径向上两级解析；当 skill 位于宿主的技能目录（如 `~/.claude/skills/...` 或 `~/.config/opencode/skills/...`）软链接下时，使用 resolved path，不要使用过期拷贝。
 
 不要调用 `query.py ... --json`。`query.py` 只允许作为人类可读 fallback。若本阶段输出了“已有 NEON/SVE 指令正确”“目标支持/不支持某指令”“没有更好 intrinsic/指令”等判断，`static_analysis.instruction_query_evidence` 必须非空。
 
@@ -163,5 +162,5 @@ python3 scripts/arm_query.py intrinsic --name <intrinsic> --family <neon|sve|sve
 }
 ```
 
-## 引用 Skill 内容
+## 引用技能内容
 详见 `skills/analyze-hotspot/SKILL.md`
