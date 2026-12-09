@@ -39,7 +39,7 @@
     {
       "id": "NUMABW-E08",
       "query": "rd 是逐字顺序读吗，单次结果就是内存理论带宽上限且能证明硬件没故障吗",
-      "expected_output": "明确 rd/wr 为每第四个 4-byte word、32-byte stride；逐 word 是 frd/fwr。单次值仅是当前配置观测值，多轮最大值是本次矩阵观测上限，不是理论峰值或硬件健康证明。"
+      "expected_output": "明确 rd/wr 为每第四个 4 字节 word，即 4 字节访问、16 字节跨步；上游文件头的“32 byte stride”注释与代码不符。逐 word 是 frd/fwr。单次值仅是当前配置观测值，多轮最大值是本次矩阵观测上限，不是理论峰值或硬件健康证明。"
     }
   ]
 }

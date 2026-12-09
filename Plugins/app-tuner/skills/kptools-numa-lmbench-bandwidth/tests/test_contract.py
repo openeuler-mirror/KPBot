@@ -476,7 +476,13 @@ class NumaBandwidthContractTests(unittest.TestCase):
         for needle in ("id: kptools-numa-lmbench-bandwidth", "type: tool", "layer: tune", "visibility: internal"):
             self.assertIn(needle, manifest)
         semantics = (ROOT / "references" / "semantics.md").read_text(encoding="utf-8")
-        self.assertIn("4 字节访问、16 字节跨步", semantics)
+        self.assertGreaterEqual(semantics.count("4 字节访问、16 字节跨步"), 2)
+        self.assertIn("上游文件头的“32 byte stride”注释与代码不符", semantics)
+        evals = json.loads((ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))
+        expected = next(item["expected_output"] for item in evals["evals"] if item["id"] == "NUMABW-E08")
+        self.assertIn("4 字节访问、16 字节跨步", expected)
+        self.assertIn("上游文件头的“32 byte stride”注释与代码不符", expected)
+        self.assertNotIn("32-byte stride", expected)
 
     def test_each_round_rereads_real_memfree_and_blocks_reduced_headroom(self):
         topology = MODULE.topology_from_sysfs(0, self.sysfs)

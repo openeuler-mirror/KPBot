@@ -71,4 +71,4 @@ adjusted_bandwidth(gettime(), nbytes,
 - [bw_mem(8)：两列输出、size 后缀及 rd/wr/frd/fwr 语义](https://lmbench.sourceforge.net/man/bw_mem.8.html)
 - [Debian Sources：lmbench 3.0-a9 bw_mem.c](https://sources.debian.org/src/lmbench/3.0-a9%2Bdebian.1-3/src/bw_mem.c)：`TYPE=int`、buffer 初始化、`get_n() * parallel`、stderr 和 decimal MB 的具体实现。
 
-- 上游文件头的“32 byte stride”注释与代码不符；实际为每 4 个 int 取一个，512 字节块内 32 次访问。
+- 上游文件头的“32 byte stride”注释与代码不符；实际为每 4 个 int 取一个，即 4 字节访问、16 字节跨步，512 字节块内 32 次访问（512/16=32）。
