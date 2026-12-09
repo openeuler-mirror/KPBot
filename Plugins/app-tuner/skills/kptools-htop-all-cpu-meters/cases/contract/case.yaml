@@ -14,4 +14,8 @@ assert:
     file: cases/contract/results/result.json
     field: tests
     op: eq
-    expect: 35
+    expect: 37
+  - type: json_field
+    file: cases/contract/results/result.json
+    field: skipped
+    expect: 0

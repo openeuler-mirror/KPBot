@@ -28,7 +28,15 @@ SPEC.loader.exec_module(MODULE)
 RESULTS = ROOT / "cases" / "contract" / "results"
 
 
-def invoke(config, *arguments, htop_pids=(), euid=1000):
+def invoke(config, *arguments, htop_pids=(), euid=None, align_owner=True):
+    if euid is None:
+        euid = 1000 if os.geteuid() == 0 else os.geteuid()
+    # The production CLI rejects root. When the test runner itself is root,
+    # align only files under this contract's temporary directory with the
+    # simulated non-root user; never chown an arbitrary --config target.
+    is_contract_path = any(parent.name.startswith("kpbot-htop-contract-") for parent in (config, *config.parents))
+    if align_owner and os.geteuid() == 0 and euid != 0 and is_contract_path and config.exists() and not config.is_symlink():
+        os.chown(config, euid, euid)
     command = ["--config", str(config), *arguments]
     stdout = io.StringIO()
     stderr = io.StringIO()
@@ -58,6 +66,9 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.directory = self.root / "htop"
         self.directory.mkdir()
+        if os.geteuid() == 0:
+            os.chown(self.root, 1000, 1000)
+            os.chown(self.directory, 1000, 1000)
         self.config = self.directory / "htoprc"
 
     def use_fixture(self, name):
@@ -242,7 +253,7 @@ class HtopCpuMetersContract(unittest.TestCase):
                 time.sleep(0.01)
             self.assertEqual(comm.read_bytes().strip(), b"htop")
             with mock.patch("os.kill") as kill:
-                code, output, error = invoke(self.config, "--apply", htop_pids=None)
+                code, output, error = invoke(self.config, "--apply", htop_pids=None, align_owner=False)
             self.assertEqual(code, 1)
             self.assertEqual(output, "")
             self.assertIn("检测到当前用户的 htop 正在运行", error)
@@ -345,7 +356,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         before = self.config.read_bytes()
         code, output, error = invoke(self.config, "--apply")
         self.assertEqual((code, output), (1, ""))
-        self.assertIn("不含 htop 特征键", error)
+        self.assertIn("不含有效的 htop 配置键值行", error)
         self.assertEqual(self.config.read_bytes(), before)
         self.assertEqual(self.backups(), [])
 
@@ -455,7 +466,8 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertGreaterEqual(len(positive), 6)
         self.assertGreaterEqual(len(negative), 4)
         case = (ROOT / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
-        self.assertIn("expect: 35", case)
+        self.assertIn("expect: 37", case)
+        self.assertIn("field: skipped", case)
         self.assertNotIn("requires_live_htop_tui", case)
         for document in (ROOT / "SKILL.md", ROOT / "references" / "output-contract.md"):
             text = document.read_text(encoding="utf-8")
@@ -544,6 +556,44 @@ class HtopCpuMetersContract(unittest.TestCase):
                     self.assertIn("拒绝修改系统路径", error)
         safe = MODULE.validate_path(Path("//tmp//kpbot-lexical/htoprc"))
         self.assertEqual(safe, Path("/tmp/kpbot-lexical/htoprc"))
+
+    def test_36_write_scope_checks_precede_parent_creation(self):
+        uid = self.root.stat().st_uid
+        other_uid = uid + 1
+        self.config.write_text("fields=0 1\n", encoding="utf-8")
+        before = self.config.read_bytes()
+        foreign_metadata = mock.Mock(st_uid=other_uid)
+        with mock.patch.object(MODULE.os, "geteuid", return_value=uid):
+            with self.assertRaisesRegex(MODULE.ConfigError, "不属于当前用户"):
+                MODULE.apply_config(self.config, "fields=0 1\n", "fields=0 1 2\n", foreign_metadata)
+        self.assertEqual(self.config.read_bytes(), before)
+        self.assertEqual(self.backups(), [])
+
+        missing = self.root / "foreign-scope" / "htoprc"
+        with mock.patch.object(MODULE.os, "geteuid", return_value=other_uid):
+            with self.assertRaisesRegex(MODULE.ConfigError, "最近已有父目录"):
+                MODULE.apply_config(missing, "", "fields=0 1\n", None)
+        self.assertFalse(missing.parent.exists())
+        MODULE.validate_write_scope(missing, None, uid)
+        self.assertFalse(missing.parent.exists())
+
+    def test_37_existing_file_requires_a_valid_htop_key_value_line(self):
+        invalid = ("", "# only a comment\n", "# fields=0 1\n", "unrelated=value\n", "not fields=0 1\n")
+        for text in invalid:
+            with self.subTest(text=text):
+                self.config.write_text(text, encoding="utf-8")
+                before = self.config.read_bytes()
+                code, output, error = invoke(self.config, "--apply")
+                self.assertEqual((code, output), (1, ""))
+                self.assertIn("有效的 htop 配置键值行", error)
+                self.assertEqual(self.config.read_bytes(), before)
+                self.assertEqual(self.backups(), [])
+        self.config.write_text("fields=0 1 2\n", encoding="utf-8")
+        before = self.config.read_bytes()
+        code, output, error = invoke(self.config)
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：would_change", output)
+        self.assertEqual(self.config.read_bytes(), before)
 
 
 if __name__ == "__main__":

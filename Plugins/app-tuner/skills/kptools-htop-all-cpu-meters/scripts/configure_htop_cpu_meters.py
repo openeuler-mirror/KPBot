@@ -94,6 +94,47 @@ def managed_values(text):
     return found
 
 
+def has_htop_feature(text):
+    """Recognize actual key=value lines, not comments or arbitrary substrings."""
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith(("#", ";")) or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if not value.strip():
+            continue
+        for marker in HTOP_FEATURE_KEYS:
+            if marker.endswith("="):
+                matches = key == marker[:-1]
+            else:
+                matches = key.startswith(marker)
+            if matches:
+                return True
+    return False
+
+
+def validate_write_scope(path, metadata, uid=None):
+    """Require ownership before any parent creation or replacement."""
+    uid = os.geteuid() if uid is None else uid
+    if metadata is not None:
+        if metadata.st_uid != uid:
+            raise ConfigError("目标配置不属于当前用户，拒绝写入：{}".format(path))
+        return
+    ancestor = path.parent
+    while True:
+        try:
+            ancestor_metadata = ancestor.stat()
+        except FileNotFoundError:
+            if ancestor.parent == ancestor:
+                raise ConfigError("无法确认新配置的最近已有父目录：{}".format(path))
+            ancestor = ancestor.parent
+        else:
+            break
+    if not stat.S_ISDIR(ancestor_metadata.st_mode) or ancestor_metadata.st_uid != uid:
+        raise ConfigError("新配置的最近已有父目录不属于当前用户或不是目录，拒绝创建：{}".format(ancestor))
+
+
 def layout_errors(text):
     errors = []
     for line in text.splitlines():
@@ -217,6 +258,7 @@ def write_temporary(directory, prefix, data, mode, metadata=None):
 
 def apply_config(path, original, updated, metadata):
     validate_path(path)
+    validate_write_scope(path, metadata)
     path.parent.mkdir(parents=True, exist_ok=True)
     validate_path(path)
     if not path.parent.is_dir():
@@ -272,8 +314,8 @@ def main(argv=None):
         if os.geteuid() == 0:
             raise ConfigError("拒绝以 root/sudo 运行；请由目标配置所属的非特权用户执行")
         original, metadata = read_config(path, for_write=not arguments.check)
-        if metadata is not None and original and not any(key in original for key in HTOP_FEATURE_KEYS):
-            raise ConfigError("现有文件不含 htop 特征键，拒绝追加配置")
+        if metadata is not None and not has_htop_feature(original):
+            raise ConfigError("现有文件不含有效的 htop 配置键值行，拒绝追加配置")
         if arguments.config is None and metadata is None:
             fallbacks = existing_fallback_configs()
             if fallbacks:
