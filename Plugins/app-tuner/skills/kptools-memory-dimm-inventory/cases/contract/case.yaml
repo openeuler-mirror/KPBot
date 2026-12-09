@@ -1,7 +1,7 @@
 name: contract
 skill: kptools-memory-dimm-inventory
 tier: A
-entrypoint: ["python3", "tests/test_contract.py"]
+entrypoint: ["python3", "cases/contract/run.py"]
 env_requires: []
 assert:
   - type: exit_code

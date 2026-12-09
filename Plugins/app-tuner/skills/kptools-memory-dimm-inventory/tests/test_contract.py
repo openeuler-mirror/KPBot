@@ -23,7 +23,7 @@ import sys
 root = Path(__file__).resolve().parent
 with (root / "sudo-calls.jsonl").open("a", encoding="utf-8") as stream:
     stream.write(json.dumps(sys.argv[1:]) + "\n")
-if sys.argv[1:] != ["dmidecode", "-t", "memory"]:
+if sys.argv[1:] != ["-n", "dmidecode", "-t", "memory"]:
     print("fake sudo: unexpected argv", file=sys.stderr)
     raise SystemExit(64)
 mode = os.environ.get("FAKE_SUDO_MODE", "fixture")
@@ -117,7 +117,7 @@ class MemoryDimmInventoryContractTests(unittest.TestCase):
             "Part Number",
         ):
             self.assertNotIn(private_value, completed.stdout)
-        self.assertEqual(self.sudo_calls(), [["dmidecode", "-t", "memory"]])
+        self.assertEqual(self.sudo_calls(), [["-n", "dmidecode", "-t", "memory"]])
 
     def test_noncontiguous_banks_and_speed_mismatches_are_prominent_without_unit_conversion(self):
         completed = self.invoke(fixture="dmidecode-mismatched.txt")
@@ -191,7 +191,7 @@ class MemoryDimmInventoryContractTests(unittest.TestCase):
         self.assertEqual(completed.stdout, "")
         self.assertIn("dmidecode: command not found", completed.stderr)
         self.assertIn("dmidecode 是否已安装", completed.stderr)
-        self.assertEqual(self.sudo_calls(), [["dmidecode", "-t", "memory"]])
+        self.assertEqual(self.sudo_calls(), [["-n", "dmidecode", "-t", "memory"]])
 
     def test_missing_sudo_fails_before_collection(self):
         limited = self.root / "without-sudo"
@@ -229,7 +229,7 @@ class MemoryDimmInventoryContractTests(unittest.TestCase):
     def test_reviewed_pipeline_and_numeric_size_filter_remain_the_collection_core(self):
         source = SCRIPT.read_text(encoding="utf-8")
         self.assertIn("set -uo pipefail", source)
-        self.assertIn("sudo dmidecode -t memory | awk -v RS= -F'\\n'", source)
+        self.assertIn("sudo -n dmidecode -t memory | awk -v RS= -F'\\n'", source)
         self.assertIn("/^Size: [1-9][0-9]*/", source)
         self.assertIn('data["conf_speed"] = value($i)', source)
         self.assertIn("/^Configured Clock Speed:/", source)
@@ -262,6 +262,14 @@ class MemoryDimmInventoryContractTests(unittest.TestCase):
         for needle in ("id: kptools-memory-dimm-inventory", "type: tool", "domain: profiling-observability", "layer: tune", "visibility: internal", "parent: kpbot-app-tuner"):
             self.assertIn(needle, manifest)
         self.assertNotIn("layer: observe", manifest)
+        case = (SKILL_DIR / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
+        self.assertIn('entrypoint: ["python3", "cases/contract/run.py"]', case)
+        self.assertEqual(case.count("file: results/result.json"), 3)
+        runner = SKILL_DIR / "cases" / "contract" / "run.py"
+        self.assertTrue(runner.is_file())
+        runner_source = runner.read_text(encoding="utf-8")
+        self.assertIn("SKILL_DIR = CASE_DIR.parents[1]", runner_source)
+        self.assertIn('TEST = SKILL_DIR / "tests" / "test_contract.py"', runner_source)
 
 
 if __name__ == "__main__":

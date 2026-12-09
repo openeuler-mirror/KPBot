@@ -21,7 +21,7 @@ done
 # positive numeric Size denotes an installed device. Parse and summarize in the
 # same awk process: rendered table cells are never split a second time.
 table="$(
-    sudo dmidecode -t memory | awk -v RS= -F'\n' '
+    sudo -n dmidecode -t memory | awk -v RS= -F'\n' '
 function value(line) { sub(/^[^:]*:[ \t]*/, "", line); return line }
 function trim(v) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", v); return v }
 function unknown(v) { v=tolower(trim(v)); return v == "" || v == "unknown" }

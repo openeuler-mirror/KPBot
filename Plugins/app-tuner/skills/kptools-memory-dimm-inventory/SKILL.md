@@ -18,17 +18,17 @@ metadata:
 
 本 skill 只读，不修改 BIOS、固件、内存频率或系统配置，不启停服务，不主动压测，不自动安装软件，也不读取 sudo 密码。DMI 信息可能不完整或不可靠；数量是 SMBIOS 有效设备记录数，不是开机箱物理核验，速率也不是实时总线测量或内存带宽。完整口径见 [output-contract.md](references/output-contract.md)。
 
-`sudo` 只用于 `dmidecode -t memory`，awk 后处理不提权。原始输出直接进入管道，不默认保存；最终表格不包含 Manufacturer、Serial Number、Part Number 等额外资产字段。若 sudo 需要交互认证，应由用户在获授权终端完成，agent 不得读取、记录或转交密码。
+`sudo` 只用于 `dmidecode -t memory`，awk 后处理不提权。原始输出直接进入管道，不默认保存；最终表格不包含 Manufacturer、Serial Number、Part Number 等额外资产字段。脚本固定使用 `sudo -n` 非交互模式；缺少免密授权时立即失败，不读取、记录或转交密码，也不等待密码输入。需要交互认证时，由用户在获授权终端完成认证或调整授权后再运行。
 
 ## 依赖与用法
 
-需要 Linux、支持 `pipefail` 的 Bash、awk、dmidecode 和可用的 sudo 授权。不要为运行本工具擅自安装软件。在本 skill 根目录执行：
+需要 Linux、支持 `pipefail` 的 Bash、awk、dmidecode 和可用的 sudo 免密授权。不要为运行本工具擅自安装软件。在本 skill 根目录执行：
 
 ```bash
 bash scripts/show_memory_dimms.sh
 ```
 
-脚本不接受参数，也不写结果文件。它保留经过审阅的 `sudo dmidecode -t memory | awk ...` 核心采集命令，只在外层补充依赖检查、`pipefail`、数量汇总、速率提示和退出状态。非 root 用户的 PATH 与 sudo 的 `secure_path` 可能不同，因此是否可执行 dmidecode 由这条实际采集命令验证，不先用调用者 PATH 武断阻断。
+脚本不接受参数，也不写结果文件。它保留经过审阅的 `sudo -n dmidecode -t memory | awk ...` 核心采集命令，只在外层补充依赖检查、`pipefail`、数量汇总、速率提示和退出状态。`-n` 保证需要密码时立即以非零状态退出并进入退出码 1 分支，不在无人值守环境挂起。非 root 用户的 PATH 与 sudo 的 `secure_path` 可能不同，因此是否可执行 dmidecode 由这条实际采集命令验证，不先用调用者 PATH 武断阻断。
 
 只统计 `Size` 以数字开头的记录，`No Module Installed` 空槽不计数。Speed 与 Configured Memory Speed 按 SMBIOS/dmidecode 原值展示和比较，不擅自将 MT/s 换算成 MHz。
 
