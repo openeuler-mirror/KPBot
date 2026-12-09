@@ -17,7 +17,7 @@
 
 `Speed` 与 `Configured Memory Speed` 不做 MT/s、MHz 或其他单位换算，也不根据数值猜单位。两者字符串一致只说明固件字段一致。没有用户给定的预期值和平台依据时，不得声称标称频率“正确”或配置频率“符合要求”。
 
-数量不是 `Number Of Devices` 的照抄，也不是开机箱计数；它是本次 DMI 输出中通过 `Size: [0-9]` 过滤的设备记录数。没有此类记录时返回退出码 3 和证据不足，不输出“0 根”结论。
+数量不是 `Number Of Devices` 的照抄，也不是开机箱计数；它是本次 DMI 输出中通过 `/^Size: [1-9][0-9]*/` 过滤、即 `Size` 为正数且非 0 的设备记录数。`Size: 0 MB` / `Size: 0 TB` 与 `No Module Installed` 均不计数。没有此类记录时返回退出码 3 和证据不足，不输出“0 根”结论。
 
 参考资料：Arch `dmidecode(8)`（DMI 数据来源与可靠性说明、memory 类型关键字）；DMTF SMBIOS DSP0134 3.6.0 的 7.18（Type 17）和 7.18.4（Memory Speed）。这些资料解释字段，不构成某台服务器的实测证据。
 

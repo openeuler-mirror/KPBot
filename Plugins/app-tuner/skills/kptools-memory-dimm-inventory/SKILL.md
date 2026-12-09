@@ -30,7 +30,7 @@ bash scripts/show_memory_dimms.sh
 
 脚本不接受参数，也不写结果文件。它保留经过审阅的 `sudo -n dmidecode -t memory | awk ...` 核心采集命令，只在外层补充依赖检查、`pipefail`、数量汇总、速率提示和退出状态。`-n` 保证需要密码时立即以非零状态退出并进入退出码 1 分支，不在无人值守环境挂起。非 root 用户的 PATH 与 sudo 的 `secure_path` 可能不同，因此是否可执行 dmidecode 由这条实际采集命令验证，不先用调用者 PATH 武断阻断。
 
-只统计 `Size` 以数字开头的记录，`No Module Installed` 空槽不计数。Speed 与 Configured Memory Speed 按 SMBIOS/dmidecode 原值展示和比较，不擅自将 MT/s 换算成 MHz。
+只统计 `Size` 为正数且非 0 的记录（`Size: 0 MB` / `Size: 0 TB` 与 `No Module Installed` 空槽都不计数）。Speed 与 Configured Memory Speed 按 SMBIOS/dmidecode 原值展示和比较，不擅自将 MT/s 换算成 MHz。
 
 ## 结果判读
 
