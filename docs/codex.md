@@ -76,7 +76,7 @@ lustre-deployment PR 在合并上游 `29f19a49`（较上表基线 `635987e0` 新
 
 kptools-numa-lmbench-bandwidth PR 基于上游 `835c1d6a50d83fa5fb9060bfc167541c94f9a54a` 重新执行 catalog 驱动的项目级 Codex 安装：上游基线为 `584` / `584` / `595`，加入该平铺 app-tuner 工具后实测为 `585` / `585` / `596`；安装清单中唯一新增项为 `kptools-numa-lmbench-bandwidth`，快照绑定的候选 `Plugins` 树为 `720768dfe2350c841889dc827156ec2d236d2241`，安装副本的 33 项离线契约全部通过。
 
-kptools-memory-dimm-inventory PR 在 !589 合入后的上游 `c7df1bd61b085f4b68d9feb90faa238b64ac6e52` 上重新执行 catalog 驱动的项目级 Codex 安装：该基线为 `585` / `585` / `596`，加入本平铺 app-tuner 工具后为 `586` / `586` / `597`；安装清单相较该基线唯一新增项为 `kptools-memory-dimm-inventory`，快照绑定的候选 `Plugins` 树为 `2333f27013340cd5e1f01846089699c1ee79e4a0`。安装副本中的 17 项内存盘点契约也已通过。
+kptools-memory-dimm-inventory PR 在 !601 合入后的上游 `fcde85df699c933a66ec9e971f113231bbb5d8fa` 上重新执行 catalog 驱动的项目级 Codex 安装：该基线为 `585` / `585` / `596`，加入本平铺 app-tuner 工具后为 `586` / `586` / `597`；安装清单相较该基线唯一新增项为 `kptools-memory-dimm-inventory`，快照绑定的候选 `Plugins` 树为 `afd40e06c1965e9f24c56da31daa055f9a8e77a9`。安装副本中的 17 项内存盘点契约也已通过。
 
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”

@@ -1,8 +1,8 @@
 {
-  "measured_source_commit": "Plugins tree 2333f27013340cd5e1f01846089699c1ee79e4a0",
-  "upstream_commit": "c7df1bd61b085f4b68d9feb90faa238b64ac6e52",
+  "measured_source_commit": "Plugins tree afd40e06c1965e9f24c56da31daa055f9a8e77a9",
+  "upstream_commit": "fcde85df699c933a66ec9e971f113231bbb5d8fa",
   "manifest_skills": 586,
   "installed_skill_documents": 586,
   "source_skill_documents_before_exclusions": 597,
-  "note": "Measured on Linux from the catalog-driven Codex project install for the kptools-memory-dimm-inventory candidate tree after !589 merged. The upstream c7df1bd6 baseline is 585/585/596; this one flat app-tuner skill adds exactly one entry in each count. installed_skill_documents is counted by recursive rglob('SKILL.md') over the installed tree, and source_skill_documents_before_exclusions is counted before platform exclusions. The installed-copy 17-test contract also passed. Rerun test_codex_install.py after any skill-inventory change."
+  "note": "Measured on Linux from the catalog-driven Codex project install for the kptools-memory-dimm-inventory candidate tree on the fcde85df baseline after !601 merged. The upstream fcde85df baseline is 585/585/596; this one flat app-tuner skill adds exactly one entry in each count. installed_skill_documents is counted by recursive rglob('SKILL.md') over the installed tree, and source_skill_documents_before_exclusions is counted before platform exclusions. The installed-copy 17-test contract also passed. Rerun test_codex_install.py after any skill-inventory change."
 }
