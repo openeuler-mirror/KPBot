@@ -48,7 +48,7 @@ OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/
 
 ## 3. 收敛后的规则
 
-1. `Plugins/<插件>/opencode/` 目录不再存在；`tests/test_overlays_converged.py` 断言这一点。DSH 覆盖层的校验规则见 [技能清单 schema §4](skill-manifest-schema.md) 第 7 条。
+1. `Plugins/<插件>/opencode/` 目录不再存在；`tests/test_overlays_converged.py` 断言这一点，`tools/validate_catalog.py` 的 R7 规则（`--strict` 下阻断）也只检查 `opencode/`。保留的 DSH 覆盖层（§4）显式豁免于 R7，见 [技能清单 schema §4](skill-manifest-schema.md) 第 7 条。
 2. 平台差异只能通过以下方式表达：
    - `Plugins/platform/<平台>.yaml` 中的映射声明；
    - `skill.yaml` 的 `platforms` 与 `visibility`；

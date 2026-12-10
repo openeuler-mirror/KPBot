@@ -201,7 +201,7 @@ FP8 单核解压带宽（aarch64 591 MB/s）显著低于 BF16（1355 MB/s），�
 - **可达路径**：按 frontmatter description 直接发现并加载（`FP8`、`E4M3`、`E5M2`、无损压缩选型等词命中本 Skill 的「工作场景」），或由用户显式指定。这条路径工作正常。
 - **不可达路径**：经统一入口的场景路由。路由表第 9 行把「压缩、huffman、fse、熵编码、熵解码、codec 内核、压缩内核」列为 `openzl-compression-tuning` 的输入关键词，而路由流程是「Step 1 关键词命中即成候选，Step 2 源码探测仅在无候选时执行」——所以「FP8 无损压缩该选什么格式」这类请求会先命中第 9 行被接管到 OpenZL 专项 Skill。
 - **规避办法（路由补齐前）**：请求里显式带上 `fp8`/`e4m3`/`e5m2`/`zipnn`，或直接指名本 Skill；若已被路由到 OpenZL，其 description 的「不适用：非 OpenZL 项目」应促使其退回。
-- **待补的改动**：在 `skills/kpbot-code-optimizer/SKILL.md`、`skills/kpbot-code-optimizer-workflow/SKILL.md`、`opencode/kpbot-code-optimizer/SKILL.md`、`opencode/kpbot-code-optimizer-workflow/SKILL.md`、`dsh/kpbot-code-optimizer/SKILL.md` 五处路由表新增行（关键词 `fp8`、`e4m3`、`e5m2`、无损压缩选型、指数/尾数分流；源码指纹 `csrc/zipnn_core.c`、`include/FiniteStateEntropy/`），并把第 9 行 OpenZL 的关键词收窄为 openzl 专有词（`openzl`、`ZS_Huf`、`unitBench`、codec 内核）。这与 !344/!345 是同一处共享行，**三个 PR 必须同批一次性改**，否则并行修改必然冲突；按 `docs/STANDARDS.md:449`「路由表属共享行，改动会让并行 PR 必然冲突」，该改动另开 PR，不在本次范围内。
+- **待补的改动**：在 `skills/kpbot-code-optimizer/SKILL.md`、`skills/kpbot-code-optimizer-workflow/SKILL.md`、`dsh/kpbot-code-optimizer/SKILL.md` 三处路由表新增行（关键词 `fp8`、`e4m3`、`e5m2`、无损压缩选型、指数/尾数分流；源码指纹 `csrc/zipnn_core.c`、`include/FiniteStateEntropy/`），并把第 9 行 OpenZL 的关键词收窄为 openzl 专有词（`openzl`、`ZS_Huf`、`unitBench`、codec 内核）。这与 !344/!345 是同一处共享行，**三个 PR 必须同批一次性改**，否则并行修改必然冲突；按 `docs/STANDARDS.md:449`「路由表属共享行，改动会让并行 PR 必然冲突」，该改动另开 PR，不在本次范围内。
 
 ## References
 

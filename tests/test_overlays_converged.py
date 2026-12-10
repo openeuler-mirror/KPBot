@@ -27,10 +27,12 @@ CONVERGED = [
     "operation-fusion", "parse-intent", "precision-transform", "prepare-project",
     "scalar-vector-hybrid", "special-case-optimization", "verify-optimization",
 ]
+# every skill whose task tracking was rewritten from TaskCreate / TaskUpdate calls to prose
 TASK_REWRITTEN = [
     "analyze-caller-context", "analyze-testcase", "decompose-tasks", "parse-intent",
     "analyze-hotspot", "scalar-vector-hybrid", "gather-context", "fix-code",
     "prepare-project", "decide-optimization", "verify-optimization",
+    "kpbot-code-optimizer", "kpbot-code-optimizer-workflow",
 ]
 CLAUDE_ONLY = ("TaskCreate", "TaskUpdate", "AskUserQuestion", "Skill({", "Agent({",
                "Skill tool", "Agent tool")
@@ -77,6 +79,27 @@ class OverlaysConverged(unittest.TestCase):
                                         f"{where}: {word}")
         self.assertGreater(prompts, 14)  # the glob must actually reach the prompt files
 
+    def test_converged_sources_pass_the_six_platform_audit(self):
+        # render_skills.audit reports platform tool names still written in a source. On every
+        # platform except opencode the 20 sources are clean. On opencode it also matches common
+        # English words (a `*read*` glob, `shell CFLAGS`, ask_user's `question=` argument key);
+        # those are listed here by source so a new one cannot slip in unnoticed.
+        findings = rs.audit({p: {s: skill_dir(s) for s in CONVERGED} for p in PLATFORMS}, PLATFORMS)
+        unexpected = [f for f in findings if f[1] != "opencode"]
+        self.assertEqual(unexpected, [], unexpected[:5])
+        # f is (skill_id, platform_id, platform_name, neutral_name, hits)
+        opencode_noise = sorted((f[0], f[2]) for f in findings if f[1] == "opencode")
+        # `shell` here is the word in the safety section's "禁止执行 shell 命令" and in
+        # `shell CFLAGS`; `read` / `write` are the `*read*` / `*write*` globs; `question` is
+        # ask_user's argument key
+        self.assertEqual(opencode_noise, [("decompose-tasks", "read"), ("decompose-tasks", "write"),
+                                          ("interactive-optimizer", "question"),
+                                          ("kpbot-code-optimizer-workflow", "question"),
+                                          ("operation-fusion", "shell"), ("precision-transform", "shell"),
+                                          ("special-case-optimization", "read"),
+                                          ("special-case-optimization", "shell"),
+                                          ("verify-optimization", "shell")])
+
     def test_neutral_tool_names_are_what_the_sources_use(self):
         # the renderer maps these 1:1 on every platform, so the edit is explainable
         hits = 0
@@ -102,7 +125,9 @@ class OverlaysConverged(unittest.TestCase):
             self.assertNotIn("taskId", text, skill_id)
             for platform_id, platform in PLATFORMS.items():
                 rendered = rs.render_skill_md(text, platform, False)
-                self.assertNotIn("todowrite(", rendered, f"{skill_id} on {platform_id}")
+                for structured in ("TaskCreate(", "TaskUpdate(", "todowrite(", "task_list(", "task_update(",
+                                  "subject:", "taskId"):
+                    self.assertNotIn(structured, rendered, f"{skill_id} on {platform_id}: {structured}")
 
     def test_overlay_only_rules_now_apply_everywhere(self):
         # the decide-optimization and apply-vectorization overlays had dropped these; the
