@@ -1,0 +1,6 @@
+Memory Device
+	Bank Locator: LEGACY
+	Type: DDR3
+	Size: 8 GB
+	Speed: 1600 MHz
+	Configured Clock Speed: 1333 MHz

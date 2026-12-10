@@ -1,0 +1,13 @@
+Memory Device
+	Bank Locator: ZERO_TB
+	Type: DDR5
+	Size: 0 TB
+	Speed: 4800 MT/s
+	Configured Memory Speed: 4800 MT/s
+
+Memory Device
+	Bank Locator: ZERO_MB
+	Type: DDR4
+	Size: 0 MB
+	Speed: 3200 MT/s
+	Configured Memory Speed: 3200 MT/s

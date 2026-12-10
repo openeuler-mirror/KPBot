@@ -181,7 +181,6 @@ try {
     $plugins = @(Get-ChildItem -LiteralPath $pluginsRoot -Directory | Sort-Object Name)
     $plugins += @($plugins | Get-ChildItem -Directory | Sort-Object Parent, Name)
     $skills = [ordered]@{}
-    $overlays = @()
     $excludes = @()
 
     # --- Catalog-first selection (docs/repo-structure.md section 1.1) ---
@@ -213,14 +212,11 @@ try {
                 if (-not $skills.Contains($s.id)) { $skills[$s.id] = $src }
             }
             if ($skills.Count -gt 0) { $useCatalog = $true }
-            # Overlays are applied by the opencode install regardless of how the base
-            # set was selected: collect <plugin>/opencode/ from the packages the
-            # catalog names, honouring each package's opencode exclude list.
+            # Exclusions apply to the opencode install regardless of how the base set was
+            # selected: collect each package's opencode exclude list.
             if ($tool -eq 'opencode') {
                 foreach ($p in $packageDoc.packages.PSObject.Properties) {
                     if ($tool -cnotin @($p.Value.platforms)) { continue }
-                    $overlayRoot = Join-Path (Join-Path $PSScriptRoot $p.Value.source.TrimEnd('/')) 'opencode'
-                    $overlays += @(Get-SkillDirectories $overlayRoot)
                     if ($p.Value.skills.exclude -and $p.Value.skills.exclude.opencode) { $excludes += @($p.Value.skills.exclude.opencode) }
                 }
             }
@@ -233,7 +229,6 @@ try {
     if (-not $useCatalog) {
     foreach ($plugin in $plugins) {
         $skillRoot = Join-Path $plugin.FullName 'skills'
-        $overlayRoot = Join-Path $plugin.FullName 'opencode'
         $metadata = Read-JsonFile (Join-Path $plugin.FullName '.claude-plugin/plugin.json')
         if ($metadata.platforms -and $tool -cnotin $metadata.platforms) { continue }
 
@@ -243,10 +238,7 @@ try {
             }
             $skills[$skill.Name] = $skill.FullName
         }
-        if ($tool -eq 'opencode') {
-            $overlays += @(Get-SkillDirectories $overlayRoot)
-            if ($metadata.opencode.exclude) { $excludes += $metadata.opencode.exclude }
-        }
+        if ($tool -eq 'opencode' -and $metadata.opencode.exclude) { $excludes += $metadata.opencode.exclude }
     }
     }
 
@@ -274,11 +266,6 @@ try {
         foreach ($name in $skills.Keys) {
             if ($name -notin $excludes) {
                 Copy-Tree $skills[$name] (Join-Path $stage $name)
-            }
-        }
-        foreach ($overlay in $overlays) {
-            if ($overlay.Name -notin $excludes) {
-                Copy-Tree $overlay.FullName (Join-Path $stage $overlay.Name)
             }
         }
 

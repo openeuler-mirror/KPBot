@@ -48,7 +48,7 @@ OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/
 
 ## 3. 收敛后的规则
 
-1. `Plugins/<插件>/opencode/` 目录不再存在；`tests/test_overlays_converged.py` 断言这一点。DSH 覆盖层的校验规则见 [技能清单 schema §4](skill-manifest-schema.md) 第 7 条。
+1. `Plugins/<插件>/opencode/` 目录不再存在；`tests/test_overlays_converged.py` 断言这一点，`tools/validate_catalog.py` 的 R7 规则（`--strict` 下阻断）也只检查 `opencode/`。保留的 DSH 覆盖层（§4）显式豁免于 R7，见 [技能清单 schema §4](skill-manifest-schema.md) 第 7 条。
 2. 平台差异只能通过以下方式表达：
    - `Plugins/platform/<平台>.yaml` 中的映射声明；
    - `skill.yaml` 的 `platforms` 与 `visibility`；
@@ -76,9 +76,9 @@ OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/
 
 | 测试 | 现状 |
 | --- | --- |
-| `tests/test_overlays_converged.py` | 新增：无 opencode 覆盖层；19 个主源散文里无 Claude 工具调用；每个主源在六个平台上渲染差异全部可归因；任务跟踪为散文；覆盖层删掉的规则已恢复；安全约束已回流；多选用中性字段 |
+| `tests/test_overlays_converged.py` | 新增：无 opencode 覆盖层；20 个已收敛主源的散文里无 Claude 工具调用；每个主源在六个平台上渲染差异全部可归因；任务跟踪为散文；覆盖层删掉的规则已恢复；安全约束已回流；多选用中性字段 |
 | `tests/test_install_platform.sh` / `.ps1` | 原断言“覆盖层替换了 `stage.parse-intent.md`”改为“安装的 prompt 与主源逐字节相同”（渲染器只改写 `SKILL.md` 与 `agents/*.md`） |
-| `tests/test_agent_frontmatter_compat.py` | 覆盖层目录为空，全部走渲染器分支，逻辑不变 |
+| `tests/test_agent_frontmatter_compat.py` | 删除了以 opencode 覆盖层为合规途径的两个测试与辅助函数；只保留“渲染器从 agents 定义中去掉 `tools` 键”这一条口径 |
 
 改写后的指令没有用真实模型跑过行为用例，等价性目前是文本层面的。
 

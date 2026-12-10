@@ -132,7 +132,7 @@ Core findings 只记录性能为什么变化、收益属于哪一层以及结论
 - **可达路径**：按 frontmatter description 直接发现并加载（`zipnn`、`zipnn_core`、FP8/BF16 压缩等词命中本 Skill 的「工作场景」），或由用户显式指定。这条路径工作正常。
 - **不可达路径**：经统一入口的场景路由。路由表第 9 行把「压缩、huffman、fse、熵编码、熵解码、codec 内核、压缩内核」列为 `openzl-compression-tuning` 的输入关键词，而路由流程是「Step 1 关键词命中即成候选，Step 2 源码探测仅在无候选时执行」——所以「优化 ZipNN 的 FP8 KV Cache 压缩吞吐」这类请求会先命中第 9 行被接管到 OpenZL 专项 Skill；同时 ZipNN 的源码指纹（`csrc/zipnn_core.c`、`include/FiniteStateEntropy/`）不在表中。
 - **规避办法（路由补齐前）**：请求里显式带上 `zipnn` 或 `csrc/zipnn_core.c`，或直接指名本 Skill；若已被路由到 OpenZL，其 description 的「不适用：非 OpenZL 项目」应促使其退回。
-- **待补的改动**（按 `docs/STANDARDS.md` 的「领域分组」纪律，路由表属共享行，另开 PR 以免与并行 PR 冲突）：在 `skills/kpbot-code-optimizer/SKILL.md`、`skills/kpbot-code-optimizer-workflow/SKILL.md`、`opencode/kpbot-code-optimizer/SKILL.md`、`opencode/kpbot-code-optimizer-workflow/SKILL.md`、`dsh/kpbot-code-optimizer/SKILL.md` 五处路由表新增 ZipNN 场景行（关键词 `zipnn`、`zipnn_core`、FP8 KV Cache 压缩、BF16 分块压缩；源码指纹 `csrc/zipnn_core.c`、`csrc/data_manipulation_dtype*.c`、`include/FiniteStateEntropy/`），并把第 9 行 OpenZL 的关键词收窄为 openzl 专有词（`openzl`、`ZS_Huf`、`unitBench`、codec 内核），避免两套压缩专项互抢路由。
+- **待补的改动**（按 `docs/STANDARDS.md` 的「领域分组」纪律，路由表属共享行，另开 PR 以免与并行 PR 冲突）：在 `skills/kpbot-code-optimizer/SKILL.md`、`skills/kpbot-code-optimizer-workflow/SKILL.md`、`dsh/kpbot-code-optimizer/SKILL.md` 三处路由表新增 ZipNN 场景行（关键词 `zipnn`、`zipnn_core`、FP8 KV Cache 压缩、BF16 分块压缩；源码指纹 `csrc/zipnn_core.c`、`csrc/data_manipulation_dtype*.c`、`include/FiniteStateEntropy/`），并把第 9 行 OpenZL 的关键词收窄为 openzl 专有词（`openzl`、`ZS_Huf`、`unitBench`、codec 内核），避免两套压缩专项互抢路由。
 
 ## References
 

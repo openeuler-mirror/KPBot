@@ -142,7 +142,7 @@ resources:                                   # 随包分发的资源
 | 4 | 技能目录内（不含自身）没有第二个 `SKILL.md` | 报告 → 阻断 |
 | 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` 取值合法 | 报告 → 阻断 |
 | 6 | `catalog/skills.json` 的条目与 `skill.yaml` 一致；`source` 指向的目录存在 | 报告 → 阻断 |
-| 7 | `Plugins/<插件>/opencode/` 与 `Plugins/<插件>/dsh/` 下不再有整文件 `SKILL.md` | 报告 → 阻断 |
+| 7 | `Plugins/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；`Plugins/<插件>/dsh/` 下的 `SKILL.md` 不在此规则内——保留的 `code-optimizer/dsh/kpbot-code-optimizer/SKILL.md` 是 DSH 原生执行协议，不是主源改写 | 报告 → 阻断 |
 | 8 | `requires` 与 `parent` 引用的技能 ID 存在 | 报告 → 阻断 |
 | 9 | 生成器重跑后 `catalog/*.json` 无差异（幂等） | 阻断 |
 

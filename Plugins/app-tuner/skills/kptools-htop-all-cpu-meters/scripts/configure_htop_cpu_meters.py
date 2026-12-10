@@ -192,7 +192,9 @@ def read_config(path, for_write=True):
         if not stat.S_ISREG(metadata.st_mode):
             raise ConfigError("配置路径不是普通文件：{}".format(path))
         return decode(path.read_bytes()), metadata
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    # FIFO and other non-regular files must fail immediately instead of
+    # blocking in open before fstat gets a chance to reject them.
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
         descriptor = os.open(str(path), flags)
     except FileNotFoundError:
@@ -257,10 +259,13 @@ def write_temporary(directory, prefix, data, mode, metadata=None):
 
 
 def apply_config(path, original, updated, metadata):
-    validate_path(path)
+    # Validation, reading, parent creation and replacement must all operate on
+    # the same lexical absolute path. Never discard validate_path's result:
+    # kernel resolution of symlink/.. can differ from the unchecked spelling.
+    path = validate_path(path)
     validate_write_scope(path, metadata)
     path.parent.mkdir(parents=True, exist_ok=True)
-    validate_path(path)
+    path = validate_path(path)
     if not path.parent.is_dir():
         raise ConfigError("配置父路径不是目录：{}".format(path.parent))
     backup = None
@@ -313,6 +318,7 @@ def main(argv=None):
     try:
         if os.geteuid() == 0:
             raise ConfigError("拒绝以 root/sudo 运行；请由目标配置所属的非特权用户执行")
+        path = validate_path(path)
         original, metadata = read_config(path, for_write=not arguments.check)
         if metadata is not None and not has_htop_feature(original):
             raise ConfigError("现有文件不含有效的 htop 配置键值行，拒绝追加配置")

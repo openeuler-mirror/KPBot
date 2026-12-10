@@ -8,6 +8,7 @@ task tracking is prose, since OpenCode's todowrite takes one todos list while
 task_list and task_update both map to it.
 """
 
+import json
 import re
 import unittest
 import sys
@@ -26,10 +27,12 @@ CONVERGED = [
     "operation-fusion", "parse-intent", "precision-transform", "prepare-project",
     "scalar-vector-hybrid", "special-case-optimization", "verify-optimization",
 ]
+# every skill whose task tracking was rewritten from TaskCreate / TaskUpdate calls to prose
 TASK_REWRITTEN = [
     "analyze-caller-context", "analyze-testcase", "decompose-tasks", "parse-intent",
     "analyze-hotspot", "scalar-vector-hybrid", "gather-context", "fix-code",
     "prepare-project", "decide-optimization", "verify-optimization",
+    "kpbot-code-optimizer", "kpbot-code-optimizer-workflow",
 ]
 CLAUDE_ONLY = ("TaskCreate", "TaskUpdate", "AskUserQuestion", "Skill({", "Agent({",
                "Skill tool", "Agent tool")
@@ -76,6 +79,27 @@ class OverlaysConverged(unittest.TestCase):
                                         f"{where}: {word}")
         self.assertGreater(prompts, 14)  # the glob must actually reach the prompt files
 
+    def test_converged_sources_pass_the_six_platform_audit(self):
+        # render_skills.audit reports platform tool names still written in a source. On every
+        # platform except opencode the 20 sources are clean. On opencode it also matches common
+        # English words (a `*read*` glob, `shell CFLAGS`, ask_user's `question=` argument key);
+        # those are listed here by source so a new one cannot slip in unnoticed.
+        findings = rs.audit({p: {s: skill_dir(s) for s in CONVERGED} for p in PLATFORMS}, PLATFORMS)
+        unexpected = [f for f in findings if f[1] != "opencode"]
+        self.assertEqual(unexpected, [], unexpected[:5])
+        # f is (skill_id, platform_id, platform_name, neutral_name, hits)
+        opencode_noise = sorted((f[0], f[2]) for f in findings if f[1] == "opencode")
+        # `shell` here is the word in the safety section's "禁止执行 shell 命令" and in
+        # `shell CFLAGS`; `read` / `write` are the `*read*` / `*write*` globs; `question` is
+        # ask_user's argument key
+        self.assertEqual(opencode_noise, [("decompose-tasks", "read"), ("decompose-tasks", "write"),
+                                          ("interactive-optimizer", "question"),
+                                          ("kpbot-code-optimizer-workflow", "question"),
+                                          ("operation-fusion", "shell"), ("precision-transform", "shell"),
+                                          ("special-case-optimization", "read"),
+                                          ("special-case-optimization", "shell"),
+                                          ("verify-optimization", "shell")])
+
     def test_neutral_tool_names_are_what_the_sources_use(self):
         # the renderer maps these 1:1 on every platform, so the edit is explainable
         hits = 0
@@ -101,7 +125,9 @@ class OverlaysConverged(unittest.TestCase):
             self.assertNotIn("taskId", text, skill_id)
             for platform_id, platform in PLATFORMS.items():
                 rendered = rs.render_skill_md(text, platform, False)
-                self.assertNotIn("todowrite(", rendered, f"{skill_id} on {platform_id}")
+                for structured in ("TaskCreate(", "TaskUpdate(", "todowrite(", "task_list(", "task_update(",
+                                  "subject:", "taskId"):
+                    self.assertNotIn(structured, rendered, f"{skill_id} on {platform_id}: {structured}")
 
     def test_overlay_only_rules_now_apply_everywhere(self):
         # the decide-optimization and apply-vectorization overlays had dropped these; the
@@ -117,6 +143,54 @@ class OverlaysConverged(unittest.TestCase):
             text = (skill_dir(skill_id) / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn("## 安全约束", text, skill_id)
             self.assertIn("禁止任何网络访问", text, skill_id)
+
+    def test_npm_package_carries_the_renderer(self):
+        # install.sh and install.ps1 run the renderer for the opencode target; the npm package must ship it.
+        files = json.loads((REPO / "package.json").read_text(encoding="utf-8"))["files"]
+        for needed in ("tools/render_skills.py", "tools/platform_yaml.py", "tools/catalog_select.py"):
+            self.assertIn(needed, files)
+
+    def test_multimedia_agents_do_not_pin_the_model(self):
+        # OpenCode reads model as provider/model; omitting it inherits the parent's model,
+        # which is also what Claude Code does for a subagent without a model field.
+        agents = skill_dir("multimedia-code-optimizer") / "agents"
+        for agent in agents.glob("*.md"):
+            self.assertNotIn("model: inherit", agent.read_text(encoding="utf-8"), agent.name)
+
+    def test_code_optimizer_dropped_its_claude_only_sections(self):
+        # !599 removed the sandbox preflight, the session-layer recovery notes and the
+        # "TF workflows are OpenCode-only" check; the architecture diagram must not advertise them
+        t = (skill_dir("kpbot-code-optimizer") / "SKILL.md").read_text(encoding="utf-8")
+        for gone in ("settings.local.json", "Churned for", "recap_continue", "sandbox_preflight",
+                     "autoAllowBashIfSandboxed", "仅 OpenCode 可用", "Pre-flight: Sandbox"):
+            self.assertNotIn(gone, t, gone)
+        # and it kept the route table rows the overlay had dropped
+        self.assertIn("`multimedia-code-optimizer`", t)
+        self.assertIn("rg -i -l", t)
+        # the overlay pinned subagent_type to oracle / fixer; nothing in the repo defines those
+        self.assertNotRegex(t, r"subagent_type")
+        # the one multi-select step names the neutral field
+        self.assertIn("`multi_select` 设为 `true`", t)
+
+    def test_neutral_call_forms_survive_rendering(self):
+        # load_skill is not mapped anywhere, so it stays literal on every platform; spawn_subagent
+        # becomes Task on Claude Code only
+        for skill_id, spawns in (("kpbot-code-optimizer", 5), ("kpbot-code-optimizer-workflow", None)):
+            t = (skill_dir(skill_id) / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn('load_skill("<skill-name>")', t, skill_id)
+            self.assertIn("spawn_subagent({", t, skill_id)
+            if spawns:
+                self.assertEqual(t.count("spawn_subagent({"), spawns, skill_id)
+            for platform_id, platform in PLATFORMS.items():
+                rendered = rs.render_skill_md(t, platform, False)
+                self.assertEqual(rendered.count('load_skill("<skill-name>")'),
+                                 t.count('load_skill("<skill-name>")'), f"{skill_id} on {platform_id}")
+                if platform_id == "claude":
+                    self.assertNotIn("spawn_subagent(", rendered, skill_id)
+                    if spawns:
+                        self.assertEqual(rendered.count("Task({"), spawns, skill_id)
+                else:
+                    self.assertEqual(rendered.count("spawn_subagent({"), t.count("spawn_subagent({"), f"{skill_id} on {platform_id}")
 
     def test_multi_select_uses_the_neutral_field(self):
         # the field appears as JSON ("multiSelect": true), as a bare keyword (multiSelect=true)

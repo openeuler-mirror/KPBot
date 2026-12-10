@@ -1,0 +1,53 @@
+{
+  "skill_name": "kptools-memory-dimm-inventory",
+  "queries": [
+    {
+      "id": "DIMM-PQ-01",
+      "prompt": "性能测试前帮我看下服务器插了几根内存，Bank、类型、容量和两个 Speed 分别是多少",
+      "should_trigger": true,
+      "note": "one-step DIMM inventory"
+    },
+    {
+      "id": "DIMM-PQ-02",
+      "prompt": "检查各根内存的 Speed 和 Configured Memory Speed 是否一致，不一致就醒目提示",
+      "should_trigger": true,
+      "note": "firmware speed consistency"
+    },
+    {
+      "id": "DIMM-PQ-03",
+      "prompt": "怀疑多路服务器内存插法不对，列出所有 Bank Locator 并排除空槽",
+      "should_trigger": true,
+      "note": "bank population and empty-slot filtering"
+    },
+    {
+      "id": "DIMM-PQ-04",
+      "prompt": "内存标称 4800 MT/s，实际配置只有 3600 MT/s，先采集硬件信息不要改 BIOS",
+      "should_trigger": true,
+      "note": "read-only mismatch investigation"
+    },
+    {
+      "id": "DIMM-NQ-01",
+      "prompt": "用 lmbench 压测 node 1 的内存读写带宽",
+      "should_trigger": false,
+      "note": "active bandwidth benchmark belongs to NUMA lmbench skill"
+    },
+    {
+      "id": "DIMM-NQ-02",
+      "prompt": "进入 BIOS 把内存频率改成 4800 MT/s 并重启机器",
+      "should_trigger": false,
+      "note": "configuration change is outside this read-only skill"
+    },
+    {
+      "id": "DIMM-NQ-03",
+      "prompt": "分析 NUMA 内存命中率和跨节点访问比例",
+      "should_trigger": false,
+      "note": "runtime NUMA telemetry rather than SMBIOS inventory"
+    },
+    {
+      "id": "DIMM-NQ-04",
+      "prompt": "统计内存条 Serial Number 并生成公司资产台账",
+      "should_trigger": false,
+      "note": "asset inventory exceeds the minimal performance-preflight fields"
+    }
+  ]
+}

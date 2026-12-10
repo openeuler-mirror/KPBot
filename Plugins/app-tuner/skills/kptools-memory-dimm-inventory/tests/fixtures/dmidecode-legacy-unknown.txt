@@ -1,0 +1,24 @@
+# synthetic legacy dmidecode output
+
+Handle 0x0200, DMI type 17, 84 bytes
+Memory Device
+	Bank Locator: CPU0_DIMM_A1
+	Type: DDR4
+	Size: 16 GB
+	Speed: 2666 MHz
+	Configured Memory Speed: 2666 MHz
+
+Handle 0x0201, DMI type 17, 84 bytes
+Memory Device
+	Bank Locator: CPU0_DIMM_A2
+	Type: DDR4
+	Size: 16 GB
+	Speed: Unknown
+	Configured Memory Speed: Unknown
+
+Handle 0x0202, DMI type 17, 84 bytes
+Memory Device
+	Bank Locator: CPU1_DIMM_B1
+	Type: DDR3
+	Size: 8 GB
+	Speed: 1600 MHz

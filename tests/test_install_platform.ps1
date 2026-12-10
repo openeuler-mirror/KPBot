@@ -40,7 +40,7 @@ try {
     $kernelHzBody = [IO.File]::ReadAllText((Join-Path $open 'skills/agentenv-kernel-hz/SKILL.md'))
     Assert-True ($kernelHzBody.Contains('../kptools-agentenv-tuning/references/validation.md')) 'Flattened subskill does not reference its parent by relative path'
     Assert-True (Test-Path -LiteralPath (Join-Path $open 'agents/faiss-reviewer.md')) 'Agent registration missing'
-    Assert-True (Test-Path -LiteralPath (Join-Path $open 'skills/kpbot-code-optimizer/references/experiment-contract.md')) 'Overlay dropped base resources'
+    Assert-True (Test-Path -LiteralPath (Join-Path $open 'skills/kpbot-code-optimizer/references/experiment-contract.md')) 'OpenCode install dropped base resources'
     # The opencode overlays are gone (the main sources are neutral): prompts/ is installed from the
     # main source untouched, since the renderer only rewrites SKILL.md and agents/*.md.
     $promptFile = 'kpbot-code-optimizer/prompts/stage.parse-intent.md'

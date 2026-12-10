@@ -466,7 +466,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertGreaterEqual(len(positive), 6)
         self.assertGreaterEqual(len(negative), 4)
         case = (ROOT / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
-        self.assertIn("expect: 37", case)
+        self.assertIn("expect: 39", case)
         self.assertIn("field: skipped", case)
         self.assertNotIn("requires_live_htop_tui", case)
         for document in (ROOT / "SKILL.md", ROOT / "references" / "output-contract.md"):
@@ -594,6 +594,60 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual((code, error), (0, ""))
         self.assertIn("状态：would_change", output)
         self.assertEqual(self.config.read_bytes(), before)
+
+
+    def test_38_fifo_is_rejected_without_blocking_any_mode(self):
+        os.mkfifo(self.config)
+        if os.geteuid() == 0:
+            os.chown(self.config, 1000, 1000)
+        child_code = (
+            "import importlib.util,sys;"
+            "from unittest import mock;"
+            "spec=importlib.util.spec_from_file_location('htop_fifo_contract',sys.argv[1]);"
+            "module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);"
+            "geteuid=mock.patch.object(module.os,'geteuid',return_value=1000);"
+            "pids=mock.patch.object(module,'running_htop_pids',return_value=[]);"
+            "geteuid.start();pids.start();"
+            "raise SystemExit(module.main(['--config',sys.argv[2],*sys.argv[3:]]))"
+        )
+        for mode in ((), ("--check",), ("--apply",)):
+            with self.subTest(mode=mode):
+                result = subprocess.run(
+                    [sys.executable, "-c", child_code, str(SCRIPT), str(self.config), *mode],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    text=True, timeout=5, check=False,
+                )
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("不是普通文件", result.stderr)
+
+
+    def test_39_symlink_dotdot_cannot_diverge_validated_and_written_paths(self):
+        container = self.root / "container"
+        container.mkdir()
+        elsewhere = self.root / "elsewhere"
+        child = elsewhere / "child"
+        child.mkdir(parents=True)
+        if os.geteuid() == 0:
+            for directory in (container, elsewhere, child):
+                os.chown(directory, 1000, 1000)
+        link = container / "link"
+        link.symlink_to(child, target_is_directory=True)
+        unchecked_target = elsewhere / "htoprc"
+        unchecked_target.write_text("fields=9 9\n# must-survive\n", encoding="utf-8")
+        before = unchecked_target.read_bytes()
+        raw_path = link / ".." / "htoprc"
+        validated_target = container / "htoprc"
+        self.assertEqual(MODULE.validate_path(raw_path), validated_target)
+
+        code, output, error = invoke(raw_path, "--apply")
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：updated", output)
+        self.assertTrue(validated_target.is_file())
+        self.assertEqual(MODULE.compliance_errors(MODULE.decode(validated_target.read_bytes())), [])
+        self.assertEqual(unchecked_target.read_bytes(), before)
+        self.assertEqual(list(elsewhere.glob("htoprc.kpbot-backup-*")), [])
+        self.assertEqual(list(elsewhere.glob(".htoprc.kpbot-new-*")), [])
 
 
 if __name__ == "__main__":
