@@ -760,24 +760,6 @@ def main(argv=None):
         bw_mem, discovery = discover_bw_mem(args.bw_mem)
         result["tools"]["bw_mem"] = str(bw_mem)
         result["discovery"] = discovery
-        usage = run_capture([bw_mem], timeout=10)
-        save_probe(output, "bw-mem-usage", usage)
-        usage_text = usage["stdout"] + usage["stderr"]
-        if isinstance(usage_text, bytes):
-            usage_text = usage_text.decode("utf-8", errors="replace")
-        result["bw_mem_interface"] = {
-            "returncode": usage["returncode"],
-            "timed_out": usage["timed_out"],
-            "stdout_log": "logs/bw-mem-usage.stdout.log",
-            "stderr_log": "logs/bw-mem-usage.stderr.log",
-        }
-        required_usage_tokens = ("bw_mem", "-P", "-N", "size", "what")
-        if usage["timed_out"] or not all(token in usage_text for token in required_usage_tokens):
-            raise BenchmarkError(
-                "bw_mem did not expose the expected -P/-N/size/what usage interface; "
-                "check architecture, installation, and saved probe output"
-            )
-
         estimated = parallelism * args.size_bytes
         result["memory_check"] = refresh_memory_gate(topology, estimated, args.reserve_bytes)
 
@@ -807,6 +789,25 @@ def main(argv=None):
         if not args.execute:
             print("Preflight passed; no workload executed. Report: {}".format(output / "summary.md"))
             return 0
+
+        usage = run_capture([bw_mem], timeout=10)
+        save_probe(output, "bw-mem-usage", usage)
+        usage_text = usage["stdout"] + usage["stderr"]
+        if isinstance(usage_text, bytes):
+            usage_text = usage_text.decode("utf-8", errors="replace")
+        result["bw_mem_interface"] = {
+            "returncode": usage["returncode"],
+            "timed_out": usage["timed_out"],
+            "stdout_log": "logs/bw-mem-usage.stdout.log",
+            "stderr_log": "logs/bw-mem-usage.stderr.log",
+        }
+        required_usage_tokens = ("bw_mem", "-P", "-N", "size", "what")
+        if usage["timed_out"] or not all(token in usage_text for token in required_usage_tokens):
+            raise BenchmarkError(
+                "bw_mem did not expose the expected -P/-N/size/what usage interface; "
+                "check architecture, installation, and saved probe output"
+            )
+
 
         result["status"] = "running"
         _write_report(output, result)

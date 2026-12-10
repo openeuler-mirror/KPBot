@@ -51,6 +51,8 @@ root = Path(__file__).resolve().parent
 config = json.loads((root / "fake-config.json").read_text())
 args = sys.argv[1:]
 if not args:
+    with (root / "probe-calls.jsonl").open("a") as stream:
+        stream.write(json.dumps(args) + "\n")
     print("Usage: bw_mem [-P <parallelism>] [-W <warmup>] [-N <repetitions>] <size> what", file=sys.stderr)
     raise SystemExit(1)
 with (root / "workload-calls.jsonl").open("a") as stream:
@@ -164,6 +166,12 @@ class NumaBandwidthContractTests(unittest.TestCase):
 
     def workload_calls(self):
         path = self.root / "workload-calls.jsonl"
+        if not path.exists():
+            return []
+        return [json.loads(line) for line in path.read_text().splitlines()]
+
+    def probe_calls(self):
+        path = self.root / "probe-calls.jsonl"
         if not path.exists():
             return []
         return [json.loads(line) for line in path.read_text().splitlines()]
@@ -439,6 +447,7 @@ class NumaBandwidthContractTests(unittest.TestCase):
         result = self.result(output)
         self.assertEqual(list(result["summary"]), ["rd"])
         self.assertEqual([call[-1] for call in self.workload_calls()], ["rd"])
+        self.assertEqual(self.probe_calls(), [[]])
 
     def test_uppercase_size_suffixes_fail_instead_of_changing_bw_mem_units(self):
         for token in ("64K", "64M", "64G"):
@@ -475,6 +484,17 @@ class NumaBandwidthContractTests(unittest.TestCase):
         manifest = (ROOT / "skill.yaml").read_text(encoding="utf-8")
         for needle in ("id: kptools-numa-lmbench-bandwidth", "type: tool", "layer: tune", "visibility: internal"):
             self.assertIn(needle, manifest)
+        self.assertEqual(self.probe_calls(), [])
+        self.assertIn("预检只解析并记录 `bw_mem` 路径，不执行该程序", (ROOT / "SKILL.md").read_text(encoding="utf-8"))
+        manifest_domain = next(line.split(":", 1)[1].strip() for line in manifest.splitlines() if line.startswith("domain:"))
+        skill_text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        metadata_domain = next(line.split(":", 1)[1].strip() for line in skill_text.splitlines() if line.startswith("  domain:"))
+        self.assertEqual(metadata_domain, manifest_domain)
+        self.assertEqual(metadata_domain, "profiling-observability")
+        case = (ROOT / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
+        self.assertEqual(case.count("file: cases/contract/results/result.json"), 3)
+        self.assertNotIn("file: results/result.json", case)
+        self.assertIn("cases/contract/results/", (ROOT / ".gitignore").read_text(encoding="utf-8"))
         semantics = (ROOT / "references" / "semantics.md").read_text(encoding="utf-8")
         self.assertGreaterEqual(semantics.count("4 字节访问、16 字节跨步"), 2)
         self.assertIn("上游文件头的“32 byte stride”注释与代码不符", semantics)

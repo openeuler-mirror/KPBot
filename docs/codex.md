@@ -74,7 +74,7 @@ kvc-crosscheck-analyzer PR 在合并上游 `2359dde7`（mysql-optimize 十件套
 
 lustre-deployment PR 在合并上游 `29f19a49`（较上表基线 `635987e0` 新增 8 个技能根）后的候选合并树上重新安装核对：主干 `29f19a49` 实测 `manifest_skills=405` / `installed_skill_documents=452` / `source_skill_documents_before_exclusions=521`，加入 `lustre-deployment` 后为 `406` / `453` / `522`；`tests/fixtures/codex-skill-counts.json` 已按候选合并树（`Plugins` 树 `f0f419bc`）同步。
 
-kptools-numa-lmbench-bandwidth PR 基于上游 `835c1d6a50d83fa5fb9060bfc167541c94f9a54a` 重新执行 catalog 驱动的项目级 Codex 安装：上游基线为 `584` / `584` / `595`，加入该平铺 app-tuner 工具后实测为 `585` / `585` / `596`；安装清单中唯一新增项为 `kptools-numa-lmbench-bandwidth`，快照绑定的候选 `Plugins` 树为 `1a968e5a6f065b2112f89b0bd60b1fdcbcabfb38`，安装副本的 33 项离线契约全部通过。
+kptools-numa-lmbench-bandwidth PR 基于上游 `835c1d6a50d83fa5fb9060bfc167541c94f9a54a` 重新执行 catalog 驱动的项目级 Codex 安装：上游基线为 `584` / `584` / `595`，加入该平铺 app-tuner 工具后实测为 `585` / `585` / `596`；安装清单中唯一新增项为 `kptools-numa-lmbench-bandwidth`，快照绑定的候选 `Plugins` 树为 `720768dfe2350c841889dc827156ec2d236d2241`，安装副本的 33 项离线契约全部通过。
 
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”

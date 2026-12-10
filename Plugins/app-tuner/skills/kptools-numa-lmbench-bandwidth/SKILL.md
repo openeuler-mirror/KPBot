@@ -6,7 +6,7 @@ metadata:
   compatibility: Linux；Python 3.8+；已有 numactl 与 lmbench bw_mem；正式压测需显式授权
   skill_type: tool_assisted
   category: benchmark
-  domain: memory
+  domain: profiling-observability
   version: 1.0.0
 ---
 
@@ -27,7 +27,7 @@ metadata:
 1. 从 `/sys/devices/system/node/node<N>/cpulist` 读取目标节点 CPU，并与 online CPU、`os.sched_getaffinity(0)` 的当前允许集合求交集；`--cpus` 只能进一步选择该交集的子集。
 2. 执行 `numactl -H`，保存原文并交叉核对目标节点 CPU 行。`-C` 使用最终 CPU 集合，`-m` 使用节点 ID；二者不得混用或写死。
 3. 依次通过显式 `--bw-mem`、PATH、`rpm -ql lmbench`／`dpkg -L lmbench` 和受控安装路径寻找二进制。多个不同实体会停止并要求显式选择，不任意挑选版本。
-4. 运行无参数的 `bw_mem` 接口探针，核对 `-P/-N/size/what` usage；无参数调用的非零退出本身不是失败。
+4. 预检只解析并记录 `bw_mem` 路径，不执行该程序。只有显式 `--execute` 后才运行无参数接口探针，核对 `-P/-N/size/what` usage；无参数调用的非零退出本身不是失败。
 5. 按 `P × 每进程 size + reserve <= 目标节点 MemFree` 做保守内存门限。默认保留 `1g`，估计不含运行时额外开销；不足时不得启动压测。
 6. 限制 P、工作集、重复次数、独立轮次和单次超时。超时只清理本脚本创建的进程组，不执行全局 kill 或服务操作。
 
