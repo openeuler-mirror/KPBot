@@ -72,7 +72,7 @@ END {
         printf "[警告] 发现 %d 根内存条的 Speed 与 Configured Memory Speed 不一致，请核对 BIOS/固件配置和性能测试预期：\n", mismatch_count
         for (i=1; i<=mismatch_count; i++) {
             row=mismatch_id[i]
-            printf "  - id=%s，Bank Locator=%s，Speed=%s，Configured Memory Speed=%s\n", id[row], bank[row], speed[row], configured[row]
+            printf "  - id=%s，Bank Locator=%s，Speed=%s，Configured Memory Speed=%s\n", id[row], cell(bank[row]), cell(speed[row]), cell(configured[row])
         }
     }
     if (unknown_count > 0) printf "[注意] %d 根内存条的 Speed 或 Configured Memory Speed 为 Unknown／缺失，无法判断二者是否一致。\n", unknown_count
