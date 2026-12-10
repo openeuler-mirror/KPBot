@@ -25,7 +25,15 @@ table="$(
 function value(line) { sub(/^[^:]*:[ \t]*/, "", line); return line }
 function trim(v) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", v); return v }
 function unknown(v) { v=tolower(trim(v)); return v == "" || v == "unknown" }
-function cell(v) { gsub(/\|/, "\\|", v); return v }
+function cell(v) {
+    gsub(/\033\[[0-9;]*[[:alpha:]]/, "", v)
+    gsub(/[[:cntrl:]]/, "", v)
+    gsub(/\342\200\213/, "", v); gsub(/\342\200\214/, "", v); gsub(/\342\200\215/, "", v)
+    gsub(/\357\273\277/, "", v)
+    gsub(/\\/, "\\\\", v); gsub(/`/, "\\`", v); gsub(/\|/, "\\|", v)
+    if (length(v) > 160) v = substr(v, 1, 160) "..."
+    return v
+}
 BEGIN { print ""; print "|id|Bank Locator             |Type|Size |Speed    |Configured Memory Speed|" }
 {
     delete data

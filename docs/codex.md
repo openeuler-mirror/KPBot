@@ -74,7 +74,7 @@ kvc-crosscheck-analyzer PR 在合并上游 `2359dde7`（mysql-optimize 十件套
 
 lustre-deployment PR 在合并上游 `29f19a49`（较上表基线 `635987e0` 新增 8 个技能根）后的候选合并树上重新安装核对：主干 `29f19a49` 实测 `manifest_skills=405` / `installed_skill_documents=452` / `source_skill_documents_before_exclusions=521`，加入 `lustre-deployment` 后为 `406` / `453` / `522`；`tests/fixtures/codex-skill-counts.json` 已按候选合并树（`Plugins` 树 `f0f419bc`）同步。
 
-kptools-memory-dimm-inventory PR 基于上游 `835c1d6a50d83fa5fb9060bfc167541c94f9a54a` 重新执行 catalog 驱动的项目级 Codex 安装：上游基线为 `584` / `584` / `595`，加入该平铺 app-tuner 工具后实测为 `585` / `585` / `596`；安装清单中唯一新增项为 `kptools-memory-dimm-inventory`，快照绑定的候选 `Plugins` 树为 `8bc7a990d2ef7a7c08ea437af1d444d3e6a8ec3f`。安装副本中的 17 项内存盘点契约也已通过。
+kptools-memory-dimm-inventory PR 基于上游 `835c1d6a50d83fa5fb9060bfc167541c94f9a54a` 重新执行 catalog 驱动的项目级 Codex 安装：上游基线为 `584` / `584` / `595`，加入该平铺 app-tuner 工具后实测为 `585` / `585` / `596`；安装清单中唯一新增项为 `kptools-memory-dimm-inventory`，快照绑定的候选 `Plugins` 树为 `8edbf967aae1477943a7ad0788623a4e82136271`。安装副本中的 17 项内存盘点契约也已通过。
 
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”
