@@ -16,10 +16,10 @@ ${context.prepareProject}
 - detected_cases：${context.detected_cases}
 
 ## 可用资源
-- ARCHITECTURE.md：${context.prepareProject.architecture_file}（如需了解项目结构/数据结构/头文件依赖，Read 此文件）
+- ARCHITECTURE.md：${context.prepareProject.architecture_file}（如需了解项目结构/数据结构/头文件依赖，读取 此文件）
 
 ## 执行
-使用 Skill tool，skill 名称为 `decompose-tasks`
+使用 load_skill 工具，skill 名称为 `decompose-tasks`
 参数：prepareProject 完整输出 + test_cases + test_method + detected_cases
 
 **注意**：本阶段不读源码做静态分析。静态分析（SIMD 检测、数据依赖、可优化性判断）统一由下游 `analyze-hotspot` 负责。
@@ -67,5 +67,5 @@ ${context.prepareProject}
 }
 ```
 
-## 引用 Skill 内容
+## 引用技能内容
 详见 `skills/decompose-tasks/SKILL.md`

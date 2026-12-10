@@ -46,16 +46,18 @@ description: 标矢量混合决策 Skill。决定函数内标量/矢量的最优
 
 ### 任务初始化
 
-- boundary_task_id = TaskCreate({ subject: "      └ 边界决策", description: "识别函数内标量/矢量的最优边界" })
-- mapping_task_id = TaskCreate({ subject: "      └ 指令映射", description: "NEON→标量指令映射与开销分析" })
-- codegen_task_id = TaskCreate({ subject: "      └ 代码生成", description: "生成标矢量混合代码" })
-- verify_task_id = TaskCreate({ subject: "      └ 汇编验证", description: "反汇编验证标量/矢量边界正确性" })
+- 边界决策：识别函数内标量/矢量的最优边界
+- 指令映射：NEON→标量指令映射与开销分析
+- 代码生成：生成标矢量混合代码
+- 汇编验证：反汇编验证标量/矢量边界正确性
+
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 
 ### 步骤 1：读取源码并识别标量/矢量边界
 
-TaskUpdate({ taskId: boundary_task_id, status: "in_progress" })
+将“边界决策”标记为进行中
 
-1. **读取完整函数代码**：用 Read 工具读取 `source_file` 中 `lines[0]` 到 `lines[1]` 的代码
+1. **读取完整函数代码**：用 read_file 工具读取 `source_file` 中 `lines[0]` 到 `lines[1]` 的代码
 
 2. **标记代码分类**：
    a. **必须保持矢量**的代码段：
@@ -81,11 +83,11 @@ TaskUpdate({ taskId: boundary_task_id, status: "in_progress" })
    - 查表操作 → 优先 V（TBL/TBX 单指令 vs 多次 load）
    - **当串行链在 V 管线且 V 管线利用率高时**：优先标量化串行链
 
-TaskUpdate({ taskId: boundary_task_id, status: "completed" })
+将“边界决策”标记为完成
 
 ### 步骤 2：指令映射与开销分析
 
-TaskUpdate({ taskId: mapping_task_id, status: "in_progress" })
+将“指令映射”标记为进行中
 
 对于决定标量化的代码段，逐条映射 NEON 操作到标量 ALU 等价操作。
 
@@ -128,11 +130,11 @@ TaskUpdate({ taskId: mapping_task_id, status: "in_progress" })
    ALU 增加 = scalar_chain_cycles / (ALU_port_capacity × total_cycles_per_iter) × 100
    ```
 
-TaskUpdate({ taskId: mapping_task_id, status: "completed" })
+将“指令映射”标记为完成
 
 ### 步骤 3：生成标矢量混合代码
 
-TaskUpdate({ taskId: codegen_task_id, status: "in_progress" })
+将“代码生成”标记为进行中
 
 1. **保留矢量段不变**（并行计算、跨 lane、查表、crypto 指令）
 2. **标量化串行链**：
@@ -152,11 +154,11 @@ TaskUpdate({ taskId: codegen_task_id, status: "in_progress" })
 - 检查所有调用点：宏/内联函数中 src 和 dst 寄存器是否可能相同
 - 若可能相同 → 使用临时寄存器保存源值后再写目标
 
-TaskUpdate({ taskId: codegen_task_id, status: "completed" })
+将“代码生成”标记为完成
 
 ### 步骤 4：汇编验证
 
-TaskUpdate({ taskId: verify_task_id, status: "in_progress" })
+将“汇编验证”标记为进行中
 
 编译后反汇编验证标量/矢量边界正确性：
 
@@ -172,7 +174,7 @@ TaskUpdate({ taskId: verify_task_id, status: "in_progress" })
 
 4. 汇编验证失败 → 回到步骤 3 修正
 
-TaskUpdate({ taskId: verify_task_id, status: "completed" })
+将“汇编验证”标记为完成
 
 ### 步骤 5：失败返回指南
 

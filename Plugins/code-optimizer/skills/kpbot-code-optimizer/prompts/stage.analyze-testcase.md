@@ -22,7 +22,7 @@ test case performance analysis expert
 ```
 
 ## 执行
-使用 Skill tool，skill 名称为 `analyze-testcase`
+使用 load_skill 工具，skill 名称为 `analyze-testcase`
 参数：上述上下文 JSON
 
 分析流程：
@@ -91,5 +91,5 @@ test case performance analysis expert
 - `performance_profile` → ApplyOptimization → 各优化 skill（附带完整性能画像，无需自行推断运行场景）
 - `optimization_guidance` → DecideOptimization（策略优先级偏置）
 
-## 引用 Skill 内容
+## 引用技能内容
 详见 `skills/analyze-testcase/SKILL.md`

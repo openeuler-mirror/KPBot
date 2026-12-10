@@ -43,7 +43,7 @@ description: 持续进化优化知识库。接收用户描述的优化手段（�
 - **说明**（优化原理的文字描述）
 - 可选：commit hash、性能提升比例
 
-从用户输入中提取这三部分。使用 AskUserQuestion 确认解析结果。
+从用户输入中提取这三部分。使用 ask_user 确认解析结果。
 
 ### 步骤 L2：差分分析
 
@@ -74,7 +74,7 @@ description: 持续进化优化知识库。接收用户描述的优化手段（�
 
 从优化前代码中提取可泛化的触发条件（用自然语言描述）：
 
-1. 用 Read 工具读取优化前代码的静态特征
+1. 用 read_file 工具读取优化前代码的静态特征
 2. 提取触发条件模板：
    - **结构特征**：循环形式、指令模式（如 `sub+cmp+b.ne` 三连）
    - **数值特征**：指令数、分支数、迭代数范围
@@ -98,7 +98,7 @@ description: 持续进化优化知识库。接收用户描述的优化手段（�
 
 ### 步骤 L6：用户确认并应用
 
-使用 AskUserQuestion（同正常模式步骤 5），用户确认后执行 Edit/Write。
+使用 ask_user（同正常模式步骤 5），用户确认后执行 edit_file/write_file。
 
 ### Learn 模式输出
 
@@ -130,13 +130,12 @@ description: 持续进化优化知识库。接收用户描述的优化手段（�
 
 2. **若找到 checkpoint**：
    - 展示该 commit 的信息（hash、时间）
-   - 使用 AskUserQuestion 确认：
+   - 使用 ask_user 确认：
    ```json
    {
      "questions": [{
        "question": "将回退到 evolve-skill 变更前的状态（checkpoint: <hash>，创建于 <time>）。此后的所有未提交变更也将被丢弃。确认回退？",
        "header": "确认回退",
-       "multiSelect": false,
        "options": [
          {"label": "确认回退", "description": "丢弃 evolve-skill 的所有变更，恢复到变更前的状态"},
          {"label": "仅取消 checkpoint", "description": "保留 evolve-skill 的变更，仅清除备份 checkpoint（等同于 git reset --soft HEAD~1）"},
@@ -160,7 +159,7 @@ description: 持续进化优化知识库。接收用户描述的优化手段（�
 
 ### 步骤 0：创建回退检查点
 
-在开始任何变更前，用 Bash 创建备份：
+在开始任何变更前，用 run_shell 创建备份：
 
 ```bash
 cd <pipeline_root> && git add -A && git commit -m "backup: pre-evolve-skill checkpoint" --allow-empty
@@ -245,8 +244,8 @@ cd <pipeline_root> && git add -A && git commit -m "backup: pre-evolve-skill chec
 
 对清单中的每个文件：
 
-1. **Read** 文件当前内容，精确定位插入/修改位置
-2. **生成变更**：用 `old_string` + `new_string` 的形式展示（Edit 工具格式）
+1. **read_file** 文件当前内容，精确定位插入/修改位置
+2. **生成变更**：用 `old_string` + `new_string` 的形式展示（edit_file 工具格式）
 3. 向用户展示：文件路径 + 变更预览（old → new）
 4. **对于新建文件（类型 C 的 leaf skill）**：基于已有策略的结构模板生成完整 SKILL.md 内容。模板参考：
    - 简单策略模板：`skills/compiler-flag-tuning/SKILL.md`（无源码修改，仅配置变更）
@@ -256,24 +255,23 @@ cd <pipeline_root> && git add -A && git commit -m "backup: pre-evolve-skill chec
    - YAML frontmatter（name 与目录名一致，description 说明触发场景）
    - `# <策略中文名>` H1 标题
    - `## 输入`（含 function/source_file/lines/context.prepareProject/context.analyzeHotspot/context.intent + 策略特定字段）
-   - `## 执行步骤`（步骤 1..N，含具体的 Read/Edit/Bash 指令）
+   - `## 执行步骤`（步骤 1..N，含具体的 read_file/edit_file/run_shell 指令）
    - `## 输出`（含 success/strategy-specific 字段/error_message 的 JSON 契约）
    - `## 规则`（约束和 guard）
 
 5. 等待用户逐文件或批量确认
 
-**关键**：不直接 Edit，先用文本展示变更内容和差异，用户确认后再执行 Edit。
+**关键**：不直接 edit_file，先用文本展示变更内容和差异，用户确认后再执行 edit_file。
 
 ### 步骤 5：用户确认
 
-使用 AskUserQuestion 工具：
+使用 ask_user 工具：
 
 ```json
 {
   "questions": [{
     "question": "以下是对 N 个文件的变更预览。是否应用？\n\n<逐文件变更摘要>\n\n类型 C 时附加：\n——\n一致性检查清单：\n- [ ] type 枚举值在 4 个文件中一致\n- [ ] 策略→skill 映射在 3 个文件中一致\n- [ ] 优先级排序在 2 个文件中一致\n- [ ] leaf skill 目录已创建\n- [ ] 意图偏置表已更新\n- [ ] 输出字段在所有文件中一致",
     "header": "确认变更",
-    "multiSelect": false,
     "options": [
       {"label": "同意全部应用", "description": "将所有变更应用到对应文件"},
       {"label": "逐文件确认", "description": "每文件单独确认后再应用，请在备注中说明从哪个文件开始"},
@@ -285,13 +283,13 @@ cd <pipeline_root> && git add -A && git commit -m "backup: pre-evolve-skill chec
 
 ### 步骤 6：应用变更
 
-按用户选择的方式逐文件执行 Edit 或 Write（新建文件用 Write，已有文件用 Edit）。
+按用户选择的方式逐文件执行 edit_file 或 write_file（新建文件用 write_file，已有文件用 edit_file）。
 
 **编辑优先级**：
-- 已有文件优先用 `Edit` 工具（`old_string` → `new_string`）
-- 新建文件用 `Write` 工具
-- 若 Edit 报错（old_string 不唯一），扩大匹配上下文重试
-- 若 Write 报错（目录不存在），创建父目录
+- 已有文件优先用 `edit_file` 工具（`old_string` → `new_string`）
+- 新建文件用 `write_file` 工具
+- 若 edit_file 报错（old_string 不唯一），扩大匹配上下文重试
+- 若 write_file 报错（目录不存在），创建父目录
 
 ⚠️ **安全规则**：应用变更后不做 git commit。变更留在 working tree，用户测试效果后：
 - 效果不好 → 运行 `/evolve-skill revert` 一键回退
@@ -355,11 +353,11 @@ grep -n "result" skills/kpbot-code-optimizer/prompts/stage.apply-optimization.md
 
 ## 规则
 
-- **不自动应用变更**：必须经过步骤 5 的用户确认，不跳过确认直接 Edit
-- **先读后改**：每个文件的修改必须先 Read 确认当前内容，再用 Edit 精确替换
+- **不自动应用变更**：必须经过步骤 5 的用户确认，不跳过确认直接 edit_file
+- **先读后改**：每个文件的修改必须先 read_file 确认当前内容，再用 edit_file 精确替换
 - **保持契约一致性**：所有 JSON 契约的 `status` 字段取值不变，新增 enum 值必须追加不替换
 - **不覆盖已有逻辑**：新增检测条件时，old_string 必须包含足够的上下文以保证唯一匹配
 - **步骤 0 创建 checkpoint**：变更前 git commit 备份完整状态，变更后不做 commit。用户通过 `/evolve-skill revert` 回退或取消 checkpoint，无需接触 git 命令
 - **类型 C 必须做一致性检查**：8 个文件改动后，步骤 7 的一致性矩阵必须全部通过
 - **leaf skill 必须遵循现有结构模板**：新建 skill 的 section 结构和 JSON 契约字段必须与已有 skill 一致
-- **用户输入不完整时主动询问**：如果描述中缺少触发条件、排除条件等必要信息，用 AskUserQuestion 补充
+- **用户输入不完整时主动询问**：如果描述中缺少触发条件、排除条件等必要信息，用 ask_user 补充

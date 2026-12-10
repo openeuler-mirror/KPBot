@@ -7,10 +7,9 @@
 context gathering expert
 
 ## 执行
-使用 Skill tool，skill 名称为 `gather-context`
-参数：$ARGUMENTS
+使用 load_skill 工具，skill 名称为 `gather-context`；参数为 $ARGUMENTS
 
-**重要**：加载 Skill 后，必须使用 `AskUserQuestion` **工具**与用户交互，**不可**将问题以纯文本输出（如"请回复 1 或 2"）。
+**重要**：加载技能后，必须使用 `ask_user` **工具**与用户交互，**不可**将问题以纯文本输出（如"请回复 1 或 2"）。
 
 ## 输出格式
 返回 JSON 契约：
@@ -37,5 +36,5 @@ context gathering expert
 - `gathered`：信息收集完成
 - `empty`：用户未提供有效信息，流水线应停止
 
-## 引用 Skill 内容
+## 引用技能内容
 详见 `skills/gather-context/SKILL.md`

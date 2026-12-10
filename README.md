@@ -101,6 +101,8 @@ git clone https://atomgit.com/openEuler/KPBot.git
 # 已 clone 的仓库：cd KPBot && git pull
 ```
 
+`install.sh` 对所有目标都要求 Python 3：catalog 选择、安装清单校验，以及 OpenCode 的平台渲染（安装期调用 `tools/render_skills.py`）都使用它。`install.ps1` 只有 OpenCode 目标需要 Python 3（同样用于平台渲染），Claude Code 与 DSH 目标不需要。Codex 入口与 DSH 各自的要求见对应章节。
+
 ### 用法
 
 ```bash
@@ -132,7 +134,7 @@ bash /path/to/KPBot/install.sh global opencode
 
 ### Windows PowerShell 安装
 
-在 KPBot 仓库目录下，用 Windows PowerShell 5.1 或 PowerShell 7 运行。Claude Code 和 OpenCode 安装仅需 PowerShell。DSH 还需要 Node.js 18 或更新版本，并先在仓库目录运行 `npm ci --ignore-scripts`。
+在 KPBot 仓库目录下，用 Windows PowerShell 5.1 或 PowerShell 7 运行。Claude Code 安装仅需 PowerShell。OpenCode 还需要 Python 3：安装时调用 `tools/render_skills.py` 做平台渲染，找不到可用的 `python3` / `python` 时安装会报错终止。DSH 还需要 Node.js 18 或更新版本，并先在仓库目录运行 `npm ci --ignore-scripts`。
 
 Claude Code 和 OpenCode 的技能目录使用 Win32 扩展路径复制和清理，允许技能资源的绝对路径超过 260 个字符，无需修改系统的长路径设置。
 

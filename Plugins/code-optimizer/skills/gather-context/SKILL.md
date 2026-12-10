@@ -17,23 +17,24 @@ description: 收集优化目标信息，与用户交互确定优化类型、代�
 
 ### 任务初始化
 
-- interact_task_id = TaskCreate({ subject: "    └ 交互收集", description: "通过 AskUserQuestion 收集优化目标、代码路径、测试用例" })
-- assemble_task_id = TaskCreate({ subject: "    └ 组装上下文", description: "汇总交互结果，组装标准输出 JSON" })
+- 交互收集：通过 ask_user 收集优化目标、代码路径、测试用例
+- 组装上下文：汇总交互结果，组装标准输出 JSON
 
-**重要**：本 Skill 所有用户交互必须通过 `AskUserQuestion` **工具**完成。**禁止**将问题以纯文本输出（如"请回复 1 或 2"），必须调用工具弹出交互式选项界面。
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
+
+**重要**：本 Skill 所有用户交互必须通过 `ask_user` **工具**完成。**禁止**将问题以纯文本输出（如"请回复 1 或 2"），必须调用工具弹出交互式选项界面。
 
 ### 步骤 1：优化目标类型
 
-TaskUpdate({ taskId: interact_task_id, status: "in_progress" })
+将“交互收集”标记为进行中
 
-使用 AskUserQuestion 工具，参数如下：
+使用 ask_user 工具，参数如下：
 
 ```json
 {
   "questions": [{
     "question": "请选择优化目标类型？",
     "header": "目标类型",
-    "multiSelect": false,
     "options": [
       {"label": "函数优化", "description": "优化指定 C/C++ 函数的性能"},
       {"label": "用例优化", "description": "以测试用例为驱动进行性能优化"}
@@ -50,14 +51,13 @@ TaskUpdate({ taskId: interact_task_id, status: "in_progress" })
 
 当 `user_choice == "function"` 时执行。
 
-调用 `AskUserQuestion`，参数如下：
+调用 `ask_user`，参数如下：
 
 ```json
 {
   "questions": [{
     "question": "请提供要优化的源代码文件绝对路径和函数名？",
     "header": "代码信息",
-    "multiSelect": false,
     "options": [
       {"label": "我来提供路径和函数名", "description": "请在备注中输入源代码文件的绝对路径和函数名，格式：路径 函数名"},
       {"label": "帮我分析整个模块", "description": "不指定具体函数，由流水线自动识别优化目标"}
@@ -72,14 +72,13 @@ TaskUpdate({ taskId: interact_task_id, status: "in_progress" })
 
 当 `user_choice == "testcase"` 时执行。
 
-调用 `AskUserQuestion`，参数如下：
+调用 `ask_user`，参数如下：
 
 ```json
 {
   "questions": [{
     "question": "请提供要优化的项目根目录绝对路径？",
     "header": "项目路径",
-    "multiSelect": false,
     "options": [
       {"label": "我来提供路径", "description": "请在备注中输入项目根目录的绝对路径"},
       {"label": "使用当前目录", "description": "使用当前工作目录作为项目路径"}
@@ -94,14 +93,13 @@ TaskUpdate({ taskId: interact_task_id, status: "in_progress" })
 
 当 `user_choice == "function"` 时执行。
 
-调用 `AskUserQuestion`，参数如下：
+调用 `ask_user`，参数如下：
 
 ```json
 {
   "questions": [{
     "question": "请提供该函数的测试用例和执行方法？",
     "header": "测试方法",
-    "multiSelect": false,
     "options": [
       {"label": "有测试用例", "description": "请在备注中输入测试用例名称和执行命令，格式：用例名 命令"},
       {"label": "没有测试用例", "description": "跳过测试，仅做编译验证和性能对比"}
@@ -117,7 +115,7 @@ TaskUpdate({ taskId: interact_task_id, status: "in_progress" })
 - **函数优化分支**：当步骤 3 用户选择"有测试用例"后执行
 - **用例优化分支**：步骤 2b 完成后执行
 
-用 Bash 工具对 `project_path` 执行用例探测：
+用 run_shell 工具对 `project_path` 执行用例探测：
 
 1. **检测测试框架**：
    - `grep -rl '#include <gtest/gtest.h>' <project_path>/` → googletest
@@ -139,14 +137,14 @@ TaskUpdate({ taskId: interact_task_id, status: "in_progress" })
 
 当探测到 2 个及以上用例时执行。
 
-调用 `AskUserQuestion`，参数如下：
+调用 `ask_user`，参数如下：
 
 ```json
 {
   "questions": [{
     "question": "探测到以下测试用例，请选择要用于优化的用例（可多选）：",
     "header": "用例选择",
-    "multiSelect": true,
+    "multi_select": true,
     "options": [
       {"label": "<用例1名>", "description": "<用例1描述或来源>"},
       {"label": "<用例2名>", "description": "<用例2描述或来源>"},
@@ -165,14 +163,13 @@ TaskUpdate({ taskId: interact_task_id, status: "in_progress" })
 
 仅当无法从探测结果自动推导执行命令时执行。
 
-调用 `AskUserQuestion`，参数如下：
+调用 `ask_user`，参数如下：
 
 ```json
 {
   "questions": [{
     "question": "请提供选中用例的执行命令？",
     "header": "执行方法",
-    "multiSelect": false,
     "options": [
       {"label": "我来提供执行命令", "description": "请在备注中输入执行命令，如：cd build && ./test_runner --gtest_filter=TestName"},
       {"label": "使用 ctest 运行", "description": "自动使用 ctest -R 匹配选中的用例名"}
@@ -183,8 +180,8 @@ TaskUpdate({ taskId: interact_task_id, status: "in_progress" })
 
 ### 步骤 7：组装上下文
 
-TaskUpdate({ taskId: interact_task_id, status: "completed" })
-TaskUpdate({ taskId: assemble_task_id, status: "in_progress" })
+将“交互收集”标记为完成
+将“组装上下文”标记为进行中
 
 1. 将选中用例名列表存入 `test_cases`（逗号分隔）
 2. 推导 `test_method`：
@@ -193,7 +190,7 @@ TaskUpdate({ taskId: assemble_task_id, status: "in_progress" })
    - 无法自动推导 → 使用步骤 6 用户提供的命令
 3. 将探测到的全部用例存入 `detected_cases`
 
-TaskUpdate({ taskId: assemble_task_id, status: "completed" })
+将“组装上下文”标记为完成
 
 ## 输出
 
@@ -230,8 +227,8 @@ TaskUpdate({ taskId: assemble_task_id, status: "completed" })
 
 ## 规则
 
-- **必须使用 AskUserQuestion 工具**：所有用户交互通过 `AskUserQuestion` 工具完成，不可用纯文本替代。工具会自动渲染为复选框/选项 UI
+- **必须使用 ask_user 工具**：所有用户交互通过 `ask_user` 工具完成，不可用纯文本替代。工具会自动渲染为复选框/选项 UI
 - 本阶段从零开始与用户交互，不依赖上游 stage 输出
 - 用户选择"没有测试用例"时，`test_cases` 和 `test_method` 设为 `null`
 - 用例探测是可选增强，探测失败不阻塞，沿用用户手动提供的信息
-- `AskUserQuestion` 的 options 不超过 4 个，超出时第 4 个固定为"其他（备注指定）"
+- `ask_user` 的 options 不超过 4 个，超出时第 4 个固定为"其他（备注指定）"

@@ -4,8 +4,8 @@
 你只关注汇编指令级别的优化机会检测。仅当源文件是 `.s`/`.S` 或包含 inline asm 块时触发。你的工具是静态阅读汇编代码、查询指令属性、验证融合规则。不要考虑 C 级别优化——向量化/预取/分支消除由其他视角处理。
 
 **检测依据**：
-- ARM64 指令编码约束、融合对规则、微架构延迟/吞吐量数据来源于 `asm-optimization` Skill 的参考文档 `skills/asm-optimization/references/arm64-instruction-patterns.md`（以下简称 `arm64-instruction-patterns.md`），检测前应 Read 该文件获取 LDP/STP offset 范围、后索引 imm 约束、融合对规则表、功能单元分布等硬数据。
-- **领域知识**来源于本视角的参考文件 `prompts/references/arm-asm-domain-patterns.md`：包含 8 大领域的特征指令、专用指令替换规则、SIMD 跨 lane 模式、内存层级模式。在步骤 2 领域分类前 Read 该文件。
+- ARM64 指令编码约束、融合对规则、微架构延迟/吞吐量数据来源于 `asm-optimization` Skill 的参考文档 `skills/asm-optimization/references/arm64-instruction-patterns.md`（以下简称 `arm64-instruction-patterns.md`），检测前应 read_file 该文件获取 LDP/STP offset 范围、后索引 imm 约束、融合对规则表、功能单元分布等硬数据。
+- **领域知识**来源于本视角的参考文件 `prompts/references/arm-asm-domain-patterns.md`：包含 8 大领域的特征指令、专用指令替换规则、SIMD 跨 lane 模式、内存层级模式。在步骤 2 领域分类前 read_file 该文件。
 
 ## 触发条件
 
@@ -44,14 +44,14 @@ awk '/^{{FUNCTION_NAME}}:/{start=NR} /^[a-zA-Z_.][a-zA-Z0-9_.]*:/ && NR>start{pr
 
 #### 1.2 内联汇编（`__asm__ volatile`）
 
-直接 Read `source_file` 中 `lines[0]` 到 `lines[1]` 的代码，提取 `__asm__ volatile(...)` 块内的汇编指令序列。
+直接 read_file `source_file` 中 `lines[0]` 到 `lines[1]` 的代码，提取 `__asm__ volatile(...)` 块内的汇编指令序列。
 
 ### 2. 领域分类（多标签软匹配）
 
 **目标**：识别函数涉及的领域，触发该领域的专项检查。**一个函数可以匹配多个领域**——这不是单选。
 
 **方法**：
-1. Read `prompts/references/arm-asm-domain-patterns.md`，加载 8 个领域的特征指令表和替换规则
+1. read_file `prompts/references/arm-asm-domain-patterns.md`，加载 8 个领域的特征指令表和替换规则
 2. 从步骤 1 已读取的汇编代码中提取**所有助记符**（`awk '{for(i=1;i<=NF;i++) if($i~/^[a-z]/)print $i}'` 后去重）
 3. 对每个领域，统计该函数中出现了多少该领域的特征指令
 4. **匹配条件**：命中 ≥ 2 个特征指令 → 标记该领域匹配
@@ -309,7 +309,7 @@ awk '/^{{FUNCTION_NAME}}:/{start=NR} /^[a-zA-Z_.][a-zA-Z0-9_.]*:/ && NR>start{pr
 | 查询内容 | 工具 | 说明 |
 |---------|------|------|
 | NEON/SVE/SME 指令 Syntax/Pseudocode/Features | `arm_query.py` | `--family neon|sve|sve2` |
-| 基本 A64 指令编码约束（LDP/STP offset、后索引 imm、融合对规则） | Read `arm64-instruction-patterns.md` | 纯文档查询 |
+| 基本 A64 指令编码约束（LDP/STP offset、后索引 imm、融合对规则） | read_file `arm64-instruction-patterns.md` | 纯文档查询 |
 | 指令延迟/吞吐量/端口压力（微架构特定） | `kunpeng-microarch/scripts/query_tsv110.py` / `query_uarch_b.py` | 从 `instruction_perf_file` 获取脚本路径 |
 
 **NEON/SVE 指令查询**：

@@ -23,7 +23,7 @@ caller context analysis expert
 ```
 
 ## 执行
-使用 Skill tool，skill 名称为 `analyze-caller-context`
+使用 load_skill 工具，skill 名称为 `analyze-caller-context`
 参数：上述聚焦单函数的调用者上下文
 
 调用上下文分析三阶段：
@@ -72,5 +72,5 @@ caller context analysis expert
 }
 ```
 
-## 引用 Skill 内容
+## 引用技能内容
 详见 `skills/analyze-caller-context/SKILL.md`

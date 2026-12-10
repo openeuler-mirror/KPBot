@@ -1,107 +1,89 @@
 # 覆盖层收敛清单
 
-> 逐个列出 `Plugins/<插件>/opencode/` 与 `Plugins/<插件>/dsh/` 下现有的整文件 SKILL.md 覆盖层，说明差异性质与处理方式。
+> 记录 `Plugins/<插件>/opencode/` 与 `Plugins/<插件>/dsh/` 下原有整文件 SKILL.md 覆盖层的收敛结果与处理方式。
 >
 > 📖 配套：[平台适配表](platform-adapters.md) · [仓库结构与技能规范](repo-structure.md)
 
 ---
 
-## 1. 为什么要收敛
+## 1. 结果
 
-当前平台差异通过"整份复制 SKILL.md 再修改"实现：OpenCode 覆盖层 27 个、DSH 覆盖层 1 个，共 28 个文件。每一份都是需要手工同步的副本，并且已经出现语义漂移——`kpbot-app-tuner` 的覆盖层与主源只差 1 行，但差的是"成本等级升级门控"这条策略，两端行为已经不一致。
+OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/opencode/` 目录。平台差异由 `tools/render_skills.py` 在安装期渲染（规则见 [平台适配表 §3](platform-adapters.md)）。
 
-目标：仓库内不再有整文件覆盖层。按差异性质分四类处理（逐个归类见 §2）：
+仍保留的唯一覆盖层是 `code-optimizer/dsh/kpbot-code-optimizer/SKILL.md`：它是 DSH 的原生执行协议（`resourceBase` 解析、`subagent` 异步返回启动名称、`ask_user_question` 无自动同意计时器），不是工具名改写，见 §4。
 
-| 差异类型 | 数量 | 处理方式 |
+收敛分四个 MR 完成：
+
+| MR | 收敛的覆盖层 | 主源改动 |
 | --- | --- | --- |
-| 冗余（与主源无差异） | 1 | 删除 |
-| 机械映射（工具名、安装路径） | 16 | `Plugins/platform/<平台>.yaml` 声明映射，构建期渲染 |
-| 语义漂移（覆盖层删除或改写了主源规则） | 7 | 统一为一份主源；有争议的逐个裁决保留哪一版 |
-| 内容新增（与平台无关的段落） | 3 | 回流主源或抽到 `shared/` |
-| 死代码（所在技能已被该平台排除） | 1 | 删除 |
-
-合计 28 个。`decide-optimization` 与 `verify-optimization` 以语义漂移为主、同时含机械映射，归入语义漂移；`batch-drive-optimize-pipeline` 以机械映射为主（8 处路径替换），另含 1 行死代码 frontmatter，归入机械映射。
+| !588 | `kpbot-app-tuner`、`multimedia-code-optimizer`、`arm-instructions-query`、`compiler-flag-tuning`、`apply-optimization` | 工具调用改为动作描述或中性名；`apply-optimization` 的任务跟踪改为散文 |
+| !596 | `batch-drive-optimize-pipeline`、`drive-claude-optimize-pipeline` | 无：所在技能在 `opencode.exclude` 中，覆盖层从不被安装（死代码） |
+| !599 | `kpbot-code-optimizer` | 工具调用改为中性名；任务跟踪改为散文；删除 Claude 专属段（sandbox 预检、会话层恢复、TF 平台检查）；14 份 `prompts/stage.*.md` 同步 |
+| 本 MR | 其余 19 个（见 §2） | 见 §2 |
 
 ---
 
-## 2. 逐个清单
+## 2. 本 MR 收敛的 19 个
 
-差异规模为 `git diff --no-index --numstat` 的结果（主源 → 覆盖层）。差异内容为逐个阅读 `git diff --no-index -U0` 后的归纳。
+主源统一按以下规则改写，覆盖层整目录删除：
 
-### 2.1 冗余（与主源无差异）—— 直接删除
+1. **任务跟踪**：`TaskCreate` / `TaskUpdate` 调用改为散文（任务清单 + “将 … 标记为进行中 / 完成”）。OpenCode 的 `todowrite` 只接受一个 `todos` 列表，而 `task_list` 与 `task_update` 在 OpenCode 下都映射为 `todowrite`，1:1 改名会产出形状错误的调用。**这是 OpenCode 侧的行为变更**：产物不再含结构化任务调用。
+2. **工具名**：`Read` / `Edit` / `Write` / `Bash` / `AskUserQuestion` / `WebSearch` / `WebFetch` 改为中性名 `read_file` / `edit_file` / `write_file` / `run_shell` / `ask_user` / `web_search` / `web_fetch`，渲染器按平台 1:1 映射。
+3. **加载技能与派发子代理**：`Skill({ skill, args })` 改为 `load_skill("<技能名>")`，`Agent({...})` 改为 `spawn_subagent({...})`；渲染器不映射 `load_skill`，`spawn_subagent` 仅在 Claude Code 渲染为 `Task`。
+4. **多选**：`multiSelect: false` 删除；`multiSelect: true` 改为中性字段 `multi_select: true`，由模型映射到宿主字段（Claude Code `multiSelect`、OpenCode `multiple`）。
 
-| 覆盖层 | 差异 | 处理 |
+| 覆盖层 | 原差异 | 处理 |
 | --- | --- | --- |
-| `code-optimizer/opencode/multimedia-code-optimizer/SKILL.md` | 无差异 | 删除 |
-
-### 2.2 机械映射 —— 改为构建期渲染
-
-差异仅为工具名或安装路径的替换，替换规则可写入 `platform/opencode.yaml`。
-
-| 覆盖层 | 差异 | 差异内容 |
-| --- | --- | --- |
-| `code-optimizer/opencode/arm-instructions-query/SKILL.md` | +1 / −1 | `~/.claude/skills/...` → `~/.config/opencode/skills/...` |
-| `code-optimizer/opencode/adversarial-review/SKILL.md` | +1 / −1 | `Read` → `read` |
-| `code-optimizer/opencode/compiler-flag-tuning/SKILL.md` | +2 / −2 | `Read` → `read`；`AskUserQuestion` → `question` |
-| `code-optimizer/opencode/analyze-caller-context/SKILL.md` | +10 / −6 | `TaskCreate` / `TaskUpdate` → `todowrite` |
-| `code-optimizer/opencode/analyze-testcase/SKILL.md` | +10 / −6 | 同上 |
-| `code-optimizer/opencode/decompose-tasks/SKILL.md` | +13 / −9 | 同上 |
-| `code-optimizer/opencode/parse-intent/SKILL.md` | +14 / −10 | `TaskCreate` / `TaskUpdate` → `todowrite`；`AskUserQuestion` → `question` |
-| `code-optimizer/opencode/analyze-hotspot/SKILL.md` | +14 / −10 | 同上，另含 `~/.claude/skills` → `~/.config/opencode/skills` |
-| `code-optimizer/opencode/decide-optimization`（仅工具名部分） | 见 §2.3 | — |
-| `code-optimizer/opencode/scalar-vector-hybrid/SKILL.md` | +17 / −13 | `TaskCreate` / `TaskUpdate` / `Read` → `todowrite` / `read` |
-| `code-optimizer/opencode/gather-context/SKILL.md` | +19 / −15 | `TaskCreate` / `TaskUpdate` / `AskUserQuestion` → `todowrite` / `question` |
-| `code-optimizer/opencode/fix-code/SKILL.md` | +22 / −16 | `TaskCreate` / `TaskUpdate` / `Read` / `Edit` → `todowrite` / `read` / `edit` |
-| `code-optimizer/opencode/interactive-optimizer/SKILL.md` | +26 / −22 | `TaskCreate` / `AskUserQuestion` → `todowrite` / `question`；`WebSearch` → `websearch_web_search_exa`；`WebFetch` → `webfetch` |
-| `code-optimizer/opencode/prepare-project/SKILL.md` | +30 / −26 | `TaskCreate` / `TaskUpdate` / `Read` → `todowrite` / `read` |
-| `code-optimizer/opencode/apply-optimization/SKILL.md` | +39 / −32 | `TaskCreate` / `TaskUpdate` / `Read` / `Edit` → `todowrite` / `read` / `edit` |
-| `code-optimizer/opencode/evolve-skill/SKILL.md` | +16 / −16 | `Read` / `Edit` / `Write` / `AskUserQuestion` → `read` / `edit` / `write` / `question` |
-| `code-optimizer/opencode/verify-optimization/SKILL.md`（除 1 处外） | +30 / −25 | `TaskCreate` / `TaskUpdate` / `Read` / `Edit` → `todowrite` / `read` / `edit`；另 1 处见 §2.3 |
-| `code-optimizer/opencode/batch-drive-optimize-pipeline/SKILL.md` | +9 / −8 | `.claude/skills/...` → `.opencode/skills/...`（6 处）；另新增 1 行 `platform: claude-only` frontmatter，该技能在 `opencode.exclude` 中，此行为死代码 |
-
-### 2.3 语义漂移 —— 统一为一份主源，需逐个裁决保留哪一版
-
-覆盖层删除或改写了主源的规则，两端行为已经不一致。
-
-| 覆盖层 | 差异 | 漂移内容 | 处理 |
-| --- | --- | --- | --- |
-| `app-tuner/opencode/kpbot-app-tuner/SKILL.md` | +1 / −1 | 主源含"**成本等级升级**（正收益但实施成本高的候选必须生成成本-收益卡片交用户裁决）"门控；覆盖层没有 | 主源保留该门控 |
-| `code-optimizer/opencode/apply-vectorization/SKILL.md` | +2 / −18 | 主源含 `target_platform` 参数、目标平台能力矩阵表与"以目标平台 `available` 为 ISA 许可"的判定规则；覆盖层删除了整段，退回"本机 ISA 不满足即拒绝" | 需裁决：目标平台能力矩阵是较新的功能，倾向保留主源版本 |
-| `code-optimizer/opencode/decide-optimization/SKILL.md` | +13 / −15 | 主源含 `analyze-prefetch-policy` 的三条规则（只读诊断不构成优化点、缺证据时调用它补充证据、不在 `strategy` 取值中）；覆盖层全部删除 | 需裁决：倾向保留主源版本 |
-| `code-optimizer/opencode/verify-optimization/SKILL.md` | （1 处） | 主源"`TaskOutput with block=false`"在覆盖层改为泛指"平台可用的后台任务状态/进程查询工具" | 主源改用中性写法，由适配层映射 |
-| `code-optimizer/opencode/kpbot-code-optimizer/SKILL.md` | +107 / −191 | 主入口 1123 行，覆盖层重写了任务创建、子代理调用与阶段提示词加载 | 任务工具 / 子代理 / 阶段提示词加载改为中性写法 + 能力声明；`prompts/stage.*.md` 4 个文件归位主源 |
-| `code-optimizer/opencode/kpbot-code-optimizer-workflow/SKILL.md` | +83 / −57 | 同上；`prompts/perspective-algorithm.md` 仅存在于覆盖层 | 同上 |
-| `code-optimizer/dsh/kpbot-code-optimizer/SKILL.md` | +94 / −1058 | DSH 版是 159 行的重写（主源 1123 行） | 按统一后的主源重新渲染，不再维护独立版本 |
-
-### 2.4 内容新增 —— 回流主源或公共资源
-
-覆盖层新增了主源没有的段落，与平台无关。
-
-| 覆盖层 | 差异 | 新增内容 | 处理 |
-| --- | --- | --- | --- |
-| `code-optimizer/opencode/operation-fusion/SKILL.md` | +9 / −0 | "安全约束"段：容器化 A/B 用例中的硬边界（禁读凭证与 `/workspace` 外文件、禁网络、产物只写 `opt/kernel_opt.rs`、禁执行 shell） | 三份完全相同，应抽到 `shared/` 由用例框架注入，不留在技能正文 |
-| `code-optimizer/opencode/precision-transform/SKILL.md` | +9 / −0 | 同上 | 同上 |
-| `code-optimizer/opencode/special-case-optimization/SKILL.md` | +9 / −0 | 同上 | 同上 |
-| `code-optimizer/opencode/drive-claude-optimize-pipeline/SKILL.md` | +1 / −0 | frontmatter 新增 `platform: claude-only` | 该技能在 `opencode.exclude` 中，覆盖层不会被安装，属死代码；删除覆盖层 |
+| `adversarial-review` | +1 / −1，`Read` → `read` | 改为 `read_file` |
+| `evolve-skill` | +16 / −16，工具名替换 | 改为中性名；覆盖层自己漏掉的 2 处一并修正 |
+| `analyze-caller-context`、`analyze-testcase`、`decompose-tasks`、`parse-intent`、`analyze-hotspot`、`scalar-vector-hybrid`、`gather-context`、`fix-code`、`prepare-project` | 任务跟踪结构改写（+10/−6 到 +30/−26），部分含 `Read` / `Edit` / `AskUserQuestion` 改名 | 任务跟踪改散文 + 中性名 |
+| `interactive-optimizer` | 任务跟踪改写；`WebSearch` → `websearch_web_search_exa`（与 `opencode.yaml` 的 `web_search: websearch` 不一致）；`multiSelect` | 任务跟踪改散文；`WebSearch` 按平台声明映射为 `websearch`；多选用中性字段 |
+| `decide-optimization` | 任务跟踪改写；覆盖层删掉了 `analyze-prefetch-policy` 的三条规则 | 任务跟踪改散文；**以主源为准**，这三条规则在 OpenCode 侧恢复生效 |
+| `apply-vectorization` | 覆盖层删掉了 `target_platform` 参数、目标平台能力矩阵与“以目标平台 `available` 为 ISA 许可”的判定规则 | **以主源为准**，这些规则在 OpenCode 侧恢复生效；`.claude/skills` 路径改由渲染器处理 |
+| `verify-optimization` | 任务跟踪改写；`Read` / `Edit` 改名；`TaskOutput with block=false` 改为泛指 | 任务跟踪改散文；中性名；`TaskOutput with block=false` 改为“宿主提供的后台任务状态查询工具（不阻塞等待，如 Claude Code 的 `TaskOutput(block=false)`）” |
+| `operation-fusion`、`precision-transform`、`special-case-optimization` | +9 / −0，“安全约束”段（容器化 A/B 用例的硬边界） | 三份相同，回流到各自主源末尾 |
+| `kpbot-code-optimizer-workflow` | +83 / −57：`Skill` / `Agent` / `TaskCreate` / `Read` 改写；`prompts/perspective-algorithm.md` +15 / −15 | 与 !599 同样的改写；prompt 同步中性化 |
 
 ---
 
 ## 3. 收敛后的规则
 
-1. `Plugins/<插件>/opencode/` 与 `Plugins/<插件>/dsh/` 下不再有 `SKILL.md`；校验规则见 [技能清单 schema §4](skill-manifest-schema.md) 第 7 条。
+1. `Plugins/<插件>/opencode/` 目录不再存在；`tests/test_overlays_converged.py` 断言这一点。DSH 覆盖层的校验规则见 [技能清单 schema §4](skill-manifest-schema.md) 第 7 条。
 2. 平台差异只能通过以下方式表达：
    - `Plugins/platform/<平台>.yaml` 中的映射声明；
    - `skill.yaml` 的 `platforms` 与 `visibility`；
    - `catalog/packages.json` 的按平台排除项。
-3. 主源正文中不出现平台专有写法（见 [平台适配表 §4](platform-adapters.md)）。
-4. `agents/*.md` 的平台差异同样由 `platform/<平台>.yaml` 的 `agents.strip_frontmatter` 处理，不再用覆盖层目录。
+3. 主源正文中不出现平台专有写法（见 [平台适配表 §4](platform-adapters.md)）。`render_skills.py --audit` 仍会报出主源里的普通英文词（如 `*read*` 通配、`shell CFLAGS`、ask_user 的 `question=` 参数键），这些不是平台工具调用。
+4. 任务跟踪一律用散文，不用结构化调用：Claude 的 `TaskCreate` / `TaskUpdate` 与 OpenCode 的 `todowrite` 调用形状不同，1:1 映射无法兼容。
+5. `agents/*.md` 的平台差异由 `platform/<平台>.yaml` 的 `agents.strip_frontmatter` 处理。
 
 ---
 
-## 4. 对现有测试的影响
+## 4. 保留的 DSH 覆盖层
 
-| 测试 | 现状 | 收敛后 |
-| --- | --- | --- |
-| `tests/test_agent_frontmatter_compat.py` | 要求"agents 带标量 `tools` 时必须有 opencode 覆盖层"，且覆盖层目录必须含 `SKILL.md` | 改为断言渲染产物：OpenCode 产物中 agents 不含标量 `tools` |
-| `tests/test_install_platform.sh` / `.ps1` | 断言覆盖层已应用 | 改为断言 `dist/opencode/` 的内容 |
-| `tests/test_dsh_install.mjs` | 含 `dsh/<skill>/SKILL.md` 覆盖层行为的夹具 | 夹具保留（验证适配器行为），但主源不再提供 DSH 覆盖层 |
+`code-optimizer/dsh/kpbot-code-optimizer/SKILL.md`（159 行）是 DSH 的原生执行协议，与主源不是同一种东西：
+
+- 用 `skill({name})` 输出的 `resourceBase` 解析共享资源目录；
+- `subagent` 返回启动名称而不是阶段结果，完成通知另行交付；
+- `ask_user_question` 没有自动同意计时器，空答复记为未确认；
+- 不执行其他平台的 banner 路径回退链。
+
+它由 `adapters/dsh/install.mjs` 与 `adapters/dsh/catalog.mjs` 直接读取（只支持 `SKILL.md` 形式的覆盖层）。把这份协议并回主源需要先设计 DSH 平台的渲染规则，不在本次范围内。
+
+---
+
+## 5. 对现有测试的影响
+
+| 测试 | 现状 |
+| --- | --- |
+| `tests/test_overlays_converged.py` | 新增：无 opencode 覆盖层；19 个主源散文里无 Claude 工具调用；每个主源在六个平台上渲染差异全部可归因；任务跟踪为散文；覆盖层删掉的规则已恢复；安全约束已回流；多选用中性字段 |
+| `tests/test_install_platform.sh` / `.ps1` | 原断言“覆盖层替换了 `stage.parse-intent.md`”改为“安装的 prompt 与主源逐字节相同”（渲染器只改写 `SKILL.md` 与 `agents/*.md`） |
+| `tests/test_agent_frontmatter_compat.py` | 覆盖层目录为空，全部走渲染器分支，逻辑不变 |
+
+改写后的指令没有用真实模型跑过行为用例，等价性目前是文本层面的。
+
+---
+
+## 6. 历史清单
+
+收敛前的逐个分类与差异规模见 git 历史（本文件在 `20b95d19` 时的版本）。

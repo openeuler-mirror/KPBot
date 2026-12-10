@@ -1,0 +1,8 @@
+id: kptools-numa-lmbench-bandwidth
+type: tool
+domain: profiling-observability
+layer: tune
+visibility: internal
+parent: kpbot-app-tuner
+package: app-tuner
+platforms: [claude, opencode, codex, trae, workbuddy]

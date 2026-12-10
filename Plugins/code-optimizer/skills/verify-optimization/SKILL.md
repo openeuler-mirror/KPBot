@@ -40,18 +40,20 @@ python3 scripts/arm_query.py instruction --name <mnemonic> --family <neon|sve|sv
 
 ### 任务初始化
 
-创建本阶段子任务，追踪内部执行进度。执行以下 TaskCreate 并捕获每个返回的 task ID：
+创建本阶段子任务，追踪内部执行进度。任务清单如下：
 
-- compile_task_id = TaskCreate({ subject: "      └ 编译验证", description: "编译优化后的项目代码，检查编译是否通过" })
-- test_task_id = TaskCreate({ subject: "      └ 功能测试", description: "运行完整测试套件验证代码正确性" })
-- perf_task_id = TaskCreate({ subject: "      └ 性能对比", description: "对比优化前后的性能指标，计算加速比" })
-- git_task_id = TaskCreate({ subject: "      └ Git 提交", description: "根据验证结果决定是否提交 git" })
-- regress_task_id = TaskCreate({ subject: "      └ 性能回退深度定位", description: "诊断性能退化根因，采集 perf stat 对比数据" })
-- output_task_id = TaskCreate({ subject: "      └ 输出结果", description: "汇总所有验证结果，输出 JSON 契约" })
+- 编译验证：编译优化后的项目代码，检查编译是否通过
+- 功能测试：运行完整测试套件验证代码正确性
+- 性能对比：对比优化前后的性能指标，计算加速比
+- Git 提交：根据验证结果决定是否提交 git
+- 性能回退深度定位：诊断性能退化根因，采集 perf stat 对比数据
+- 输出结果：汇总所有验证结果，输出 JSON 契约
+
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 
 ### 步骤 1：编译验证
 
-TaskUpdate({ taskId: compile_task_id, status: "in_progress" })
+将“编译验证”标记为进行中
 
 1. 根据构建系统编译项目：
    - cmake：`cd <repo.path>/build && make -j$(nproc) 2>&1`
@@ -74,8 +76,8 @@ TaskUpdate({ taskId: compile_task_id, status: "in_progress" })
    - 明显的类型转换缺失
    - 变量名拼写错误
 3. 若属于上述简单错误：
-   - 用 Read 工具读取出错位置
-   - 用 Edit 工具修复
+   - 用 read_file 工具读取出错位置
+   - 用 edit_file 工具修复
    - 重新编译
    - 修复成功 → 回到步骤 2（功能测试）
 4. 若错误复杂（intrinsics 参数错误、类型不匹配、逻辑问题等）→ **不尝试修复**
@@ -84,8 +86,8 @@ TaskUpdate({ taskId: compile_task_id, status: "in_progress" })
 
 ### 步骤 2：功能测试（全量）
 
-TaskUpdate({ taskId: compile_task_id, status: "completed" })
-TaskUpdate({ taskId: test_task_id, status: "in_progress" })
+将“编译验证”标记为完成
+将“功能测试”标记为进行中
 
 条件：编译成功。使用 prepareProject.verification_commands.correctness 的全部命令，基线没有测试结果不能成为省略完整正确性验证的理由。
 
@@ -98,13 +100,13 @@ TaskUpdate({ taskId: test_task_id, status: "in_progress" })
 
 当功能测试失败时，尝试一次快速修复（仅处理简单问题）：
 
-1. 用 Read 工具读取优化后的函数代码
+1. 用 read_file 工具读取优化后的函数代码
 2. **仅修复以下类型的简单问题**：
    - 明显的循环边界错误（如 off-by-one）
    - 尾处理遗漏（简单添加标量尾循环即可）
    - 明显的变量初始化遗漏
 3. 若属于上述简单问题：
-   - 用 Edit 工具修复
+   - 用 edit_file 工具修复
    - 重新编译 + 运行测试
    - 测试通过 → 进入步骤 3（性能对比）
 4. 若问题复杂（SIMD 指令使用错误、数据类型不匹配、逻辑推理困难等）→ **不尝试修复**
@@ -115,8 +117,8 @@ TaskUpdate({ taskId: test_task_id, status: "in_progress" })
 
 ### 步骤 3：性能对比
 
-TaskUpdate({ taskId: test_task_id, status: "completed" })
-TaskUpdate({ taskId: perf_task_id, status: "in_progress" })
+将“功能测试”标记为完成
+将“性能对比”标记为进行中
 
 条件：编译成功，且 `prepare-project.baseline.metrics` 不为 null
 
@@ -160,7 +162,7 @@ for perf_command in prepareProject.verification_commands.performance:
    perf_command.command
    ```
    捕获本条 task_id/进程身份与独立结果目录，连同 command 和 workload 一起记录。
-2. **轮询本条任务**：每 60 秒通过 TaskOutput with block=false 查询是否退出，并核对本条独立结果目录。max_wait=min(本条 baseline_duration × 1.5, 3600)；仅出现新文件不能证明任务成功或完成。
+2. **轮询本条任务**：每 60 秒通过宿主提供的后台任务状态查询工具（不阻塞等待，如 Claude Code 的 `TaskOutput(block=false)`）查询是否退出，并核对本条独立结果目录。max_wait=min(本条 baseline_duration × 1.5, 3600)；仅出现新文件不能证明任务成功或完成。
 3. **逐条结果检查**：确认对应后台进程退出且 exit_code=0、该命令的全部本次结果完整后，记录指标并处理列表下一条。超时、非零退出或结果缺失时保存该条 command/退出或超时状态/raw 日志，相关 verdict=inconclusive；若还有进程未结束，先停止并确认退出或将后续命令标为未运行，不能并发污染后续对比。
 4. **列表完成判定**：所有配置命令均执行成功、结果完整、指标可比且达到约定验收线才能 system_acceptance=passed。任一命令失败/未运行/结果缺失均不能用其余成功项判定系统通过；保存未完成清单。严禁创建替代测试脚本或在后台分支退回单一 test_method。
 
@@ -259,8 +261,8 @@ python3 skills/register-pressure-analysis/scripts/analyze_assembly_spill.py \
 
 ### 步骤 4：Git 提交
 
-TaskUpdate({ taskId: perf_task_id, status: "completed" })
-TaskUpdate({ taskId: git_task_id, status: "in_progress" })
+将“性能对比”标记为完成
+将“Git 提交”标记为进行中
 
 本阶段仅准备结果，不执行 commit 或 stash。输出 git.committed=false、hash=null；协调者在 `--verify-result` 返回 Deliver 后才可晋升/精确提交。
 
@@ -271,7 +273,7 @@ TaskUpdate({ taskId: git_task_id, status: "in_progress" })
 | 局部 passed、系统未运行/未决 | ValidateExperiment | 不提交，等待实际目标证据 |
 | 完整正确性与系统验收均 passed | Deliver（由协调者 CLI 校验） | 仅校验后由协调者提交 |
 
-提交准备保留 patch hygiene：只枚举本候选 modified_files 及持久构建入口，精确区分用户原有 diff，不包含原始证据、日志、二进制、临时输入、工具配置、优化报告或误删的测试文件。删除来源不明/差异重叠则 blocked_parent_state，不自动恢复用户文件或改动 index。原始证据留在 RUN，不能通配删除或清空整个工作区。compiler-flag-tuning 只改 shell CFLAGS/临时 Makefile 不算可交付优化。
+提交准备保留 patch hygiene：只枚举本候选 modified_files 及持久构建入口，精确区分用户原有 diff，不包含原始证据、日志、二进制、临时输入、工具配置文件、优化报告或误删的测试文件。删除来源不明/差异重叠则 blocked_parent_state，不自动恢复用户文件或改动 index。原始证据留在 RUN，不能通配删除或清空整个工作区。compiler-flag-tuning 只改 shell CFLAGS/临时 Makefile 不算可交付优化。
 
 ### 步骤 5：性能反馈
 
@@ -281,13 +283,13 @@ TaskUpdate({ taskId: git_task_id, status: "in_progress" })
 
 ### 步骤 6：输出结果
 
-TaskUpdate({ taskId: git_task_id, status: "completed" })
-TaskUpdate({ taskId: regress_task_id, status: "completed" })
-TaskUpdate({ taskId: output_task_id, status: "in_progress" })
+将“Git 提交”标记为完成
+将“性能回退深度定位”标记为完成
+将“输出结果”标记为进行中
 
 汇总所有验证结果（含调试过程记录），输出 JSON 契约。
 
-输出 JSON 完成后：TaskUpdate({ taskId: output_task_id, status: "completed" })
+输出 JSON 完成后，将“输出结果”标记为完成
 
 ## 输出
 
@@ -420,7 +422,7 @@ TaskUpdate({ taskId: output_task_id, status: "in_progress" })
 - git commit 消息格式：`[vectorization|autovec-source-transform|throughput-enhancement|prefetch-optimization|branch-elimination|memory-access-optimization|compiler-flag-tuning|asm-optimization|bulk-memory-opt|variant-selection|special-case-optimization|operation-fusion|precision-transform] function_name - 简短描述`
 - git 操作失败时报告错误，保留文件变更让用户手动处理
 - commit 前必须再次确认 staged diff 不包含临时产物、二进制、大文件、测试数据或误删测试源码；否则取消 commit 并输出 hygiene failure。
-- **源码修改优先使用 Edit 工具**：快速修复时先 Read 读取出错位置的精确文本，再用 Edit 替换。仅当 Edit 无法胜任时，才使用 `sed`/`awk` 辅助
+- **源码修改优先使用 edit_file 工具**：快速修复时先 read_file 读取出错位置的精确文本，再用 edit_file 替换。仅当 edit_file 无法胜任时，才使用 `sed`/`awk` 辅助
 - test_framework=none 仍执行配置的 correctness 命令；仅无任何适用完整正确性命令时记 not_run，不能完成系统验收
 
 ## 修复路由说明

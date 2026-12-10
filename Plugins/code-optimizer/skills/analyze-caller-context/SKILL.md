@@ -30,19 +30,21 @@ description: 分析热点函数的调用上下文，从调用者视角发现函�
 - `project_path`：项目根路径，用于搜索调用点
 - `analyze_hotspot`：AnalyzeHotspot 的输出（已有的优化点和静态/动态分析数据）
 - `intent`：用户优化意图，用于偏置和过滤
-- `architecture_file`：ARCHITECTURE.md 绝对路径，Read 此文件可获取模块依赖关系、头文件引用热度，辅助判断调用影响面
+- `architecture_file`：ARCHITECTURE.md 绝对路径，read_file 此文件可获取模块依赖关系、头文件引用热度，辅助判断调用影响面
 - `performance_profile`：测试用例性能画像，辅助判断调用上下文分析价值
 
 ## 执行步骤
 
 ### 任务初始化
 
-- gather_task_id = TaskCreate({ subject: "    └ 收集调用上下文", description: "从 perf 调用栈获取调用者信息" })
-- analyze_task_id = TaskCreate({ subject: "    └ 多维调用点分析", description: "14维度调用点分析 + 置信度评分 + 生成优化点" })
+- 收集调用上下文：从 perf 调用栈获取调用者信息
+- 多维调用点分析：14维度调用点分析 + 置信度评分 + 生成优化点
+
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 
 ### 步骤 0：收集调用上下文
 
-TaskUpdate({ taskId: gather_task_id, status: "in_progress" })
+将“收集调用上下文”标记为进行中
 
 **0a. 从 Profiling 数据获取调用栈**：
 
@@ -57,7 +59,7 @@ TaskUpdate({ taskId: gather_task_id, status: "in_progress" })
 grep -rn "<function_name>(" <project_path>/ --include="*.c" --include="*.cpp" --include="*.h" --include="*.hpp"
 ```
 
-排除声明和自身的定义，对每个调用点 Read 读取上下文代码（调用点前后 20-30 行），获取：
+排除声明和自身的定义，对每个调用点 read_file 读取上下文代码（调用点前后 20-30 行），获取：
 - 调用者函数名和调用上下文
 - 调用是否在循环内、循环边界
 - 传递的参数模式
@@ -65,7 +67,7 @@ grep -rn "<function_name>(" <project_path>/ --include="*.c" --include="*.cpp" --
 
 **0c. 读取目标函数结构**：
 
-Read 读取 `source_file` 中 `lines[0]-lines[1]` 的函数签名和参数列表，与调用点分析对照。
+read_file 读取 `source_file` 中 `lines[0]-lines[1]` 的函数签名和参数列表，与调用点分析对照。
 
 **0d. 区分已确认条件与未覆盖条件**：
 
@@ -76,8 +78,8 @@ Read 读取 `source_file` 中 `lines[0]-lines[1]` 的函数签名和参数列表
 
 ### 步骤 1：多维调用点分析
 
-TaskUpdate({ taskId: gather_task_id, status: "completed" })
-TaskUpdate({ taskId: analyze_task_id, status: "in_progress" })
+将“收集调用上下文”标记为完成
+将“多维调用点分析”标记为进行中
 
 对 14 个分析维度逐项检测，每个维度按"信号定义 → 检测方法 → 优化建议"执行。
 
@@ -246,7 +248,7 @@ TaskUpdate({ taskId: analyze_task_id, status: "in_progress" })
 
 **检测方法**：
 - 从函数签名提取参数类型（struct/class/数组/容器/指针）
-- grep 查找 struct/class 定义，Read 获取字段布局和对齐
+- grep 查找 struct/class 定义，read_file 获取字段布局和对齐
 - 如果有 Profiling 的 cache miss 数据，关联到访存热点指令所在的数据结构字段
 - 检查是否有反复使用的指针链（`ptr->next->data`、多次间接寻址）
 
@@ -368,7 +370,7 @@ dimension_score = (caller_frequency × 0.35) + (static_confidence × 0.30) + (dy
 
 **优先级**：根据 `dimension_score` 直接映射：≥ 0.8 → priority=1；0.5-0.8 → priority=2；< 0.5 → priority=3。
 
-TaskUpdate({ taskId: analyze_task_id, status: "completed" })
+将“多维调用点分析”标记为完成
 
 ## 输出
 
