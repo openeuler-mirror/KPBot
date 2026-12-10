@@ -4912,6 +4912,25 @@
       "frontmatter_name": "kptools-kvc-structure-analyzer"
     },
     {
+      "id": "kptools-memory-dimm-inventory",
+      "source": "Plugins/app-tuner/skills/kptools-memory-dimm-inventory/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "tool",
+      "domain": "profiling-observability",
+      "layer": "tune",
+      "visibility": "internal",
+      "parent": "kpbot-app-tuner",
+      "requires": [],
+      "frontmatter_name": "kptools-memory-dimm-inventory"
+    },
+    {
       "id": "kptools-mooncake-instrumentation",
       "source": "Plugins/app-tuner/skills/kptools-mooncake-instrumentation/",
       "package": "app-tuner",
