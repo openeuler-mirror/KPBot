@@ -60,11 +60,11 @@ applyOptimization 输出（代码变更）：
 
 1. **编译错误分析**：
    - 定位编译输出中的错误行号和文件
-   - Read 出错误位置上下文（前后 20 行）
+   - read_file 出错误位置上下文（前后 20 行）
    - 分类：类型错误 / 未声明符号 / intrinsics 参数错误 / 汇编语法错误
 
 2. **功能测试错误分析**：
-   - Read 优化后的完整函数代码
+   - read_file 优化后的完整函数代码
    - 逐项检查：循环边界、尾元素处理、累加/归约操作、SIMD 数据类型、load/store 对齐
 
 3. **性能回退分析**（仅 `status == "regression"`）：
@@ -74,7 +74,7 @@ applyOptimization 输出（代码变更）：
    - 可能操作：回退部分变更（如过大的展开因子）、调整 prefetch 距离、恢复标量尾处理
 
 4. **AI 常见错误对照**（SIMD/intrinsics 错误时）：
-   Read `skills/arm-instructions-query/references/ch03-common-ai-errors.md`，快速对照是否命中已知反模式（SVE sizeof/全局变量、Neon 尾处理缺失、谓词错误、reduction 精度问题）
+   read_file `skills/arm-instructions-query/references/ch03-common-ai-errors.md`，快速对照是否命中已知反模式（SVE sizeof/全局变量、Neon 尾处理缺失、谓词错误、reduction 精度问题）
 
 ### 步骤 1.5：指令纠错查询（仅汇编/intrinsics 错误）
 
@@ -88,7 +88,7 @@ python3 scripts/arm_query.py intrinsic --name <intrinsic> --family <neon|sve|sve
 
 1. 根据分析确定修复方案
 2. 若涉及汇编/intrinsics，优先使用查询结果中的正确指令名
-3. 用 Edit 工具修改源文件
+3. 用 edit_file 工具修改源文件
 4. 记录修复内容
 
 ### 步骤 3：编译验证
@@ -134,5 +134,5 @@ python3 scripts/arm_query.py intrinsic --name <intrinsic> --family <neon|sve|sve
 - **不做 git 操作**：fix-code 只修复代码，git 操作由 re-verify 处理
 - **不做性能测试**：只关注正确性（编译+功能），性能回退通过诊断数据定位
 - **连续停滞检测**：连续 2 轮相同修复无改善 → 第 3 轮强制换思路；连续 3 轮无任何进展 → 提前终止
-- **源码修改优先使用 Edit 工具**
+- **源码修改优先使用 edit_file 工具**
 - **objdump 验证**：修复后必须 `objdump -d` 确认修改已生效（新指令确实出现在编译产物中）

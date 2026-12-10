@@ -38,16 +38,18 @@ description: 解析用户优化意图，从用户选择、函数名语义、用�
 
 ### 任务初始化
 
-- collect_task_id = TaskCreate({ subject: "    └ 收集意图", description: "通过 AskUserQuestion 收集用户优化偏好" })
-- synthesize_task_id = TaskCreate({ subject: "    └ 语义推断与合成", description: "关键词匹配 + 合成最终意图 + 设置平台约束" })
+- 收集意图：通过 ask_user 收集用户优化偏好
+- 语义推断与合成：关键词匹配 + 合成最终意图 + 设置平台约束
 
-**重要**：本 Skill 所有用户交互必须通过 `AskUserQuestion` **工具**完成。**禁止**将问题以纯文本输出。
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
+
+**重要**：本 Skill 所有用户交互必须通过 `ask_user` **工具**完成。**禁止**将问题以纯文本输出。
 
 ### 步骤 1：收集用户优化偏好
 
-TaskUpdate({ taskId: collect_task_id, status: "in_progress" })
+将“收集意图”标记为进行中
 
-使用 AskUserQuestion 工具收集 2 个意图维度：
+使用 ask_user 工具收集 2 个意图维度：
 
 ```json
 {
@@ -55,7 +57,6 @@ TaskUpdate({ taskId: collect_task_id, status: "in_progress" })
     {
       "question": "你的主要优化目标是什么？",
       "header": "优化目标",
-      "multiSelect": false,
       "options": [
         {"label": "吞吐量优先", "description": "最大化每秒操作数/数据吞吐量，适合批处理、离线计算场景"},
         {"label": "延迟优先", "description": "减少单个操作的响应时间/尾部延迟，适合在线服务、实时系统场景"},
@@ -66,7 +67,6 @@ TaskUpdate({ taskId: collect_task_id, status: "in_progress" })
     {
       "question": "你对代码变更的风险容忍度？",
       "header": "风险容忍度",
-      "multiSelect": false,
       "options": [
         {"label": "保守（推荐）", "description": "仅允许低风险改动：编译器选项调优、软件预取、分支消除（不改代码结构）"},
         {"label": "适中", "description": "允许中等风险改动：向量化改写、循环展开（函数内改动，不改接口）"},
@@ -92,8 +92,8 @@ TaskUpdate({ taskId: collect_task_id, status: "in_progress" })
 
 ### 步骤 2：语义推断（函数名/用例名关键词匹配）
 
-TaskUpdate({ taskId: collect_task_id, status: "completed" })
-TaskUpdate({ taskId: synthesize_task_id, status: "in_progress" })
+将“收集意图”标记为完成
+将“语义推断与合成”标记为进行中
 
 从 `function_name`、`test_cases`、`detected_cases[].name`、`detected_cases[].description` 中提取关键词，作为用户选择的补充证据。
 
@@ -132,7 +132,7 @@ TaskUpdate({ taskId: synthesize_task_id, status: "in_progress" })
 
 ### 步骤 4：设置平台约束和性能目标
 
-这两个维度不需要 AskUserQuestion，设置智能默认值：
+这两个维度不需要 ask_user，设置智能默认值：
 
 **platform_constraint**（默认 `"kunpeng-only"`）：
 - 当前流水线为鲲鹏优化专用，默认 `"kunpeng-only"`
@@ -144,7 +144,7 @@ TaskUpdate({ taskId: synthesize_task_id, status: "in_progress" })
 - 若用户备注中包含 "一点就行"、"有提升就行"、"试试看" → `"moderate"`
 - 若用户备注中包含 "最大"、"极限"、"极致" → `"maximum"`
 
-TaskUpdate({ taskId: synthesize_task_id, status: "completed" })
+将“语义推断与合成”标记为完成
 
 ## 输出
 
@@ -182,7 +182,7 @@ TaskUpdate({ taskId: synthesize_task_id, status: "completed" })
 
 ## 规则
 
-- **必须使用 AskUserQuestion 工具**：所有用户交互通过 `AskUserQuestion` 工具完成，不可用纯文本替代
+- **必须使用 ask_user 工具**：所有用户交互通过 `ask_user` 工具完成，不可用纯文本替代
 - 用户选择优先级高于语义推断：当用户明确选择了 `balanced`，即使推断 strongly 偏向某方向，也尊重用户选择
 - 语义推断仅做补充：推断结果记入 `evidence[]`，不硬性覆盖用户选择
 - `platform_constraint` 和 `performance_target` 无需额外交互，从上下文推断 + 默认值

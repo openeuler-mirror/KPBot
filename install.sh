@@ -505,15 +505,13 @@ PY
         esac
     done
 fi
+# 先拷到配置目录下的暂存目录，OpenCode 的平台渲染在暂存目录上完成；全部成功后才替换已安装的技能，
+# 渲染失败时用户原有的安装保持原样（与 install.ps1 的 staging 做法一致）。
+STAGE="$(mktemp -d "$CONFIG_ROOT/.kpbot-stage.XXXXXX")"
 clean_count=0
-for name in $CLEAN_LIST; do
-    if [ -e "$CONFIG_ROOT/skills/$name" ] || [ -L "$CONFIG_ROOT/skills/$name" ]; then
-        rm -rf "$CONFIG_ROOT/skills/$name"
-        clean_count=$((clean_count + 1))
-    fi
-done
 
 # 基底：拷贝目标工具支持的 plugins 的 skills（claude 格式）
+INSTALLED_NAMES=()   # 本次安装的 KPBot 技能名：安装期渲染只作用于这些目录
 if [ -n "$CATALOG_ROWS" ]; then
     # catalog path: Step 0 recorded <name>=<src>;<package_dir> per skill
     while IFS= read -r line; do
@@ -521,8 +519,9 @@ if [ -n "$CATALOG_ROWS" ]; then
         name="${line%%=*}"
         rest="${line#*=}"
         src="${rest%%;*}"
-        rm -rf "${CONFIG_ROOT:?}/skills/$name"
-        cp -r "$src" "$CONFIG_ROOT/skills/$name"
+        rm -rf "${STAGE:?}/$name"
+        cp -r "$src" "$STAGE/$name"
+        INSTALLED_NAMES+=("$name")
     done <<< "$SKILL_SOURCE"
 else
 for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
@@ -534,14 +533,45 @@ for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
     [ -d "$skill_src" ] || continue
     while IFS=$'\t' read -r skill_src_path name; do
         [ -n "$name" ] || continue
-        rm -rf "${CONFIG_ROOT:?}/skills/$name"
-        cp -r "$skill_src_path" "$CONFIG_ROOT/skills/$name"
+        rm -rf "${STAGE:?}/$name"
+        cp -r "$skill_src_path" "$STAGE/$name"
+        INSTALLED_NAMES+=("$name")
     done < <(list_skills "$skill_src")
 done
 fi
+if [ "$TOOL" = "opencode" ]; then
+    # 平台差异由渲染器应用到暂存目录中的本次安装技能（主源保持中立，规则见 docs/platform-adapters.md §3）。
+    # 只传本次安装的技能名；此时已安装的技能尚未改动，失败时清理暂存目录即可退出。
+    render_args=()
+    for name in ${INSTALLED_NAMES[@]+"${INSTALLED_NAMES[@]}"}; do
+        render_args+=(--skill "$name")
+    done
+    # Paths go through python_path: the interpreter is a native Windows binary under Git Bash,
+    # which does not read an MSYS-style /d/... path for every argument shape.
+    if ! "$PYTHON_BIN" "$(python_path "$PLUGIN_ROOT/tools/render_skills.py")" --installed-root "$(python_path "$STAGE")" --platform opencode ${render_args[@]+"${render_args[@]}"}; then
+        err "OpenCode platform rendering failed; the skills listed above were not fully rendered."
+        err "An agent definition that still carries a scalar tools key can stop OpenCode from starting, so the install stops here."
+        rm -rf "${STAGE:?}"
+        exit 1
+    fi
+    ok "OpenCode platform rendering applied to ${#INSTALLED_NAMES[@]} skills"
+fi
+
+# 渲染成功后才替换已安装的技能：先按 CLEAN_LIST 清理 KPBot 所属的旧目录，再把暂存目录里的技能移到位。
+for name in $CLEAN_LIST; do
+    if [ -e "$CONFIG_ROOT/skills/$name" ] || [ -L "$CONFIG_ROOT/skills/$name" ]; then
+        rm -rf "$CONFIG_ROOT/skills/$name"
+        clean_count=$((clean_count + 1))
+    fi
+done
+for name in ${INSTALLED_NAMES[@]+"${INSTALLED_NAMES[@]}"}; do
+    mv "$STAGE/$name" "$CONFIG_ROOT/skills/$name"
+done
+rm -rf "${STAGE:?}"
 skill_count=$(ls -d "$CONFIG_ROOT/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
 
 if [ "$TOOL" = "opencode" ]; then
+    # 合并尚未收敛的 opencode/ 覆盖层（差异文件覆盖主源版本）；收敛一个技能只需删除它的覆盖层目录。
     # 应用每个插件的 opencode/ 覆盖层（差异文件覆盖 claude 版本）
     for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
         [ -d "$plugin_dir" ] || continue

@@ -40,7 +40,7 @@ ${context.prepareProject}
 消费 baseline.measurement_plan，读取 verify-optimization 的重复测量契约。每条既定性能命令须完成计划内的独立重复与同条件基线/候选比较；保留逐次证据及 n、均值 ± 样本标准差、median、min/max。measurement_quality 未决时不能 system_acceptance=passed 或 status=verified；性能单次比较仅为探索性。不得用低 CV 或 1.1x 业务阈值替代噪声判断。
 
 ## 执行
-使用 Skill tool，skill 名称为 `verify-optimization`
+使用 load_skill 工具，skill 名称为 `verify-optimization`
 输入：上述完整上下文；执行用户/项目约定的全部构建、完整正确性与系统 benchmark 命令。局部性能不能替代系统验收。叶子不提交，协调者经 --verify-result 校验 Deliver 后再精确提交。
 
 若 strategy 为 `autovec-source-transform`，验证仍只使用现有编译、完整测试、hidden checks、性能对比和反汇编/编译器反馈证据；不要引入 IR equivalence、Alive2、长轮次 fuzz 或 optional deep mode。
@@ -92,7 +92,7 @@ ${context.prepareProject}
 }
 ```
 
-## 引用 Skill 内容
+## 引用技能内容
 详见 `skills/verify-optimization/SKILL.md`
 
 ## 验收与路由

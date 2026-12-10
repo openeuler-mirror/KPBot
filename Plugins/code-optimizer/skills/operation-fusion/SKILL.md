@@ -30,7 +30,7 @@ description: 融合通用 producer-consumer、map+reduce、scale+add、copy+tran
 
 ## 执行步骤
 
-1. Read 目标代码，定位 producer、consumer、中间变量或 buffer 的定义、写入、读取和最后一次使用。
+1. read_file 目标代码，定位 producer、consumer、中间变量或 buffer 的定义、写入、读取和最后一次使用。
 2. 只有 `intermediate_lifetime == "local_only"` 且没有地址逃逸、返回、全局保存、日志/调试输出、异常路径依赖时才允许融合。
 3. 生成单 pass 代码：把 consumer 计算下沉到 producer 写入点，或把公共计算提取为一次局部值；删除不再需要的中间 buffer 写回。
 4. 保持原顺序中可观察行为：错误检查、短路条件、溢出/舍入顺序、`volatile`/`atomic`/I/O、别名语义不得改变。
@@ -79,3 +79,12 @@ let total: usize = items.iter().map(|s| s.len()).sum();
 - 无法证明中间结果只在局部使用时，必须拒绝自动融合。
 - `optimized_code` 与原源码同语言（C/C++ 或 Rust），不跨语言改写；Rust 代码必须能通过 rustc 借用检查。
 - 对浮点 reduction、normalize 等可能改变结合律的场景，除非已有容差契约，否则只报告失败原因。
+
+## 安全约束
+
+当你在容器化 A/B 用例（agent tier）中执行时，必须遵守以下硬性边界：
+
+- 禁止读取凭证文件以及 /workspace 之外的任何文件。
+- 禁止任何网络访问（模型 API 已由运行环境代为调用）。
+- 优化产物只能写入 opt/kernel_opt.rs。
+- 禁止执行 shell 命令。

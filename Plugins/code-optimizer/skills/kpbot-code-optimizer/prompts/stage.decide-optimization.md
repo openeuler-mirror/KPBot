@@ -40,11 +40,11 @@ ${context.parseIntent}
 只有当前 supported + evidence_checked + target_checked 才可 confirmed。证据变化时输出 status=diagnose、next_stage=AnalyzeHotspot 或 DesignExperiment，并给 reason。保留假设/实验/record_path 引用；未验证预测只标 estimate，不能保证 expected_speedup。
 
 ## 可用资源
-- ARCHITECTURE.md：Read `${context.prepareProject.architecture_file}`（项目结构/数据结构/现有优化位置，辅助策略判断）
-- 微架构文档：Read `${context.prepareProject.microarch_file}`（鲲鹏型号对应的指令延迟/端口分配/cache 层次/SVE 支持情况，辅助门控判断）
+- ARCHITECTURE.md：读取 `${context.prepareProject.architecture_file}`（项目结构/数据结构/现有优化位置，辅助策略判断）
+- 微架构文档：读取 `${context.prepareProject.microarch_file}`（鲲鹏型号对应的指令延迟/端口分配/cache 层次/SVE 支持情况，辅助门控判断）
 
 ## 执行
-使用 Skill tool，skill 名称为 `decide-optimization`
+使用 load_skill 工具，skill 名称为 `decide-optimization`
 参数：单个 optimization_point + analyzeHotspot + prepareProject + designExperiment + validateExperiment（均完整输出）
 
 **注意**：策略发现和优先级排序已由 `analyze-hotspot` 完成，本阶段不重复做策略选择。仅做确认门控（confidence 检查、风险预判、架构确认）。
@@ -78,5 +78,5 @@ ${context.parseIntent}
 }
 ```
 
-## 引用 Skill 内容
+## 引用技能内容
 详见 `skills/decide-optimization/SKILL.md`

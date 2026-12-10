@@ -19,7 +19,7 @@ SKILL_NAME=kpbot-code-optimizer; bash .opencode/skills/$SKILL_NAME/scripts/print
 
 ## 场景路由（统一入口，Startup Banner 后、模式选择前执行）
 
-本流水线是性能优化统一入口。除默认的 C/C++ 性能库开发主流水线外，还有多个场景专项优化 workflow。启动后必须先完成场景路由，再进入后续阶段（模式选择/环境预检等）。
+本流水线是性能优化统一入口。除默认的 C/C++ 性能库开发主流水线外，还有多个场景专项优化 workflow。启动后必须先完成场景路由，再进入后续阶段（模式选择等）。
 
 ### 路由表
 
@@ -62,7 +62,7 @@ rg -i -l --max-depth 2 -g '*.h' -g '*.hpp' -g '*.c' -g '*.cc' -g '*.cpp' -g '*.p
 
 命中的场景加入候选集，记录命中文件路径作为证据。
 
-**Step 3 候选确认**：用户已明确指定场景或目标 skill 时，直接执行接管协议，沿用会话中已确认的资源范围和交互模式，无需重复选择。仅凭 attention、unique、ann 等通用词不能视为明确场景。只有多个候选影响执行路径且无法从上下文消歧时才提问；使用当前环境可用的提问工具，工具不可用时以普通文本提问。无候选且用户要求通用代码优化时直接进入默认主流水线；用户需要浏览场景时进入 Step 4。需要确认候选时 → 使用可用的交互方式单选展示候选场景（question 文本中附识别证据：命中关键词/指纹文件），并固定附加选项「性能库开发（默认主流水线）」：
+**Step 3 候选确认**：用户已明确指定场景或目标 skill 时，直接执行接管协议，沿用会话中已确认的资源范围和交互模式，无需重复选择。仅凭 attention、unique、ann 等通用词不能视为明确场景。只有多个候选影响执行路径且无法从上下文消歧时才提问；使用当前环境可用的提问工具，工具不可用时以普通文本提问。无候选且用户要求通用代码优化时直接进入默认主流水线；用户需要浏览场景时进入 Step 4。需要确认候选时 → 使用可用的交互方式单选展示候选场景（提问文本中附识别证据：命中关键词/指纹文件），并固定附加选项「性能库开发（默认主流水线）」：
 - 用户选择某候选场景 → 执行接管协议
 - 用户选择「都不对，查看全部场景」或候选集为空 → 进入 Step 4
 
@@ -74,10 +74,8 @@ rg -i -l --max-depth 2 -g '*.h' -g '*.hpp' -g '*.c' -g '*.cc' -g '*.cpp' -g '*.p
 ### 接管协议
 
 ```
-1. 平台检查：tf-inference-optimizer 及 tf-* 系列 workflow 仅 OpenCode 可用；
-   在 Claude Code 下命中 TF 场景时，提示"该 workflow 目前仅在 OpenCode 下可用"并回到路由
-2. 调用 Skill({ skill: "<路由目标>", args: "$ARGUMENTS" })
-3. 当前 orchestrator 终止，后续流程完全由目标 workflow 编排
+1. 调用 load_skill("<路由目标>")
+2. 当前 orchestrator 终止，后续流程完全由目标 workflow 编排
 ```
 
 用户选择「性能库开发（默认主流水线）」→ 继续本流水线（前置步骤 0 模式选择 → GatherContext → ...）。
@@ -87,23 +85,23 @@ rg -i -l --max-depth 2 -g '*.h' -g '*.hpp' -g '*.c' -g '*.cc' -g '*.cpp' -g '*.p
 ```
 kpbot-code-optimizer (Orchestrator)                   ← 主 Agent
   ├── 场景路由: 输入识别/源码探测/分页菜单 → 场景 workflow 接管或继续主流水线
-  ├── Pre-flight: Sandbox & Permissions Setup
+  ├── 前置步骤: 模式选择（协作 / 自动）→ 交互超时策略
   ├── Phase 1: 创建任务列表
   │
-  ├── Phase 2: 准备阶段 [inline Skill]              ← 主 Agent 内联执行
+  ├── Phase 2: 准备阶段 [inline load_skill]              ← 主 Agent 内联执行
   │    ├── GatherContext
   │    ├── ParseIntent
   │    └── PrepareProject
   │
   ├── Phase 3: 优化轮次循环 (max 5 rounds)
-  │    ├── DecomposeTasks [inline Skill]             ← 主 Agent 内联执行
-  │    ├── AnalyzeTestcase [inline Skill]            ← 主 Agent 内联执行
+  │    ├── DecomposeTasks [inline load_skill]             ← 主 Agent 内联执行
+  │    ├── AnalyzeTestcase [inline load_skill]            ← 主 Agent 内联执行
   │    │
-  │    ├── 函数级子任务循环 [Agent subagent]         ← 每个函数独立 subagent
+  │    ├── 函数级子任务循环 [子代理 subagent]         ← 每个函数独立 subagent
   │    │    ├── AnalyzeHotspot
   │    │    ├── [optional] AnalyzeCallerContext
   │    │    │
-  │    │    └── 优化点循环 [Agent subagent]          ← 每个优化点独立 subagent
+  │    │    └── 优化点循环 [子代理 subagent]          ← 每个优化点独立 subagent
   │    │         ├── DesignExperiment → ValidateExperiment（诊断反馈门控）
   │    │         ├── DecideOptimization
   │    │         ├── AdversarialReview             ← 前置：挑战决策和性能预期（在 apply 之前）
@@ -128,35 +126,34 @@ kpbot-code-optimizer (Orchestrator)                   ← 主 Agent
 
 ## 核心分发协议（CRITICAL）
 
-阶段分发分两种模式：**内联阶段**由主 Agent 直接执行，**子代理阶段**通过 Agent 工具分发为独立 subagent。
+阶段分发分两种模式：**内联阶段**由主 Agent 直接执行，**子代理阶段**通过子代理工具分发为独立 subagent。
 
 ### 内联阶段：主 Agent 直接执行
 
 适用：GatherContext、ParseIntent、PrepareProject、DecomposeTasks、AnalyzeTestcase — 这些是**编排准备层**，产出供协调者决策和调度的元数据（repo/baseline/sub_tasks/performance_profile），不涉及代码生成。
 
 ```
-Skill({ skill: "<skill-name>", args: "$ARGUMENTS" })
+load_skill("<skill-name>")
 ```
 
 主 Agent 直接读取 SKILL.md 输出中的 JSON 契约。
 
-### 子代理阶段：Agent tool 分发
+### 子代理阶段：子代理工具分发
 
 适用：函数级优化点循环内的所有阶段（AnalyzeHotspot、AnalyzeCallerContext、DesignExperiment、ValidateExperiment、DecideOptimization、ApplyOptimization、AdversarialReview、VerifyOptimization、FixCode）— 这些阶段产生代码变更、编译日志、perf 数据等大量中间输出，留在 subagent 内不污染协调者。
 
 ```
-Agent({
+spawn_subagent({
   description: "<阶段名称> 阶段",
-  subagent_type: "general-purpose",
   prompt: "<填充了 ${context.xxx} 变量后的完整模板内容>"
 })
 ```
 
-subagent 对 DesignExperiment / ValidateExperiment 直接执行共享模板；其他阶段通过 Skill 工具加载对应 SKILL.md 执行，从返回文本中提取 JSON 输出。
+subagent 对 DesignExperiment / ValidateExperiment 直接执行共享模板；其他阶段通过 load_skill 工具加载对应 SKILL.md 执行，从返回文本中提取 JSON 输出。
 
-### 为什么函数级优化阶段必须用 Agent
+### 为什么函数级优化阶段必须用子代理
 
-| 维度 | Agent tool（独立 subagent） | Skill tool（主线程） |
+| 维度 | 子代理工具（独立 subagent） | load_skill 工具（主线程） |
 |------|-----------|-------------------|
 | 上下文隔离 | 独立上下文，Skill 内容不污染协调者 | 全量加载到主线程，上下文爆炸 |
 | 并行能力 | 独立阶段可并行分发 | 只能串行 |
@@ -166,8 +163,8 @@ subagent 对 DesignExperiment / ValidateExperiment 直接执行共享模板；�
 ### 错误做法（严禁）
 
 ```
-❌ 对子代理阶段使用 Skill(skill="...") 直接在主线程加载   ← 无上下文隔离
-❌ 对有用户交互的阶段使用 Agent 分发 subagent             ← 用户交互无法正确传递
+❌ 对子代理阶段使用 load_skill("...") 直接在主线程加载   ← 无上下文隔离
+❌ 对有用户交互的阶段使用子代理工具分发 subagent             ← 用户交互无法正确传递
 ```
 
 用户调用了 `/kpbot-code-optimizer`，参数为：`$ARGUMENTS`
@@ -382,7 +379,6 @@ context:
     on_timeout: "use_default_continue"
     defaults:
       mode_selection: "auto"
-      sandbox_preflight: "skip"
       stage_confirm: "continue"
       analyze_hotspot_confirm: "accept_ai_points"
       caller_context: "skip"
@@ -435,14 +431,13 @@ context:
 
 ### 前置步骤 0：模式选择
 
-流水线启动后，**首先通过 AskUserQuestion 选择运行模式**，决定后续所有用户交互环节的行为：
+流水线启动后，**首先通过 ask_user 选择运行模式**，决定后续所有用户交互环节的行为：
 
 ```json
 {
   "questions": [{
     "question": "请选择流水线运行模式：",
     "header": "运行模式",
-    "multiSelect": false,
     "options": [
       {"label": "协作模式 (collaboration)", "description": "所有需要用户确认的环节暂停等待手动确认，适合交互式优化场景（默认）"},
       {"label": "自动模式 (auto)", "description": "所有确认环节按默认值自动处理，无需人工干预，适合无人值守/CI 场景"}
@@ -455,7 +450,7 @@ context:
 
 ### 前置步骤 0b：运行时恢复与交互超时策略
 
-流水线必须按 `context.interaction_policy` 处理所有用户确认点和会话层恢复点。默认策略偏向无人值守继续推进：
+流水线必须按 `context.interaction_policy` 处理所有用户确认点。默认策略偏向无人值守继续推进：
 
 ```yaml
 interaction_policy:
@@ -463,7 +458,6 @@ interaction_policy:
   on_timeout: use_default_continue
   defaults:
     mode_selection: auto
-    sandbox_preflight: skip
     stage_confirm: continue
     analyze_hotspot_confirm: accept_ai_points
     caller_context: skip
@@ -474,7 +468,7 @@ interaction_policy:
 ```
 
 执行要求：
-- 所有 `AskUserQuestion` 交互必须在提示文本中展示默认选项和超时时间，例如：`120 秒无输入将默认选择：继续`。
+- 所有 `ask_user` 交互必须在提示文本中展示默认选项和超时时间，例如：`120 秒无输入将默认选择：继续`。
 - 若外层 driver、工具层或人工代理在 `ask_timeout_seconds` 内未收到用户输入，按 `defaults` 选择，不再停在等待输入状态。
 - 阶段确认超时 → 默认同意并进入下一阶段。
 - AnalyzeHotspot 用户补充优化点超时 → 默认接受 AI 发现的优化点，不补充、不勾选、不重做。
@@ -482,77 +476,6 @@ interaction_policy:
 - 轮次结束超时 → 仅无 awaiting/stop_budget/blocked/unresolved 依赖且父状态安全时默认继续；即使本轮 `applied_count == 0`，也继续下一轮直到 `max_rounds` 或 DecomposeTasks 返回 `empty`。
 - 重试/恢复/继续类提示超时 → 默认选择继续、重试或恢复。
 - Review 重试 3 轮后若仍不满足：对非诊断门控的只读分析阶段或非破坏性元数据缺失默认强制继续并记录 warning；对 PrepareProject、编译失败、功能测试失败、working tree 不安全等硬失败仍按原规则 BLOCKED 或路由 FixCode。
-
-会话层恢复：
-- 若 Claude 显示 `Churned for ...` / `※ recap:` 后停在输入提示，但尚未写出最终完成 artifact，外层 driver 应发送 `继续` 恢复执行。
-- 该恢复动作记为 `recap_continue`，必须与普通空闲催促 `nudge_continue` 分开计数和汇报。
-- 若已检测到 `optimization_reports/run_*/batch_result.json`、`SESSION_COMPLETE`、`BATCH_END`、`SESSION_END` 等完成标记，不得再发送 `recap_continue` 或 `nudge_continue`。
-
-### 前置步骤：环境预检（Sandbox & Permissions）
-
-流水线启动后，检测运行环境，判断 sandbox 是否已开启，若未开启则引导用户选择提效方案。
-
-**检测方法**：读取配置文件中的 `sandbox` 字段（优先 `.claude/settings.local.json`，其次 `.claude/settings.json`）：
-
-```bash
-jq -r '.sandbox.enabled' .claude/settings.local.json 2>/dev/null | grep -q "true" && echo "SANDBOX_ENABLED"
-jq -r '.sandbox.enabled' .claude/settings.json 2>/dev/null | grep -q "true" && echo "SANDBOX_ENABLED"
-jq -r '.sandbox.autoAllowBashIfSandboxed' .claude/settings.local.json 2>/dev/null | grep -q "true" && echo "AUTO_ALLOW"
-jq -r '.sandbox.autoAllowBashIfSandboxed' .claude/settings.json 2>/dev/null | grep -q "true" && echo "AUTO_ALLOW"
-```
-
-判定逻辑：
-
-若 `context.pipeline_mode == "auto"` → **跳过环境预检**，直接进入 Phase 0（用户已在 bypass permissions 模式下运行，无需额外配置）。
-
-| `enabled` | `autoAllowBashIfSandboxed` | 结果 |
-|-----------|---------------------------|------|
-| `true` | `true` | sandbox 已开启且 Bash 自动放行，跳过预检，直接进入 Phase 0 |
-| `true` | `false` / 未设置 | sandbox 已开启但 Bash 仍需确认，转入**分支 B**（配置 permissions） |
-| `false` / 未配置 | — | sandbox 未开启，调用 `AskUserQuestion`：
-
-```json
-{
-  "questions": [{
-    "question": "检测到 sandbox 未开启。Sandbox 模式可自动允许 Bash 命令调用，大幅减少工具确认次数。推荐以下提效方案：",
-    "header": "环境预检",
-    "multiSelect": false,
-    "options": [
-      {"label": "开启 sandbox（推荐）", "description": "在 .claude/settings.local.json 中启用 sandbox，重启会话后生效，自动允许所有 Bash 命令"},
-      {"label": "配置 permissions", "description": "在 .claude/settings.local.json 中添加常用命令白名单（mkdir/git/grep/find/make 等），当前会话即可生效"},
-      {"label": "跳过", "description": "不进行任何配置，直接开始流水线"}
-    ]
-  }]
-}
-```
-
-**分支处理**：
-
-**分支 A：用户选择"开启 sandbox"**
-
-在 `.claude/settings.local.json` 中写入 sandbox 配置（与已有配置合并）：
-
-```json
-{
-  "sandbox": {
-    "enabled": true,
-    "autoAllowBashIfSandboxed": true
-  }
-}
-```
-
-然后告知用户：
-> sandbox 配置已写入 .claude/settings.local.json。**请重启 Claude Code 会话**以使 sandbox 生效。重启后重新运行 `/kpbot-code-optimizer`。
->
-> 若无法重启，可回复「继续」使用当前会话（无 sandbox，确认次数较多）。
-
-若用户选择「继续」→ 进入 Phase 0。若用户选择重启 → 流水线终止，等待用户重启后重新运行。
-
-**分支 B：用户选择"配置 permissions"**
-
-将常用开发/构建/性能分析命令写入 `.claude/settings.local.json` 白名单（mkdir, git, grep, find, make, cmake, gcc, perf, python 等），格式为 `Bash(cmd:*)`。写入时与已有配置合并（去重），保留用户已有的 sandbox 等配置。配置写入后直接进入 Phase 0。
-
-**分支 C：用户选择"跳过"** → 直接进入 Phase 0。
 
 ### Phase 0：信息收集与运行初始化
 
@@ -565,12 +488,14 @@ jq -r '.sandbox.autoAllowBashIfSandboxed' .claude/settings.json 2>/dev/null | gr
 
 ### Phase 1：创建任务列表
 
-信息收集完成后，依次调用 TaskCreate 创建以下任务：
+信息收集完成后，用宿主提供的任务工具创建并维护一个任务列表，依次包含三项任务：
 
 ```
-TaskCreate({ subject: "收集优化目标信息", description: "与用户交互确定优化类型、代码路径、测试用例", activeForm: "收集优化目标信息" })
-TaskCreate({ subject: "准备项目环境", description: "验证项目状态、定位优化目标、建立性能基线", activeForm: "准备项目环境" })
-TaskCreate({ subject: "优化轮次循环", description: "迭代式 profiling 驱动优化：每轮重新发现热点 → 分解子任务 → 应用优化，直到无新优化点或达到上限", activeForm: "优化轮次循环" })
+- 收集优化目标信息：与用户交互确定优化类型、代码路径、测试用例
+- 准备项目环境：验证项目状态、定位优化目标、建立性能基线
+- 优化轮次循环：迭代式 profiling 驱动优化：每轮重新发现热点 → 分解子任务 → 应用优化，直到无新优化点或达到上限
+
+任务用名称指代，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 ```
 
 ### Phase 2：准备阶段（只跑一次）
@@ -588,33 +513,32 @@ mkdir -p <repo.path>/optimization_reports/run_<run_id>
 
 内联阶段由主 Agent 直接执行，不使用 subagent：
 
-1. `TaskUpdate({ taskId: <当前任务ID>, status: "in_progress" })`
-2. 使用 Skill 工具加载对应 SKILL.md：
+1. 将当前阶段任务标记为进行中
+2. 使用 load_skill 工具加载对应 SKILL.md：
    ```
-   Skill({ skill: "<skill-name>", args: "$ARGUMENTS" })
+   load_skill("<skill-name>")
    ```
 3. 收集 SKILL.md 输出中的 JSON 契约，更新 context
-4. `TaskUpdate({ taskId: <当前任务ID>, status: "completed" })`
+4. 将当前阶段任务标记为完成
 5. ★ 阶段总结与确认
 
 #### 子代理阶段执行协议（函数级优化点循环）
 
 函数级优化阶段通过独立 subagent 执行：
 
-1. `TaskUpdate({ taskId: <当前任务ID>, status: "in_progress" })`
+1. 将当前阶段任务标记为进行中
 2. 读取当前阶段的 template 文件（`prompts/stage.<stage_name>.md`）
 3. 填充模板变量（`${context.xxx}` → 实际值），得到完整的 prompt 文本
-4. 调用 Agent 工具分发 fresh subagent（**不可用 Skill 工具代替**）：
+4. 调用子代理工具分发 fresh subagent（**不可用 load_skill 工具代替**）：
    ```
-   Agent({
+   spawn_subagent({
      description: "<当前阶段名称>",
-     subagent_type: "general-purpose",
      prompt: "<步骤 3 填充后的完整模板文本>"
    })
    ```
-5. subagent 对 DesignExperiment / ValidateExperiment 直接执行共享模板；其他阶段通过 Skill 工具加载对应 SKILL.md 执行
+5. subagent 对 DesignExperiment / ValidateExperiment 直接执行共享模板；其他阶段通过 load_skill 工具加载对应 SKILL.md 执行
 6. 从 subagent 返回的文本中提取 JSON 输出，更新 context
-7. `TaskUpdate({ taskId: <当前任务ID>, status: "completed" })`
+7. 将当前阶段任务标记为完成
 8. ★ 阶段总结与确认（执行「阶段总结与确认协议」）
 
 若阶段有 reviewCriteria，协调者内联检查输出 JSON 是否满足条件（不再 dispatch 独立 review subagent）：
@@ -642,22 +566,18 @@ while round <= max_rounds:
      - context.sub_task_index = 0
      - context.stage_versions.DecomposeTasks = 1
   d. 若 round == 1：
-     - TaskUpdate({ taskId: <优化轮次循环 taskId>, status: "in_progress" })
+     - 将“优化轮次循环”标记为进行中
   e. 创建本轮任务组：
-     round_task_id = TaskCreate({
-       subject: "第 ${round} 轮优化",
-       description: "重新 profiling 发现热点 → 分解子任务 → 应用优化",
-       activeForm: "第 ${round} 轮优化"
-     })
+     - 创建“第 ${round} 轮优化”任务（重新 profiling 发现热点 → 分解子任务 → 应用优化）并标记为进行中
 ```
 
 #### 3.1 执行 DecomposeTasks（每轮重新 profiling）
 
 ```
-  a. TaskUpdate({ taskId: <round_task_id>, status: "in_progress" })
+  a. 将“第 ${round} 轮优化”标记为进行中
   b. 执行 DecomposeTasks 阶段（内联）
-     - 使用 Skill 工具加载：
-       Skill({ skill: "decompose-tasks", args: "$ARGUMENTS" })
+     - 使用 load_skill 工具加载：
+       load_skill("decompose-tasks")
      - 收集输出的 JSON 契约 → context.decomposeTasks
      - ★ 阶段总结与确认
   c. 检查 context.decomposeTasks：
@@ -668,8 +588,8 @@ while round <= max_rounds:
 
 ```
   d. 执行 AnalyzeTestcase 阶段（内联）
-     - 使用 Skill 工具加载：
-       Skill({ skill: "analyze-testcase", args: "$ARGUMENTS" })
+     - 使用 load_skill 工具加载：
+       load_skill("analyze-testcase")
      - 收集输出的 JSON 契约 → context.testcaseAnalysis
      - ★ 阶段总结与确认
   e. 提取 performance_profile，后续所有子任务和优化点共享此画像
@@ -695,7 +615,7 @@ while round <= max_rounds:
          "round_speedup": "<speedup>"
        }
 
-  b. TaskUpdate({ taskId: <round_task_id>, status: "completed" })
+  b. 将“第 ${round} 轮优化”标记为完成
 
   c. 终止判断：
      先检查诊断未完成/预算耗尽/目标缺失/父状态安全：不能借下一轮重置点预算或重跑同一候选；相应状态保存到最终摘要。仅可继续不依赖阻塞证据的安全独立点。
@@ -703,7 +623,7 @@ while round <= max_rounds:
      **情况 1：本轮 applied_count == 0**
      - 本轮未产生有效优化
      - 若 context.auto_continue == false：
-       → AskUserQuestion：
+       → ask_user：
          "第 ${round} 轮未产生有效优化（所有优化点被跳过或失败）。是否继续下一轮？"
          选项：["继续下一轮", "停止（结束流水线）", "自动继续（后续不再询问）"]
        → 用户选择"停止" → 退出循环
@@ -714,7 +634,7 @@ while round <= max_rounds:
      - 若 context.auto_continue == true：
        → 直接 round++，继续下一轮（用户已授权自动继续）
      - 否则：
-       → AskUserQuestion：
+       → ask_user：
          "第 ${round} 轮优化完成：发现 ${total} 个优化点，应用 ${applied} 个，跳过 ${skipped} 个。
           性能特征可能已漂移，下一轮 profiling 可能发现新热点。是否继续？"
          选项：["继续下一轮 profiling", "停止（结束流水线）", "自动继续（后续不再询问）"]
@@ -742,59 +662,48 @@ while round <= max_rounds:
 
 #### A. 函数级任务创建
 
-**注意**：以下 TaskCreate 调用必须**逐个串行**创建，不要批量并行调用。
+**注意**：以下任务必须**逐个串行**创建，不要批量并行创建。
 
 ```
 for sub_task in sub_tasks:
-  parent_id = TaskCreate({
-    subject: "SubTask #${sub_task.id}: ${sub_task.function}",
-    description: "${sub_task.reason}"
-  })
-
-  analyze_id = TaskCreate({
-    subject: "  └ 热点分析",
-    description: "对 ${sub_task.function} 进行动静态分析，发现优化点",
-    activeForm: "SubTask #${sub_task.id}: ${sub_task.function} - 热点分析"
-  })
+  创建两项任务并依次记录：SubTask #${sub_task.id}: ${sub_task.function}（${sub_task.reason}）；其下的“热点分析”（对 ${sub_task.function} 进行动静态分析，发现优化点）
 ```
 
 #### B. 函数级 AnalyzeHotspot
 
 ```
 for sub_task in sub_tasks:
-  a. TaskUpdate({ taskId: <parent_id>, status: "in_progress" })
-     TaskUpdate({ taskId: <analyze_id>, status: "in_progress" })
+  a. 将 SubTask #${sub_task.id} 与其“热点分析”标记为进行中
      设置 context.current_sub_task = sub_task
      重置 context.analyzeHotspot = null
      重置 context.optimization_point_results = []
 
   b. 执行 AnalyzeHotspot 阶段
      - 读取 prompts/stage.analyze-hotspot.md，填充模板变量（${context.prepareProject.repo}、${context.current_sub_task}、${context.test_method} 等）
-     - 调用 Agent 工具分发 fresh subagent：
-       Agent({
+     - 调用 子代理工具分发 fresh subagent：
+       spawn_subagent({
          description: "AnalyzeHotspot 阶段",
-         subagent_type: "general-purpose",
          prompt: "<填充后的模板文本，其中包含 repo/target/baseline/sub_task/test_method 的完整 JSON 上下文>"
        })
      - 从 subagent 返回的文本中提取 JSON 输出 → context.analyzeHotspot
      - ★ 阶段总结与确认（含用户补充优化点选项）
 
-  c. TaskUpdate({ taskId: <analyze_id>, status: "completed" })
+  c. 将“热点分析”标记为完成
 
   d. 检查 context.analyzeHotspot：
-     - status == "empty" 且用户未补充 → TaskUpdate({ taskId: <parent_id>, status: "completed" })
+     - status == "empty" 且用户未补充 → 将该 SubTask 标记为完成
        记录结论（无可优化点），继续下一个子任务
      - optimization_points 非空 或 用户补充了优化点 → 进入优化点循环
 ```
 
 #### 用户补充优化点
 
-**auto 模式**：跳过 AskUserQuestion，直接使用 AI 发现的优化点（`all_points = optimization_points`），不补充、不勾选、不重做。
+**auto 模式**：跳过 ask_user，直接使用 AI 发现的优化点（`all_points = optimization_points`），不补充、不勾选、不重做。
 
-**collaboration 模式**：AnalyzeHotspot 阶段总结与确认时，AskUserQuestion 提供四个选项：
+**collaboration 模式**：AnalyzeHotspot 阶段总结与确认时，ask_user 提供四个选项：
 1. **同意，继续下一步**：确认 AI 发现的优化点
 2. **补充优化点**：用户以自然语言或结构化格式（`type: xxx, 原因: ..., priority: N`）提供额外优化点
-3. **勾选未命中的优化手段**：从 `skipped_points` 中多选（展示为 checkbox 列表），自动生成 `user_supplemented_points`
+3. **勾选未命中的优化手段**：从 `skipped_points` 中多选（展示为 checkbox 列表），自动生成 `user_supplemented_points`。这是一个多选问题：调用 ask_user 时把该问题的 `multi_select` 设为 `true`（宿主的多选字段名不同，按其签名映射，例如 Claude Code 为 `multiSelect`、OpenCode 为 `multiple`）
 4. **不同意，需要重做**：重新执行 AnalyzeHotspot
 
 用户补充/勾选的优化点存入 `context.user_supplemented_points`，格式与 `optimization_points` 一致，额外字段 `"source": "user"`。`confidence` 默认 0.7（用户补充）或 0.5（勾选 skipped_points），`target_arch` 从上下文推断。
@@ -805,7 +714,7 @@ for sub_task in sub_tasks:
 
 **auto 模式**：跳过 AnalyzeCallerContext，标记 `skipped: "auto_mode"`，直接进入优化点决策阶段。
 
-**collaboration 模式**：AnalyzeHotspot 完成后，通过 AskUserQuestion 询问用户是否启用 AnalyzeCallerContext 阶段，从调用者视角发现额外的优化机会。
+**collaboration 模式**：AnalyzeHotspot 完成后，通过 ask_user 询问用户是否启用 AnalyzeCallerContext 阶段，从调用者视角发现额外的优化机会。
 
 **前置检查**：
 - DecomposeTasks 的 folded/profiling 调用栈数据可用 → 进入用户询问
@@ -813,14 +722,13 @@ for sub_task in sub_tasks:
 
 **用户询问**（仅当前置检查通过时执行）：
 
-使用 AskUserQuestion 工具：
+使用 ask_user 工具：
 
 ```json
 {
   "questions": [{
     "question": "是否启用调用上下文分析（AnalyzeCallerContext）？",
     "header": "调用者分析",
-    "multiSelect": false,
     "options": [
       {"label": "启用", "description": "分析当前函数的调用者，从调用点视角发现额外的优化机会（如内联、常量传播、调用约定优化等）"},
       {"label": "跳过", "description": "不进行调用者分析，直接进入优化点决策阶段"}
@@ -835,10 +743,9 @@ for sub_task in sub_tasks:
 **子代理分发**（用户选择启用时）：
 
 ```
-  a. 调用 Agent 工具分发 fresh subagent：
-     Agent({
+  a. 调用 子代理工具分发 fresh subagent：
+     spawn_subagent({
        description: "AnalyzeCallerContext 阶段",
-       subagent_type: "general-purpose",
        prompt: "<读取 prompts/stage.analyze-caller-context.md，填充 ${context.current_sub_task}、${context.decomposeTasks}、${context.analyzeHotspot}、${context.parseIntent}、${context.testcaseAnalysis.performance_profile} 后的完整文本>"
      })
 
@@ -854,44 +761,20 @@ for sub_task in sub_tasks:
 
 #### C. 优化点级子循环
 
-**注意**：以下 TaskCreate 调用必须**逐个串行**创建，不要批量并行调用。
+**注意**：以下任务必须**逐个串行**创建，不要批量并行创建。
 
 ```
   # optimization_points 已合并 AI 发现和用户补充的点，按 priority 升序排列
   for opt_point in context.analyzeHotspot.optimization_points:
 
-    # 逐个串行创建优化点子阶段任务
-    opt_parent_id = TaskCreate({
-      subject: "  └ 优化点 ${opt_point.id}: ${opt_point.type}",
-      description: "优先级: ${opt_point.priority} | 信心度: ${opt_point.confidence} | 预期: ${opt_point.expected_speedup}",
-      activeForm: "SubTask #${sub_task.id}: 优化点 ${opt_point.id} (${opt_point.type})"
-    })
-    design_id = TaskCreate({ subject: "    └ DesignExperiment", description: "假设、控制条件与预算" })
-    validate_id = TaskCreate({ subject: "    └ ValidateExperiment", description: "执行实验、保存证据并路由反馈" })
-    decide_id = TaskCreate({
-      subject: "    └ 策略确认",
-      description: "确认 ${opt_point.type} 优化点的可行性和参数"
-    })
-    apply_id = TaskCreate({
-      subject: "    └ 代码优化",
-      description: "对 ${opt_point.type} 优化点应用代码变更"
-    })
-    challenge_id = TaskCreate({
-      subject: "    └ 对抗性审核",
-      description: "挑战所有优化判断——成功追问放弃的方案，失败追问做不到的理由"
-    })
-    verify_id = TaskCreate({
-      subject: "    └ 验证",
-      description: "验证 ${opt_point.type} 优化点的正确性和性能"
-    })
-    fix_id = TaskCreate({
-      subject: "    └ 代码修复",
-      description: "修复编译或功能测试错误"
-    })
-    re_verify_id = TaskCreate({
-      subject: "    └ 重新验证",
-      description: "修复后重新验证"
-    })
+    # 逐个串行创建该优化点的子阶段任务，依次为：
+    #   优化点 ${opt_point.id}: ${opt_point.type}（优先级 ${opt_point.priority}，信心度 ${opt_point.confidence}，预期 ${opt_point.expected_speedup}）
+    #   策略确认：确认 ${opt_point.type} 优化点的可行性和参数
+    #   代码优化：对 ${opt_point.type} 优化点应用代码变更
+    #   对抗性审核：挑战所有优化判断——成功追问放弃的方案，失败追问做不到的理由
+    #   验证：验证 ${opt_point.type} 优化点的正确性和性能
+    #   代码修复：修复编译或功能测试错误
+    #   重新验证：修复后重新验证
 ```
 
 #### D. 优化点级各阶段执行
@@ -926,13 +809,13 @@ for sub_task in sub_tasks:
     - **Deliver**：只有 correctness_verdict 与 system_acceptance 都 passed，且所有旧字段一致，才能提升候选为已验收父状态。核对候选相对 accepted parent 的 diff 并安全集成到实际父目录，重新核验源码内容等于已验收候选；不包含用户已有变更，仅对本候选已验证源码/持久配置的独立差异做精确提交（重叠文件不能全文件 git add，无法隔离则 blocked_parent_state）；Verify 叶子仅输出证据与待提交状态，提交由协调者在 CLI gate 后执行。提交失败保存错误不更新父状态。成功后重新读取真实源码/构建条件更新 parent_state 与 current_context，记录 verified，不能把局部 speedup 当累计系统收益。
 12. 每个阶段分发前保存 current_stage / next_stage，返回后保存对应 context、stage_versions 和结果路径。每点结果保留旧字段，并增加 hypothesis_id、experiment_count、evidence_refs、transition_reasons、diagnostic_status、correctness_verdict、local_performance_verdict、system_acceptance、candidate_path、candidate_patch、parent_state。按阶段总结协议只展示摘要，完整实验日志保留文件。
 
-所有以上阶段使用平台现有 fresh subagent 协议：`Agent({description: "<stage> 阶段", subagent_type: "general-purpose", prompt: "<已填充的共享模板全文>"})`。DesignExperiment / ValidateExperiment 直接执行共享模板任务，不查找不存在的同名叶子 skill；其余阶段调用模板指定 skill。
+所有以上阶段使用平台现有 fresh subagent 协议：`spawn_subagent({description: "<stage> 阶段", prompt: "<已填充的共享模板全文>"})`。DesignExperiment / ValidateExperiment 直接执行共享模板任务，不查找不存在的同名叶子 skill；其余阶段调用模板指定 skill。
 
 #### E. 函数级收尾
 
 ```
   全部优化点完成后：
-  - TaskUpdate({ taskId: <parent_id>, status: "completed" })
+  - 将该 SubTask 标记为完成
   - 将 optimization_point_results 汇总到 sub_task_results
   - 继续下一个函数子任务
 ```
@@ -978,8 +861,8 @@ for sub_task in sub_tasks:
 | ${context.prepareProject.repo} | prepareProject 输出的 repo 子对象（含 path/build_system/compilation/test_framework） |
 | ${context.prepareProject.baseline} | prepareProject 输出的 baseline 子对象（含 build_ok/tests_pass/metrics） |
 | ${context.prepareProject.machine} | prepareProject 输出的 machine 信息子集 |
-| ${context.prepareProject.architecture_file} | ARCHITECTURE.md 文件绝对路径（仓库架构分析，跨轮复用，供下游阶段 Read 使用） |
-| ${context.prepareProject.microarch_file} | 鲲鹏微架构文档绝对路径（含指令延迟/端口分配/cache 层次等，供优化 skill 按需 Read）；非鲲鹏或未知型号时为 null |
+| ${context.prepareProject.architecture_file} | ARCHITECTURE.md 文件绝对路径（仓库架构分析，跨轮复用，供下游阶段读取） |
+| ${context.prepareProject.microarch_file} | 鲲鹏微架构文档绝对路径（含指令延迟/端口分配/cache 层次等，供优化 skill 按需读取）；非鲲鹏或未知型号时为 null |
 | ${context.prepareProject.instruction_perf_file} | 指令性能数据 JSON 绝对路径，按微架构选择查询脚本：TSV110(Kunpeng-0xd01)→query_tsv110.py(207条)，0xd03(Kunpeng-0xd03/0xd06)→query_uarch_b.py(29张表/754条助记符)；非鲲鹏为 null |
 | ${context.decomposeTasks} | decomposeTasks 完整 JSON（仅协调者内部使用，不直接注入模板） |
 | ${context.testcaseAnalysis} | testcaseAnalysis 完整 JSON（含 performance_profile，每轮 DecomposeTasks 后更新） |
@@ -1057,7 +940,7 @@ for sub_task in sub_tasks:
 | DecomposeTasks（第 2+ 轮） | status: empty | 正常退出轮次循环（性能瓶颈已消除） |
 | AnalyzeTestcase | performance_profile 为空 | 记录警告，继续（下游使用默认画像） |
 | AnalyzeTestcase | 所有 case source_unavailable | 记录警告，继续（仅 profiling 数据维度可用） |
-| 函数级 AnalyzeHotspot | optimization_points 为空 | 记录结论，通过 AskUserQuestion 询问用户是否启用 AnalyzeCallerContext（如 folded 数据可用） |
+| 函数级 AnalyzeHotspot | optimization_points 为空 | 记录结论，通过 ask_user 询问用户是否启用 AnalyzeCallerContext（如 folded 数据可用） |
 | 函数级 AnalyzeCallerContext | 无 caller 数据或 pre-check 全部未通过 | 记录结论，跳过该函数，继续下一个 |
 | 优化点级 DecideOptimization | status: skipped | 记录结论，跳过该优化点，继续下一个 |
 | 优化点级 DecideOptimization + scalar-vector-hybrid | 缺少 pipeline_strategy/serial_chains/pipeline_utilization | 注入问题描述，重试 |
@@ -1097,9 +980,9 @@ Markdown/transcript 只能作为人类阅读材料；自动 batch 判定以这�
 
 ### 3. 询问用户确认
 
-**auto 模式**：跳过 AskUserQuestion，自动同意（等同于用户选择"同意，继续下一步"）。review criteria 不通过时的重试逻辑不变（最多 3 轮），重试耗尽后直接标记 BLOCKED（不询问用户是否放弃或强制继续）。
+**auto 模式**：跳过 ask_user，自动同意（等同于用户选择"同意，继续下一步"）。review criteria 不通过时的重试逻辑不变（最多 3 轮），重试耗尽后直接标记 BLOCKED（不询问用户是否放弃或强制继续）。
 
-**collaboration 模式**：AskUserQuestion 提供"同意，继续下一步"和"不同意，需要重做"两个选项，展示阶段核心要点、总结文件路径和超时默认值：`120 秒无输入将默认选择：同意，继续下一步`。
+**collaboration 模式**：ask_user 提供"同意，继续下一步"和"不同意，需要重做"两个选项，展示阶段核心要点、总结文件路径和超时默认值：`120 秒无输入将默认选择：同意，继续下一步`。
 
 若等待用户确认超过 `context.interaction_policy.ask_timeout_seconds`：
 - 阶段确认 → 默认同意，继续下一阶段

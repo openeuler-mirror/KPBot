@@ -40,18 +40,20 @@ description: 测试用例分析——从测试代码中提取性能画像（规�
 - `detected_cases[]`：探测到的全部用例（含 name/type，来自 GatherContext）
 - `parse_intent`：用户优化意图（优化目标、风险容忍度）
 - `project_path`：项目根路径
-- `architecture_file`：ARCHITECTURE.md 绝对路径，Read 此文件可获取数据结构布局、现有优化位置等客观事实
+- `architecture_file`：ARCHITECTURE.md 绝对路径，read_file 此文件可获取数据结构布局、现有优化位置等客观事实
 
 ## 执行步骤
 
 ### 任务初始化
 
-- analyze_task_id = TaskCreate({ subject: "    └ 多维分析", description: "收集源码 + 六维度分析（规模/并发/访存/缓存/预热/用例冲突）" })
-- profile_task_id = TaskCreate({ subject: "    └ 生成性能画像", description: "生成性能画像 + 置信度评分 + 优化指导建议" })
+- 多维分析：收集源码 + 六维度分析（规模/并发/访存/缓存/预热/用例冲突）
+- 生成性能画像：生成性能画像 + 置信度评分 + 优化指导建议
+
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 
 ### 步骤 0：收集测试用例源码
 
-TaskUpdate({ taskId: analyze_task_id, status: "in_progress" })
+将“多维分析”标记为进行中
 
 对 `decompose_tasks.profiling.per_case[]` 中的每个 case：
 
@@ -60,7 +62,7 @@ TaskUpdate({ taskId: analyze_task_id, status: "in_progress" })
    - ctest：`grep -rl "TEST.*${case_name}" <project_path>` 或搜索 CMakeLists.txt 中的 `add_test`
    - googletest：搜索 `TEST` / `TEST_F` / `TEST_P` 宏引用
    - executable：从 `test_method` 推导可执行文件，再搜索 CMakeLists.txt 中的 `add_executable` 找到源文件
-3. 读取测试源码（Read 工具），记录文件路径和行号范围
+3. 读取测试源码（read_file 工具），记录文件路径和行号范围
 4. 若找不到源码 → 标记 `source_unavailable: true`，跳过需要源码的维度分析
 
 ### 步骤 1：六维度分析
@@ -235,8 +237,8 @@ cache_scenario: {
 
 ### 步骤 2：生成性能画像（performance_profile）
 
-TaskUpdate({ taskId: analyze_task_id, status: "completed" })
-TaskUpdate({ taskId: profile_task_id, status: "in_progress" })
+将“多维分析”标记为完成
+将“生成性能画像”标记为进行中
 
 汇总六维度分析，生成下游优化层可直接消费的性能画像：
 
@@ -316,7 +318,7 @@ confidence = evidence_strength × 0.4 + detectability × 0.35 + impact × 0.25
 }
 ```
 
-TaskUpdate({ taskId: profile_task_id, status: "completed" })
+将“生成性能画像”标记为完成
 
 ## 输出
 

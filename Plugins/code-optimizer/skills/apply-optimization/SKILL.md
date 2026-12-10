@@ -26,21 +26,16 @@ description: 执行优化策略，调用具体优化 Skill 生成代码变更。
 
 ### 任务初始化
 
-创建本阶段子任务，追踪内部执行进度。执行以下 TaskCreate 并捕获每个返回的 task ID：
-
-- route_task_id = TaskCreate({ subject: "      └ 策略路由", description: "判断策略类型，路由到对应优化子 Skill" })
-- optimize_task_id = TaskCreate({ subject: "      └ 执行优化", description: "构造请求并调用优化子 Skill 生成代码变更" })
-- compile_task_id = TaskCreate({ subject: "      └ 编译验证", description: "轻量快速编译检查，fail fast" })
-- output_task_id = TaskCreate({ subject: "      └ 输出结果", description: "收集结果，输出 JSON 契约" })
+创建并维护一个任务列表跟踪进度，依次包含四项任务：策略路由（判断策略类型，路由到对应优化子 Skill）、执行优化（构造请求并调用优化子 Skill 生成代码变更）、编译验证（轻量快速编译检查，fail fast）、输出结果（收集结果，输出 JSON 契约）。使用宿主提供的任务工具；没有任务工具时，在回复中按这四项逐一说明进度。
 
 ### 步骤 0：判断策略类型
 
-TaskUpdate({ taskId: route_task_id, status: "in_progress" })
+将“策略路由”标记为进行中。
 
 检查 `strategy`：
 - `"vectorization"` → 进入步骤 1（调用 apply-vectorization，标量→向量化）
 - `"vectorization_deepen"` → 进入步骤 1（调用 apply-vectorization，已有 SIMD 深挖质量，附 sub_type 指示具体方向）
-- `"autovec-source-transform"` → 进入步骤 1m（调用 source-transform-autovec，执行一次轻量源码变形后让编译器重新尝试自动向量化）
+- `"autovec-source-transform"` → 进入步骤 1n（调用 source-transform-autovec，执行一次轻量源码变形后让编译器重新尝试自动向量化）
 - `"throughput-enhancement"` → 进入步骤 1a（调用 loop-unrolling）
 - `"prefetch-optimization"` → 进入步骤 1b（调用 prefetch-optimization）
 - `"branch-elimination"` → 进入步骤 1c（调用 branch-elimination）
@@ -51,13 +46,13 @@ TaskUpdate({ taskId: route_task_id, status: "in_progress" })
 - `"variant-selection"` → 进入步骤 1h（无代码修改的 pass-through，直接跳到步骤 5 编译验证 + 传递到 verify-optimization 实测选型）
 - `"scalar-vector-hybrid"` → 进入步骤 1j（标矢量混合决策，调用 scalar-vector-hybrid）
 - `"code_hoisting"` → 进入步骤 1i（循环不变量提升，零风险机械变换，将循环体内不依赖迭代变量的计算提升到循环外）
-- `"special-case-optimization"` → 进入步骤 1j（调用 special-case-optimization）
-- `"operation-fusion"` → 进入步骤 1k（调用 operation-fusion）
-- `"precision-transform"` → 进入步骤 1l（调用 precision-transform）
+- `"special-case-optimization"` → 进入步骤 1k（调用 special-case-optimization）
+- `"operation-fusion"` → 进入步骤 1l（调用 operation-fusion）
+- `"precision-transform"` → 进入步骤 1m（调用 precision-transform）
 - `"math-rewrite"` → 不应进入本阶段；若收到，返回 `status: "failed"` 并提示 decide-optimization 应自动 skip
 
-策略路由完成：TaskUpdate({ taskId: route_task_id, status: "completed" })
-进入对应优化步骤：TaskUpdate({ taskId: optimize_task_id, status: "in_progress" })
+策略路由完成：将“策略路由”标记为完成。
+进入对应优化步骤：将“执行优化”标记为进行中。
 
 ### 步骤 1：构造请求 JSON（vectorization / vectorization_deepen 策略）
 
@@ -82,7 +77,7 @@ TaskUpdate({ taskId: route_task_id, status: "in_progress" })
 ```
 
 **`data_types` 推断规则**：
-1. 用 Read 工具读取 `source_file` 的 `lines[0]` 到 `lines[1]`
+1. 读取 `source_file` 的 `lines[0]` 到 `lines[1]`
 2. 识别循环变量和运算中的数据类型：`float`/`float32_t` → `float32`，`int32_t` → `int32`，`uint32_t` → `uint32`，`int16_t` → `int16`，`uint16_t` → `uint16`，`int8_t` → `int8`，`uint8_t` → `uint8`
 3. 如果类型无法确定，默认使用 `float32`
 4. 若 `input.microkernel_hint` 存在，透传给 `apply-vectorization`，但仍由子 Skill 从源码验证累加域和 tile 形状
@@ -273,7 +268,7 @@ TaskUpdate({ taskId: route_task_id, status: "in_progress" })
 
 当 `strategy == "bulk-memory-opt"` 时执行。不调用子 Skill，直接在 apply-optimization 中生成代码替换。
 
-1. **读取原始代码**：用 Read 工具读取 `input.source_file` 中 `input.lines[0]` 到 `input.lines[1]` 的循环代码
+1. **读取原始代码**：读取 `input.source_file` 中 `input.lines[0]` 到 `input.lines[1]` 的循环代码
 2. **判断操作类型**：
    - 所有迭代写相同常量 → `memset` 候选（`wmemset` 在 `sizeof(wchar_t) >= 2` 且写值可扩展到 wchar_t 宽度时更优）
    - 写值来自另一个数组的连续 load → `memcpy` 候选
@@ -287,7 +282,7 @@ TaskUpdate({ taskId: route_task_id, status: "in_progress" })
    // memcpy 候选
    memcpy(dst, src, N * sizeof(*dst));
    ```
-4. 用 Edit 工具替换原循环代码
+4. 修改源文件，替换原循环代码
 5. 进入步骤 5（编译验证）
 
 ### 步骤 1h：函数变体选型（variant-selection 策略）
@@ -300,7 +295,7 @@ TaskUpdate({ taskId: route_task_id, status: "in_progress" })
 4. `compilation.attempted` 设为 `false`（无代码变更，跳过编译）
 5. `smoke_test.attempted` 设为 `false`
 6. 输出中 `skill_used` 为 `"variant-selection"`
-7. 跳转到步骤 5 输出结果
+7. 跳转到步骤 6（输出结果）
 
 **下游 verify-optimization** 将接收此 pass-through 结果，对 variant-selection 的每个变体运行 `perf stat` 对比并选择最优。
 
@@ -309,9 +304,9 @@ TaskUpdate({ taskId: route_task_id, status: "in_progress" })
 当 `strategy == "code_hoisting"` 时执行。零风险机械变换，直接操作源文件：
 
 1. 从 `input` 中获取不变量信息：`loop_invariants`（变量名和行号列表）
-2. Read 源文件，定位循环体边界
+2. 读取源文件，定位循环体边界
 3. 将不依赖迭代变量的计算（常量读取、外部参数引用、循环前已定义的值）提升到循环体外
-4. 用 Edit 工具移动代码：从循环体内剪切 → 粘贴到循环体前
+4. 修改源文件，移动代码：从循环体内剪切 → 粘贴到循环体前
 5. 若变量仅在循环内使用 → 在循环外声明，循环内保持不变
 6. 验证提升后语义不变（读取位置提前但值相同）
 7. 更新 `modified_files`，`skill_used` 为 `"code_hoisting"`，跳转到步骤 5
@@ -487,39 +482,39 @@ TaskUpdate({ taskId: route_task_id, status: "in_progress" })
 **throughput-enhancement 路径**（来自步骤 1a 的 `unrolling_result`）：
 
 1. 检查 `unrolling_result.success`：
-   - `true` → 用 Read 工具读取源文件，用 Edit 工具将 `unrolling_result.original_code` 替换为 `unrolling_result.unrolled_code`（替换范围：`lines[0]` 到 `lines[1]`）
+   - `true` → 读取源文件，将 `unrolling_result.original_code` 替换为 `unrolling_result.unrolled_code`（替换范围：`lines[0]` 到 `lines[1]`）
    - `false` → 不修改源文件，记录 `error_message`，设置 `status: "failed"` 并记录 error_message，跳转到步骤 6（输出结果）
 
 **prefetch-optimization 路径**（来自步骤 1b 的 `prefetch_result`）：
 
 1. 检查 `prefetch_result.success`：
-   - `true` → 用 Read 工具读取源文件，用 Edit 工具将 `prefetch_result.original_code` 替换为 `prefetch_result.optimized_code`（替换范围：`lines[0]` 到 `lines[1]`）
+   - `true` → 读取源文件，将 `prefetch_result.original_code` 替换为 `prefetch_result.optimized_code`（替换范围：`lines[0]` 到 `lines[1]`）
    - `false` → 不修改源文件，记录 `error_message`，设置 `status: "failed"` 并记录 error_message，跳转到步骤 6（输出结果）
 
 **branch-elimination 路径**（来自步骤 1c 的 `branch_elimination_result`）：
 
 1. 检查 `branch_elimination_result.success`：
-   - `true` → 用 Read 工具读取源文件，用 Edit 工具将 `branch_elimination_result.original_code` 替换为 `branch_elimination_result.optimized_code`（替换范围：`lines[0]` 到 `lines[1]`）
+   - `true` → 读取源文件，将 `branch_elimination_result.original_code` 替换为 `branch_elimination_result.optimized_code`（替换范围：`lines[0]` 到 `lines[1]`）
    - `false` → 不修改源文件，记录 `error_message`，设置 `status: "failed"` 并记录 error_message，跳转到步骤 6（输出结果）
 
 **memory-access-optimization 路径**（来自步骤 1d 的 `memory_access_result`）：
 
 1. 检查 `memory_access_result.success`：
-   - `true` → 用 Read 工具读取源文件，用 Edit 工具将 `memory_access_result.original_code` 替换为 `memory_access_result.optimized_code`（替换范围：`lines[0]` 到 `lines[1]`）
+   - `true` → 读取源文件，将 `memory_access_result.original_code` 替换为 `memory_access_result.optimized_code`（替换范围：`lines[0]` 到 `lines[1]`）
    - `false` → 不修改源文件，记录 `error_message`，设置 `status: "failed"` 并记录 error_message，跳转到步骤 6（输出结果）
 
 **asm-optimization 路径**（来自步骤 1f 的 `asm_optimization_result`）：
 
 1. 检查 `asm_optimization_result.success`：
    - `true` →
-     - `language == "pure_asm"`：用 Read 工具读取 .s/.S 文件，用 Edit 工具将 `asm_optimization_result.original_code` 替换为 `asm_optimization_result.optimized_code`（替换范围：`lines[0]` 到 `lines[1]`）
-     - `language == "inline_asm"`：用 Read 工具读取 C/C++ 文件，用 Edit 工具将 `asm_optimization_result.original_code` 替换为 `asm_optimization_result.optimized_code`（仅替换 `__asm__ volatile(...)` 块内的 asm 字符串内容，保留外围 C 代码不变）
+     - `language == "pure_asm"`：读取 .s/.S 文件，将 `asm_optimization_result.original_code` 替换为 `asm_optimization_result.optimized_code`（替换范围：`lines[0]` 到 `lines[1]`）
+     - `language == "inline_asm"`：读取 C/C++ 文件，将 `asm_optimization_result.original_code` 替换为 `asm_optimization_result.optimized_code`（仅替换 `__asm__ volatile(...)` 块内的 asm 字符串内容，保留外围 C 代码不变）
    - `false` → 不修改源文件，记录 `error_message`，设置 `status: "failed"` 并记录 error_message，跳转到步骤 6（输出结果）
 
 **scalar-vector-hybrid 路径**（来自步骤 1j 的 `scalar_vector_hybrid_result`）：
 
 1. 检查 `scalar_vector_hybrid_result.success`：
-   - `true` → 用 Read 工具读取源文件，用 Edit 工具将 `scalar_vector_hybrid_result.original_code` 替换为 `scalar_vector_hybrid_result.optimized_code`（替换范围优先使用 result 中的精确 old/new 文本；否则使用 `lines[0]` 到 `lines[1]`）
+   - `true` → 读取源文件，将 `scalar_vector_hybrid_result.original_code` 替换为 `scalar_vector_hybrid_result.optimized_code`（替换范围优先使用 result 中的精确 old/new 文本；否则使用 `lines[0]` 到 `lines[1]`）
    - `false` → 不修改源文件，记录 `error_message`，设置 `status: "failed"` 并跳转到步骤 6
 
 **special-case-optimization 路径**（来自步骤 1k 的 `special_case_result`）：
@@ -531,25 +526,25 @@ TaskUpdate({ taskId: route_task_id, status: "in_progress" })
    - 若 `fallback_preserved != true`，仅当 `rewrite_kind == "local_equivalence_rewrite"`、`equivalence_scope == "full_domain"`、`equivalence_basis` 明确覆盖全输入域且 `risk_notes` 为空或声明无数值/安全/别名风险时允许继续；否则按失败处理，不写入源码。
    - 若 `rewrite_kind` 属于 `constraint_specialization|boundary_fast_path|hardware_contract_path`，必须声明 `fallback_preserved == true`。
    - 若 `source_file` 或替换区域位于 test/benchmark harness，且输入目标未明确声明优化对象就是 harness，则按失败处理；不得通过修改测试或 benchmark 调用更快变体来制造性能提升。
-3. 保护检查通过后，用 Read 工具读取源文件，用 Edit 工具将 `special_case_result.original_code` 替换为 `special_case_result.optimized_code`（替换范围优先使用 result 中的精确 old/new 文本；否则使用 `lines[0]` 到 `lines[1]`）。
+3. 保护检查通过后，读取源文件，将 `special_case_result.original_code` 替换为 `special_case_result.optimized_code`（替换范围优先使用 result 中的精确 old/new 文本；否则使用 `lines[0]` 到 `lines[1]`）。
 4. 若 `special_case_result` 包含 `rewrite_kind`、`equivalence_scope`、`equivalence_basis`、`risk_notes`、`validation_focus`，将其保留到最终输出，供 `verify-optimization` 生成针对性测试矩阵。
 
 **operation-fusion 路径**（来自步骤 1l 的 `operation_fusion_result`）：
 
 1. 检查 `operation_fusion_result.success`：
-   - `true` → 用 Read 工具读取源文件，用 Edit 工具将 `operation_fusion_result.original_code` 替换为 `operation_fusion_result.optimized_code`；若涉及多个局部片段，逐个使用 `edits[]` 中的 `old_string` / `new_string`
+   - `true` → 读取源文件，将 `operation_fusion_result.original_code` 替换为 `operation_fusion_result.optimized_code`；若涉及多个局部片段，逐个使用 `edits[]` 中的 `old_string` / `new_string`
    - `false` → 不修改源文件，记录 `error_message`，设置 `status: "failed"` 并跳转到步骤 6
 
 **precision-transform 路径**（来自步骤 1m 的 `precision_transform_result`）：
 
 1. 检查 `precision_transform_result.success`：
-   - `true` → 用 Read 工具读取源文件，用 Edit 工具将 `precision_transform_result.original_code` 替换为 `precision_transform_result.optimized_code`
+   - `true` → 读取源文件，将 `precision_transform_result.original_code` 替换为 `precision_transform_result.optimized_code`
    - `false` → 不修改源文件，记录 `error_message`，设置 `status: "failed"` 并跳转到步骤 6
 
 **autovec-source-transform 路径**（来自步骤 1n 的 `source_transform_result`）：
 
 1. 检查 `source_transform_result.success`：
-   - `true` → 用 Read 工具读取源文件，用 Edit 工具将 `source_transform_result.original_code` 替换为 `source_transform_result.optimized_code`（替换范围优先使用精确 old/new 文本；否则使用 `lines[0]` 到 `lines[1]`）
+   - `true` → 读取源文件，将 `source_transform_result.original_code` 替换为 `source_transform_result.optimized_code`（替换范围优先使用精确 old/new 文本；否则使用 `lines[0]` 到 `lines[1]`）
    - `false` → 不修改源文件，记录 `error_message` 或 `skipped_reason`，设置 `status: "failed"` 并跳转到步骤 6
 2. 本路径必须保留原语义 fallback；若 result 未声明 `fallback_preserved == true`，按失败处理，不写入源码。
 
@@ -559,14 +554,14 @@ TaskUpdate({ taskId: route_task_id, status: "in_progress" })
 
 1. 从 `compiler_flag_result.build_config_changes` 获取变更列表
 2. 对每个变更：
-   - 用 Read 工具读取目标文件
-   - 用 Edit 工具应用变更（添加/修改编译选项）
+   - 读取目标文件
+   - 修改目标文件，应用变更（添加/修改编译选项）
 3. 编译验证时需要 clean build（`make clean && make`）
 
 ### 步骤 5：轻量快速验证
 
-TaskUpdate({ taskId: optimize_task_id, status: "completed" })
-TaskUpdate({ taskId: compile_task_id, status: "in_progress" })
+将“执行优化”标记为完成。
+将“编译验证”标记为进行中。
 
 **目的**：快速验证代码变更的基本正确性，不阻塞流程。仅验证当前优化点不引入低级错误，识别明显的失败后尽早终止，避免将无效代码传递给下游 verify-optimization。
 
@@ -578,7 +573,7 @@ TaskUpdate({ taskId: compile_task_id, status: "in_progress" })
    - compiler-flag-tuning 策略需 clean build：`make clean && make -j$(nproc) 2>&1 | tail -30`
    - asm-optimization 策略且 `modified_files` 包含 `.s`/`.S` 文件：先做汇编语法检查 `as -o /dev/null <modified_file> 2>&1`，再执行项目构建
    - 编译失败 → 记录错误，`compilation.ok = false`，跳到步骤 6 输出结果
-   - 编译成功 → **必须继续做汇编验证**（见步骤 5.0）
+   - 编译成功 → **必须继续做汇编验证**（见本步骤第 2 条）
 
 2. **汇编验证**（编译成功后必做，防止"写了 SIMD 代码但编译器没生成正确指令"）：
    - 对 `modified_files` 中的每个关键函数，反汇编检查：
@@ -618,12 +613,13 @@ TaskUpdate({ taskId: compile_task_id, status: "in_progress" })
 
 ### 步骤 6：输出结果
 
-TaskUpdate({ taskId: compile_task_id, status: "completed" })
-TaskUpdate({ taskId: output_task_id, status: "in_progress" })
+步骤 5 未执行时（从失败分支直接到达这里），先将“执行优化”标记为完成：本阶段到此结束，无论成功还是失败；步骤 5 已执行时它已经标记过，不要重复。
+步骤 5 已执行时，将“编译验证”标记为完成；从失败分支直接到达这里时，它尚未开始，不要标记为完成。
+将“输出结果”标记为进行中。
 
 ## 输出
 
-输出 JSON 完成后：TaskUpdate({ taskId: output_task_id, status: "completed" })
+输出 JSON 完成后：将“输出结果”标记为完成。
 
 完成后，输出以下 JSON 契约（不要输出其他内容）：
 
@@ -701,8 +697,8 @@ TaskUpdate({ taskId: output_task_id, status: "in_progress" })
 
 - 本 Skill 是编排层，本身不做代码生成，全部委托给 `apply-vectorization`、`source-transform-autovec`、`loop-unrolling`、`prefetch-optimization`、`branch-elimination`、`memory-access-optimization`、`compiler-flag-tuning`、`asm-optimization`、`special-case-optimization`、`operation-fusion` 或 `precision-transform`
 - 调用子 Skill 时，必须传递完整的规范请求 JSON
-- **源码替换统一由本 Skill 执行**：子 Skill 只返回代码文本，本 Skill 负责用 Edit 工具替换源文件
-- **源码修改优先使用 Edit 工具**：先 Read 读取源文件获取精确的 `old_string`，再用 Edit 替换。仅当 Edit 无法胜任时（如需要正则匹配删除空行、批量格式调整等），才使用 `sed`/`awk` 等 Bash 命令辅助
+- **源码替换统一由本 Skill 执行**：子 Skill 只返回代码文本，本 Skill 负责修改源文件完成替换
+- **源码修改优先使用编辑工具的精确替换**：先读取源文件获取精确的 `old_string`，再按原文精确替换。仅当精确替换无法胜任时（如需要正则匹配删除空行、批量格式调整等），才使用 `sed`/`awk` 等命令辅助
 - 编译失败时不立即回退源文件：保留变更供下游 fix-code 修复，清理由编排器的优化点间清理协议统一处理
 - **挑战由上游编排器独立执行**：子 Skill 不自行挑战，只记录 `error_message` 并返回 `status: "failed"`。AdversarialReview 作为独立阶段在 apply-optimization 之后由编排器统一分发
 - `throughput-enhancement` 策略时，`skill_used` 为 `"loop-unrolling"`，`throughput_enhancement_result` 从 `unrolling_result` 提取：

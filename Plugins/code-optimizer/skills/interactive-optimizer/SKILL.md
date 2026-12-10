@@ -22,7 +22,7 @@ description: 交互式鲲鹏性能优化助手。以对话驱动方式分析热�
 | `state/optimization_state.md` | 对话状态文件（记录当前阶段、已完成优化、性能历史） |
 | `../arm-instructions-query/scripts/` | ARM 指令/Intrinsic 查询脚本 |
 | `../kunpeng-microarch/scripts/` | 微架构延迟/吞吐查询脚本 |
-| `../arm-spe-analysis/` | ARM SPE 采样子代理（Skill 方式调用） |
+| `../arm-spe-analysis/` | ARM SPE 采样子代理（以子技能方式调用） |
 
 ## 先读什么
 
@@ -57,7 +57,7 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
 
 ## 任务跟踪
 
-执行过程中用 TaskCreate 创建任务，实时反映当前进度。用户可随时查看 `/tasks` 了解优化进展。
+执行过程中用宿主提供的任务工具创建并维护任务列表，实时反映当前进度；没有任务工具时，在回复中按任务逐一说明进度。
 
 **启动时创建以下任务**：
 
@@ -73,18 +73,18 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
 - `Round N: 逐策略实施`
 - `Round N: 重新分析与总结`
 
-每个子任务完成后立即更新状态。任务之间用 `addBlockedBy` 建立依赖关系。
+每个子任务完成后立即更新状态。任务之间的先后依赖用宿主任务工具提供的依赖机制表达；没有依赖机制时，按顺序逐个推进。
 
 ## 流程
 
 ### Phase 1：项目初始化
 
-**进入时**：将 Task #1 标记为 `in_progress`。
+**进入时**：将 任务 #1 标记为 `in_progress`。
 
 目标：建立工作环境、确认目标、创建性能基线。
 
 **步骤**：
-1. 从 `$ARGUMENTS` 或对话中获取用户意图。若信息不足，用 AskUserQuestion 收集：
+1. 从 `$ARGUMENTS` 或对话中获取用户意图。若信息不足，用 ask_user 收集：
    - 目标项目路径和构建方式
    - 优化目标（throughput / latency / memory / balanced）
    - 风险容忍度（safe / moderate / aggressive）
@@ -118,10 +118,10 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
       
       第一批展示格式（batch=1）：
       ```
-      AskUserQuestion(
+      ask_user(
         question="检测到 N 个测试用例，请选择用于性能基线和验证的用例：",
         header="选择用例",
-        multiSelect=true,
+        multi_select=true,
         options=[
           {"label": "<用例名 1>", "description": "<类型> | 预估敏感度: <得分>"},
           {"label": "<用例名 2>", "description": "<类型> | 预估敏感度: <得分>"},
@@ -139,7 +139,7 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
       
       若 batch=3 时用户选"手动指定"或始终找不到需要的用例：
       ```
-      AskUserQuestion(
+      ask_user(
         question="请手动指定测试用例的名称或运行命令：",
         header="指定用例",
         options=[
@@ -168,10 +168,10 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
         ```
       - 展示格式：
         ```
-        AskUserQuestion(
+        ask_user(
           question="用例 '<用例名>' 覆盖了 N 个算法变体，请选择本次要优化的目标（可多选，建议一次只选一个）：",
           header="选择目标算法",
-          multiSelect=true,
+          multi_select=true,
           options=[
             {"label": "CRC16 (函数: crc16_calc)", "description": "16-bit 查表法"},
             {"label": "CRC32 (函数: crc32_calc)", "description": "32-bit 滑动窗口"},
@@ -186,11 +186,11 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
       - 自然拆分线索：函数名后缀（`_16`/`_32`/`_64`、`_c`/`_neon`/`_sve`）、目录结构（`crc16/`/`crc32/`/`crc64/`）、条件编译分支（`#if CRC_BITS == 16`）
 5. 建立性能基线：使用 perf stat 运行用户选择的测试用例，记录基线 IPC、cycles、instructions、cache-misses、branch-misses。若已通过步骤 4e 限定了目标函数，perf stat 时额外对目标函数进行热点统计。
 6. 将以上信息写入 `state/optimization_state.md`，标记项目状态为 `phase: init`。
-7. 将 Task #1 标记为 `completed`，Task #2 标记为 `in_progress`。
+7. 将 任务 #1 标记为 `completed`，任务 #2 标记为 `in_progress`。
 
 ### Phase 2：初轮分析
 
-**进入时**：Task #2 应为 `in_progress`。
+**进入时**：任务 #2 应为 `in_progress`。
 
 目标：定位热点函数，理解性能瓶颈类型（前端/后端/访存/分支）。
 
@@ -198,12 +198,12 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
 
 | 信号 | 工具 | 目标 | 方法 |
 |------|------|------|------|
-| 首次分析/不确定热点 | perf record + perf report | CPU hot functions + call chain | Bash |
-| 明确热点函数 | perf stat + perf annotate | IPC, instruction mix, hot instructions | Bash |
-| 大量 ldr/str | perf stat -e cache-misses | L1d/LLC miss rate | Bash |
-| load miss rate high | SPE sampling (subagent) | Precise miss attribution | Skill tool |
-| 密集计算循环 | objdump + instruction-level model | Critical path latency, port utilization | Bash + Read refs |
-| 已有 SIMD 但 IPC 低 | objdump + read refs | V pipeline utilization, register pressure | Bash + Read |
+| 首次分析/不确定热点 | perf record + perf report | CPU hot functions + call chain | run_shell |
+| 明确热点函数 | perf stat + perf annotate | IPC, instruction mix, hot instructions | run_shell |
+| 大量 ldr/str | perf stat -e cache-misses | L1d/LLC miss rate | run_shell |
+| load miss rate high | SPE sampling (subagent) | Precise miss attribution | load_skill 工具 |
+| 密集计算循环 | objdump + instruction-level model | Critical path latency, port utilization | run_shell + read_file refs |
+| 已有 SIMD 但 IPC 低 | objdump + 读取参考文档 | V pipeline utilization, register pressure | run_shell + read_file |
 
 **步骤**：
 1. 若用户不确定热点 → 运行 `perf record + perf report` 获取 CPU 热点函数列表和调用链。
@@ -218,12 +218,12 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
 5. 对计算密集循环，objdump 反汇编热点函数，提取循环体指令序列，对照 `02-instruction-reference.md` 计算 critical path latency 和 port utilization。输出 latency_bound 和 throughput_bound。
 6. 对已有 SIMD 但 IPC 低的循环，检查：NEON 寄存器使用数（是否 < 4 个未充分利用）、指令交错情况（是否有 >= 3 条连续同端口指令）、累加器串行度。
 7. 汇总分析结果：列出每个热点函数的瓶颈类型（ALU-bound / FP-bound / Load-bound / Store-bound / Branch-bound / 多端口争用），将热点函数列表和初步瓶颈判断写入 `state/optimization_state.md`。
-8. **联网兜底**：若分析过程中遇到不熟悉的代码模式或不确定瓶颈根因，用 WebSearch 搜索相关算法的 ARM 优化方案（如"<algorithm> NEON optimization"）和类似性能现象的根因分析。搜索结果可补充或修正本地 reference 的判断。
-9. 将 Task #2 标记为 `completed`，Task #3 标记为 `in_progress`。
+8. **联网兜底**：若分析过程中遇到不熟悉的代码模式或不确定瓶颈根因，用 web_search 搜索相关算法的 ARM 优化方案（如"<algorithm> NEON optimization"）和类似性能现象的根因分析。搜索结果可补充或修正本地 reference 的判断。
+9. 将 任务 #2 标记为 `completed`，任务 #3 标记为 `in_progress`。
 
 ### Phase 3：优化循环
 
-**进入时**：Task #3 应为 `in_progress`。每轮开始时创建本轮子任务。
+**进入时**：任务 #3 应为 `in_progress`。每轮开始时创建本轮子任务。
 
 目标：对每个热点函数，匹配优化策略，展示证据，由用户选择后逐项实施。
 
@@ -231,15 +231,15 @@ python3 query_uarch_b.py <mnemonic>      # Kunpeng-0xd03/0xd06 (0xd03/0xd06)
 
 **每轮开始时**：创建本轮子任务：
 ```
-TaskCreate: "Round N: 策略发现与展示"（activeForm: "分析第 N 轮优化策略"）
-TaskCreate: "Round N: 逐策略实施"（activeForm: "实施第 N 轮优化"）
-TaskCreate: "Round N: 重新分析与总结"（activeForm: "总结第 N 轮优化结果"）
+- Round N: 策略发现与展示（分析第 N 轮优化策略）
+- Round N: 逐策略实施（实施第 N 轮优化）
+- Round N: 重新分析与总结（总结第 N 轮优化结果）
 ```
 设置依赖关系：策略发现 → 逐策略实施 → 重新分析。
 
 将 "Round N: 策略发现与展示" 标记为 `in_progress`。
 
-对当前热点函数，读取源码和反汇编，对照 `03-optimization-patterns.md` 第 2 节"代码特征→策略映射"找到匹配策略。按优先级排序（优先低风险高收益）。若本地 reference 中无匹配策略但代码有明显优化空间（如特殊算法、非标准模式），用 WebSearch 搜索补充策略（如"<算法名> optimization ARM NEON"），将搜索结果作为额外候选策略展示。对每个候选策略，**展示格式必须包含两部分证据**：
+对当前热点函数，读取源码和反汇编，对照 `03-optimization-patterns.md` 第 2 节"代码特征→策略映射"找到匹配策略。按优先级排序（优先低风险高收益）。若本地 reference 中无匹配策略但代码有明显优化空间（如特殊算法、非标准模式），用 web_search 搜索补充策略（如"<算法名> optimization ARM NEON"），将搜索结果作为额外候选策略展示。对每个候选策略，**展示格式必须包含两部分证据**：
 
 ```
 ### 策略 #[N]: <strategy_type> — <中文简述>
@@ -262,17 +262,17 @@ TaskCreate: "Round N: 重新分析与总结"（activeForm: "总结第 N 轮优�
 
 #### 3.2 用户选择
 
-用 `AskUserQuestion` multiSelect 让用户从候选策略中选择本次要实施的策略：
+用 `ask_user` multi_select 让用户从候选策略中选择本次要实施的策略：
 
 ```
-AskUserQuestion(
+ask_user(
   question="以下是为 <function_name> 发现的 N 个优化策略，请选择要实施的策略（可多选）：",
   options=[
     {"label": "#1 <strategy_type>", "description": "<一行简述>"},
     {"label": "#2 <strategy_type>", "description": "<一行简述>"},
     ...
   ],
-  multiSelect=true
+  multi_select=true
 )
 ```
 
@@ -284,14 +284,14 @@ AskUserQuestion(
 
 ```
 for each selected_strategy (ordered by priority):
-    1. Read 目标源文件，获取 old_string 精确匹配
+    1. read_file 目标源文件，获取 old_string 精确匹配
     2. 对照 04-safety-and-gotchas.md 对应策略的拒绝条件逐条核对
        — 命中任一拒绝条件 → 跳过此策略，记录原因
     3. 通过 Pipeline 指令查询契约查询所需指令的性能数据
-    4. Edit 应用代码变更
+    4. edit_file 应用代码变更
     5. 编译验证：
        make 或等价构建命令，必须零 error、零 new warning
-       若编译失败 → Read 错误信息，分析原因，尝试修复（最多 2 次）
+       若编译失败 → read_file 错误信息，分析原因，尝试修复（最多 2 次）
        若仍失败 → git checkout 回滚此文件，记录失败原因，继续下一个策略
     6. 功能测试：
        运行项目自带测试/回归测试，全部通过
@@ -306,7 +306,7 @@ for each selected_strategy (ordered by priority):
 优化方向修正循环（步骤 6a/7a）：
   a. 分析原因：策略方向是否正确？还是实现细节有问题？
      — 若方向正确但实现不佳（如展开因子过大导致 spill、预取距离不准、寄存器分配不当）
-       → 调整实现细节，重新 Edit（最多 4 轮修正）
+       → 调整实现细节，重新 edit_file（最多 4 轮修正）
        → 每轮修正后重新编译 → 功能测试 → 性能测量
        → 任一修正轮性能改善 > 1% → 视为成功，git commit
      — 若方向本身有问题（如优化不适用于该代码模式、约束条件实际不满足）
@@ -317,7 +317,7 @@ for each selected_strategy (ordered by priority):
      — 调整参数：展开因子、预取距离、分块大小
      — 对照 04-safety-and-gotchas.md 的 AI 常见错误，逐一排查
      — 询问用户是否有实现思路上的建议
-     — **联网搜索**：当以上来源都无法定位问题时，用 WebSearch 搜索具体错误信息或优化模式，获取外部参考案例（见"联网搜索"章节触发场景表"优化方向修正"行）
+     — **联网搜索**：当以上来源都无法定位问题时，用 web_search 搜索具体错误信息或优化模式，获取外部参考案例（见"联网搜索"章节触发场景表"优化方向修正"行）
 ```
 
 回滚命令：`git checkout -- <source_file>`（仅回滚当前文件，不影响其他策略的变更）。
@@ -345,7 +345,7 @@ for each selected_strategy (ordered by priority):
 
 ### Phase 4：最终总结
 
-**进入时**：将 Task #3 标记为 `completed`，Task #4 标记为 `in_progress`。
+**进入时**：将 任务 #3 标记为 `completed`，任务 #4 标记为 `in_progress`。
 
 目标：汇总所有优化成果，生成性能变更报告。
 
@@ -355,30 +355,30 @@ for each selected_strategy (ordered by priority):
 3. 各策略详情：策略类型、目标函数、before/after 指标、commit hash
 4. 跳过/失败记录：策略类型、目标函数、跳过原因/失败原因
 5. 建议：后续可考虑的优化方向（如数据结构重构、算法变更等本 Skill 不自动执行的策略）
-6. 将 Task #4 标记为 `completed`，所有子任务也标记为 `completed`。
+6. 将 任务 #4 标记为 `completed`，所有子任务也标记为 `completed`。
 
 ## 工具调用分层
 
 | 工具 | 调用方式 | 用途 |
 |------|---------|------|
-| perf record + perf report | Bash | 首次分析定位热点 |
-| arm-spe-analysis | Skill tool（子代理） | 精确 cache miss 归因 |
-| arm-instructions-query | Bash（python3 scripts） | 指令存在性/语义查询 |
-| query_tsv110 / query_uarch_b | Bash（python3 scripts） | 指令延迟/吞吐查询 |
-| perf stat / annotate / record | Bash | 性能测量和热点定位 |
-| objdump | Bash | 反汇编提取指令序列 |
-| Read | 工具调用 | 读取源码和参考文件 |
-| Edit | 工具调用 | 应用代码变更 |
-| AskUserQuestion | 工具调用 | 策略选择和流程确认 |
-| git add / commit / checkout | Bash | 版本控制（单策略单提交、失败回滚） |
-| WebSearch | 工具调用 | 联网搜索优化技术、解决方案、参考案例 |
-| WebFetch | 工具调用 | 获取搜索到的具体页面内容（代码示例、技术文档） |
+| perf record + perf report | run_shell | 首次分析定位热点 |
+| arm-spe-analysis | 子技能（子代理） | 精确 cache miss 归因 |
+| arm-instructions-query | run_shell（python3 scripts） | 指令存在性/语义查询 |
+| query_tsv110 / query_uarch_b | run_shell（python3 scripts） | 指令延迟/吞吐查询 |
+| perf stat / annotate / record | run_shell | 性能测量和热点定位 |
+| objdump | run_shell | 反汇编提取指令序列 |
+| read_file | 工具调用 | 读取源码和参考文件 |
+| edit_file | 工具调用 | 应用代码变更 |
+| ask_user | 工具调用 | 策略选择和流程确认 |
+| git add / commit / checkout | run_shell | 版本控制（单策略单提交、失败回滚） |
+| web_search | 工具调用 | 联网搜索优化技术、解决方案、参考案例 |
+| web_fetch | 工具调用 | 获取搜索到的具体页面内容（代码示例、技术文档） |
 
-> **原则**：arm-spe-analysis 作为子代理（Skill tool）调用，其他工具直接在对话上下文中使用 Bash/Read/Edit。所有分析工具组合自由，不固定顺序。
+> **原则**：arm-spe-analysis 作为子代理（以子技能方式）调用，其他工具直接在对话上下文中使用 run_shell/read_file/edit_file。所有分析工具组合自由，不固定顺序。
 
 ## 联网搜索（Web Search）
 
-当本地知识库（4 个 reference 文件 + 指令查询脚本）无法覆盖当前问题时，**主动使用 WebSearch 和 WebFetch 获取外部知识**。这不是可选项——遇到不确定的问题时，联网搜索比凭记忆猜测更可靠。
+当本地知识库（4 个 reference 文件 + 指令查询脚本）无法覆盖当前问题时，**主动使用 web_search 和 web_fetch 获取外部知识**。这不是可选项——遇到不确定的问题时，联网搜索比凭记忆猜测更可靠。
 
 ### 触发场景
 
@@ -397,8 +397,8 @@ for each selected_strategy (ordered by priority):
 
 ### 使用方法
 
-1. **先搜后读**：先用 `WebSearch` 搜索关键词（中文/英文均可），获取相关页面列表。
-2. **精准获取**：对搜索结果中看起来有实质内容的页面（ARM 官方文档、技术博客、GitHub issue、Stack Overflow），用 `WebFetch` 获取完整内容。
+1. **先搜后读**：先用 `web_search` 搜索关键词（中文/英文均可），获取相关页面列表。
+2. **精准获取**：对搜索结果中看起来有实质内容的页面（ARM 官方文档、技术博客、GitHub issue、Stack Overflow），用 `web_fetch` 获取完整内容。
 3. **交叉验证**：对搜索到的信息，评估来源可信度：
    - ARM 官方文档 (developer.arm.com) → 最高可信度
    - 知名技术博客/会议演讲 → 高可信度
@@ -422,7 +422,7 @@ for each selected_strategy (ordered by priority):
 
 ### 用户选择模式
 
-- **策略选择**：AskUserQuestion multiSelect（Phase 3.2）
+- **策略选择**：ask_user multi_select（Phase 3.2）
 - **流程确认**：在每个 Phase 开始时简要告知用户即将执行的内容；在性能回滚或编译失败时告知用户并继续下一个策略
 - **分阶段展示**：每次只展示当前热点函数的候选策略，处理完一批后再分析下一个函数
 
@@ -477,14 +477,14 @@ for each selected_strategy (ordered by priority):
 3. **指令必须查询**：禁止凭记忆猜测指令存在性、延迟、吞吐量。所有"指令 X 是否存在"、"延迟 Y 多少 cycle"的判断必须运行查询脚本。
 4. **单策略单提交**：一次 commit 只包含一个优化策略的变更。
 5. **先修正再回滚**：性能无明显改善或退化时，不要立即回滚——优化方向往往是正确的，问题通常在实现细节（展开因子、预取距离、寄存器分配等）。先分析原因、调整实现（最多 4 轮修正），确认方向不可行后再 `git checkout` 回滚。
-6. **先读后改**：修改任何文件前必须 Read 获取 `old_string` 精确匹配。
-7. **知识缺口先搜索**：遇到本地 reference 和查询脚本无法解答的问题时（熟悉度 < 70%），优先用 WebSearch 获取外部信息，禁止凭记忆猜测。搜索结果写入 state 文件作为证据链。
+6. **先读后改**：修改任何文件前必须 read_file 获取 `old_string` 精确匹配。
+7. **知识缺口先搜索**：遇到本地 reference 和查询脚本无法解答的问题时（熟悉度 < 70%），优先用 web_search 获取外部信息，禁止凭记忆猜测。搜索结果写入 state 文件作为证据链。
 8. **`-mcpu=tsv110` 仅限 0xd01**：对 0xd03/0xd06 (0xd03/0xd06) 使用 `-mcpu=tsv110` 会导致性能下降。不确定型号时用 `-mcpu=native`。
 
 ### 工具规则
 
-1. Flamegraph 和 SPE 分析作为**子代理**（Skill tool）调用，不在主对话中展开。
-2. 所有 Bash 命令在目标项目工作目录下执行。
+1. Flamegraph 和 SPE 分析作为**子代理**（load_skill 工具）调用，不在主对话中展开。
+2. 所有 run_shell 命令在目标项目工作目录下执行。
 3. perf 命令需要 `-e` 指定事件时，优先使用硬件事件（cycles, instructions, cache-misses, branch-misses）。
 4. objdump 默认用 `-d`，需要源码交叉引用时加 `-S`。
 
@@ -496,4 +496,4 @@ for each selected_strategy (ordered by priority):
 2. **git commits**：每个成功实施的策略对应一个独立 commit，格式：`[<strategy>] <function_name> - <description>`。
 3. **最终总结**（Phase 4 的对话输出）：优化概览、性能变更、各策略详情、跳过/失败记录、后续建议。
 
-对话过程中不输出 JSON 契约——所有交互通过自然语言、AskUserQuestion 和 Markdown 表格完成。
+对话过程中不输出 JSON 契约——所有交互通过自然语言、ask_user 和 Markdown 表格完成。

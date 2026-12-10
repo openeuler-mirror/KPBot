@@ -34,7 +34,7 @@ ${context.decideOptimization}
 仅明确编译/功能失败可修复；性能问题返回 ValidateExperiment，不改代码。保留隔离候选和 parent_state；不得清理整个 working tree 或 stash，恢复无法核验则 blocked_parent_state。
 
 ## 执行
-使用 Skill tool，skill 名称为 `fix-code`
+使用 load_skill 工具，skill 名称为 `fix-code`
 输入：verifyOptimization 错误输出 + applyOptimization 变更 + baseline 数据 + repo 信息
 
 ## 输出格式
@@ -69,5 +69,5 @@ ${context.decideOptimization}
 }
 ```
 
-## 引用 Skill 内容
+## 引用技能内容
 详见 `skills/fix-code/SKILL.md`

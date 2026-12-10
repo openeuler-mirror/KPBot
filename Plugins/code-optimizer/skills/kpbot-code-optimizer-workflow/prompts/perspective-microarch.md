@@ -43,7 +43,7 @@ echo "CPU: $cpu_model (Part ID: $part_id, uarch: $arch)"
 | L2 | 512KB per core | 1MB per core (0xd06) / 512KB (0xd03) |
 | 理论 IPC | 4.0 | 6.0 |
 
-若 `microarch_file` 非 null，Read 该文件获取更详细的缓存层级和 TLB 参数。
+若 `microarch_file` 非 null，read_file 该文件获取更详细的缓存层级和 TLB 参数。
 
 > 注意：0xd03 (`0xd03`) 和 0xd06 (`0xd06`) 使用同一 0xd03 微架构但 L2 容量不同。
 

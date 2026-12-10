@@ -22,7 +22,7 @@
 - **ISA Features**：NEON、SVE、SVE2、AES/SHA/PMULL（crypto）、FP16、DotProd、BFloat16
 - **L1d/L2/L3 缓存参数**：用于评估 `--param` 建议
 
-若 `microarch_file` 非 null，Read 该文件参照 `skills/kunpeng-microarch/kunpeng<型号>-microarchitecture.md` 获取 ISA Features 章节。
+若 `microarch_file` 非 null，read_file 该文件参照 `skills/kunpeng-microarch/kunpeng<型号>-microarchitecture.md` 获取 ISA Features 章节。
 
 **编译器版本检测**（后续建议是否可用的前提）：
 ```bash
@@ -214,7 +214,7 @@ gcc -O3 -funroll-loops ... -fno-unroll-loops
 
 ### 3. 调用 compiler-flag-tuning Skill 评估（优先）
 
-使用 Skill 工具调用 `compiler-flag-tuning` Skill，传入当前编译选项上下文，**仅执行分析和评估**（不对构建文件做任何修改）：
+使用 load_skill 工具调用 `compiler-flag-tuning` Skill，传入当前编译选项上下文，**仅执行分析和评估**（不对构建文件做任何修改）：
 
 - 输入：`function`、`source_file`、`prepareProject` 上下文
 - 利用 Skill 内置的 CPU 检测、ISA 推导规则、O3 降级逻辑、LTO/PGO 判断

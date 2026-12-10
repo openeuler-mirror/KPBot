@@ -360,7 +360,7 @@ python3 scripts/arm_query.py intrinsic-search --keyword <关键词> --family <ne
 
 所有命令支持 `--json` 输出。生成阶段必须保留 `<pipeline_root>/docs/arm-instruction-query-contract.md` 定义的 evidence，并写入 `safety_checks`、`verification_actions` 或 artifact。数据覆盖 15090 条 intrinsic；本流程只消费 `NEON/SVE/SVE2`，不把 SME 带入本次向量化路径。
 
-**AI 常见错误参考**：生成代码前，Read `<pipeline_root>/skills/arm-instructions-query/references/ch03-common-ai-errors.md`，预判 SVE sizeof/全局变量/结构体成员/Neon 尾处理/谓词用法/reduction 精度等典型 AI 错误，避免生成已知的反模式。
+**AI 常见错误参考**：生成代码前，read_file `<pipeline_root>/skills/arm-instructions-query/references/ch03-common-ai-errors.md`，预判 SVE sizeof/全局变量/结构体成员/Neon 尾处理/谓词用法/reduction 精度等典型 AI 错误，避免生成已知的反模式。
 
 **与 `validate-snippet` 的分工**：`acle_query.py` 在生成**前**确认"这个 intrinsic 是否存在、怎么用"；`validate-snippet` 在生成**后**检查"代码结构形态是否正确"（尾处理/谓词/头文件/clobber）。
 
@@ -529,6 +529,6 @@ for (int r = 0; r < rows; r++) {  // 外层保持标量
 仓库脚本不能：
 
 - 直接起 subagent
-- 在 shell 中假设自己能调用模型
+- 假设自己能在命令行里调用模型
 
 如果模型判断 request 不合法、环境不满足、或循环不安全，应该直接返回拒绝结果，而不是把问题推给下游脚本。

@@ -17,7 +17,7 @@
 
 ### 1. 读取源码
 
-Read `source_file` 的 `lines[0]` 到 `lines[1]` 的完整函数代码。确定 `file_type`（`c` 或 `assembly`），后续步骤据此选择分析路径。
+read_file `source_file` 的 `lines[0]` 到 `lines[1]` 的完整函数代码。确定 `file_type`（`c` 或 `assembly`），后续步骤据此选择分析路径。
 
 ### 2. 循环结构分析
 
@@ -58,7 +58,7 @@ Read `source_file` 的 `lines[0]` 到 `lines[1]` 的完整函数代码。确定 
 
 #### 3.2 汇编路径
 
-汇编代码直接暴露寄存器级数据流，可做精确的 RAW（Read After Write）依赖分析：
+汇编代码直接暴露寄存器级数据流，可做精确的 RAW（read_file After write_file）依赖分析：
 
 - **逐条追踪寄存器读写**：
   - 每条指令标注目标寄存器（写）和源寄存器（读）

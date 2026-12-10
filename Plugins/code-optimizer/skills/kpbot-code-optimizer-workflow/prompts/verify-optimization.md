@@ -144,5 +144,5 @@ git commit 格式：`[<strategy>] <function_name> - <简短描述>`
 - **不执行 git stash**：status 为 "failed"/"regression" 时保留工作区变更供 fix-code 修复
 - **pass-through 策略免验证**：`variant-selection`/`numa_affinity` 零代码变更，跳过所有验证步骤
 - **性能退化不直接放弃**：采集诊断数据（perf stat/IPC/cache miss）供 fix-code 深度定位
-- 源码修改优先使用 Edit 工具
+- 源码修改优先使用 edit_file 工具
 - 多个优化点共用同一基线，speedup 是累计值

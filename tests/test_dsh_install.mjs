@@ -40,7 +40,9 @@ async function fixture(t) {
 }
 async function shellFixture(t) {
   const result = await fixture(t);
-  for (const relative of ['adapters/dsh/catalog.mjs', 'adapters/dsh/install.mjs', 'install.sh', 'bin/kpbot', 'bin/_uninstall.sh']) {
+  // install.sh renders the opencode install with tools/render_skills.py; a fixture that runs it needs the renderer.
+  for (const relative of ['adapters/dsh/catalog.mjs', 'adapters/dsh/install.mjs', 'install.sh', 'bin/kpbot', 'bin/_uninstall.sh',
+    'tools/render_skills.py', 'tools/platform_yaml.py', 'tools/catalog_select.py', 'Plugins/platform/opencode.yaml']) {
     await fs.mkdir(path.dirname(path.join(result.root, relative)), { recursive: true });
     await fs.copyFile(path.join(repository, relative), path.join(result.root, relative));
   }

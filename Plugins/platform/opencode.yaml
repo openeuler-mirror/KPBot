@@ -22,14 +22,16 @@ tools:
   read_file: read
   edit_file: edit
   write_file: write
-  run_shell: bash
+  run_shell: shell               # V2 name; "bash is now shell" per https://opencode.ai/docs/migrate-v1/
   task_list: todowrite
   task_update: todowrite
   ask_user: question
   web_search: websearch             # built-in per opencode.ai/docs/tools; the exa MCP variant
                                     # (websearch_web_search_exa) is an optional add-on, not a default
   web_fetch: webfetch
-  spawn_subagent: null               # not supported; render as a serial step in the body
+  spawn_subagent: null               # OpenCode dispatches subagents through its subagent tool (agent ID + description
+                                    # + prompt, runs in the background); the call shape differs from the neutral form,
+                                    # so the renderer keeps the neutral literal
 paths:
   SKILL_DIR: ""                      # resolved relative to SKILL.md; no placeholder needed
 agents:
@@ -39,5 +41,6 @@ agents:
   subagent_dir: agents
 capabilities:
   skill_tool_whitelist: false
-  subagents: false
+  subagents: true                    # subagent tool; built-in General / Explore; custom roles under `agents` in
+                                    # opencode.jsonc or in .opencode/agents/<name>.md (mode: subagent)
   dynamic_workflows: true            # app-tuner uses Dynamic Workflows on this platform

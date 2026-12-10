@@ -26,6 +26,8 @@
     ".claude-plugin/",
     "catalog/",
     "tools/catalog_select.py",
+    "tools/render_skills.py",
+    "tools/platform_yaml.py",
     "install.sh",
     "install.ps1",
     "docs/STANDARDS.md",

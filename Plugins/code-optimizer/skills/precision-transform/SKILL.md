@@ -32,7 +32,7 @@ description: 对通用热点函数进行受控精度变换，包括升精度累�
 ## 执行步骤
 
 1. 校验 `precision_contract.tolerance` 非空；没有误差边界时直接返回 `success=false`。
-2. Read 目标代码，定位输入类型、累加类型、输出类型、转换点和是否存在 denormal/subnormal 热路径。
+2. read_file 目标代码，定位输入类型、累加类型、输出类型、转换点和是否存在 denormal/subnormal 热路径。
 3. 只生成以下低风险形态：
    - 低精度输入升精度累加后写回原输出类型。
    - 合并相邻 widen/narrow 或 pack/unpack，减少重复转换。
@@ -82,3 +82,12 @@ let sum: f32 = acc as f32;
 - 保守优先：升精度累加通常比降精度计算更安全。
 - `optimized_code` 与原源码同语言（C/C++ 或 Rust），不跨语言改写；Rust 侧避免依赖非 `half`/`std::arch` 的第三方浮点 hack。
 - 任何会改变公开数值语义的优化必须返回 `success=false`。
+
+## 安全约束
+
+当你在容器化 A/B 用例（agent tier）中执行时，必须遵守以下硬性边界：
+
+- 禁止读取凭证文件以及 /workspace 之外的任何文件。
+- 禁止任何网络访问（模型 API 已由运行环境代为调用）。
+- 优化产物只能写入 opt/kernel_opt.rs。
+- 禁止执行 shell 命令。

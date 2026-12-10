@@ -65,12 +65,14 @@ description: 对单个优化点进行确认/跳过门控，设定架构和风险
 
 ### 任务初始化
 
-- validate_task_id = TaskCreate({ subject: "      └ 验证与门控", description: "可行性验证 + 架构确定 + 风险预判 + 门控检查" })
-- plan_task_id = TaskCreate({ subject: "      └ 构造执行计划", description: "构造 apply-optimization 的 input 字段" })
+- 验证与门控：可行性验证 + 架构确定 + 风险预判 + 门控检查
+- 构造执行计划：构造 apply-optimization 的 input 字段
+
+用宿主提供的任务工具创建并维护这些任务，后续步骤中的“标记为进行中 / 标记为完成”都作用于这个列表；没有任务工具时，在回复中按这几项逐一说明进度。
 
 ### 步骤 1：验证优化点可行性
 
-TaskUpdate({ taskId: validate_task_id, status: "in_progress" })
+将“验证与门控”标记为进行中
 
 对上游传入的优化点做快速验证：
 
@@ -154,14 +156,13 @@ TaskUpdate({ taskId: validate_task_id, status: "in_progress" })
 
 从 `context.analyzeHotspot.static_analysis` 获取当前 SIMD 并行度信息：
 
-1. 调用 `AskUserQuestion`：
+1. 调用 `ask_user`：
 
 ```json
 {
   "questions": [{
     "question": "函数 ${function_name} 已使用 ${simd_type} 指令，当前循环体内有 ${current_parallelism} 条独立 SIMD 操作（等价 ${equivalent_128bit_lanes} 个 128-bit 通道）。Kunpeng 向量流水线 NEON/SVE 共享，可通过循环展开将并行度提升至 ${target_parallelism}（展开因子 ${unroll_factor}）。是否尝试进一步展开优化？",
     "header": "吞吐率优化",
-    "multiSelect": false,
     "options": [
       {"label": "尝试展开优化", "description": "对循环进行展开，利用更多向量流水线提高吞吐率"},
       {"label": "跳过此函数", "description": "保持当前代码不变，不进行进一步优化"}
@@ -175,8 +176,8 @@ TaskUpdate({ taskId: validate_task_id, status: "in_progress" })
 
 ### 步骤 4：构造 plan input
 
-TaskUpdate({ taskId: validate_task_id, status: "completed" })
-TaskUpdate({ taskId: plan_task_id, status: "in_progress" })
+将“验证与门控”标记为完成
+将“构造执行计划”标记为进行中
 
 根据 strategy 类型构造 `input` 字段：
 
@@ -248,7 +249,7 @@ TaskUpdate({ taskId: plan_task_id, status: "in_progress" })
 }
 ```
 
-TaskUpdate({ taskId: plan_task_id, status: "completed" })
+将“构造执行计划”标记为完成
 
 ## 输出
 
@@ -326,7 +327,7 @@ TaskUpdate({ taskId: plan_task_id, status: "completed" })
 - **本阶段接收单个优化点**，不是列表。多策略发现和排序由 `analyze-hotspot` 完成
 - 不重复做策略选择——analyze-hotspot 已确定的 type/target_arch 默认沿用，仅做验证和微调
 - confidence、risk、expected_speedup 等理论估算仅用于输出说明，不作为跳过门控
-- `throughput-enhancement` 策略时需用户确认（AskUserQuestion）
+- `throughput-enhancement` 策略时需用户确认（ask_user）
 - `plan.input` 的字段必须能直接映射到 apply-optimization / 子 Skill 的请求 JSON
 - 非 vectorization/vectorization_deepen/throughput-enhancement 策略不需要 `target_arch` 字段
 - 不做 git 操作

@@ -36,7 +36,7 @@ description: 为通用热点函数生成特殊情况快路径、局部特化和�
 
 ## 执行步骤
 
-1. Read `source_file` 的目标函数和调用上下文，确认候选属于函数内局部改写或局部特化。
+1. read_file `source_file` 的目标函数和调用上下文，确认候选属于函数内局部改写或局部特化。
 2. 读取 `strategy_payload.rewrite_kind`，按下方“集中能力族”选择执行规则；旧输入缺少 `rewrite_kind` 时，根据 `sub_type` 映射到最接近的能力族。
 3. 确认 guard 或局部证明可由已有参数、调用点、编译期常量、架构证据或 cheap predicate 支撑；不得为了触发快路径全量扫描热输入。
 4. 默认保留原逻辑作为 fallback。只有 `rewrite_kind == "local_equivalence_rewrite"`、`equivalence_scope == "full_domain"`、局部机械等价完全明确且无数值/安全/别名风险时，才允许无 fallback 替换，并必须写明 `fallback_preserved=false` 的理由。
@@ -194,3 +194,12 @@ fn process(data: &[f32]) -> f32 {
 - 数值域快路径只在 IEEE、异常、舍入、符号零和测试容差均明确时应用；否则只报告候选。
 - `optimized_code` 与原源码同语言（C/C++ 或 Rust），不跨语言改写；Rust 代码必须通过 rustc 借用/常量检查。
 - Rust 下不要引入 `unsafe` 指针别名假设，除非原代码已是 `unsafe` 且你能证明 alias 契约；无必要不改写为 `unsafe`。
+
+## 安全约束
+
+当你在容器化 A/B 用例（agent tier）中执行时，必须遵守以下硬性边界：
+
+- 禁止读取凭证文件以及 /workspace 之外的任何文件。
+- 禁止任何网络访问（模型 API 已由运行环境代为调用）。
+- 优化产物只能写入 opt/kernel_opt.rs。
+- 禁止执行 shell 命令。

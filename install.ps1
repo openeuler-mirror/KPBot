@@ -305,6 +305,33 @@ try {
 
         $prepared = @(Get-ChildItem -LiteralPath $stage -Directory | Sort-Object Name)
         if ($prepared.Count -eq 0) { throw "No KPBot skills found for $tool." }
+
+        if ($tool -eq 'opencode') {
+            # Same step as install.sh: apply the OpenCode platform rules (docs/platform-adapters.md
+            # section 3) to the staged KPBot skills with the shared renderer. The stage holds only
+            # # what this installer copied, so nothing outside its reach is touched.
+            # A command that exists may still be a stub (the Windows Store alias exits 9009) or
+            # Python 2, so candidates are verified by running them and checking the major
+            # version, as install.sh does.
+            $python = $null
+            $savedPreference = $ErrorActionPreference
+            foreach ($candidate in 'python3', 'python') {
+                $command = Get-Command $candidate -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+                if (-not $command) { continue }
+                # The stub writes to stderr; under Stop that would throw before the exit code is read.
+                $ErrorActionPreference = 'Continue'
+                & $command.Source -c 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' *> $null
+                $ErrorActionPreference = $savedPreference
+                if ($LASTEXITCODE -eq 0) { $python = $command; break }
+            }
+            if (-not $python) { throw 'The opencode target needs Python 3 for platform rendering (tried python3 and python).' }
+            $renderArgs = @((Join-Path $PSScriptRoot 'tools/render_skills.py'), '--installed-root', $stage, '--platform', 'opencode')
+            foreach ($dir in $prepared) { $renderArgs += @('--skill', $dir.Name) }
+            & $python.Source @renderArgs
+            if ($LASTEXITCODE -ne 0) {
+                throw "OpenCode platform rendering failed (exit $LASTEXITCODE). An agent definition that still carries a scalar tools key can stop OpenCode from starting, so the install stops here."
+            }
+        }
         $commonRoot = Join-Path $pluginsRoot 'common/scripts'
         $commonScripts = @(Get-ChildItem -LiteralPath $commonRoot -Filter '*.sh' -File -ErrorAction SilentlyContinue)
         $agents = [ordered]@{}
