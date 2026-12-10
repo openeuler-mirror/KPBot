@@ -71,7 +71,6 @@ skills/
 ├── bigdata/                  # 大数据域
 ├── storage/                  # 存储域
 ├── agentic-infra/            # Agent 基础设施域
-├── opencode/                 # OpenCode 平台覆盖层（差异文件）
 └── ...                       # 独立调优/验证/环境部署 skill
 ```
 

@@ -457,7 +457,7 @@ echo ""
 ok "开始安装..."
 echo ""
 
-# --- Step 1: Copy skills (multi-plugin, with opencode overlay) ---
+# --- Step 1: Copy skills (multi-plugin; OpenCode renders the staged copy) ---
 step "[1/4] Setting up KPBot skills..."
 mkdir -p "$CONFIG_ROOT/skills"
 
@@ -571,25 +571,7 @@ rm -rf "${STAGE:?}"
 skill_count=$(ls -d "$CONFIG_ROOT/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
 
 if [ "$TOOL" = "opencode" ]; then
-    # 合并尚未收敛的 opencode/ 覆盖层（差异文件覆盖主源版本）；收敛一个技能只需删除它的覆盖层目录。
-    # 应用每个插件的 opencode/ 覆盖层（差异文件覆盖 claude 版本）
-    for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
-        [ -d "$plugin_dir" ] || continue
-        if ! plugin_supports_tool "$plugin_dir"; then
-            continue
-        fi
-        if [ -d "$plugin_dir/opencode" ]; then
-            while IFS=$'\t' read -r overlay_src name; do
-                [ -n "$name" ] || continue
-                # 覆盖层只存差异文件：必须"合并覆盖"到主源已安装的 skill 上，
-                # 不能先删后拷，否则主源的 references/scripts/subskills 会整片丢失。
-                mkdir -p "$CONFIG_ROOT/skills/$name"
-                cp -r "$overlay_src"/. "$CONFIG_ROOT/skills/$name/"
-            done < <(list_skills "$plugin_dir/opencode")
-        fi
-    done
-    ok "OpenCode overlays applied"
-    # 应用各插件声明的排除列表（拷贝与覆盖层完成后统一删除，防止被重新带回来）
+    # 应用各插件声明的排除列表（拷贝完成后统一删除，防止被重新带回来）
     for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
         [ -d "$plugin_dir" ] || continue
         if ! plugin_supports_tool "$plugin_dir"; then
@@ -684,7 +666,7 @@ chmod +x "$CONFIG_ROOT/skills/"*"/scripts/"*.sh 2>/dev/null || true
 # Also cover nested helper scripts (e.g. skills/<name>/scripts/tools/*.sh)
 chmod +x "$CONFIG_ROOT/skills/"*"/scripts/"*"/"*.sh 2>/dev/null || true
 
-# Final count (after overlays, skips, and discovery links)
+# Final count (after skips and discovery links)
 skill_count=$(ls -d "$CONFIG_ROOT/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
 if [ "$link_count" -gt 0 ]; then
     ok "Skills: $skill_count installed ($TOOL, including $link_count discovery link(s))"

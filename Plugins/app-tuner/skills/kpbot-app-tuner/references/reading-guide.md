@@ -47,7 +47,6 @@ skills/kpbot-app-tuner/
     analyzer.md            ← 统一分析 subagent（按 subskill_name 加载对应 skill）
     executor.md            ← 统一执行验证 subagent
 
-opencode/kpbot-app-tuner/SKILL.md  ← OpenCode 平台覆盖层（差异文件）
 # 安装后目标（由 install.sh 在目标项目/用户目录生成）：
 #   .opencode/skills/kpbot-app-tuner/   # OpenCode 项目级
 #   ~/.claude/skills/kpbot-app-tuner/   # Claude Code 全局
