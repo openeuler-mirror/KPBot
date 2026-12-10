@@ -159,10 +159,13 @@ def main(argv=None):
         if s.get("parent") and s["parent"] not in seen:
             (rep.error if args.strict else rep.warn)("R8", f"{sid}: parent {s['parent']} is not a skill")
 
-    # R7 overlays
+    # R7 overlays: an opencode overlay is always a tool-name rewrite of a main source that
+    # should have been converged. A dsh overlay is exempt: the one that remains
+    # (code-optimizer/dsh/kpbot-code-optimizer) is the DSH native protocol, not a rewrite
+    # (docs/overlay-convergence.md section 4).
     for overlay in PLUGINS.rglob("SKILL.md"):
         parts = overlay.relative_to(PLUGINS).parts
-        if "opencode" in parts or "dsh" in parts:
+        if "opencode" in parts:
             (rep.error if args.strict else rep.warn)("R7", f"overlay still present: {overlay.relative_to(REPO).as_posix()}")
 
     # packages: every skill package exists; exclude lists reference real skills or directories
