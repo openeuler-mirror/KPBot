@@ -1,8 +1,8 @@
 {
-  "measured_source_commit": "Plugins tree 30d93ee3ca7bb2a38a090477fa9064f101e1c6dc",
+  "measured_source_commit": "Plugins tree e82244c3124a1ad85c0eb1c93b1aae47a35cbe17",
   "upstream_commit": "d3c041320076b367df8372c97edc8894b43c2f67",
   "manifest_skills": 587,
   "installed_skill_documents": 587,
   "source_skill_documents_before_exclusions": 598,
-  "note": "Measured with a real project-level Codex installation on Linux for kptools-htop-all-cpu-meters on the d3c04132 baseline after !590 merged. The upstream d3c04132 baseline is 586/586/597; this candidate adds one flat skill with one SKILL.md, so all three counts increase by one. installed_skill_documents is counted by recursive rglob('SKILL.md'), and source_skill_documents_before_exclusions is counted before platform exclusions. The installed-copy tier-A contract also passed all 39 tests. Rerun test_codex_install.py after any skill-inventory change."
+  "note": "Measured with a real project-level Codex installation on Linux for kptools-htop-all-cpu-meters on the d3c04132 baseline after !590 merged. The upstream d3c04132 baseline is 586/586/597; this candidate adds one flat skill with one SKILL.md, so all three counts increase by one. installed_skill_documents is counted by recursive rglob('SKILL.md'), and source_skill_documents_before_exclusions is counted before platform exclusions. The installed-copy tier-A contract also passed all 40 tests. Rerun test_codex_install.py after any skill-inventory change."
 }
