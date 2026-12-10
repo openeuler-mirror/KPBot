@@ -1,0 +1,4 @@
+cases/contract/results/
+/results/
+__pycache__/
+*.pyc
