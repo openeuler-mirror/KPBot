@@ -4,6 +4,8 @@
 Tests use only temporary configuration files and controlled processes. Patches
 affect only this Python process, never the production script on disk. Negative
 system-path checks call validate_path directly instead of applying to host paths.
+When root runs the suite, non-root ownership is simulated in returned metadata;
+no temporary file or directory is chowned to a real or hard-coded local user.
 """
 
 import contextlib
@@ -28,20 +30,38 @@ SPEC.loader.exec_module(MODULE)
 RESULTS = ROOT / "cases" / "contract" / "results"
 
 
-def invoke(config, *arguments, htop_pids=(), euid=None, align_owner=True):
+def metadata_for_user(metadata, uid):
+    fields = list(metadata)
+    fields[4] = uid
+    return os.stat_result(fields)
+
+
+def invoke(config, *arguments, htop_pids=(), euid=None):
     if euid is None:
         euid = 1000 if os.geteuid() == 0 else os.geteuid()
-    # The production CLI rejects root. When the test runner itself is root,
-    # align only files under this contract's temporary directory with the
-    # simulated non-root user; never chown an arbitrary --config target.
-    is_contract_path = any(parent.name.startswith("kpbot-htop-contract-") for parent in (config, *config.parents))
-    if align_owner and os.geteuid() == 0 and euid != 0 and is_contract_path and config.exists() and not config.is_symlink():
-        os.chown(config, euid, euid)
+    # Simulate the selected user's ownership in metadata instead of giving a
+    # hard-coded local UID real access to root-created temporary files.
+    real_stat = Path.stat
+    real_lstat = Path.lstat
+    real_fstat = os.fstat
+
+    def stat_as_user(path, *args, **kwargs):
+        return metadata_for_user(real_stat(path, *args, **kwargs), euid)
+
+    def lstat_as_user(path):
+        return metadata_for_user(real_lstat(path), euid)
+
+    def fstat_as_user(descriptor):
+        return metadata_for_user(real_fstat(descriptor), euid)
+
     command = ["--config", str(config), *arguments]
     stdout = io.StringIO()
     stderr = io.StringIO()
     with contextlib.ExitStack() as stack:
         stack.enter_context(mock.patch.object(MODULE.os, "geteuid", return_value=euid))
+        stack.enter_context(mock.patch.object(MODULE.Path, "stat", new=stat_as_user))
+        stack.enter_context(mock.patch.object(MODULE.Path, "lstat", new=lstat_as_user))
+        stack.enter_context(mock.patch.object(MODULE.os, "fstat", new=fstat_as_user))
         if htop_pids is not None:
             stack.enter_context(mock.patch.object(
                 MODULE, "running_htop_pids", return_value=list(htop_pids)))
@@ -66,9 +86,6 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.directory = self.root / "htop"
         self.directory.mkdir()
-        if os.geteuid() == 0:
-            os.chown(self.root, 1000, 1000)
-            os.chown(self.directory, 1000, 1000)
         self.config = self.directory / "htoprc"
 
     def use_fixture(self, name):
@@ -253,7 +270,7 @@ class HtopCpuMetersContract(unittest.TestCase):
                 time.sleep(0.01)
             self.assertEqual(comm.read_bytes().strip(), b"htop")
             with mock.patch("os.kill") as kill:
-                code, output, error = invoke(self.config, "--apply", htop_pids=None, align_owner=False)
+                code, output, error = invoke(self.config, "--apply", htop_pids=None)
             self.assertEqual(code, 1)
             self.assertEqual(output, "")
             self.assertIn("检测到当前用户的 htop 正在运行", error)
@@ -469,6 +486,9 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual(case.count("file: results/result.json"), 3)
         self.assertNotIn("file: cases/contract/results/result.json", case)
         self.assertEqual(RESULTS, ROOT / "cases" / "contract" / "results")
+        source = (ROOT / "tests" / "test_contract.py").read_text(encoding="utf-8")
+        self.assertIn("def metadata_for_user(metadata, uid):", source)
+        self.assertNotIn("os." + "chown", source)
         self.assertIn("field: skipped", case)
         self.assertNotIn("requires_live_htop_tui", case)
         manifest_domain = next(line.split(":", 1)[1].strip() for line in manifest.splitlines() if line.startswith("domain:"))
@@ -603,22 +623,18 @@ class HtopCpuMetersContract(unittest.TestCase):
 
     def test_38_fifo_is_rejected_without_blocking_any_mode(self):
         os.mkfifo(self.config)
-        if os.geteuid() == 0:
-            os.chown(self.config, 1000, 1000)
         child_code = (
-            "import importlib.util,sys;"
-            "from unittest import mock;"
-            "spec=importlib.util.spec_from_file_location('htop_fifo_contract',sys.argv[1]);"
-            "module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);"
-            "geteuid=mock.patch.object(module.os,'geteuid',return_value=1000);"
-            "pids=mock.patch.object(module,'running_htop_pids',return_value=[]);"
-            "geteuid.start();pids.start();"
-            "raise SystemExit(module.main(['--config',sys.argv[2],*sys.argv[3:]]))"
+            "import sys;"
+            "sys.path.insert(0,sys.argv[1]);"
+            "import test_contract as contract;"
+            "code,out,err=contract.invoke(contract.Path(sys.argv[2]),*sys.argv[3:]);"
+            "sys.stdout.write(out);sys.stderr.write(err);"
+            "raise SystemExit(code)"
         )
         for mode in ((), ("--check",), ("--apply",)):
             with self.subTest(mode=mode):
                 result = subprocess.run(
-                    [sys.executable, "-c", child_code, str(SCRIPT), str(self.config), *mode],
+                    [sys.executable, "-c", child_code, str(ROOT / "tests"), str(self.config), *mode],
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                     text=True, timeout=5, check=False,
                 )
@@ -633,9 +649,6 @@ class HtopCpuMetersContract(unittest.TestCase):
         elsewhere = self.root / "elsewhere"
         child = elsewhere / "child"
         child.mkdir(parents=True)
-        if os.geteuid() == 0:
-            for directory in (container, elsewhere, child):
-                os.chown(directory, 1000, 1000)
         link = container / "link"
         link.symlink_to(child, target_is_directory=True)
         unchecked_target = elsewhere / "htoprc"
