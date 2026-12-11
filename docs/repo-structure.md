@@ -176,11 +176,13 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 ## 5. 工作流
 
-`Plugins/workflows/` 下的两个通用工作流（`kpbot-app-tuner`、`kpbot-code-optimizer`）本身仍是技能，遵循 §2 的全部规则，此外：
+两个通用工作流（`kpbot-app-tuner`、`kpbot-code-optimizer`）本身仍是技能，遵循 §2 的全部规则，此外：
 
 - 不内嵌子技能目录；候选技能通过 catalog 的引用列表表达。
 - 自身的 `scripts/`、状态契约、`cases/` 保留在工作流目录内。
 - `prompts/` 中的阶段提示词归主源，不再只存在于某一平台的覆盖层中。
+
+它们的 `skill.yaml` 以 `domain: workflows` 声明位置；目录尚未搬迁，当前仍在 `Plugins/app-tuner/skills/kpbot-app-tuner/` 与 `Plugins/code-optimizer/skills/kpbot-code-optimizer/`。
 
 ---
 
@@ -188,7 +190,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 重构按 [渐进双轨] 进行，迁移完成前以下规则同时生效：
 
-1. 安装器同时支持旧布局（`Plugins/<插件>/skills/<分组>/<技能>`）与新布局（`Plugins/domains/<领域>/<技能>`），以 catalog 为准。
+1. 安装器与 catalog 工具目前只识别旧布局（`Plugins/<插件>/skills/<分组>/<技能>`）：`build_catalog.py` 只扫描 `<插件>/skills/`，`catalog_select.py` 按 source 路径中的 `skills` 段定位。技能的位置先由 `skill.yaml` 的 `domain` 声明（§4），不依赖目录；让安装器识别 `Plugins/domains/<领域>/<技能>` 等新布局是搬迁时的工作。
 2. 新增技能一律按新规范编写（含 `skill.yaml`）；存量技能在搬迁到对应领域时补齐。
 3. 不再新增整文件覆盖层；需要平台差异时写入 `Plugins/platform/<平台>.yaml`。
 4. 不再新增内部嵌套技能；现有 50 个内部子技能已拉平为同级目录并标记 `visibility: internal`。

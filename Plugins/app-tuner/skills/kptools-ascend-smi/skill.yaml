@@ -1,6 +1,6 @@
 id: kptools-ascend-smi
 type: tool
-domain: tools
+domain: ai-runtime
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:
   - SKILL.md

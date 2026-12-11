@@ -10,7 +10,6 @@
 
 | Skill / 专题 | 职责 |
 |---|---|
-| [`microservice-ab-testing`](microservice-ab-testing/SKILL.md) | 跨语言微服务单变量 A/B 方法：固定负载、预热、指标、正确性、判定和回退 |
 | [`go/`](go/DOMAIN.md) | Go 语言/runtime 专题：`go-runtime-patch-build`、`go-syncpool-optimization` |
 | [`sonic-go/`](sonic-go/DOMAIN.md) | Sonic JSON 编解码组件专题：`sonic-go-pool-optimization` |
 | [`nginx-baseline-setup`](nginx/nginx-baseline-setup/SKILL.md) | Nginx 调优链入口（部署基线）：场景四要素判定、标准化部署检查、压测基线建立（httpress/wrk/ab）与调优循环纪律（单变量、逐层归因） |
@@ -25,7 +24,7 @@
 
 ## 域内路由
 
-- 任意组件需要通用 A/B 验证 → `microservice-ab-testing`
+- 任意组件需要通用 A/B 验证 → `microservice-ab-testing`（通用方法，`domain: tools`，不属于本域；当前仍在 `microservice/` 目录下）
 - Go 服务 `sync.Pool`/GC 颠簸 → `go/go-syncpool-optimization`；需要打补丁、重编译工具链/服务 → `go/go-runtime-patch-build`
 - Sonic JSON encode/decode 池与 buffer 复用 → `sonic-go/sonic-go-pool-optimization`
 - 数据面转发路径要改代码 → `code-optimizer` 侧 `dpdk-optimization`

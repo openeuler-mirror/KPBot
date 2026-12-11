@@ -1033,7 +1033,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "tools",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-multirunner-topology"
     },
@@ -1066,7 +1066,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "tools",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-phase-isolation"
     },
@@ -1099,7 +1099,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "tools",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-seed-stability"
     },
@@ -1116,7 +1116,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "tools",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-statistical-design"
     },
@@ -4930,7 +4930,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "tools",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-ascend-smi"
     },

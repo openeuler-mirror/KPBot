@@ -1,6 +1,6 @@
 id: benchmark-multirunner-topology
 type: tool
-domain: tools
+domain: benchmark-methodology
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:
   - SKILL.md
