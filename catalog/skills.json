@@ -9006,7 +9006,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "microservice",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "spe-event-aggregation"
     },

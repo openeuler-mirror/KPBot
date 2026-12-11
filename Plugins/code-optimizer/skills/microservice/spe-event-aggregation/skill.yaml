@@ -1,6 +1,6 @@
 id: spe-event-aggregation
 type: tool
-domain: microservice
+domain: tools
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:
   - SKILL.md
