@@ -1,0 +1,8 @@
+id: kptools-vllm-step-insn-mix
+type: tool
+domain: profiling-observability
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts

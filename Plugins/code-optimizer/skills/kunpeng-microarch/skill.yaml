@@ -1,0 +1,7 @@
+id: kunpeng-microarch
+type: tool
+domain: knowledge-meta
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts

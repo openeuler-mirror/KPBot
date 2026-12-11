@@ -1,5 +1,6 @@
 id: other-optimization
 type: tool
+domain: workflows
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

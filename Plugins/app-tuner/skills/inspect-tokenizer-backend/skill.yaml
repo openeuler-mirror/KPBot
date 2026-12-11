@@ -1,5 +1,6 @@
 id: inspect-tokenizer-backend
 type: tool
+domain: ai-runtime
 layer: tune
 visibility: internal
 parent: vllm-fastokens-segment-cache-migration

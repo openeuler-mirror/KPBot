@@ -1,0 +1,8 @@
+id: memoryhub
+type: tool
+domain: knowledge-meta
+package: memoryhub
+platforms: [claude, opencode, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references

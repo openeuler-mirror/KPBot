@@ -1,4 +1,5 @@
 id: rocksdb-crc-optimization
+domain: database-storage
 name: rocksdb-crc-optimization
 version: 1.0.0
 description: 对已定位 CRC32C 热点的 RocksDB 实例，执行平台探测、实现选型、适配与 A/B 验证。

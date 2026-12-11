@@ -1,5 +1,6 @@
 id: validate-prompt-tokenization
 type: tool
+domain: vectordb-ann
 layer: tune
 visibility: internal
 parent: kptools-prompt-capture

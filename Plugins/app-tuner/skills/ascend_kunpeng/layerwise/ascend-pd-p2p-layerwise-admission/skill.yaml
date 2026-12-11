@@ -1,0 +1,8 @@
+id: ascend-pd-p2p-layerwise-admission
+type: tool
+domain: ai-runtime
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - evals

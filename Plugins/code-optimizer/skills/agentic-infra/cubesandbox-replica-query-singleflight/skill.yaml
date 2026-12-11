@@ -1,0 +1,8 @@
+id: cubesandbox-replica-query-singleflight
+type: tool
+domain: agentic-infra
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases

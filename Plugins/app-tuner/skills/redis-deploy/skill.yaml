@@ -1,0 +1,11 @@
+id: redis-deploy
+type: tool
+domain: database-storage
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals
+  - assets

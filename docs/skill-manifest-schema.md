@@ -15,7 +15,7 @@
 ```yaml
 id: kptools-ascend-profiling-free-windows   # = 目录名 = frontmatter name
 type: tool                                   # tool | workflow | knowledge | method
-domain: profiling-observability              # repo-structure.md §4 的 16 个领域之一
+domain: profiling-observability              # repo-structure.md §4 的 15 个领域之一，或 workflows / tools
 layer: tune                                  # tune | optimize | both
 visibility: public                           # public | internal
 parent: null                                 # internal 时指回父技能
@@ -39,7 +39,7 @@ resources:                                   # 随包分发的资源
 | --- | --- | --- | --- |
 | `id` | 是 | kebab-case，`^[a-z0-9]+(-[a-z0-9]+)*$` | 必须等于目录名与 frontmatter `name` |
 | `type` | 是 | `tool` / `workflow` / `knowledge` / `method` | 文档约定，不做 CI 强校验 |
-| `domain` | 是 | 16 个领域 ID 之一 | 与目录所在的 `domains/<domain>/` 一致；迁移期可先于搬迁填写 |
+| `domain` | 是 | 15 个领域 ID 之一，或 `workflows` / `tools` | 与目录所在的 `domains/<domain>/`、`workflows/` 或 `tools/` 一致；迁移期可先于搬迁填写。`workflows` 是优化流水线及其内部阶段，`tools` 是跨领域通用工具，两者不是领域 |
 | `layer` | 是 | `tune` / `optimize` / `both` | 不改源码的调优 / 改源码的优化 / 两者皆有 |
 | `visibility` | 是 | `public` / `internal` | `internal` 表示供工作流或其他技能调用、不直接面向用户；构建期注入各平台的隐藏字段（见 [平台适配表](platform-adapters.md)） |
 | `parent` | `visibility: internal` 时必填 | 技能 ID | 指回父技能或所属工作流 |

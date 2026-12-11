@@ -1,0 +1,6 @@
+id: adversarial-review
+type: tool
+domain: workflows
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md

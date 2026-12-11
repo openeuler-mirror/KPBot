@@ -1,0 +1,7 @@
+id: go-runtime-patch-build
+type: tool
+domain: microservice
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references

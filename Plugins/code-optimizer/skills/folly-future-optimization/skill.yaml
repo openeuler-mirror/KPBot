@@ -1,0 +1,9 @@
+id: folly-future-optimization
+type: tool
+domain: concurrency-runtime
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

@@ -194,19 +194,31 @@ class CatalogTests(unittest.TestCase):
         validity). When skill.yaml declares them, a mismatch is drift."""
         proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py")],
                               capture_output=True, text=True)
-        # the 8 pilot manifests do not declare package; that must not be R6
+        # manifests that do not declare package fall back to plugin.json; that must not be R6
         self.assertNotIn("[R6]", proc.stdout)
         target = CATALOG / "skills.json"
         original = target.read_text(encoding="utf-8")
+        # pick a skill whose skill.yaml does declare package, so the edit below is real drift
+        declarer = next(s for s in json.loads(original)["skills"]
+                        if "package" in build_catalog.top_level_yaml(REPO / s["source"] / "skill.yaml"))
+        other = "code-optimizer" if declarer["package"] != "code-optimizer" else "app-tuner"
+        # replace this skill's own package value (a second key would be shadowed by json.loads)
+        start = original.index('"id": "' + declarer["id"] + '",')
+        stop = original.index('"platforms"', start)
+        block = original[start:stop]
+        self.assertIn('"package": "' + declarer["package"] + '"', block)
         try:
-            edited = original.replace('"package": "app-tuner"', '"package": "code-optimizer"', 1)
+            edited = original[:start] + block.replace(
+                '"package": "' + declarer["package"] + '"', '"package": "' + other + '"', 1) + original[stop:]
             self.assertNotEqual(edited, original, "fixture replacement did not match")
             with open(target, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(edited)
             proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py")],
                                   capture_output=True, text=True)
-            self.assertIn("[R6]", proc.stdout)
-            self.assertIn("is not under", proc.stdout)
+            self.assertIn("[R6] " + declarer["id"], proc.stdout)
+            # every skill now has a skill.yaml, so R6 compares field by field rather than
+            # checking the package source prefix
+            self.assertIn("package", proc.stdout)
         finally:
             with open(target, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(original)

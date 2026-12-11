@@ -1,5 +1,6 @@
 id: compare-d-over-time
 type: tool
+domain: ai-runtime
 layer: tune
 visibility: internal
 parent: kptools-ascend-pd-env

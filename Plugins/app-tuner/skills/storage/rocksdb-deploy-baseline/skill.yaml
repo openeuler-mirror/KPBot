@@ -1,4 +1,5 @@
 id: rocksdb-deploy-baseline
+domain: database-storage
 name: rocksdb-deploy-baseline
 version: 1.0.0
 description: 构建 RocksDB 基线测试所需的 RocksDB jar、YCSB distribution 和 deploy.env。

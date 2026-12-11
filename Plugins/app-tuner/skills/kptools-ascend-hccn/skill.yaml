@@ -1,0 +1,9 @@
+id: kptools-ascend-hccn
+type: tool
+domain: os-system-tuning
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

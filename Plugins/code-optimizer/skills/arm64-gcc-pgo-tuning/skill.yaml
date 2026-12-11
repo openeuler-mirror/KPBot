@@ -1,0 +1,8 @@
+id: arm64-gcc-pgo-tuning
+type: tool
+domain: compiler-toolchain
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts

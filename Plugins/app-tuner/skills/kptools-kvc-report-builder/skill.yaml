@@ -1,0 +1,10 @@
+id: kptools-kvc-report-builder
+type: tool
+domain: ai-runtime
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals
+  - assets

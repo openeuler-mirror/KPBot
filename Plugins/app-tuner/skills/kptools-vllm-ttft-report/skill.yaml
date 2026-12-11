@@ -1,0 +1,7 @@
+id: kptools-vllm-ttft-report
+type: tool
+domain: benchmark-methodology
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - evals

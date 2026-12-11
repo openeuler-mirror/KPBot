@@ -1,0 +1,8 @@
+id: go-protobuf-fixed-slice-bulk-copy
+type: tool
+domain: microservice
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases

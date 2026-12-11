@@ -1,0 +1,10 @@
+id: kptools-tpsplit-check
+type: tool
+domain: ai-runtime
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

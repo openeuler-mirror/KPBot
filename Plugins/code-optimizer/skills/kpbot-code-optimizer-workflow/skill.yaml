@@ -1,0 +1,7 @@
+id: kpbot-code-optimizer-workflow
+type: tool
+domain: workflows
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - prompts

@@ -1,0 +1,9 @@
+id: interface-microbench-suite
+type: tool
+domain: database-storage
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

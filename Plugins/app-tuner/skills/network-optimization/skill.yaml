@@ -1,5 +1,6 @@
 id: network-optimization
 type: tool
+domain: os-system-tuning
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

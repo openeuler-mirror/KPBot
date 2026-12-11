@@ -1,0 +1,9 @@
+id: openwiki-sync
+type: tool
+domain: knowledge-meta
+package: openwiki-sync
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts

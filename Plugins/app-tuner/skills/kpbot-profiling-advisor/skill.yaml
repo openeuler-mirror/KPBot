@@ -1,0 +1,10 @@
+id: kpbot-profiling-advisor
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - assets

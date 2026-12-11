@@ -1,0 +1,6 @@
+id: graph-store-readpath-patch
+type: tool
+domain: database-storage
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md

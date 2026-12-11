@@ -1,5 +1,6 @@
 id: capture-prompts
 type: tool
+domain: ai-runtime
 layer: tune
 visibility: internal
 parent: kptools-prompt-capture

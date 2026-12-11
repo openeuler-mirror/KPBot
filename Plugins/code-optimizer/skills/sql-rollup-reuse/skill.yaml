@@ -1,0 +1,9 @@
+id: sql-rollup-reuse
+type: tool
+domain: bigdata-stream
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

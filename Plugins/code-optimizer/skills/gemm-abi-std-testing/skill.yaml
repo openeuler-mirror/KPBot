@@ -1,0 +1,7 @@
+id: gemm-abi-std-testing
+type: tool
+domain: benchmark-methodology
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - cases

@@ -1,0 +1,8 @@
+id: lance-bp-neon-optimize
+type: tool
+domain: simd-codegen
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - evals

@@ -1,0 +1,7 @@
+id: ascend-pd-p2p-layerwise-workflow
+type: tool
+domain: ai-runtime
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - evals

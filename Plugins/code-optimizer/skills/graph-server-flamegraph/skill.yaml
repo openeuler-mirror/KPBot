@@ -1,0 +1,6 @@
+id: graph-server-flamegraph
+type: tool
+domain: database-storage
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md

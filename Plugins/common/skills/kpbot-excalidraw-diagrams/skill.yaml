@@ -1,0 +1,9 @@
+id: kpbot-excalidraw-diagrams
+type: tool
+domain: tools
+platforms: [codex]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - agents

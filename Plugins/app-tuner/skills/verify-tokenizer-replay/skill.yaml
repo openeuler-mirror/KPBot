@@ -1,5 +1,6 @@
 id: verify-tokenizer-replay
 type: tool
+domain: ai-runtime
 layer: tune
 visibility: internal
 parent: vllm-fastokens-segment-cache-migration

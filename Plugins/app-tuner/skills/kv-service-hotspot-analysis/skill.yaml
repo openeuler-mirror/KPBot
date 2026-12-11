@@ -1,0 +1,8 @@
+id: kv-service-hotspot-analysis
+type: tool
+domain: database-storage
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - evals

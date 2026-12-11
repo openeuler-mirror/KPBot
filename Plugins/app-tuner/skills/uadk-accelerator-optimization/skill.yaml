@@ -1,5 +1,6 @@
 id: uadk-accelerator-optimization
 type: tool
+domain: compression-codec
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

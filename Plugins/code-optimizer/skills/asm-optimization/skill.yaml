@@ -1,0 +1,7 @@
+id: asm-optimization
+type: tool
+domain: simd-codegen
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references

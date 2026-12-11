@@ -1,5 +1,6 @@
 id: hardware-upgrade-analysis
 type: tool
+domain: tools
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

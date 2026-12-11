@@ -1,0 +1,9 @@
+id: kptools-ascend-profiling-analysis
+type: tool
+domain: profiling-observability
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals

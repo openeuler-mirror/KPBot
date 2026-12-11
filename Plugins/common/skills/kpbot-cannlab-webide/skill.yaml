@@ -1,0 +1,8 @@
+id: kpbot-cannlab-webide
+type: tool
+domain: ai-runtime
+platforms: [codex]
+resources:
+  - SKILL.md
+  - references
+  - agents

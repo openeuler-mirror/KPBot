@@ -1,0 +1,6 @@
+id: agent-memory-topdown-analysis
+type: tool
+domain: profiling-observability
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md

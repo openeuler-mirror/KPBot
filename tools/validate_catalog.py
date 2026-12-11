@@ -26,11 +26,14 @@ PLUGINS = REPO / "Plugins"
 CATALOG = REPO / "catalog"
 PLATFORM_IDS = {"claude", "opencode", "codex", "dsh", "trae", "workbuddy"}
 SKILL_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+# 15 domains (docs/repo-structure.md section 4) plus the two top-level locations that are
+# not domains: workflows/ (optimisation pipelines and their stages) and tools/ (cross-domain tools).
 DOMAINS = {
-    "profiling-observability", "os-system-tuning", "arm-isa-microarch", "simd-codegen",
+    "profiling-observability", "os-system-tuning", "simd-codegen",
     "compiler-toolchain", "ai-runtime", "database-storage", "bigdata-stream",
     "vectordb-ann", "agent-memory", "agentic-infra", "benchmark-methodology",
     "compression-codec", "concurrency-runtime", "microservice", "knowledge-meta",
+    "workflows", "tools",
 }
 TYPES = {"tool", "workflow", "knowledge", "method"}
 LAYERS = {"tune", "optimize", "both"}

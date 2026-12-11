@@ -1,0 +1,8 @@
+id: mem0-flatidx-scalar-index
+type: tool
+domain: agent-memory
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases

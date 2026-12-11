@@ -1,0 +1,10 @@
+id: kunpeng-knowledge
+type: tool
+domain: knowledge-meta
+package: kunpeng-knowledge
+platforms: [opencode]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

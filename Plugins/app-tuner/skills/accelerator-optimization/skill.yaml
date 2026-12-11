@@ -1,5 +1,6 @@
 id: accelerator-optimization
 type: tool
+domain: ai-runtime
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

@@ -1,0 +1,7 @@
+id: llm-call-replay-cache
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts

@@ -1,0 +1,8 @@
+id: codegen-openmp-integration
+type: tool
+domain: bigdata-stream
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - evals

@@ -1,5 +1,6 @@
 id: summarize-environment-findings
 type: tool
+domain: ai-runtime
 layer: tune
 visibility: internal
 parent: kptools-ascend-pd-env

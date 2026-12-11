@@ -1,0 +1,10 @@
+id: kptools-ascend-profiling-compare-fusion
+type: tool
+domain: profiling-observability
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals
+  - assets

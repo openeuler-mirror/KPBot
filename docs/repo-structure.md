@@ -28,14 +28,16 @@ KPBot/
 │  ├─ packages.json        # 发布包 → 技能集合 + 平台可用性
 │  └─ capabilities.json    # 构建产物：能力索引（生成，不手改）
 ├─ Plugins/                # 主源根
-│  ├─ workflows/           # 通用工作流（本身也是技能）
+│  ├─ workflows/           # 优化工作流：入口与其内部阶段（本身也是技能）
 │  │  ├─ kpbot-app-tuner/
-│  │  └─ kpbot-code-optimizer/
-│  ├─ domains/             # 按领域归类的技能（16 个领域）
+│  │  ├─ kpbot-code-optimizer/
+│  │  └─ ...                # apply-optimization、gather-context 等阶段技能
+│  ├─ domains/             # 按领域归类的技能（15 个领域）
 │  │  ├─ <domain>/
 │  │  │  ├─ DOMAIN.md      # 领域范围、成员表、域内路由、边界、准入判据
-│  │  │  └─ <skill-id>/    # 一个技能一个目录
+│  │  │  └─ <skill-id>/    # 一个技能一个目录；与领域强绑定的工具也放在这里
 │  │  └─ ...
+│  ├─ tools/               # 跨领域通用工具（不绑定任何领域对象，平铺，不建子目录）
 │  ├─ shared/              # 跨领域公共资源
 │  │  ├─ core/             # 被多个技能引用的公共脚本（如 print_logo.sh）
 │  │  ├─ methods/          # 通用方法（如 USE 分析、A/B 协议）
@@ -137,13 +139,12 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 ---
 
-## 4. 16 个领域
+## 4. 15 个领域、workflows 与 tools
 
 | 领域 | 范围 |
 | --- | --- |
 | `profiling-observability` | profiling 采集与分析、eBPF、环境信息收集、topdown |
 | `os-system-tuning` | BIOS / OS / 网络 / CPU 亲和性 / 编译参数 / 加速器配置等不改动业务源码的调优 |
-| `arm-isa-microarch` | ARM 指令、鲲鹏微架构、PMU 事件、SPE、llvm-mca |
 | `simd-codegen` | 向量化、循环变换、操作融合、分支消除、预取、访存布局、汇编优化 |
 | `compiler-toolchain` | 编译选项、PGO / BOLT、Rust 编译器、覆盖率、源码变换 |
 | `ai-runtime` | vLLM、TensorFlow、ONNX Runtime、PyTorch、llama.cpp、Ray、KV cache |
@@ -156,9 +157,20 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 | `compression-codec` | ZipNN、OpenZL、ISA-L、LZ4、FP8 |
 | `concurrency-runtime` | libco、folly、跨线程交接、异步化 |
 | `microservice` | Kitex、Nginx、Go / Sonic 等服务进程性能 |
-| `knowledge-meta` | 鲲鹏知识库、OpenWiki、MemoryHub、技能质量评审、PR 维护、架构视图 |
+| `knowledge-meta` | 鲲鹏知识库、ARM 指令集与鲲鹏微架构参考数据（`arm-instructions-query`、`kunpeng-microarch`、`kunpeng-pmu-event-remap`）、OpenWiki、MemoryHub、社区洞察 |
 
 同一领域内不区分"调优型 / 改源码型"，由 `skill.yaml` 的 `layer` 字段（`tune` / `optimize` / `both`）表达。
+
+原第 16 个领域 `arm-isa-microarch` 已拆分：指令集与微架构参考数据进入 `knowledge-meta`；llvm-mca、SPE、寄存器压力等汇编级分析工具进入 `tools/`；余下的优化方法按手段归入 `simd-codegen` 与 `benchmark-methodology`。
+
+`workflows/` 与 `tools/` 是顶层位置而不是领域，`skill.yaml` 的 `domain` 字段取同名值：
+
+| 位置 | 收什么 | 判据 |
+| --- | --- | --- |
+| `workflows/` | 优化流水线的入口与其内部阶段（`kpbot-code-optimizer`、`apply-optimization`、`gather-context` 等） | 只在流水线语境下被调用 |
+| `tools/` | 跨领域通用工具：采集器（`kptools-py-spy`）、分析方法（`topdown-analysis-advisor`）、实验纪律（`opt-*`）、仓库工具（`repo-analysis-*`） | 不绑定任何领域对象，任何场景都可单独调用 |
+
+与领域强绑定的工具（`kptools-ascend-profiling-*` 绑定昇腾、`mysql-deploy` 绑定 MySQL、prompt 采集分析绑定 vLLM proxy）**留在对应领域**，不进 `tools/`。
 
 ---
 

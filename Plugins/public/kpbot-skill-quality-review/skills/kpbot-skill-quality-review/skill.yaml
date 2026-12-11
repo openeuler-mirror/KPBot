@@ -1,0 +1,9 @@
+id: kpbot-skill-quality-review
+type: tool
+domain: tools
+package: kpbot-skill-quality-review
+platforms: [claude, opencode, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases

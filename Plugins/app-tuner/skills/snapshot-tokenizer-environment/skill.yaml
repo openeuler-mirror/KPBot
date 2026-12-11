@@ -1,5 +1,6 @@
 id: snapshot-tokenizer-environment
 type: tool
+domain: ai-runtime
 layer: tune
 visibility: internal
 parent: vllm-fastokens-segment-cache-migration
