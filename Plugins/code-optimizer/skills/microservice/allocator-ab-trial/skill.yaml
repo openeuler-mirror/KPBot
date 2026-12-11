@@ -1,6 +1,6 @@
 id: allocator-ab-trial
 type: tool
-domain: microservice
+domain: tools
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:
   - SKILL.md

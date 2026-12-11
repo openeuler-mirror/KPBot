@@ -523,7 +523,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "microservice",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "allocator-ab-trial"
     },
@@ -540,7 +540,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "microservice",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "alternating-ab-protocol"
     },
@@ -1276,7 +1276,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "microservice",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "binary-compile-forensics"
     },
@@ -2987,7 +2987,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "microservice",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "flamegraph-libopt"
     },
@@ -3004,7 +3004,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "microservice",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "flamegraph-parsing"
     },
@@ -6993,7 +6993,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "microservice",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "microservice-ab-testing"
     },
@@ -8008,7 +8008,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "microservice",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "perf-optimization-report"
     },
@@ -9677,7 +9677,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "microservice",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "variant-build-safety"
     },
