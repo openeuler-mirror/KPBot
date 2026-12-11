@@ -54,7 +54,7 @@ def invoke(config, *arguments, htop_pids=(), euid=None):
     def fstat_as_user(descriptor):
         return metadata_for_user(real_fstat(descriptor), euid)
 
-    command = ["--config", str(config), *arguments]
+    command = ([] if config is None else ["--config", str(config)]) + list(arguments)
     stdout = io.StringIO()
     stderr = io.StringIO()
     with contextlib.ExitStack() as stack:
@@ -112,6 +112,14 @@ class HtopCpuMetersContract(unittest.TestCase):
             self.assertEqual(len(meters), 4)
             self.assertEqual(len(modes), len(meters))
             self.assertTrue(all(mode in ("1", "2") for mode in modes))
+        for line, key in (
+            ("column_meters_0 =LeftCPUs4", "column_meters_0"),
+            ("column_meters_00=LeftCPUs4", "column_meters_0"),
+            ("  column_meter_modes_0001 =1 2 2 2", "column_meter_modes_1"),
+            (" left_meters =LeftCPUs4", "left_meters"),
+        ):
+            self.assertEqual(MODULE.managed_key(line), key)
+        self.assertIsNone(MODULE.managed_key("column_meters_02=Other CPUs"))
 
     def test_02_preview_prints_diff_without_writes(self):
         self.use_fixture("htoprc-existing.txt")
@@ -159,7 +167,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         backups[0].replace(self.config)
         self.assertEqual(self.config.read_bytes(), before)
 
-    def test_05_repeat_apply_is_unchanged_and_adds_no_backup(self):
+    def test_05_repeat_apply_is_unchanged_and_modern_only_stays_modern(self):
         self.use_fixture("htoprc-existing.txt")
         self.assertEqual(invoke(self.config, "--apply")[0], 0)
         after_first = self.config.read_bytes()
@@ -173,6 +181,27 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual(self.config.stat().st_mtime_ns, mtime_first)
         self.assertEqual(len(self.backups()), backup_count)
 
+        modern = "header_layout=two_50_50\n" + "".join(
+            key + "=" + value + "\n" for key, value in MODULE.MODERN_SETTINGS
+        ) + "fields=0 1\n"
+        modern_wrong = modern.replace("LeftCPUs4 CPU Memory Swap", "old", 1)
+        self.config.write_text(modern_wrong, encoding="utf-8")
+        code, output, error = invoke(self.config, "--apply")
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：updated", output)
+        written_modern = self.config.read_text(encoding="utf-8")
+        self.assertEqual(written_modern, modern)
+        self.assertNotIn("left_meters=", written_modern)
+        self.assertEqual(MODULE.compliance_errors(written_modern), [])
+        before_unchanged = self.config.read_bytes()
+        code, output, error = invoke(self.config, "--apply")
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：unchanged", output)
+        self.assertEqual(self.config.read_bytes(), before_unchanged)
+        code, output, error = invoke(self.config, "--check")
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：ok", output)
+
     def test_06_missing_file_preview_has_no_parent_or_file_side_effect(self):
         missing = self.root / "new-parent" / "htoprc"
         code, output, error = invoke(missing)
@@ -182,12 +211,22 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertFalse(missing.parent.exists())
 
     def test_07_missing_file_apply_creates_private_config_then_checks_ok(self):
-        missing = self.root / "new-parent" / "htoprc"
-        code, output, error = invoke(missing, "--apply")
+        existing = self.root / "existing"
+        existing.mkdir()
+        existing.chmod(0o755)
+        missing = existing / "new-parent" / "nested" / "htoprc"
+        previous_umask = os.umask(0)
+        try:
+            code, output, error = invoke(missing, "--apply")
+        finally:
+            os.umask(previous_umask)
         self.assertEqual((code, error), (0, ""))
         self.assertIn("状态：updated", output)
         self.assertIn("备份：无", output)
         self.assertEqual(missing.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(missing.parent.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(missing.parent.parent.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(existing.stat().st_mode & 0o777, 0o755)
         self.assertEqual(MODULE.compliance_errors(MODULE.decode(missing.read_bytes())), [])
         self.assertEqual(list(missing.parent.glob("htoprc.kpbot-backup-*")), [])
         code, output, error = invoke(missing, "--check")
@@ -196,12 +235,16 @@ class HtopCpuMetersContract(unittest.TestCase):
 
     def test_08_duplicate_keys_collapse_but_comments_and_unmanaged_lines_survive(self):
         self.use_fixture("htoprc-duplicates.txt")
+        with self.config.open("a", encoding="utf-8") as stream:
+            stream.write("column_meters_00 =duplicate\n left_meters =duplicate\n")
         code, output, error = invoke(self.config, "--apply")
         self.assertEqual((code, error), (0, ""))
         text = MODULE.decode(self.config.read_bytes())
         values = MODULE.managed_values(text)
         for key, value in MODULE.MANAGED_SETTINGS:
             self.assertEqual(values[key], [value])
+        self.assertNotIn("column_meters_00", text)
+        self.assertNotIn(" left_meters =", text)
         self.assertEqual(text.count("# column_meters_0=ThisCommentMustStay"), 1)
         self.assertNotIn("left_meters=LegacyLeft Memory\n", text)
         self.assertIn("fields=0 1 2\n", text)
@@ -225,6 +268,12 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual(output, "")
         self.assertIn("column_meters_0: current=", error)
         self.assertEqual(self.config.read_bytes(), before)
+        variant_duplicate = MODULE.render_config("fields=0 1\n") + "column_meters_00 =duplicate\n"
+        self.config.write_text(variant_duplicate, encoding="utf-8")
+        code, output, error = invoke(self.config, "--check")
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("column_meters_0: current=", error)
+        self.assertEqual(self.config.read_text(encoding="utf-8"), variant_duplicate)
         missing = self.root / "missing" / "htoprc"
         code, output, error = invoke(missing, "--check")
         self.assertEqual(code, 1)
@@ -342,7 +391,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         for phrase in ("LeftCPUs4", "RightCPUs4", "--apply", "--check",
                        "Exit codes:", "0:", "1:", "2:", "130:",
-                       "~/.config/htop/htoprc", "XDG_CONFIG_HOME"):
+                       "~/.config/htop/htoprc", "XDG_CONFIG_HOME", "HTOPRC"):
             self.assertIn(phrase, result.stdout)
 
     def test_20_root_execution_is_rejected_before_read_or_write(self):
@@ -404,36 +453,48 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("符号链接", error)
 
-    def test_26_xdg_default_and_legacy_migration_guard(self):
+    def test_26_xdg_default_htoprc_priority_and_legacy_migration_guard(self):
         xdg = self.root / "xdg"
         home = self.root / "home"
         home.mkdir()
-        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home)}):
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home), "HTOPRC": ""}):
             self.assertEqual(MODULE.default_config_path(), xdg / "htop" / "htoprc")
             (home / ".htoprc").write_text("fields=0 1\n", encoding="utf-8")
-            stdout = io.StringIO()
-            stderr = io.StringIO()
-            with mock.patch.object(MODULE.os, "geteuid", return_value=1000):
-                with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-                    code = MODULE.main([])
-            self.assertEqual(code, 1)
-            self.assertIn("~/.htoprc", stderr.getvalue())
+            code, output, error = invoke(None)
+            self.assertEqual((code, output), (1, ""))
+            self.assertIn("~/.htoprc", error)
+            self.assertIn("生成实际生效文件", error)
             self.assertFalse(xdg.exists())
 
+        override = self.root / "override" / "htoprc"
+        override.parent.mkdir()
+        override.write_text("fields=0 1\n", encoding="utf-8")
+        empty_home = self.root / "empty-home"
+        empty_home.mkdir()
+        with mock.patch.dict(os.environ, {"HTOPRC": str(override), "XDG_CONFIG_HOME": str(xdg), "HOME": str(empty_home)}):
+            self.assertEqual(MODULE.default_config_path(), override)
+            code, output, error = invoke(None, "--apply")
+            self.assertEqual((code, error), (0, ""))
+            self.assertIn("状态：updated", output)
+            self.assertEqual(MODULE.compliance_errors(override.read_text(encoding="utf-8")), [])
+            self.assertFalse((xdg / "htop" / "htoprc").exists())
+
     def test_27_single_column_layout_is_rejected_without_modification(self):
-        self.config.write_text(
-            "header_layout=one_100\nfields=0 1\ncolumn_meters_0=old\n",
-            encoding="utf-8",
-        )
-        before = self.config.read_bytes()
-        code, output, error = invoke(self.config, "--apply")
-        self.assertEqual((code, output), (1, ""))
-        self.assertIn("单栏", error)
-        self.assertEqual(self.config.read_bytes(), before)
-        code, output, error = invoke(self.config, "--check")
-        self.assertEqual(code, 1)
-        self.assertIn("单栏", error)
-        self.assertEqual(self.config.read_bytes(), before)
+        for header in ("header_layout=one_100", "  header_layout =one_100"):
+            with self.subTest(header=header):
+                self.config.write_text(
+                    header + "\nfields=0 1\ncolumn_meters_0=old\n",
+                    encoding="utf-8",
+                )
+                before = self.config.read_bytes()
+                code, output, error = invoke(self.config, "--apply")
+                self.assertEqual((code, output), (1, ""))
+                self.assertIn("单栏", error)
+                self.assertEqual(self.config.read_bytes(), before)
+                code, output, error = invoke(self.config, "--check")
+                self.assertEqual(code, 1)
+                self.assertIn("单栏", error)
+                self.assertEqual(self.config.read_bytes(), before)
 
     def test_28_managed_block_moves_after_last_header_across_duplicate_headers(self):
         original = (
@@ -498,7 +559,10 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual(metadata_domain, "profiling-observability")
         for document in (ROOT / "SKILL.md", ROOT / "references" / "output-contract.md"):
             text = document.read_text(encoding="utf-8")
-            self.assertIn("八个", text)
+            self.assertTrue("八个" in text or "八组" in text)
+            self.assertIn("新式四键", text)
+            self.assertIn("HTOPRC", text)
+            self.assertIn("0700", text)
             self.assertIn("left_meters", text)
             self.assertIn("header_layout", text)
 
@@ -524,7 +588,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         before = system.read_bytes()
         stdout = io.StringIO()
         stderr = io.StringIO()
-        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home)}), \
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home), "HTOPRC": ""}), \
                 mock.patch.object(MODULE, "SYSTEM_CONFIG_PATHS", (str(system),)), \
                 mock.patch.object(MODULE.os, "geteuid", return_value=1000), \
                 contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
@@ -532,7 +596,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(stdout.getvalue(), "")
         self.assertIn(str(system), stderr.getvalue())
-        self.assertIn("生成默认文件", stderr.getvalue())
+        self.assertIn("生成实际生效文件", stderr.getvalue())
         self.assertIn("系统配置", stderr.getvalue())
         self.assertFalse(xdg.exists())
         self.assertEqual(system.read_bytes(), before)
@@ -687,6 +751,21 @@ class HtopCpuMetersContract(unittest.TestCase):
             MODULE.printable("\x00\x0b\x1f\x7f\x85"),
             "\\x00\\x0b\\x1f\\x7f\\x85",
         )
+        escaped_parent = self.root / "escape-\x1b]52;c;clipboard-payload\x07"
+        escaped_parent.mkdir()
+        escaped_config = escaped_parent / "htoprc"
+        escaped_config.write_bytes(original)
+        code, output, error = invoke(escaped_config)
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：would_change", output)
+        self.assertIn("\\x1b", output)
+        self.assertIn("\\x07", output)
+        self.assertNotIn("\x1b", output)
+        self.assertNotIn("\x07", output)
+        code, output, error = invoke(escaped_parent / "missing" / "htoprc", "--check")
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("\\x1b", error)
+        self.assertNotIn("\x1b", error)
 
 
 if __name__ == "__main__":
