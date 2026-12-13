@@ -967,6 +967,7 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
       "domain": "tools",
       "requires": [],
       "frontmatter_name": "benchmark-cpu-efficiency-variance"
@@ -1228,6 +1229,7 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
       "domain": "tools",
       "requires": [],
       "frontmatter_name": "benchmark-wait-variance"
@@ -1259,6 +1261,7 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
       "domain": "tools",
       "requires": [],
       "frontmatter_name": "benchmark-workload-variance"
@@ -8616,6 +8619,7 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
       "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-bottleneck-analysis"
@@ -8631,6 +8635,7 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
       "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-crc-optimization"
@@ -8646,6 +8651,7 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
       "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-deploy-baseline"
@@ -8677,6 +8683,7 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
       "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-tcmalloc-optimization"
@@ -8692,6 +8699,7 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
       "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-test-baseline"

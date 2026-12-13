@@ -1,4 +1,5 @@
 id: rocksdb-crc-optimization
+type: tool
 domain: database-storage
 name: rocksdb-crc-optimization
 version: 1.0.0

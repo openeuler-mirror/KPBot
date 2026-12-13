@@ -173,17 +173,20 @@ class CatalogTests(unittest.TestCase):
         target = CATALOG / "skills.json"
         original = target.read_text(encoding="utf-8")
         try:
-            # rocksdb-bottleneck-analysis has a skill.yaml without `type`
+            # pick a skill whose skill.yaml does not declare layer; the generated manifests
+            # from the domain assignment leave it out, so adding it to the catalog is drift
+            undeclared = next(s["id"] for s in json.loads(original)["skills"]
+                             if "layer" not in build_catalog.top_level_yaml(REPO / s["source"] / "skill.yaml"))
             edited = original.replace(
-                '"id": "rocksdb-bottleneck-analysis",',
-                '"id": "rocksdb-bottleneck-analysis",\n      "type": "tool",', 1)
+                '"id": "' + undeclared + '",',
+                '"id": "' + undeclared + '",\n      "layer": "tune",', 1)
             self.assertNotEqual(edited, original)
             with open(target, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(edited)
             proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py"), "--strict"],
                                   capture_output=True, text=True)
             self.assertEqual(proc.returncode, 1)
-            self.assertIn("[R6] rocksdb-bottleneck-analysis: type is set in catalog but not declared in skill.yaml", proc.stdout)
+            self.assertIn("[R6] " + undeclared + ": layer is set in catalog but not declared in skill.yaml", proc.stdout)
         finally:
             with open(target, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(original)

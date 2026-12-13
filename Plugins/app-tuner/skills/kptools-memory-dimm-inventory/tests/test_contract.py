@@ -295,12 +295,12 @@ class MemoryDimmInventoryContractTests(unittest.TestCase):
 
     def test_skill_manifest_declares_internal_inventory_governance(self):
         manifest = (SKILL_DIR / "skill.yaml").read_text(encoding="utf-8")
-        for needle in ("id: kptools-memory-dimm-inventory", "type: tool", "domain: profiling-observability", "layer: tune", "visibility: internal", "parent: kpbot-app-tuner"):
+        for needle in ("id: kptools-memory-dimm-inventory", "type: tool", "domain: tools", "layer: tune", "visibility: internal", "parent: kpbot-app-tuner"):
             self.assertIn(needle, manifest)
         self.assertNotIn("layer: observe", manifest)
+        # the domain lives in skill.yaml only (docs/repo-structure.md section 2.2); SKILL.md carries no copy of it
         skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-        metadata_domain = next(line.split(":", 1)[1].strip() for line in skill.splitlines() if line.startswith("  domain:"))
-        self.assertEqual(metadata_domain, "profiling-observability")
+        self.assertNotIn("  domain:", skill)
         case = (SKILL_DIR / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
         self.assertIn('entrypoint: ["python3", "cases/contract/run.py"]', case)
         self.assertEqual(case.count("file: cases/contract/results/result.json"), 3)

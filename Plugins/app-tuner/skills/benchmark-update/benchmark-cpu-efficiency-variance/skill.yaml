@@ -1,4 +1,5 @@
 id: benchmark-cpu-efficiency-variance
+type: tool
 domain: tools
 name: benchmark-cpu-efficiency-variance
 version: 1.0.0

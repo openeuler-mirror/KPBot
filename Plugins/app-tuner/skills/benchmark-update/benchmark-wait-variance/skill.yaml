@@ -1,4 +1,5 @@
 id: benchmark-wait-variance
+type: tool
 domain: tools
 name: benchmark-wait-variance
 version: 1.0.0

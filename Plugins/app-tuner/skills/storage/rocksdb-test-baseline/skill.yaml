@@ -1,4 +1,5 @@
 id: rocksdb-test-baseline
+type: tool
 domain: database-storage
 name: rocksdb-test-baseline
 version: 1.0.0
