@@ -968,7 +968,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "tools",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-cpu-efficiency-variance"
     },
@@ -1230,7 +1230,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "tools",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-wait-variance"
     },
@@ -1262,7 +1262,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "tools",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-workload-variance"
     },
