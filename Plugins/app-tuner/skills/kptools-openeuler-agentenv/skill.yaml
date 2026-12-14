@@ -1,0 +1,8 @@
+id: kptools-openeuler-agentenv
+type: tool
+domain: os-system-tuning
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - cases
+  - evals

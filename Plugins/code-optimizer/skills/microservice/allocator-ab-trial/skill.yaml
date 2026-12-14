@@ -1,0 +1,9 @@
+id: allocator-ab-trial
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals

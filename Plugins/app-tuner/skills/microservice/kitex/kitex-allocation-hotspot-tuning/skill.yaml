@@ -1,0 +1,7 @@
+id: kitex-allocation-hotspot-tuning
+type: tool
+domain: microservice
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - evals

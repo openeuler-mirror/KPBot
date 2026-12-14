@@ -28,14 +28,16 @@ KPBot/
 │  ├─ packages.json        # 发布包 → 技能集合 + 平台可用性
 │  └─ capabilities.json    # 构建产物：能力索引（生成，不手改）
 ├─ Plugins/                # 主源根
-│  ├─ workflows/           # 通用工作流（本身也是技能）
+│  ├─ workflows/           # 优化工作流：入口与其内部阶段（本身也是技能）
 │  │  ├─ kpbot-app-tuner/
-│  │  └─ kpbot-code-optimizer/
-│  ├─ domains/             # 按领域归类的技能（16 个领域）
+│  │  ├─ kpbot-code-optimizer/
+│  │  └─ ...                # apply-optimization、gather-context 等阶段技能
+│  ├─ domains/             # 按领域归类的技能（15 个领域）
 │  │  ├─ <domain>/
 │  │  │  ├─ DOMAIN.md      # 领域范围、成员表、域内路由、边界、准入判据
-│  │  │  └─ <skill-id>/    # 一个技能一个目录
+│  │  │  └─ <skill-id>/    # 一个技能一个目录；与领域强绑定的工具也放在这里
 │  │  └─ ...
+│  ├─ tools/               # 跨领域通用工具（不绑定任何领域对象，平铺，不建子目录）
 │  ├─ shared/              # 跨领域公共资源
 │  │  ├─ core/             # 被多个技能引用的公共脚本（如 print_logo.sh）
 │  │  ├─ methods/          # 通用方法（如 USE 分析、A/B 协议）
@@ -100,7 +102,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 ---
 ```
 
-类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。
+类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。部分技能的 frontmatter `metadata` 里留有早期的 `domain` 字段，取值是旧的分组名（如 `relational_database`），与新领域不对应；按硬规则 5 这些历史 `metadata` 原样保留，领域以 `skill.yaml` 为准。
 
 ### 2.3 技能之间的引用：`skill://<id>`
 
@@ -137,13 +139,12 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 ---
 
-## 4. 16 个领域
+## 4. 15 个领域、workflows 与 tools
 
 | 领域 | 范围 |
 | --- | --- |
 | `profiling-observability` | profiling 采集与分析、eBPF、环境信息收集、topdown |
 | `os-system-tuning` | BIOS / OS / 网络 / CPU 亲和性 / 编译参数 / 加速器配置等不改动业务源码的调优 |
-| `arm-isa-microarch` | ARM 指令、鲲鹏微架构、PMU 事件、SPE、llvm-mca |
 | `simd-codegen` | 向量化、循环变换、操作融合、分支消除、预取、访存布局、汇编优化 |
 | `compiler-toolchain` | 编译选项、PGO / BOLT、Rust 编译器、覆盖率、源码变换 |
 | `ai-runtime` | vLLM、TensorFlow、ONNX Runtime、PyTorch、llama.cpp、Ray、KV cache |
@@ -156,19 +157,32 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 | `compression-codec` | ZipNN、OpenZL、ISA-L、LZ4、FP8 |
 | `concurrency-runtime` | libco、folly、跨线程交接、异步化 |
 | `microservice` | Kitex、Nginx、Go / Sonic 等服务进程性能 |
-| `knowledge-meta` | 鲲鹏知识库、OpenWiki、MemoryHub、技能质量评审、PR 维护、架构视图 |
+| `knowledge-meta` | 鲲鹏知识库、ARM 指令集与鲲鹏微架构参考数据（`arm-instructions-query`、`kunpeng-microarch`、`kunpeng-pmu-event-remap`）、OpenWiki、MemoryHub、社区洞察 |
 
 同一领域内不区分"调优型 / 改源码型"，由 `skill.yaml` 的 `layer` 字段（`tune` / `optimize` / `both`）表达。
+
+原第 16 个领域 `arm-isa-microarch` 已拆分：指令集与微架构参考数据进入 `knowledge-meta`；llvm-mca、SPE、寄存器压力等汇编级分析工具进入 `tools/`；余下的优化方法按手段归入 `simd-codegen` 与 `benchmark-methodology`。
+
+`workflows/` 与 `tools/` 是顶层位置而不是领域，`skill.yaml` 的 `domain` 字段取同名值：
+
+| 位置 | 收什么 | 判据 |
+| --- | --- | --- |
+| `workflows/` | 优化流水线的入口与其内部阶段（`kpbot-code-optimizer`、`apply-optimization`、`gather-context` 等） | 只在流水线语境下被调用 |
+| `tools/` | 跨领域通用工具：采集器（`kptools-py-spy`）、分析方法（`topdown-analysis-advisor`）、实验纪律（`opt-*`）、仓库工具（`repo-analysis-*`） | 不绑定任何领域对象，任何场景都可单独调用 |
+
+与领域强绑定的工具（`kptools-ascend-profiling-*` 绑定昇腾、`mysql-deploy` 绑定 MySQL、prompt 采集分析绑定 vLLM proxy）**留在对应领域**，不进 `tools/`。
 
 ---
 
 ## 5. 工作流
 
-`Plugins/workflows/` 下的两个通用工作流（`kpbot-app-tuner`、`kpbot-code-optimizer`）本身仍是技能，遵循 §2 的全部规则，此外：
+两个通用工作流（`kpbot-app-tuner`、`kpbot-code-optimizer`）本身仍是技能，遵循 §2 的全部规则，此外：
 
 - 不内嵌子技能目录；候选技能通过 catalog 的引用列表表达。
 - 自身的 `scripts/`、状态契约、`cases/` 保留在工作流目录内。
 - `prompts/` 中的阶段提示词归主源，不再只存在于某一平台的覆盖层中。
+
+它们的 `skill.yaml` 以 `domain: workflows` 声明位置；目录尚未搬迁，当前仍在 `Plugins/app-tuner/skills/kpbot-app-tuner/` 与 `Plugins/code-optimizer/skills/kpbot-code-optimizer/`。
 
 ---
 
@@ -176,7 +190,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 重构按 [渐进双轨] 进行，迁移完成前以下规则同时生效：
 
-1. 安装器同时支持旧布局（`Plugins/<插件>/skills/<分组>/<技能>`）与新布局（`Plugins/domains/<领域>/<技能>`），以 catalog 为准。
+1. 安装器与 catalog 工具目前只识别旧布局（`Plugins/<插件>/skills/<分组>/<技能>`）：`build_catalog.py` 只扫描 `<插件>/skills/`，`catalog_select.py` 按 source 路径中的 `skills` 段定位。技能的位置先由 `skill.yaml` 的 `domain` 声明（§4），不依赖目录；让安装器识别 `Plugins/domains/<领域>/<技能>` 等新布局是搬迁时的工作。
 2. 新增技能一律按新规范编写（含 `skill.yaml`）；存量技能在搬迁到对应领域时补齐。
 3. 不再新增整文件覆盖层；需要平台差异时写入 `Plugins/platform/<平台>.yaml`。
 4. 不再新增内部嵌套技能；现有 50 个内部子技能已拉平为同级目录并标记 `visibility: internal`。

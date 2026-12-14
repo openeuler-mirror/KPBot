@@ -1,0 +1,7 @@
+id: sonic-go-pool-optimization
+type: tool
+domain: microservice
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references

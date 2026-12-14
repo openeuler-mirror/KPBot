@@ -1,5 +1,6 @@
 id: performance-library-selection
 type: tool
+domain: workflows
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

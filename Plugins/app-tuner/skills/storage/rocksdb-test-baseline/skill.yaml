@@ -1,4 +1,6 @@
 id: rocksdb-test-baseline
+type: tool
+domain: database-storage
 name: rocksdb-test-baseline
 version: 1.0.0
 description: 消费 deploy.env，执行 100W 数据量 RocksDB 基线测试并输出报告。

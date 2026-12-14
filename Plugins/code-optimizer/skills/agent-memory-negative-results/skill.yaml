@@ -1,0 +1,6 @@
+id: agent-memory-negative-results
+type: tool
+domain: agent-memory
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md

@@ -1,0 +1,9 @@
+id: rust-compiler-tuning
+type: tool
+domain: compiler-toolchain
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

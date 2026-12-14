@@ -1,0 +1,8 @@
+id: perf-attach-window-isolation
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - evals

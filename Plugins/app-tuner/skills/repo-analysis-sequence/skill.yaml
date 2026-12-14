@@ -1,0 +1,6 @@
+id: repo-analysis-sequence
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md

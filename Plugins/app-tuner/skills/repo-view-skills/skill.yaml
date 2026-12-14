@@ -1,0 +1,7 @@
+id: repo-view-skills
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - evals

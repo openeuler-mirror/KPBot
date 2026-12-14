@@ -1,0 +1,6 @@
+id: agent-memory-cost-attribution
+type: tool
+domain: agent-memory
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md

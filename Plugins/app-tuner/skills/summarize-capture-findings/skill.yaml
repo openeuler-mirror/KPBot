@@ -1,5 +1,6 @@
 id: summarize-capture-findings
 type: tool
+domain: benchmark-methodology
 layer: tune
 visibility: internal
 parent: kptools-prompt-capture

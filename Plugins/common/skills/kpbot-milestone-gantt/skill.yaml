@@ -1,0 +1,10 @@
+id: kpbot-milestone-gantt
+type: tool
+domain: tools
+platforms: [codex]
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - agents
+  - assets

@@ -1,0 +1,10 @@
+id: flink-velox-jdk-check
+type: tool
+domain: bigdata-stream
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

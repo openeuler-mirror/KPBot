@@ -1,4 +1,6 @@
 id: rocksdb-tcmalloc-optimization
+type: tool
+domain: database-storage
 name: rocksdb-tcmalloc-optimization
 version: 1.0.0
 description: 对已定位 malloc/free 热点的 RocksDB 实例，执行 tcmalloc 安装、LD_PRELOAD 注入、A/B 验证与回退。

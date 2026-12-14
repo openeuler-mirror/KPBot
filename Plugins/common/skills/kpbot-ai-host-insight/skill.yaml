@@ -1,0 +1,8 @@
+id: kpbot-ai-host-insight
+type: tool
+domain: knowledge-meta
+platforms: [codex]
+resources:
+  - SKILL.md
+  - references
+  - agents

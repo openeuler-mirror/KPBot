@@ -1,0 +1,9 @@
+id: lz4-hash-candidate-optimization
+type: tool
+domain: compression-codec
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

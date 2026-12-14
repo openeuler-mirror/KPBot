@@ -1,0 +1,9 @@
+id: kpbot-4plus1-architecture
+type: tool
+domain: tools
+platforms: [codex]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - agents

@@ -1,0 +1,8 @@
+id: kptools-ebpf-syscount
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts
+  - evals

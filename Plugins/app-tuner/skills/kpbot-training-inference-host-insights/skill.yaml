@@ -1,0 +1,8 @@
+id: kpbot-training-inference-host-insights
+type: tool
+domain: knowledge-meta
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - agents

@@ -1,0 +1,10 @@
+id: kptools-jvmjit
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

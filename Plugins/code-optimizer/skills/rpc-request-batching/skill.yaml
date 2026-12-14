@@ -1,0 +1,8 @@
+id: rpc-request-batching
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - evals

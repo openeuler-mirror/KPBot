@@ -1,0 +1,10 @@
+id: kpbot-isa-l-gzip-inflate-optimization
+type: tool
+domain: compression-codec
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - agents

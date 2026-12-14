@@ -1,5 +1,6 @@
 id: kptools-kernel-switch
 type: tool
+domain: agentic-infra
 layer: tune
 visibility: internal
 parent: kptools-agentenv-tuning

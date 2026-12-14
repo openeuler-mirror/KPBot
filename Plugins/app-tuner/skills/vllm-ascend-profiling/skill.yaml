@@ -1,5 +1,6 @@
 id: vllm-ascend-profiling
 type: tool
+domain: profiling-observability
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

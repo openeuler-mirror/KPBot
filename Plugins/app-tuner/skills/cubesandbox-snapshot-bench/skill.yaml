@@ -1,0 +1,8 @@
+id: cubesandbox-snapshot-bench
+type: tool
+domain: agentic-infra
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts
+  - cases

@@ -1,5 +1,6 @@
 id: libco-stack-copy-tier-tuning
 type: tool
+domain: concurrency-runtime
 layer: optimize
 visibility: internal
 parent: libco-schedule-tier-optimization

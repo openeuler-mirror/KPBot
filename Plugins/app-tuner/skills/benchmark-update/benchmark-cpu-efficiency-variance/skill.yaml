@@ -1,4 +1,6 @@
 id: benchmark-cpu-efficiency-variance
+type: tool
+domain: benchmark-methodology
 name: benchmark-cpu-efficiency-variance
 version: 1.0.0
 description: 当 benchmark 工作量和单位工作量指令数可比时，判断波动是否由 CPI 上升、有效频率下降或其他 CPU 执行效率变化引起，并输出证据与缺项。

@@ -1,0 +1,6 @@
+id: bolt-decode-offload
+type: tool
+domain: database-storage
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md

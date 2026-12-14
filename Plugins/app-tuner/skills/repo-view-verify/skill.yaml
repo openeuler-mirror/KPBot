@@ -1,0 +1,6 @@
+id: repo-view-verify
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md

@@ -1,6 +1,6 @@
 id: kptools-memory-dimm-inventory
 type: tool
-domain: profiling-observability
+domain: tools
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

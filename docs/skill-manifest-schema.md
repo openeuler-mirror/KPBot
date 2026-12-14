@@ -15,7 +15,7 @@
 ```yaml
 id: kptools-ascend-profiling-free-windows   # = 目录名 = frontmatter name
 type: tool                                   # tool | workflow | knowledge | method
-domain: profiling-observability              # repo-structure.md §4 的 16 个领域之一
+domain: profiling-observability              # repo-structure.md §4 的 15 个领域之一，或 workflows / tools
 layer: tune                                  # tune | optimize | both
 visibility: public                           # public | internal
 parent: null                                 # internal 时指回父技能
@@ -39,7 +39,7 @@ resources:                                   # 随包分发的资源
 | --- | --- | --- | --- |
 | `id` | 是 | kebab-case，`^[a-z0-9]+(-[a-z0-9]+)*$` | 必须等于目录名与 frontmatter `name` |
 | `type` | 是 | `tool` / `workflow` / `knowledge` / `method` | 文档约定，不做 CI 强校验 |
-| `domain` | 是 | 16 个领域 ID 之一 | 与目录所在的 `domains/<domain>/` 一致；迁移期可先于搬迁填写 |
+| `domain` | 是 | 15 个领域 ID 之一，或 `workflows` / `tools` | 与目录所在的 `domains/<domain>/`、`workflows/` 或 `tools/` 一致；迁移期可先于搬迁填写。`workflows` 是优化流水线及其内部阶段，`tools` 是跨领域通用工具，两者不是领域 |
 | `layer` | 是 | `tune` / `optimize` / `both` | 不改源码的调优 / 改源码的优化 / 两者皆有 |
 | `visibility` | 是 | `public` / `internal` | `internal` 表示供工作流或其他技能调用、不直接面向用户；构建期注入各平台的隐藏字段（见 [平台适配表](platform-adapters.md)） |
 | `parent` | `visibility: internal` 时必填 | 技能 ID | 指回父技能或所属工作流 |
@@ -50,11 +50,11 @@ resources:                                   # 随包分发的资源
 | `description` | 否 | 字符串 | 沿用现有试点字段；与 frontmatter `description` 一致 |
 | `entrypoint` | 否 | 相对路径 | 沿用现有试点字段 |
 | `resources` | 否 | 相对路径列表 | 沿用现有试点字段 |
-| `supervisor` / `capabilities` / `steps` / `outputs` | 否 | 见现有试点 | 8 个 `skill.yaml` 与 3 个 `workflow.yaml` 试点已在使用的契约字段，原样保留，本 schema 不改其语义 |
+| `supervisor` / `capabilities` / `steps` / `outputs` | 否 | 见现有试点 | 最早的试点清单（`rocksdb-*`、`benchmark-update/*`）与 3 个 `workflow.yaml` 已在使用的契约字段，原样保留，本 schema 不改其语义 |
 
 ### 1.3 与现有试点的关系
 
-本仓库已有 8 个 `skill.yaml`（`storage/rocksdb-*`、`benchmark-update/*`）和 3 个 `workflow.yaml` 试点。它们定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`。本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。
+每个技能目录有一份 `skill.yaml`（600 个），另有 3 个 `workflow.yaml`。最早的试点清单（`rocksdb-*`、`benchmark-update/*` 等）先定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`；本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。迁移期新生成的清单只填写能从仓库事实推导的字段（`id`、`type`、`domain`、`platforms`、`resources`），`layer` 与 `visibility` 留空由校验规则 5 报告。
 
 `workflow.yaml` 继续用于声明 `steps`；工作流类型的技能同时持有 `skill.yaml`（治理字段）与 `workflow.yaml`（步骤编排）。
 
@@ -140,7 +140,7 @@ resources:                                   # 随包分发的资源
 | 2 | ID = 目录名 = frontmatter `name`，且符合 `^[a-z0-9]+(-[a-z0-9]+)*$` | 阻断 |
 | 3 | frontmatter 至少含 `name` 与 `description` | 阻断 |
 | 4 | 技能目录内（不含自身）没有第二个 `SKILL.md` | 报告 → 阻断 |
-| 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` 取值合法 | 报告 → 阻断 |
+| 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` 取值合法 | 报告 → 告警；`--strict` 下阻断。迁移期 `layer` 与 `visibility` 可缺省，当前 548 份清单缺这两个字段 |
 | 6 | `catalog/skills.json` 的条目与 `skill.yaml` 一致；`source` 指向的目录存在 | 报告 → 阻断 |
 | 7 | `Plugins/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；`Plugins/<插件>/dsh/` 下的 `SKILL.md` 不在此规则内——保留的 `code-optimizer/dsh/kpbot-code-optimizer/SKILL.md` 是 DSH 原生执行协议，不是主源改写 | 报告 → 阻断 |
 | 8 | `requires` 与 `parent` 引用的技能 ID 存在 | 报告 → 阻断 |

@@ -1,0 +1,10 @@
+id: llvm-mca-visualize
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - assets

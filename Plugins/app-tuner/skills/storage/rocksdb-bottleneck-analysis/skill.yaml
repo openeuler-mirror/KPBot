@@ -1,4 +1,6 @@
 id: rocksdb-bottleneck-analysis
+type: tool
+domain: database-storage
 name: rocksdb-bottleneck-analysis
 version: 1.0.0
 description: 消费基线产物与运行中进程，定位 RocksDB 瓶颈类别并输出带证据的结论与优化路由。

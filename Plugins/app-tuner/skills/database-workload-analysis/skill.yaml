@@ -1,5 +1,6 @@
 id: database-workload-analysis
 type: tool
+domain: database-storage
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

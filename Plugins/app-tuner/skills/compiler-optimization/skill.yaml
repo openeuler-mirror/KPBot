@@ -1,5 +1,6 @@
 id: compiler-optimization
 type: tool
+domain: compiler-toolchain
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

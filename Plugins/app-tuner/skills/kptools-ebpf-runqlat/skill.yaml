@@ -1,0 +1,9 @@
+id: kptools-ebpf-runqlat
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals

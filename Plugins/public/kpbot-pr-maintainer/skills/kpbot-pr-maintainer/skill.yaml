@@ -1,0 +1,9 @@
+id: kpbot-pr-maintainer
+type: tool
+domain: tools
+package: kpbot-pr-maintainer
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - agents

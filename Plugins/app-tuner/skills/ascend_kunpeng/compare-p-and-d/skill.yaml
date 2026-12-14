@@ -1,5 +1,6 @@
 id: compare-p-and-d
 type: tool
+domain: ai-runtime
 layer: tune
 visibility: internal
 parent: kptools-ascend-pd-env

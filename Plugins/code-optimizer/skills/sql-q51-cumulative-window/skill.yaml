@@ -1,0 +1,9 @@
+id: sql-q51-cumulative-window
+type: tool
+domain: bigdata-stream
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

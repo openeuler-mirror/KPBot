@@ -1,0 +1,8 @@
+id: flamegraph-libopt
+type: tool
+domain: tools
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - cases
+  - evals

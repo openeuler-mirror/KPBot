@@ -1,0 +1,9 @@
+id: agentenv-dtlbi-pr30652
+type: tool
+domain: agentic-infra
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals

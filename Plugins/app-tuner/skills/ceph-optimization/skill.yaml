@@ -1,5 +1,6 @@
 id: ceph-optimization
 type: tool
+domain: database-storage
 layer: tune
 visibility: internal
 parent: kpbot-app-tuner

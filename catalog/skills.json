@@ -13,6 +13,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "3fs-deployment-installation"
     },
@@ -28,6 +30,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "3fs-hotspot-code-optimization"
     },
@@ -42,6 +46,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "3fs-parameter-tuning"
     },
@@ -57,6 +63,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -75,6 +82,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -93,6 +101,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "adversarial-review"
     },
@@ -108,6 +118,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "agentic-infra",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -126,6 +137,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-bench-gate"
     },
@@ -141,6 +154,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "agent-memory-bench-matrix"
     },
@@ -156,6 +171,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-bottleneck-classification"
     },
@@ -171,6 +188,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-cache-miss-analysis"
     },
@@ -186,6 +205,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-cost-attribution"
     },
@@ -201,6 +222,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-negative-results"
     },
@@ -216,6 +239,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-optimize"
     },
@@ -231,6 +256,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-payload-slimming"
     },
@@ -246,6 +273,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-read-scale-curve"
     },
@@ -261,6 +290,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-read-scaling"
     },
@@ -276,6 +307,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-retrieval-recipe"
     },
@@ -291,6 +324,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "os-system-tuning",
       "requires": [],
       "frontmatter_name": "agent-memory-runtime-config"
     },
@@ -306,6 +341,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "agent-memory-topdown-analysis"
     },
@@ -321,6 +358,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "agent-memory-workload-freeze"
     },
@@ -336,6 +375,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "agentic-infra",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -354,6 +394,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "agentic-infra",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -371,6 +412,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "agentenv-dtlbi-pr30652"
     },
@@ -386,6 +429,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "agentic-infra",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -404,6 +448,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "agentic-infra",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -422,6 +467,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "agentic-infra",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -440,6 +486,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "agentic-infra",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -458,6 +505,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "allocation-path-optimization"
     },
@@ -473,6 +522,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "allocator-ab-trial"
     },
@@ -488,6 +539,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "alternating-ab-protocol"
     },
@@ -503,6 +556,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "analyze-architecture"
     },
@@ -518,6 +573,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "analyze-caller-context"
     },
@@ -533,6 +590,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -551,6 +609,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "analyze-hotspot"
     },
@@ -566,6 +626,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "analyze-prefetch-policy"
     },
@@ -581,6 +643,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -599,6 +662,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -617,6 +681,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "analyze-testcase"
     },
@@ -632,6 +698,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "os-system-tuning",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -650,6 +717,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "apply-generic-optimization"
     },
@@ -665,6 +734,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "apply-optimization"
     },
@@ -680,6 +751,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "apply-vectorization"
     },
@@ -695,6 +768,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "knowledge-meta",
       "requires": [],
       "frontmatter_name": "arm-instructions-query"
     },
@@ -710,6 +785,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "arm-spe-analysis"
     },
@@ -725,6 +802,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compiler-toolchain",
       "requires": [],
       "frontmatter_name": "arm64-gcc-pgo-tuning"
     },
@@ -739,6 +818,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-admission"
     },
@@ -753,6 +834,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-config"
     },
@@ -767,6 +850,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-troubleshooting"
     },
@@ -781,6 +866,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-verification"
     },
@@ -795,6 +882,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-workflow"
     },
@@ -810,6 +899,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-profiling-analysis",
@@ -828,6 +918,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "asm-optimization"
     },
@@ -843,6 +935,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "batch-drive-optimize-pipeline"
     },
@@ -857,6 +951,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-codeclash-protocol"
     },
@@ -871,6 +967,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-cpu-efficiency-variance"
     },
@@ -885,6 +983,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-gaia-protocol"
     },
@@ -899,6 +999,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-genartist-protocol"
     },
@@ -914,6 +1016,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-golden-volume-replay"
     },
@@ -929,6 +1033,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-multirunner-topology"
     },
@@ -943,6 +1049,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-paperqa-protocol"
     },
@@ -958,6 +1066,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-phase-isolation"
     },
@@ -972,6 +1082,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-pinchbench-protocol"
     },
@@ -987,6 +1099,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-seed-stability"
     },
@@ -1002,6 +1116,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-statistical-design"
     },
@@ -1016,6 +1132,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-swebench-protocol"
     },
@@ -1030,6 +1148,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-terminalbench-protocol"
     },
@@ -1044,6 +1164,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-toolbench-protocol"
     },
@@ -1058,6 +1180,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-univa-protocol"
     },
@@ -1073,6 +1197,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "benchmark-visualization"
     },
@@ -1087,6 +1213,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-vitabench-protocol"
     },
@@ -1101,6 +1229,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-wait-variance"
     },
@@ -1115,6 +1245,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "benchmark-webarena-protocol"
     },
@@ -1129,6 +1261,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "benchmark-workload-variance"
     },
@@ -1144,6 +1278,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "binary-compile-forensics"
     },
@@ -1159,6 +1295,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "os-system-tuning",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -1177,6 +1314,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "blocking-to-async-dispatch"
     },
@@ -1192,6 +1331,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "bolt-decode-offload"
     },
@@ -1207,6 +1348,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "branch-elimination"
     },
@@ -1222,6 +1365,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "brgemm-optimization"
     },
@@ -1237,6 +1382,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -1254,6 +1400,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-ansible-deployment"
     },
@@ -1268,6 +1416,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-block-expansion"
     },
@@ -1282,6 +1432,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-block-storage-deployment"
     },
@@ -1296,6 +1448,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-build"
     },
@@ -1310,6 +1464,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-file-expansion"
     },
@@ -1324,6 +1480,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-file-storage-deployment"
     },
@@ -1338,6 +1496,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-install"
     },
@@ -1352,6 +1512,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-object-expansion"
     },
@@ -1366,6 +1528,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-object-storage-deployment"
     },
@@ -1381,6 +1545,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "database-storage",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -1398,6 +1563,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "ceph-parameter-tuning"
     },
@@ -1412,6 +1579,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "clickhouse-deployment-benchmark"
     },
@@ -1427,6 +1596,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "codegen-hw-capability-guard"
     },
@@ -1442,6 +1613,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "codegen-interface-threading"
     },
@@ -1457,6 +1630,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "codegen-openmp-integration"
     },
@@ -1472,6 +1647,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "codegen-semantic-path-split"
     },
@@ -1487,6 +1664,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -1505,6 +1683,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -1523,6 +1702,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -1541,6 +1721,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -1559,6 +1740,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compiler-toolchain",
       "requires": [],
       "frontmatter_name": "compiler-flag-tuning"
     },
@@ -1574,6 +1757,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "compiler-toolchain",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -1592,6 +1776,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -1610,6 +1795,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "os-system-tuning",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -1628,6 +1814,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "cpu-model-whitelist-gap"
     },
@@ -1643,6 +1831,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "cross-arch-regression-audit"
     },
@@ -1658,6 +1848,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "cross-cpu-generation-diff"
     },
@@ -1673,6 +1865,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "cross-thread-completion-handoff"
     },
@@ -1688,6 +1882,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "cross-version-patch-porter"
     },
@@ -1703,6 +1899,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-agent-preconnect"
     },
@@ -1718,6 +1916,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-async-spec-write"
     },
@@ -1732,6 +1932,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-preflight"
     },
@@ -1746,6 +1948,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-prepare"
     },
@@ -1760,6 +1964,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-protocol"
     },
@@ -1774,6 +1980,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-clone-bench"
     },
@@ -1789,6 +1997,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-create-optimize"
     },
@@ -1803,6 +2013,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-density-bench"
     },
@@ -1817,6 +2029,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment"
     },
@@ -1831,6 +2045,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment-preflight"
     },
@@ -1845,6 +2061,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment-verify"
     },
@@ -1859,6 +2077,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-dirty-page-bench"
     },
@@ -1874,6 +2094,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-guest-rpc-overlap"
     },
@@ -1888,6 +2110,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-lifecycle-bench"
     },
@@ -1903,6 +2127,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-master-create-path"
     },
@@ -1918,6 +2144,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-monitor-connection-reuse"
     },
@@ -1933,6 +2161,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-origin-fsync-group-commit"
     },
@@ -1947,6 +2177,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-pause-resume-bench"
     },
@@ -1962,6 +2194,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-replica-metadata-ttl"
     },
@@ -1977,6 +2211,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-replica-query-singleflight"
     },
@@ -1992,6 +2228,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-restore-runtime-reuse"
     },
@@ -2007,6 +2245,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-restore-source-negative-cache"
     },
@@ -2021,6 +2261,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-rollback-bench"
     },
@@ -2036,6 +2278,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-origin-lookup"
     },
@@ -2051,6 +2295,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-refill-budget"
     },
@@ -2066,6 +2312,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-shadow-pool"
     },
@@ -2080,6 +2328,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-single-node-install"
     },
@@ -2094,6 +2344,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-bench"
     },
@@ -2109,6 +2361,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-binding-read"
     },
@@ -2123,6 +2377,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-create-bench"
     },
@@ -2138,6 +2394,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-spec-final-encoding"
     },
@@ -2153,6 +2411,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-template-cache-encoding"
     },
@@ -2167,6 +2427,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "cubesandbox-template-create-bench"
     },
@@ -2182,6 +2444,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "database-storage",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -2200,6 +2463,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "decide-optimization"
     },
@@ -2215,6 +2480,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "decompose-tasks"
     },
@@ -2230,6 +2497,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "diskann-benchmark-baseline"
     },
@@ -2245,6 +2514,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "diskann-optimize"
     },
@@ -2260,6 +2531,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "diskann-source-analysis"
     },
@@ -2274,6 +2547,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "doris-deployment-benchmark"
     },
@@ -2289,6 +2564,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "dpdk-optimization"
     },
@@ -2304,6 +2581,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "drive-claude-optimize-pipeline"
     },
@@ -2319,6 +2598,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "evolve-skill"
     },
@@ -2334,6 +2615,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-algorithm-optimization"
     },
@@ -2349,6 +2632,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-benchmark-baseline"
     },
@@ -2364,6 +2649,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-build"
     },
@@ -2379,6 +2666,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-early-exit"
     },
@@ -2394,6 +2683,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-hnsw-optimization"
     },
@@ -2409,6 +2700,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-ivfpq-optimization"
     },
@@ -2424,6 +2717,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-ivfpqfs-optimization"
     },
@@ -2439,6 +2734,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-lut-layout"
     },
@@ -2454,6 +2751,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-memory-latency"
     },
@@ -2469,6 +2768,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-optimization-selection"
     },
@@ -2484,6 +2785,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-optimize"
     },
@@ -2499,6 +2802,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-perf-profile"
     },
@@ -2514,6 +2819,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-pq-accumulate-kernel"
     },
@@ -2529,6 +2836,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-pq-group-scan"
     },
@@ -2544,6 +2853,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-rabitq-optimization"
     },
@@ -2559,6 +2870,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-scan-loop-overhead"
     },
@@ -2574,6 +2887,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-simd-layer-port"
     },
@@ -2589,6 +2904,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-simd-optimization"
     },
@@ -2604,6 +2921,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-source-analysis"
     },
@@ -2619,6 +2938,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-sra-test"
     },
@@ -2634,6 +2955,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "faiss-turboquant-optimization"
     },
@@ -2649,6 +2972,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "fix-code"
     },
@@ -2664,6 +2989,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "flamegraph-libopt"
     },
@@ -2679,6 +3006,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "flamegraph-parsing"
     },
@@ -2693,6 +3022,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-native-bench-protocol"
     },
@@ -2708,6 +3039,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-native-jni-transport-tax"
     },
@@ -2723,6 +3056,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-native-stateful-operator-tuning"
     },
@@ -2737,6 +3072,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-nexmark-bench"
     },
@@ -2751,6 +3088,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-build-env-prepare"
     },
@@ -2765,6 +3104,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-build-tools-check"
     },
@@ -2779,6 +3120,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-cluster-check"
     },
@@ -2793,6 +3136,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-cluster-switch"
     },
@@ -2807,6 +3152,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-cpp-deps-check"
     },
@@ -2821,6 +3168,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-e2e-verify"
     },
@@ -2835,6 +3184,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-env-check"
     },
@@ -2849,6 +3200,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-flink-dist-check"
     },
@@ -2863,6 +3216,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-jdk-check"
     },
@@ -2877,6 +3232,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-lib-state-check"
     },
@@ -2891,6 +3248,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-agg"
     },
@@ -2905,6 +3264,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-check"
     },
@@ -2919,6 +3280,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-expr"
     },
@@ -2933,6 +3296,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-join"
     },
@@ -2947,6 +3312,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-rank"
     },
@@ -2961,6 +3328,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-performance-verify"
     },
@@ -2975,6 +3344,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-quick-verify"
     },
@@ -2989,6 +3360,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-runtime-install"
     },
@@ -3003,6 +3376,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-setup"
     },
@@ -3017,6 +3392,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-source-repos-check"
     },
@@ -3031,6 +3408,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-stack-build"
     },
@@ -3045,6 +3424,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "flink-velox-toolchain-check"
     },
@@ -3060,6 +3441,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "concurrency-runtime",
       "requires": [],
       "frontmatter_name": "folly-future-optimization"
     },
@@ -3075,6 +3458,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compression-codec",
       "requires": [],
       "frontmatter_name": "fp8-lossless-compression-selection"
     },
@@ -3090,6 +3475,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "gather-context"
     },
@@ -3105,6 +3492,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compiler-toolchain",
       "requires": [],
       "frontmatter_name": "gcov-coverage-analysis"
     },
@@ -3120,6 +3509,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "gemm-abi-std-testing"
     },
@@ -3135,6 +3526,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -3153,6 +3545,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "generic-timer-optimization"
     },
@@ -3168,6 +3562,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "git-track-changes"
     },
@@ -3182,6 +3578,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "go-cacheline-optimization"
     },
@@ -3197,6 +3595,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "go-gc-bottleneck-diagnosis"
     },
@@ -3212,6 +3612,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "go-pprof-analysis"
     },
@@ -3227,6 +3629,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "go-protobuf-fixed-slice-bulk-copy"
     },
@@ -3241,6 +3645,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "go-runtime-patch-build"
     },
@@ -3255,6 +3661,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "go-runtime-tuning"
     },
@@ -3269,6 +3677,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "go-syncpool-optimization"
     },
@@ -3284,6 +3694,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "graph-server-flamegraph"
     },
@@ -3299,6 +3711,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "graph-store-readpath-patch"
     },
@@ -3314,6 +3728,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "tools",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -3332,6 +3747,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "hashmap-optimization"
     },
@@ -3347,6 +3764,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "hot-library-version-gap"
     },
@@ -3362,6 +3781,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "hot-path-overhead-elimination"
     },
@@ -3377,6 +3798,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "incremental-e2e-validation"
     },
@@ -3392,6 +3815,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -3410,6 +3834,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -3428,6 +3853,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "interactive-optimizer"
     },
@@ -3443,6 +3870,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "interface-microbench-suite"
     },
@@ -3458,6 +3887,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "os-system-tuning",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -3475,6 +3905,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "kafka-deployment-benchmark"
     },
@@ -3490,6 +3922,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "kernel-business-performance-validation"
     },
@@ -3505,6 +3939,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kernel-paired-benchmark"
     },
@@ -3519,6 +3955,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "kitex-allocation-hotspot-tuning"
     },
@@ -3533,6 +3971,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "kitex-hot-path-analysis"
     },
@@ -3547,6 +3987,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "kitex-profiling"
     },
@@ -3561,6 +4003,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "kitex-thrift-codec-selection"
     },
@@ -3575,6 +4019,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "kitex-transport-protocol-selection"
     },
@@ -3589,6 +4035,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "kitex-transport-tuning"
     },
@@ -3603,6 +4051,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "kitex-troubleshooting"
     },
@@ -3617,6 +4067,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "kitex-version-upgrade-audit"
     },
@@ -3631,6 +4083,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kml-fft-tuning"
     },
@@ -3641,6 +4095,8 @@
       "platforms": [
         "codex"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kpbot-4plus1-architecture"
     },
@@ -3651,6 +4107,8 @@
       "platforms": [
         "codex"
       ],
+      "type": "tool",
+      "domain": "knowledge-meta",
       "requires": [],
       "frontmatter_name": "kpbot-ai-host-insight"
     },
@@ -3665,6 +4123,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "kpbot-app-tuner"
     },
@@ -3675,6 +4135,8 @@
       "platforms": [
         "codex"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kpbot-cannlab-webide"
     },
@@ -3690,6 +4152,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "kpbot-code-optimizer"
     },
@@ -3705,6 +4169,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "kpbot-code-optimizer-workflow"
     },
@@ -3720,6 +4186,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "kpbot-eat-task-prepare"
     },
@@ -3730,6 +4198,8 @@
       "platforms": [
         "codex"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kpbot-excalidraw-diagrams"
     },
@@ -3745,6 +4215,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compression-codec",
       "requires": [],
       "frontmatter_name": "kpbot-isa-l-crc32-optimization"
     },
@@ -3760,6 +4232,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compression-codec",
       "requires": [],
       "frontmatter_name": "kpbot-isa-l-gzip-inflate-optimization"
     },
@@ -3770,6 +4244,8 @@
       "platforms": [
         "codex"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kpbot-milestone-gantt"
     },
@@ -3785,6 +4261,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kpbot-pr-maintainer"
     },
@@ -3799,6 +4277,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kpbot-profiling-advisor"
     },
@@ -3813,6 +4293,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kpbot-ray-data-performance-analysis"
     },
@@ -3827,6 +4309,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kpbot-ray-imagenet-setup"
     },
@@ -3840,6 +4324,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kpbot-skill-quality-review"
     },
@@ -3854,6 +4340,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "knowledge-meta",
       "requires": [],
       "frontmatter_name": "kpbot-training-inference-host-insights"
     },
@@ -3868,6 +4356,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "kptools-agentenv-tuning"
     },
@@ -3882,6 +4372,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-arthas"
     },
@@ -3896,6 +4388,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "os-system-tuning",
       "requires": [],
       "frontmatter_name": "kptools-ascend-hccn"
     },
@@ -3910,6 +4404,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-ascend-pd-env"
     },
@@ -3924,6 +4420,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling"
     },
@@ -3938,6 +4436,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-aicpu-bottleneck"
     },
@@ -3952,6 +4452,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-analysis"
     },
@@ -3966,6 +4468,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-analysis-nostack"
     },
@@ -3980,6 +4484,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-blank-free"
     },
@@ -3994,6 +4500,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-comm-bottleneck"
     },
@@ -4008,6 +4516,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare"
     },
@@ -4022,6 +4532,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-bubble"
     },
@@ -4036,6 +4548,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-dequeue"
     },
@@ -4050,6 +4564,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-enqueue"
     },
@@ -4064,6 +4580,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-free"
     },
@@ -4078,6 +4596,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-fusion"
     },
@@ -4092,6 +4612,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-h2d-d2h"
     },
@@ -4106,6 +4628,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-hub"
     },
@@ -4120,6 +4644,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-opstats"
     },
@@ -4134,6 +4660,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-stack"
     },
@@ -4148,6 +4676,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-steps"
     },
@@ -4162,6 +4692,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-dispatch-bottleneck"
     },
@@ -4176,6 +4708,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-breakdown"
     },
@@ -4190,6 +4724,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-classify"
     },
@@ -4204,6 +4740,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-function-behavior"
     },
@@ -4218,6 +4756,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-host-stack"
     },
@@ -4232,6 +4772,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-next-op"
     },
@@ -4246,6 +4788,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-prev-op"
     },
@@ -4260,6 +4804,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-window-stats"
     },
@@ -4274,6 +4820,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-windows"
     },
@@ -4288,6 +4836,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-h2d-bottleneck"
     },
@@ -4302,6 +4852,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-host-dispatch"
     },
@@ -4316,6 +4868,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-prefill-decode"
     },
@@ -4330,6 +4884,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-step-split"
     },
@@ -4344,6 +4900,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-stream"
     },
@@ -4358,6 +4916,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-timeline-align"
     },
@@ -4372,6 +4932,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-smi"
     },
@@ -4386,6 +4948,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-bios-collector"
     },
@@ -4400,6 +4964,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-cannlab-env"
     },
@@ -4414,6 +4980,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "kptools-clickhouse-benchmark"
     },
@@ -4428,6 +4996,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "kptools-clickhouse-environment-check"
     },
@@ -4442,6 +5012,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-cpuoffload-analyzer"
     },
@@ -4456,6 +5028,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-cpuoffload-collector"
     },
@@ -4470,6 +5044,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-devkit"
     },
@@ -4484,6 +5060,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "kptools-doris-benchmark"
     },
@@ -4498,6 +5076,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "kptools-doris-environment-check"
     },
@@ -4512,6 +5092,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "os-system-tuning",
       "requires": [],
       "frontmatter_name": "kptools-dpdk-tuning"
     },
@@ -4526,6 +5108,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-dplb-optimization"
     },
@@ -4540,6 +5124,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-dplb-optimization-install"
     },
@@ -4554,6 +5140,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-dplb-profiler"
     },
@@ -4568,6 +5156,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "kptools-dplb-report"
     },
@@ -4582,6 +5172,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-biolatency"
     },
@@ -4596,6 +5188,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-execsnoop"
     },
@@ -4610,6 +5204,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-funclatency"
     },
@@ -4624,6 +5220,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-memleak"
     },
@@ -4638,6 +5236,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-offcpu"
     },
@@ -4652,6 +5252,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-opensnoop"
     },
@@ -4666,6 +5268,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-runqlat"
     },
@@ -4680,6 +5284,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-syscount"
     },
@@ -4694,6 +5300,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-tcplatecy"
     },
@@ -4708,6 +5316,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-env-collect"
     },
@@ -4722,6 +5332,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-jvmjit"
     },
@@ -4736,6 +5348,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "kptools-kafka-benchmark"
     },
@@ -4750,6 +5364,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "kptools-kafka-environment-check"
     },
@@ -4765,6 +5381,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "agentic-infra",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -4782,6 +5399,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-kperf-topdown-capture"
     },
@@ -4796,6 +5415,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-kvc-bench-matrix"
     },
@@ -4810,6 +5431,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-kvc-concurrency-analyzer"
     },
@@ -4824,6 +5447,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-kvc-crosscheck-analyzer"
     },
@@ -4838,6 +5463,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-kvc-engine-log-collect"
     },
@@ -4852,6 +5479,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-kvc-packet-size-analyzer"
     },
@@ -4866,6 +5495,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-kvc-rate-profile-analyzer"
     },
@@ -4880,6 +5511,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-kvc-report-builder"
     },
@@ -4894,6 +5527,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-kvc-roce-counter-poll"
     },
@@ -4908,6 +5543,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-kvc-structure-analyzer"
     },
@@ -4923,7 +5560,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "profiling-observability",
+      "domain": "tools",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -4941,6 +5578,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-mooncake-instrumentation"
     },
@@ -4955,6 +5594,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-mooncake-log-trace"
     },
@@ -4969,6 +5610,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-network-collector"
     },
@@ -4983,6 +5626,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-nmon"
     },
@@ -4997,6 +5642,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-node-profiler"
     },
@@ -5030,6 +5677,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "os-system-tuning",
       "requires": [],
       "frontmatter_name": "kptools-openeuler-agentenv"
     },
@@ -5044,6 +5693,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "os-system-tuning",
       "requires": [],
       "frontmatter_name": "kptools-openeuler-swegym-image-rebuilding"
     },
@@ -5058,6 +5709,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-os-collector"
     },
@@ -5072,6 +5725,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-perf-collect"
     },
@@ -5086,6 +5741,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-perf-report"
     },
@@ -5100,6 +5757,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-proc-collector"
     },
@@ -5114,6 +5773,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-prompt-capture"
     },
@@ -5128,6 +5789,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-py-spy"
     },
@@ -5142,6 +5805,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-pypto-deploy"
     },
@@ -5156,6 +5821,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-pypto-monitor"
     },
@@ -5170,6 +5837,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-pypto-monitor-viz"
     },
@@ -5184,6 +5853,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-pypto-sim-deploy"
     },
@@ -5198,6 +5869,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "kptools-ray-data-benchmark"
     },
@@ -5212,6 +5885,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-ray-data-environment-check"
     },
@@ -5226,6 +5901,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "kptools-ray-imagenet-benchmark"
     },
@@ -5240,6 +5917,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-ray-imagenet-environment-check"
     },
@@ -5254,6 +5933,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-shell-format-quality-checker"
     },
@@ -5268,6 +5949,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-thread-affinity-analyzer"
     },
@@ -5282,6 +5965,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "kptools-thread-affinity-collector"
     },
@@ -5296,6 +5981,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-torchtitan-deploy"
     },
@@ -5310,6 +5997,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-check"
     },
@@ -5324,6 +6013,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-analysis"
     },
@@ -5338,6 +6029,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-collector"
     },
@@ -5352,6 +6045,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-trace"
     },
@@ -5366,6 +6061,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-optimization"
     },
@@ -5380,6 +6077,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-optimization-verify"
     },
@@ -5394,6 +6093,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-report"
     },
@@ -5408,6 +6109,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-train-mem-affinity"
     },
@@ -5422,6 +6125,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ascend-ttft-instrumentation"
     },
@@ -5436,6 +6141,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-vllm-kernel-analysis"
     },
@@ -5450,6 +6157,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-cann"
     },
@@ -5464,6 +6173,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-env-src"
     },
@@ -5478,6 +6189,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-pyvenv"
     },
@@ -5492,6 +6205,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-vllm-src-analysis"
     },
@@ -5506,6 +6221,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-vllm-step-insn-mix"
     },
@@ -5520,6 +6237,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-vllm-thread-hotspots"
     },
@@ -5534,6 +6253,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft"
     },
@@ -5548,6 +6269,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-collect"
     },
@@ -5562,6 +6285,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-instrumentation"
     },
@@ -5576,6 +6301,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-report"
     },
@@ -5590,6 +6317,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-workflow"
     },
@@ -5600,6 +6329,8 @@
       "platforms": [
         "opencode"
       ],
+      "type": "tool",
+      "domain": "knowledge-meta",
       "requires": [],
       "frontmatter_name": "kunpeng-knowledge"
     },
@@ -5615,6 +6346,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "kunpeng-llama-cpp-tuning"
     },
@@ -5630,6 +6363,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "knowledge-meta",
       "requires": [],
       "frontmatter_name": "kunpeng-microarch"
     },
@@ -5645,6 +6380,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "knowledge-meta",
       "requires": [],
       "frontmatter_name": "kunpeng-pmu-event-remap"
     },
@@ -5659,6 +6396,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "kunpeng-precision-optimization"
     },
@@ -5673,6 +6412,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "kv-service-architecture"
     },
@@ -5687,6 +6428,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "kv-service-build-deployment"
     },
@@ -5701,6 +6444,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "kv-service-hotspot-analysis"
     },
@@ -5715,6 +6460,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "kv-service-performance-optimization"
     },
@@ -5729,6 +6476,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "kv-service-test-verification"
     },
@@ -5744,6 +6493,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "lance-bp-neon-optimize"
     },
@@ -5759,6 +6510,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "lance-rle-sve-optimize"
     },
@@ -5774,6 +6527,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "concurrency-runtime",
       "requires": [],
       "frontmatter_name": "libco-aarch64-context-switch"
     },
@@ -5789,6 +6544,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "concurrency-runtime",
       "requires": [],
       "frontmatter_name": "libco-schedule-tier-optimization"
     },
@@ -5805,6 +6562,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "concurrency-runtime",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-stack-copy-optimization",
@@ -5824,6 +6582,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "concurrency-runtime",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-stack-copy-optimization",
@@ -5843,6 +6602,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "concurrency-runtime",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-schedule-tier-optimization",
@@ -5861,6 +6621,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "concurrency-runtime",
       "requires": [],
       "frontmatter_name": "libco-stack-copy-optimization"
     },
@@ -5877,6 +6639,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "concurrency-runtime",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-stack-copy-optimization",
@@ -5896,6 +6659,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "concurrency-runtime",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-stack-copy-optimization",
@@ -5915,6 +6679,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "concurrency-runtime",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-schedule-tier-optimization",
@@ -5933,6 +6698,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "link-mode-layout-sensitivity"
     },
@@ -5948,6 +6715,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "llm-cache-canonicalization"
     },
@@ -5963,6 +6732,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "llm-call-replay-cache"
     },
@@ -5978,6 +6749,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "llvm-mca-analysis"
     },
@@ -5993,6 +6766,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "llvm-mca-visualize"
     },
@@ -6008,6 +6783,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "locomo-benchmark-replay"
     },
@@ -6023,6 +6800,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "loop-unrolling"
     },
@@ -6037,6 +6816,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "lustre-deployment"
     },
@@ -6052,6 +6833,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compression-codec",
       "requires": [],
       "frontmatter_name": "lz4-hash-candidate-optimization"
     },
@@ -6066,6 +6849,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mariadb-architecture"
     },
@@ -6080,6 +6865,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mariadb-build-deployment"
     },
@@ -6094,6 +6881,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mariadb-hotspot-analysis"
     },
@@ -6108,6 +6897,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mariadb-performance-optimization"
     },
@@ -6122,6 +6913,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mariadb-test-verification"
     },
@@ -6137,6 +6930,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "mem0-flatidx-scalar-index"
     },
@@ -6152,6 +6947,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agent-memory",
       "requires": [],
       "frontmatter_name": "mem0-schema-aware-seed-insert"
     },
@@ -6167,6 +6964,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "memory-access-optimization"
     },
@@ -6180,6 +6979,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "knowledge-meta",
       "requires": [],
       "frontmatter_name": "memoryhub"
     },
@@ -6194,6 +6995,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "microservice-ab-testing"
     },
@@ -6209,6 +7012,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "milvus-go-alloc-reduction"
     },
@@ -6224,6 +7029,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "milvus-offline-build-packaging"
     },
@@ -6239,6 +7046,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "milvus-sve-hnsw-kernel"
     },
@@ -6253,6 +7062,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "model-precision-analysis"
     },
@@ -6268,6 +7079,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "multimedia-code-optimizer"
     },
@@ -6282,6 +7095,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-app-config-optimization"
     },
@@ -6296,6 +7111,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-architecture"
     },
@@ -6310,6 +7127,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-build-deployment"
     },
@@ -6324,6 +7143,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-container-deployment"
     },
@@ -6338,6 +7159,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-hotspot-analysis"
     },
@@ -6352,6 +7175,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-os-optimization"
     },
@@ -6366,6 +7191,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-performance-optimization"
     },
@@ -6380,6 +7207,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-source-optimization"
     },
@@ -6394,6 +7223,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-test-verification"
     },
@@ -6408,6 +7239,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "mysql-vm-deployment"
     },
@@ -6422,6 +7255,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "nebula-architecture"
     },
@@ -6436,6 +7271,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "nebula-build-deployment"
     },
@@ -6450,6 +7287,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "nebula-hotspot-analysis"
     },
@@ -6464,6 +7303,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "nebula-performance-optimization"
     },
@@ -6478,6 +7319,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "nebula-test-verification"
     },
@@ -6493,6 +7336,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "os-system-tuning",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -6510,6 +7354,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "nginx-baseline-setup"
     },
@@ -6524,6 +7370,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "nginx-bottleneck-analysis"
     },
@@ -6538,6 +7386,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "nginx-conf-tuning"
     },
@@ -6552,6 +7402,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "nginx-env-tuning"
     },
@@ -6566,6 +7418,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "nginx-kunpeng-tuning"
     },
@@ -6580,6 +7434,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "oceanbase-architecture"
     },
@@ -6594,6 +7450,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "oceanbase-build-deployment"
     },
@@ -6608,6 +7466,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "oceanbase-hotspot-analysis"
     },
@@ -6622,6 +7482,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "oceanbase-performance-optimization"
     },
@@ -6636,6 +7498,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "oceanbase-test-verification"
     },
@@ -6650,6 +7514,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "openviking-deploy"
     },
@@ -6665,6 +7531,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "openviking-sve-optimization"
     },
@@ -6679,6 +7547,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "knowledge-meta",
       "requires": [],
       "frontmatter_name": "openwiki-sync"
     },
@@ -6694,6 +7564,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compression-codec",
       "requires": [],
       "frontmatter_name": "openzl-bench-protocol"
     },
@@ -6709,6 +7581,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compression-codec",
       "requires": [],
       "frontmatter_name": "openzl-compression-tuning"
     },
@@ -6724,6 +7598,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "operation-fusion"
     },
@@ -6739,6 +7615,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "operator-cache-prepack"
     },
@@ -6754,6 +7632,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "operator-stage-profiling"
     },
@@ -6769,6 +7649,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-acceptance-gate"
     },
@@ -6784,6 +7666,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-anti-fake-speedup"
     },
@@ -6799,6 +7683,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-bottleneck-migration"
     },
@@ -6814,6 +7700,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-bottleneck-mining"
     },
@@ -6829,6 +7717,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-candidate-falsification"
     },
@@ -6844,6 +7734,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-clean-attribution"
     },
@@ -6859,6 +7751,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-experiment-spec"
     },
@@ -6874,6 +7768,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-instruction-attribution"
     },
@@ -6889,6 +7785,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-measurement-infra"
     },
@@ -6904,6 +7802,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-minimal-implementation"
     },
@@ -6919,6 +7819,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-onboarding-and-baseline"
     },
@@ -6934,6 +7836,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-quantify-and-decide"
     },
@@ -6949,6 +7853,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "opt-traceability-and-reverify"
     },
@@ -6964,6 +7870,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "ort-build-test"
     },
@@ -6979,6 +7887,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "ort-kdnn-attention-opt"
     },
@@ -6994,6 +7904,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "os-system-tuning",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -7012,6 +7923,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "workflows",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -7030,6 +7942,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "parallel-accumulator"
     },
@@ -7045,6 +7959,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "parallel-unique-pytorch"
     },
@@ -7060,6 +7976,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "parse-intent"
     },
@@ -7075,6 +7993,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "perf-attach-window-isolation"
     },
@@ -7090,6 +8010,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "perf-optimization-report"
     },
@@ -7105,6 +8027,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "workflows",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -7122,6 +8045,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pggraph-architecture"
     },
@@ -7136,6 +8061,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pggraph-build-deployment"
     },
@@ -7150,6 +8077,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pggraph-hotspot-analysis"
     },
@@ -7164,6 +8093,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pggraph-performance-optimization"
     },
@@ -7178,6 +8109,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pggraph-test-verification"
     },
@@ -7192,6 +8125,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pgsql-architecture"
     },
@@ -7206,6 +8141,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pgsql-build-deployment"
     },
@@ -7220,6 +8157,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pgsql-hotspot-analysis"
     },
@@ -7234,6 +8173,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pgsql-performance-optimization"
     },
@@ -7248,6 +8189,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "pgsql-test-verification"
     },
@@ -7262,6 +8205,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "pgvector-deploy"
     },
@@ -7277,6 +8222,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "pgvector-optimize"
     },
@@ -7292,6 +8239,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "precision-transform"
     },
@@ -7307,6 +8256,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "prefetch-optimization"
     },
@@ -7322,6 +8273,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -7340,6 +8292,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "prepare-project"
     },
@@ -7355,6 +8309,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "protobuf-optimization"
     },
@@ -7370,6 +8326,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "pytorch-compile-analysis"
     },
@@ -7385,6 +8343,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "pytorch-kdnn-compile"
     },
@@ -7400,6 +8360,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "pytorch-kdnn-dispatch"
     },
@@ -7415,6 +8377,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "pytorch-operator-accuracy"
     },
@@ -7429,6 +8393,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "redis-deploy"
     },
@@ -7443,6 +8409,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "redis-optimize"
     },
@@ -7458,6 +8426,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "register-pressure-analysis"
     },
@@ -7473,6 +8443,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "remote-runner"
     },
@@ -7487,6 +8459,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-analysis-arch"
     },
@@ -7501,6 +8475,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-analysis-class"
     },
@@ -7515,6 +8491,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-analysis-dataflow"
     },
@@ -7529,6 +8507,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-analysis-process"
     },
@@ -7543,6 +8523,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-analysis-sequence"
     },
@@ -7557,6 +8539,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-analysis-tree"
     },
@@ -7571,6 +8555,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-view-engine"
     },
@@ -7585,6 +8571,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-view-render"
     },
@@ -7599,6 +8587,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-view-skills"
     },
@@ -7613,6 +8603,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "repo-view-verify"
     },
@@ -7627,6 +8619,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-bottleneck-analysis"
     },
@@ -7641,6 +8635,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-crc-optimization"
     },
@@ -7655,6 +8651,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-deploy-baseline"
     },
@@ -7669,6 +8667,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-perf-diagnostics"
     },
@@ -7683,6 +8683,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-tcmalloc-optimization"
     },
@@ -7697,6 +8699,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-test-baseline"
     },
@@ -7711,6 +8715,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "rocksdb-workflow-baseline"
     },
@@ -7726,6 +8732,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "rpc-request-batching"
     },
@@ -7741,6 +8749,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compiler-toolchain",
       "requires": [],
       "frontmatter_name": "rust-compiler-tuning"
     },
@@ -7755,6 +8765,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "sandbox-bench-flame"
     },
@@ -7769,6 +8781,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "sandbox-bench-topdown"
     },
@@ -7783,6 +8797,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "sandbox-dirty-page-timeline-profile"
     },
@@ -7797,6 +8813,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "sandbox-profile-evidence-collect"
     },
@@ -7811,6 +8829,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "sandbox-profile-report"
     },
@@ -7825,6 +8845,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "sandbox-rollback-timeline-profile"
     },
@@ -7839,6 +8861,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "sandbox-stage-latency-analyze"
     },
@@ -7853,6 +8877,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "sandbox-timeline-profile"
     },
@@ -7867,6 +8893,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "agentic-infra",
       "requires": [],
       "frontmatter_name": "sandbox-timeline-svg-render"
     },
@@ -7882,6 +8910,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "scalar-vector-hybrid"
     },
@@ -7897,6 +8927,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "simdjson-optimization"
     },
@@ -7912,6 +8944,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "sme-small-m-fused-read"
     },
@@ -7927,6 +8961,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -7944,6 +8979,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "microservice",
       "requires": [],
       "frontmatter_name": "sonic-go-pool-optimization"
     },
@@ -7959,6 +8996,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "source-transform-autovec"
     },
@@ -7974,6 +9013,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "spe-event-aggregation"
     },
@@ -7989,6 +9030,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "special-case-optimization"
     },
@@ -8004,6 +9047,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-hash-join-fast-path"
     },
@@ -8019,6 +9064,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-join-string-materialization"
     },
@@ -8034,6 +9081,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-q51-cumulative-window"
     },
@@ -8049,6 +9098,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-q51-daily-preaggregation"
     },
@@ -8064,6 +9115,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-q51-final-topn"
     },
@@ -8079,6 +9132,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-q51-full-outer-alignment"
     },
@@ -8094,6 +9149,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-q72-bloom-partition-binding"
     },
@@ -8109,6 +9166,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-q72-join-filter-bitmask"
     },
@@ -8124,6 +9183,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-q72-join-quantity-pruning"
     },
@@ -8139,6 +9200,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-q72-parquet-split-pruning"
     },
@@ -8154,6 +9217,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-rollup-reuse"
     },
@@ -8169,6 +9234,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-runtime-filter-pushdown"
     },
@@ -8184,6 +9251,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-shuffle-fixed-width-copy"
     },
@@ -8199,6 +9268,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-shuffle-string-codec"
     },
@@ -8214,6 +9285,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sql-shuffle-string-reconstruction"
     },
@@ -8229,6 +9302,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sra-dag-tuning"
     },
@@ -8244,6 +9319,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "bigdata-stream",
       "requires": [],
       "frontmatter_name": "sra-scenario-analysis"
     },
@@ -8259,6 +9336,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "benchmark-methodology",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -8277,6 +9355,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -8295,6 +9374,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "benchmark-methodology",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -8313,6 +9393,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "temporal-hydration-offload"
     },
@@ -8328,6 +9410,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "tf-benchmark"
     },
@@ -8343,6 +9427,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "tf-env-verify"
     },
@@ -8358,6 +9444,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "tf-graph-optimize"
     },
@@ -8373,6 +9461,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "tf-inference-opt"
     },
@@ -8388,6 +9478,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "tf-inference-optimizer"
     },
@@ -8403,6 +9495,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "tf-kernel-optimize"
     },
@@ -8418,6 +9512,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "tf-profile-collector"
     },
@@ -8433,6 +9529,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "tf-result-verify"
     },
@@ -8447,6 +9545,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "topdown-analysis-advisor"
     },
@@ -8461,6 +9561,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "topdown-quality-diagnosis"
     },
@@ -8476,6 +9578,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "benchmark-methodology",
       "requires": [],
       "frontmatter_name": "tuner-degenerate-axis"
     },
@@ -8491,6 +9595,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "compression-codec",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -8509,6 +9614,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "unix-domain-socket-migration"
     },
@@ -8524,6 +9631,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "use-analysis"
     },
@@ -8539,6 +9648,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "simd-codegen",
       "requires": [],
       "frontmatter_name": "utf8-validation-neon"
     },
@@ -8554,6 +9665,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -8572,6 +9684,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "tools",
       "requires": [],
       "frontmatter_name": "variant-build-safety"
     },
@@ -8587,6 +9701,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "vector-db-optimization-migration"
     },
@@ -8602,6 +9718,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "vector-experiment-methodology"
     },
@@ -8617,6 +9735,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "vector-search-optimize"
     },
@@ -8632,6 +9752,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "vector-ut-st-validation"
     },
@@ -8646,6 +9768,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "vectordbbench-deploy"
     },
@@ -8661,6 +9785,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "workflows",
       "requires": [],
       "frontmatter_name": "verify-optimization"
     },
@@ -8676,6 +9802,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -8694,6 +9821,7 @@
         "workbuddy"
       ],
       "type": "tool",
+      "domain": "profiling-observability",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -8711,6 +9839,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "vllm-eplb-analysis"
     },
@@ -8725,6 +9855,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "vllm-eplb-benefit-analysis"
     },
@@ -8739,6 +9871,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "vllm-eplb-deploy-validate"
     },
@@ -8753,6 +9887,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "vllm-eplb-optimization"
     },
@@ -8767,6 +9903,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "vllm-eplb-parameter-analysis"
     },
@@ -8781,6 +9919,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "ai-runtime",
       "requires": [],
       "frontmatter_name": "vllm-fastokens-segment-cache-migration"
     },
@@ -8796,6 +9936,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "vectordb-ann",
       "requires": [],
       "frontmatter_name": "vsag-rabitq-optimization"
     },
@@ -8811,6 +9953,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compression-codec",
       "requires": [],
       "frontmatter_name": "zipnn-bench-protocol"
     },
@@ -8826,6 +9970,8 @@
         "trae",
         "workbuddy"
       ],
+      "type": "tool",
+      "domain": "compression-codec",
       "requires": [],
       "frontmatter_name": "zipnn-compression-optimization"
     }

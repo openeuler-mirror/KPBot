@@ -1,0 +1,6 @@
+id: kunpeng-llama-cpp-tuning
+type: tool
+domain: ai-runtime
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md

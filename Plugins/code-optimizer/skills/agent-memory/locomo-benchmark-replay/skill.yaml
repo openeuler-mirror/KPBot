@@ -1,0 +1,8 @@
+id: locomo-benchmark-replay
+type: tool
+domain: agent-memory
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases

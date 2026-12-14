@@ -1,0 +1,8 @@
+id: faiss-build
+type: tool
+domain: vectordb-ann
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts

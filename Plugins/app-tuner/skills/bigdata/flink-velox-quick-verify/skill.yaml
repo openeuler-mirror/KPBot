@@ -1,0 +1,9 @@
+id: flink-velox-quick-verify
+type: tool
+domain: bigdata-stream
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals

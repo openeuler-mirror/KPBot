@@ -1,5 +1,6 @@
 id: agentenv-chrome-trace
 type: tool
+domain: agentic-infra
 layer: tune
 visibility: internal
 parent: kptools-agentenv-tuning

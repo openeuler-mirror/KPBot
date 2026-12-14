@@ -1,0 +1,6 @@
+id: agent-memory-bench-gate
+type: tool
+domain: agent-memory
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+resources:
+  - SKILL.md
