@@ -4933,7 +4933,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "ai-runtime",
+      "domain": "profiling-observability",
       "requires": [],
       "frontmatter_name": "kptools-ascend-smi"
     },
