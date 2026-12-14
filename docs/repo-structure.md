@@ -102,7 +102,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 ---
 ```
 
-类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。
+类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。部分技能的 frontmatter `metadata` 里留有早期的 `domain` 字段，取值是旧的分组名（如 `relational_database`），与新领域不对应；按硬规则 5 这些历史 `metadata` 原样保留，领域以 `skill.yaml` 为准。
 
 ### 2.3 技能之间的引用：`skill://<id>`
 

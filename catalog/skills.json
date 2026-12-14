@@ -1580,7 +1580,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "bigdata-stream",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "clickhouse-deployment-benchmark"
     },
@@ -2548,7 +2548,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "bigdata-stream",
+      "domain": "database-storage",
       "requires": [],
       "frontmatter_name": "doris-deployment-benchmark"
     },

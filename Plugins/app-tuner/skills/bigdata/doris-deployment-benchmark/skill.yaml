@@ -1,6 +1,6 @@
 id: doris-deployment-benchmark
 type: tool
-domain: bigdata-stream
+domain: database-storage
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:
   - SKILL.md
