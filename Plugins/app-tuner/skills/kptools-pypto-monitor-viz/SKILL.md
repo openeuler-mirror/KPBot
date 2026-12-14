@@ -8,7 +8,6 @@ compatibility: python3 >= 3.8 纯 stdlib；PD_DIAG v2 prefill 日志
 metadata:
   skill_type: tool_assisted
   category: serving
-  domain: pypto_serving
   version: "1.0.0"
 ---
 

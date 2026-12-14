@@ -11,7 +11,6 @@ compatibility: Linux x86_64/aarch64；Redfish 需 BMC 可达；dmidecode/cpupowe
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: bios_firmware
   version: "1.0.0"
 ---
 

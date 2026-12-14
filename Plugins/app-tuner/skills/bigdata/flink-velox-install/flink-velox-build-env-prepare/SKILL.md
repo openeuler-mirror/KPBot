@@ -11,7 +11,6 @@ compatibility: Linux openEuler / CentOS 9 / RHEL 9（apply；包名按 openEuler
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: bigdata
   side_effect_free: "false"
   version: "1.0.0"
 ---

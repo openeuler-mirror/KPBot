@@ -15,7 +15,6 @@ compatibility: NebulaGraph 3.8.0；perf/FlameGraph、devkit topdown（如可用�
 metadata:
   skill_type: tool_assisted
   category: diagnosis
-  domain: graph_database
   version: "1.0.0"
 ---
 

@@ -22,7 +22,6 @@ compatibility: >
 metadata:
   skill_type: tool_assisted
   category: diagnostics
-  domain: ttft_log_collection
   activation_mode: active
   version: "0.1.0"
 ---

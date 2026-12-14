@@ -14,7 +14,6 @@ compatibility: Linux (aarch64/x86_64)，Python 3.7+ 标准库；包名按 openEu
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: bigdata
   side_effect_free: "true"
   version: "1.0.0"
 ---

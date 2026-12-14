@@ -14,7 +14,6 @@ compatibility: MySQL 8.0.25/8.0.28；Percona Server 5.7/8.0 部分参数名不�
 metadata:
   skill_type: tool_assisted
   category: tuning
-  domain: relational_database
   version: "1.0.0"
 ---
 

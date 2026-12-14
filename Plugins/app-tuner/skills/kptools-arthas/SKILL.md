@@ -13,7 +13,6 @@ compatibility: Linux x86_64/aarch64, JDK 8-21（JDK 8 自动适配 tools.jar）�
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: java_performance_analysis
   version: "1.1.0"
 ---
 

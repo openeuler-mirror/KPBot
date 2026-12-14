@@ -6,7 +6,6 @@ compatibility: Requires bash, root, openEuler aarch64, numactl, Java 8, Maven, g
 metadata:
   skill_type: benchmark
   category: deployment
-  domain: rocksdb
   activation_mode: active
   side_effect_free: "false"
   version: "1.0.0"

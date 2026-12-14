@@ -16,7 +16,6 @@ compatibility: MariaDB 10.11.16；10.3.x + 鲲鹏 4P / KVM 实测案例；aarch6
 metadata:
   skill_type: tool_assisted
   category: tuning
-  domain: relational_database
   version: "1.0.0"
 ---
 # MariaDB 性能优化（OS / 配置 / 编译 / 源码）

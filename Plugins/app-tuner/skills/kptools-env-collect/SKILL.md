@@ -17,7 +17,6 @@ compatibility: Linux (aarch64/x86_64)；部分模块需 root 或对应采集工�
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: environment_inventory
   version: "1.0.0"
 ---
 

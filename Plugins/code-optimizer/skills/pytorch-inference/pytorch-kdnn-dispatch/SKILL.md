@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 compatibility: Linux CPU / AArch64; PyTorch / LibTorch C++ extension with KDNN backend.
 metadata:
   skill_type: guideline
-  domain: pytorch-inference
 ---
 
 # PyTorch KDNN Dispatcher 接入

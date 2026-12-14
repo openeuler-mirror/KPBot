@@ -13,7 +13,6 @@ compatibility: PostgreSQL 17.5、ARM aarch64 PMU（topdown）实测口径；x86_
 metadata:
   skill_type: analysis
   category: guideline
-  domain: relational_database
   activation_mode: manual
   side_effect_free: "true"
   version: "1.0.0"

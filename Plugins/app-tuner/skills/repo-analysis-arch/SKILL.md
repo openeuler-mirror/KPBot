@@ -10,7 +10,6 @@ compatibility: 本地 git + 代码仓库；Node.js（验证脚本）；Mermaid �
 metadata:
   skill_type: debugging
   category: code_analysis
-  domain: repo_view
   version: "1.0.0"
 ---
 

@@ -79,7 +79,7 @@ class FrontmatterTests(unittest.TestCase):
 
     def test_metadata_fields(self):
         for field in ("skill_type: tool_assisted", "category: tuning",
-                      "domain: distributed_storage", 'version: "1.0.0"'):
+                      "domain: database-storage", 'version: "1.0.0"'):
             self.assertIn(field, self.fm, field)
 
     def test_license_matches_domain_convention(self):

@@ -9,7 +9,6 @@ compatibility: a2a3sim 模拟器或 CPU test executor；PyPTO Serving 环境
 metadata:
   skill_type: deployment
   category: serving
-  domain: pypto_serving
   version: "1.0.0"
 ---
 

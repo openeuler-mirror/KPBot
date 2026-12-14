@@ -13,7 +13,6 @@ compatibility: Linux aarch64/x86_64；openEuler 22.03/24.03、velinux Debian10 �
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: relational_database
   version: "1.0.0"
 ---
 

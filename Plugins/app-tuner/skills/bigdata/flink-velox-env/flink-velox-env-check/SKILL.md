@@ -16,7 +16,6 @@ compatibility: Linux (aarch64/x86_64)，Python 3.7+ 标准库；须 flink-velox-
 metadata:
   skill_type: tool_assisted
   category: verification
-  domain: bigdata
   side_effect_free: "false"
   version: "1.0.0"
 ---

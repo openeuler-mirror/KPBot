@@ -16,7 +16,6 @@ compatibility: Kvrocks 派生 KV 服务（proxy + datanode）源码与二进制�
 metadata:
   skill_type: optimization
   category: optimization
-  domain: kv_service
   version: "1.0.0"
 ---
 # KV 代理服务性能优化

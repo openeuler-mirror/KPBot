@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 compatibility: Linux CPU / AArch64; requires perf for hardware sampling (CSV stage aggregation requires only Python 3 stdlib).
 metadata:
   skill_type: diagnostics
-  domain: pytorch-inference
 ---
 
 # CPU 算子阶段性能归因

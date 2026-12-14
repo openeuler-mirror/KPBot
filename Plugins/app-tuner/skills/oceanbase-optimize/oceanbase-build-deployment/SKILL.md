@@ -18,7 +18,6 @@ compatibility: OceanBase CE 4.3.5 源码树 4.3.5_CE_BP5_HF2；鲲鹏 950/920B/7
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: relational_database
   version: "1.0.0"
 ---
 # OceanBase 编译与部署

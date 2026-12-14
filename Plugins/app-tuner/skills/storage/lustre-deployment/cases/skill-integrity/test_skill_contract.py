@@ -45,7 +45,7 @@ class FrontmatterTests(unittest.TestCase):
         self.assertIn("license: MulanPSL-2.0", self.fm)
         self.assertIn("compatibility:", self.fm)
         for field in ("skill_type: tool_assisted", "category: deployment",
-                      "domain: distributed_storage", 'version: "1.0.0"'):
+                      "domain: database-storage", 'version: "1.0.0"'):
             self.assertIn(field, self.fm, field)
 
     def test_description_describes_trigger_and_role(self):

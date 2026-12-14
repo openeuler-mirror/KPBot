@@ -19,7 +19,6 @@ compatibility: >
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: load_balancing_optimization
   version: "1.1.0"
 ---
 

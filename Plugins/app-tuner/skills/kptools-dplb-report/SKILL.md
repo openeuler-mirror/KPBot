@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: dp_load_balancing
   version: 1.0.0
   activation_mode: explicit
 ---

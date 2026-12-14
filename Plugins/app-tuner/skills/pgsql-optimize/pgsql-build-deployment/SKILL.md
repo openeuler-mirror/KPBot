@@ -13,7 +13,6 @@ compatibility: PostgreSQL 17.5 / 18.3（官方 tag REL_17_5 / REL_18_3）实测�
 metadata:
   skill_type: deployment
   category: guideline
-  domain: relational_database
   activation_mode: manual
   side_effect_free: "false"
   version: "1.0.0"

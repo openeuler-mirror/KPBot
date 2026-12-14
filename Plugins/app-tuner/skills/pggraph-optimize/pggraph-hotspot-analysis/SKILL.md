@@ -16,7 +16,6 @@ compatibility: pgGraph 0.1.8；PostgreSQL 18.3；perf/FlameGraph、devkit topdow
 metadata:
   skill_type: tool_assisted
   category: diagnosis
-  domain: graph_database
   version: "1.0.0"
 ---
 

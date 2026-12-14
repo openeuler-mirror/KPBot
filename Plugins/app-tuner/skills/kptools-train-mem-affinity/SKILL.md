@@ -19,7 +19,6 @@ compatibility: Linux（openEuler 验证基线）；/proc 与 /sys 只读，同 u
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: train_mem_affinity
   version: "1.1.1"
 ---
 

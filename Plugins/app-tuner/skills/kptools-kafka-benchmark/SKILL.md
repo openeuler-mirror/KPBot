@@ -8,7 +8,6 @@ metadata:
   compatibility: Linux/Bash，Python 3.10+；仅 Apache Kafka CLI 4.4.x 已实现参数面，Java 17+；4.0.x/4.1.x 因官方已公告未修复 CVE 而 fail closed
   skill_type: tool_assisted
   category: benchmark
-  domain: kafka
   side_effect_free: 'false'
   version: 1.0.0
 ---

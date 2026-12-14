@@ -15,7 +15,7 @@
 | 分组 | 只由 `catalog/skills.json` 声明，不依赖目录是否有 `DOMAIN.md` |
 | 归属 | 类型、领域、可见性、依赖只写在 `skill.yaml`，不写进 `SKILL.md` 正文，不靠目录位置表达 |
 | 平台差异 | 只出现在 `Plugins/platform/*.yaml` 与构建产物中；主源正文保持平台中立 |
-| 历史内容 | 已有的 `metadata`、`compatibility`、`license` 等字段原样保留，`evals/` 与 `cases/` 并存 |
+| 历史内容 | 已有的 `metadata`、`compatibility`、`license` 等字段原样保留（`metadata.domain` 除外，见硬规则 5），`evals/` 与 `cases/` 并存 |
 
 ---
 
@@ -91,7 +91,7 @@ KPBot/
 | 3 | 分组只由 catalog 声明 | 现有规则"有 `DOMAIN.md` 才递归、否则整组静默跳过"曾导致 `oceanbase-optimize` 的 5 个技能在 Claude Code / OpenCode 中装不上 |
 | 4 | `SKILL.md` 正文保持平台中立：使用 ${SKILL_DIR} 占位符与中性工具名（`read_file` / `edit_file` / `run_shell` / `task_list` / `spawn_subagent`），不出现 `.claude/skills`、`TaskCreate` 等平台专有写法 | 平台词渗透是 27 个 opencode 覆盖层存在的根本原因 |
 | 4a | 技能正文引用另一个技能的 `SKILL.md`（路由、转交、"见某技能"）时只用 `skill://<id>`，不写 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 等相对路径；指向另一个技能目录内脚本或参考资料的路径不在此规则内（见 §2.3） | 相对路径把源码树的层级写进了技能正文，技能一旦搬迁或拉平就会断链；见 §2.3 |
-| 5 | 历史内容不动：已有的 `metadata`（211 处）、`compatibility`（191 处）、`license`（176 处）字段原样保留；`evals/` 与 `cases/` 并存 | 本轮重构只加清单，不改历史内容 |
+| 5 | 历史内容不动：已有的 `metadata`、`compatibility`、`license` 等字段原样保留，`domain` 除外——frontmatter 里的 `metadata.domain` 是重构前的旧分组名，已全部删除，领域只写在 `skill.yaml`；`evals/` 与 `cases/` 并存 | 重构只加清单，不改历史内容；`domain` 是例外，因为同一个技能的领域不能在两处写成不同的值 |
 
 ### 2.2 新增技能时的 frontmatter
 
@@ -102,7 +102,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 ---
 ```
 
-类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。部分技能的 frontmatter `metadata` 里留有早期的 `domain` 字段，取值是旧的分组名（如 `relational_database`），与新领域不对应；按硬规则 5 这些历史 `metadata` 原样保留，领域以 `skill.yaml` 为准。
+类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。早期版本的技能曾在 frontmatter 的 `metadata` 里写 `domain`，取值是旧的分组名（如 `relational_database`），与 `skill.yaml` 的领域不对应；这些副本已全部删除（见硬规则 5），`tests/test_no_frontmatter_domain.py` 断言 frontmatter 不再含 `domain`。技能自带的契约测试如果检查领域归属，应断言 `skill.yaml` 的 `domain`。
 
 ### 2.3 技能之间的引用：`skill://<id>`
 

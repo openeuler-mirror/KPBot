@@ -10,7 +10,6 @@ compatibility: Linux；CubeSandbox 官方 examples/cube-bench 与 snapshot-rollb
 metadata:
   skill_type: tool_assisted
   category: benchmark
-  domain: cubesandbox
   version: "1.1.0"
 ---
 

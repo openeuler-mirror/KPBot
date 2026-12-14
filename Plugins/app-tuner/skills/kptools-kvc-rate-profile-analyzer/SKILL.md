@@ -6,7 +6,6 @@ compatibility: 本地 Windows/Linux，Python 3.8+ 纯标准库（无第三方依
 metadata:
   skill_type: tool_assisted
   category: diagnostics
-  domain: kvc_transfer_analysis
   activation_mode: active
   side_effect_free: "false"
   version: "0.2.0"

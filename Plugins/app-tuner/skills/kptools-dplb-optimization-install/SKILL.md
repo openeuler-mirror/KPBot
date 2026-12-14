@@ -20,7 +20,6 @@ compatibility: >
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: mindie_motor_install
   version: "0.1.0"
 ---
 

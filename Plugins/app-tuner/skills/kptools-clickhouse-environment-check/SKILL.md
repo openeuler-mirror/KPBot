@@ -6,7 +6,6 @@ metadata:
   compatibility: Linux；Python 3.10+；目标机已有官方 ClickHouse 客户端与 benchmark 接口
   skill_type: tool_assisted
   category: environment_check
-  domain: clickhouse
   version: 1.0.0
 ---
 

@@ -10,7 +10,6 @@ compatibility: Linux x86_64/aarch64; root for deployment-equivalent checks; onli
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: cubesandbox
   version: "1.0.0"
 ---
 

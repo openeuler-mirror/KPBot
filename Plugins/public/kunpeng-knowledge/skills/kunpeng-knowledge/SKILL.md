@@ -8,7 +8,6 @@ description: >
 license: MulanPSL-2.0
 metadata:
   skill_type: knowledge_base
-  domain: kunpeng
   category: reference
   version: "1.0.0"
   activation_mode: passive

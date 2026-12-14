@@ -12,7 +12,6 @@ compatibility: aarch64/x86_64, requires Ascend NPU driver (hccn_tool ships with 
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: performance_collection
   version: "1.0.0"
 ---
 

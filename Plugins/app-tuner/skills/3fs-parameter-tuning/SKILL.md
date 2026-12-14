@@ -12,7 +12,6 @@ compatibility: Linux（aarch64 / openEuler 24.03 实测），3FS 集群（admin_
 metadata:
   skill_type: tool_assisted
   category: tuning
-  domain: distributed_storage
   version: "1.0.0"
 ---
 

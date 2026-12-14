@@ -13,7 +13,6 @@ compatibility: PostgreSQL 17.5 / 18.3、sysbench 1.0.20 实测口径；aarch64/�
 metadata:
   skill_type: verification
   category: guideline
-  domain: relational_database
   activation_mode: manual
   side_effect_free: "false"
   version: "1.0.0"

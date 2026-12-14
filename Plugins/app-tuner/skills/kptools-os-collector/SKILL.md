@@ -11,7 +11,6 @@ compatibility: Linux（openEuler 22.03/24.03 验证基线）；services 模式�
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: os_kernel
   version: "1.0.0"
 ---
 

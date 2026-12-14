@@ -15,7 +15,6 @@ compatibility: MariaDB 10.11.16 源码与二进制；10.3.x + TPCCRunner 定制�
 metadata:
   skill_type: tool_assisted
   category: testing
-  domain: relational_database
   version: "1.0.0"
 ---
 # MariaDB 正确性与性能验证

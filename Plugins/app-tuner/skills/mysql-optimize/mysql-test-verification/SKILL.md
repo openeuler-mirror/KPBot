@@ -15,7 +15,6 @@ compatibility: MySQL 8.0.25/8.0.28；MTR 随源码；sysbench 1.0.20；鲲鹏 92
 metadata:
   skill_type: tool_assisted
   category: testing
-  domain: relational_database
   version: "1.0.0"
 ---
 

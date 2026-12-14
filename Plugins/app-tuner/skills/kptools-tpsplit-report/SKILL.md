@@ -6,7 +6,6 @@ compatibility: 纯 Python 3 标准库，本地运行（Windows/Linux 均可）�
 metadata:
   skill_type: tool_assisted
   category: analysis
-  domain: ttft_benefit_analysis
   activation_mode: active
   side_effect_free: "true"
   version: "0.1.0"

@@ -18,7 +18,6 @@ compatibility: Linux（openEuler 验证），Python 3 标准库；需在跑的 F
 metadata:
   skill_type: tool_assisted
   category: verification
-  domain: bigdata
   side_effect_free: "false"
   version: "1.1.0"
 ---

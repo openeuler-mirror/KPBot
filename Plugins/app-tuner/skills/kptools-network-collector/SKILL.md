@@ -11,7 +11,6 @@ compatibility: Linux
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: network
   version: "1.0.0"
 ---
 

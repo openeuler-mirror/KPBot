@@ -17,7 +17,6 @@ compatibility: PostgreSQL 17.5 与 18.3（官方 tag REL_17_5 / REL_18_3）源�
 metadata:
   skill_type: knowledge_base
   category: guideline
-  domain: relational_database
   activation_mode: passive
   side_effect_free: "true"
   version: "1.0.0"

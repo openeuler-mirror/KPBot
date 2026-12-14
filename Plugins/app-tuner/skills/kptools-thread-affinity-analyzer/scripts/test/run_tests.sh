@@ -115,9 +115,11 @@ EOF
 # ============================================================ T1 frontmatter
 for f in "name: kptools-thread-affinity-analyzer" "license: MulanPSL-2.0" \
          "skill_type: tool_assisted" "category: profiling" \
-         "domain: thread_affinity" "version:"; do
+         "version:"; do
   check_in "T1 frontmatter [$f]" "$f" "$SK_CONTENT"
 done
+# the domain lives in skill.yaml, not in frontmatter (docs/repo-structure.md hard rule 5)
+check_in "T1 skill.yaml domain" "domain: tools" "$(cat "$SKILL_DIR/skill.yaml")"
 
 # ============================================================ T2 章节
 for s in "工作流程" "分析命令" "异常判定" "输出契约" "参数速查" "约束" \

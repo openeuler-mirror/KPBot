@@ -6,7 +6,6 @@ compatibility: 纯 LLM 分析，无脚本、无副作用；不采集数据、不
 metadata:
   skill_type: tool_assisted
   category: analysis
-  domain: kvc_cross_source_reconciliation
   activation_mode: active
   side_effect_free: "true"
   version: "0.1.0"

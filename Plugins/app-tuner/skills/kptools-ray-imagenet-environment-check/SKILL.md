@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 metadata:
   skill_type: tool_assisted
   category: environment_check
-  domain: ray_imagenet
   version: 1.0.0
   compatibility: Linux；已安装的 Python 3.11 与本技能声明的单一已验证运行时配置
 ---

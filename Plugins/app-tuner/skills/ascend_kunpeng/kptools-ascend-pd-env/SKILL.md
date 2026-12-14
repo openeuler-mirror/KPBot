@@ -13,7 +13,6 @@ compatibility: Linux host with docker; Ascend 相关采集项需要昇腾机器�
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: performance_collection
   version: "1.0.0"
 ---
 

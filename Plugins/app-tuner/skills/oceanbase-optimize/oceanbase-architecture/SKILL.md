@@ -16,7 +16,6 @@ compatibility: OceanBase CE 4.3.5（源码树 4.3.5_CE_BP5_HF2）；鲲鹏 950/9
 metadata:
   skill_type: knowledge_base
   category: guideline
-  domain: relational_database
   activation_mode: passive
   side_effect_free: "true"
   version: "1.0.0"

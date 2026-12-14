@@ -15,7 +15,6 @@ compatibility: 鲲鹏 920 5220（aarch64）扩容节点加入 x86 集群；OS �
 metadata:
   skill_type: tool_assisted
   category: expansion
-  domain: distributed_storage
   version: "1.0.0"
 ---
 

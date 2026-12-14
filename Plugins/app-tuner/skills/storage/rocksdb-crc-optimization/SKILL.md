@@ -6,7 +6,6 @@ compatibility: Linux aarch64 (HIP12 class or newer with SVE2), requires gcc/g++,
 metadata:
   skill_type: optimization
   category: tuning
-  domain: rocksdb
   activation_mode: active
   side_effect_free: "false"
   version: "1.0.1"

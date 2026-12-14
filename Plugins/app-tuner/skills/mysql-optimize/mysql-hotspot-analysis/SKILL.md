@@ -16,7 +16,6 @@ compatibility: MySQL 8.0.25/8.0.28；perf/FlameGraph、bcc offcputime、devkit T
 metadata:
   skill_type: tool_assisted
   category: diagnosis
-  domain: relational_database
   version: "1.0.0"
 ---
 

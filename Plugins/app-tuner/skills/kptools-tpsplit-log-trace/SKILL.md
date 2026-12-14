@@ -12,7 +12,6 @@ compatibility: 本地 Windows（patch 包在 D:\workspace\vllm_ascend\patched_sr
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: ttft_log_instrumentation
   version: "1.0.0"
 ---
 

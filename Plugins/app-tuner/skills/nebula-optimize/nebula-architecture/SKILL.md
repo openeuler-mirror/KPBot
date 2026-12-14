@@ -14,7 +14,6 @@ compatibility: NebulaGraph 3.8.0（tag v3.8.0 = fa928930ab34…）；鲲鹏 950 
 metadata:
   skill_type: knowledge_base
   category: guideline
-  domain: graph_database
   activation_mode: passive
   side_effect_free: "true"
   version: "1.0.0"

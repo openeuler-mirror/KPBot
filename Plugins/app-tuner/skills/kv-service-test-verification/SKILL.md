@@ -20,7 +20,6 @@ compatibility: >
 metadata:
   skill_type: benchmark
   category: testing
-  domain: kv_service
   version: "1.0.0"
 ---
 

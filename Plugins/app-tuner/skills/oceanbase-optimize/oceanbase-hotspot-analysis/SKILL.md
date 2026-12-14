@@ -16,7 +16,6 @@ compatibility: OceanBase CE 4.3.5 源码树 4.3.5_CE_BP5_HF2；perf/FlameGraph�
 metadata:
   skill_type: tool_assisted
   category: diagnosis
-  domain: relational_database
   version: "1.0.0"
 ---
 # OceanBase 热点分析

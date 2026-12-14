@@ -4,7 +4,6 @@ description: 采集并分析 Python proxy 转发给 vLLM 的 prompt：根据用�
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: prompt_capture
   activation_mode: explicit
 ---
 

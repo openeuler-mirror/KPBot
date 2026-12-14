@@ -18,7 +18,6 @@ compatibility: Linux（openEuler 验证），Python 3.7+ 标准库；需可写 $
 metadata:
   skill_type: tool_assisted
   category: benchmark
-  domain: bigdata
   side_effect_free: "false"
   version: "1.0.0"
 ---

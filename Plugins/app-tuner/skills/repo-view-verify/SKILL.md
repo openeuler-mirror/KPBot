@@ -10,7 +10,6 @@ compatibility: Node.js >= 16（node: 前缀 ESM import 需 >= 14.13.1，取整 1
 metadata:
   skill_type: tool_assisted
   category: code_analysis
-  domain: repo_view
   version: "1.0.0"
 ---
 

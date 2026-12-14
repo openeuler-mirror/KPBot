@@ -6,7 +6,6 @@ compatibility: Linux（openEuler/RHEL/CentOS/Debian 系），aarch64 或 x86_64�
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: vector_database
   activation_mode: active
   side_effect_free: "false"
   version: "1.0.0"

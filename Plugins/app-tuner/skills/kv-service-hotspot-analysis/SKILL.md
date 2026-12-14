@@ -23,7 +23,6 @@ compatibility: >
 metadata:
   skill_type: analysis
   category: analysis
-  domain: kv_service
   version: "1.0.0"
 ---
 # KV 代理服务热点归因

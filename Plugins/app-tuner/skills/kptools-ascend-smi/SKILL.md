@@ -11,7 +11,6 @@ compatibility: aarch64/x86_64, requires Ascend NPU driver (npu-smi ships with dr
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: performance_collection
   version: "1.0.0"
 ---
 

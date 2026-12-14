@@ -9,7 +9,6 @@ compatibility: Python 3.10+。离线分析使用标准库。部署需目标服�
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: vllm_ttft
 ---
 
 # vLLM TTFT 诊断
