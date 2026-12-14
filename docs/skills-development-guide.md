@@ -222,7 +222,7 @@ description: 当 vLLM-Ascend 首 token 延迟回归，且已有基线与回归 t
 
 按复用范围找主源（见 [仓库结构与技能规范 §1、§4](repo-structure.md)）。绑定某个领域对象的能力放在 `Plugins/domains/<domain>/<skill-id>/`；优化流水线及其内部阶段放在 `Plugins/workflows/`；公共知识、方法分别归入 `Plugins/shared/core/`、`Plugins/shared/methods/`；不绑定任何领域、可单独调用的工具归入 `Plugins/tools/`。迁移期目录尚未搬迁，技能仍在 `Plugins/<插件>/skills/` 下，位置由各技能 `skill.yaml` 的 `domain` 字段声明。
 
-例：py-spy 既能由用户直接调用，也能被 TTFT 工作流复用，`skill.yaml` 声明 `domain: tools`。它的当前主源是 `Plugins/app-tuner/skills/kptools-py-spy/`（搬迁后为 `Plugins/app-tuner/skills/kptools-py-spy/`）。改采样逻辑时编辑当前主源里的 `scripts/collect.sh`。改动已迁移的入口时，按迁移清单确认主源，再按构建说明同步兼容副本。[工具主源](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/Plugins/app-tuner/skills/kptools-py-spy/SKILL.md) · [迁移清单](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/docs/kpbot-skills-inventory-current.md)
+例：py-spy 既能由用户直接调用，也能被 TTFT 工作流复用，`skill.yaml` 声明 `domain: tools`。它的当前主源是 `Plugins/app-tuner/skills/kptools-py-spy/`（搬迁后为 `Plugins/tools/kptools-py-spy/`）。改采样逻辑时编辑当前主源里的 `scripts/collect.sh`。改动已迁移的入口时，按迁移清单确认主源，再按构建说明同步兼容副本。[工具主源](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/Plugins/app-tuner/skills/kptools-py-spy/SKILL.md) · [迁移清单](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/docs/kpbot-skills-inventory-current.md)
 
 ### 5.2 写清单
 

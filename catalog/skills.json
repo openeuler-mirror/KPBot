@@ -1545,7 +1545,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "os-system-tuning",
+      "domain": "database-storage",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -9665,7 +9665,7 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "vectordb-ann",
+      "domain": "ai-runtime",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
