@@ -6,7 +6,7 @@
 
 ## 1.1 工具类
 
-以 Python 火焰图 skill 为例。以下命令在 skill 目录执行。输出示例用随包的模拟栈说明如何从一次采样生成图表和 JSON，两份报告是建议的交付格式。[py-spy 使用说明](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/Plugins/app-tuner/skills/kptools-py-spy/SKILL.md) · [模拟栈样本](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/Plugins/app-tuner/skills/kptools-py-spy/scripts/fixtures/render-stacks.raw)
+以 Python 火焰图 skill 为例。以下命令在 skill 目录执行，需要对目标进程的采样权限。[py-spy 使用说明](https://gitcode.com/mxj1314/KPBot/blob/master/Plugins/app-tuner/skills/kptools-py-spy/SKILL.md)
 
 **依赖**　列出运行环境、所需软件及支持版本。\
 例：支持 Linux x86_64 和 aarch64，采集器使用 py-spy 0.4.x，采样目标是正在运行的 Python 进程。使用随包安装脚本时还需有 `pip3`。
@@ -234,44 +234,41 @@ description: 当 vLLM-Ascend 首 token 延迟回归，且已有基线与回归 t
 
 在 `cases/<场景>/` 下，用 `case.yaml` 写清运行条件、入口和断言，用脚本准备输入并核对产物。至少覆盖一条成功路径和一条容易误判的异常路径。
 
-例：`record-flamegraph` 是需要 py-spy 和目标采样权限的 Linux 用例。它启动自己的 Python 工作负载，检查 SVG 非空、原始栈里出现 `workload.py`、线程快照含 `Thread`。验收看退出码为 0，且 `results/result.json` 的 `business_frame_visible` 为 `true`。补缺依赖反例时，可在没有 py-spy 的环境传入有效格式的 PID，断言采集脚本返回 2 并提示缺少工具。[case 定义](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/Plugins/app-tuner/skills/kptools-py-spy/cases/record-flamegraph/case.yaml) · [执行脚本](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/Plugins/app-tuner/skills/kptools-py-spy/cases/record-flamegraph/entrypoint.sh)
+例：一个需要 py-spy 和目标采样权限的 Linux 用例，应启动自己的 Python 工作负载，检查火焰图非空、原始栈里出现该负载的文件名。容易误判的反例是没有 py-spy 的环境：传入格式正确的 PID，断言采集脚本报缺少工具而不是静默成功。可参照已有的用例写法，例如 [kptools-memory-dimm-inventory 的契约用例](https://gitcode.com/mxj1314/KPBot/blob/master/Plugins/app-tuner/skills/kptools-memory-dimm-inventory/cases/contract/case.yaml)。
 
 ### 5.4 导出发布包
 
 新增独立包时，在 `catalog/packages.json` 登记发布名和主源路径；扩展已有包时更新其 `exports`。新增的运行资源先加入 Git 索引，再从仓库根目录运行：
 
 ```sh
-node --test tests/test_plugin_build.mjs
-npm run build:plugins
-claude plugin validate dist/claude/.claude-plugin/marketplace.json
+python3 tools/build_catalog.py --check      # catalog 与 skill.yaml 一致
+python3 tools/validate_catalog.py             # 清单字段与取值合法
+python3 tools/render_skills.py --all --check   # 各平台渲染结果可由白名单替换解释
+npm run test:dsh                              # DSH 适配器
+npm pack --dry-run                            # 发布包内容
 ```
 
-例：构建后核对 `dist/claude/Plugins/kptools-py-spy/skills/kptools-py-spy/`。其中应有 `SKILL.md`、回放脚本 `scripts/replay.py` 和它读取的 `scripts/fixtures/render-stacks.raw`。同时核对发布目录的 `catalog/capabilities.json` 中能查到 `python.stack.sample`。能力声明变更时，一并提交构建刷新的 Team 能力索引。[发布包注册表](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/catalog/packages.json) · [构建与兼容同步](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/docs/claude-plugin-build.md)
+例：`npm pack --dry-run` 的文件清单里应有 `tools/render_skills.py`、`tools/platform_yaml.py` 与 `catalog/skills.json`——安装器在 OpenCode 安装时要用渲染器，catalog 是安装集合的唯一事实源。
+
+> 本节曾描述一套按独立包构建、带 `scripts/replay.py` 回放脚本的流程；仓库里没有这些入口（`tests/test_plugin_build.mjs`、`npm run build:plugins`、`kptools-py-spy/scripts/replay.py` 均不存在）。上面的命令是仓库现有的检查入口。[发布包注册表](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/catalog/packages.json) · [构建与兼容同步](https://gitcode.com/mxj1314/KPBot/blob/355e8c5b92279ffb13a5ce54969c4205d489295d/docs/claude-plugin-build.md)
 
 ### 5.5 安装验证
 
-用新的 Claude 配置只装目标包，先核对宿主发现的入口，再从安装缓存运行一个最小用例。下面的命令使用 Bash，在新开的终端中执行，将市场路径换成本次构建目录的绝对路径。
+用仓库自带的安装器把技能装进一个临时目录，再从安装目录运行技能自带的自检入口。下面的命令使用 Bash，在仓库根目录执行：
 
 ```sh
-export CLAUDE_CONFIG_DIR="$(mktemp -d)"
-claude plugin marketplace add "/本次构建目录的绝对路径/dist/claude"
-claude plugin install kptools-py-spy@kpbot-marketplace
-claude plugin list --json
+bash install.sh project claude "$(mktemp -d)"
 ```
 
-例：安装记录应只有 `kptools-py-spy@kpbot-marketplace`。将该记录的 `installPath` 赋给变量 `PLUGIN_DIR`。在临时工作目录保存以下模拟输入为 `decision.json`：
-
-```json
-{"decision":"collect_python","simulated":true,"run_id":"guide-demo","target":{"role":"api-server","pid":1234}}
-```
-
-在该工作目录执行回放，使用新的回执文件名：
+将安装输出里的技能目录赋给变量 `PLUGIN_DIR`（项目级安装为 `<安装目录>/.claude/skills`）。然后运行自检：
 
 ```sh
-python "$PLUGIN_DIR/skills/kptools-py-spy/scripts/replay.py" decision.json receipt.json
+bash "$PLUGIN_DIR/kptools-py-spy/scripts/discover.sh"
 ```
 
-核对回执中的 `provider=kptools-py-spy`、`simulated=true` 和 `samples=1000`。这一步验证了已安装脚本能够找到随包数据。验收现场采样能力时，在具备权限的 Linux 目标机上，从安装目录运行 `bash cases/record-flamegraph/entrypoint.sh`，再核对第 3 步的断言。
+`discover.sh` 是该技能现有的自检脚本，输出 py-spy 是否就绪；未安装时状态为 `NOT_INSTALLED`，退出码仍为 0。现场采样需要 py-spy 与目标进程的采样权限，在具备条件的 Linux 目标机上运行 `scripts/collect.sh`。
+
+> 这一节曾给出一段 `replay.py` 的离线回放示例；该脚本不在仓库中，已改为技能现有的入口。
 
 ## 6. PR 规范：用动机、原理和证据说明变更
 
@@ -287,12 +284,12 @@ python "$PLUGIN_DIR/skills/kptools-py-spy/scripts/replay.py" decision.json recei
 
 插件在 `skill.yaml` 中导出能力 `python.stack.sample`，契约为 `python-process-sample/v1`。直接调用时，`collect.sh` 接收 Python PID 和采样选项，返回火焰图或原始栈路径。TTFT 工作流把该能力登记为可选依赖，仅在判读结果为 `collect_python` 时请求补栈。
 
-模拟输入由 `replay.py` 读取随包的固定栈，生成带 `simulated: true` 的 `receipt.json`。现场复测由 `archive_sample.py` 核对目标进程、本轮采样授权、时间窗口和预算；成功后交回原始栈和回执。缺少工具或授权时，父流程仍能取得已有判读，并看到待补的证据。
+现场采样由 `scripts/collect.sh` 执行，`scripts/discover.sh` 先核对 py-spy 是否就绪与 ptrace 权限；缺少工具或授权时，父流程仍能取得已有判读，并看到待补的证据。
 
 ### 验证效果
 
-**构建与单装。** `node --test tests/test_plugin_build.mjs` 的 7 个测试全部通过。Claude 市场清单校验通过，包含部分元数据字段被忽略的警告。在空 Claude 配置中安装 `kptools-py-spy@kpbot-marketplace` 后，安装记录中只有该插件。
+**构建与安装。** `python3 tools/build_catalog.py --check` 与 `python3 tools/validate_catalog.py` 均通过；`npm pack --dry-run` 的清单包含渲染器与 catalog。用 Claude Code 与 OpenCode 两个目标各装一次，`bash tests/test_install_platform.sh` 与 `tests/test_install_platform.ps1` 通过。
 
-**模拟回放。** 从安装缓存运行 `python "$PLUGIN_DIR/skills/kptools-py-spy/scripts/replay.py" decision.json receipt.json`，其中 `PLUGIN_DIR` 为安装记录的 `installPath`。输入模拟的 `collect_python` 决定，实际回执为 `provider=kptools-py-spy`、`simulated=true`、`samples=1000`。其中 710 个样本落在 `api → render_template → compile_template`，与随包栈文件一致。将决定改为 `device_or_wait`，向新的回执路径重跑，脚本返回退出码 2，未生成回执。
+**自检入口。** 从安装目录运行 `bash "$PLUGIN_DIR/kptools-py-spy/scripts/discover.sh"`，其中 `PLUGIN_DIR` 为安装了该技能的 `skills` 目录。输出 `py-spy: READY (<版本>, <路径>)` 与 ptrace 权限判定；未安装 py-spy 时为 `NOT_INSTALLED`。
 
-**现场采样待验。** 以上结果验证了安装与回放。Linux 现场采样仍待在具备 py-spy 和采样权限的目标机执行。复核命令为 `bash cases/record-flamegraph/entrypoint.sh`（从已安装的 skill 目录运行）。通过条件为退出码 0、火焰图非空、原始栈可见测试工作负载，且 `cases/record-flamegraph/results/result.json` 中 `business_frame_visible=true`。
+**现场采样待验。** Linux 现场采样仍待在具备 py-spy 和采样权限的目标机执行，命令为 `bash scripts/collect.sh -p <PID> -d 30`。通过条件为火焰图非空、原始栈可见测试工作负载。
