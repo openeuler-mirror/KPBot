@@ -17,17 +17,17 @@
 
 四个旧版 `left/right_*` 键与四个 `column_*` 键在新建、缺项、纯旧版及新旧混合配置中同步，避免仍读取旧键的 htop 使用旧布局。若文件已含全部四个 `column_*` 键且不含任何旧键，则视为 htop 规范化后的新式四键形态，检查、预览和应用都不补旧键。LeftCPUs4／RightCPUs4 分别覆盖 shown CPU 序列的前半和后半；不是按 NUMA 节点分组，也不是进程 last-CPU 列。
 
-只替换非注释管理键的 `key=value` 行；键名两侧空白会去除，`column_meters_N`／`column_meter_modes_N` 的数字索引前导零会规范化，因此尾随空格、缩进或 `column_meters_00` 不能绕过重复键和值检查。重复的管理键折叠为一行，受管键统一放在最后一个 `header_layout` 之后；没有 header 时放在首个原管理键的位置。`header_layout` 使用同样的键名空白规范化，缩进不能绕过单栏拒绝或顺序检查。注释、其他配置和非 UTF-8 无关字节保持原值。已有 CRLF 文件继续使用 CRLF。`header_layout=0` 或 `one_100` 是单栏布局，脚本拒绝应用且不擅自改成双栏。
+只替换非注释管理键的 `key=value` 行；键名两侧空白会去除，`column_meters_N`／`column_meter_modes_N` 的数字索引前导零会规范化，因此尾随空格、缩进或 `column_meters_00` 不能绕过重复键和值检查。重复的管理键折叠为一行，受管键统一放在最后一个 `header_layout` 之后；没有 header 时放在首个原管理键的位置。`header_layout` 使用同样的键名空白规范化，缩进不能绕过单栏拒绝或顺序检查。整行注释、其他配置和非 UTF-8 无关字节保持原值；受管行内注释随该管理行的规范化重写而移除，不纳入保留承诺。已有 CRLF 文件继续使用 CRLF。`header_layout=0` 或 `one_100` 是单栏布局，脚本拒绝应用且不擅自改成双栏。
 
 ## 路径与权限边界
 
 - 拒绝 root／sudo；由目标配置所属的非特权用户执行。
-- 默认读取非空 `$HTOPRC`；未设置时读取 `$XDG_CONFIG_HOME/htop/htoprc`，再未设置时读取 `~/.config/htop/htoprc`，与 htop 的生效路径优先级一致。显式 `--config` 覆盖默认选择。
+- `$HTOPRC` 已设置时只选择该路径，不查询 XDG 或 `~/.htoprc`；空值报错。未设置 `$HTOPRC` 时，在非空 `$XDG_CONFIG_HOME/htop/htoprc` 与 `~/.config/htop/htoprc` 中二选一，不并列回退；相对 `$XDG_CONFIG_HOME` 报错。显式 `--config` 覆盖默认选择。
 - basename 必须是 `htoprc`；拒绝 `/etc`、`/usr`、`/bin`、`/sbin`、`/boot`、`/proc`、`/sys`、`/dev` 下的目标。路径先按 POSIX 组件做词法规范化，`//etc/htoprc` 等写法与 `/etc/htoprc` 同等拒绝；该步骤不跟随最终或父目录符号链接。
 - 逐段拒绝父目录符号链接。预览和写入拒绝最终文件符号链接；只读 `--check` 可跟随最终符号链接，但仍要求普通文件。
 - `--apply` 要求已有目标属于当前用户；新文件的最近已有祖先必须是当前用户拥有的目录，校验在任何父目录创建之前完成。所有新建父目录逐级创建并 chmod 为 0700，不受 umask 影响；既有目录不改权限。显式 `--config` 不豁免这些归属和权限检查。
 - 已存在文件必须含有效 htop 配置键值行；空文件、纯注释、被注释的键和任意包含类似字符串的文本均不满足。
-- 所选默认文件缺失但 XDG／默认路径、`~/.htoprc`、`/etc/htoprc` 或 `/usr/local/etc/htoprc` 中存在其他后备配置时，预览和 `--apply` 都停止并提示先生成实际生效文件或迁移后备配置；不创建只含仪表键的新用户文件，避免遮蔽后备配置。
+- 仅在 `$HTOPRC` 未设置时，所选 XDG／默认文件缺失才继续检查 `~/.htoprc`、`/etc/htoprc`；发现后备配置时，预览和 `--apply` 都停止并提示先生成实际生效文件或迁移后备配置，不创建只含仪表键的新用户文件。`$HTOPRC` 已设置时不做这项后备阻断。
 
 ## 为什么必须关闭 htop
 

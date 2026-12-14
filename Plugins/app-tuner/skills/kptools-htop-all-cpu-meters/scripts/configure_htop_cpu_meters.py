@@ -25,7 +25,7 @@ MODERN_SETTINGS = MANAGED_SETTINGS[:4]
 LEGACY_SETTINGS = MANAGED_SETTINGS[4:]
 EXPECTED = dict(MANAGED_SETTINGS)
 DEFAULT_CONFIG = "~/.config/htop/htoprc"
-SYSTEM_CONFIG_PATHS = ("/etc/htoprc", "/usr/local/etc/htoprc")
+SYSTEM_CONFIG_PATHS = ("/etc/htoprc",)
 SYSTEM_PREFIXES = ("/etc", "/usr", "/bin", "/sbin", "/boot", "/proc", "/sys", "/dev")
 HTOP_FEATURE_KEYS = ("fields=", "sort_key=", "column_meters_", "left_meters=", "right_meters=",
                      "header_layout=", "show_cpu_usage=", "color_scheme=", "htop_version=")
@@ -333,16 +333,27 @@ def printable(text):
 
 def xdg_config_path():
     base = os.environ.get("XDG_CONFIG_HOME")
-    return Path(base).expanduser() / "htop" / "htoprc" if base else Path(DEFAULT_CONFIG).expanduser()
+    if base:
+        path = Path(base).expanduser()
+        if not path.is_absolute():
+            raise ConfigError("XDG_CONFIG_HOME 必须展开为绝对路径，拒绝写入 htop 不会读取的相对路径")
+        return path / "htop" / "htoprc"
+    return Path(DEFAULT_CONFIG).expanduser()
 
 
 def default_config_path():
-    override = os.environ.get("HTOPRC")
-    return Path(override).expanduser() if override else xdg_config_path()
+    if "HTOPRC" in os.environ:
+        override = os.environ["HTOPRC"]
+        if not override:
+            raise ConfigError("HTOPRC 已设置为空；请取消设置或提供实际目标路径")
+        return Path(override).expanduser()
+    return xdg_config_path()
 
 
 def existing_fallback_configs(target=None):
-    candidates = [xdg_config_path(), Path("~/.htoprc").expanduser()]
+    # htop chooses exactly one XDG/default target, then tries legacy and system
+    # files. With HTOPRC set, htop skips this entire chain, so main does too.
+    candidates = [Path("~/.htoprc").expanduser()]
     candidates.extend(Path(path) for path in SYSTEM_CONFIG_PATHS)
     target_absolute = Path(os.path.abspath(str(target))) if target is not None else None
     fallbacks = []
@@ -356,6 +367,7 @@ def existing_fallback_configs(target=None):
 
 def build_parser():
     parser = argparse.ArgumentParser(
+        allow_abbrev=False,
         description="Preview or apply htop CPU meter settings; no sudo required.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Managed columns: LeftCPUs4 / RightCPUs4. Default: $HTOPRC, then ~/.config/htop/htoprc or $XDG_CONFIG_HOME/htop/htoprc.\nExit codes:\n  0: ok/unchanged/would_change/updated\n  1: noncompliance or safety failure\n  2: invalid arguments\n  130: interrupted",
@@ -369,8 +381,8 @@ def build_parser():
 
 def main(argv=None):
     arguments = build_parser().parse_args(argv)
-    path = Path(arguments.config).expanduser() if arguments.config else default_config_path()
     try:
+        path = Path(arguments.config).expanduser() if arguments.config else default_config_path()
         if os.geteuid() == 0:
             raise ConfigError("拒绝以 root/sudo 运行；请由目标配置所属的非特权用户执行")
         path = validate_path(path)
@@ -378,12 +390,12 @@ def main(argv=None):
         original, metadata = read_config(path, for_write=not arguments.check)
         if metadata is not None and not has_htop_feature(original):
             raise ConfigError("现有文件不含有效的 htop 配置键值行，拒绝追加配置")
-        if arguments.config is None and metadata is None:
+        if arguments.config is None and "HTOPRC" not in os.environ and metadata is None:
             fallbacks = existing_fallback_configs(path)
             if fallbacks:
                 raise ConfigError(
                     "默认 htoprc 不存在，但检测到其他后备配置（{}）；请先通过 htop 生成实际生效文件，"
-                    "或迁移实际生效的 XDG／~/.htoprc／系统配置，避免遮蔽原有设置".format(
+                    "或迁移实际生效的 ~/.htoprc／系统配置，避免遮蔽原有设置".format(
                         ", ".join(str(item) for item in fallbacks)
                     )
                 )

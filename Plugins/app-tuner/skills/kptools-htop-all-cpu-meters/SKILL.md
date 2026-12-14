@@ -14,7 +14,7 @@ metadata:
 
 ## 职责与安全边界
 
-将用户 htoprc 的左右 CPU 仪表设为 LeftCPUs4／RightCPUs4 多列布局，用于观察每个逻辑 CPU 的实时使用情况。脚本管理四个 `column_*` 键；新建、缺项、纯旧版或新旧混合配置同步四个旧版 `left/right_*` 键，避免仍读取旧键的 htop 继续使用旧布局。htop 规范化后只含完整四个 `column_*` 键的配置可独立合规，预览、应用和重复检查均保持新式四键，不反复补旧键。受管键统一折叠并放在最后一个 `header_layout` 之后；其他 htop 设置、注释和无关字节保留。
+将用户 htoprc 的左右 CPU 仪表设为 LeftCPUs4／RightCPUs4 多列布局，用于观察每个逻辑 CPU 的实时使用情况。脚本管理四个 `column_*` 键；新建、缺项、纯旧版或新旧混合配置同步四个旧版 `left/right_*` 键，避免仍读取旧键的 htop 继续使用旧布局。htop 规范化后只含完整四个 `column_*` 键的配置可独立合规，预览、应用和重复检查均保持新式四键，不反复补旧键。受管键统一折叠并放在最后一个 `header_layout` 之后；其他 htop 设置、整行注释和无关字节保留。受管行会按固定键值规范化重写，其行内注释随该管理行替换，不承诺保留。
 
 默认只预览，不修改文件。只有用户在本轮明确授权修改目标配置时才使用 `--apply`。脚本不安装 htop、不使用 sudo、不启动或终止 htop，也不修改系统配置。拒绝 root／sudo、系统路径（包括 `//etc/htoprc` 等多余斜杠等价写法）、非 `htoprc` basename、父目录符号链接、非普通文件和不含有效 htop 配置键值行的已有文件。`--apply` 只写入当前用户拥有的已有目标；新文件必须在当前用户拥有的最近已有目录之下创建，校验先于父目录创建，所有新建父目录权限固定为 0700，既有目录权限不变。管理键和 `header_layout` 的键名两侧空白会被规范化，`column_*` 数字索引的前导零按同一索引识别，不能用缩进或变体键绕过检查。单栏 `header_layout=0` 或 `one_100` 需先由用户改为双栏，本工具不擅自改变布局。
 
@@ -22,7 +22,7 @@ htop 正常退出时会重写配置，因此应用前必须关闭当前用户的
 
 ## 用法
 
-在本 skill 根目录执行。默认目标遵循 htop 的实际优先级：非空 `$HTOPRC` 优先；未设置时读取 `$XDG_CONFIG_HOME/htop/htoprc`，再未设置时使用 `~/.config/htop/htoprc`。显式 `--config` 可覆盖默认选择，但仍受 `htoprc` basename 和安全边界约束。不要使用 sudo。若所选默认文件不存在，但 XDG／默认路径、`~/.htoprc`、`/etc/htoprc` 或 `/usr/local/etc/htoprc` 中存在其他后备配置，先通过 htop 生成实际生效文件或迁移后备配置，避免新文件遮蔽排序、颜色等原有设置。
+在本 skill 根目录执行。默认目标遵循 htop 的实际优先级：`$HTOPRC` 已设置时只选择该路径，目标缺失也不检查 XDG／`~/.htoprc` 后备；空 `$HTOPRC` 直接报错。未设置 `$HTOPRC` 时，只在非空 `$XDG_CONFIG_HOME/htop/htoprc` 与 `~/.config/htop/htoprc` 中二选一；前者存在环境设置时不再并列检查后者。相对 `$XDG_CONFIG_HOME` 无法保证被 htop 读取，直接报错。显式 `--config` 可覆盖默认选择，但仍受 `htoprc` basename 和安全边界约束。不要使用 sudo。仅在 `$HTOPRC` 未设置且所选 XDG／默认文件不存在时，按实际后备顺序检查 `~/.htoprc` 和 `/etc/htoprc`；发现后备配置时先通过 htop 生成实际生效文件或迁移后备配置，避免新文件遮蔽排序、颜色等原有设置。`--apply` 必须完整拼写，`--a` 等缩写会作为参数错误拒绝。
 
 先预览差异：
 

@@ -457,7 +457,8 @@ class HtopCpuMetersContract(unittest.TestCase):
         xdg = self.root / "xdg"
         home = self.root / "home"
         home.mkdir()
-        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home), "HTOPRC": ""}):
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home)}):
+            os.environ.pop("HTOPRC", None)
             self.assertEqual(MODULE.default_config_path(), xdg / "htop" / "htoprc")
             (home / ".htoprc").write_text("fields=0 1\n", encoding="utf-8")
             code, output, error = invoke(None)
@@ -543,7 +544,7 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertGreaterEqual(len(positive), 6)
         self.assertGreaterEqual(len(negative), 4)
         case = (ROOT / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
-        self.assertIn("expect: 40", case)
+        self.assertIn("expect: 43", case)
         self.assertEqual(case.count("file: results/result.json"), 3)
         self.assertNotIn("file: cases/contract/results/result.json", case)
         self.assertEqual(RESULTS, ROOT / "cases" / "contract" / "results")
@@ -565,6 +566,8 @@ class HtopCpuMetersContract(unittest.TestCase):
             self.assertIn("0700", text)
             self.assertIn("left_meters", text)
             self.assertIn("header_layout", text)
+            self.assertIn("整行注释", text)
+            self.assertIn("行内注释", text)
 
     def test_32_inode_change_between_read_and_replace_is_rejected(self):
         self.use_fixture("htoprc-existing.txt")
@@ -588,10 +591,11 @@ class HtopCpuMetersContract(unittest.TestCase):
         before = system.read_bytes()
         stdout = io.StringIO()
         stderr = io.StringIO()
-        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home), "HTOPRC": ""}), \
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(xdg), "HOME": str(home)}), \
                 mock.patch.object(MODULE, "SYSTEM_CONFIG_PATHS", (str(system),)), \
                 mock.patch.object(MODULE.os, "geteuid", return_value=1000), \
                 contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            os.environ.pop("HTOPRC", None)
             code = MODULE.main(["--apply"])
         self.assertEqual(code, 1)
         self.assertEqual(stdout.getvalue(), "")
@@ -766,6 +770,59 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertEqual((code, output), (1, ""))
         self.assertIn("\\x1b", error)
         self.assertNotIn("\x1b", error)
+
+    def test_41_apply_option_abbreviations_are_rejected_before_any_write(self):
+        self.config.write_text("fields=0 1\n", encoding="utf-8")
+        before = self.config.read_bytes()
+        for argument in ("--a", "--ap", "--app"):
+            with self.subTest(argument=argument):
+                code, output, error = invoke(self.config, argument)
+                self.assertEqual((code, output), (2, ""))
+                self.assertIn("unrecognized arguments", error)
+                self.assertEqual(self.config.read_bytes(), before)
+        self.assertEqual(self.backups(), [])
+
+    def test_42_htoprc_override_never_consults_xdg_or_legacy_fallbacks(self):
+        override = self.root / "fresh" / "htoprc"
+        xdg = self.root / "xdg"
+        xdg_target = xdg / "htop" / "htoprc"
+        xdg_target.parent.mkdir(parents=True)
+        xdg_target.write_text("fields=0 1\ncolor_scheme=5\n", encoding="utf-8")
+        home = self.root / "home"
+        home.mkdir()
+        legacy = home / ".htoprc"
+        legacy.write_text("fields=0 1\ncolor_scheme=6\n", encoding="utf-8")
+        with mock.patch.dict(os.environ, {
+                "HTOPRC": str(override), "XDG_CONFIG_HOME": str(xdg), "HOME": str(home)}), \
+                mock.patch.object(MODULE, "existing_fallback_configs",
+                                  side_effect=AssertionError("HTOPRC 不应查询后备链")):
+            code, output, error = invoke(None, "--apply")
+        self.assertEqual((code, error), (0, ""))
+        self.assertIn("状态：updated", output)
+        self.assertEqual(MODULE.compliance_errors(override.read_text(encoding="utf-8")), [])
+        self.assertEqual(xdg_target.read_text(encoding="utf-8"), "fields=0 1\ncolor_scheme=5\n")
+        self.assertEqual(legacy.read_text(encoding="utf-8"), "fields=0 1\ncolor_scheme=6\n")
+
+    def test_43_empty_htoprc_and_relative_xdg_fail_closed(self):
+        xdg = self.root / "unused-xdg"
+        home = self.root / "home"
+        home.mkdir()
+        with mock.patch.dict(os.environ, {
+                "HTOPRC": "", "XDG_CONFIG_HOME": str(xdg), "HOME": str(home)}):
+            code, output, error = invoke(None, "--apply")
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("HTOPRC 已设置为空", error)
+        self.assertFalse(xdg.exists())
+
+        with mock.patch.dict(os.environ, {
+                "XDG_CONFIG_HOME": "relative-xdg", "HOME": str(home)}):
+            os.environ.pop("HTOPRC", None)
+            with self.assertRaisesRegex(MODULE.ConfigError, "绝对路径"):
+                MODULE.default_config_path()
+            code, output, error = invoke(None, "--apply")
+        self.assertEqual((code, output), (1, ""))
+        self.assertIn("XDG_CONFIG_HOME", error)
+        self.assertIn("绝对路径", error)
 
 
 if __name__ == "__main__":
