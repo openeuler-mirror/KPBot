@@ -1,0 +1,8 @@
+# preserve this comment
+column_meters_0=OldLeft
+# column_meters_0=ThisCommentMustStay
+fields=0 1 2
+column_meters_0=DuplicateLeft
+column_meter_modes_0=9 9
+left_meters=LegacyLeft Memory
+column_meter_modes_0=8 8

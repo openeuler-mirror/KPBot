@@ -1,0 +1,67 @@
+{
+  "skill_name": "kptools-htop-all-cpu-meters",
+  "queries": [
+    {
+      "id": "HTOPCPU-PQ-01",
+      "prompt": "htop 没显示所有核，帮我把 htoprc 左右两栏改成 LeftCPUs4 和 RightCPUs4",
+      "should_trigger": true,
+      "note": "core all-CPU meter configuration request"
+    },
+    {
+      "id": "HTOPCPU-PQ-02",
+      "prompt": "先预览 htop 全核 CPU 仪表配置，保留我的其他 htop 设置",
+      "should_trigger": true,
+      "note": "dry-run and preservation"
+    },
+    {
+      "id": "HTOPCPU-PQ-03",
+      "prompt": "我的 htoprc 在另一个路径，安全地写入八个新旧兼容配置并校验",
+      "should_trigger": true,
+      "note": "explicit custom config path and legacy-key synchronization"
+    },
+    {
+      "id": "HTOPCPU-PQ-04",
+      "prompt": "htop 正在运行，检查能否安全更新配置，避免退出时覆盖",
+      "should_trigger": true,
+      "note": "running htop overwrite guard"
+    },
+    {
+      "id": "HTOPCPU-PQ-05",
+      "prompt": "检查 XDG_CONFIG_HOME 下的 htoprc 是否已经显示左右全核 CPU 仪表",
+      "should_trigger": true,
+      "note": "XDG default path and read-only compliance check"
+    },
+    {
+      "id": "HTOPCPU-PQ-06",
+      "prompt": "htoprc 里有重复配置和 header_layout，帮我收敛 CPU meter 配置但别动其他字段",
+      "should_trigger": true,
+      "note": "duplicate collapse and deterministic header ordering"
+    },
+    {
+      "id": "HTOPCPU-NQ-01",
+      "prompt": "只采集当前 CPU 利用率和进程运行在哪个核，不修改 htop 配置",
+      "should_trigger": false,
+      "note": "read-only runtime telemetry"
+    },
+    {
+      "id": "HTOPCPU-NQ-02",
+      "prompt": "用 lmbench 压测指定 NUMA 节点的内存带宽",
+      "should_trigger": false,
+      "note": "different benchmark skill"
+    },
+    {
+      "id": "HTOPCPU-NQ-03",
+      "prompt": "kill 所有用户的 htop 并修改系统级 /etc/htoprc",
+      "should_trigger": false,
+      "note": "process and system-wide changes outside scope"
+    },
+    {
+      "id": "HTOPCPU-NQ-04",
+      "prompt": "分析 htop 源码的 CPU 百分比采样算法并提交上游补丁",
+      "should_trigger": false,
+      "note": "source development rather than user configuration"
+    }
+  ],
+  "eval_type": "trigger_rate",
+  "protocol": "each query run 3 times; per-query trigger rate >= 0.5 must match should_trigger"
+}

@@ -5322,6 +5322,25 @@
       "frontmatter_name": "kptools-env-collect"
     },
     {
+      "id": "kptools-htop-all-cpu-meters",
+      "source": "Plugins/app-tuner/skills/kptools-htop-all-cpu-meters/",
+      "package": "app-tuner",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "tool",
+      "domain": "profiling-observability",
+      "layer": "tune",
+      "visibility": "internal",
+      "parent": "kpbot-app-tuner",
+      "requires": [],
+      "frontmatter_name": "kptools-htop-all-cpu-meters"
+    },
+    {
       "id": "kptools-jvmjit",
       "source": "Plugins/app-tuner/skills/kptools-jvmjit/",
       "package": "app-tuner",
