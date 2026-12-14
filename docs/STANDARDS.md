@@ -126,13 +126,14 @@ Skills 按功能定位分为五大类，每类技能有明确的职责边界和�
    metadata:
      skill_type: knowledge_base
      category: guideline
-     domain: api_design
      activation_mode: passive
      side_effect_free: "true"
      version: "1.0.0"
      owner: platform-architecture-team
    ---
    ```
+
+   领域不写在 frontmatter 里，写在技能目录的 `skill.yaml` 的 `domain` 字段（见 [仓库结构与技能规范 §2.2](repo-structure.md)）；`tests/test_no_frontmatter_domain.py` 会拒绝带 `domain` 的 frontmatter。
 
 6. **正文规范**：
    - **知识内容组织规范**：知识内容应放在 `references/` 目录中，并尽量结构化。

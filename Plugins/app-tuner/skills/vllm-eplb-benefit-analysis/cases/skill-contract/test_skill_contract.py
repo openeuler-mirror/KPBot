@@ -68,8 +68,11 @@ class TestFrontmatter(unittest.TestCase):
     def test_metadata_complete(self):
         fm = frontmatter()
         self.assertEqual(fm.get("license"), "MulanPSL-2.0")
-        for key in ("skill_type", "category", "domain", "activation_mode", "version"):
+        for key in ("skill_type", "category", "activation_mode", "version"):
             self.assertTrue(fm.get("metadata.%s" % key), "metadata.%s 缺失" % key)
+        # the domain lives in skill.yaml, not in frontmatter (hard rule 5)
+        self.assertIn("domain: ai-runtime", read(SKILL_DIR / "skill.yaml"))
+        self.assertFalse(fm.get("metadata.domain"))
 
 
 class TestResources(unittest.TestCase):

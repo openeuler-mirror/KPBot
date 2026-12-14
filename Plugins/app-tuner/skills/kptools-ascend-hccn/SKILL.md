@@ -78,8 +78,8 @@ bash scripts/collect.sh all
 ### RoCE 带宽时延测试（主动打流，⚠️ 慎用）
 
 ```bash
-# 客户端：对端地址 192.168.100.101 做读带宽测试
-bash scripts/collect.sh test -m ib_read_bw -i 0 192.168.100.101 --force
+# 客户端：对端地址换成实际的 RoCE 对端 IP，做读带宽测试
+bash scripts/collect.sh test -m ib_read_bw -i 0 <对端IP> --force
 
 # 写时延测试（包大小 65536B，默认超时 60s）
 bash scripts/collect.sh test -m ib_write_lat -i 0 -s 65536 192.168.100.101 --force

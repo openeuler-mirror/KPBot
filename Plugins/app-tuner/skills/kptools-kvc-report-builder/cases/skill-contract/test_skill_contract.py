@@ -140,8 +140,11 @@ class TestFrontmatter(unittest.TestCase):
         fm = frontmatter()
         self.assertTrue(fm.get("license"))
         self.assertEqual(fm.get("metadata.skill_type"), "tool_assisted")
-        for key in ("category", "domain", "activation_mode", "version"):
+        for key in ("category", "activation_mode", "version"):
             self.assertTrue(fm.get("metadata.%s" % key), "metadata.%s 缺失" % key)
+        # the domain lives in skill.yaml, not in frontmatter (hard rule 5)
+        self.assertIn("domain: ai-runtime", read(SKILL_DIR / "skill.yaml"))
+        self.assertFalse(fm.get("metadata.domain"))
 
 
 class TestResources(unittest.TestCase):
