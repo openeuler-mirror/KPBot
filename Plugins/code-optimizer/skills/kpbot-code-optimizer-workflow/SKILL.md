@@ -123,7 +123,7 @@ load_skill("<skill-name>")
 ```
 # Step 1: 组装 prompts
 for stage in [analyze-hotspot, ..., fix-code]:
-  template = read_file("skills/kpbot-code-optimizer/prompts/stage.<name>.md")
+  template = read_file("../kpbot-code-optimizer/prompts/stage.<name>.md")
   skill_content = read_file("skills/<skill-name>/SKILL.md")
   full_prompt = template + skill_content
   填充静态变量，保留 {{动态占位符}}
@@ -426,7 +426,7 @@ for sub_task in sub_tasks:
 
 ### Phase 4：多轮最终汇总
 
-与 `kpbot-code-optimizer` 完全一致。从 `context.round_results` 提取数据，按 `skills/kpbot-code-optimizer/prompts/partials/final-summary.md` 格式汇总。
+与 `kpbot-code-optimizer` 完全一致。从 `context.round_results` 提取数据，按 `../kpbot-code-optimizer/prompts/partials/final-summary.md` 格式汇总。
 
 ## 模板变量填充规则
 
@@ -458,7 +458,7 @@ Subagent 回退模式下，与 `kpbot-code-optimizer` 的内联 review 完全一
 | 资源 | 路径 | 用途 |
 |------|------|------|
 | Workflow Prompt 文件 | `skills/kpbot-code-optimizer-workflow/prompts/*.md` | 预清洗的完整 agent prompt（模板+SKILL.md 合并，去除任务创建与技能加载等平台指令，保留 ask_user 交互） |
-| 最终汇总格式 | `skills/kpbot-code-optimizer/prompts/partials/final-summary.md` | Phase 4 输出格式（复用原文件） |
+| 最终汇总格式 | `../kpbot-code-optimizer/prompts/partials/final-summary.md` | Phase 4 输出格式（复用原文件） |
 | 子 Skill 脚本 | `skills/arm-instructions-query/scripts/` 等 | Workflow agent 通过命令行调用（复用原文件） |
 | 微架构文档 | `skills/kunpeng-microarch/` | 性能分析参考（复用原文件） |
 | Workflow 脚本 | `skills/kpbot-code-optimizer-workflow/workflows/optimization-round.js` | 优化核心循环编排 |
