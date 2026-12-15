@@ -32,11 +32,15 @@ Thumbs.db
 # SKILL 采集证据产物（运行时生成）
 *-evidence/
 
-# case 运行产物（entrypoint 写入，不入库）
-Plugins/app-tuner/skills/*/cases/*/results/
+# case 运行产物（entrypoint 写入，不入库）；覆盖新旧两种布局
+Plugins/*/skills/*/cases/*/results/
+Plugins/*/skills/*/*/cases/*/results/
+Plugins/tools/*/cases/*/results/
+Plugins/workflows/*/cases/*/results/
+Plugins/domains/*/*/cases/*/results/
 Plugins/public/kpbot-skill-quality-review/skills/kpbot-skill-quality-review/cases/static-review-contract/results/
 
 # 临时目录与临时文件（mktemp / 图表产物，防止误提交）
 /tmp*/
 *.tmp
-Plugins/app-tuner/skills/*/subskills/*/cases/*/results/
+Plugins/*/skills/*/subskills/*/cases/*/results/
