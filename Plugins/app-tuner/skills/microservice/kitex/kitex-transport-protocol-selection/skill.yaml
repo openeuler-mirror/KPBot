@@ -1,5 +1,6 @@
 id: kitex-transport-protocol-selection
 type: tool
+visibility: public
 domain: microservice
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

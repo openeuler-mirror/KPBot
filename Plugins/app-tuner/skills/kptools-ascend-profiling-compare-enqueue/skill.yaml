@@ -1,5 +1,6 @@
 id: kptools-ascend-profiling-compare-enqueue
 type: tool
+visibility: public
 domain: profiling-observability
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

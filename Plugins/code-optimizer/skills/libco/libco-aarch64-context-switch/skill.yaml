@@ -1,5 +1,6 @@
 id: libco-aarch64-context-switch
 type: tool
+visibility: public
 domain: concurrency-runtime
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

@@ -1,5 +1,6 @@
 id: compiler-flag-tuning
 type: tool
+visibility: public
 domain: compiler-toolchain
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

@@ -1,5 +1,6 @@
 id: kpbot-pr-maintainer
 type: tool
+visibility: public
 domain: tools
 package: kpbot-pr-maintainer
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]

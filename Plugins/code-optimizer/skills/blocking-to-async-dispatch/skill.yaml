@@ -1,5 +1,6 @@
 id: blocking-to-async-dispatch
 type: tool
+visibility: public
 domain: tools
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

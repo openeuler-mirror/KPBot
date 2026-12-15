@@ -1,5 +1,6 @@
 id: kptools-dplb-report
 type: tool
+visibility: public
 domain: benchmark-methodology
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

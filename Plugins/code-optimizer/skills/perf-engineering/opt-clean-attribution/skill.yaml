@@ -1,5 +1,6 @@
 id: opt-clean-attribution
 type: tool
+visibility: public
 domain: tools
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

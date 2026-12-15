@@ -1,5 +1,6 @@
 id: kunpeng-pmu-event-remap
 type: tool
+visibility: public
 domain: knowledge-meta
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

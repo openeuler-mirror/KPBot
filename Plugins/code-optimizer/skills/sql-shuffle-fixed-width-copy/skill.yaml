@@ -1,5 +1,6 @@
 id: sql-shuffle-fixed-width-copy
 type: tool
+visibility: public
 domain: bigdata-stream
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

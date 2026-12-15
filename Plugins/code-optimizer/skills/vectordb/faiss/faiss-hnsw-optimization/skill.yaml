@@ -1,5 +1,6 @@
 id: faiss-hnsw-optimization
 type: tool
+visibility: public
 domain: vectordb-ann
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

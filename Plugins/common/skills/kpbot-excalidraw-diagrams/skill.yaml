@@ -1,5 +1,6 @@
 id: kpbot-excalidraw-diagrams
 type: tool
+visibility: public
 domain: tools
 platforms: [codex]
 resources:

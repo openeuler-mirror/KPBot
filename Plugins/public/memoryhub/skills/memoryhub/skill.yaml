@@ -1,5 +1,6 @@
 id: memoryhub
 type: tool
+visibility: public
 domain: knowledge-meta
 package: memoryhub
 platforms: [claude, opencode, trae, workbuddy]

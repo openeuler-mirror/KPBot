@@ -1,5 +1,6 @@
 id: rocksdb-tcmalloc-optimization
 type: tool
+visibility: public
 domain: database-storage
 name: rocksdb-tcmalloc-optimization
 version: 1.0.0

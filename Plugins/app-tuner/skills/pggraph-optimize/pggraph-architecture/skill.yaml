@@ -1,5 +1,6 @@
 id: pggraph-architecture
 type: tool
+visibility: public
 domain: database-storage
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

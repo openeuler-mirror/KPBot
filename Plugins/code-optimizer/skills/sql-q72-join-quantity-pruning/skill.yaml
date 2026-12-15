@@ -1,5 +1,6 @@
 id: sql-q72-join-quantity-pruning
 type: tool
+visibility: public
 domain: bigdata-stream
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

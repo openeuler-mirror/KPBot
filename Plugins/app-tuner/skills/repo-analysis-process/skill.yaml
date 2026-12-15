@@ -1,5 +1,6 @@
 id: repo-analysis-process
 type: tool
+visibility: public
 domain: tools
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

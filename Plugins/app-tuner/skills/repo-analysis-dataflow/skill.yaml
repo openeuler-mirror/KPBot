@@ -1,5 +1,6 @@
 id: repo-analysis-dataflow
 type: tool
+visibility: public
 domain: tools
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

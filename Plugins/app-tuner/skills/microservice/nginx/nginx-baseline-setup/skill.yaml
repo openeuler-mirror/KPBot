@@ -1,5 +1,6 @@
 id: nginx-baseline-setup
 type: tool
+visibility: public
 domain: microservice
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

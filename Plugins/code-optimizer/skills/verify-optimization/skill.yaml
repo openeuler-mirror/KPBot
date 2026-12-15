@@ -1,5 +1,6 @@
 id: verify-optimization
 type: tool
+visibility: public
 domain: workflows
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

@@ -1,5 +1,6 @@
 id: cubesandbox-restore-source-negative-cache
 type: tool
+visibility: public
 domain: agentic-infra
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

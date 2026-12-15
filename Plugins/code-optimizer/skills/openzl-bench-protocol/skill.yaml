@@ -1,5 +1,6 @@
 id: openzl-bench-protocol
 type: tool
+visibility: public
 domain: compression-codec
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

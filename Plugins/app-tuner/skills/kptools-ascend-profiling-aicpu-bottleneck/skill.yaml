@@ -1,5 +1,6 @@
 id: kptools-ascend-profiling-aicpu-bottleneck
 type: tool
+visibility: public
 domain: profiling-observability
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

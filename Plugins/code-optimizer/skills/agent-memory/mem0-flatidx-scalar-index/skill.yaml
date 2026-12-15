@@ -1,5 +1,6 @@
 id: mem0-flatidx-scalar-index
 type: tool
+visibility: public
 domain: agent-memory
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

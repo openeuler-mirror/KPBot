@@ -1,5 +1,6 @@
 id: graph-server-flamegraph
 type: tool
+visibility: public
 domain: database-storage
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

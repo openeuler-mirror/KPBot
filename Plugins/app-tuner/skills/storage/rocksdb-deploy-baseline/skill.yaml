@@ -1,5 +1,6 @@
 id: rocksdb-deploy-baseline
 type: tool
+visibility: public
 domain: database-storage
 name: rocksdb-deploy-baseline
 version: 1.0.0

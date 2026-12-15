@@ -1,5 +1,6 @@
 id: kptools-ray-imagenet-benchmark
 type: tool
+visibility: public
 domain: benchmark-methodology
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

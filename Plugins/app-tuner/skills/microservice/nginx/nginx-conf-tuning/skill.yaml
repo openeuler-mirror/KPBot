@@ -1,5 +1,6 @@
 id: nginx-conf-tuning
 type: tool
+visibility: public
 domain: microservice
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

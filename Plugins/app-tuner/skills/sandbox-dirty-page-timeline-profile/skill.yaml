@@ -1,5 +1,6 @@
 id: sandbox-dirty-page-timeline-profile
 type: tool
+visibility: public
 domain: agentic-infra
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

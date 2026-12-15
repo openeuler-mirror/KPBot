@@ -1,5 +1,6 @@
 id: benchmark-workload-variance
 type: tool
+visibility: public
 domain: benchmark-methodology
 name: benchmark-workload-variance
 version: 1.0.0

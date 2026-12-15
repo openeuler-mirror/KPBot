@@ -1,5 +1,6 @@
 id: kptools-tpsplit-report
 type: tool
+visibility: public
 domain: ai-runtime
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

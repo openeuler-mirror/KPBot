@@ -1,5 +1,6 @@
 id: flink-velox-quick-verify
 type: tool
+visibility: public
 domain: bigdata-stream
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

@@ -1,5 +1,6 @@
 id: apply-vectorization
 type: tool
+visibility: public
 domain: simd-codegen
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

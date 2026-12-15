@@ -1,5 +1,6 @@
 id: sql-hash-join-fast-path
 type: tool
+visibility: public
 domain: bigdata-stream
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

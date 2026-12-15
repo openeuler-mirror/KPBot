@@ -1,5 +1,6 @@
 id: openwiki-sync
 type: tool
+visibility: public
 domain: knowledge-meta
 package: openwiki-sync
 platforms: [claude, opencode, codex, trae, workbuddy]

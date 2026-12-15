@@ -1,5 +1,6 @@
 id: agent-memory-cache-miss-analysis
 type: tool
+visibility: public
 domain: agent-memory
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:
