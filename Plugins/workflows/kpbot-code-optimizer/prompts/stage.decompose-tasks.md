@@ -68,4 +68,4 @@ ${context.prepareProject}
 ```
 
 ## 引用技能内容
-详见 `skills/decompose-tasks/SKILL.md`
+详见 skill://decompose-tasks

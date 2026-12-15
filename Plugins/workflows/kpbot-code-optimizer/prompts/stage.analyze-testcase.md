@@ -92,4 +92,4 @@ test case performance analysis expert
 - `optimization_guidance` → DecideOptimization（策略优先级偏置）
 
 ## 引用技能内容
-详见 `skills/analyze-testcase/SKILL.md`
+详见 skill://analyze-testcase

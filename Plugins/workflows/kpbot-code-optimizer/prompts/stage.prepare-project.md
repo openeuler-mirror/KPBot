@@ -132,4 +132,4 @@ project preparation expert
 ```
 
 ## 引用技能内容
-详见 `skills/prepare-project/SKILL.md`
+详见 skill://prepare-project
