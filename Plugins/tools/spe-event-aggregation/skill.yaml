@@ -1,0 +1,12 @@
+id: spe-event-aggregation
+type: tool
+visibility: public
+domain: tools
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

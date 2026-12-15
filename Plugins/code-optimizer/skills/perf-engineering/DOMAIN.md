@@ -5,6 +5,8 @@
 可量化、可证伪、可溯源』的优化闭环"：接手 + 锁基线 → 阶段门控采集 → 瓶颈挖掘 →
 候选证伪 → 最小实现 → 量化决策 → 溯源复验，七个阶段一一对应一个原子 skill。
 
+> 位置说明：本域描述的 `opt-*` 技能是不绑定领域对象的通用方法，按 [仓库结构 §4](../../../../docs/repo-structure.md) 已迁入 `Plugins/tools/`；本目录现只保留 `analyze-prefetch-policy`。本文件保留为方法论说明，技能一律按名引用。
+
 ## 与既有 pipeline 的边界（避免重复）
 
 本域与 `kpbot-code-optimizer` 的既有 pipeline（`prepare-project` / `analyze-hotspot` /

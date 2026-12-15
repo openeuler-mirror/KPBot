@@ -532,7 +532,7 @@
     },
     {
       "id": "allocator-ab-trial",
-      "source": "Plugins/code-optimizer/skills/microservice/allocator-ab-trial/",
+      "source": "Plugins/tools/allocator-ab-trial/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -550,7 +550,7 @@
     },
     {
       "id": "alternating-ab-protocol",
-      "source": "Plugins/code-optimizer/skills/microservice/alternating-ab-protocol/",
+      "source": "Plugins/tools/alternating-ab-protocol/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1328,7 +1328,7 @@
     },
     {
       "id": "binary-compile-forensics",
-      "source": "Plugins/code-optimizer/skills/microservice/binary-compile-forensics/",
+      "source": "Plugins/tools/binary-compile-forensics/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3157,7 +3157,7 @@
     },
     {
       "id": "flamegraph-libopt",
-      "source": "Plugins/code-optimizer/skills/microservice/flamegraph-libopt/",
+      "source": "Plugins/tools/flamegraph-libopt/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3175,7 +3175,7 @@
     },
     {
       "id": "flamegraph-parsing",
-      "source": "Plugins/code-optimizer/skills/microservice/flamegraph-parsing/",
+      "source": "Plugins/tools/flamegraph-parsing/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8125,7 +8125,7 @@
     },
     {
       "id": "opt-anti-fake-speedup",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-anti-fake-speedup/",
+      "source": "Plugins/tools/opt-anti-fake-speedup/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8143,7 +8143,7 @@
     },
     {
       "id": "opt-bottleneck-migration",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-bottleneck-migration/",
+      "source": "Plugins/tools/opt-bottleneck-migration/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8161,7 +8161,7 @@
     },
     {
       "id": "opt-bottleneck-mining",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-bottleneck-mining/",
+      "source": "Plugins/tools/opt-bottleneck-mining/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8179,7 +8179,7 @@
     },
     {
       "id": "opt-candidate-falsification",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-candidate-falsification/",
+      "source": "Plugins/tools/opt-candidate-falsification/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8197,7 +8197,7 @@
     },
     {
       "id": "opt-clean-attribution",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-clean-attribution/",
+      "source": "Plugins/tools/opt-clean-attribution/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8251,7 +8251,7 @@
     },
     {
       "id": "opt-measurement-infra",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-measurement-infra/",
+      "source": "Plugins/tools/opt-measurement-infra/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8269,7 +8269,7 @@
     },
     {
       "id": "opt-minimal-implementation",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-minimal-implementation/",
+      "source": "Plugins/tools/opt-minimal-implementation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8287,7 +8287,7 @@
     },
     {
       "id": "opt-onboarding-and-baseline",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-onboarding-and-baseline/",
+      "source": "Plugins/tools/opt-onboarding-and-baseline/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8305,7 +8305,7 @@
     },
     {
       "id": "opt-quantify-and-decide",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-quantify-and-decide/",
+      "source": "Plugins/tools/opt-quantify-and-decide/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8323,7 +8323,7 @@
     },
     {
       "id": "opt-traceability-and-reverify",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/opt-traceability-and-reverify/",
+      "source": "Plugins/tools/opt-traceability-and-reverify/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8487,7 +8487,7 @@
     },
     {
       "id": "perf-optimization-report",
-      "source": "Plugins/code-optimizer/skills/microservice/perf-optimization-report/",
+      "source": "Plugins/tools/perf-optimization-report/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9548,7 +9548,7 @@
     },
     {
       "id": "spe-event-aggregation",
-      "source": "Plugins/code-optimizer/skills/microservice/spe-event-aggregation/",
+      "source": "Plugins/tools/spe-event-aggregation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10253,7 +10253,7 @@
     },
     {
       "id": "variant-build-safety",
-      "source": "Plugins/code-optimizer/skills/microservice/variant-build-safety/",
+      "source": "Plugins/tools/variant-build-safety/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
