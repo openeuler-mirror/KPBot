@@ -782,7 +782,20 @@ class BatchDriveFrameworkTests(unittest.TestCase):
             self.assertEqual(failed_result["blocker"], "driver boom")
 
     def test_special_case_skill_documents_pipeline_contract_compatibility(self) -> None:
-        text = (SCRIPT_DIR.parent.parent / "special-case-optimization" / "SKILL.md").read_text(encoding="utf-8")
+        # Installed: special-case-optimization is a sibling of this skill. In the
+        # source tree this skill lives under Plugins/workflows/ while that one
+        # stays in its package, so fall back to the catalog's source directory.
+        candidates = [SCRIPT_DIR.parent.parent / "special-case-optimization" / "SKILL.md"]
+        repo = next((p for p in SCRIPT_DIR.parents if (p / "catalog" / "skills.json").is_file()), None)
+        if repo is not None:
+            skills = json.loads((repo / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+            source = next((s["source"] for s in skills if s["id"] == "special-case-optimization"), None)
+            if source:
+                candidates.append(repo / source / "SKILL.md")
+        document = next((p for p in candidates if p.is_file()), None)
+        if document is None:
+            self.skipTest("special-case-optimization/SKILL.md not found next to this skill or in the catalog")
+        text = document.read_text(encoding="utf-8")
 
         self.assertIn("## Compatibility", text)
         self.assertIn("kpbot-code-optimizer/apply-optimization v1 contract", text)

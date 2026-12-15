@@ -93,8 +93,14 @@ class PlatformTests(unittest.TestCase):
                 import json
                 report = json.loads((case / 'results/result.json').read_text(encoding='utf-8'))
                 self.assertTrue(report['success'])
+                # The main source is wherever the catalog says: prepare-project and
+                # verify-optimization moved to Plugins/workflows/, so a fixed package
+                # path no longer finds them. The opencode branch still names the
+                # retired overlay directory; that is older than this change.
+                catalog = json.loads((REPO / 'catalog' / 'skills.json').read_text(encoding='utf-8'))['skills']
+                main_source = {s['id']: REPO / s['source'] / 'SKILL.md' for s in catalog}
                 for name in ('prepare-project', 'verify-optimization', 'kpbot-code-optimizer'):
-                    source = REPO / 'Plugins/code-optimizer' / ('opencode' if tool == 'opencode' else 'skills') / name / 'SKILL.md'
+                    source = REPO / 'Plugins/code-optimizer' / 'opencode' / name / 'SKILL.md' if tool == 'opencode' else main_source[name]
                     self.assertEqual((installed.parent / name / 'SKILL.md').read_bytes(), source.read_bytes())
                 scripts = installed / 'scripts' 
                 env = dict(os.environ, PYTHONPATH=str(scripts), PYTHONDONTWRITEBYTECODE='1')
