@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "Plugins/app-tuner/skills/kpbot-app-tuner/scripts/merge_subagent_results.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "Plugins/workflows/kpbot-app-tuner/scripts/merge_subagent_results.py"
 SPEC = importlib.util.spec_from_file_location("app_tuner_result_merger", SCRIPT)
 MERGER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MERGER)

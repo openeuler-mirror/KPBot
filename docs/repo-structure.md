@@ -182,7 +182,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 - 自身的 `scripts/`、状态契约、`cases/` 保留在工作流目录内。
 - `prompts/` 中的阶段提示词归主源，不再只存在于某一平台的覆盖层中。
 
-它们的 `skill.yaml` 以 `domain: workflows` 声明位置；目录尚未搬迁，当前仍在 `Plugins/app-tuner/skills/kpbot-app-tuner/` 与 `Plugins/code-optimizer/skills/kpbot-code-optimizer/`。
+它们的 `skill.yaml` 以 `domain: workflows` 声明位置，并以 `package` 声明所属发布包；目录已搬到 `Plugins/workflows/kpbot-app-tuner/` 与 `Plugins/workflows/kpbot-code-optimizer/`。其他技能对它们的引用仍是安装期的相对写法（`../kpbot-app-tuner/…`，安装后平铺为同级目录），不受源位置影响。
 
 ---
 
@@ -190,7 +190,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 重构按 [渐进双轨] 进行，迁移完成前以下规则同时生效：
 
-1. 目录按新旧两种布局并存：旧布局为 `Plugins/<插件>/skills/<分组>/<技能>`，新布局为 `Plugins/domains/<领域>/<技能>`、`Plugins/workflows/<技能>` 与 `Plugins/tools/<技能>`。`build_catalog.py` 同时扫描两种布局；`catalog_select.py` 以父目录是否有 `DOMAIN.md` 判定分组，不看路径里有没有 `skills` 段；四个安装器都通过 catalog 取技能源目录，因此不受源位置影响（仅在 catalog 不可用时的回退遍历仍只认旧布局）。新布局下没有插件目录可回退，技能的 `skill.yaml` 必须自行声明 `package` 与 `platforms`，缺失时生成器报错而不是猜测。首批按新布局存放的是 `Plugins/tools/` 下的 3 个技能（`kpbot-4plus1-architecture`、`kpbot-excalidraw-diagrams`、`kpbot-milestone-gantt`，仍属 `common` 包）；未搬迁技能的位置仍由 `skill.yaml` 的 `domain` 声明（§4）。
+1. 目录按新旧两种布局并存：旧布局为 `Plugins/<插件>/skills/<分组>/<技能>`，新布局为 `Plugins/domains/<领域>/<技能>`、`Plugins/workflows/<技能>` 与 `Plugins/tools/<技能>`。`build_catalog.py` 同时扫描两种布局；`catalog_select.py` 以父目录是否有 `DOMAIN.md` 判定分组，不看路径里有没有 `skills` 段；四个安装器都通过 catalog 取技能源目录，因此不受源位置影响（仅在 catalog 不可用时的回退遍历仍只认旧布局）。新布局下没有插件目录可回退，技能的 `skill.yaml` 必须自行声明 `package` 与 `platforms`，缺失时生成器报错而不是猜测。已按新布局存放的是 `Plugins/tools/` 下的 3 个技能（`kpbot-4plus1-architecture`、`kpbot-excalidraw-diagrams`、`kpbot-milestone-gantt`，仍属 `common` 包）和 `Plugins/workflows/` 下的两个工作流（`kpbot-app-tuner`、`kpbot-code-optimizer`）；未搬迁技能的位置仍由 `skill.yaml` 的 `domain` 声明（§4）。
 2. 新增技能一律按新规范编写（含 `skill.yaml`）；存量技能在搬迁到对应领域时补齐。
 3. 不再新增整文件覆盖层；需要平台差异时写入 `Plugins/platform/<平台>.yaml`。
 4. 不再新增内部嵌套技能；现有 50 个内部子技能已拉平为同级目录并标记 `visibility: internal`。
