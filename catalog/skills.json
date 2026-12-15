@@ -752,7 +752,7 @@
     },
     {
       "id": "apply-optimization",
-      "source": "Plugins/code-optimizer/skills/apply-optimization/",
+      "source": "Plugins/workflows/apply-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3673,7 +3673,7 @@
     },
     {
       "id": "gather-context",
-      "source": "Plugins/code-optimizer/skills/gather-context/",
+      "source": "Plugins/workflows/gather-context/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
