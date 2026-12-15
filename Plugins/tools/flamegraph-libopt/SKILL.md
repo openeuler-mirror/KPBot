@@ -125,7 +125,7 @@ self 口径的定义与边界：`self = 帧样本 − 直接子帧样本和`。�
 
 A/B 协议：单变量、5 轮 base/opt 交替（绝不先跑完所有 base 再跑 opt）、
 taskset 固定核、checksum 两变体一致、语义矩阵独立测试——协议细则与脚本见
-`protobuf-optimization`（alternating_ab.sh）。
+`alternating-ab-protocol` skill（scripts/alternating_ab.sh）。
 
 ### Step 6：负结果固化
 

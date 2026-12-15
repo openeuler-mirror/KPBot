@@ -179,10 +179,12 @@ else:
         (mockbin / "ldconfig").write_text(
             "#!/usr/bin/env bash\ncat <<'EOF'\n\tlibjemalloc.so.2 (libc6) => /usr/bin/msys-2.0.dll\n\tlibz.so.1 (libc6) => /lib/libz.so.1\nEOF\n",
             encoding="utf-8", newline="\n")
+        (mockbin / "ldconfig").chmod(0o755)
         # 假 ldd：只对 fake_linked_* 可执行报告 libjemalloc（模拟链接期锁定）
         (mockbin / "ldd").write_text(
             '#!/usr/bin/env bash\ncase "$1" in *fake_linked*) echo "\tlibjemalloc.so.2 => /usr/fake/lib/libjemalloc.so.2 (0x7f00)";; esac\nexit 0\n',
             encoding="utf-8", newline="\n")
+        (mockbin / "ldd").chmod(0o755)
         # 假的"链接期锁定"被测可执行（真实文件，过 [ -x ] 检查）
         fake_linked = mockbin / "fake_linked_bench.sh"
         fake_linked.write_text("#!/usr/bin/env bash\necho 100 ns\n",

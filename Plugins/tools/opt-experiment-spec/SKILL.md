@@ -44,7 +44,7 @@ cycle 计划、失败处理、二阶段触发、RED 门禁、guard benchmark。
 | 相邻 skill / 流程 | 它负责 | 本 skill 负责 |
 |---|---|---|
 | `opt-acceptance-gate`（已合入，位于 `Plugins/tools/`） | 实验结束后按门禁做 accept/reject 判定 | 实验开始前写判据与测量协议，为 gate 提供输入 |
-| `opt-candidate-falsification` / `opt-quantify-and-decide`（perf-engineering 域，位于 `skills/perf-engineering/`） | 候选排序与证伪、N 轮量化与决策固化 | 把选定的单个假设写成 spec/plan 骨架 |
+| `opt-candidate-falsification` / `opt-quantify-and-decide`（perf-engineering 方法论阶段，位于 `Plugins/tools/`） | 候选排序与证伪、N 轮量化与决策固化 | 把选定的单个假设写成 spec/plan 骨架 |
 | `docs/skills-development-guide` 的模板类示例（HTML 报告模板等） | 交付读者可见的报告模板 | 交付执行者用的 spec/plan，读者是 agent 与评审 |
 | `opt-onboarding-and-baseline` / `opt-measurement-infra`（perf-engineering 域） | 建基线与采集基建 | 引用它们的产物作为 Evidence，不重复其方法 |
 

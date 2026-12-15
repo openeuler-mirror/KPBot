@@ -125,11 +125,11 @@ bash ../spe-event-aggregation/scripts/spe_aggr.sh spe.txt 15   # 安装平铺布
 
 ```bash
 # 5 轮交替 A/B 协议（base/opt 交替执行，自动输出逐轮比值/代表值与方向一致性；
-# 脚本已拆分至 alternating-ab-protocol skill；下为源码树布局路径（安装平铺布局下去掉 microservice 一级））
+# 脚本已拆分至 alternating-ab-protocol skill；安装平铺布局，源码树中该技能位于 Plugins/tools/alternating-ab-protocol/）
 bash ../alternating-ab-protocol/scripts/alternating_ab.sh -b "<base 命令>" -o "<opt 命令>" -r 5
 
 # SPE 事件聚合（arm_spe 采样后：事件类型统计 + l1/llc/branch-miss 按函数聚合，过滤内核帧；
-# 脚本已拆分至 spe-event-aggregation skill，下为源码树布局路径——安装平铺布局下去掉 microservice 一级）
+# 脚本已拆分至 spe-event-aggregation skill；安装平铺布局，源码树中该技能位于 Plugins/tools/spe-event-aggregation/）
 bash ../spe-event-aggregation/scripts/spe_aggr.sh <perf-script 输出文件> 15
 
 # 产物级 patch 使能验证（新增函数名特征法：strings 扫 debug info，静态库自动抽成员）

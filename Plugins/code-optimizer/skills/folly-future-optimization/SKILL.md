@@ -87,7 +87,7 @@ description: >
 
 ### 步骤 6：终极验证与产物级确认
 
-1. **三层叠加终验**：代码层（瘦身后 benchmark）→ 编译层（叠加 -O3 -mcpu 后）→ 分配器层（叠加 tcmalloc 后），每层都全指标复跑（不能只看目标用例——优化叠加后其他用例可能被拖累，出现任何负值都要回到归属判决排查）。参考量级：twoThens 240→216ns（代码层 +8.2%）→ 叠加编译与分配器后 +19.4%、深层链路（OnThreadInline）+27%。
+1. **三层叠加终验**：代码层（瘦身后 benchmark）→ 编译层（叠加 -O3 -mcpu 后）→ 分配器层（叠加 tcmalloc 后），每层都全指标复跑（不能只看目标用例——优化叠加后其他用例可能被拖累，出现任何负值都要回到归属判决排查）。参考量级：twoThens 240→216ns（代码层 +11.1%）→ 叠加编译与分配器后 +19.4%、深层链路（OnThreadInline）+27%。
 2. **产物指纹验证**：编译进二进制的改动应可从产物观测——用 `scripts/verify_folly_patch.sh` 检查（`nm -C <bin> | grep 'CoreBase::CoreBase'` 应为 0：内联生效则 out-of-line 符号消失；`strings` 可见新增标记/flag 名）。构建系统的配置声明值 ≠ 产物生效值，始终以产物为准。
 3. **回归全过**：优化库跑 folly 自带测试套件（`build/folly/test/future_test` 等），语义无回归才允许交付。
 
@@ -120,7 +120,7 @@ bash ../allocator-ab-trial/scripts/allocator_ab.sh -c "<benchmark 命令>" -r 5 
 
 | 优化点 | 做法 | 参考收益 |
 |--------|------|---------|
-| CoreCallbackState 瘦身 | 状态对象改存裸 `Core*` 指针而非完整 `Promise`（Promise 2 指针宽 → Core 1 指针宽，lambda 捕获更小、更易落进 Function 小尺寸优化） | twoThens +8.2%，深层链路 +19~27% |
+| CoreCallbackState 瘦身 | 状态对象改存裸 `Core*` 指针而非完整 `Promise`（Promise 2 指针宽 → Core 1 指针宽，lambda 捕获更小、更易落进 Function 小尺寸优化） | twoThens +11.1%，深层链路 +19~27% |
 | 平凡构造内联 | `CoreBase`/`KeepAliveOrDeferred` 等空函数体 out-of-line 符号强制 inline（产物级可验证：符号消失） | 与瘦身叠加生效 |
 | 编译选项 | `-O3 -mcpu=<微架构>`（继承链确认 + 产物反推） | 独立小增益 |
 | 分配器 | tcmalloc（future 小对象构造负载） | benchmark +8%（malloc 面收益） |
