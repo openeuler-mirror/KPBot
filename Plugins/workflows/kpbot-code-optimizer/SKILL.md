@@ -173,7 +173,7 @@ subagent 对 DesignExperiment / ValidateExperiment 直接执行共享模板；�
 
 流水线启动后，**首先通过 GatherContext 阶段**与用户交互收集优化目标信息。
 
-交互逻辑（Q1→分支选择→用例探测→复选框选择→推导 test_method）已提取为独立 Skill `gather-context`，详见 `skills/gather-context/SKILL.md`。
+交互逻辑（Q1→分支选择→用例探测→复选框选择→推导 test_method）已提取为独立 Skill `gather-context`，详见 `skill://gather-context`。
 
 GatherContext 阶段完成后，将输出填入协调者状态的 `context` 中：
 

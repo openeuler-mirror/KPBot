@@ -86,4 +86,4 @@ ${context.analyzeHotspot}
 ```
 
 ## 引用技能内容
-详见 `skills/apply-optimization/SKILL.md`
+详见 `skill://apply-optimization`

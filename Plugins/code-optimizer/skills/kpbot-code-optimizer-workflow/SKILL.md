@@ -216,7 +216,7 @@ context:
 
 ## Stages 配置
 
-与 `kpbot-code-optimizer` 完全相同的 stages 配置，详见原文件 `skills/kpbot-code-optimizer/SKILL.md` 的 Stages 配置章节。本文件不重复定义，所有 reviewCriteria 和 post-stage 逻辑保持一致。
+与 `kpbot-code-optimizer` 完全相同的 stages 配置，详见原文件 `skill://kpbot-code-optimizer` 的 Stages 配置章节。本文件不重复定义，所有 reviewCriteria 和 post-stage 逻辑保持一致。
 
 ## 分发逻辑
 
@@ -395,7 +395,7 @@ d. 进入 3.3 轮次收尾
 - Workflow 执行超时（>30min）
 - 用户通过阶段确认明确要求 Subagent 模式
 
-回退执行逻辑详见 `skills/kpbot-code-optimizer/SKILL.md` 的「函数级子任务循环」和「优化点级子循环」章节。核心流程：
+回退执行逻辑详见 `skill://kpbot-code-optimizer` 的「函数级子任务循环」和「优化点级子循环」章节。核心流程：
 
 ```
 for sub_task in sub_tasks:
@@ -437,7 +437,7 @@ Workflow 模式下，变量分两层填充：
 | Prompt 组装时 | Orchestrator | 静态上下文 | `${context.prepareProject}`, `${context.parseIntent}` |
 | Workflow 运行时 | Workflow JS | 动态上下文 | `{{SUB_TASK}}`, `{{OPT_POINT}}`, `{{ANALYZE_HOTSPOT_RESULT}}` |
 
-完整变量映射表详见 `skills/kpbot-code-optimizer/SKILL.md` 的「模板变量填充规则」章节，两者一致。
+完整变量映射表详见 `skill://kpbot-code-optimizer` 的「模板变量填充规则」章节，两者一致。
 
 ## 阶段总结与确认协议
 
