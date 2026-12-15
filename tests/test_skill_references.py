@@ -33,6 +33,7 @@ REPO = Path(__file__).resolve().parents[1]
 PLUGINS = REPO / "Plugins"
 sys.path.insert(0, str(REPO / "tools"))
 
+import build_catalog  # noqa: E402
 import catalog_select  # noqa: E402
 
 CROSS_SKILL_MD = "[A-Za-z0-9][A-Za-z0-9-]*/SKILL[.]md"
@@ -46,6 +47,11 @@ RELATIVE_REF = re.compile(
 SKILL_REF = re.compile("skill://([A-Za-z0-9_.-]+)")
 # skills/<id>/<file>: an editor target written from the package root
 EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9][A-Za-z0-9_./-]*)")
+# ../<skill>/<resource>: a path into another skill's directory, resolved in the
+# installed tree where every skill is a sibling (docs/repo-structure.md §2.3,
+# resource references). SKILL.md itself is excluded: that form is a cross-skill
+# link and must use skill://<id>.
+SIBLING_RESOURCE = re.compile("(?<![A-Za-z0-9_./-])\.\.\/([A-Za-z0-9][A-Za-z0-9-]*)\/(?!SKILL[.]md(?![A-Za-z0-9]))[A-Za-z0-9]")
 # ../<dir>/<skill>/SKILL.md: an editor target for a skill outside <package>/skills/
 PACKAGE_RELATIVE_TARGET = re.compile("(?<![A-Za-z0-9_./-])(?:[.][.]/)+(?:[A-Za-z0-9][A-Za-z0-9-]*/)+[A-Za-z0-9][A-Za-z0-9-]*/SKILL[.]md")
 ANCHORED_REF = re.compile("skill://([A-Za-z0-9_.-]+)#([^ )]+)")
@@ -205,6 +211,27 @@ class SkillReferenceTests(unittest.TestCase):
                 if not target.is_file():
                     broken.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
                                   f" does not exist under {root.relative_to(REPO).as_posix()}/")
+        self.assertEqual(broken, [], "\n".join(broken))
+
+    def test_sibling_resource_paths_target_installable_skills(self):
+        """../<skill>/<resource> only resolves in the installed tree, where the
+        installers place every skill at <config>/skills/<id>/. The named skill
+        must therefore be one the installers install at the top level; a path
+        that names the source layout instead (../tools/<id>/...) fails here."""
+        installable = installable_skill_ids()
+        known = skill_ids()
+        broken = []
+        for path in main_source_skill_docs():
+            for match, line in refs_in(path, SIBLING_RESOURCE):
+                name = match.group(1)
+                if path.parent.name == "evolve-skill":
+                    continue  # maintainer edit targets, checked from the package root
+                if name in build_catalog.LAYOUT_ROOTS:
+                    broken.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
+                                  f" names the source layout; use ../<skill-id>/..., which resolves once installed")
+                elif name in known and name not in installable:
+                    broken.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
+                                  f" -> {name} is not installed as a top-level skill")
         self.assertEqual(broken, [], "\n".join(broken))
 
     def test_every_skill_ref_targets_a_known_skill(self):
