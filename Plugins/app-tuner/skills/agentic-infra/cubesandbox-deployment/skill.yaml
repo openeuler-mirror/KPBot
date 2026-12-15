@@ -2,6 +2,7 @@ id: cubesandbox-deployment
 type: tool
 visibility: public
 domain: agentic-infra
+requires: [cubesandbox-deployment-preflight, cubesandbox-deployment-verify, cubesandbox-single-node-install]
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:
   - SKILL.md
