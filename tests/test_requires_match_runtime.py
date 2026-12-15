@@ -6,8 +6,10 @@ installers copy skills one directory at a time, so a user who installs only the
 dependent skill gets a script that fails. `requires` is how a manifest states the
 dependency; this test finds the relative lookups that have no matching entry.
 
-The check is deliberately narrow: it looks for a `../<skill-id>` path in a shell
-or Python entry point together with a failure exit nearby. Prose that mentions
+The check is deliberately narrow: it looks for a path that resolves to a sibling
+skill directory (`../<skill-id>`, `"$(cd "${SKILL_DIR}/.." && pwd)"/<skill-id>` or
+`Path(__file__).resolve().parent.parent / "<skill-id>"`) in a shell or Python entry
+point together with a failure exit nearby. Prose that mentions
 another skill, and orchestration where one skill calls others it can run without,
 do not count.
 """
@@ -18,7 +20,17 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-LOOKUP = re.compile(r"\.\./([a-z][a-z0-9-]+)")
+# Three ways an entry point names a sibling skill directory. All of them resolve to
+# "<skills root>/<name>". Matching only the literal "../<name>" spelling is what let
+# four skills that resolve a sibling go unseen.
+LOOKUPS = (
+    # ../<name>
+    re.compile(r"\.\./([a-z][a-z0-9-]+)"),
+    # "$(cd "${SKILL_DIR}/.." && pwd)"/<name>, with or without the closing quote
+    re.compile(r"pwd\)\W{0,3}([a-z][a-z0-9-]+)"),
+    # Path(__file__).resolve().parent.parent[.parent] / "<name>[/<sub path>]"
+    re.compile(r"parent(?:\.parent)+\s*/\s*[\x22']([a-z][a-z0-9-]+)(?:/[^\s\x22']*)?[\x22']"),  # \x22 is a double quote
+)
 FAILING = re.compile(r"exit [1-9]|sys\.exit\([1-9]|raise \w+|BenchError", re.M)
 
 
@@ -26,12 +38,14 @@ def skills():
     return json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
 
 
-def hard_lookups(skill_dir):
-    """Skill ids that a run-time entry point resolves through ../<id> and fails without.
+def hard_lookups(skill_dir, known=()):
+    """Skill ids that a run-time entry point resolves as a sibling and fails without.
 
     Only scripts/ and the skill's own entry points count. cases/ and tests/ are
     contract suites that read sibling SKILL.md files to check them, which is a
     test-time coupling and not something a user who installs this skill needs.
+    A path counts only when it resolves to the name of an existing skill, so a
+    shared library directory that is not a skill is not mistaken for one.
     """
     found = set()
     excluded = {"cases", "tests", "references", "evals", "__pycache__"}
@@ -42,12 +56,17 @@ def hard_lookups(skill_dir):
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        for match in LOOKUP.finditer(text):
-            window = text[max(0, match.start() - 200): match.end() + 500]
-            if FAILING.search(window):
-                found.add(match.group(1))
+        for pattern in LOOKUPS:
+            for match in pattern.finditer(text):
+                name = match.group(1)
+                if known and name not in known:
+                    continue
+                # The lookup is usually an assignment near the top of the script; the check that
+                # exits when the sibling is missing comes up to a kilobyte later.
+                window = text[max(0, match.start() - 200): match.end() + 1000]
+                if FAILING.search(window):
+                    found.add(name)
     return found
-
 
 class RequiresMatchRuntimeLookups(unittest.TestCase):
     def test_every_hard_sibling_lookup_is_declared(self):
@@ -57,9 +76,9 @@ class RequiresMatchRuntimeLookups(unittest.TestCase):
             if not skill["id"].startswith("cubesandbox-"):
                 continue
             declared = set(skill.get("requires") or [])
-            for other in hard_lookups(REPO / skill["source"]):
+            for other in hard_lookups(REPO / skill["source"], by_id):
                 if other in by_id and other not in declared:
-                    problems.append(f"{skill['id']} resolves ../{other} but declares no requires")
+                    problems.append(f"{skill['id']} resolves sibling {other} but declares no requires")
         self.assertEqual(problems, [])
 
     def test_declared_requires_exist(self):

@@ -2463,7 +2463,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-deployment"
+      ],
       "frontmatter_name": "cubesandbox-single-node-install"
     },
     {
