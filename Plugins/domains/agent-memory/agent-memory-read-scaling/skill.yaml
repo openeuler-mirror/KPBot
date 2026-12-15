@@ -1,7 +1,8 @@
-id: agent-memory-bench-gate
+id: agent-memory-read-scaling
 type: tool
 visibility: public
 domain: agent-memory
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
 resources:
   - SKILL.md

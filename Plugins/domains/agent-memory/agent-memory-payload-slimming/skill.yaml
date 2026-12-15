@@ -1,9 +1,8 @@
-id: agent-memory-optimize
+id: agent-memory-payload-slimming
 type: tool
 visibility: public
 domain: agent-memory
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
 resources:
   - SKILL.md
-  - references
-  - cases

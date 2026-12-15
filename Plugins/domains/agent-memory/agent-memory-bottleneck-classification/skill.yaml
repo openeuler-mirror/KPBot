@@ -1,7 +1,8 @@
-id: agent-memory-read-scale-curve
+id: agent-memory-bottleneck-classification
 type: tool
 visibility: public
 domain: agent-memory
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
 resources:
   - SKILL.md

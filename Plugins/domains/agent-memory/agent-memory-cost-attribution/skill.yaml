@@ -1,7 +1,8 @@
-id: agent-memory-bottleneck-classification
+id: agent-memory-cost-attribution
 type: tool
 visibility: public
 domain: agent-memory
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
 resources:
   - SKILL.md
