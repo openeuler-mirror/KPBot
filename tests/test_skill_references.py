@@ -6,12 +6,14 @@ Not covered, on purpose:
 
 - Paths to a script or reference file inside another skill's directory
   (../<parent>/scripts/x.sh). Those are file paths, not skill references.
-- Repo-relative editor targets (skills/<skill>/SKILL.md, and the bare
-  analyze-hotspot/SKILL.md in evolve-skill). Maintainers use them as paths
-  to edit, so they are not runtime references. They are checked for one
-  thing only: the named skill must still sit under <package>/skills/, which
-  is the only layout in which that path resolves (see
-  test_editor_targets_still_resolve).
+- Repo-relative editor targets in evolve-skill (skills/<skill>/SKILL.md,
+  the bare analyze-hotspot/SKILL.md, and ../<dir>/<skill>/SKILL.md once a
+  skill has left <package>/skills/). Maintainers use them as paths to edit,
+  so they are not runtime references. They are checked for one thing only:
+  the path must resolve from the package root (see
+  test_editor_targets_still_resolve and
+  test_package_relative_targets_resolve), which is exactly what stops
+  holding when the named skill moves.
 - Other Markdown inside a skill directory (references/, README.md).
 - Overlays under Plugins/<plugin>/opencode and Plugins/<plugin>/dsh. They are
   copies scheduled for removal by the overlay convergence plan.
@@ -35,12 +37,17 @@ import catalog_select  # noqa: E402
 
 CROSS_SKILL_MD = "[A-Za-z0-9][A-Za-z0-9-]*/SKILL[.]md"
 # ../<id>/SKILL.md, subskills/<id>/SKILL.md, or a bare <id>/SKILL.md (not skills/<id>/SKILL.md)
+# ../<skill>/SKILL.md or ../<dir>/<skill>/SKILL.md: the second form appears when a
+# maintainer points at a skill that left <package>/skills/ for workflows/ or domains/
 RELATIVE_REF = re.compile(
-    "(?:[.][.]/|subskills/)" + CROSS_SKILL_MD + "|(?<![A-Za-z0-9_./-])" + CROSS_SKILL_MD
+    "(?:[.][.]/|subskills/)(?:[A-Za-z0-9][A-Za-z0-9-]*/)*" + CROSS_SKILL_MD
+    + "|(?<![A-Za-z0-9_./-])" + CROSS_SKILL_MD
 )
 SKILL_REF = re.compile("skill://([A-Za-z0-9_.-]+)")
-# skills/<id>/SKILL.md: an editor target written from the package root
-EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*)/SKILL[.]md")
+# skills/<id>/<file>: an editor target written from the package root
+EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*)/[A-Za-z0-9]")
+# ../<dir>/<skill>/SKILL.md: an editor target for a skill outside <package>/skills/
+PACKAGE_RELATIVE_TARGET = re.compile("(?<![A-Za-z0-9_./-])(?:[.][.]/)+(?:[A-Za-z0-9][A-Za-z0-9-]*/)+[A-Za-z0-9][A-Za-z0-9-]*/SKILL[.]md")
 ANCHORED_REF = re.compile("skill://([A-Za-z0-9_.-]+)#([^ )]+)")
 TOOLS = ("claude", "opencode", "codex", "dsh")
 
@@ -98,9 +105,18 @@ def heading_texts(text):
 
 
 def is_editor_target(path, match):
-    """evolve-skill names analyze-hotspot/SKILL.md as a file for maintainers to edit."""
-    bare = not match.group(0).startswith(("../", "subskills/"))
-    return bare and path.parent.name == "evolve-skill"
+    """evolve-skill names skill documents as files for maintainers to edit: as a
+    bare path, as skills/<id>/SKILL.md, or as ../<dir>/<id>/SKILL.md when the
+    skill has left the package's skills/ directory. The paths are checked to
+    resolve from the package root by the two editor-target tests."""
+    return not match.group(0).startswith("subskills/") and path.parent.name == "evolve-skill"
+
+
+def package_root(path):
+    """The package directory a skill source belongs to, or None outside one."""
+    parts = path.relative_to(PLUGINS).parts
+    root = PLUGINS / parts[0]
+    return root if (root / ".claude-plugin" / "plugin.json").is_file() else None
 
 
 def refs_in(path, pattern):
@@ -131,11 +147,12 @@ class SkillReferenceTests(unittest.TestCase):
         self.assertEqual(offenders, [], "\n".join(offenders))
 
     def test_editor_targets_still_resolve(self):
-        """skills/<id>/SKILL.md is written from the package root and resolves only
+        """skills/<id>/<file> is written from the package root and resolves only
         while the skill sits under <package>/skills/<id>/. A skill that moved to
         Plugins/workflows, domains or tools leaves every such pointer dangling
-        (evolve-skill kept four after the stage skills moved); the pointer must
-        then be rewritten as skill://<id> or as the new path."""
+        (evolve-skill kept four after the stage skills moved, and three
+        skills/kpbot-code-optimizer/prompts/ paths outlived !618); the pointer
+        must then be rewritten as skill://<id> or as the new path."""
         import json
         catalog = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
         sources = {s["id"]: s["source"] for s in catalog}
@@ -143,10 +160,30 @@ class SkillReferenceTests(unittest.TestCase):
         for path in main_source_skill_docs():
             for match, line in refs_in(path, EDITOR_TARGET):
                 skill_id = match.group(1)
-                if skill_id in sources and f"/skills/{skill_id}/" not in sources[skill_id]:
+                # only a skill outside every skills/ directory (workflows/, domains/, tools/)
+                # makes the pointer dangle; grouped skills under skills/<group>/<id>/
+                # still resolve once installed and are left to the other rules
+                if skill_id in sources and "/skills/" not in sources[skill_id]:
                     dangling.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
                                     f" -> {skill_id} now lives at {sources[skill_id]}")
         self.assertEqual(dangling, [], "\n".join(dangling))
+
+    def test_package_relative_targets_resolve(self):
+        """../<dir>/<skill>/SKILL.md is an editor target for a skill that left
+        <package>/skills/. It is written from the package root, so it resolves only
+        while the directory it names still holds that file; the next move of the
+        skill must rewrite it."""
+        broken = []
+        for path in main_source_skill_docs():
+            root = package_root(path)
+            if root is None:
+                continue
+            for match, line in refs_in(path, PACKAGE_RELATIVE_TARGET):
+                target = root / match.group(0)
+                if not target.is_file():
+                    broken.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
+                                  f" does not exist under {root.relative_to(REPO).as_posix()}/")
+        self.assertEqual(broken, [], "\n".join(broken))
 
     def test_every_skill_ref_targets_a_known_skill(self):
         ids = skill_ids()

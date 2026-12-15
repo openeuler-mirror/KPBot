@@ -231,8 +231,8 @@ cd <pipeline_root> && git add -A && git commit -m "backup: pre-evolve-skill chec
 | 3 | `../workflows/apply-optimization/SKILL.md` | 新增步骤 0 路由分支；新增步骤 1f 调度逻辑；新增源码替换路径；新增输出字段；更新 enum |
 | 4 | `skills/verify-optimization/SKILL.md` | 新增 commit 前缀映射；判断是否需要 clean build；更新 commit 格式 enum |
 | 5 | `../workflows/kpbot-code-optimizer/SKILL.md` | 更新用户补充点 type 识别；更新策略优先级排序引用 |
-| 6 | `prompts/stage.apply-optimization.md` | 新增路由文档行；新增输出字段；更新 enum |
-| 7 | `prompts/stage.decide-optimization.md` | 更新 strategy enum |
+| 6 | `../workflows/kpbot-code-optimizer/prompts/stage.apply-optimization.md` | 新增路由文档行；新增输出字段；更新 enum |
+| 7 | `../workflows/kpbot-code-optimizer/prompts/stage.decide-optimization.md` | 更新 strategy enum |
 | 8 | `skills/<new-strategy>/SKILL.md` | **新建** leaf skill 完整实现 |
 | 9 | `CLAUDE.md` | 更新策略列表和文件组织 |
 

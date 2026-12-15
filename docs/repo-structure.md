@@ -119,9 +119,9 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 **与相对路径的区别**：`../<id>/SKILL.md` 在安装后的平铺布局里恰好也能用，但它把"两个技能在源码树里相邻"这一布局假设写进了正文——一旦其中一个技能被拉平（`subskills/<id>` → 同级）或搬迁到另一个领域目录，链接就失效。`skill://<id>` 只依赖 ID，不依赖布局。
 
-**资源引用不在此规则内**：指向另一个技能目录内脚本或参考资料的路径（如拉平后的内部技能用 `../<父技能>/scripts/x.sh` 访问父技能的资源）仍是文件路径，`skill://<id>` 不表达文件路径，这类引用保持相对写法；安装后相关技能同级，相对路径在安装树中可解析。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中指向其他 `SKILL.md` 的链接（`../<id>/`、`subskills/<id>/` 与无前缀的 `<id>/SKILL.md` 三种写法）；技能目录内其它 Markdown 中的同类链接暂不校验。
+**资源引用不在此规则内**：指向另一个技能目录内脚本或参考资料的路径（如拉平后的内部技能用 `../<父技能>/scripts/x.sh` 访问父技能的资源）仍是文件路径，`skill://<id>` 不表达文件路径，这类引用保持相对写法；安装后相关技能同级，相对路径在安装树中可解析。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中指向其他 `SKILL.md` 的链接（`../<id>/`、`../<目录>/<id>/`、`subskills/<id>/` 与无前缀的 `<id>/SKILL.md` 四种写法；`evolve-skill` 中供维护者编辑的路径除外，另按“从包根可解析”校验）；技能目录内其它 Markdown 中的同类链接暂不校验。
 
-**不适用的情况**：`skills/<id>/SKILL.md` 这种仓库相对路径，当它出现在 `evolve-skill` 等技能中、用途是告诉维护者"去编辑这个文件"时，是真实的源码路径而不是运行时引用，保持原样。
+**不适用的情况**：`skills/<id>/SKILL.md` 这种以包根为基准的仓库相对路径，当它出现在 `evolve-skill` 等技能中、用途是告诉维护者"去编辑这个文件"时，是真实的源码路径而不是运行时引用，可以保持原样——前提是该技能仍在 `<包>/skills/<id>/` 下。目标技能一旦搬到 `Plugins/workflows/`、`domains/`、`tools/`，这类路径就不再能解析，必须改写为 `skill://<id>` 或新位置的路径（如从包根出发的 `../workflows/<id>/SKILL.md`）。`tests/test_skill_references.py` 对此有两项校验：`skills/<id>/…` 指向的技能若已不在任何 `skills/` 目录下则报错；`../<目录>/<id>/SKILL.md` 形式的编辑目标必须从包根出发真实存在。
 
 **内部子技能**：原来以 `subskills/<id>/` 随父技能安装的 50 个内部子技能已拉平为父技能的同级目录（`skill.yaml` 标记 `visibility: internal`），安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
 
