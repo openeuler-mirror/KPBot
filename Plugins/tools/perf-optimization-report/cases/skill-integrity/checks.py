@@ -87,20 +87,21 @@ else:
             fail(f"expected asset missing: {t}")
 
 # ---- 2b. backticked skill names must exist in this repo (phantom guard) ----
-# A kebab-case name in backticks (not this skill itself) must resolve to a
-# skills/<name>/ or skills/<domain>/<name>/ directory with a SKILL.md --
-# otherwise the skill names something the repo does not have (e.g. an
-# unmerged MR), and its only named handoff contract is dead on arrival.
-skills_root = SKILL_DIR.parent.parent
+# A kebab-case name in backticks (not this skill itself) must be a skill the
+# repository has -- otherwise the skill names something the repo does not have
+# (e.g. an unmerged MR), and its only named handoff contract is dead on arrival.
+# The set of skills comes from the catalog, the registry every installer reads;
+# scanning a fixed number of directory levels above this skill broke when the
+# skill moved out of its package (the scan root became Plugins/).
 existing_skills = set()
-if skills_root.is_dir():
-    for d in skills_root.iterdir():
-        if d.is_dir() and (d / "SKILL.md").is_file():
-            existing_skills.add(d.name)
-        if d.is_dir():
-            for sub in d.iterdir():
-                if sub.is_dir() and (sub / "SKILL.md").is_file():
-                    existing_skills.add(sub.name)
+repo = next((p for p in SKILL_DIR.parents if (p / "catalog" / "skills.json").is_file()), None)
+if repo is not None:
+    catalog = json.loads((repo / "catalog" / "skills.json").read_text(encoding="utf-8"))
+    existing_skills = {s["id"] for s in catalog["skills"]}
+else:  # installed tree or no catalog: every skill directory that is reachable
+    plugins = next((p for p in SKILL_DIR.parents if p.name == "Plugins"), None)
+    if plugins is not None:
+        existing_skills = {p.parent.name for p in plugins.rglob("SKILL.md") if "node_modules" not in p.parts}
 candidates = set(re.findall(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`", text))
 phantom_refs = sorted(candidates - {SKILL_DIR.name} - existing_skills)
 if phantom_refs:
