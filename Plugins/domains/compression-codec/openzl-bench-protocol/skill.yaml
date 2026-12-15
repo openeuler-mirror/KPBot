@@ -1,0 +1,11 @@
+id: openzl-bench-protocol
+type: tool
+visibility: public
+domain: compression-codec
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

@@ -3655,7 +3655,7 @@
     },
     {
       "id": "fp8-lossless-compression-selection",
-      "source": "Plugins/code-optimizer/skills/fp8-lossless-compression-selection/",
+      "source": "Plugins/domains/compression-codec/fp8-lossless-compression-selection/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4453,7 +4453,7 @@
     },
     {
       "id": "kpbot-isa-l-crc32-optimization",
-      "source": "Plugins/code-optimizer/skills/isal/kpbot-isa-l-crc32-optimization/",
+      "source": "Plugins/domains/compression-codec/kpbot-isa-l-crc32-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4471,7 +4471,7 @@
     },
     {
       "id": "kpbot-isa-l-gzip-inflate-optimization",
-      "source": "Plugins/code-optimizer/skills/isal/kpbot-isa-l-gzip-inflate-optimization/",
+      "source": "Plugins/domains/compression-codec/kpbot-isa-l-gzip-inflate-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7242,7 +7242,7 @@
     },
     {
       "id": "lz4-hash-candidate-optimization",
-      "source": "Plugins/code-optimizer/skills/lz4-hash-candidate-optimization/",
+      "source": "Plugins/domains/compression-codec/lz4-hash-candidate-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8017,7 +8017,7 @@
     },
     {
       "id": "openzl-bench-protocol",
-      "source": "Plugins/code-optimizer/skills/openzl-bench-protocol/",
+      "source": "Plugins/domains/compression-codec/openzl-bench-protocol/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8035,7 +8035,7 @@
     },
     {
       "id": "openzl-compression-tuning",
-      "source": "Plugins/code-optimizer/skills/openzl-compression-tuning/",
+      "source": "Plugins/domains/compression-codec/openzl-compression-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10161,7 +10161,7 @@
     },
     {
       "id": "uadk-accelerator-optimization",
-      "source": "Plugins/app-tuner/skills/uadk-accelerator-optimization/",
+      "source": "Plugins/domains/compression-codec/uadk-accelerator-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10536,7 +10536,7 @@
     },
     {
       "id": "zipnn-bench-protocol",
-      "source": "Plugins/code-optimizer/skills/zipnn-bench-protocol/",
+      "source": "Plugins/domains/compression-codec/zipnn-bench-protocol/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10554,7 +10554,7 @@
     },
     {
       "id": "zipnn-compression-optimization",
-      "source": "Plugins/code-optimizer/skills/zipnn-compression-optimization/",
+      "source": "Plugins/domains/compression-codec/zipnn-compression-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

@@ -1,0 +1,11 @@
+id: fp8-lossless-compression-selection
+type: tool
+visibility: public
+domain: compression-codec
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals
