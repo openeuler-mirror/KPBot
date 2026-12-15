@@ -37,4 +37,4 @@ context gathering expert
 - `empty`：用户未提供有效信息，流水线应停止
 
 ## 引用技能内容
-详见 `skills/gather-context/SKILL.md`
+详见 `skill://gather-context`

@@ -8,7 +8,10 @@ Not covered, on purpose:
   (../<parent>/scripts/x.sh). Those are file paths, not skill references.
 - Repo-relative editor targets (skills/<skill>/SKILL.md, and the bare
   analyze-hotspot/SKILL.md in evolve-skill). Maintainers use them as paths
-  to edit, so they are not runtime references.
+  to edit, so they are not runtime references. They are checked for one
+  thing only: the named skill must still sit under <package>/skills/, which
+  is the only layout in which that path resolves (see
+  test_editor_targets_still_resolve).
 - Other Markdown inside a skill directory (references/, README.md).
 - Overlays under Plugins/<plugin>/opencode and Plugins/<plugin>/dsh. They are
   copies scheduled for removal by the overlay convergence plan.
@@ -36,6 +39,8 @@ RELATIVE_REF = re.compile(
     "(?:[.][.]/|subskills/)" + CROSS_SKILL_MD + "|(?<![A-Za-z0-9_./-])" + CROSS_SKILL_MD
 )
 SKILL_REF = re.compile("skill://([A-Za-z0-9_.-]+)")
+# skills/<id>/SKILL.md: an editor target written from the package root
+EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*)/SKILL[.]md")
 ANCHORED_REF = re.compile("skill://([A-Za-z0-9_.-]+)#([^ )]+)")
 TOOLS = ("claude", "opencode", "codex", "dsh")
 
@@ -124,6 +129,24 @@ class SkillReferenceTests(unittest.TestCase):
                     continue
                 offenders.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}")
         self.assertEqual(offenders, [], "\n".join(offenders))
+
+    def test_editor_targets_still_resolve(self):
+        """skills/<id>/SKILL.md is written from the package root and resolves only
+        while the skill sits under <package>/skills/<id>/. A skill that moved to
+        Plugins/workflows, domains or tools leaves every such pointer dangling
+        (evolve-skill kept four after the stage skills moved); the pointer must
+        then be rewritten as skill://<id> or as the new path."""
+        import json
+        catalog = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+        sources = {s["id"]: s["source"] for s in catalog}
+        dangling = []
+        for path in main_source_skill_docs():
+            for match, line in refs_in(path, EDITOR_TARGET):
+                skill_id = match.group(1)
+                if skill_id in sources and f"/skills/{skill_id}/" not in sources[skill_id]:
+                    dangling.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
+                                    f" -> {skill_id} now lives at {sources[skill_id]}")
+        self.assertEqual(dangling, [], "\n".join(dangling))
 
     def test_every_skill_ref_targets_a_known_skill(self):
         ids = skill_ids()
