@@ -1,7 +1,11 @@
-id: compiler-flag-tuning
+id: rust-compiler-tuning
 type: tool
 visibility: public
 domain: compiler-toolchain
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
 resources:
   - SKILL.md
+  - references
+  - cases
+  - evals

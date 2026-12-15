@@ -301,7 +301,7 @@ skills/kpbot-app-tuner/   # [唯一主源]
     os-optimization/
     hardware-upgrade-analysis/     # 源码树已迁至 Plugins/tools/，skill.yaml 的 parent 仍为 kpbot-app-tuner
     other-optimization/            # 源码树已迁至 Plugins/workflows/
-    compiler-optimization/          # 含 patches/ (MySQL LSE patch)
+    compiler-optimization/          # 含 patches/ (MySQL LSE patch)；源码树已迁至 Plugins/domains/compiler-toolchain/
     cpu-affinity-optimization/
     database-workload-analysis/
     io-optimization/

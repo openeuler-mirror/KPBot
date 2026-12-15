@@ -54,7 +54,7 @@ try {
     Assert-True ($internal.Contains("metadata:`n" + '  opencode/autoinvoke: false') -or $internal.Contains("metadata:`r`n" + '  opencode/autoinvoke: false')) 'Internal skill was not hidden for OpenCode by the renderer'
     $public = [IO.File]::ReadAllText((Join-Path $open 'skills/compiler-flag-tuning/SKILL.md'))
     Assert-True (-not $public.Contains('opencode/autoinvoke')) 'Public skill unexpectedly hidden for OpenCode'
-    $main = [IO.File]::ReadAllText((Join-Path $repo 'Plugins/code-optimizer/skills/compiler-flag-tuning/SKILL.md'))
+    $main = [IO.File]::ReadAllText((Join-Path $repo 'Plugins/domains/compiler-toolchain/compiler-flag-tuning/SKILL.md'))
     Assert-True ($public -ceq $main) 'Converged skill differs from its neutral main source after rendering'
 
     $fixture = Join-Path $temp ('source fixture ' + ('s' * 77))
