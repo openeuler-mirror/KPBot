@@ -2,6 +2,7 @@ id: cubesandbox-snapshot-create-bench
 type: tool
 visibility: public
 domain: agentic-infra
+requires: [cubesandbox-lifecycle-bench]
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:
   - SKILL.md

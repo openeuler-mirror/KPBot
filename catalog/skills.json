@@ -2023,7 +2023,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-bench-preflight"
     },
     {
@@ -2040,7 +2042,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-bench-prepare"
     },
     {
@@ -2074,7 +2078,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-clone-bench"
     },
     {
@@ -2109,7 +2115,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-density-bench"
     },
     {
@@ -2143,7 +2151,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-deployment"
+      ],
       "frontmatter_name": "cubesandbox-deployment-preflight"
     },
     {
@@ -2160,7 +2170,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-deployment"
+      ],
       "frontmatter_name": "cubesandbox-deployment-verify"
     },
     {
@@ -2177,7 +2189,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-dirty-page-bench"
     },
     {
@@ -2212,7 +2226,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-bench-protocol"
+      ],
       "frontmatter_name": "cubesandbox-lifecycle-bench"
     },
     {
@@ -2283,7 +2299,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-pause-resume-bench"
     },
     {
@@ -2372,7 +2390,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-rollback-bench"
     },
     {
@@ -2443,7 +2463,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-deployment"
+      ],
       "frontmatter_name": "cubesandbox-single-node-install"
     },
     {
@@ -2460,7 +2482,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-snapshot-bench"
     },
     {
@@ -2495,7 +2519,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-snapshot-create-bench"
     },
     {
@@ -2548,7 +2574,9 @@
       "type": "tool",
       "domain": "agentic-infra",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cubesandbox-lifecycle-bench"
+      ],
       "frontmatter_name": "cubesandbox-template-create-bench"
     },
     {

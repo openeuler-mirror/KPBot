@@ -2,6 +2,7 @@ id: cubesandbox-lifecycle-bench
 type: tool
 visibility: public
 domain: agentic-infra
+requires: [cubesandbox-bench-protocol]
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:
   - SKILL.md
