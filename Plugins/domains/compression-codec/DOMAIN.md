@@ -20,7 +20,7 @@ ZipNN、OpenZL、ISA-L、LZ4、FP8（领域范围见 [仓库结构与技能规�
 
 - 技能直接平铺为 `Plugins/domains/compression-codec/<skill>/SKILL.md`；本目录恒带 `DOMAIN.md`（安装器据此识别为分组）。
 - 新增成员只在本文件登记，不修改全局路由表或插件 `README.md`；共享行会让并行 PR 必然冲突。
-- 每个成员自带 `references/` 与 `scripts/`；成员级用例放在各自的 `cases/` 下，不参与安装。
+- 每个成员自带 `references/`；提供可执行脚本的成员另带 `scripts/`（当前为 `kpbot-isa-l-crc32-optimization`、`kpbot-isa-l-gzip-inflate-optimization`、`openzl-bench-protocol`、`zipnn-bench-protocol`），纯知识型成员不带 `scripts/`；成员级用例放在各自的 `cases/` 下，不参与安装。
 - `skill.yaml` 以 `domain: compression-codec` 声明位置、以 `package` 声明所属发布包。
 
 ## 子域：ISA-L
