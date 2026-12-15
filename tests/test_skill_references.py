@@ -45,7 +45,7 @@ RELATIVE_REF = re.compile(
 )
 SKILL_REF = re.compile("skill://([A-Za-z0-9_.-]+)")
 # skills/<id>/<file>: an editor target written from the package root
-EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*)/[A-Za-z0-9]")
+EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9][A-Za-z0-9_./-]*)")
 # ../<dir>/<skill>/SKILL.md: an editor target for a skill outside <package>/skills/
 PACKAGE_RELATIVE_TARGET = re.compile("(?<![A-Za-z0-9_./-])(?:[.][.]/)+(?:[A-Za-z0-9][A-Za-z0-9-]*/)+[A-Za-z0-9][A-Za-z0-9-]*/SKILL[.]md")
 ANCHORED_REF = re.compile("skill://([A-Za-z0-9_.-]+)#([^ )]+)")
@@ -113,10 +113,22 @@ def is_editor_target(path, match):
 
 
 def package_root(path):
-    """The package directory a skill source belongs to, or None outside one."""
+    """The directory a skill's package-relative editor paths are written from.
+
+    For a skill under Plugins/<package>/ that is the package directory. A skill
+    that moved to tools/, workflows/ or domains/ keeps the package it ships in,
+    so the root is the source of the package its catalog entry names."""
     parts = path.relative_to(PLUGINS).parts
     root = PLUGINS / parts[0]
-    return root if (root / ".claude-plugin" / "plugin.json").is_file() else None
+    if (root / ".claude-plugin" / "plugin.json").is_file():
+        return root
+    import json
+    catalog = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+    packages = json.loads((REPO / "catalog" / "packages.json").read_text(encoding="utf-8"))["packages"]
+    entry = next((s for s in catalog if s["id"] == path.parent.name), None)
+    if entry and entry.get("package") in packages:
+        return REPO / packages[entry["package"]]["source"]
+    return None
 
 
 def refs_in(path, pattern):
@@ -173,7 +185,7 @@ class SkillReferenceTests(unittest.TestCase):
                 # (<config>/skills/<id>/...) and is left alone.
                 parts = path.relative_to(PLUGINS).parts
                 in_package_tree = len(parts) > 2 and parts[1] == "skills"
-                if not in_package_tree and not match.group(0).endswith("/SKILL.md"):
+                if not in_package_tree and not match.group(2).endswith("SKILL.md"):
                     continue
                 if skill_id in sources and "/skills/" not in sources[skill_id]:
                     dangling.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
