@@ -1,9 +1,0 @@
-id: openzl-compression-tuning
-type: tool
-visibility: public
-domain: compression-codec
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - cases
