@@ -85,7 +85,7 @@ fixCode 输出（仅重新验证时有值）：
 当满足条件（`register_pressure_analysis_required` / microkernel + spill_risk / asm-optimization / 等）时：
 ```bash
 cc -O3 -S <target_arch_flags> -o /tmp/<function>.s <source_file>
-python3 skills/register-pressure-analysis/scripts/analyze_assembly_spill.py --asm /tmp/<function>.s --function <function_name>
+python3 ../register-pressure-analysis/scripts/analyze_assembly_spill.py --asm /tmp/<function>.s --function <function_name>
 ```
 
 ### 步骤 6：Git 提交

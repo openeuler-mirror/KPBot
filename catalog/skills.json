@@ -514,7 +514,7 @@
     },
     {
       "id": "allocation-path-optimization",
-      "source": "Plugins/code-optimizer/skills/allocation-path-optimization/",
+      "source": "Plugins/tools/allocation-path-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -568,7 +568,7 @@
     },
     {
       "id": "analyze-architecture",
-      "source": "Plugins/code-optimizer/skills/analyze-architecture/",
+      "source": "Plugins/tools/analyze-architecture/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -806,7 +806,7 @@
     },
     {
       "id": "arm-spe-analysis",
-      "source": "Plugins/code-optimizer/skills/arm-spe-analysis/",
+      "source": "Plugins/tools/arm-spe-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1242,7 +1242,7 @@
     },
     {
       "id": "benchmark-visualization",
-      "source": "Plugins/code-optimizer/skills/benchmark-visualization/",
+      "source": "Plugins/tools/benchmark-visualization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1365,7 +1365,7 @@
     },
     {
       "id": "blocking-to-async-dispatch",
-      "source": "Plugins/code-optimizer/skills/blocking-to-async-dispatch/",
+      "source": "Plugins/tools/blocking-to-async-dispatch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1662,7 +1662,7 @@
     },
     {
       "id": "codegen-hw-capability-guard",
-      "source": "Plugins/code-optimizer/skills/codegen-hw-capability-guard/",
+      "source": "Plugins/tools/codegen-hw-capability-guard/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1885,7 +1885,7 @@
     },
     {
       "id": "cpu-model-whitelist-gap",
-      "source": "Plugins/code-optimizer/skills/cpu-model-whitelist-gap/",
+      "source": "Plugins/tools/cpu-model-whitelist-gap/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1903,7 +1903,7 @@
     },
     {
       "id": "cross-arch-regression-audit",
-      "source": "Plugins/code-optimizer/skills/cross-arch-regression-audit/",
+      "source": "Plugins/tools/cross-arch-regression-audit/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1921,7 +1921,7 @@
     },
     {
       "id": "cross-cpu-generation-diff",
-      "source": "Plugins/code-optimizer/skills/cross-cpu-generation-diff/",
+      "source": "Plugins/tools/cross-cpu-generation-diff/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1939,7 +1939,7 @@
     },
     {
       "id": "cross-thread-completion-handoff",
-      "source": "Plugins/code-optimizer/skills/cross-thread-completion-handoff/",
+      "source": "Plugins/tools/cross-thread-completion-handoff/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1957,7 +1957,7 @@
     },
     {
       "id": "cross-version-patch-porter",
-      "source": "Plugins/code-optimizer/skills/cross-version-patch-porter/",
+      "source": "Plugins/tools/cross-version-patch-porter/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2743,7 +2743,7 @@
     },
     {
       "id": "evolve-skill",
-      "source": "Plugins/code-optimizer/skills/evolve-skill/",
+      "source": "Plugins/tools/evolve-skill/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3764,7 +3764,7 @@
     },
     {
       "id": "git-track-changes",
-      "source": "Plugins/code-optimizer/skills/git-track-changes/",
+      "source": "Plugins/tools/git-track-changes/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3977,7 +3977,7 @@
     },
     {
       "id": "hot-library-version-gap",
-      "source": "Plugins/code-optimizer/skills/hot-library-version-gap/",
+      "source": "Plugins/tools/hot-library-version-gap/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3995,7 +3995,7 @@
     },
     {
       "id": "hot-path-overhead-elimination",
-      "source": "Plugins/code-optimizer/skills/hot-path-overhead-elimination/",
+      "source": "Plugins/tools/hot-path-overhead-elimination/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4013,7 +4013,7 @@
     },
     {
       "id": "incremental-e2e-validation",
-      "source": "Plugins/code-optimizer/skills/incremental-e2e-validation/",
+      "source": "Plugins/tools/incremental-e2e-validation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4159,7 +4159,7 @@
     },
     {
       "id": "kernel-paired-benchmark",
-      "source": "Plugins/code-optimizer/skills/kernel-paired-benchmark/",
+      "source": "Plugins/tools/kernel-paired-benchmark/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7099,7 +7099,7 @@
     },
     {
       "id": "link-mode-layout-sensitivity",
-      "source": "Plugins/code-optimizer/skills/link-mode-layout-sensitivity/",
+      "source": "Plugins/tools/link-mode-layout-sensitivity/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7117,7 +7117,7 @@
     },
     {
       "id": "llm-cache-canonicalization",
-      "source": "Plugins/code-optimizer/skills/llm-cache-canonicalization/",
+      "source": "Plugins/tools/llm-cache-canonicalization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7135,7 +7135,7 @@
     },
     {
       "id": "llm-call-replay-cache",
-      "source": "Plugins/code-optimizer/skills/llm-call-replay-cache/",
+      "source": "Plugins/tools/llm-call-replay-cache/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7153,7 +7153,7 @@
     },
     {
       "id": "llvm-mca-analysis",
-      "source": "Plugins/code-optimizer/skills/llvm-mca-analysis/",
+      "source": "Plugins/tools/llvm-mca-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7171,7 +7171,7 @@
     },
     {
       "id": "llvm-mca-visualize",
-      "source": "Plugins/code-optimizer/skills/llvm-mca-visualize/",
+      "source": "Plugins/tools/llvm-mca-visualize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8107,7 +8107,7 @@
     },
     {
       "id": "opt-acceptance-gate",
-      "source": "Plugins/code-optimizer/skills/opt-acceptance-gate/",
+      "source": "Plugins/tools/opt-acceptance-gate/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8215,7 +8215,7 @@
     },
     {
       "id": "opt-experiment-spec",
-      "source": "Plugins/code-optimizer/skills/opt-experiment-spec/",
+      "source": "Plugins/tools/opt-experiment-spec/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8233,7 +8233,7 @@
     },
     {
       "id": "opt-instruction-attribution",
-      "source": "Plugins/code-optimizer/skills/opt-instruction-attribution/",
+      "source": "Plugins/tools/opt-instruction-attribution/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8469,7 +8469,7 @@
     },
     {
       "id": "perf-attach-window-isolation",
-      "source": "Plugins/code-optimizer/skills/perf-attach-window-isolation/",
+      "source": "Plugins/tools/perf-attach-window-isolation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8926,7 +8926,7 @@
     },
     {
       "id": "register-pressure-analysis",
-      "source": "Plugins/code-optimizer/skills/register-pressure-analysis/",
+      "source": "Plugins/tools/register-pressure-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8944,7 +8944,7 @@
     },
     {
       "id": "remote-runner",
-      "source": "Plugins/code-optimizer/skills/remote-runner/",
+      "source": "Plugins/tools/remote-runner/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9251,7 +9251,7 @@
     },
     {
       "id": "rpc-request-batching",
-      "source": "Plugins/code-optimizer/skills/rpc-request-batching/",
+      "source": "Plugins/tools/rpc-request-batching/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10180,7 +10180,7 @@
     },
     {
       "id": "unix-domain-socket-migration",
-      "source": "Plugins/code-optimizer/skills/unix-domain-socket-migration/",
+      "source": "Plugins/tools/unix-domain-socket-migration/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10198,7 +10198,7 @@
     },
     {
       "id": "use-analysis",
-      "source": "Plugins/code-optimizer/skills/use-analysis/",
+      "source": "Plugins/tools/use-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

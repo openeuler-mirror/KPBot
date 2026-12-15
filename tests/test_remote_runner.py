@@ -18,15 +18,11 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULE_PATH = (
-    ROOT
-    / "Plugins"
-    / "code-optimizer"
-    / "skills"
-    / "remote-runner"
-    / "scripts"
-    / "remote_runner.py"
-)
+# The skill directory comes from the catalog: the skill moved from the
+# code-optimizer package tree to Plugins/tools/, and may move again.
+_CATALOG = json.loads((ROOT / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+_SKILL_SOURCE = next(s["source"] for s in _CATALOG if s["id"] == "remote-runner")
+MODULE_PATH = ROOT / _SKILL_SOURCE / "scripts" / "remote_runner.py"
 
 spec = importlib.util.spec_from_file_location("kpbot_remote", MODULE_PATH)
 assert spec and spec.loader

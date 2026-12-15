@@ -1,0 +1,10 @@
+id: opt-instruction-attribution
+type: tool
+visibility: public
+domain: tools
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - evals

@@ -74,7 +74,7 @@ rustc 的 `-C` 旗标控制代码生成；cargo 经 profile 字段 / RUSTFLAGS �
 
 ## 鲲鹏 Part ID → target-cpu 决策表
 
-**与已合入的 llvm-mca-analysis 一致**：`Plugins/code-optimizer/skills/llvm-mca-analysis/scripts/mca_analyze.py` 的 RUSTC_CPU_MAP（tsv110→tsv110；其余鲲鹏型号→native）。本表与之一致，改动必须两边同步。
+**与已合入的 llvm-mca-analysis 一致**：`Plugins/tools/llvm-mca-analysis/scripts/mca_analyze.py` 的 RUSTC_CPU_MAP（tsv110→tsv110；其余鲲鹏型号→native）。本表与之一致，改动必须两边同步。
 
 | CPU Part ID | 机型 / 微架构 | target-cpu 决策 | 依据 |
 | --- | --- | --- | --- |

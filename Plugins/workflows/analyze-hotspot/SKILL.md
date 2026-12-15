@@ -183,7 +183,7 @@ perf stat 默认给出整条命令或进程范围的计数器。只有测试路�
 
 #### 1c. 缓存/分支 Miss 精确归因（ARM SPE）
 
-使用 `skills/arm-spe-analysis/scripts/spe-collect.sh` 采集（`-f load,store,branch -t 30`），`spe-parse.sh` 按 L1d miss/分支 miss 排序解析，`spe-hotspot.sh` 定位 LLC miss 热点指令。提取 Top cache miss 来源（含行号）和 Top branch miss 来源。SPE 不可用时标记 `perf_spe_used: false`。采样中没有出现某调用或指令只表示当前采样未观察到；不得据此证明它未执行，应写入 `missing_evidence` 供后续实验验证。
+使用 `../arm-spe-analysis/scripts/spe-collect.sh` 采集（`-f load,store,branch -t 30`），`spe-parse.sh` 按 L1d miss/分支 miss 排序解析，`spe-hotspot.sh` 定位 LLC miss 热点指令。提取 Top cache miss 来源（含行号）和 Top branch miss 来源。SPE 不可用时标记 `perf_spe_used: false`。采样中没有出现某调用或指令只表示当前采样未观察到；不得据此证明它未执行，应写入 `missing_evidence` 供后续实验验证。
 
 #### 1d. 降级处理
 
