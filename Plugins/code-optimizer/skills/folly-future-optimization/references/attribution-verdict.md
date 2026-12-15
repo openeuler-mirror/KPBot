@@ -4,7 +4,7 @@
 
 ## 案例一：Core 瘦身的收益归属
 
-**背景**：对 `CoreCallbackState` 做字段瘦身（缩小 per-callback 状态对象），`futures_benchmark` 的 twoThens 用例 240→216ns（+8.2%）。第一反应的归因是"类型擦除层变快了"——因为类型擦除帧（`FunctionTraits`/`callBig` 系）在生产画像中占比 3~4%，是最大的单一家族。
+**背景**：对 `CoreCallbackState` 做字段瘦身（缩小 per-callback 状态对象），`futures_benchmark` 的 twoThens 用例 240→216ns（+11.1%）。第一反应的归因是"类型擦除层变快了"——因为类型擦除帧（`FunctionTraits`/`callBig` 系）在生产画像中占比 3~4%，是最大的单一家族。
 
 **判决实验**：构建只含类型擦除机制的镜像微基（运行时循环拼接 N 个 then，N 从 argv 读入——**必须运行时变量，禁止模板编译期常量**），对比优化前后该机制的帧占比：
 

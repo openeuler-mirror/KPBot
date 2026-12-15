@@ -82,12 +82,12 @@ description: >
 
 ### 步骤 5：分配器三方对照与编译层收尾
 
-1. **分配器**：`LD_PRELOAD=` 同一负载下 glibc / jemalloc / tcmalloc 三方对照（协议脚本见 `allocator-ab-trial` skill，安装后位于 skills/allocator-ab-trial/scripts/；用法与退出码见该 skill 的 SKILL.md；实测数据与部署前检查清单见[分配器三方对照档案](references/allocator-benchmark.md)）
+1. **分配器**：`LD_PRELOAD=` 同一负载下 glibc / jemalloc / tcmalloc 三方对照（协议脚本见 `allocator-ab-trial` skill，安装后位于 `<config>/skills/allocator-ab-trial/scripts/`；用法与退出码见该 skill 的 SKILL.md；实测数据与部署前检查清单见[分配器三方对照档案](references/allocator-benchmark.md)）
 2. **编译选项**：`-O3` + 按目标 CPU 选 `-mcpu`（映射与 `compiler-flag-tuning` skill 的 canonical 保持一致：读 `cpu_part_id`，0xd01 → `-mcpu=tsv110`，0xd03/0xd06 → `-mcpu=native`（GCC 12 对鲲鹏后端尚未提供独立代号）；LLVM 侧工具链映射见 `llvm-mca-analysis` 的 `mca_analyze.py`（0xd03 → hip10c、0xd06 → hip12a），勿与 GCC 参数混用）。确认与构建系统的全局继承链一致——配置声明值 ≠ 产物生效值，用产物反推（`DW_AT_producer` 字段含实际编译参数指纹）——工具已拆分至 `binary-compile-forensics` skill（comment 版本/参数指纹/SIMD 兜底三链通用层）。
 
 ### 步骤 6：终极验证与产物级确认
 
-1. **三层叠加终验**：代码层（瘦身后 benchmark）→ 编译层（叠加 -O3 -mcpu 后）→ 分配器层（叠加 tcmalloc 后），每层都全指标复跑（不能只看目标用例——优化叠加后其他用例可能被拖累，出现任何负值都要回到归属判决排查）。参考量级：twoThens 240→216ns（代码层 +8.2%）→ 叠加编译与分配器后 +19.4%、深层链路（OnThreadInline）+27%。
+1. **三层叠加终验**：代码层（瘦身后 benchmark）→ 编译层（叠加 -O3 -mcpu 后）→ 分配器层（叠加 tcmalloc 后），每层都全指标复跑（不能只看目标用例——优化叠加后其他用例可能被拖累，出现任何负值都要回到归属判决排查）。参考量级：twoThens 240→216ns（代码层 +11.1%）→ 叠加编译与分配器后 +19.4%、深层链路（OnThreadInline）+27%。
 2. **产物指纹验证**：编译进二进制的改动应可从产物观测——用 `scripts/verify_folly_patch.sh` 检查（`nm -C <bin> | grep 'CoreBase::CoreBase'` 应为 0：内联生效则 out-of-line 符号消失；`strings` 可见新增标记/flag 名）。构建系统的配置声明值 ≠ 产物生效值，始终以产物为准。
 3. **回归全过**：优化库跑 folly 自带测试套件（`build/folly/test/future_test` 等），语义无回归才允许交付。
 
@@ -101,7 +101,7 @@ bash scripts/verify_folly_patch.sh /path/to/服务二进制
 binary-compile-forensics skill 的 inspect_build_flags.sh（见该 skill 的 SKILL.md 获取安装后入口）
 
 # 分配器三方对照（glibc/jemalloc/tcmalloc LD_PRELOAD 交替，输出每轮 ns/次与比值）
-bash ../microservice/allocator-ab-trial/scripts/allocator_ab.sh -c "<benchmark 命令>" -r 5   # 源码树布局；安装平铺布局下去掉 microservice 一级
+bash ../allocator-ab-trial/scripts/allocator_ab.sh -c "<benchmark 命令>" -r 5   # 安装平铺布局；源码树中该技能位于 Plugins/tools/allocator-ab-trial/
 ```
 
 脚本依赖与边界说明见 `scripts/README.md`。
@@ -120,7 +120,7 @@ bash ../microservice/allocator-ab-trial/scripts/allocator_ab.sh -c "<benchmark �
 
 | 优化点 | 做法 | 参考收益 |
 |--------|------|---------|
-| CoreCallbackState 瘦身 | 状态对象改存裸 `Core*` 指针而非完整 `Promise`（Promise 2 指针宽 → Core 1 指针宽，lambda 捕获更小、更易落进 Function 小尺寸优化） | twoThens +8.2%，深层链路 +19~27% |
+| CoreCallbackState 瘦身 | 状态对象改存裸 `Core*` 指针而非完整 `Promise`（Promise 2 指针宽 → Core 1 指针宽，lambda 捕获更小、更易落进 Function 小尺寸优化） | twoThens +11.1%，深层链路 +19~27% |
 | 平凡构造内联 | `CoreBase`/`KeepAliveOrDeferred` 等空函数体 out-of-line 符号强制 inline（产物级可验证：符号消失） | 与瘦身叠加生效 |
 | 编译选项 | `-O3 -mcpu=<微架构>`（继承链确认 + 产物反推） | 独立小增益 |
 | 分配器 | tcmalloc（future 小对象构造负载） | benchmark +8%（malloc 面收益） |
