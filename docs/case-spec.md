@@ -64,8 +64,8 @@ ab:                                    # A/B 对照（消融）
   uplift: speedup_with / speedup_without
 
 build:
-  context: ../../../..                  # 指向插件根
-  dockerfile: skills/<skill>/cases/<case>/Dockerfile
+  context: ../../../..                  # 指向插件根；技能位于 Plugins/tools|workflows|domains/ 时指向 Plugins/
+  dockerfile: skills/<skill>/cases/<case>/Dockerfile   # 相对 context；新布局下为 tools/<skill>/cases/<case>/Dockerfile
 
 entrypoint: ["/workspace/entrypoint.sh"]
 

@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/app-tuner/skills/kptools-perf-report"
+SKILL = ROOT / "Plugins/tools/kptools-perf-report"
 SCRIPT = SKILL / "scripts/perf_report.py"
 
 

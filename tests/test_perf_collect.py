@@ -15,7 +15,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/app-tuner/skills/kptools-perf-collect"
+SKILL = ROOT / "Plugins/tools/kptools-perf-collect"
 ENTRY = SKILL / "scripts/collect.sh"
 
 
