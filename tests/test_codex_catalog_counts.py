@@ -16,6 +16,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 
+def build_catalog():
+    spec = importlib.util.spec_from_file_location("build_catalog", REPO / "tools" / "build_catalog.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def codex():
     spec = importlib.util.spec_from_file_location("codex_install", REPO / "adapters" / "codex" / "install.py")
     module = importlib.util.module_from_spec(spec)
@@ -39,7 +46,7 @@ class CodexCatalogCountsTests(unittest.TestCase):
         # live outside any package directory (docs/repo-structure.md §1).
         roots = [meta.parent.parent / "skills" for meta in module.plugin_manifests(REPO / "Plugins")
                  if module.plugin_config(meta) is not None]
-        roots += [REPO / "Plugins" / name for name in ("domains", "workflows", "tools")]
+        roots += [REPO / "Plugins" / name for name in build_catalog().LAYOUT_ROOTS]
         source = sum(1 for root in roots
                      for path in module.skill_resources(root) if path.name == "SKILL.md")
         self.assertEqual(source, expected["source_skill_documents_before_exclusions"])

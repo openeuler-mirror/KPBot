@@ -43,7 +43,7 @@ def installer_enumeration():
     reads as well; the installers reach them through the catalog."""
     names = set()
     stack = [(p / "skills", 1) for p in sorted(PLUGINS.iterdir()) if p.is_dir()]
-    stack += [(PLUGINS / name, 1) for name in ("domains", "workflows", "tools")]
+    stack += [(PLUGINS / name, 1) for name in build_catalog.LAYOUT_ROOTS]
     stack += [(q / "skills", 1) for p in sorted(PLUGINS.iterdir()) if p.is_dir()
               for q in sorted(p.iterdir()) if q.is_dir()]
     while stack:

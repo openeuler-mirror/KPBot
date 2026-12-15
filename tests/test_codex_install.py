@@ -896,11 +896,16 @@ class CodexInstallTests(unittest.TestCase):
         manifest = json.loads((self.root / codex.MANIFEST).read_text(encoding="utf-8"))
         skills = self.root / "skills"
         names = [codex.skill_document(document)[0] for document in skills.rglob("SKILL.md")]
-        source_count = sum(1
-                           for metadata in codex.plugin_manifests(REPOSITORY / "Plugins")
-                           if codex.plugin_config(metadata) is not None
-                           for path in codex.skill_resources(metadata.parent.parent / "skills")
-                           if path.name == "SKILL.md")
+        # Same measure as tests/test_codex_catalog_counts.py: the plugin trees plus
+        # the roots of the new layout, where skills live outside any package.
+        spec = importlib.util.spec_from_file_location("build_catalog", REPOSITORY / "tools" / "build_catalog.py")
+        build_catalog = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(build_catalog)
+        roots = [metadata.parent.parent / "skills" for metadata in codex.plugin_manifests(REPOSITORY / "Plugins")
+                 if codex.plugin_config(metadata) is not None]
+        roots += [REPOSITORY / "Plugins" / name for name in build_catalog.LAYOUT_ROOTS]
+        source_count = sum(1 for root in roots
+                           for path in codex.skill_resources(root) if path.name == "SKILL.md")
         measured = {
             "manifest_skills": len(manifest["installed_skills"]),
             "installed_skill_documents": len(names),
