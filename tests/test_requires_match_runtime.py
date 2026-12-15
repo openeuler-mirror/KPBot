@@ -27,9 +27,17 @@ def skills():
 
 
 def hard_lookups(skill_dir):
-    """Skill ids that an entry point resolves through ../<id> and fails without."""
+    """Skill ids that a run-time entry point resolves through ../<id> and fails without.
+
+    Only scripts/ and the skill's own entry points count. cases/ and tests/ are
+    contract suites that read sibling SKILL.md files to check them, which is a
+    test-time coupling and not something a user who installs this skill needs.
+    """
     found = set()
+    excluded = {"cases", "tests", "references", "evals", "__pycache__"}
     for path in list(skill_dir.rglob("*.sh")) + list(skill_dir.rglob("*.py")):
+        if excluded & set(path.relative_to(skill_dir).parts):
+            continue
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
@@ -58,6 +66,24 @@ class RequiresMatchRuntimeLookups(unittest.TestCase):
         ids = {s["id"] for s in skills()}
         dangling = [(s["id"], r) for s in skills() for r in (s.get("requires") or []) if r not in ids]
         self.assertEqual(dangling, [])
+
+    def test_requires_graph_is_acyclic(self):
+        # a consumer that resolves dependencies by topological order must not loop
+        by_id = {s["id"]: s.get("requires") or [] for s in skills()}
+        state = {}
+
+        def visit(node, trail):
+            if state.get(node) == 1:
+                raise AssertionError("requires cycle: " + " -> ".join(trail + [node]))
+            if state.get(node) == 2:
+                return
+            state[node] = 1
+            for dep in by_id.get(node, []):
+                visit(dep, trail + [node])
+            state[node] = 2
+
+        for skill in by_id:
+            visit(skill, [])
 
     def test_the_two_shared_executors_are_declared(self):
         by_id = {s["id"]: s for s in skills()}
