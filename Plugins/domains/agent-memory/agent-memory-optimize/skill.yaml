@@ -1,7 +1,10 @@
-id: agent-memory-cache-miss-analysis
+id: agent-memory-optimize
 type: tool
 visibility: public
 domain: agent-memory
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
 resources:
   - SKILL.md
+  - references
+  - cases

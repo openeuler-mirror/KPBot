@@ -10,17 +10,22 @@ LLM Agent 记忆框架（mem0、Zep、Letta/MemGPT、MemoRAG、Cognee 及自研 
 
 ## 成员
 
-> **占位 · 当前 0 成员**。本域成员随各自独立 PR 逐个迁入，迁入后再改为可点击链接并补职责说明。
-
 | Skill | 职责 |
 |---|---|
-| _（待迁入）_ | — |
-
-### 本域后续迁入（逐个独立 PR，均只动各自的 `skills/agent-memory/**`）
-
-- `mem0-flatidx-scalar-index` —— 记忆检索的过滤/索引下推：把 metadata JSON 里的高频过滤键提为顶层标量字段 + INVERTED 索引，候选集从全库收窄到每租户分片；标定案例 mem0 + Milvus（QA 检索吞吐 +179.6%）
-- `mem0-schema-aware-seed-insert` —— 数据接口（collection schema）变更后，旁路写入路径（benchmark seed 直插）的 schema 感知对齐，避免"列数不符"崩溃
-- `locomo-benchmark-replay` —— 运行 LOCOMO trace-stress-replay 记忆基准并解读四相位结果：四角色容器、manifest 单一版本源、结果文件字段与坑点
+| [`agent-memory-bench-gate`](agent-memory-bench-gate/SKILL.md) | 门禁：0 miss + 图规模校验和 + 结果指纹等价 |
+| [`agent-memory-bottleneck-classification`](agent-memory-bottleneck-classification/SKILL.md) | 瓶颈判定树、证据链与常见误判 |
+| [`agent-memory-cache-miss-analysis`](agent-memory-cache-miss-analysis/SKILL.md) | 跨级与指令侧缓存缺失率（含平台口径差异） |
+| [`agent-memory-cost-attribution`](agent-memory-cost-attribution/SKILL.md) | 框架/驱动/服务端三段归因与封闭轴声明 |
+| [`agent-memory-negative-results`](agent-memory-negative-results/SKILL.md) | 负结果台账：结构性无效、反转与测量陷阱 |
+| [`agent-memory-optimize`](agent-memory-optimize/SKILL.md) | 编排入口：五阶段流程、职责边界与客户端运行时适配 |
+| [`agent-memory-payload-slimming`](agent-memory-payload-slimming/SKILL.md) | L1 载荷瘦身：查询投影去掉不回传的大字段 |
+| [`agent-memory-read-scale-curve`](agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
+| [`agent-memory-read-scaling`](agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
+| [`agent-memory-retrieval-recipe`](agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
+| [`agent-memory-workload-freeze`](agent-memory-workload-freeze/SKILL.md) | 负载口径固化（写入/查询集、绑核、清库、预热、波动门限） |
+| [`locomo-benchmark-replay`](locomo-benchmark-replay/SKILL.md) | 运行 LOCOMO trace-stress-replay 记忆基准并解读四相位结果：四角色容器、manifest 单一版本源、结果文件字段与坑点 |
+| [`mem0-flatidx-scalar-index`](mem0-flatidx-scalar-index/SKILL.md) | 记忆检索的过滤/索引下推：把 metadata JSON 里的高频过滤键提为顶层标量字段 + INVERTED 索引，候选集从全库收窄到每租户分片；标定案例 mem0 + Milvus（QA 检索吞吐 +179.6%） |
+| [`mem0-schema-aware-seed-insert`](mem0-schema-aware-seed-insert/SKILL.md) | 数据接口（collection schema）变更后，旁路写入路径（benchmark seed 直插）的 schema 感知对齐，避免"列数不符"崩溃 |
 
 ## 成员登记纪律
 

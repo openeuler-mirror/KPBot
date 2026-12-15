@@ -131,7 +131,7 @@
     },
     {
       "id": "agent-memory-bench-gate",
-      "source": "Plugins/code-optimizer/skills/agent-memory-bench-gate/",
+      "source": "Plugins/domains/agent-memory/agent-memory-bench-gate/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -167,7 +167,7 @@
     },
     {
       "id": "agent-memory-bottleneck-classification",
-      "source": "Plugins/code-optimizer/skills/agent-memory-bottleneck-classification/",
+      "source": "Plugins/domains/agent-memory/agent-memory-bottleneck-classification/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -185,7 +185,7 @@
     },
     {
       "id": "agent-memory-cache-miss-analysis",
-      "source": "Plugins/code-optimizer/skills/agent-memory-cache-miss-analysis/",
+      "source": "Plugins/domains/agent-memory/agent-memory-cache-miss-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -203,7 +203,7 @@
     },
     {
       "id": "agent-memory-cost-attribution",
-      "source": "Plugins/code-optimizer/skills/agent-memory-cost-attribution/",
+      "source": "Plugins/domains/agent-memory/agent-memory-cost-attribution/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -221,7 +221,7 @@
     },
     {
       "id": "agent-memory-negative-results",
-      "source": "Plugins/code-optimizer/skills/agent-memory-negative-results/",
+      "source": "Plugins/domains/agent-memory/agent-memory-negative-results/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -239,7 +239,7 @@
     },
     {
       "id": "agent-memory-optimize",
-      "source": "Plugins/code-optimizer/skills/agent-memory-optimize/",
+      "source": "Plugins/domains/agent-memory/agent-memory-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -257,7 +257,7 @@
     },
     {
       "id": "agent-memory-payload-slimming",
-      "source": "Plugins/code-optimizer/skills/agent-memory-payload-slimming/",
+      "source": "Plugins/domains/agent-memory/agent-memory-payload-slimming/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -275,7 +275,7 @@
     },
     {
       "id": "agent-memory-read-scale-curve",
-      "source": "Plugins/code-optimizer/skills/agent-memory-read-scale-curve/",
+      "source": "Plugins/domains/agent-memory/agent-memory-read-scale-curve/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -293,7 +293,7 @@
     },
     {
       "id": "agent-memory-read-scaling",
-      "source": "Plugins/code-optimizer/skills/agent-memory-read-scaling/",
+      "source": "Plugins/domains/agent-memory/agent-memory-read-scaling/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -311,7 +311,7 @@
     },
     {
       "id": "agent-memory-retrieval-recipe",
-      "source": "Plugins/code-optimizer/skills/agent-memory-retrieval-recipe/",
+      "source": "Plugins/domains/agent-memory/agent-memory-retrieval-recipe/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -365,7 +365,7 @@
     },
     {
       "id": "agent-memory-workload-freeze",
-      "source": "Plugins/code-optimizer/skills/agent-memory-workload-freeze/",
+      "source": "Plugins/domains/agent-memory/agent-memory-workload-freeze/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
