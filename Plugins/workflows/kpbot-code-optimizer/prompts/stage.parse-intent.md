@@ -39,4 +39,4 @@ ${context.gatherContext}
 ```
 
 ## 引用技能内容
-详见 `skills/parse-intent/SKILL.md`
+详见 skill://parse-intent

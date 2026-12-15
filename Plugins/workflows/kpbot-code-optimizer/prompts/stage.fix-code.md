@@ -70,4 +70,4 @@ ${context.decideOptimization}
 ```
 
 ## 引用技能内容
-详见 `skills/fix-code/SKILL.md`
+详见 skill://fix-code

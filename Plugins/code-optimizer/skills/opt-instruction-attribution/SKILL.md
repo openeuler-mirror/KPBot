@@ -188,5 +188,5 @@ addr2line -e <与 perf.data 同 build-id 的带 debuginfo 二进制> -f -C <addr
   42.28% / 26.95% / 27.47% 三条归因链、17.29% 与 12.77% 的 codegen 差异清单与复验方法。
 - [pitfalls-and-false-signals.md](references/pitfalls-and-false-signals.md) —— 行号漂移、strip、
   版本错配、采样不足、同一指令多处来源等坑与反例。
-- 相邻 skill：`analyze-hotspot`（`skills/analyze-hotspot/SKILL.md`，流水线内发现优化机会）、
-  `verify-optimization`（`skills/verify-optimization/SKILL.md`，正确性/性能验收）。
+- 相邻 skill：`analyze-hotspot`（skill://analyze-hotspot，流水线内发现优化机会）、
+  `verify-optimization`（skill://verify-optimization，正确性/性能验收）。

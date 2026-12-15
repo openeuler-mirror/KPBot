@@ -163,6 +163,10 @@ class SkillReferenceTests(unittest.TestCase):
                 # only a skill outside every skills/ directory (workflows/, domains/, tools/)
                 # makes the pointer dangle; grouped skills under skills/<group>/<id>/
                 # still resolve once installed and are left to the other rules
+                # a skill naming its own installed directory (skills/<own id>/...)
+                # describes the installed layout and is not an editor target
+                if skill_id == path.parent.name:
+                    continue
                 if skill_id in sources and "/skills/" not in sources[skill_id]:
                     dangling.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
                                     f" -> {skill_id} now lives at {sources[skill_id]}")

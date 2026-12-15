@@ -93,7 +93,7 @@ ${context.prepareProject}
 ```
 
 ## 引用技能内容
-详见 `skills/verify-optimization/SKILL.md`
+详见 skill://verify-optimization
 
 ## 验收与路由
 

@@ -163,4 +163,4 @@ python3 scripts/arm_query.py intrinsic --name <intrinsic> --family <neon|sve|sve
 ```
 
 ## 引用技能内容
-详见 `skills/analyze-hotspot/SKILL.md`
+详见 skill://analyze-hotspot

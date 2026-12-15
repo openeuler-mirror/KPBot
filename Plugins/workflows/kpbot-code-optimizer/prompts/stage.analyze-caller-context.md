@@ -73,4 +73,4 @@ caller context analysis expert
 ```
 
 ## 引用技能内容
-详见 `skills/analyze-caller-context/SKILL.md`
+详见 skill://analyze-caller-context

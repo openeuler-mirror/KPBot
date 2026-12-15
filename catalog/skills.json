@@ -94,7 +94,7 @@
     },
     {
       "id": "adversarial-review",
-      "source": "Plugins/code-optimizer/skills/adversarial-review/",
+      "source": "Plugins/workflows/adversarial-review/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -586,7 +586,7 @@
     },
     {
       "id": "analyze-caller-context",
-      "source": "Plugins/code-optimizer/skills/analyze-caller-context/",
+      "source": "Plugins/workflows/analyze-caller-context/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -623,7 +623,7 @@
     },
     {
       "id": "analyze-hotspot",
-      "source": "Plugins/code-optimizer/skills/analyze-hotspot/",
+      "source": "Plugins/workflows/analyze-hotspot/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -697,7 +697,7 @@
     },
     {
       "id": "analyze-testcase",
-      "source": "Plugins/code-optimizer/skills/analyze-testcase/",
+      "source": "Plugins/workflows/analyze-testcase/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -734,7 +734,7 @@
     },
     {
       "id": "apply-generic-optimization",
-      "source": "Plugins/code-optimizer/skills/apply-generic-optimization/",
+      "source": "Plugins/workflows/apply-generic-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -964,7 +964,7 @@
     },
     {
       "id": "batch-drive-optimize-pipeline",
-      "source": "Plugins/code-optimizer/skills/batch-drive-optimize-pipeline/",
+      "source": "Plugins/workflows/batch-drive-optimize-pipeline/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2600,7 +2600,7 @@
     },
     {
       "id": "decide-optimization",
-      "source": "Plugins/code-optimizer/skills/decide-optimization/",
+      "source": "Plugins/workflows/decide-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2618,7 +2618,7 @@
     },
     {
       "id": "decompose-tasks",
-      "source": "Plugins/code-optimizer/skills/decompose-tasks/",
+      "source": "Plugins/workflows/decompose-tasks/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2725,7 +2725,7 @@
     },
     {
       "id": "drive-claude-optimize-pipeline",
-      "source": "Plugins/code-optimizer/skills/drive-claude-optimize-pipeline/",
+      "source": "Plugins/workflows/drive-claude-optimize-pipeline/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3139,7 +3139,7 @@
     },
     {
       "id": "fix-code",
-      "source": "Plugins/code-optimizer/skills/fix-code/",
+      "source": "Plugins/workflows/fix-code/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4069,7 +4069,7 @@
     },
     {
       "id": "interactive-optimizer",
-      "source": "Plugins/code-optimizer/skills/interactive-optimizer/",
+      "source": "Plugins/workflows/interactive-optimizer/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4404,7 +4404,7 @@
     },
     {
       "id": "kpbot-code-optimizer-workflow",
-      "source": "Plugins/code-optimizer/skills/kpbot-code-optimizer-workflow/",
+      "source": "Plugins/workflows/kpbot-code-optimizer-workflow/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8451,7 +8451,7 @@
     },
     {
       "id": "parse-intent",
-      "source": "Plugins/code-optimizer/skills/parse-intent/",
+      "source": "Plugins/workflows/parse-intent/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8784,7 +8784,7 @@
     },
     {
       "id": "prepare-project",
-      "source": "Plugins/code-optimizer/skills/prepare-project/",
+      "source": "Plugins/workflows/prepare-project/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10360,7 +10360,7 @@
     },
     {
       "id": "verify-optimization",
-      "source": "Plugins/code-optimizer/skills/verify-optimization/",
+      "source": "Plugins/workflows/verify-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

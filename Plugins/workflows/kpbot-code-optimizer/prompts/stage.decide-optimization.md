@@ -79,4 +79,4 @@ ${context.parseIntent}
 ```
 
 ## 引用技能内容
-详见 `skills/decide-optimization/SKILL.md`
+详见 skill://decide-optimization
