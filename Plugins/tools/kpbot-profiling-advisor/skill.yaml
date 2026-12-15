@@ -1,7 +1,12 @@
-id: repo-analysis-arch
+id: kpbot-profiling-advisor
 type: tool
 visibility: public
 domain: tools
 platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
 resources:
   - SKILL.md
+  - references
+  - scripts
+  - cases
+  - assets

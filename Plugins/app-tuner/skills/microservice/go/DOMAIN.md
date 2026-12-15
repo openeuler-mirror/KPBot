@@ -16,7 +16,7 @@ Go 语言和 runtime 层面的通用优化能力。专题内不放 `subskills/`�
 - 需要判断 Go 服务是否存在缓存行争用、定位热点字段或评估优化价值 → `go-cacheline-optimization`
 - 需要应用补丁、构建 Go 工具链、重编译服务或回退 → `go-runtime-patch-build`
 - 需要 pprof 证据 → `code-optimizer` 侧 `microservice/go-pprof-analysis`
-- 需要通用 A/B 方法 → `../microservice-ab-testing/`
+- 需要通用 A/B 方法 → `microservice-ab-testing`
 
 ## 依赖方向
 

@@ -1,7 +1,8 @@
-id: repo-view-verify
+id: repo-analysis-class
 type: tool
 visibility: public
 domain: tools
 platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
 resources:
   - SKILL.md
