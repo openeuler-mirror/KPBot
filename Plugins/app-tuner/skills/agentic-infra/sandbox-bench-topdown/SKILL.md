@@ -9,8 +9,8 @@ description: 解决 AgentENV 官方 benchmark 单项时延过短、无法采集 
 **划界（按 skill 名定位，不用 `../` 相对路径）**：本技能负责 AgentENV
 benchmark 单项的"长时化 + 采集编排"（窗口门禁、白名单、范围化清理、产物
 核验）。级别口径（`-L 0-6`）见 **kptools-devkit** 技能的
-`references/topdown-guide.md`（源码树 `skills/kptools-devkit/references/`；
-平铺安装后 `<config>/skills/kptools-devkit/references/`）；通用质量诊断/审核
+`references/topdown-guide.md`（源码树 `tools/kptools-devkit/references/`；
+平铺安装后 `<config>/tools/kptools-devkit/references/`）；通用质量诊断/审核
 转独立技能 **topdown-quality-diagnosis**；解读与优化建议转独立技能
 **topdown-analysis-advisor**。
 
