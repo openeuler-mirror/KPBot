@@ -3940,7 +3940,7 @@
     },
     {
       "id": "hardware-upgrade-analysis",
-      "source": "Plugins/app-tuner/skills/hardware-upgrade-analysis/",
+      "source": "Plugins/tools/hardware-upgrade-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4520,7 +4520,7 @@
     },
     {
       "id": "kpbot-profiling-advisor",
-      "source": "Plugins/app-tuner/skills/kpbot-profiling-advisor/",
+      "source": "Plugins/tools/kpbot-profiling-advisor/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7415,7 +7415,7 @@
     },
     {
       "id": "microservice-ab-testing",
-      "source": "Plugins/app-tuner/skills/microservice/microservice-ab-testing/",
+      "source": "Plugins/tools/microservice-ab-testing/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8962,7 +8962,7 @@
     },
     {
       "id": "repo-analysis-arch",
-      "source": "Plugins/app-tuner/skills/repo-analysis-arch/",
+      "source": "Plugins/tools/repo-analysis-arch/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8979,7 +8979,7 @@
     },
     {
       "id": "repo-analysis-class",
-      "source": "Plugins/app-tuner/skills/repo-analysis-class/",
+      "source": "Plugins/tools/repo-analysis-class/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8996,7 +8996,7 @@
     },
     {
       "id": "repo-analysis-dataflow",
-      "source": "Plugins/app-tuner/skills/repo-analysis-dataflow/",
+      "source": "Plugins/tools/repo-analysis-dataflow/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9013,7 +9013,7 @@
     },
     {
       "id": "repo-analysis-process",
-      "source": "Plugins/app-tuner/skills/repo-analysis-process/",
+      "source": "Plugins/tools/repo-analysis-process/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9030,7 +9030,7 @@
     },
     {
       "id": "repo-analysis-sequence",
-      "source": "Plugins/app-tuner/skills/repo-analysis-sequence/",
+      "source": "Plugins/tools/repo-analysis-sequence/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9047,7 +9047,7 @@
     },
     {
       "id": "repo-analysis-tree",
-      "source": "Plugins/app-tuner/skills/repo-analysis-tree/",
+      "source": "Plugins/tools/repo-analysis-tree/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9064,7 +9064,7 @@
     },
     {
       "id": "repo-view-engine",
-      "source": "Plugins/app-tuner/skills/repo-view-engine/",
+      "source": "Plugins/tools/repo-view-engine/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9081,7 +9081,7 @@
     },
     {
       "id": "repo-view-render",
-      "source": "Plugins/app-tuner/skills/repo-view-render/",
+      "source": "Plugins/tools/repo-view-render/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9098,7 +9098,7 @@
     },
     {
       "id": "repo-view-skills",
-      "source": "Plugins/app-tuner/skills/repo-view-skills/",
+      "source": "Plugins/tools/repo-view-skills/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9115,7 +9115,7 @@
     },
     {
       "id": "repo-view-verify",
-      "source": "Plugins/app-tuner/skills/repo-view-verify/",
+      "source": "Plugins/tools/repo-view-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10109,7 +10109,7 @@
     },
     {
       "id": "topdown-analysis-advisor",
-      "source": "Plugins/app-tuner/skills/topdown-analysis-advisor/",
+      "source": "Plugins/tools/topdown-analysis-advisor/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10126,7 +10126,7 @@
     },
     {
       "id": "topdown-quality-diagnosis",
-      "source": "Plugins/app-tuner/skills/topdown-quality-diagnosis/",
+      "source": "Plugins/tools/topdown-quality-diagnosis/",
       "package": "app-tuner",
       "platforms": [
         "claude",

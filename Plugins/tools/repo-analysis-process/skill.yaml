@@ -1,11 +1,8 @@
-id: topdown-analysis-advisor
+id: repo-analysis-process
 type: tool
 visibility: public
 domain: tools
 platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
 resources:
   - SKILL.md
-  - references
-  - scripts
-  - evals
-  - assets
