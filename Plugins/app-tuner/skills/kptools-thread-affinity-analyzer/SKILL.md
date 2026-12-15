@@ -19,7 +19,6 @@ compatibility: Linux/macOS/Windows（纯 stdlib 零依赖）；python3 >= 3.6；
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: thread_affinity
   version: "1.1.1"
 ---
 

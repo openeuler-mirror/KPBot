@@ -7,7 +7,6 @@ compatibility: Linux 内核 5.x+；openEuler 24.03 + bcc 0.31 实测验证；roo
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: kernel_dynamic_tracing
   version: "1.0.0"
 ---
 

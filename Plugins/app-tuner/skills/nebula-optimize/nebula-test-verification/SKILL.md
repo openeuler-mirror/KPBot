@@ -15,7 +15,6 @@ compatibility: NebulaGraph 3.8.0；NebulaGraph-Bench v1.2.0、k6 v0.33.0 + xk6-n
 metadata:
   skill_type: tool_assisted
   category: testing
-  domain: graph_database
   version: "1.0.0"
 ---
 

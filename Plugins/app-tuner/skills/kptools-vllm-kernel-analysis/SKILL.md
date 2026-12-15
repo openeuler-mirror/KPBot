@@ -16,7 +16,6 @@ compatibility: Linux (aarch64/x86_64)；需要 perf，perf.data 必须用 -g 采
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: vllm_kernel_attribution
   version: "1.0.0"
 ---
 

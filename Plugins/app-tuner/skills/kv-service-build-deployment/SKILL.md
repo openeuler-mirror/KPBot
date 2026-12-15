@@ -14,7 +14,6 @@ compatibility: Kvrocks/XBase fork（proxy + datanode 双角色）；aarch64 + op
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: kv_service
   version: "1.0.0"
 ---
 # KV 双角色服务的构建、部署与快照恢复

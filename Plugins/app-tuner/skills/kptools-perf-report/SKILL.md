@@ -17,7 +17,6 @@ compatibility: Python 3.8+；不依赖其他 skill 的代码或运行时
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: performance_report
   version: "1.0.0"
 ---
 

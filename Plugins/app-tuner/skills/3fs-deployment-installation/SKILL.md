@@ -15,7 +15,6 @@ compatibility: 鲲鹏系列 (aarch64, 920 实测), openEuler 24.03 LTS (SP2/SP3/
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: distributed_storage
   version: "1.0.0"
 ---
 

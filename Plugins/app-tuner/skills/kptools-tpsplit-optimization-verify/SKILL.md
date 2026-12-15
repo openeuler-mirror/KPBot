@@ -7,7 +7,6 @@ compatibility: 远端 Linux（openEuler 等，aarch64）NPU 环境：SSH 只读�
 metadata:
   skill_type: tool_assisted
   category: verification
-  domain: tp_topology_verification
   activation_mode: active
   version: "0.1.0"
 ---

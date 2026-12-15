@@ -8,7 +8,6 @@ compatibility: Linux aarch64/x86_64, requires bash, python3, perf. Read-only ana
 metadata:
   skill_type: debugging
   category: diagnostics
-  domain: rocksdb
   activation_mode: active
   side_effect_free: "false"
   version: "1.0.0"

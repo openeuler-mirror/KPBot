@@ -9,7 +9,6 @@ description: >
 metadata:
   skill_type: knowledge
   category: profiling
-  domain: platform_knowledge
   version: "0.1.0"
   compatibility: Linux aarch64（鲲鹏）；查询脚本仅需 Python 3 标准库，可离线运行。
 ---

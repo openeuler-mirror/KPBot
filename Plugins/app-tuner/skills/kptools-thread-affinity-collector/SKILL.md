@@ -16,7 +16,6 @@ compatibility: Linux（openEuler 验证基线）；/proc 只读，同 uid 免 ro
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: thread_affinity
   version: "1.1.1"
 ---
 

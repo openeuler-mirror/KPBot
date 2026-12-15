@@ -9,7 +9,6 @@ metadata:
   compatibility: 离线解析需 Node.js 18+；在线采集需 Linux aarch64、bash 和可用的 DevKit tuner。
   skill_type: tool_assisted
   category: profiling
-  domain: performance_analysis
   version: "1.0.0"
 ---
 

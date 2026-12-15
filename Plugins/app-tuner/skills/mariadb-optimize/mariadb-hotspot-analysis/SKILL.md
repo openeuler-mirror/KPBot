@@ -16,7 +16,6 @@ compatibility: MariaDB 10.11.16；perf/FlameGraph、bcc offcputime、devkit Topd
 metadata:
   skill_type: tool_assisted
   category: diagnosis
-  domain: relational_database
   version: "1.0.0"
 ---
 # MariaDB 热点分析

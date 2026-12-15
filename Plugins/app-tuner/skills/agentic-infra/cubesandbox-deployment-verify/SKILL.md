@@ -11,7 +11,6 @@ compatibility: Linux; root; existing single-node all-in-one CubeSandbox installa
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: cubesandbox
   version: "1.0.0"
 ---
 

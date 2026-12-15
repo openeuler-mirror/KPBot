@@ -13,7 +13,6 @@ compatibility: aarch64, requires devkit 26.1.RC1
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: performance_collection
   version: "1.1.0"
 ---
 

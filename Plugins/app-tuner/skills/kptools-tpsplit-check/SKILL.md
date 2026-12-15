@@ -7,7 +7,6 @@ compatibility: 远端 Linux NPU 环境（npu-smi、vLLM-Ascend 日志、docker e
 metadata:
   skill_type: tool_assisted
   category: analysis
-  domain: tp_dp_memory_feasibility
   version: "0.2.0"
 ---
 

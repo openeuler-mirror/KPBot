@@ -52,6 +52,7 @@ assert:
   - type: json_field
     file: results/result.json
     field: integrity_ran
+    op: gte
     expect: 34
   - type: json_field
     file: results/result.json

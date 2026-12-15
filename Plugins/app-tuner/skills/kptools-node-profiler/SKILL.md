@@ -10,7 +10,6 @@ compatibility: Node.js ≥ 8（--prof）；--cpu-prof 需 ≥ 12；0x 需 npm
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: node_profiling
   version: "1.0.0"
 ---
 

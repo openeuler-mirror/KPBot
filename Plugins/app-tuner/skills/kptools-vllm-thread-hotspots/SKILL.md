@@ -15,7 +15,6 @@ compatibility: Linux (aarch64/x86_64)；需要 perf；火焰图可选 FlameGraph
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: vllm_thread_hotspot
   version: "1.0.0"
 ---
 

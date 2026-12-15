@@ -14,7 +14,6 @@ compatibility: >
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: kvc_roce_counter_collection
   activation_mode: active
   side_effect_free: "false"
   version: "0.1.0"

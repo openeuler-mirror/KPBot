@@ -71,6 +71,12 @@ class FrontmatterTests(unittest.TestCase):
     def test_name_matches_directory(self):
         self.assertIn("name: ceph-parameter-tuning\n", self.fm[:800])
 
+    def test_domain_comes_from_skill_yaml(self):
+        # docs/repo-structure.md hard rule 5: the domain lives in skill.yaml, not in frontmatter
+        manifest = (SKILL_DIR / "skill.yaml").read_text(encoding="utf-8")
+        self.assertIn("domain: database-storage", manifest)
+        self.assertNotRegex(self.fm, r"(?m)^\s+domain:")
+
     def test_description_describes_trigger_and_role(self):
         self.assertIn("description: >", self.fm)
         self.assertIn("Ceph", self.fm)
@@ -79,7 +85,7 @@ class FrontmatterTests(unittest.TestCase):
 
     def test_metadata_fields(self):
         for field in ("skill_type: tool_assisted", "category: tuning",
-                      "domain: distributed_storage", 'version: "1.0.0"'):
+                      'version: "1.0.0"'):
             self.assertIn(field, self.fm, field)
 
     def test_license_matches_domain_convention(self):

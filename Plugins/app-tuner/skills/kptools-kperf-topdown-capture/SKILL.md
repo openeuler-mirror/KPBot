@@ -12,7 +12,6 @@ compatibility: aarch64 (Kunpeng 920G) + libkperf (https://atomgit.com/openeuler/
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: cpu_topdown
   version: "1.0.0"
 ---
 

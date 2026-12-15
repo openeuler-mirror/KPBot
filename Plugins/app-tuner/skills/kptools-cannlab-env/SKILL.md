@@ -19,7 +19,6 @@ compatibility: 已配置 cannlab 分设环境的本机（ssh config 内有 deven
 metadata:
   skill_type: tool_assisted
   category: environment
-  domain: cannlab_remote_ops
   version: "1.1.1"
 ---
 

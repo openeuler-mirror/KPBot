@@ -13,7 +13,6 @@ compatibility: Linux（openEuler 验证），Python 3.7+ 标准库；需 mvn、J
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: bigdata
   side_effect_free: "false"
   version: "1.0.0"
 ---

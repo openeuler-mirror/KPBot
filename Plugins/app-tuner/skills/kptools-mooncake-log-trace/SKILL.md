@@ -14,7 +14,6 @@ compatibility: 本地 Windows（写出的 .sh 需去 CR）；SSH 访问 P/D 宿�
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: mooncake_log_instrumentation
   version: "0.2.0"
 ---
 

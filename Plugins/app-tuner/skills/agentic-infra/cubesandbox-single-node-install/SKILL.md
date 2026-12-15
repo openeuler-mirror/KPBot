@@ -11,7 +11,6 @@ compatibility: Linux x86_64/aarch64; root; systemd; native KVM or prepared x86_6
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: cubesandbox
   version: "1.0.0"
 ---
 

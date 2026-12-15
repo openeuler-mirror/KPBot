@@ -15,7 +15,6 @@ compatibility: MySQL 8.0.25/8.0.28；鲲鹏 920/920B/920G、aarch64、openEuler 
 metadata:
   skill_type: tool_assisted
   category: tuning
-  domain: relational_database
   version: "1.0.0"
 ---
 

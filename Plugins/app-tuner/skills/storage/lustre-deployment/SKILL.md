@@ -18,7 +18,6 @@ compatibility: 鲲鹏 920 5220（aarch64）；服务端 CentOS 8.0（内核源�
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: distributed_storage
   version: "1.0.0"
 ---
 

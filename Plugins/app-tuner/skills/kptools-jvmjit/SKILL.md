@@ -13,7 +13,6 @@ compatibility: Linux aarch64/x86_64；openEuler 22.03/24.03 + perf 6.6 + JDK 17 
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: java_performance_analysis
   version: "1.0.0"
 ---
 

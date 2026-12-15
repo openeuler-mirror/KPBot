@@ -8,7 +8,6 @@ compatibility: PyPTO Serving P 节点（已启动，PD_DIAG 诊断环境）
 metadata:
   skill_type: debugging
   category: serving
-  domain: pypto_serving
   version: "1.0.0"
 ---
 

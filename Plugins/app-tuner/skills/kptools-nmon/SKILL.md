@@ -9,7 +9,6 @@ compatibility: Linux, nmon 16.x
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: system_resources
   version: "1.0.0"
 ---
 

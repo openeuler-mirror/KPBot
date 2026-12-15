@@ -16,7 +16,6 @@ compatibility: MariaDB 10.11.16（stable）源码树；10.3.x 鲲鹏案例作为
 metadata:
   skill_type: knowledge_base
   category: guideline
-  domain: relational_database
   activation_mode: passive
   side_effect_free: "true"
   version: "1.0.0"

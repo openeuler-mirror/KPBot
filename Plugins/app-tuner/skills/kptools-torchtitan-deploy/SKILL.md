@@ -12,7 +12,6 @@ compatibility: 昇腾训练硬件（Atlas 800T A3 等）；目标环境需配套
 metadata:
   skill_type: debugging
   category: deployment
-  domain: torchtitan_npu
   version: "1.1.0"
 ---
 

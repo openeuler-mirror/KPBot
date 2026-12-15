@@ -11,7 +11,6 @@ compatibility: 任意支持 Agent Skills 的运行时；需要本地 git 用于�
 metadata:
   skill_type: knowledge_base
   category: code_analysis
-  domain: repo_view
   version: "1.0.0"
 ---
 

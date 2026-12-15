@@ -6,7 +6,6 @@ compatibility: Requires bash, python3, root, openEuler aarch64, numactl, and a d
 metadata:
   skill_type: benchmark
   category: testing
-  domain: rocksdb
   activation_mode: active
   side_effect_free: "false"
   version: "1.0.0"

@@ -15,7 +15,6 @@ compatibility: MySQL 8.0.25/8.0.28；Percona Server 5.7.44/8.0 可参考；鲲�
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: relational_database
   version: "1.0.0"
 ---
 

@@ -6,7 +6,6 @@ metadata:
   compatibility: Linux；Python 3.8+；目标 htop 版本需识别 LeftCPUs4/RightCPUs4；无需 sudo
   skill_type: tool_assisted
   category: configuration
-  domain: profiling-observability
   version: 1.0.0
 ---
 

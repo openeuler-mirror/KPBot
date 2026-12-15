@@ -9,7 +9,6 @@ compatibility: 任意支持 Agent Skills 的运行时；Markdown/Mermaid 渲染�
 metadata:
   skill_type: knowledge_base
   category: code_analysis
-  domain: repo_view
   version: "1.0.0"
 ---
 

@@ -108,8 +108,11 @@ class TestFrontmatter(unittest.TestCase):
     def test_metadata_complete(self):
         fm = frontmatter()
         self.assertTrue(fm.get("license"))
-        for key in ("skill_type", "category", "domain", "activation_mode", "version"):
+        for key in ("skill_type", "category", "activation_mode", "version"):
             self.assertTrue(fm.get("metadata.%s" % key), "metadata.%s 缺失" % key)
+        # the domain lives in skill.yaml, not in frontmatter (hard rule 5)
+        self.assertIn("domain: profiling-observability", read(SKILL_DIR / "skill.yaml"))
+        self.assertFalse(fm.get("metadata.domain"))
         self.assertEqual(fm.get("metadata.side_effect_free"), "false",
                          "采集技能会在远端写文件，side_effect_free 应为 false")
 

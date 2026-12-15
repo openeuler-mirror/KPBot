@@ -11,7 +11,6 @@ compatibility: aarch64 + CANN toolkit + torch_npu；需 NPU 设备
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: npu_profiling
   version: "1.0.0"
 ---
 

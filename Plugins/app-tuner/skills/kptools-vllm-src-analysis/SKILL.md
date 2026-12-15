@@ -16,7 +16,6 @@ compatibility: Linux；只读本地 git 仓库，无 NPU 依赖
 metadata:
   skill_type: analysis
   category: profiling
-  domain: vllm_source_analysis
   version: "1.0.0"
 ---
 

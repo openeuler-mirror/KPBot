@@ -14,7 +14,6 @@ compatibility: 鲲鹏 920 5220（aarch64）；OS 矩阵 CentOS 7.6.1810 / openEu
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: distributed_storage
   version: "1.0.0"
 ---
 

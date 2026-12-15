@@ -16,7 +16,6 @@ compatibility: Linux (aarch64/x86_64)；采集项依赖对应工具，缺失自�
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: runtime_performance
   version: "1.0.0"
 ---
 

@@ -6,7 +6,6 @@ metadata:
   compatibility: Linux；Python 3.8+；已有 numactl 与 lmbench bw_mem；正式压测需显式授权
   skill_type: tool_assisted
   category: benchmark
-  domain: profiling-observability
   version: 1.0.0
 ---
 

@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 metadata:
   skill_type: tool_assisted
   category: benchmark
-  domain: ray_imagenet
   version: 1.0.0
   compatibility: Linux；Python 3.11 与本技能声明的单一已验证 Ray/torchvision CPU 运行时
 ---

@@ -7,7 +7,6 @@ compatibility: 远端 Linux（openEuler 等，aarch64）；SSH 访问所有涉�
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: tp_topology_migration
   version: "0.6.0"
 ---
 

@@ -15,7 +15,6 @@ compatibility: MariaDB 10.11.16 源码；10.3.x 鲲鹏 4P / KVM 案例；openEul
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: relational_database
   version: "1.0.0"
 ---
 # MariaDB 编译与部署

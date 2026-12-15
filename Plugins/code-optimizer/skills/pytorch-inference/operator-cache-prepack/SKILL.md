@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 compatibility: Linux CPU / AArch64; C++ CPU inference backends (KDNN, oneDNN, PyTorch CPU).
 metadata:
   skill_type: guideline
-  domain: pytorch-inference
 ---
 
 # 算子实例复用与权重 Prepack

@@ -11,7 +11,6 @@ compatibility: Linux x86_64/aarch64, py-spy 0.4.x，需 ptrace 权限
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: python_profiling
   version: "1.0.0"
 ---
 

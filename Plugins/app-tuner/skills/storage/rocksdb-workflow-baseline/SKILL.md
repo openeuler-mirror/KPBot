@@ -6,7 +6,6 @@ compatibility: Requires the sibling skills rocksdb-deploy-baseline and rocksdb-t
 metadata:
   skill_type: benchmark
   category: workflow
-  domain: rocksdb
   activation_mode: active
   side_effect_free: "false"
   version: "1.0.0"

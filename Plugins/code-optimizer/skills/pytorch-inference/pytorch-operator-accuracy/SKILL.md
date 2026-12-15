@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 compatibility: Linux CPU / AArch64; PyTorch CPU backend testing.
 metadata:
   skill_type: test_development
-  domain: pytorch-inference
 ---
 
 # PyTorch 算子独立参考精度验证

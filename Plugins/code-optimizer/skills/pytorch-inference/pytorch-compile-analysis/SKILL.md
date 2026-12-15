@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 compatibility: Linux CPU / AArch64; PyTorch >= 2.2 with torch.compile and CPU profiler (C++ compiler required for Inductor).
 metadata:
   skill_type: diagnostics
-  domain: pytorch-inference
 ---
 
 # PyTorch 编译图与执行路径分析

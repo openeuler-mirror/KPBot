@@ -15,7 +15,6 @@ compatibility: NebulaGraph 3.8.0；鲲鹏 950 / aarch64、openEuler 24.03、GCC 
 metadata:
   skill_type: tool_assisted
   category: tuning
-  domain: graph_database
   version: "1.0.0"
 ---
 

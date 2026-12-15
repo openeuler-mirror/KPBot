@@ -16,7 +16,6 @@ compatibility: openEuler 22.03/24.03、Kylin/CentOS 系；aarch64/x86_64；root�
 metadata:
   skill_type: tool_assisted
   category: tuning
-  domain: relational_database
   version: "1.0.0"
 ---
 

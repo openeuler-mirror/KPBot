@@ -7,7 +7,6 @@ compatibility: Linux；已部署 CubeSandbox；共享 cubesandbox-lifecycle-benc
 metadata:
   skill_type: tool_assisted
   category: benchmark
-  domain: cubesandbox
   version: "1.0.0"
 ---
 

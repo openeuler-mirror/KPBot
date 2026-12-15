@@ -13,7 +13,6 @@ compatibility: Linux aarch64/x86_64；openEuler 20.03/22.03 实测；libvirt/qem
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: relational_database
   version: "1.0.0"
 ---
 

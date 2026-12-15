@@ -6,7 +6,6 @@ compatibility: 纯 LLM 执行编排（无随包脚本、有副作用）：需要
 metadata:
   skill_type: tool_assisted
   category: benchmark
-  domain: kvc_bench_matrix
   activation_mode: active
   side_effect_free: "false"
   version: "0.1.0"

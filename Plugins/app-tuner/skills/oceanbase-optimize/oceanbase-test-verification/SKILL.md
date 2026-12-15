@@ -17,7 +17,6 @@ compatibility: OceanBase CE 4.3.5 源码树 4.3.5_CE_BP5_HF2；sysbench 1.0.20 +
 metadata:
   skill_type: tool_assisted
   category: testing
-  domain: relational_database
   version: "1.0.0"
 ---
 # OceanBase 正确性与性能验证

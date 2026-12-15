@@ -298,11 +298,9 @@ class MemoryDimmInventoryContractTests(unittest.TestCase):
         for needle in ("id: kptools-memory-dimm-inventory", "type: tool", "domain: tools", "layer: tune", "visibility: internal", "parent: kpbot-app-tuner"):
             self.assertIn(needle, manifest)
         self.assertNotIn("layer: observe", manifest)
-        # metadata.domain in SKILL.md is a historical copy (hard rule 5 keeps existing metadata as is);
-        # the domain that counts is the one in skill.yaml asserted above
+        # the domain lives in skill.yaml only (hard rule 5); SKILL.md carries no copy of it
         skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-        metadata_domain = next(line.split(":", 1)[1].strip() for line in skill.splitlines() if line.startswith("  domain:"))
-        self.assertEqual(metadata_domain, "profiling-observability")
+        self.assertNotRegex(skill, r"(?m)^\s+domain:")
         case = (SKILL_DIR / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
         self.assertIn('entrypoint: ["python3", "cases/contract/run.py"]', case)
         self.assertEqual(case.count("file: cases/contract/results/result.json"), 3)

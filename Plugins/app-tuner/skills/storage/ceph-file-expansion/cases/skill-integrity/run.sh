@@ -49,10 +49,14 @@ import sys
 text = open(sys.argv[1], "rb").read().decode("utf-8")
 fm = text.split("\n---\n", 1)[0]
 assert "name: ceph-file-expansion\n" in fm, "frontmatter name must match skill directory"
-assert "metadata:" in fm and "domain: distributed_storage" in fm, "metadata.domain must be distributed_storage"
+assert "domain: " not in fm, "frontmatter no longer carries a domain; skill.yaml does"
 assert "category: expansion" in fm, "metadata.category must be expansion"
 PYEOF
 check "SKILL.md frontmatter name/domain/category" $?
+
+# the domain lives in skill.yaml (docs/repo-structure.md hard rule 5)
+grep -qx "domain: database-storage" "$SKILL_DIR/skill.yaml"
+check "skill.yaml domain is database-storage" $?
 
 for f in references/file-expansion.md; do
     test -f "$SKILL_DIR/$f"

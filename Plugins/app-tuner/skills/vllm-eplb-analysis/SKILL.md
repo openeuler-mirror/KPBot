@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 metadata:
   skill_type: tool_assisted
   category: diagnostics
-  domain: vllm_moe_eplb
   activation_mode: active
   side_effect_free: "true"
   version: "1.0.0"

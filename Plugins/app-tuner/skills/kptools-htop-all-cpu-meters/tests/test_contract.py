@@ -553,11 +553,8 @@ class HtopCpuMetersContract(unittest.TestCase):
         self.assertNotIn("os." + "chown", source)
         self.assertIn("field: skipped", case)
         self.assertNotIn("requires_live_htop_tui", case)
-        manifest_domain = next(line.split(":", 1)[1].strip() for line in manifest.splitlines() if line.startswith("domain:"))
         skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        metadata_domain = next(line.split(":", 1)[1].strip() for line in skill.splitlines() if line.startswith("  domain:"))
-        self.assertEqual(metadata_domain, manifest_domain)
-        self.assertEqual(metadata_domain, "profiling-observability")
+        self.assertNotRegex(skill, r"(?m)^\s+domain:")
         for document in (ROOT / "SKILL.md", ROOT / "references" / "output-contract.md"):
             text = document.read_text(encoding="utf-8")
             self.assertTrue("八个" in text or "八组" in text)

@@ -24,7 +24,6 @@ compatibility: >
 metadata:
   skill_type: knowledge_base
   category: architecture
-  domain: kv_service
   activation_mode: passive
   side_effect_free: "true"
   version: "1.0.0"

@@ -10,7 +10,6 @@ compatibility: Linux x86_64/aarch64; root; systemd; native KVM or prepared x86_6
 metadata:
   skill_type: workflow
   category: deployment
-  domain: cubesandbox
   version: "1.1.0"
 ---
 

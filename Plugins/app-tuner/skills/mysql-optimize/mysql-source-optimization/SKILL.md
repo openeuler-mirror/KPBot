@@ -16,7 +16,6 @@ compatibility: MySQL 8.0.25/8.0.28；补丁多为 `__aarch64__ && __linux__`；�
 metadata:
   skill_type: tool_assisted
   category: tuning
-  domain: relational_database
   version: "1.0.0"
 
 ---

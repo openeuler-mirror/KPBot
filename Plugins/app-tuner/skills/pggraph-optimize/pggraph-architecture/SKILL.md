@@ -16,7 +16,6 @@ compatibility: pgGraph 0.1.8（PostgreSQL 18.3、Rust 1.96.0、pgrx 0.19.1 实�
 metadata:
   skill_type: knowledge_base
   category: guideline
-  domain: graph_database
   activation_mode: passive
   side_effect_free: "true"
   version: "1.0.0"

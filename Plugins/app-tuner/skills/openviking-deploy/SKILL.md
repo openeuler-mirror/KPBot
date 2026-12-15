@@ -6,7 +6,6 @@ compatibility: Linux（openEuler 24.03 已验证，兼容 RHEL/CentOS/Debian 系
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: agent_context_database
   activation_mode: active
   side_effect_free: "false"
   version: "1.0.0"

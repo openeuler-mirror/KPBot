@@ -21,7 +21,6 @@ compatibility: >
 metadata:
   skill_type: tool_assisted
   category: diagnostics
-  domain: kvc_transfer_analysis
   activation_mode: active
   version: "0.1.0"
 ---

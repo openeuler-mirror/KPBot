@@ -17,7 +17,6 @@ compatibility: 任意有 python3 >= 3.6 的环境（纯 stdlib，跨平台）；
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: cpu_offload
   version: "1.1.0"
 ---
 

@@ -8,7 +8,6 @@ description: >
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: performance_collection
   version: "1.0.0"
   compatibility: Node.js >=18 for offline helpers; Linux and supported Kunpeng DevKit for live collection.
 ---

@@ -11,7 +11,6 @@ compatibility: Linux, cgroup v1/v2
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: process_thread
   version: "1.0.0"
 ---
 

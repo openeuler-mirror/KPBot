@@ -9,7 +9,6 @@ compatibility: Ascend NPU 真机环境（PyPTO Serving + torch_npu）；CannLab 
 metadata:
   skill_type: deployment
   category: serving
-  domain: pypto_serving
   version: "1.0.0"
 ---
 

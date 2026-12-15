@@ -17,7 +17,6 @@ compatibility: Linux（NPU 环境验证基线）；**要求目标进程已启用
 metadata:
   skill_type: tool_assisted
   category: profiling
-  domain: cpu_offload
   version: "1.1.0"
 ---
 

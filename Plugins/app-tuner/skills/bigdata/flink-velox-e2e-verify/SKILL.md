@@ -22,7 +22,6 @@ compatibility: Linux（openEuler 验证），bash + Python 3 标准库（无 YAM
 metadata:
   skill_type: tool_assisted
   category: verification
-  domain: bigdata
   side_effect_free: "false"
   version: "1.0.0"
 ---

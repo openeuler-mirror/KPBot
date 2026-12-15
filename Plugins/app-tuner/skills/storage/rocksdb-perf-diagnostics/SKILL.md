@@ -6,7 +6,6 @@ compatibility: Agent Skills-compatible runtime; requires bash and python3. Read-
 metadata:
   skill_type: debugging
   category: diagnostics
-  domain: rocksdb
   activation_mode: active
   side_effect_free: "false"
   version: "1.0.0"

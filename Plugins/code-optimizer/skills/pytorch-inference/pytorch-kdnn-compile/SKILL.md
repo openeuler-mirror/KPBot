@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 compatibility: Linux CPU / AArch64; PyTorch >= 2.2 with torch.compile / Inductor and C++ compiler.
 metadata:
   skill_type: guideline
-  domain: pytorch-inference
 ---
 
 # PyTorch 编译路径接入 KDNN

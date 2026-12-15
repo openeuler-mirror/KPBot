@@ -12,7 +12,6 @@ compatibility: 鲲鹏 920 5220（aarch64）；OS 矩阵 openEuler 22.03 LTS SP4�
 metadata:
   skill_type: tool_assisted
   category: install
-  domain: distributed_storage
   version: "1.0.0"
 ---
 

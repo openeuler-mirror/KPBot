@@ -18,7 +18,6 @@ compatibility: Linux（openEuler 验证），Python 3.7+ 标准库；须 Flink 1
 metadata:
   skill_type: tool_assisted
   category: benchmark
-  domain: bigdata
   side_effect_free: "false"
   version: "1.0.0"
 ---

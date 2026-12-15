@@ -5,7 +5,6 @@ license: MulanPSL-2.0
 metadata:
   skill_type: tool_assisted
   category: verification
-  domain: model_precision
   activation_mode: passive
   version: "1.2.1"
 ---

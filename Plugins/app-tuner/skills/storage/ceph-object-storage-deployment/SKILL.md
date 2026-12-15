@@ -14,7 +14,6 @@ compatibility: 鲲鹏 920 5220（aarch64）；路径一 OS 矩阵 CentOS 7.6.181
 metadata:
   skill_type: tool_assisted
   category: deployment
-  domain: distributed_storage
   version: "1.0.0"
 ---
 

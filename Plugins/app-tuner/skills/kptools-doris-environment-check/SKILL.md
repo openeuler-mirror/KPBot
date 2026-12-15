@@ -5,7 +5,6 @@ metadata:
   compatibility: Linux；Python 3.9+；用户已有 Doris 2.1.x、3.0.x 或 3.1.x 与 mysql/mariadb CLI
   skill_type: tool_assisted
   category: environment_check
-  domain: doris
   version: 1.0.0
 ---
 

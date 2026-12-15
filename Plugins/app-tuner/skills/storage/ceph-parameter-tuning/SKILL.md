@@ -11,7 +11,6 @@ compatibility: Linux（aarch64 / 鲲鹏 920；openEuler 22.03&24.03）、Ceph �
 metadata:
   skill_type: tool_assisted
   category: tuning
-  domain: distributed_storage
   version: "1.0.0"
 ---
 

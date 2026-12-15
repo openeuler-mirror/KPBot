@@ -6,7 +6,6 @@ compatibility: Linux aarch64/x86_64, requires gperftools-libs (distro) or gperft
 metadata:
   skill_type: optimization
   category: tuning
-  domain: rocksdb
   activation_mode: active
   side_effect_free: "false"
   version: "1.0.0"

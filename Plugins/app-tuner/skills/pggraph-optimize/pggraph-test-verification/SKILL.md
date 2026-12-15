@@ -16,7 +16,6 @@ compatibility: pgGraph 0.1.8；PostgreSQL 18.3、Rust 1.96.0、pgrx 0.19.1、aar
 metadata:
   skill_type: tool_assisted
   category: testing
-  domain: graph_database
   version: "1.0.0"
 ---
 
