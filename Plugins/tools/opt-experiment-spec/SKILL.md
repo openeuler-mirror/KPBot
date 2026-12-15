@@ -43,13 +43,13 @@ cycle 计划、失败处理、二阶段触发、RED 门禁、guard benchmark。
 
 | 相邻 skill / 流程 | 它负责 | 本 skill 负责 |
 |---|---|---|
-| `opt-acceptance-gate`（独立 PR 待合入，将位于 `skills/` 顶层） | 实验结束后按门禁做 accept/reject 判定 | 实验开始前写判据与测量协议，为 gate 提供输入 |
+| `opt-acceptance-gate`（已合入，位于 `Plugins/tools/`） | 实验结束后按门禁做 accept/reject 判定 | 实验开始前写判据与测量协议，为 gate 提供输入 |
 | `opt-candidate-falsification` / `opt-quantify-and-decide`（perf-engineering 域，位于 `skills/perf-engineering/`） | 候选排序与证伪、N 轮量化与决策固化 | 把选定的单个假设写成 spec/plan 骨架 |
 | `docs/skills-development-guide` 的模板类示例（HTML 报告模板等） | 交付读者可见的报告模板 | 交付执行者用的 spec/plan，读者是 agent 与评审 |
 | `opt-onboarding-and-baseline` / `opt-measurement-infra`（perf-engineering 域） | 建基线与采集基建 | 引用它们的产物作为 Evidence，不重复其方法 |
 
 **与 skill 编写流程的边界**：模板本身是实验文档，产物是一次性 spec/plan。本 skill 是域内的横切模板 skill：
-带 frontmatter 触发词、随包 `evals/`；它位于 `skills/` 顶层，不进入 perf-engineering 域的 `DOMAIN.md` 成员表
+带 frontmatter 触发词、随包 `evals/`；它位于 `Plugins/tools/`（`domain: tools`），不进入 perf-engineering 域的 `DOMAIN.md` 成员表
 （本批按“只新增/修改自己 skill 目录”的提交约束，不触碰域级共享文件）。
 
 **不适用反例**（命中任一条就不要用本模板）：

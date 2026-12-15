@@ -208,7 +208,7 @@ lower（时间/延迟越低越好）：speedup = baseline_metric / optimized_met
 如果已有同条件 SPE 前后数据可读取并比较。以下额外采集命令仅作为下一次 DesignExperiment/ValidateExperiment 的候选，必须经诊断预算预留后执行，Verify 不自行启动：
 
 ```bash
-SPE_SCRIPTS="skills/arm-spe-analysis/scripts"
+SPE_SCRIPTS="../tools/arm-spe-analysis/scripts"
 
 # 优化前 baseline SPE 数据（在 analyze-hotspot 阶段采集，路径从 analyzeHotspot 输出获取）
 # 优化后重新采集
@@ -246,7 +246,7 @@ SPE 对比结果记录到 `performance.spe_compare` 字段，仅供参考，不�
 cc -O3 -S <target_arch_flags> -o /tmp/<function>.s <generated_or_modified_source.c>
 
 # 然后诊断
-python3 skills/register-pressure-analysis/scripts/analyze_assembly_spill.py \
+python3 ../tools/register-pressure-analysis/scripts/analyze_assembly_spill.py \
   --asm /tmp/<function>.s \
   --function <function_name> \
   --source-kind c_intrinsics

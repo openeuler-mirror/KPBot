@@ -27,7 +27,7 @@ description: >
 ## 校验
 
 脚本不在本 skill 目录内，位于同族 `llm-call-replay-cache/scripts/llm_replay_cache.py`
-（安装后为 `skills/llm-call-replay-cache/scripts/llm_replay_cache.py`）。单独使用本 skill 时，
+（安装后为 `<config>/skills/llm-call-replay-cache/scripts/llm_replay_cache.py`）。单独使用本 skill 时，
 先装/复制该脚本，或按下列相对路径调用。
 
 ```bash

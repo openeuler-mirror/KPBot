@@ -18,7 +18,7 @@ SPE 不可用时降级为 `perf record` 兜底。两者都不可用时返回 `st
 ### 1. 环境检查与数据源选择
 
 ```bash
-SPE_SCRIPTS="skills/arm-spe-analysis/scripts"
+SPE_SCRIPTS="../tools/arm-spe-analysis/scripts"
 bash ${SPE_SCRIPTS}/spe-collect.sh --check 2>&1
 ```
 
@@ -32,7 +32,7 @@ bash ${SPE_SCRIPTS}/spe-collect.sh --check 2>&1
 **实测数据参考**：`-f load` 单独采集 5 秒的纯计算 Python 负载产生 ~650MB（3678 万采样），`-f all` 同时采集 load+store+branch 数据量约 3 倍导致单文件 > 2GB。为避免数据量过大和 IO 开销，**分开采集 load 和 branch**：
 
 ```bash
-SPE_SCRIPTS="skills/arm-spe-analysis/scripts"
+SPE_SCRIPTS="../tools/arm-spe-analysis/scripts"
 
 # 2a. 采集 load/store/cache/TLB 事件（3-5 秒足够获得统计意义的 miss 率）
 bash ${SPE_SCRIPTS}/spe-collect.sh -f load -t 5 -o spe_load.data -- {{TEST_METHOD}}
@@ -48,7 +48,7 @@ bash ${SPE_SCRIPTS}/spe-collect.sh -f branch -t 5 -o spe_branch.data -- {{TEST_M
 ### 3. 解析与归因
 
 ```bash
-SPE_SCRIPTS="skills/arm-spe-analysis/scripts"
+SPE_SCRIPTS="../tools/arm-spe-analysis/scripts"
 
 # 3a. 通用解析：汇总统计 + Top 20 热点指令
 #     输出包含 L1_MISS%、LLC_MISS%、REMOTE%、TLB_ACCESS%、TLB_MISS%、BR_MISS%、SYMBOL
