@@ -824,7 +824,7 @@
     },
     {
       "id": "arm64-gcc-pgo-tuning",
-      "source": "Plugins/code-optimizer/skills/arm64-gcc-pgo-tuning/",
+      "source": "Plugins/domains/compiler-toolchain/arm64-gcc-pgo-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1810,7 +1810,7 @@
     },
     {
       "id": "compiler-flag-tuning",
-      "source": "Plugins/code-optimizer/skills/compiler-flag-tuning/",
+      "source": "Plugins/domains/compiler-toolchain/compiler-flag-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1828,7 +1828,7 @@
     },
     {
       "id": "compiler-optimization",
-      "source": "Plugins/app-tuner/skills/compiler-optimization/",
+      "source": "Plugins/domains/compiler-toolchain/compiler-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3691,7 +3691,7 @@
     },
     {
       "id": "gcov-coverage-analysis",
-      "source": "Plugins/code-optimizer/skills/gcov-coverage-analysis/",
+      "source": "Plugins/domains/compiler-toolchain/gcov-coverage-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9269,7 +9269,7 @@
     },
     {
       "id": "rust-compiler-tuning",
-      "source": "Plugins/code-optimizer/skills/rust-compiler-tuning/",
+      "source": "Plugins/domains/compiler-toolchain/rust-compiler-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

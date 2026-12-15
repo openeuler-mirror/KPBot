@@ -1,9 +1,9 @@
-id: arm64-gcc-pgo-tuning
+id: gcov-coverage-analysis
 type: tool
 visibility: public
 domain: compiler-toolchain
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
 resources:
   - SKILL.md
   - references
-  - scripts
