@@ -3637,7 +3637,7 @@
     },
     {
       "id": "folly-future-optimization",
-      "source": "Plugins/code-optimizer/skills/folly-future-optimization/",
+      "source": "Plugins/domains/concurrency-runtime/folly-future-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -6925,7 +6925,7 @@
     },
     {
       "id": "libco-aarch64-context-switch",
-      "source": "Plugins/code-optimizer/skills/libco/libco-aarch64-context-switch/",
+      "source": "Plugins/domains/concurrency-runtime/libco-aarch64-context-switch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -6943,7 +6943,7 @@
     },
     {
       "id": "libco-schedule-tier-optimization",
-      "source": "Plugins/code-optimizer/skills/libco-schedule-tier-optimization/",
+      "source": "Plugins/domains/concurrency-runtime/libco-schedule-tier-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -6961,7 +6961,7 @@
     },
     {
       "id": "libco-stack-copy-align64",
-      "source": "Plugins/code-optimizer/skills/libco-stack-copy-align64/",
+      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-align64/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -6981,7 +6981,7 @@
     },
     {
       "id": "libco-stack-copy-block-kernels",
-      "source": "Plugins/code-optimizer/skills/libco-stack-copy-block-kernels/",
+      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-block-kernels/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7001,7 +7001,7 @@
     },
     {
       "id": "libco-stack-copy-instruction-schedule",
-      "source": "Plugins/code-optimizer/skills/libco-stack-copy-instruction-schedule/",
+      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-instruction-schedule/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7021,7 +7021,7 @@
     },
     {
       "id": "libco-stack-copy-optimization",
-      "source": "Plugins/code-optimizer/skills/libco-stack-copy-optimization/",
+      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7039,7 +7039,7 @@
     },
     {
       "id": "libco-stack-copy-remainder",
-      "source": "Plugins/code-optimizer/skills/libco-stack-copy-remainder/",
+      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-remainder/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7059,7 +7059,7 @@
     },
     {
       "id": "libco-stack-copy-save-swap",
-      "source": "Plugins/code-optimizer/skills/libco-stack-copy-save-swap/",
+      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-save-swap/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7079,7 +7079,7 @@
     },
     {
       "id": "libco-stack-copy-tier-tuning",
-      "source": "Plugins/code-optimizer/skills/libco-stack-copy-tier-tuning/",
+      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-tier-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
