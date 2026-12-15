@@ -35,9 +35,13 @@ class CodexCatalogCountsTests(unittest.TestCase):
         installed = sum(1 for source, _, _ in selected.values()
                         for doc in source.rglob("SKILL.md") if "node_modules" not in doc.parts)
         self.assertEqual(installed, expected["installed_skill_documents"])
-        source = sum(1 for meta in module.plugin_manifests(REPO / "Plugins")
-                     if module.plugin_config(meta) is not None
-                     for path in module.skill_resources(meta.parent.parent / "skills") if path.name == "SKILL.md")
+        # The source tree also includes the roots of the new layout, where skills
+        # live outside any package directory (docs/repo-structure.md §1).
+        roots = [meta.parent.parent / "skills" for meta in module.plugin_manifests(REPO / "Plugins")
+                 if module.plugin_config(meta) is not None]
+        roots += [REPO / "Plugins" / name for name in ("domains", "workflows", "tools")]
+        source = sum(1 for root in roots
+                     for path in module.skill_resources(root) if path.name == "SKILL.md")
         self.assertEqual(source, expected["source_skill_documents_before_exclusions"])
 
     def test_discovery_comes_from_catalog_when_present(self):

@@ -16,6 +16,12 @@ levels); anything else is internal to a skill and is not a catalog entry.
 Overlays under Plugins/*/opencode and Plugins/*/dsh are platform copies and
 are not catalog entries either.
 
+The same rules also cover the layout of docs/repo-structure.md §1: Plugins/domains
+(holding DOMAIN.md groups), Plugins/workflows and Plugins/tools are scanned for
+skills. A skill there is not inside a package directory, so no plugin.json is
+available to fall back on: its skill.yaml must declare package and platforms, and
+the generator stops when either is missing rather than guessing.
+
 adapters/dsh/catalog.mjs is slightly more permissive: it also descends into a
 legacy group that has member skills but no DOMAIN.md. The catalog deliberately
 follows the stricter rule, because a group without DOMAIN.md is exactly the
@@ -45,6 +51,11 @@ PLATFORM_IDS = ("claude", "opencode", "codex", "dsh", "trae", "workbuddy")
 SKILL_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 FRONTMATTER_NAME = re.compile(r"^name:\s*(.+?)\s*$", re.M)
 GROUP_MAX_DEPTH = 4
+# Skill roots outside the package layout (docs/repo-structure.md §1). domains/ holds
+# DOMAIN.md groups searched like the groups under <plugin>/skills/; workflows/ and
+# tools/ hold skill directories directly. A skill there has no enclosing plugin.json,
+# so its skill.yaml must declare package and platforms itself.
+LAYOUT_ROOTS = ("domains", "workflows", "tools")
 
 
 def is_overlay_dir(path):
@@ -177,39 +188,15 @@ def build():
         if not skills_root.is_dir():
             continue
         for skill_dir in walk_skills(skills_root):
-            rel = skill_dir.relative_to(REPO).as_posix()
-            manifest = top_level_yaml(skill_dir / "skill.yaml")
-            sid = skill_dir.name
-            fm_name = skill_id_from_frontmatter(skill_dir / "SKILL.md")
-            skill_platforms = manifest.get("platforms")
-            if isinstance(skill_platforms, list):
-                pass
-            elif isinstance(skill_platforms, str):
-                skill_platforms = [p.strip() for p in skill_platforms.split(",") if p.strip()]
-            else:
-                skill_platforms = list(platforms)
-            entry = {
-                "id": sid,
-                "source": rel + "/",
-                "package": manifest.get("package", pkg_name),
-                "platforms": skill_platforms,
-                "type": manifest.get("type"),
-                "domain": manifest.get("domain"),
-                "layer": manifest.get("layer"),
-                "visibility": manifest.get("visibility"),
-                "parent": manifest.get("parent"),
-                "requires": manifest.get("requires") if isinstance(manifest.get("requires"), list) else (
-                    [s.strip() for s in manifest["requires"].split(",")] if isinstance(manifest.get("requires"), str) else []),
-            }
-            if fm_name is not None:
-                entry["frontmatter_name"] = fm_name
-            skills.append(entry)
+            skills.append(entry_for(skill_dir, pkg_name, platforms))
         packages[pkg_name] = {
             "source": plugin_root.relative_to(REPO).as_posix() + "/",
             "platforms": platforms,
             "skills": {"include": ["package:" + pkg_name], "exclude": excludes},
         }
-
+    for name in LAYOUT_ROOTS:
+        for skill_dir in walk_skills(PLUGINS / name):
+            skills.append(entry_for(skill_dir, None, None))
     skills.sort(key=lambda e: e["id"])
     for e in skills:
         # keep key order stable
@@ -220,6 +207,44 @@ def build():
         "skills": {"schema_version": 1, "generated_from": "Plugins/", "skills": skills},
         "packages": {"schema_version": 1, "packages": dict(sorted(packages.items()))},
     }
+
+
+def entry_for(skill_dir, default_package, default_platforms):
+    """One catalog entry; package and platforms come from skill.yaml, or from the
+    enclosing plugin.json when the skill sits inside a package directory."""
+    rel = skill_dir.relative_to(REPO).as_posix()
+    manifest = top_level_yaml(skill_dir / "skill.yaml")
+    sid = skill_dir.name
+    fm_name = skill_id_from_frontmatter(skill_dir / "SKILL.md")
+    skill_platforms = manifest.get("platforms")
+    if isinstance(skill_platforms, list):
+        pass
+    elif isinstance(skill_platforms, str):
+        skill_platforms = [p.strip() for p in skill_platforms.split(",") if p.strip()]
+    elif default_platforms is None:
+        # Never guess: nothing in the directory tree says which platforms this
+        # skill supports, so the manifest has to.
+        raise SystemExit(f"{skill_dir / 'skill.yaml'}: a skill outside a package directory must declare platforms")
+    else:
+        skill_platforms = list(default_platforms)
+    if manifest.get("package") is None and default_package is None:
+        raise SystemExit(f"{skill_dir / 'skill.yaml'}: a skill outside a package directory must declare package")
+    entry = {
+        "id": sid,
+        "source": rel + "/",
+        "package": manifest.get("package", default_package),
+        "platforms": skill_platforms,
+                "type": manifest.get("type"),
+                "domain": manifest.get("domain"),
+                "layer": manifest.get("layer"),
+                "visibility": manifest.get("visibility"),
+                "parent": manifest.get("parent"),
+                "requires": manifest.get("requires") if isinstance(manifest.get("requires"), list) else (
+                    [s.strip() for s in manifest["requires"].split(",")] if isinstance(manifest.get("requires"), str) else []),
+            }
+    if fm_name is not None:
+        entry["frontmatter_name"] = fm_name
+    return entry
 
 
 def dump(obj):

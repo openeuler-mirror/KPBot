@@ -4302,7 +4302,7 @@
     },
     {
       "id": "kpbot-4plus1-architecture",
-      "source": "Plugins/common/skills/kpbot-4plus1-architecture/",
+      "source": "Plugins/tools/kpbot-4plus1-architecture/",
       "package": "common",
       "platforms": [
         "codex"
@@ -4412,7 +4412,7 @@
     },
     {
       "id": "kpbot-excalidraw-diagrams",
-      "source": "Plugins/common/skills/kpbot-excalidraw-diagrams/",
+      "source": "Plugins/tools/kpbot-excalidraw-diagrams/",
       "package": "common",
       "platforms": [
         "codex"
@@ -4461,7 +4461,7 @@
     },
     {
       "id": "kpbot-milestone-gantt",
-      "source": "Plugins/common/skills/kpbot-milestone-gantt/",
+      "source": "Plugins/tools/kpbot-milestone-gantt/",
       "package": "common",
       "platforms": [
         "codex"
