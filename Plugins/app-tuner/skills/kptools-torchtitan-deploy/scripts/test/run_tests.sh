@@ -26,7 +26,7 @@ for f in "name: kptools-torchtitan-deploy" "license: MulanPSL-2.0" "compatibilit
   check_in "T1 frontmatter [$f]" "$f" "$SK"
 done
 # the domain lives in skill.yaml, not in frontmatter (docs/repo-structure.md hard rule 5)
-check_in "T1 skill.yaml domain" "domain: ai-runtime" "$(cat "$SKILL_DIR/skill.yaml")"
+check_in "T1 skill.yaml domain" "domain: ai-runtime" "$SKILL_DIR/skill.yaml"
 
 # ============================================================ T2 章节
 for s in "版本配套表" "部署工作流" "启动速查" "常见错误路由" \
