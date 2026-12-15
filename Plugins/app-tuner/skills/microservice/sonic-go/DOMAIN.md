@@ -13,7 +13,7 @@
 - Sonic JSON 编解码池/热点 → `sonic-go-pool-optimization`
 - 通用 `sync.Pool` 参数 → `../go/go-syncpool-optimization/`
 - pprof 证据 → `code-optimizer` 侧 `microservice/go-pprof-analysis`
-- 通用 A/B 方法 → `Plugins/tools/microservice-ab-testing/`
+- 通用 A/B 方法 → `microservice-ab-testing`
 
 ## Review
 
