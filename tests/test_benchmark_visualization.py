@@ -17,7 +17,7 @@ else:
     HAS_MATPLOTLIB = True
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / 'Plugins/code-optimizer/skills/benchmark-visualization/scripts/visualize.py'
+SCRIPT = ROOT / 'Plugins/tools/benchmark-visualization/scripts/visualize.py'
 SPEC = importlib.util.spec_from_file_location('visualize', SCRIPT)
 V = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(V)

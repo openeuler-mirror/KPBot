@@ -1,9 +1,0 @@
-id: opt-instruction-attribution
-type: tool
-visibility: public
-domain: tools
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - evals

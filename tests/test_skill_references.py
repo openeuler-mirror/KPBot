@@ -167,6 +167,14 @@ class SkillReferenceTests(unittest.TestCase):
                 # describes the installed layout and is not an editor target
                 if skill_id == path.parent.name:
                     continue
+                # Outside a package's skills/ tree no directory exists from which
+                # skills/<id>/<file> could be a source path, so a path to a file
+                # other than SKILL.md there describes the installed layout
+                # (<config>/skills/<id>/...) and is left alone.
+                parts = path.relative_to(PLUGINS).parts
+                in_package_tree = len(parts) > 2 and parts[1] == "skills"
+                if not in_package_tree and not match.group(0).endswith("/SKILL.md"):
+                    continue
                 if skill_id in sources and "/skills/" not in sources[skill_id]:
                     dangling.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
                                     f" -> {skill_id} now lives at {sources[skill_id]}")

@@ -1,0 +1,8 @@
+id: git-track-changes
+type: tool
+visibility: public
+domain: tools
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md

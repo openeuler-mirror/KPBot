@@ -204,8 +204,8 @@ pgvector 专项由 [`pgvector-optimize`](skills/pgvector-optimize/SKILL.md) 编�
 |------|------|
 | [`agent-memory-optimize`](../domains/agent-memory/agent-memory-optimize/SKILL.md) | 编排入口：五阶段流程、职责边界与客户端运行时适配 |
 | [`agent-memory-workload-freeze`](../domains/agent-memory/agent-memory-workload-freeze/SKILL.md) | 负载口径固化（写入/查询集、绑核、清库、预热、波动门限） |
-| [`llm-call-replay-cache`](skills/llm-call-replay-cache/SKILL.md) | 模型调用录制-回放缓存（record/replay/auto，含脚本与自测） |
-| [`llm-cache-canonicalization`](skills/llm-cache-canonicalization/SKILL.md) | 缓存 md5 定版、合并、漂移判定与跨机一致性 |
+| [`llm-call-replay-cache`](../tools/llm-call-replay-cache/SKILL.md) | 模型调用录制-回放缓存（record/replay/auto，含脚本与自测） |
+| [`llm-cache-canonicalization`](../tools/llm-cache-canonicalization/SKILL.md) | 缓存 md5 定版、合并、漂移判定与跨机一致性 |
 | [`agent-memory-bench-gate`](../domains/agent-memory/agent-memory-bench-gate/SKILL.md) | 门禁：0 miss + 图规模校验和 + 结果指纹等价 |
 | [`agent-memory-cost-attribution`](../domains/agent-memory/agent-memory-cost-attribution/SKILL.md) | 框架/驱动/服务端三段归因与封闭轴声明 |
 | [`agent-memory-read-scale-curve`](../domains/agent-memory/agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
