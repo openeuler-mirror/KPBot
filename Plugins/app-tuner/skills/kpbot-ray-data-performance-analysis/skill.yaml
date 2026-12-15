@@ -1,5 +1,6 @@
 id: kpbot-ray-data-performance-analysis
 type: tool
+visibility: public
 domain: ai-runtime
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

@@ -1,5 +1,6 @@
 id: rocksdb-bottleneck-analysis
 type: tool
+visibility: public
 domain: database-storage
 name: rocksdb-bottleneck-analysis
 version: 1.0.0

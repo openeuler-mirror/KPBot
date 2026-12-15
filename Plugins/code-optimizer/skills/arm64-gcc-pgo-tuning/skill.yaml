@@ -1,5 +1,6 @@
 id: arm64-gcc-pgo-tuning
 type: tool
+visibility: public
 domain: compiler-toolchain
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

@@ -1,5 +1,6 @@
 id: libco-stack-copy-optimization
 type: tool
+visibility: public
 domain: concurrency-runtime
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

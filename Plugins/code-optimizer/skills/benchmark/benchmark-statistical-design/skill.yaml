@@ -1,5 +1,6 @@
 id: benchmark-statistical-design
 type: tool
+visibility: public
 domain: benchmark-methodology
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

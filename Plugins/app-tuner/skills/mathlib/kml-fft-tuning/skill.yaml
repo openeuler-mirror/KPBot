@@ -1,5 +1,6 @@
 id: kml-fft-tuning
 type: tool
+visibility: public
 domain: ai-runtime
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

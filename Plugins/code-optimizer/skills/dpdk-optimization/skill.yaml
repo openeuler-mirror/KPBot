@@ -1,5 +1,6 @@
 id: dpdk-optimization
 type: tool
+visibility: public
 domain: microservice
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

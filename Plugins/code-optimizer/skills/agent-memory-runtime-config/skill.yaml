@@ -1,5 +1,6 @@
 id: agent-memory-runtime-config
 type: tool
+visibility: public
 domain: os-system-tuning
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

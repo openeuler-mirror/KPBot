@@ -1,5 +1,6 @@
 id: kptools-ascend-profiling-compare-fusion
 type: tool
+visibility: public
 domain: profiling-observability
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

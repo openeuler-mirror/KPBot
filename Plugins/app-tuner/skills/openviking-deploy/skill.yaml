@@ -1,5 +1,6 @@
 id: openviking-deploy
 type: tool
+visibility: public
 domain: vectordb-ann
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:

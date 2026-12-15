@@ -1,5 +1,6 @@
 id: kpbot-ai-host-insight
 type: tool
+visibility: public
 domain: knowledge-meta
 platforms: [codex]
 resources:

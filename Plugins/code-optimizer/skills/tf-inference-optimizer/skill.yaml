@@ -1,5 +1,6 @@
 id: tf-inference-optimizer
 type: tool
+visibility: public
 domain: ai-runtime
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

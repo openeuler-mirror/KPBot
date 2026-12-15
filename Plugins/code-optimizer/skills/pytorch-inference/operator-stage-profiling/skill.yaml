@@ -1,5 +1,6 @@
 id: operator-stage-profiling
 type: tool
+visibility: public
 domain: ai-runtime
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

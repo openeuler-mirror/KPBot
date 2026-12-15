@@ -1,5 +1,6 @@
 id: agent-memory-bench-matrix
 type: tool
+visibility: public
 domain: benchmark-methodology
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

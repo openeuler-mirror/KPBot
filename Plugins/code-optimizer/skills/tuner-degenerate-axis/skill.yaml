@@ -1,5 +1,6 @@
 id: tuner-degenerate-axis
 type: tool
+visibility: public
 domain: benchmark-methodology
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

@@ -15,6 +15,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "3fs-deployment-installation"
     },
@@ -32,6 +33,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "3fs-hotspot-code-optimization"
     },
@@ -48,6 +50,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "3fs-parameter-tuning"
     },
@@ -103,6 +106,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "adversarial-review"
     },
@@ -139,6 +143,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-bench-gate"
     },
@@ -156,6 +161,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-bench-matrix"
     },
@@ -173,6 +179,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-bottleneck-classification"
     },
@@ -190,6 +197,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-cache-miss-analysis"
     },
@@ -207,6 +215,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-cost-attribution"
     },
@@ -224,6 +233,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-negative-results"
     },
@@ -241,6 +251,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-optimize"
     },
@@ -258,6 +269,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-payload-slimming"
     },
@@ -275,6 +287,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-read-scale-curve"
     },
@@ -292,6 +305,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-read-scaling"
     },
@@ -309,6 +323,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-retrieval-recipe"
     },
@@ -326,6 +341,7 @@
       ],
       "type": "tool",
       "domain": "os-system-tuning",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-runtime-config"
     },
@@ -343,6 +359,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-topdown-analysis"
     },
@@ -360,6 +377,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agent-memory-workload-freeze"
     },
@@ -414,6 +432,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "agentenv-dtlbi-pr30652"
     },
@@ -507,6 +526,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "allocation-path-optimization"
     },
@@ -524,6 +544,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "allocator-ab-trial"
     },
@@ -541,6 +562,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "alternating-ab-protocol"
     },
@@ -558,6 +580,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-architecture"
     },
@@ -575,6 +598,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-caller-context"
     },
@@ -611,6 +635,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-hotspot"
     },
@@ -628,6 +653,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-prefetch-policy"
     },
@@ -683,6 +709,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "analyze-testcase"
     },
@@ -719,6 +746,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "apply-generic-optimization"
     },
@@ -736,6 +764,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "apply-optimization"
     },
@@ -753,6 +782,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "apply-vectorization"
     },
@@ -770,6 +800,7 @@
       ],
       "type": "tool",
       "domain": "knowledge-meta",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "arm-instructions-query"
     },
@@ -787,6 +818,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "arm-spe-analysis"
     },
@@ -804,6 +836,7 @@
       ],
       "type": "tool",
       "domain": "compiler-toolchain",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "arm64-gcc-pgo-tuning"
     },
@@ -820,6 +853,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-admission"
     },
@@ -836,6 +870,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-config"
     },
@@ -852,6 +887,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-troubleshooting"
     },
@@ -868,6 +904,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-verification"
     },
@@ -884,6 +921,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ascend-pd-p2p-layerwise-workflow"
     },
@@ -920,6 +958,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "asm-optimization"
     },
@@ -937,6 +976,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "batch-drive-optimize-pipeline"
     },
@@ -953,6 +993,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-codeclash-protocol"
     },
@@ -969,6 +1010,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-cpu-efficiency-variance"
     },
@@ -985,6 +1027,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-gaia-protocol"
     },
@@ -1001,6 +1044,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-genartist-protocol"
     },
@@ -1018,6 +1062,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-golden-volume-replay"
     },
@@ -1035,6 +1080,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-multirunner-topology"
     },
@@ -1051,6 +1097,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-paperqa-protocol"
     },
@@ -1068,6 +1115,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-phase-isolation"
     },
@@ -1084,6 +1132,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-pinchbench-protocol"
     },
@@ -1101,6 +1150,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-seed-stability"
     },
@@ -1118,6 +1168,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-statistical-design"
     },
@@ -1134,6 +1185,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-swebench-protocol"
     },
@@ -1150,6 +1202,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-terminalbench-protocol"
     },
@@ -1166,6 +1219,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-toolbench-protocol"
     },
@@ -1182,6 +1236,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-univa-protocol"
     },
@@ -1199,6 +1254,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-visualization"
     },
@@ -1215,6 +1271,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-vitabench-protocol"
     },
@@ -1231,6 +1288,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-wait-variance"
     },
@@ -1247,6 +1305,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-webarena-protocol"
     },
@@ -1263,6 +1322,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "benchmark-workload-variance"
     },
@@ -1280,6 +1340,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "binary-compile-forensics"
     },
@@ -1316,6 +1377,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "blocking-to-async-dispatch"
     },
@@ -1333,6 +1395,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "bolt-decode-offload"
     },
@@ -1350,6 +1413,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "branch-elimination"
     },
@@ -1367,6 +1431,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "brgemm-optimization"
     },
@@ -1402,6 +1467,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-ansible-deployment"
     },
@@ -1418,6 +1484,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-block-expansion"
     },
@@ -1434,6 +1501,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-block-storage-deployment"
     },
@@ -1450,6 +1518,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-build"
     },
@@ -1466,6 +1535,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-file-expansion"
     },
@@ -1482,6 +1552,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-file-storage-deployment"
     },
@@ -1498,6 +1569,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-install"
     },
@@ -1514,6 +1586,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-object-expansion"
     },
@@ -1530,6 +1603,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-object-storage-deployment"
     },
@@ -1565,6 +1639,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ceph-parameter-tuning"
     },
@@ -1581,6 +1656,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "clickhouse-deployment-benchmark"
     },
@@ -1598,6 +1674,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "codegen-hw-capability-guard"
     },
@@ -1615,6 +1692,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "codegen-interface-threading"
     },
@@ -1632,6 +1710,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "codegen-openmp-integration"
     },
@@ -1649,6 +1728,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "codegen-semantic-path-split"
     },
@@ -1742,6 +1822,7 @@
       ],
       "type": "tool",
       "domain": "compiler-toolchain",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "compiler-flag-tuning"
     },
@@ -1816,6 +1897,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cpu-model-whitelist-gap"
     },
@@ -1833,6 +1915,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cross-arch-regression-audit"
     },
@@ -1850,6 +1933,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cross-cpu-generation-diff"
     },
@@ -1867,6 +1951,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cross-thread-completion-handoff"
     },
@@ -1884,6 +1969,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cross-version-patch-porter"
     },
@@ -1901,6 +1987,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-agent-preconnect"
     },
@@ -1918,6 +2005,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-async-spec-write"
     },
@@ -1934,6 +2022,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-preflight"
     },
@@ -1950,6 +2039,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-prepare"
     },
@@ -1966,6 +2056,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-bench-protocol"
     },
@@ -1982,6 +2073,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-clone-bench"
     },
@@ -1999,6 +2091,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-create-optimize"
     },
@@ -2015,6 +2108,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-density-bench"
     },
@@ -2031,6 +2125,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment"
     },
@@ -2047,6 +2142,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment-preflight"
     },
@@ -2063,6 +2159,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-deployment-verify"
     },
@@ -2079,6 +2176,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-dirty-page-bench"
     },
@@ -2096,6 +2194,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-guest-rpc-overlap"
     },
@@ -2112,6 +2211,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-lifecycle-bench"
     },
@@ -2129,6 +2229,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-master-create-path"
     },
@@ -2146,6 +2247,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-monitor-connection-reuse"
     },
@@ -2163,6 +2265,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-origin-fsync-group-commit"
     },
@@ -2179,6 +2282,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-pause-resume-bench"
     },
@@ -2196,6 +2300,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-replica-metadata-ttl"
     },
@@ -2213,6 +2318,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-replica-query-singleflight"
     },
@@ -2230,6 +2336,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-restore-runtime-reuse"
     },
@@ -2247,6 +2354,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-restore-source-negative-cache"
     },
@@ -2263,6 +2371,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-rollback-bench"
     },
@@ -2280,6 +2389,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-origin-lookup"
     },
@@ -2297,6 +2407,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-refill-budget"
     },
@@ -2314,6 +2425,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-rootfs-shadow-pool"
     },
@@ -2330,6 +2442,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-single-node-install"
     },
@@ -2346,6 +2459,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-bench"
     },
@@ -2363,6 +2477,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-binding-read"
     },
@@ -2379,6 +2494,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-snapshot-create-bench"
     },
@@ -2396,6 +2512,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-spec-final-encoding"
     },
@@ -2413,6 +2530,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-template-cache-encoding"
     },
@@ -2429,6 +2547,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "cubesandbox-template-create-bench"
     },
@@ -2465,6 +2584,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "decide-optimization"
     },
@@ -2482,6 +2602,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "decompose-tasks"
     },
@@ -2499,6 +2620,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "diskann-benchmark-baseline"
     },
@@ -2516,6 +2638,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "diskann-optimize"
     },
@@ -2533,6 +2656,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "diskann-source-analysis"
     },
@@ -2549,6 +2673,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "doris-deployment-benchmark"
     },
@@ -2566,6 +2691,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "dpdk-optimization"
     },
@@ -2583,6 +2709,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "drive-claude-optimize-pipeline"
     },
@@ -2600,6 +2727,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "evolve-skill"
     },
@@ -2617,6 +2745,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-algorithm-optimization"
     },
@@ -2634,6 +2763,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-benchmark-baseline"
     },
@@ -2651,6 +2781,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-build"
     },
@@ -2668,6 +2799,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-early-exit"
     },
@@ -2685,6 +2817,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-hnsw-optimization"
     },
@@ -2702,6 +2835,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-ivfpq-optimization"
     },
@@ -2719,6 +2853,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-ivfpqfs-optimization"
     },
@@ -2736,6 +2871,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-lut-layout"
     },
@@ -2753,6 +2889,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-memory-latency"
     },
@@ -2770,6 +2907,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-optimization-selection"
     },
@@ -2787,6 +2925,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-optimize"
     },
@@ -2804,6 +2943,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-perf-profile"
     },
@@ -2821,6 +2961,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-pq-accumulate-kernel"
     },
@@ -2838,6 +2979,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-pq-group-scan"
     },
@@ -2855,6 +2997,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-rabitq-optimization"
     },
@@ -2872,6 +3015,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-scan-loop-overhead"
     },
@@ -2889,6 +3033,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-simd-layer-port"
     },
@@ -2906,6 +3051,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-simd-optimization"
     },
@@ -2923,6 +3069,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-source-analysis"
     },
@@ -2940,6 +3087,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-sra-test"
     },
@@ -2957,6 +3105,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "faiss-turboquant-optimization"
     },
@@ -2974,6 +3123,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "fix-code"
     },
@@ -2991,6 +3141,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flamegraph-libopt"
     },
@@ -3008,6 +3159,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flamegraph-parsing"
     },
@@ -3024,6 +3176,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-native-bench-protocol"
     },
@@ -3041,6 +3194,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-native-jni-transport-tax"
     },
@@ -3058,6 +3212,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-native-stateful-operator-tuning"
     },
@@ -3074,6 +3229,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-nexmark-bench"
     },
@@ -3090,6 +3246,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-build-env-prepare"
     },
@@ -3106,6 +3263,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-build-tools-check"
     },
@@ -3122,6 +3280,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-cluster-check"
     },
@@ -3138,6 +3297,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-cluster-switch"
     },
@@ -3154,6 +3314,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-cpp-deps-check"
     },
@@ -3170,6 +3331,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-e2e-verify"
     },
@@ -3186,6 +3348,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-env-check"
     },
@@ -3202,6 +3365,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-flink-dist-check"
     },
@@ -3218,6 +3382,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-jdk-check"
     },
@@ -3234,6 +3399,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-lib-state-check"
     },
@@ -3250,6 +3416,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-agg"
     },
@@ -3266,6 +3433,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-check"
     },
@@ -3282,6 +3450,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-expr"
     },
@@ -3298,6 +3467,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-join"
     },
@@ -3314,6 +3484,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-nexmark-rank"
     },
@@ -3330,6 +3501,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-performance-verify"
     },
@@ -3346,6 +3518,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-quick-verify"
     },
@@ -3362,6 +3535,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-runtime-install"
     },
@@ -3378,6 +3552,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-setup"
     },
@@ -3394,6 +3569,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-source-repos-check"
     },
@@ -3410,6 +3586,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-stack-build"
     },
@@ -3426,6 +3603,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "flink-velox-toolchain-check"
     },
@@ -3443,6 +3621,7 @@
       ],
       "type": "tool",
       "domain": "concurrency-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "folly-future-optimization"
     },
@@ -3460,6 +3639,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "fp8-lossless-compression-selection"
     },
@@ -3477,6 +3657,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "gather-context"
     },
@@ -3494,6 +3675,7 @@
       ],
       "type": "tool",
       "domain": "compiler-toolchain",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "gcov-coverage-analysis"
     },
@@ -3511,6 +3693,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "gemm-abi-std-testing"
     },
@@ -3547,6 +3730,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "generic-timer-optimization"
     },
@@ -3564,6 +3748,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "git-track-changes"
     },
@@ -3580,6 +3765,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-cacheline-optimization"
     },
@@ -3597,6 +3783,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-gc-bottleneck-diagnosis"
     },
@@ -3614,6 +3801,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-pprof-analysis"
     },
@@ -3631,6 +3819,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-protobuf-fixed-slice-bulk-copy"
     },
@@ -3647,6 +3836,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-runtime-patch-build"
     },
@@ -3663,6 +3853,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-runtime-tuning"
     },
@@ -3679,6 +3870,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "go-syncpool-optimization"
     },
@@ -3696,6 +3888,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "graph-server-flamegraph"
     },
@@ -3713,6 +3906,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "graph-store-readpath-patch"
     },
@@ -3749,6 +3943,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "hashmap-optimization"
     },
@@ -3766,6 +3961,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "hot-library-version-gap"
     },
@@ -3783,6 +3979,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "hot-path-overhead-elimination"
     },
@@ -3800,6 +3997,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "incremental-e2e-validation"
     },
@@ -3855,6 +4053,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "interactive-optimizer"
     },
@@ -3872,6 +4071,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "interface-microbench-suite"
     },
@@ -3907,6 +4107,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kafka-deployment-benchmark"
     },
@@ -3924,6 +4125,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kernel-business-performance-validation"
     },
@@ -3941,6 +4143,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kernel-paired-benchmark"
     },
@@ -3957,6 +4160,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-allocation-hotspot-tuning"
     },
@@ -3973,6 +4177,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-hot-path-analysis"
     },
@@ -3989,6 +4194,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-profiling"
     },
@@ -4005,6 +4211,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-thrift-codec-selection"
     },
@@ -4021,6 +4228,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-transport-protocol-selection"
     },
@@ -4037,6 +4245,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-transport-tuning"
     },
@@ -4053,6 +4262,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-troubleshooting"
     },
@@ -4069,6 +4279,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kitex-version-upgrade-audit"
     },
@@ -4085,6 +4296,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kml-fft-tuning"
     },
@@ -4097,6 +4309,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-4plus1-architecture"
     },
@@ -4109,6 +4322,7 @@
       ],
       "type": "tool",
       "domain": "knowledge-meta",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-ai-host-insight"
     },
@@ -4125,6 +4339,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-app-tuner"
     },
@@ -4137,6 +4352,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-cannlab-webide"
     },
@@ -4154,6 +4370,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-code-optimizer"
     },
@@ -4171,6 +4388,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-code-optimizer-workflow"
     },
@@ -4188,6 +4406,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-eat-task-prepare"
     },
@@ -4200,6 +4419,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-excalidraw-diagrams"
     },
@@ -4217,6 +4437,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-isa-l-crc32-optimization"
     },
@@ -4234,6 +4455,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-isa-l-gzip-inflate-optimization"
     },
@@ -4246,6 +4468,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-milestone-gantt"
     },
@@ -4263,6 +4486,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-pr-maintainer"
     },
@@ -4279,6 +4503,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-profiling-advisor"
     },
@@ -4295,6 +4520,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-ray-data-performance-analysis"
     },
@@ -4311,6 +4537,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-ray-imagenet-setup"
     },
@@ -4326,6 +4553,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-skill-quality-review"
     },
@@ -4342,6 +4570,7 @@
       ],
       "type": "tool",
       "domain": "knowledge-meta",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-training-inference-host-insights"
     },
@@ -4358,6 +4587,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-agentenv-tuning"
     },
@@ -4374,6 +4604,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-arthas"
     },
@@ -4390,6 +4621,7 @@
       ],
       "type": "tool",
       "domain": "os-system-tuning",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-hccn"
     },
@@ -4406,6 +4638,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-pd-env"
     },
@@ -4422,6 +4655,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling"
     },
@@ -4438,6 +4672,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-aicpu-bottleneck"
     },
@@ -4454,6 +4689,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-analysis"
     },
@@ -4470,6 +4706,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-analysis-nostack"
     },
@@ -4486,6 +4723,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-blank-free"
     },
@@ -4502,6 +4740,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-comm-bottleneck"
     },
@@ -4518,6 +4757,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare"
     },
@@ -4534,6 +4774,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-bubble"
     },
@@ -4550,6 +4791,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-dequeue"
     },
@@ -4566,6 +4808,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-enqueue"
     },
@@ -4582,6 +4825,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-free"
     },
@@ -4598,6 +4842,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-fusion"
     },
@@ -4614,6 +4859,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-h2d-d2h"
     },
@@ -4630,6 +4876,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-hub"
     },
@@ -4646,6 +4893,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-opstats"
     },
@@ -4662,6 +4910,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-stack"
     },
@@ -4678,6 +4927,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-compare-steps"
     },
@@ -4694,6 +4944,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-dispatch-bottleneck"
     },
@@ -4710,6 +4961,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-breakdown"
     },
@@ -4726,6 +4978,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-classify"
     },
@@ -4742,6 +4995,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-function-behavior"
     },
@@ -4758,6 +5012,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-host-stack"
     },
@@ -4774,6 +5029,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-next-op"
     },
@@ -4790,6 +5046,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-prev-op"
     },
@@ -4806,6 +5063,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-window-stats"
     },
@@ -4822,6 +5080,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-free-windows"
     },
@@ -4838,6 +5097,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-h2d-bottleneck"
     },
@@ -4854,6 +5114,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-host-dispatch"
     },
@@ -4870,6 +5131,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-prefill-decode"
     },
@@ -4886,6 +5148,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-step-split"
     },
@@ -4902,6 +5165,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-stream"
     },
@@ -4918,6 +5182,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-profiling-timeline-align"
     },
@@ -4934,6 +5199,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ascend-smi"
     },
@@ -4950,6 +5216,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-bios-collector"
     },
@@ -4966,6 +5233,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-cannlab-env"
     },
@@ -4982,6 +5250,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-clickhouse-benchmark"
     },
@@ -4998,6 +5267,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-clickhouse-environment-check"
     },
@@ -5014,6 +5284,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-cpuoffload-analyzer"
     },
@@ -5030,6 +5301,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-cpuoffload-collector"
     },
@@ -5046,6 +5318,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-devkit"
     },
@@ -5062,6 +5335,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-doris-benchmark"
     },
@@ -5078,6 +5352,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-doris-environment-check"
     },
@@ -5094,6 +5369,7 @@
       ],
       "type": "tool",
       "domain": "os-system-tuning",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dpdk-tuning"
     },
@@ -5110,6 +5386,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dplb-optimization"
     },
@@ -5126,6 +5403,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dplb-optimization-install"
     },
@@ -5142,6 +5420,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dplb-profiler"
     },
@@ -5158,6 +5437,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-dplb-report"
     },
@@ -5174,6 +5454,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-biolatency"
     },
@@ -5190,6 +5471,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-execsnoop"
     },
@@ -5206,6 +5488,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-funclatency"
     },
@@ -5222,6 +5505,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-memleak"
     },
@@ -5238,6 +5522,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-offcpu"
     },
@@ -5254,6 +5539,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-opensnoop"
     },
@@ -5270,6 +5556,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-runqlat"
     },
@@ -5286,6 +5573,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-syscount"
     },
@@ -5302,6 +5590,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ebpf-tcplatecy"
     },
@@ -5318,6 +5607,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-env-collect"
     },
@@ -5353,6 +5643,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-jvmjit"
     },
@@ -5369,6 +5660,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kafka-benchmark"
     },
@@ -5385,6 +5677,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kafka-environment-check"
     },
@@ -5420,6 +5713,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kperf-topdown-capture"
     },
@@ -5436,6 +5730,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-bench-matrix"
     },
@@ -5452,6 +5747,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-concurrency-analyzer"
     },
@@ -5468,6 +5764,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-crosscheck-analyzer"
     },
@@ -5484,6 +5781,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-engine-log-collect"
     },
@@ -5500,6 +5798,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-packet-size-analyzer"
     },
@@ -5516,6 +5815,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-rate-profile-analyzer"
     },
@@ -5532,6 +5832,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-report-builder"
     },
@@ -5548,6 +5849,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-roce-counter-poll"
     },
@@ -5564,6 +5866,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-kvc-structure-analyzer"
     },
@@ -5599,6 +5902,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-mooncake-instrumentation"
     },
@@ -5615,6 +5919,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-mooncake-log-trace"
     },
@@ -5631,6 +5936,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-network-collector"
     },
@@ -5647,6 +5953,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-nmon"
     },
@@ -5663,6 +5970,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-node-profiler"
     },
@@ -5698,6 +6006,7 @@
       ],
       "type": "tool",
       "domain": "os-system-tuning",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-openeuler-agentenv"
     },
@@ -5714,6 +6023,7 @@
       ],
       "type": "tool",
       "domain": "os-system-tuning",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-openeuler-swegym-image-rebuilding"
     },
@@ -5730,6 +6040,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-os-collector"
     },
@@ -5746,6 +6057,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-perf-collect"
     },
@@ -5762,6 +6074,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-perf-report"
     },
@@ -5778,6 +6091,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-proc-collector"
     },
@@ -5794,6 +6108,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-prompt-capture"
     },
@@ -5810,6 +6125,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-py-spy"
     },
@@ -5826,6 +6142,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-pypto-deploy"
     },
@@ -5842,6 +6159,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-pypto-monitor"
     },
@@ -5858,6 +6176,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-pypto-monitor-viz"
     },
@@ -5874,6 +6193,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-pypto-sim-deploy"
     },
@@ -5890,6 +6210,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ray-data-benchmark"
     },
@@ -5906,6 +6227,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ray-data-environment-check"
     },
@@ -5922,6 +6244,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ray-imagenet-benchmark"
     },
@@ -5938,6 +6261,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-ray-imagenet-environment-check"
     },
@@ -5954,6 +6278,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-shell-format-quality-checker"
     },
@@ -5970,6 +6295,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-thread-affinity-analyzer"
     },
@@ -5986,6 +6312,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-thread-affinity-collector"
     },
@@ -6002,6 +6329,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-torchtitan-deploy"
     },
@@ -6018,6 +6346,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-check"
     },
@@ -6034,6 +6363,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-analysis"
     },
@@ -6050,6 +6380,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-collector"
     },
@@ -6066,6 +6397,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-log-trace"
     },
@@ -6082,6 +6414,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-optimization"
     },
@@ -6098,6 +6431,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-optimization-verify"
     },
@@ -6114,6 +6448,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-tpsplit-report"
     },
@@ -6130,6 +6465,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-train-mem-affinity"
     },
@@ -6146,6 +6482,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ascend-ttft-instrumentation"
     },
@@ -6162,6 +6499,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-kernel-analysis"
     },
@@ -6178,6 +6516,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-cann"
     },
@@ -6194,6 +6533,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-env-src"
     },
@@ -6210,6 +6550,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-offline-pyvenv"
     },
@@ -6226,6 +6567,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-src-analysis"
     },
@@ -6242,6 +6584,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-step-insn-mix"
     },
@@ -6258,6 +6601,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-thread-hotspots"
     },
@@ -6274,6 +6618,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft"
     },
@@ -6290,6 +6635,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-collect"
     },
@@ -6306,6 +6652,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-instrumentation"
     },
@@ -6322,6 +6669,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-report"
     },
@@ -6338,6 +6686,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kptools-vllm-ttft-workflow"
     },
@@ -6350,6 +6699,7 @@
       ],
       "type": "tool",
       "domain": "knowledge-meta",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-knowledge"
     },
@@ -6367,6 +6717,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-llama-cpp-tuning"
     },
@@ -6384,6 +6735,7 @@
       ],
       "type": "tool",
       "domain": "knowledge-meta",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-microarch"
     },
@@ -6401,6 +6753,7 @@
       ],
       "type": "tool",
       "domain": "knowledge-meta",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-pmu-event-remap"
     },
@@ -6417,6 +6770,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kunpeng-precision-optimization"
     },
@@ -6433,6 +6787,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-architecture"
     },
@@ -6449,6 +6804,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-build-deployment"
     },
@@ -6465,6 +6821,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-hotspot-analysis"
     },
@@ -6481,6 +6838,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-performance-optimization"
     },
@@ -6497,6 +6855,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "kv-service-test-verification"
     },
@@ -6514,6 +6873,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "lance-bp-neon-optimize"
     },
@@ -6531,6 +6891,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "lance-rle-sve-optimize"
     },
@@ -6548,6 +6909,7 @@
       ],
       "type": "tool",
       "domain": "concurrency-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "libco-aarch64-context-switch"
     },
@@ -6565,6 +6927,7 @@
       ],
       "type": "tool",
       "domain": "concurrency-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "libco-schedule-tier-optimization"
     },
@@ -6642,6 +7005,7 @@
       ],
       "type": "tool",
       "domain": "concurrency-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "libco-stack-copy-optimization"
     },
@@ -6719,6 +7083,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "link-mode-layout-sensitivity"
     },
@@ -6736,6 +7101,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "llm-cache-canonicalization"
     },
@@ -6753,6 +7119,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "llm-call-replay-cache"
     },
@@ -6770,6 +7137,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "llvm-mca-analysis"
     },
@@ -6787,6 +7155,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "llvm-mca-visualize"
     },
@@ -6804,6 +7173,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "locomo-benchmark-replay"
     },
@@ -6821,6 +7191,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "loop-unrolling"
     },
@@ -6837,6 +7208,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "lustre-deployment"
     },
@@ -6854,6 +7226,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "lz4-hash-candidate-optimization"
     },
@@ -6870,6 +7243,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-architecture"
     },
@@ -6886,6 +7260,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-build-deployment"
     },
@@ -6902,6 +7277,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-hotspot-analysis"
     },
@@ -6918,6 +7294,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-performance-optimization"
     },
@@ -6934,6 +7311,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mariadb-test-verification"
     },
@@ -6951,6 +7329,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mem0-flatidx-scalar-index"
     },
@@ -6968,6 +7347,7 @@
       ],
       "type": "tool",
       "domain": "agent-memory",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mem0-schema-aware-seed-insert"
     },
@@ -6985,6 +7365,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "memory-access-optimization"
     },
@@ -7000,6 +7381,7 @@
       ],
       "type": "tool",
       "domain": "knowledge-meta",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "memoryhub"
     },
@@ -7016,6 +7398,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "microservice-ab-testing"
     },
@@ -7033,6 +7416,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "milvus-go-alloc-reduction"
     },
@@ -7050,6 +7434,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "milvus-offline-build-packaging"
     },
@@ -7067,6 +7452,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "milvus-sve-hnsw-kernel"
     },
@@ -7083,6 +7469,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "model-precision-analysis"
     },
@@ -7100,6 +7487,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "multimedia-code-optimizer"
     },
@@ -7116,6 +7504,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-app-config-optimization"
     },
@@ -7132,6 +7521,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-architecture"
     },
@@ -7148,6 +7538,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-build-deployment"
     },
@@ -7164,6 +7555,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-container-deployment"
     },
@@ -7180,6 +7572,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-hotspot-analysis"
     },
@@ -7196,6 +7589,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-os-optimization"
     },
@@ -7212,6 +7606,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-performance-optimization"
     },
@@ -7228,6 +7623,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-source-optimization"
     },
@@ -7244,6 +7640,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-test-verification"
     },
@@ -7260,6 +7657,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "mysql-vm-deployment"
     },
@@ -7276,6 +7674,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-architecture"
     },
@@ -7292,6 +7691,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-build-deployment"
     },
@@ -7308,6 +7708,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-hotspot-analysis"
     },
@@ -7324,6 +7725,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-performance-optimization"
     },
@@ -7340,6 +7742,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nebula-test-verification"
     },
@@ -7375,6 +7778,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-baseline-setup"
     },
@@ -7391,6 +7795,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-bottleneck-analysis"
     },
@@ -7407,6 +7812,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-conf-tuning"
     },
@@ -7423,6 +7829,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-env-tuning"
     },
@@ -7439,6 +7846,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "nginx-kunpeng-tuning"
     },
@@ -7455,6 +7863,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-architecture"
     },
@@ -7471,6 +7880,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-build-deployment"
     },
@@ -7487,6 +7897,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-hotspot-analysis"
     },
@@ -7503,6 +7914,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-performance-optimization"
     },
@@ -7519,6 +7931,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "oceanbase-test-verification"
     },
@@ -7535,6 +7948,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openviking-deploy"
     },
@@ -7552,6 +7966,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openviking-sve-optimization"
     },
@@ -7568,6 +7983,7 @@
       ],
       "type": "tool",
       "domain": "knowledge-meta",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openwiki-sync"
     },
@@ -7585,6 +8001,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openzl-bench-protocol"
     },
@@ -7602,6 +8019,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "openzl-compression-tuning"
     },
@@ -7619,6 +8037,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "operation-fusion"
     },
@@ -7636,6 +8055,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "operator-cache-prepack"
     },
@@ -7653,6 +8073,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "operator-stage-profiling"
     },
@@ -7670,6 +8091,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-acceptance-gate"
     },
@@ -7687,6 +8109,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-anti-fake-speedup"
     },
@@ -7704,6 +8127,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-bottleneck-migration"
     },
@@ -7721,6 +8145,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-bottleneck-mining"
     },
@@ -7738,6 +8163,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-candidate-falsification"
     },
@@ -7755,6 +8181,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-clean-attribution"
     },
@@ -7772,6 +8199,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-experiment-spec"
     },
@@ -7789,6 +8217,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-instruction-attribution"
     },
@@ -7806,6 +8235,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-measurement-infra"
     },
@@ -7823,6 +8253,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-minimal-implementation"
     },
@@ -7840,6 +8271,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-onboarding-and-baseline"
     },
@@ -7857,6 +8289,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-quantify-and-decide"
     },
@@ -7874,6 +8307,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "opt-traceability-and-reverify"
     },
@@ -7891,6 +8325,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ort-build-test"
     },
@@ -7908,6 +8343,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "ort-kdnn-attention-opt"
     },
@@ -7963,6 +8399,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "parallel-accumulator"
     },
@@ -7980,6 +8417,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "parallel-unique-pytorch"
     },
@@ -7997,6 +8435,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "parse-intent"
     },
@@ -8014,6 +8453,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "perf-attach-window-isolation"
     },
@@ -8031,6 +8471,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "perf-optimization-report"
     },
@@ -8066,6 +8507,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-architecture"
     },
@@ -8082,6 +8524,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-build-deployment"
     },
@@ -8098,6 +8541,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-hotspot-analysis"
     },
@@ -8114,6 +8558,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-performance-optimization"
     },
@@ -8130,6 +8575,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pggraph-test-verification"
     },
@@ -8146,6 +8592,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-architecture"
     },
@@ -8162,6 +8609,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-build-deployment"
     },
@@ -8178,6 +8626,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-hotspot-analysis"
     },
@@ -8194,6 +8643,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-performance-optimization"
     },
@@ -8210,6 +8660,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgsql-test-verification"
     },
@@ -8226,6 +8677,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgvector-deploy"
     },
@@ -8243,6 +8695,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pgvector-optimize"
     },
@@ -8260,6 +8713,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "precision-transform"
     },
@@ -8277,6 +8731,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "prefetch-optimization"
     },
@@ -8313,6 +8768,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "prepare-project"
     },
@@ -8330,6 +8786,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "protobuf-optimization"
     },
@@ -8347,6 +8804,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pytorch-compile-analysis"
     },
@@ -8364,6 +8822,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pytorch-kdnn-compile"
     },
@@ -8381,6 +8840,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pytorch-kdnn-dispatch"
     },
@@ -8398,6 +8858,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "pytorch-operator-accuracy"
     },
@@ -8414,6 +8875,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "redis-deploy"
     },
@@ -8430,6 +8892,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "redis-optimize"
     },
@@ -8447,6 +8910,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "register-pressure-analysis"
     },
@@ -8464,6 +8928,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "remote-runner"
     },
@@ -8480,6 +8945,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-arch"
     },
@@ -8496,6 +8962,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-class"
     },
@@ -8512,6 +8979,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-dataflow"
     },
@@ -8528,6 +8996,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-process"
     },
@@ -8544,6 +9013,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-sequence"
     },
@@ -8560,6 +9030,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-analysis-tree"
     },
@@ -8576,6 +9047,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-view-engine"
     },
@@ -8592,6 +9064,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-view-render"
     },
@@ -8608,6 +9081,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-view-skills"
     },
@@ -8624,6 +9098,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "repo-view-verify"
     },
@@ -8640,6 +9115,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-bottleneck-analysis"
     },
@@ -8656,6 +9132,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-crc-optimization"
     },
@@ -8672,6 +9149,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-deploy-baseline"
     },
@@ -8688,6 +9166,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-perf-diagnostics"
     },
@@ -8704,6 +9183,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-tcmalloc-optimization"
     },
@@ -8720,6 +9200,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-test-baseline"
     },
@@ -8736,6 +9217,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rocksdb-workflow-baseline"
     },
@@ -8753,6 +9235,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rpc-request-batching"
     },
@@ -8770,6 +9253,7 @@
       ],
       "type": "tool",
       "domain": "compiler-toolchain",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "rust-compiler-tuning"
     },
@@ -8786,6 +9270,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-bench-flame"
     },
@@ -8802,6 +9287,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-bench-topdown"
     },
@@ -8818,6 +9304,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-dirty-page-timeline-profile"
     },
@@ -8834,6 +9321,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-profile-evidence-collect"
     },
@@ -8850,6 +9338,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-profile-report"
     },
@@ -8866,6 +9355,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-rollback-timeline-profile"
     },
@@ -8882,6 +9372,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-stage-latency-analyze"
     },
@@ -8898,6 +9389,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-timeline-profile"
     },
@@ -8914,6 +9406,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sandbox-timeline-svg-render"
     },
@@ -8931,6 +9424,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "scalar-vector-hybrid"
     },
@@ -8948,6 +9442,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "simdjson-optimization"
     },
@@ -8965,6 +9460,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sme-small-m-fused-read"
     },
@@ -9000,6 +9496,7 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sonic-go-pool-optimization"
     },
@@ -9017,6 +9514,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "source-transform-autovec"
     },
@@ -9034,6 +9532,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "spe-event-aggregation"
     },
@@ -9051,6 +9550,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "special-case-optimization"
     },
@@ -9068,6 +9568,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-hash-join-fast-path"
     },
@@ -9085,6 +9586,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-join-string-materialization"
     },
@@ -9102,6 +9604,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q51-cumulative-window"
     },
@@ -9119,6 +9622,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q51-daily-preaggregation"
     },
@@ -9136,6 +9640,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q51-final-topn"
     },
@@ -9153,6 +9658,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q51-full-outer-alignment"
     },
@@ -9170,6 +9676,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q72-bloom-partition-binding"
     },
@@ -9187,6 +9694,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q72-join-filter-bitmask"
     },
@@ -9204,6 +9712,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q72-join-quantity-pruning"
     },
@@ -9221,6 +9730,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-q72-parquet-split-pruning"
     },
@@ -9238,6 +9748,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-rollup-reuse"
     },
@@ -9255,6 +9766,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-runtime-filter-pushdown"
     },
@@ -9272,6 +9784,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-shuffle-fixed-width-copy"
     },
@@ -9289,6 +9802,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-shuffle-string-codec"
     },
@@ -9306,6 +9820,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sql-shuffle-string-reconstruction"
     },
@@ -9323,6 +9838,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sra-dag-tuning"
     },
@@ -9340,6 +9856,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "sra-scenario-analysis"
     },
@@ -9414,6 +9931,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "temporal-hydration-offload"
     },
@@ -9431,6 +9949,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-benchmark"
     },
@@ -9448,6 +9967,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-env-verify"
     },
@@ -9465,6 +9985,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-graph-optimize"
     },
@@ -9482,6 +10003,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-inference-opt"
     },
@@ -9499,6 +10021,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-inference-optimizer"
     },
@@ -9516,6 +10039,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-kernel-optimize"
     },
@@ -9533,6 +10057,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-profile-collector"
     },
@@ -9550,6 +10075,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tf-result-verify"
     },
@@ -9566,6 +10092,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "topdown-analysis-advisor"
     },
@@ -9582,6 +10109,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "topdown-quality-diagnosis"
     },
@@ -9599,6 +10127,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "tuner-degenerate-axis"
     },
@@ -9635,6 +10164,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "unix-domain-socket-migration"
     },
@@ -9652,6 +10182,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "use-analysis"
     },
@@ -9669,6 +10200,7 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "utf8-validation-neon"
     },
@@ -9705,6 +10237,7 @@
       ],
       "type": "tool",
       "domain": "tools",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "variant-build-safety"
     },
@@ -9722,6 +10255,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vector-db-optimization-migration"
     },
@@ -9739,6 +10273,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vector-experiment-methodology"
     },
@@ -9756,6 +10291,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vector-search-optimize"
     },
@@ -9773,6 +10309,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vector-ut-st-validation"
     },
@@ -9789,6 +10326,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vectordbbench-deploy"
     },
@@ -9806,6 +10344,7 @@
       ],
       "type": "tool",
       "domain": "workflows",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "verify-optimization"
     },
@@ -9860,6 +10399,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-analysis"
     },
@@ -9876,6 +10416,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-benefit-analysis"
     },
@@ -9892,6 +10433,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-deploy-validate"
     },
@@ -9908,6 +10450,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-optimization"
     },
@@ -9924,6 +10467,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-eplb-parameter-analysis"
     },
@@ -9940,6 +10484,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vllm-fastokens-segment-cache-migration"
     },
@@ -9957,6 +10502,7 @@
       ],
       "type": "tool",
       "domain": "vectordb-ann",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "vsag-rabitq-optimization"
     },
@@ -9974,6 +10520,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "zipnn-bench-protocol"
     },
@@ -9991,6 +10538,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "visibility": "public",
       "requires": [],
       "frontmatter_name": "zipnn-compression-optimization"
     }
