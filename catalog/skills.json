@@ -7189,7 +7189,7 @@
     },
     {
       "id": "locomo-benchmark-replay",
-      "source": "Plugins/code-optimizer/skills/agent-memory/locomo-benchmark-replay/",
+      "source": "Plugins/domains/agent-memory/locomo-benchmark-replay/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7345,7 +7345,7 @@
     },
     {
       "id": "mem0-flatidx-scalar-index",
-      "source": "Plugins/code-optimizer/skills/agent-memory/mem0-flatidx-scalar-index/",
+      "source": "Plugins/domains/agent-memory/mem0-flatidx-scalar-index/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7363,7 +7363,7 @@
     },
     {
       "id": "mem0-schema-aware-seed-insert",
-      "source": "Plugins/code-optimizer/skills/agent-memory/mem0-schema-aware-seed-insert/",
+      "source": "Plugins/domains/agent-memory/mem0-schema-aware-seed-insert/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

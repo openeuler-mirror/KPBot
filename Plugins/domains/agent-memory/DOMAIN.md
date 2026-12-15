@@ -24,9 +24,9 @@ LLM Agent 记忆框架（mem0、Zep、Letta/MemGPT、MemoRAG、Cognee 及自研 
 
 ## 成员登记纪律
 
-- 新增成员只在本文件登记，不改成魔法入口：不改 `skills/kpbot-code-optimizer/SKILL.md` 的全局路由表、
+- 新增成员只在本文件登记，不改成魔法入口：不改 `Plugins/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表、
   不改插件 `README.md` 的总表（共享行会让并行 PR 必然冲突）。
-- 目录约定：`skills/agent-memory/<skill>/SKILL.md`；本域目录恒带 `DOMAIN.md`（安装器据此识别为分组）。
+- 目录约定：`Plugins/domains/agent-memory/<skill>/SKILL.md`（本域已按 [仓库结构 §1](../../../docs/repo-structure.md) 搬迁）；本域目录恒带 `DOMAIN.md`（安装器据此识别为分组）。
 - 跨域引用：本域 skill 可引用 `vectordb/`（引擎内部，基线已有）、`perf-engineering/`（测量方法论，
   同批独立 PR 落地后有效）与 `agent-memory-optimize`（诊断方法），安装后统一平铺，
   按 skill 名引用即可，不写路径。
@@ -34,4 +34,4 @@ LLM Agent 记忆框架（mem0、Zep、Letta/MemGPT、MemoRAG、Cognee 及自研 
 ## Review
 
 - owners: []（待指派，填写 GitCode 用户名）
-- 评审范围：`Plugins/code-optimizer/skills/agent-memory/**`
+- 评审范围：`Plugins/domains/agent-memory/**`
