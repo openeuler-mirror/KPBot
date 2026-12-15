@@ -427,7 +427,9 @@ case "${ACTION}" in
   optimize-network)
     [[ -n "${IFACE}" && -n "${CPUS}" ]] || fail "optimize-network requires --iface and --cpus"
     SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    # installed tree: the workflow is a sibling skill; source tree: it lives under Plugins/workflows/
     MAIN_SCRIPTS="${SCRIPT_DIR}/../../kpbot-app-tuner/scripts"
+    [[ -d "${MAIN_SCRIPTS}" ]] || MAIN_SCRIPTS="$(git rev-parse --show-toplevel 2>/dev/null)/Plugins/workflows/kpbot-app-tuner/scripts"
     cmd=("${MAIN_SCRIPTS}/optimize_network.sh" --iface "${IFACE}" --app-cpus "${CPUS}" --port "${PORT}")
     dry_run "${cmd[*]}" && exit 0
     need_root_for_execute

@@ -4356,7 +4356,7 @@
     },
     {
       "id": "kpbot-app-tuner",
-      "source": "Plugins/app-tuner/skills/kpbot-app-tuner/",
+      "source": "Plugins/workflows/kpbot-app-tuner/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4386,7 +4386,7 @@
     },
     {
       "id": "kpbot-code-optimizer",
-      "source": "Plugins/code-optimizer/skills/kpbot-code-optimizer/",
+      "source": "Plugins/workflows/kpbot-code-optimizer/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

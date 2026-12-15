@@ -36,7 +36,7 @@
 | [通用服务器应用与 Java 服务 @ 鲲鹏](Plugins/app-tuner/README.md) | **app-tuner**：使用 DevKit、nmon、进程与网络采集定位 CPU、内存、I/O 和网络瓶颈，调优 BIOS、OS、NUMA、网卡队列、编译参数与性能库。 |
 | [分配路径 @ 鲲鹏 / ARM](Plugins/code-optimizer/skills/allocation-path-optimization/SKILL.md) | **code-optimizer**：针对"每操作都在申请/释放"的热点，用每操作申请字节、峰值活字节与分配器对照实验定位成本，把仅元数据对象的分配下限改为精确申请，并识别抖动、成对释放与内核回收（brk/trim/页回收）成本；配分配计数探针做确定性核对。 |
 | [热点路径机制开销 @ 鲲鹏 / ARM](Plugins/code-optimizer/skills/hot-path-overhead-elimination/SKILL.md) | **code-optimizer**：针对"函数算法已足够短、成本来自调用与分派机制"的热点，用实测分布与反汇编证据消除调用边界开销、叶子入口栈帧、通用例程调用与无消费者的记账，并以 guard 完备性对照表约束 fallback。 |
-| [C/C++ 性能库与热点代码 @ 鲲鹏 / ARM](Plugins/code-optimizer/skills/kpbot-code-optimizer/SKILL.md) | **code-optimizer**：覆盖 NEON/SVE/SME 向量化、循环展开、分支消除、操作融合、预取、访存布局、精度变换与汇编优化；部分知识型 SKILL 已扩展 Rust 支持。 |
+| [C/C++ 性能库与热点代码 @ 鲲鹏 / ARM](Plugins/workflows/kpbot-code-optimizer/SKILL.md) | **code-optimizer**：覆盖 NEON/SVE/SME 向量化、循环展开、分支消除、操作融合、预取、访存布局、精度变换与汇编优化；部分知识型 SKILL 已扩展 Rust 支持。 |
 
 > 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
 > [sra](Plugins/code-optimizer/skills/sra/DOMAIN.md) · [vectordb](Plugins/code-optimizer/skills/vectordb/DOMAIN.md) · [libco](Plugins/code-optimizer/skills/libco/DOMAIN.md) ·

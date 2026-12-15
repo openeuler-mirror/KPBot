@@ -10,17 +10,17 @@ git clone https://atomgit.com/openeuler/KPBot.git
 
 # 2. 放入 Claude Code 的 skills 搜寻路径
 mkdir -p ~/.claude/skills
-cp -r KPBot/Plugins/app-tuner/skills/kpbot-app-tuner ~/.claude/skills/
+cp -r KPBot/Plugins/workflows/kpbot-app-tuner ~/.claude/skills/
 ```
 
 Claude Code 启动时自动发现 `~/.claude/skills/` 下的 skill，无需额外注册。
 
 其他编程 Agent：
 
-- Codex：在仓库上下文中直接使用 `Plugins/app-tuner/skills/kpbot-app-tuner/` 主源目录。
-- Cursor：通过项目规则、Agent 配置或上下文指向 `Plugins/app-tuner/skills/kpbot-app-tuner/SKILL.md`。
-- OpenCode：由主源 `Plugins/app-tuner/skills/kpbot-app-tuner/` 拷贝后在安装期渲染，落到目标项目 `.opencode/skills/`。
-- 其他支持目录式 `SKILL.md` 的 Agent：直接加载 `Plugins/app-tuner/skills/kpbot-app-tuner/`。
+- Codex：在仓库上下文中直接使用 `Plugins/workflows/kpbot-app-tuner/` 主源目录。
+- Cursor：通过项目规则、Agent 配置或上下文指向 `Plugins/workflows/kpbot-app-tuner/SKILL.md`。
+- OpenCode：由主源 `Plugins/workflows/kpbot-app-tuner/` 拷贝后在安装期渲染，落到目标项目 `.opencode/skills/`。
+- 其他支持目录式 `SKILL.md` 的 Agent：直接加载 `Plugins/workflows/kpbot-app-tuner/`。
 
 ## 2. 使用
 

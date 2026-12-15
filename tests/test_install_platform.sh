@@ -273,7 +273,7 @@ check "opencode install keeps base prompts"    '[ -f "$OPENCODE_SKILLS/kpbot-cod
 check "opencode install keeps app-tuner parts" '[ -f "$OPENCODE_SKILLS/kpbot-app-tuner/SKILL.md" ] && [ -d "$OPENCODE_SKILLS/accelerator-optimization" ]'
 # The opencode overlays are gone (the main sources are neutral): prompts/ is installed from the
 # main source untouched, since the renderer only rewrites SKILL.md and agents/*.md.
-check "installs neutral stage prompt from main source" 'cmp -s "$OPENCODE_SKILLS/kpbot-code-optimizer/prompts/stage.parse-intent.md" "$ROOT/Plugins/code-optimizer/skills/kpbot-code-optimizer/prompts/stage.parse-intent.md"'
+check "installs neutral stage prompt from main source" 'cmp -s "$OPENCODE_SKILLS/kpbot-code-optimizer/prompts/stage.parse-intent.md" "$ROOT/Plugins/workflows/kpbot-code-optimizer/prompts/stage.parse-intent.md"'
 for role in analyzer profiler candidate-planner implementer reviewer; do
     check "registers Faiss $role agent" '[ -f "$TMPROOT/opencode/.opencode/agents/faiss-'"$role"'.md" ]'
 done

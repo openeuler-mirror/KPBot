@@ -12,7 +12,7 @@ set -euo pipefail
 #   1. 环境变量 BACKUP_SCRIPT_PATH（Agent 拷贝脚本时可显式设置,最可靠）
 #   2. /tmp/.kpbot_backup_script_path 文件（Agent 拷贝脚本时预写,解决跨终端环境变量不传递问题）
 #   3. 相对路径 ../../kpbot-app-tuner/scripts/backup_environment.sh（原始位置）
-#   4. git 仓库根下的 Plugins/app-tuner/skills/kpbot-app-tuner/scripts/backup_environment.sh（动态查找）
+#   4. git 仓库根下的 Plugins/workflows/kpbot-app-tuner/scripts/backup_environment.sh（动态查找；主流程在源码树中位于 workflows/）
 
 OUTPUT_DIR=""
 
@@ -50,7 +50,7 @@ for candidate in \
   "${BACKUP_SCRIPT_PATH:-}" \
   "${PRESET_PATH}" \
   "${SCRIPT_DIR}/../../kpbot-app-tuner/scripts/backup_environment.sh" \
-  "${GIT_ROOT}/Plugins/app-tuner/skills/kpbot-app-tuner/scripts/backup_environment.sh"; do
+  "${GIT_ROOT}/Plugins/workflows/kpbot-app-tuner/scripts/backup_environment.sh"; do
   if [[ -n "${candidate}" && -f "${candidate}" ]]; then
     BACKUP_SCRIPT="${candidate}"
     break
