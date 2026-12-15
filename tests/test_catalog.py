@@ -38,9 +38,12 @@ build_catalog = load_module("build_catalog", REPO / "tools" / "build_catalog.py"
 
 
 def installer_enumeration():
-    """Mirror install.sh list_skills / install.ps1 Get-SkillDirectories."""
+    """Mirror install.sh list_skills / install.ps1 Get-SkillDirectories, plus the
+    roots of the new layout (Plugins/domains, workflows, tools) that the catalog
+    reads as well; the installers reach them through the catalog."""
     names = set()
     stack = [(p / "skills", 1) for p in sorted(PLUGINS.iterdir()) if p.is_dir()]
+    stack += [(PLUGINS / name, 1) for name in build_catalog.LAYOUT_ROOTS]
     stack += [(q / "skills", 1) for p in sorted(PLUGINS.iterdir()) if p.is_dir()
               for q in sorted(p.iterdir()) if q.is_dir()]
     while stack:
@@ -157,6 +160,37 @@ class CatalogTests(unittest.TestCase):
         self.assertIsNone(data["visibility"])
         self.assertEqual(data["package"], "pkg")
         sample.unlink()
+
+    def test_new_layout_skills_are_catalogued_from_their_own_manifest(self):
+        """Plugins/domains, workflows and tools have no plugin.json to fall back
+        on. The three skills moved to Plugins/tools/ carry package and platforms
+        from their skill.yaml and keep shipping in the common package."""
+        entries = {s["id"]: s for s in read("skills")["skills"]}
+        for sid in ("kpbot-4plus1-architecture", "kpbot-excalidraw-diagrams", "kpbot-milestone-gantt"):
+            self.assertEqual(entries[sid]["source"], f"Plugins/tools/{sid}/", sid)
+            self.assertEqual(entries[sid]["package"], "common", sid)
+            self.assertEqual(entries[sid]["platforms"], ["codex"], sid)
+
+    def test_new_layout_skill_must_declare_package_and_platforms(self):
+        """Nothing in the directory tree says which package or platforms a skill
+        outside a package directory belongs to, so the generator stops instead
+        of guessing."""
+        import tempfile
+        for manifest, message in (("id: demo-skill\nplatforms: [codex]\n", "must declare package"),
+                                  ("id: demo-skill\npackage: common\n", "must declare platforms")):
+            with tempfile.TemporaryDirectory(dir=REPO / ".test-tmp") as tmp:
+                skill = Path(tmp) / "tools" / "demo-skill"
+                skill.mkdir(parents=True)
+                (skill / "SKILL.md").write_text("---\nname: demo-skill\ndescription: d\n---\n", encoding="utf-8")
+                (skill / "skill.yaml").write_text(manifest, encoding="utf-8")
+                previous = build_catalog.PLUGINS
+                build_catalog.PLUGINS = Path(tmp)
+                try:
+                    with self.assertRaises(SystemExit) as caught:
+                        build_catalog.build()
+                    self.assertIn(message, str(caught.exception))
+                finally:
+                    build_catalog.PLUGINS = previous
 
     def test_generator_does_not_invent_visibility(self):
         """A skill without skill.yaml must not get a synthesized visibility;

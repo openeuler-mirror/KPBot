@@ -16,6 +16,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 
+def build_catalog():
+    spec = importlib.util.spec_from_file_location("build_catalog", REPO / "tools" / "build_catalog.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def codex():
     spec = importlib.util.spec_from_file_location("codex_install", REPO / "adapters" / "codex" / "install.py")
     module = importlib.util.module_from_spec(spec)
@@ -35,9 +42,13 @@ class CodexCatalogCountsTests(unittest.TestCase):
         installed = sum(1 for source, _, _ in selected.values()
                         for doc in source.rglob("SKILL.md") if "node_modules" not in doc.parts)
         self.assertEqual(installed, expected["installed_skill_documents"])
-        source = sum(1 for meta in module.plugin_manifests(REPO / "Plugins")
-                     if module.plugin_config(meta) is not None
-                     for path in module.skill_resources(meta.parent.parent / "skills") if path.name == "SKILL.md")
+        # The source tree also includes the roots of the new layout, where skills
+        # live outside any package directory (docs/repo-structure.md §1).
+        roots = [meta.parent.parent / "skills" for meta in module.plugin_manifests(REPO / "Plugins")
+                 if module.plugin_config(meta) is not None]
+        roots += [REPO / "Plugins" / name for name in build_catalog().LAYOUT_ROOTS]
+        source = sum(1 for root in roots
+                     for path in module.skill_resources(root) if path.name == "SKILL.md")
         self.assertEqual(source, expected["source_skill_documents_before_exclusions"])
 
     def test_discovery_comes_from_catalog_when_present(self):

@@ -1,11 +1,11 @@
-id: kpbot-milestone-gantt
+id: kpbot-4plus1-architecture
 type: tool
 visibility: public
 domain: tools
 platforms: [codex]
+package: common
 resources:
   - SKILL.md
-  - scripts
+  - references
   - cases
   - agents
-  - assets

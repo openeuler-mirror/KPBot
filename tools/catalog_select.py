@@ -56,9 +56,10 @@ def load(tool, repo=REPO):
         # a sibling at install time and the skill reaches the parent's files through
         # ../<parent>/ references, so copying the parent's whole resource dirs would
         # duplicate them (the parent's agents/ once per child) for no benefit.
-        rel_parts = skill["source"].rstrip("/").split("/")
-        skills_idx = rel_parts.index("skills")
-        package_dir = source.parent if len(rel_parts) - skills_idx - 1 > 1 else source
+        # The group is recognised by its DOMAIN.md rather than by the position of
+        # "skills" in the path, so a domains/<domain>/<skill> source (the new
+        # layout) and a <plugin>/skills/<group>/<skill> source behave alike.
+        package_dir = source.parent if (source.parent / "DOMAIN.md").is_file() else source
         selected.append((skill["id"], source, package_dir, pkg_name, repo / pkg["source"]))
     # stable order: by id, and duplicates must not exist (validator R1)
     selected.sort(key=lambda row: row[0])
