@@ -218,7 +218,7 @@ pgvector 专项由 [`pgvector-optimize`](skills/pgvector-optimize/SKILL.md) 编�
 | [`temporal-hydration-offload`](skills/temporal-hydration-offload/SKILL.md) | L3 水合下沉：类型转换挪到原生扩展并可控开关 |
 | [`agent-memory-read-scaling`](../domains/agent-memory/agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
 | [`graph-store-readpath-patch`](skills/graph-store-readpath-patch/SKILL.md) | L5 服务端读路径补丁（累积版本 + 产物 md5） |
-| [`agent-memory-runtime-config`](skills/agent-memory-runtime-config/SKILL.md) | L6 运行配置：绑核、连接池、JDK、预热 |
+| [`agent-memory-runtime-config`](../domains/os-system-tuning/agent-memory-runtime-config/SKILL.md) | L6 运行配置：绑核、连接池、JDK、预热 |
 | [`agent-memory-retrieval-recipe`](../domains/agent-memory/agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
 | [`agent-memory-bench-matrix`](skills/agent-memory-bench-matrix/SKILL.md) | 8 组矩阵复测、phase 判据与有效批次规则 |
 | [`agent-memory-negative-results`](../domains/agent-memory/agent-memory-negative-results/SKILL.md) | 负结果台账：结构性无效、反转与测量陷阱 |

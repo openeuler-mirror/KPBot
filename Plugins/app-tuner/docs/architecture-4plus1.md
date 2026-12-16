@@ -295,17 +295,17 @@ skills/kpbot-app-tuner/   # [唯一主源]
   references/                       # 22 个契约与流程文档
   scripts/                          # 22 个工具脚本
   ../<name>/                       # 候选列表专项 subskill (安装后与 kpbot-app-tuner 同级；源码树中已按新布局迁出的见行内注释)
-    application-config-optimization/
+    application-config-optimization/# 源码树已迁至 Plugins/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
     accelerator-optimization/
-    bios-optimization/
-    os-optimization/
+    bios-optimization/# 源码树已迁至 Plugins/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
+    os-optimization/# 源码树已迁至 Plugins/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
     hardware-upgrade-analysis/     # 源码树已迁至 Plugins/tools/，skill.yaml 的 parent 仍为 kpbot-app-tuner
     other-optimization/            # 源码树已迁至 Plugins/workflows/
     compiler-optimization/          # 含 patches/ (MySQL LSE patch)；源码树已迁至 Plugins/domains/compiler-toolchain/
-    cpu-affinity-optimization/
+    cpu-affinity-optimization/# 源码树已迁至 Plugins/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
     database-workload-analysis/
-    io-optimization/
-    network-optimization/
+    io-optimization/# 源码树已迁至 Plugins/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
+    network-optimization/# 源码树已迁至 Plugins/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
     performance-library-selection/ # 源码树已迁至 Plugins/workflows/
 
 # 安装后目标项目侧（非插件源内目录）：

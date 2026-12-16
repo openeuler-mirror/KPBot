@@ -3,7 +3,7 @@
 # 构建上下文 = Plugins/app-tuner/（与参考用例一致）
 # 构建（容器内解析 openeuler 源 / pypi 镜像需稳定出网时加 --network host）：
 #   docker build --network host \
-#       -f skills/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/Dockerfile \
+#       -f domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/Dockerfile \
 #       -t kpbot/app-tuner-agent-swegym-era-pin-drift:1.0-openeuler24.03 .
 # A/B 对照：
 #   ./run_ab.sh --save results-ab
@@ -104,13 +104,13 @@ RUN bash /workspace/build_env.sh \
        > /workspace/.fixture.sha256
 
 # skill 装入 staging；运行时由 entrypoint 按 SKILL_MODE 决定是否接入 .opencode/skills/
-COPY skills/kptools-openeuler-swegym-image-rebuilding/ /staging/skill/
+COPY domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/ /staging/skill/
 RUN rm -rf /staging/skill/cases
 
 # 提示词 + 执行脚本
-COPY skills/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/prompts/ /workspace/prompts/
-COPY skills/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/verify.sh /workspace/verify.sh
-COPY skills/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/entrypoint.sh /workspace/entrypoint.sh
+COPY domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/prompts/ /workspace/prompts/
+COPY domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/verify.sh /workspace/verify.sh
+COPY domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/entrypoint.sh /workspace/entrypoint.sh
 
 RUN chmod +x /workspace/verify.sh /workspace/entrypoint.sh
 
