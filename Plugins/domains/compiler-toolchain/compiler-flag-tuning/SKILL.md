@@ -118,7 +118,7 @@ description: 调优编译选项以充分利用鲲鹏硬件能力，包括 -march
 
 ### 推导规则
 
-1. **先读微架构文档**：读取 `skills/kunpeng-microarch/kunpeng<型号>-microarchitecture.md`，定位 ISA Features 章节
+1. **先读微架构文档**：读取 `../kunpeng-microarch/kunpeng<型号>-microarchitecture.md`，定位 ISA Features 章节
 2. isa_features 中**存在**的特性 → 对应的 `-march` 扩展可以加
 3. isa_features 中**不存在**的特性 → **严禁**加（会 SIGILL）
 4. **Kunpeng-0xd01 必须检查 SVE**：文档第 110 行明确"SVE 支持情况：不支持"，不要默认给 0xd01 加 `+sve`
@@ -153,7 +153,7 @@ gcc -dM -E - < /dev/null | grep -E "__ARM_ARCH|__ARM_FEATURE"
 # 获取 CPU Part ID
 python3 -c "import struct;f=open('/proc/cpuinfo');[print(l.strip().split(':')[1].strip()) for l in f if 'CPU part' in l]" | head -1
 # 微架构文档路径（根据 CPU 型号选择）
-ls skills/kunpeng-microarch/kunpeng*-microarchitecture.md
+ls ../kunpeng-microarch/kunpeng*-microarchitecture.md
 ```
 
 #### 2b. 优化级别（收益中，风险低）
