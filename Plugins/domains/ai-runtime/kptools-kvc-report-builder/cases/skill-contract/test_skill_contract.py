@@ -376,10 +376,11 @@ class TestScriptContract(unittest.TestCase):
 
 class TestTriggerSurface(unittest.TestCase):
     def test_skill_discoverable_at_install_surface(self):
-        """安装器按 skills/<name>/SKILL.md 枚举技能；本技能必须位于该表面。"""
+        """安装器按 catalog 枚举技能并把它们平铺安装到 <tool>/skills/<name>/；本技能必须可被枚举。"""
         self.assertTrue(SKILL_DIR.is_dir())
         self.assertTrue((SKILL_DIR / "SKILL.md").is_file())
-        self.assertEqual(SKILL_DIR.parent.name, "skills")
+        # The installers take the skill source from the catalog; the directory layout
+        # (package skills/ tree or domain directory) is not part of the contract.
 
     def test_description_pushes_common_paraphrases(self):
         """落卡/体检场景的口语化说法也应覆盖（欠触发防护）。"""

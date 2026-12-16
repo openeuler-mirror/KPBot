@@ -117,7 +117,7 @@ check_pdenv_package() {
     check "parent skill no longer embeds subskills" '[ ! -e "$parent/subskills" ]'
     check "installs P/D summary subskill at top level" \
         '[ -r "$skills/summarize-environment-findings/SKILL.md" ]'
-    for source_skill in "$ROOT/Plugins/app-tuner/skills/ascend_kunpeng"/*/SKILL.md; do
+    for source_skill in "$ROOT/Plugins/app-tuner/skills/ascend_kunpeng"/*/SKILL.md "$ROOT/Plugins/domains/ai-runtime"/*/SKILL.md; do
         [ -f "$source_skill" ] || continue
         name="$(basename "$(dirname "$source_skill")")"
         case "$name" in collect-environment|analyze-environment|compare-p-over-time|compare-d-over-time|compare-p-and-d|summarize-environment-findings) ;; *) continue ;; esac
