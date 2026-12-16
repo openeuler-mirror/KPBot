@@ -1,6 +1,6 @@
 # 数据库与存储域
 
-MySQL / MariaDB / PostgreSQL 系 / Nebula / OceanBase、RocksDB、ClickHouse、Doris（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。本域目录由 `app-tuner` 与 `code-optimizer` 两个包中 `domain: database-storage` 的技能迁入而成；原先的 `storage/`、`mysql-optimize/` 等六个数据库分组各有一份 `DOMAIN.md`，其正文作为子域说明按原文保留在文末（`bigdata/` 分组仍留有 `bigdata-stream` 领域的成员，其文档保留在原处）。技能一律按名引用，安装后与其他技能平铺同级。
+MySQL / MariaDB / PostgreSQL 系 / Nebula / OceanBase、RocksDB、ClickHouse、Doris（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。本域目录由 `app-tuner` 与 `code-optimizer` 两个包中 `domain: database-storage` 的技能迁入而成；原先的 `storage/`、`mysql-optimize/` 等七个分组各有一份 `DOMAIN.md`，其正文作为子域说明按原文保留在文末（`bigdata/` 分组仍留有 `bigdata-stream` 领域的成员，其文档保留在原处）。技能一律按名引用，安装后与其他技能平铺同级。
 
 ## 成员
 
@@ -138,10 +138,531 @@ MySQL / MariaDB / PostgreSQL 系 / Nebula / OceanBase、RocksDB、ClickHouse、D
 - Ceph 块存储扩容 → `ceph-block-expansion`
 - Ceph 文件存储扩容 → `ceph-file-expansion`
 - Ceph 对象存储扩容 → `ceph-object-expansion`
-- 问题落在系统栈（磁盘 IO 调度、挂载参数、页缓存、NVMe 队列、网络存储）→ `code-optimizer` 侧 `storage/`
+- 问题落在系统栈（磁盘 IO 调度、挂载参数、页缓存、NVMe 队列、网络存储）→ 本域的存储类成员（成员表见开头）
 - 问题落在业务代码的存储访问模式 → `code-optimizer` 现有 skill
 
 ### 准入判据
+
+新增成员须满足：结论落在**存储引擎或存储服务自身机制**上（LSM/cache/compaction/副本与一致性），
+且带可复现的基线口径（数据集规模、读写比例、SLA 目标）；落在系统栈或业务代码的，去对应域。
+
+本组基线口径：100W 记录、YCSB 默认 value、固定 RocksDB 6.26.1 / YCSB commit `19e885f7`，报告包含分操作延迟和数据备份路径。
+
+构建/部署类成员另须满足：构建动作可重建、产物可清理（附产物清单与清理路径），写入/部署类操作必须附回退方案与现场证据留存口径；纯只读体检类成员按各自目标系统定义验收口径——RocksDB 族沿用 100W 记录 / YCSB / RocksDB 6.26.1 基线；Ceph 参数体检以目标集群版本（ceph -v）、ceph -s 健康状态与 ceph daemon config show 配置快照为验收口径，不跨族套用基线。
+
+### Review
+
+- owners: []（待指派，填写 GitCode 用户名）
+- 评审范围：`Plugins/domains/database-storage/**`
+
+## 子域：MySQL（原 mysql-optimize/ 分组文档）
+
+
+MySQL 8.0（8.0.25 / 8.0.28，兼容 Percona Server 5.7/8.0 常见路径）从**架构理解 → 编译部署 →
+正确性/性能验证 → 热点归因 → 配置/源码优化**的完整调优链路。域内成员各自独立可调用，
+组合起来覆盖一次完整的 MySQL 性能优化闭环。
+
+>
+> `mysql-optimize/` 本身是源码树中的领域分组（以本 DOMAIN.md 登记），不是独立 skill；
+> `install.sh` 递归进入本分组后，把**已合入**的成员平铺安装到 `<tool>/skills/<skill-name>/`，
+> 由 Claude Code / OpenCode 一层发现。十个成员在本源码树中即以平铺目录存放，
+> 安装后目录名与源码树一致。
+
+### 成员
+
+| Skill | 层级 | 职责 | 典型入口 |
+| --- | --- | --- | --- |
+| `mysql-architecture` | 一级 | Server 层/InnoDB 分层、连接与线程模型、查询/写入全链路、MVCC/Read View、redo/binlog group commit、Buffer Pool/LRU/刷脏、锁与等待、排序与 collation 路径、配置地图、源码路径（被动只读知识库） | “一条 point select 怎么走到 Buffer Pool”“redo 和 binlog 谁先落盘”“为什么 ORDER BY 慢” |
+| `mysql-build-deployment` | 一级 | 依赖与 Boost/OpenSSL/libaio 作用、CMake 基线/`-O3` 构建、初始化与基线配置、物理机 1P 部署、验收、备份/升级/回滚；含只读 `preflight_check.sh` | “从源码编译”“初始化 datadir”“换二进制升级” |
+| `mysql-container-deployment` | 二级（部署子技能） | supermin 镜像、docker 导入、cpuset/mems/memory、host 网络、host IRQ 与容器核映射、容器内绑核与线程数、写场景 IO 等待 | “8U32G 容器怎么搭”“容器里 MySQL 绑哪些核” |
+| `mysql-vm-deployment` | 二级（部署子技能） | libvirt/qemu、网桥、qcow2、hugepages/NUMA、vcpupin、virtio、磁盘/网卡直通、host/guest 中断布局、验收 | “虚机怎么配大页和绑核”“virtio 性能波动” |
+| `mysql-test-verification` | 一级 | 构建验证、MTR（全量/单例/suite、失败定位、用例编写）、功能冒烟、sysbench point/RO/RW/WO、指标口径、A/B 与噪声判定；含只读 `smoke_test.sh` | “优化有没有效果”“功能有没有坏”“MTR 怎么跑” |
+| `mysql-hotspot-analysis` | 一级 | perf/火焰图/off-CPU/Topdown/PMU、`performance_schema`、`SHOW ENGINE INNODB STATUS`、慢日志；Point/RO/RW/WO 热点迁移、锁/刷脏/排序/group commit 归因；含 dry-run `collect_profile.sh` | “慢在哪”“为什么 CPU 高但 TPS 低”“ut_delay 高怎么办” |
+| `mysql-performance-optimization` | 一级 | 决策矩阵、配置/编译/源码三类杠杆、场景化参数、负结果与回滚；含 `verify_build_opts.sh` | “怎么调”“改哪里”“收益多少”“负收益怎么回滚” |
+| `mysql-os-optimization` | 二级（优化子技能） | BIOS 相邻项、IRQ/网卡、THP/大页、ulimit/SELinux、内核启动参数、sysctl、磁盘/文件系统；dry-run 默认、执行需审批 | “中断绑核”“THP 开还是关”“sysctl 怎么给” |
+| `mysql-app-config-optimization` | 二级（优化子技能） | my.cnf 参数原理与场景矩阵（Point/RO vs RW/WO、8U32G 20t/64t、2C8G/8C16G/32C256G 容器）、在线 vs 重启生效、渲染与回滚 | “buffer pool 设多少”“log file 设多大”“AHI 开关” |
+| `mysql-source-optimization` | 二级（优化子技能） | 源码优化点挖掘与已交付 patch：fast-tuple、Read View version、space-skipping+NEON collation、binlog ordered、`rec_get_offsets`、binlog preallocate；机制/适用/风险/验证/回滚 | “源码还能改哪”“这个 patch 收益和风险” |
+
+### 域内路由
+
+```
+只想理解系统                  → mysql-architecture
+要从零装/初始化/升级          → mysql-build-deployment
+  容器形态                    → mysql-container-deployment
+  虚机形态                    → mysql-vm-deployment
+要证明对/证明快               → mysql-test-verification
+要知道慢在哪/为什么慢         → mysql-hotspot-analysis
+要把证据变成改动              → mysql-performance-optimization
+  OS/BIOS/中断/大页/sysctl    → mysql-os-optimization
+  my.cnf/参数/连接/缓存       → mysql-app-config-optimization
+  补丁/容器/拷贝/比较路径     → mysql-source-optimization
+```
+
+一次典型的优化闭环：
+
+```
+architecture（理解链路与线程）
+  → build-deployment（起环境、初始化、验收）
+  → test-verification（MTR/冒烟 + 基线 + 正确性门禁）
+  → hotspot-analysis（进程/线程/函数/机制归因）
+  → performance-optimization（单变量：OS / 配置 / 编译 / 源码）
+  → test-verification（同口径 A/B + 正确性门禁）
+  → 保留或回滚
+```
+
+### 与插件内其他 skill 的边界
+
+| 问题 | 去哪里 |
+| --- | --- |
+| 通用 OS governor/THP/大页/irqbalance/ulimit | 先用本域 `mysql-os-optimization`（MySQL 场景画像），通用原理回到 `kpbot-app-tuner` 的 `os-optimization` |
+| BIOS SMT/C-State/NUMA/内存频率/预取 | `bios-optimization`；本域只列 MySQL 实测相关项并交回 BIOS skill 执行 |
+| 网卡队列/RSS/RPS/中断通用调优 | `network-optimization`；本域给 MySQL 绑定布局与验证口径 |
+| CPU 绑核/NUMA 布局/线程亲和 | `cpu-affinity-optimization`；本域给 mysqld/worker/log 线程的具体识别方法 |
+| 编译选项/LTO/PGO/工具链通用评估 | `compiler-optimization`；本域给 MySQL `-O3 -march=...` 基线与已证伪项 |
+| 通用 C/C++ 微架构/向量化开发 | `kpbot-code-optimizer`；本域只承接 MySQL 专属补丁与验证 |
+| 数据库通用状态判断（AHI 决策等） | `kpbot-app-tuner` 的 `database-workload-analysis`；本域提供更深的 MySQL 实现与参数落地 |
+| MySQL 专属架构/部署/验证/热点/配置/源码 | 本域对应成员 |
+
+### 准入判据
+
+新增成员须满足：
+
+- 结论落在 **MySQL 应用自身**（架构、部署、验证、热点、配置/源码优化），不是通用
+OS/网络/编译理论，也不是泛数据库方法论。
+- 有明确的输入/输出契约、停止条件、失败处理与回滚方式。
+- 涉及变更的内容必须区分只读采集、dry-run、低风险在线变更、需重启变更、需重编译变更。
+- 有可复现的验证入口（evals 或 skill 内 `cases/`）。
+- 不写入个人环境绝对路径、私网 IP、凭据；示例统一用 `${MYSQL_HOME}`、`${DATA_ROOT}`、
+`${CLIENT_HOST}` 等变量占位。
+- 所有性能数字标注环境、数据集身份、轮次与场景；不同文档/不同数据集的数字不可直接横比。
+- 参数与补丁结论必须说明“来自哪份实测/经验”，并给出适用条件与反例。
+
+### 安装与校验
+
+- 领域分组只存在于源码树；`install.sh` 将一级成员与二级 `skills/` 子包平铺安装。
+- 完整性校验（结构、链接、锚点、evals、敏感信息）：
+`bash mysql-architecture/cases/skill-integrity/run.sh`
+- 所有成员均提供 `evals/evals.json`；变更后应重跑完整性用例与仓库测试。
+- 领域内脚本默认只读或 dry-run；任何写操作必须显式 `--execute`，高风险变更还要
+`--approved-change-id`、备份与回滚说明。
+
+### 版本与实测基线
+
+- 主要覆盖 MySQL 8.0.25 / 8.0.28；容器/虚机流程验证过 Percona Server 5.7.44 与 MySQL 8.0.25。
+- 平台：Kunpeng 920/920B/920G（aarch64，96C/192T、80C/160T×2 等）、openEuler 22.03/24.03，
+以及 x86_64 压测客户端。其他机型只改变量纲与 NUMA 布局，不改变方法。
+- 文档中的线程数、参数值、百分比均为特定实测，使用前必须按目标环境复测。
+
+### Review
+
+- owners: []（待指派，填写 GitCode 用户名）
+- 评审范围：`Plugins/domains/database-storage/**`
+
+## 子域：MariaDB（原 mariadb-optimize/ 分组文档）
+
+
+MariaDB（源码基线 10.11.16，案例基线 10.3.x 鲲鹏 4P / KVM 虚拟化）这个应用从
+**架构理解 → 编译部署 → 正确性/性能验证 → 热点归因 → OS/配置/源码优化**的完整调优链路。
+五个成员各自独立可调用，组合起来覆盖一次完整的 MariaDB 性能优化闭环。
+
+> `mariadb-optimize/` 本身是源码树中的领域分组，不是独立 skill；安装时五个成员会被
+> 平铺到 `<tool>/skills/<skill-name>/`，由 Claude Code / OpenCode 一层发现。
+
+### 成员
+
+| Skill | 职责 | 典型入口 |
+| --- | --- | --- |
+| [`mariadb-architecture`](mariadb-architecture/SKILL.md) | Server 层 + 存储引擎 handler 分层、InnoDB/Aria/MyISAM/MyRocks/ColumnStore 定位、连接/线程模型、SQL→优化器→执行器→InnoDB 读路径、redo/binlog 2PC、MVCC/undo/purge、锁与 latch（rw_lock/srw_lock/sux_lock）、内存/文件布局、参数地图、源码路径（被动只读知识库） | “这条 SQL 怎么走到磁盘”“buffer pool 和 redo 谁负责持久化”“10.11 的 rw_lock 为什么和 10.3 不一样” |
+| [`mariadb-build-deployment`](mariadb-build-deployment/SKILL.md) | aarch64/x86 源码编译、三方依赖与作用、jemalloc/tcmalloc、LSE 编译、单实例/多实例/主从/Galera、NUMA 绑核与大页、配置模板、数据装载、mariabackup 备份恢复、升级回滚；含只读 `preflight_check.sh` | “从零部署”“换二进制/升级”“恢复备份”“多实例端口怎么排” |
+| [`mariadb-test-verification`](mariadb-test-verification/SKILL.md) | mtr 单元/回归、sysbench 场景、TPC-C（TPCCRunner）、mariadb-backup 校验、复制一致性、指标口径（TPS/QPS/p99/错误率/CPU）、A/B 同口径复测与噪声判定；含只读 `smoke_test.sh` | “优化有没有效果”“功能有没有坏”“压测怎么跑才可复现” |
+| [`mariadb-hotspot-analysis`](mariadb-hotspot-analysis/SKILL.md) | perf/火焰图/off-CPU/Topdown、pidstat/mpstat/iostat、InnoDB 内部计数器（INNODB_METRICS/MUTEX/TRX/LOCK_WAITS）、performance_schema、场景热点迁移与归因；含 dry-run `collect_profile.sh` | “慢在哪”“为什么 CPU 不饱和”“为什么 P99 抖动”“锁热点是谁” |
+| [`mariadb-performance-optimization`](mariadb-performance-optimization/SKILL.md) | OS/虚拟化/绑核/大页、InnoDB 缓存/redo/IO/双写、线程与表缓存、binlog 组提交、Aria、编译与三方库（LSE/jemalloc/tcmalloc）、源码（伪共享、顺序锁、lock_word 拆分、NUMA interleave mask）及负结果；含 `verify_build_opts.sh` | “怎么调”“改哪里”“收益多少”“负收益怎么回滚” |
+
+### 域内路由
+
+```
+只想理解系统            → mariadb-architecture
+要从零装/恢复/升级      → mariadb-build-deployment
+要证明对/证明快         → mariadb-test-verification
+要知道慢在哪/为什么慢   → mariadb-hotspot-analysis
+要把证据变成改动        → mariadb-performance-optimization
+```
+
+一次典型的优化闭环：
+
+```
+architecture（理解链路）
+  → build-deployment（起环境、建库、验收）
+  → test-verification（基线 + 正确性门禁）
+  → hotspot-analysis（定位瓶颈机制）
+  → performance-optimization（单变量优化）
+  → test-verification（同口径 A/B）
+  → 保留或回滚
+```
+
+### 版本与适用性
+
+- 源码视图以 **MariaDB 10.11.16**（`VERSION`：10.11.16，stable）为真源；目录已按
+`storage/innobase/{buf,log,trx,lock,sync,row,...}` 拆分，与 10.3/10.4 的单层目录不同。
+- 性能案例（历史集采案例 C3〔TPC-C〕、KVM 虚拟化、LSE/顺序锁/lock_word 拆分）来自 **10.3.x + 鲲鹏**
+实测，属于**历史证据**，不是 10.11 的现成补丁：10.6 起 InnoDB 的 `rw_lock_t` 已重写为
+`std::atomic<uint32_t>` 的 `rw_lock` 类（`storage/innobase/include/rw_lock.h`），
+老的 `lock_word`/`s_lock_word` 字段在 10.11 不存在，移植必须重新做热点验证。
+- 结论必须由目标版本、目标硬件的证据确认；文档中的数值标“实测基线”，不写成通用规格。
+
+### 与插件内其他 skill 的边界
+
+| 问题 | 去哪里 |
+| --- | --- |
+| OS governor/THP/大页/irqbalance/ulimit/grub | `kpbot-app-tuner` 的 `os-optimization` |
+| BIOS SMT/C-State/NUMA/内存刷新/预取 | `bios-optimization` |
+| 网卡队列/RSS/RPS/中断绑定 | `network-optimization` |
+| CPU 绑核/NUMA 布局/线程亲和 | `cpu-affinity-optimization` |
+| 磁盘/文件系统/IO 调度器专项 | `io-optimization` |
+| malloc/memcpy/压缩/加密库选型 | `performance-library-selection` |
+| 通用编译参数/LTO/PGO/向量化 | `compiler-optimization` |
+| 通用应用配置（线程/连接/批量/缓存） | `application-config-optimization` |
+| MySQL/InnoDB 通用工作负载分析 | `database-workload-analysis` |
+| MyRocks/RocksDB 引擎自身写停顿/compaction | `rocksdb-perf-diagnostics` |
+| 通用 C/C++ 微架构/算法改造 | `kpbot-code-optimizer` |
+| MariaDB 专属架构/部署/验证/热点/配置与源码优化 | 本域五个成员 |
+
+### 准入判据
+
+新增成员须满足：
+
+- 结论落在 **MariaDB 应用自身**（架构、部署、验证、热点、配置/源码优化），
+不是通用 OS/网络/编译理论。
+- 有明确的输入/输出契约、停止条件、失败处理与回滚方式。
+- 涉及变更的内容必须区分只读采集、dry-run、低风险在线变更、需重启变更、需重编译变更。
+- 有可复现的验证入口（evals 或 skill 内 `cases/`）。
+- 不写入个人环境绝对路径、私网 IP、凭据；示例统一用变量占位。
+
+### 安装与校验
+
+- 领域分组只存在于源码树；`install.sh` 会将五个成员平铺安装。
+- 完整性校验（结构、链接、锚点、evals、敏感信息）：
+`bash mariadb-architecture/cases/skill-integrity/run.sh`
+- 所有成员均提供 `evals/evals.json`；变更后应重跑完整性用例与仓库测试。
+
+### Review
+
+- owners: []（待指派，填写 GitCode 用户名）
+- 评审范围：`Plugins/domains/database-storage/**`
+
+## 子域：Nebula Graph（原 nebula-optimize/ 分组文档）
+
+
+NebulaGraph 3.8.0 这个应用从**架构理解 → 编译部署 → 正确性/性能验证 → 热点归因 →
+配置/源码优化**的完整调优链路。五个成员各自独立可调用，组合起来覆盖一次完整的
+Nebula 性能优化闭环。
+
+> `nebula-optimize/` 本身是源码树中的领域分组，不是独立 skill；安装时五个成员会被
+> 平铺到 `<tool>/skills/<skill-name>/`，由 Claude Code / OpenCode 一层发现。
+
+### 成员
+
+| Skill | 职责 | 典型入口 |
+|-------|------|---------|
+| [`nebula-architecture`](nebula-architecture/SKILL.md) | 三服务架构、查询/写入链路、Thrift/端口、MetaClient、Raft、RocksDB Key 编码、线程与 folly 模型、配置地图、源码路径（被动只读知识库） | “这条查询怎么走到 RocksDB”“Key 怎么编码”“Go2 为什么瓶颈在 storaged” |
+| [`nebula-build-deployment`](nebula-build-deployment/SKILL.md) | aarch64 编译、third-party 3.3/jemalloc、standalone/1P 分布式、NUMA/端口/配置模板、LDBC 导入、备份恢复、版本切换与回滚；含只读 `preflight_check.sh` | “从零部署”“恢复备份”“换二进制/升级” |
+| [`nebula-test-verification`](nebula-test-verification/SKILL.md) | ctest/TCK/nGQL 冒烟/数据对账、LDBC 五场景 k6、双 k6 直连、C++/Python 基准、A/B 口径与噪声判定；含只读 `smoke_test.sh` | “优化有没有效果”“功能有没有坏”“压测怎么跑” |
+| [`nebula-hotspot-analysis`](nebula-hotspot-analysis/SKILL.md) | perf/火焰图/off-CPU/Topdown/HTTP stats、线程与 folly 模型、五场景热点迁移与归因；含 dry-run `collect_profile.sh` | “慢在哪”“为什么 graphd CPU 高”“为什么 Go3 CPU 低” |
+| [`nebula-performance-optimization`](nebula-performance-optimization/SKILL.md) | 部署/线程/缓存/WAL/compaction 配置、LTO/LSE/jemalloc、Value SSO/BFS flat_map/哈希/迭代器/schema 缓存及负结果；含 `verify_build_opts.sh` | “怎么调”“改哪里”“收益多少”“负收益怎么回滚” |
+
+### 域内路由
+
+```
+只想理解系统            → nebula-architecture
+要从零装/恢复/升级      → nebula-build-deployment
+要证明对/证明快         → nebula-test-verification
+要知道慢在哪/为什么慢   → nebula-hotspot-analysis
+要把证据变成改动        → nebula-performance-optimization
+```
+
+一次典型的优化闭环：
+
+```
+architecture（理解链路）
+  → build-deployment（起环境、导数据、验收）
+  → test-verification（基线 + 正确性门禁）
+  → hotspot-analysis（定位瓶颈机制）
+  → performance-optimization（单变量优化）
+  → test-verification（同口径 A/B）
+  → 保留或回滚
+```
+
+### 与插件内其他 skill 的边界
+
+| 问题 | 去哪里 |
+|------|--------|
+| OS governor/THP/大页/irqbalance/ulimit | `kpbot-app-tuner` 的 `os-optimization` |
+| BIOS SMT/C-State/NUMA/内存频率 | `bios-optimization` |
+| 网卡队列/RSS/RPS/中断 | `network-optimization` |
+| CPU 绑核/NUMA 布局/线程亲和 | `cpu-affinity-optimization` |
+| 通用 C/C++ 向量化/循环/汇编 | `kpbot-code-optimizer` |
+| Nebula 专属 Key/容器/Value/迭代器/schema 改动 | 本域 `nebula-performance-optimization` |
+| 纯部署/编译/导数据 | 本域 `nebula-build-deployment` |
+| 纯压测/正确性/A/B | 本域 `nebula-test-verification` |
+
+### 准入判据
+
+新增成员须满足：
+
+- 结论落在 **NebulaGraph 应用自身**（架构、部署、验证、热点、配置/源码优化），
+  不是通用 OS/网络/编译理论。
+- 有明确的输入/输出契约、停止条件、失败处理与回滚方式。
+- 涉及变更的内容必须区分只读采集、dry-run、低风险在线变更、需重启变更、需重编译变更。
+- 有可复现的验证入口（evals 或 skill 内 `cases/`）。
+- 不写入个人环境绝对路径、私网 IP、凭据；示例统一用变量占位。
+
+### 安装与校验
+
+- 领域分组只存在于源码树；`install.sh` 会将五个成员平铺安装。
+- 完整性校验（结构、链接、锚点、evals、敏感信息）：
+  `bash nebula-architecture/cases/skill-integrity/run.sh`
+- 所有成员均提供 `evals/evals.json`；变更后应重跑完整性用例与仓库测试。
+
+### Review
+
+- owners: []（待指派，填写 GitCode 用户名）
+- 评审范围：`Plugins/domains/database-storage/**`
+
+## 子域：OceanBase（原 oceanbase-optimize/ 分组文档）
+
+
+OceanBase CE 4.3.5（源码树 4.3.5_CE_BP5_HF2）从**架构理解 → 编译部署 → 正确性/性能验证 → 热点归因 →
+OS/配置/编译/源码优化**的完整调优链路。五个成员各自独立可调用，组合起来覆盖一次完整的
+OceanBase 性能优化闭环。
+
+> `oceanbase-optimize/` 本身是源码树中的领域分组，不是独立 skill；安装时五个成员会被
+> 平铺到 `<tool>/skills/<skill-name>/`，由 Claude Code / OpenCode 一层发现。
+
+### 成员
+
+| Skill | 职责 | 典型入口 |
+|-------|------|---------|
+| [`oceanbase-architecture`](oceanbase-architecture/SKILL.md) | 源码架构与运行视图的只读知识库：obproxy 无状态转发、observer 单进程多线程 + OMT 多租户、资源单元/租户/Zone、Paxos/PALF 三副本、LS 与分区、LSM-Tree（MemTable + mini/minor/major SSTable）与转储合并、SQL 解析/改写/优化/执行全链路、DML → MemTable → Redo → 2PC、五层内存与分配器、TG 线程组（sql_nio/worker/ApplySrv/ReplaySrv）、锁与事务、参数地图、关键源码路径 | “这条 SQL 怎么走到 MemTable”“LSM 怎么转储合并”“线程组怎么划分” |
+| [`oceanbase-build-deployment`](oceanbase-build-deployment/SKILL.md) | clang/LLVM 工具链与 deps/init 三方依赖、build.sh 模式（release/perf/rpm；LTO、AutoFDO、HOTFUNC、BOLT、LSE/NOLSE）、mydeploy install.cfg 与 cluster_install.sh、单机/三副本部署、租户与资源单元（primary_zone/locality）、NUMA/cgroup/绑核、OS 基线（THP、swap、sysctl、64K 页、nf_conntrack、sockmap）、验收、启停顺序、备份恢复、升级与回滚 | “从零部署”“建租户”“升级/回滚” |
+| [`oceanbase-test-verification`](oceanbase-test-verification/SKILL.md) | 编译/部署验收、DBA 视图与 GV$ 指标核对、SQL 冒烟（计数/抽样/写回读/事务/主副本）、sysbench 1.0.20 五场景（write_only、read_only、point_select、insert、update_non_index）、交易类业务模型、32U/64U/128U 与单实例/多实例/三副本、obproxy 连接、指标口径（QPS/TPS、成功率、avg/P95/P99、CPU、客户端瓶颈）、A/B 同口径复测与噪声判定、结果归档 | “优化有没有效果”“功能有没有坏”“压测怎么跑” |
+| [`oceanbase-hotspot-analysis`](oceanbase-hotspot-analysis/SKILL.md) | 按场景（write_only、read_only、point_select、insert、update、交易类业务模型）采集 perf/火焰图、on/off-CPU、Topdown/PMU、SPE topdelay、htop/pidstat/mpstat、obproxy 火焰图、GV$SYSSTAT 与线程状态视图、sockmap/eBPF；结合 sql_nio/worker/ApplySrv/ReplaySrv/冻结合并线程做归因，覆盖排序与字符比较、微块解码、DAS 归并、内存分配、锁与 KV Cache、redo/转储、跨 NUMA/跨 P、L3 Bound 等机制 | “慢在哪”“为什么 P99 高”“CPU 利用率为什么低” |
+| [`oceanbase-performance-optimization`](oceanbase-performance-optimization/SKILL.md) | OS/部署（cgroup 绑 NUMA 与 1NPS、numa_distance/node_reclaim_distance、migratepages、grub nohz/idle=poll/kpti、nf_conntrack、64K 页、sockmap/SMC-D、uncore turbo、网卡中断与 VF、obproxy/sysbench 亲和）+ OB 配置（cpu/memory/net_thread_count、租户 Unit、freeze_trigger、memstore、限流、排序内存、审计）+ 编译（LLVM for openEuler、LSE/NOLSE、LTO/AutoFDO/HOTFUNC/BOLT/CSPGO、-mtune）+ 源码（ApplySrv 自适应线程、sql_nio-worker 多队列亲和、gettimeofday 消除、serialize/prefetch/false sharing）及其适用条件、风险与回滚 | “怎么调”“改哪里”“收益多少”“负收益怎么回滚” |
+
+### 域内路由
+
+```
+只想理解系统            → oceanbase-architecture
+要从零装/建租户/升级     → oceanbase-build-deployment
+要证明对/证明快         → oceanbase-test-verification
+要知道慢在哪/为什么慢   → oceanbase-hotspot-analysis
+要把证据变成改动        → oceanbase-performance-optimization
+```
+
+一次典型的优化闭环：
+
+```
+architecture（理解链路）
+  → build-deployment（起环境、建租户、验收）
+  → test-verification（基线 + 正确性门禁）
+  → hotspot-analysis（定位瓶颈机制）
+  → performance-optimization（单变量优化）
+  → test-verification（同口径 A/B）
+  → 保留或回滚
+```
+
+### 与插件内其他 skill 的边界
+
+| 问题 | 去哪里 |
+|------|--------|
+| 通用 OS governor/THP/大页/irqbalance/ulimit | `kpbot-app-tuner` 的 `os-optimization` |
+| BIOS SMT/C-State/NUMA/内存频率 | `bios-optimization` |
+| 网卡队列/RSS/RPS/中断 | `network-optimization` |
+| CPU 绑核/NUMA 布局/线程亲和 | `cpu-affinity-optimization` |
+| 通用 C/C++ 向量化/循环/汇编/微架构开发 | `kpbot-code-optimizer` |
+| OceanBase 专属配置/编译选项/源码改动 | 本域 `oceanbase-performance-optimization` |
+| 纯编译/部署/建租户/备份恢复 | 本域 `oceanbase-build-deployment` |
+| 纯压测/正确性/A/B | 本域 `oceanbase-test-verification` |
+
+### 准入判据
+
+新增成员须满足：
+
+- 结论落在 **OceanBase 应用自身**（架构、部署、验证、热点、OS/配置/编译/源码优化），
+  不是通用 OS/网络/编译理论。
+- 有明确的输入/输出契约、停止条件、失败处理与回滚方式。
+- 涉及变更的内容必须区分只读采集、dry-run、低风险在线变更、需重启变更、需重编译变更。
+- 有可复现的验证入口（`evals/` 或 skill 内 `cases/`）。
+- 只读知识库成员保持被动调用与无副作用（参见 `oceanbase-architecture`）。
+
+## 子域：PostgreSQL 图（原 pggraph-optimize/ 分组文档）
+
+
+pgGraph 0.1.8（PostgreSQL 的 Rust/pgrx 图扩展）从**架构理解 → 编译部署 → 正确性/性能验证 →
+热点归因 → 配置/源码优化**的完整调优链路。域共五个成员，按系列 PR 交付（见下表状态列），
+各自独立可调用，组合起来覆盖一次完整的 pgGraph 性能优化闭环。
+
+> `pggraph-optimize/` 本身是源码树中的领域分组（以本 DOMAIN.md 登记），不是独立 skill；
+> `install.sh` 递归进入本分组后，把**当时已合入**的成员平铺安装到
+> `<tool>/skills/<skill-name>/`，由 Claude Code / OpenCode 一层发现。
+
+### 成员
+
+| Skill | 状态 | 职责 | 典型入口 |
+|-------|------|------|---------|
+| [`pggraph-architecture`](pggraph-architecture/SKILL.md) | 已交付（随本 PR） | 源表/派生图模型、pgrx 后端进程、CSR/反向 CSR、ResolutionIndex、FilterIndex、`.pggraph` 工件、同步覆盖层、查询/构建/搜索/GQL/连通分量链路、GUC 与源码路径（被动只读知识库） | “pgGraph 怎么把表变成图”“为什么每 backend 一份内存”“`.pggraph` 里有什么” |
+| [`pggraph-build-deployment`](pggraph-build-deployment/SKILL.md) | 待合入（系列 PR） | PostgreSQL 14–18 + Rust 1.96 + pgrx 0.19.1 编译、cargo pgrx install、本地/容器部署、PG 参数与连接模型、LDBC/Panama 数据导入与注册、建图、备份恢复、版本切换与回滚；含只读 `preflight_check.sh` | “从零编译”“装扩展”“导入 LDBC”“graph.build 卡住” |
+| [`pggraph-test-verification`](pggraph-test-verification/SKILL.md) | 待合入（系列 PR） | pgrx/Rust 单测、冒烟 SQL、LDBC/Panama hot/throughput 基准、result_checksum、SQL JOIN 独立 Oracle、图不变量对账、A/B 口径与噪声判定；含临时库隔离冒烟 `smoke_test.sh`（自建并清理一次性数据库，CREATEDB 权限，非只读采集） | “优化有没有效果”“结果对不对”“压测怎么跑”“checksum 一致就够吗” |
+| [`pggraph-hotspot-analysis`](pggraph-hotspot-analysis/SKILL.md) | 待合入（系列 PR） | perf/flamegraph、off-CPU、Topdown、`pg_stat_activity`、`pg_stat_statements`、`EXPLAIN ANALYZE`、per-backend 内存与加载开销；component/traverse/search/path 场景热点，客户端 GIL 与缓存争用的判别；含 dry-run `collect_profile.sh` | “慢在哪”“为什么 96 并发 CPU 只有 40%”“为什么 component_stats 慢” |
+| [`pggraph-performance-optimization`](pggraph-performance-optimization/SKILL.md) | 待合入（系列 PR） | 部署/连接/缓存/GUC、csr_readonly 与 mutable_overlay、Rust release/LTO/target-cpu、UnionFind/node_deleted/component_sizes/数值排序、hydrate/String/SPI、反向 CSR 共享与 checksum 跳过等候选及负结果；含 `verify_build_opts.sh` | “怎么调”“改哪里”“收益多少”“负收益怎么回滚” |
+
+### 域内路由
+
+```
+只想理解系统            → pggraph-architecture
+要装扩展/导数据/建图    → pggraph-build-deployment
+要证明对/证明快         → pggraph-test-verification
+要知道慢在哪/为什么慢   → pggraph-hotspot-analysis
+要把证据变成改动        → pggraph-performance-optimization
+```
+
+一次典型的优化闭环：
+
+```
+architecture（理解源表/CSR/后端进程）
+  → build-deployment（编译、起 PG、导数据、build）
+  → test-verification（SQL JOIN Oracle + 基线 + checksum）
+  → hotspot-analysis（perf/等待/内存归因）
+  → performance-optimization（单变量优化）
+  → test-verification（同口径 A/B + 正确性门禁）
+  → 保留或回滚
+```
+
+数据路径在此闭环中分两条且**互不兼容**：基准/导入用 LDBC v1 `CsvBasic`
+（build-deployment §1，`postgres` 库）；driver 验证用 v2
+`composite-merged-fk`（test-verification，另建 `ldbcsnb` 库）。
+
+### 与插件内其他 skill 的边界
+
+| 问题 | 去哪里 |
+|------|--------|
+| OS governor/THP/大页/irqbalance/ulimit | `kpbot-app-tuner` 的 `os-optimization` |
+| BIOS SMT/C-State/NUMA/内存频率 | `bios-optimization` |
+| 网卡队列/RSS/RPS/中断 | `network-optimization` |
+| CPU 绑核/NUMA 布局/线程亲和 | `cpu-affinity-optimization` |
+| 通用 C/C++/Rust 向量化、循环、汇编 | `kpbot-code-optimizer` |
+| PostgreSQL 通用调参/索引/执行计划 | 先用本域 `pggraph-performance-optimization` 的 PG 段，再回到通用 DB 方法 |
+| pgGraph 专属 CSR/工件/注册/同步/源码改动 | 本域 `pggraph-performance-optimization` |
+| 纯编译/部署/导数据 | 本域 `pggraph-build-deployment` |
+| 纯压测/正确性/A/B | 本域 `pggraph-test-verification` |
+
+### 准入判据
+
+新增成员须满足：
+
+- 结论落在 **pgGraph 应用自身**（架构、部署、验证、热点、配置/源码优化），
+  不是通用 PostgreSQL 调优或通用 Rust 微架构理论。
+- 有明确的输入/输出契约、停止条件、失败处理与回滚方式。
+- 涉及变更的内容必须区分只读采集、dry-run、低风险在线变更、需重启变更、需重编译变更。
+- 有可复现的验证入口（evals 或 skill 内 `cases/`）。
+- 不写入个人环境绝对路径、私网 IP、凭据；示例统一用变量占位。
+- 所有性能数字标注环境、数据集身份与轮次；不同文档/不同数据集的数字不可直接横比。
+
+### 安装与校验
+
+- `install.sh` 依赖本 DOMAIN.md 识别领域分组，随后把已合入的成员平铺安装（含本文件的一并合入）。
+- 完整性校验（结构、链接、锚点、evals、敏感信息；位于 pggraph-architecture，随系列首 PR 交付）：
+  `bash pggraph-architecture/cases/skill-integrity/run.sh`（缺失的姊妹 skill 记为 pending 而非失败）
+- 所有成员均提供 `evals/evals.json`；变更后应重跑完整性用例与仓库测试。
+
+### Review
+
+- owners: []（待指派，填写 GitCode 用户名）
+- 评审范围：`Plugins/domains/database-storage/**`
+
+## 子域：PostgreSQL（原 pgsql-optimize/ 分组文档）
+
+
+PostgreSQL 17/18（重点 17.5/18.3，ARM aarch64/鲲鹏实测口径）从**架构理解 → 编译部署 →
+正确性/性能验证 → 热点归因 → 配置/源码优化**的完整调优链路。域共五个成员，按系列 PR
+交付（见下表状态列），各自独立可调用，组合起来覆盖一次完整的 PostgreSQL 性能优化闭环。
+
+> `pgsql-optimize/` 本身是源码树中的领域分组（以本 DOMAIN.md 登记），不是独立 skill；
+> `install.sh` 递归进入本分组后，把**当时已合入**的成员平铺安装到
+> `<tool>/skills/<skill-name>/`，由 Claude Code / OpenCode 一层发现。
+
+### 成员
+
+| Skill | 状态 | 职责 | 典型入口 |
+|-------|------|------|---------|
+| [`pgsql-architecture`](pgsql-architecture/SKILL.md) | 已交付（随本 PR） | 一连接一进程模型与 fork 共享内存语义、SQL 引擎链路（计划缓存/执行器）、缓冲区管理器（BufferAlloc/dynahash/分区锁）、LWLock 与 Lock Hash Table、WAL/MVCC/提交链路、GUC 与源码路径（被动只读知识库） | “ReadBuffer 里面到底做了什么”“为什么每个连接一个进程”“BufMappingLock 锁的是什么” |
+| [`pgsql-build-deployment`](pgsql-build-deployment/SKILL.md) | 待合入（系列 PR） | 源码编译（configure/make、LTO/LSE/outline-atomics）、contrib 扩展开发与安装（pg_buffer_stats 等自研观测扩展、补丁管理）、initdb/部署/GUC 模板、版本切换与二进制备份回滚；含只读 `preflight_check.sh` | “从零编译 PG”“装 contrib 扩展”“打补丁后怎么部署回滚” |
+| [`pgsql-test-verification`](pgsql-test-verification/SKILL.md) | 待合入（系列 PR） | 只读 SQL 冒烟、源码 ST/UT 测试（src/test/**、t/*.pl）、sysbench 三负载基准与预热口径、pg_stat_statements/pg_buffercache/pg_buffer_stats 观测对账、A/B 同口径与噪声判定；含只读 `smoke_test.sh` | “优化有没有效果”“结果对不对”“三负载基线怎么跑” |
+| [`pgsql-hotspot-analysis`](pgsql-hotspot-analysis/SKILL.md) | 待合入（系列 PR） | perf 火焰图/Topdown/等待事件采样/off-CPU 采集方法，ro/rw/wo 三负载热点画像（网络 epoll、计划缓存、buffer 淘汰刷脏链、WAL 提交自旋、LWLock 等待队列锁）；含 dry-run `collect_profile.sh` | “慢在哪”“为什么写负载 IPC 只有 0.23”“LWLockWaitListLock 是什么” |
+| [`pgsql-performance-optimization`](pgsql-performance-optimization/SKILL.md) | 待合入（系列 PR） | 计划缓存/GUC 调参、NUM_BUFFER_PARTITIONS 分区数扩容（生日碰撞数学与补丁）、shared_buffers 元数据代价、HNSW/pgvector 检索路径优化与 CAS 竞争观测、WAL/提交参数、编译选项（LTO/LSE）；含 `verify_build_opts.sh` | “怎么调”“分区数为什么从 128 到 512”“shared_buffers 为什么不是越大越好” |
+
+### 域内路由
+
+```
+只想理解系统/源码机制   → pgsql-architecture
+要编译/装扩展/打补丁    → pgsql-build-deployment
+要证明对/证明快         → pgsql-test-verification
+要知道慢在哪/为什么慢   → pgsql-hotspot-analysis
+要把证据变成改动        → pgsql-performance-optimization
+```
+
+一次典型的优化闭环：
+
+```
+architecture（理解进程/缓冲区/锁模型）
+  → build-deployment（编译、起库、装观测扩展、打补丁）
+  → test-verification（冒烟 + sysbench 三负载基线）
+  → hotspot-analysis（perf/Topdown/等待事件归因）
+  → performance-optimization（单变量优化：GUC/补丁/编译）
+  → test-verification（同口径 A/B + 正确性门禁）
+  → 保留或回滚
+```
+
+### 与插件内其他 skill 的边界
+
+| 问题 | 去哪里 |
+|------|--------|
+| OS governor/THP/大页/irqbalance/ulimit | `kpbot-app-tuner` 的 `os-optimization` |
+| BIOS SMT/C-State/NUMA/内存频率 | `bios-optimization` |
+| CPU 绑核/NUMA 布局/线程亲和 | `cpu-affinity-optimization` |
+| 通用 C/C++ 向量化、循环、汇编 | `kpbot-code-optimizer` |
+| pgGraph（Rust/pgrx 图扩展）专属优化 | `pggraph-optimize` 域 |
+| NebulaGraph 图数据库 | `nebula-optimize` 域 |
+| PostgreSQL 本体（GUC/锁/缓冲区/源码补丁/扩展开发） | 本域 |
+| 纯编译/部署/装扩展 | 本域 `pgsql-build-deployment` |
+| 纯压测/正确性/A/B | 本域 `pgsql-test-verification` |
+
+### 准入判据
+
+新增成员须满足：
+
+1. 与既有成员职责不重叠（新场景先在本表登记再动笔）；
+2. 被动知识类 skill 只描述事实与机制，不含可执行步骤；
+3. 主动类 skill 的可执行内容全部走“变量化路径 + 只读优先 + 破坏性操作显式确认”；
+4. 实测数字必须带口径（版本/环境/负载/轮次），负结果与未验证候选明确区分；
+5. 交付物通过 `pgsql-architecture/cases/skill-integrity/` 的完整性检查。
+
+### Review owners
+
+- 源码/机制表述（architecture/performance 的源码引文）：以目标版本源码为准
+  （`src/backend/`、`src/include/`），检视时逐条核对函数名与行号口径；
+- 脚本纪律：与 nebula/pggraph 家族同款（shebang、bash -n、退出码 2=用法/3=目录冲突、
+  输出目录已存在即拒绝、凭据不落盘不进 argv）。
+
+## 附：code-optimizer 侧原 storage/ 分组文档（占位，写于本域尚无成员时）
+
+
+块设备 / 文件系统 / NVMe / 分布式存储与对象存储这一层的性能优化技能归属地。
+
+### 当前状态
+
+本附录只保留 code-optimizer 侧占位文档的准入判据与候选方向；成员与路由见本文件开头的成员表。存储类成员（Ceph、Lustre、3FS、RocksDB 等）已随本域迁入，原文“没有存储专项 skill / 均不搬”的结论作废。
+
+## 准入判据
 
 新增成员须满足：结论落在**存储引擎或存储服务自身机制**上（LSM/cache/compaction/副本与一致性），
 且带可复现的基线口径（数据集规模、读写比例、SLA 目标）；落在系统栈或业务代码的，去对应域。

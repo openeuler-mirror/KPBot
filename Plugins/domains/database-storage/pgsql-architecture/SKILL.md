@@ -153,8 +153,7 @@ bash cases/skill-integrity/run.sh
 
 姊妹 skill：`pgsql-build-deployment`（编译部署）、`pgsql-test-verification`（测试
 验证）、`pgsql-hotspot-analysis`（热点分析）、`pgsql-performance-optimization`（性能
-优化）。同属 pgsql-optimize 领域分组，由同一系列 PR 交付（源码位于
-`Plugins/app-tuner/skills/pgsql-optimize/`，`install.sh` 会把五个成员平铺安装到
-`<tool>/skills/<name>/`，安装后入口即可用——该安装行为随本分组 DOMAIN.md（已随本 PR
-交付）合入后生效）。若当前环境找不到对应入口（未安装/未合入），不要凭空继续部署、
+优化）。同属 database-storage 领域（源码位于
+`Plugins/domains/database-storage/`，安装后与其他技能一同平铺到
+`<tool>/skills/<name>/`，安装后入口即可用）。若当前环境找不到对应入口（未安装/未合入），不要凭空继续部署、
 压测或改码：把本 skill 已产出的结论与待办交回维护者处理。

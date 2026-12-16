@@ -148,7 +148,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 | `simd-codegen` | 向量化、循环变换、操作融合、分支消除、预取、访存布局、汇编优化 |
 | `compiler-toolchain` | 编译选项、PGO / BOLT、Rust 编译器、覆盖率、源码变换 |
 | `ai-runtime` | vLLM、TensorFlow、ONNX Runtime、PyTorch、llama.cpp、Ray、KV cache |
-| `database-storage` | MySQL / MariaDB / PostgreSQL 系 / Nebula / OceanBase、RocksDB、ClickHouse、Doris |
+| `database-storage` | MySQL / MariaDB / PostgreSQL 系 / Nebula / OceanBase、RocksDB、ClickHouse、Doris；Ceph / Lustre / 3FS 等分布式与块存储、KV 服务（Redis、Kvrocks）及存储栈补丁 |
 | `bigdata-stream` | Spark / Flink、SQL 执行算子、搜推 DAG |
 | `vectordb-ann` | Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking |
 | `agent-memory` | Agent 记忆系统、mem0、locomo |
