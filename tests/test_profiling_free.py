@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-free"
+SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-free"
 SCRIPT = SKILL / "scripts/free_breakdown.py"
 
 SPEC = importlib.util.spec_from_file_location("free_mod", SCRIPT)

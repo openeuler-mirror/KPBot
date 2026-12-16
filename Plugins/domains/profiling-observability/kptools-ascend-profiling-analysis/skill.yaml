@@ -1,0 +1,11 @@
+id: kptools-ascend-profiling-analysis
+type: tool
+visibility: public
+domain: profiling-observability
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals

@@ -12,7 +12,7 @@ import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL_DIR = ROOT / "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-stack"
+SKILL_DIR = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-stack"
 SCRIPT = SKILL_DIR / "scripts/stack_diff.py"
 SPEC = importlib.util.spec_from_file_location("kps_stack", SCRIPT)
 sd = importlib.util.module_from_spec(SPEC)

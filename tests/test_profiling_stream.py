@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL_DIR = ROOT / "Plugins/app-tuner/skills/kptools-ascend-profiling-stream"
+SKILL_DIR = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-stream"
 STREAM = SKILL_DIR / "scripts/stream.py"
 SPEC = importlib.util.spec_from_file_location("kps_stream", STREAM)
 st = importlib.util.module_from_spec(SPEC)
