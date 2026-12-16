@@ -26,7 +26,7 @@
 | [llama.cpp Embedding 推理 @ 鲲鹏 CPU](Plugins/code-optimizer/skills/kunpeng-llama-cpp-tuning/SKILL.md) | **code-optimizer**：优化 llama.cpp/ggml 的 CPU 后端路由、权重转换缓存和点积实现，按短、中、长输入验证 Embedding 精度与延迟。 |
 | [GEMM / BRGEMM 框架集成 @ 鲲鹏](Plugins/domains/simd-codegen/brgemm-optimization/SKILL.md) | **code-optimizer**：面向 oneDNN adapter、ONNX Runtime EP 与自研 runtime，优化 PackB/PrePack、blocked layout、scratch、parallel-K、分块和 primitive cache。 |
 | [PyTorch Embedding lookup @ ARM CPU](Plugins/code-optimizer/skills/parallel-unique-pytorch/SKILL.md) | **code-optimizer**：针对 raw_id → unique → hashmap → gather 链路，使用并行排序与 OpenMP 优化 Host 侧去重，并注册兼容 `torch.compile` 的自定义算子。 |
-| [向量数据库与向量检索](Plugins/code-optimizer/skills/vector-search-optimize/SKILL.md) | **code-optimizer**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
+| [向量数据库与向量检索](Plugins/domains/vectordb-ann/vector-search-optimize/SKILL.md) | **code-optimizer**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
 | [Agent 记忆系统 / 图数据库后端 @ 鲲鹏 / x86_64](Plugins/domains/agent-memory/agent-memory-optimize/SKILL.md) | **code-optimizer**：以 LLM 缓存回放冻结确定性负载，把 ingest/search 耗时拆成客户端、驱动、服务端三段，再按 top-down 与缓存缺失率建模，分层实施载荷瘦身、解码下沉、读路径多副本扩展与服务端解码快路径；要求缓存 0 未命中 + 图规模校验和 + 结果等价，负结果入台账。 |
 | [哈希表与特征 / KV 查表 @ 鲲鹏](Plugins/domains/simd-codegen/hashmap-optimization/SKILL.md) | **code-optimizer**：从查询链路与负载特征出发，区分计算、带宽和延迟瓶颈，通过数据布局与查询实现等改动优化查表热点。 |
 | [MySQL / InnoDB OLTP @ 鲲鹏](Plugins/app-tuner/skills/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
@@ -39,7 +39,7 @@
 | [C/C++ 性能库与热点代码 @ 鲲鹏 / ARM](Plugins/workflows/kpbot-code-optimizer/SKILL.md) | **code-optimizer**：覆盖 NEON/SVE/SME 向量化、循环展开、分支消除、操作融合、预取、访存布局、精度变换与汇编优化；部分知识型 SKILL 已扩展 Rust 支持。 |
 
 > 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
-> [sra](Plugins/code-optimizer/skills/sra/DOMAIN.md) · [vectordb](Plugins/code-optimizer/skills/vectordb/DOMAIN.md) · [libco](Plugins/code-optimizer/skills/libco/DOMAIN.md) ·
+> [sra](Plugins/code-optimizer/skills/sra/DOMAIN.md) · [vectordb](Plugins/domains/vectordb-ann/DOMAIN.md) · [libco](Plugins/code-optimizer/skills/libco/DOMAIN.md) ·
 > [agentic-infra](Plugins/code-optimizer/skills/agentic-infra/DOMAIN.md) · [microservice](Plugins/code-optimizer/skills/microservice/DOMAIN.md) ·
 > [storage](Plugins/code-optimizer/skills/storage/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
 

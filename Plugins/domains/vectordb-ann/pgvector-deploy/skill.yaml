@@ -1,0 +1,13 @@
+id: pgvector-deploy
+type: tool
+visibility: public
+domain: vectordb-ann
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals
+  - assets

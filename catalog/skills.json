@@ -2636,7 +2636,7 @@
     },
     {
       "id": "diskann-benchmark-baseline",
-      "source": "Plugins/code-optimizer/skills/diskann-benchmark-baseline/",
+      "source": "Plugins/domains/vectordb-ann/diskann-benchmark-baseline/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2654,7 +2654,7 @@
     },
     {
       "id": "diskann-optimize",
-      "source": "Plugins/code-optimizer/skills/diskann-optimize/",
+      "source": "Plugins/domains/vectordb-ann/diskann-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2672,7 +2672,7 @@
     },
     {
       "id": "diskann-source-analysis",
-      "source": "Plugins/code-optimizer/skills/diskann-source-analysis/",
+      "source": "Plugins/domains/vectordb-ann/diskann-source-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2761,7 +2761,7 @@
     },
     {
       "id": "faiss-algorithm-optimization",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-algorithm-optimization/",
+      "source": "Plugins/domains/vectordb-ann/faiss-algorithm-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2779,7 +2779,7 @@
     },
     {
       "id": "faiss-benchmark-baseline",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-benchmark-baseline/",
+      "source": "Plugins/domains/vectordb-ann/faiss-benchmark-baseline/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2797,7 +2797,7 @@
     },
     {
       "id": "faiss-build",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-build/",
+      "source": "Plugins/domains/vectordb-ann/faiss-build/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2815,7 +2815,7 @@
     },
     {
       "id": "faiss-early-exit",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-early-exit/",
+      "source": "Plugins/domains/vectordb-ann/faiss-early-exit/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2833,7 +2833,7 @@
     },
     {
       "id": "faiss-hnsw-optimization",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-hnsw-optimization/",
+      "source": "Plugins/domains/vectordb-ann/faiss-hnsw-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2851,7 +2851,7 @@
     },
     {
       "id": "faiss-ivfpq-optimization",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-ivfpq-optimization/",
+      "source": "Plugins/domains/vectordb-ann/faiss-ivfpq-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2869,7 +2869,7 @@
     },
     {
       "id": "faiss-ivfpqfs-optimization",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-ivfpqfs-optimization/",
+      "source": "Plugins/domains/vectordb-ann/faiss-ivfpqfs-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2887,7 +2887,7 @@
     },
     {
       "id": "faiss-lut-layout",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-lut-layout/",
+      "source": "Plugins/domains/vectordb-ann/faiss-lut-layout/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2905,7 +2905,7 @@
     },
     {
       "id": "faiss-memory-latency",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-memory-latency/",
+      "source": "Plugins/domains/vectordb-ann/faiss-memory-latency/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2923,7 +2923,7 @@
     },
     {
       "id": "faiss-optimization-selection",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-optimization-selection/",
+      "source": "Plugins/domains/vectordb-ann/faiss-optimization-selection/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2941,7 +2941,7 @@
     },
     {
       "id": "faiss-optimize",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-optimize/",
+      "source": "Plugins/domains/vectordb-ann/faiss-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2959,7 +2959,7 @@
     },
     {
       "id": "faiss-perf-profile",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-perf-profile/",
+      "source": "Plugins/domains/vectordb-ann/faiss-perf-profile/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2977,7 +2977,7 @@
     },
     {
       "id": "faiss-pq-accumulate-kernel",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-pq-accumulate-kernel/",
+      "source": "Plugins/domains/vectordb-ann/faiss-pq-accumulate-kernel/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2995,7 +2995,7 @@
     },
     {
       "id": "faiss-pq-group-scan",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-pq-group-scan/",
+      "source": "Plugins/domains/vectordb-ann/faiss-pq-group-scan/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3013,7 +3013,7 @@
     },
     {
       "id": "faiss-rabitq-optimization",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-rabitq-optimization/",
+      "source": "Plugins/domains/vectordb-ann/faiss-rabitq-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3031,7 +3031,7 @@
     },
     {
       "id": "faiss-scan-loop-overhead",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-scan-loop-overhead/",
+      "source": "Plugins/domains/vectordb-ann/faiss-scan-loop-overhead/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3049,7 +3049,7 @@
     },
     {
       "id": "faiss-simd-layer-port",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-simd-layer-port/",
+      "source": "Plugins/domains/vectordb-ann/faiss-simd-layer-port/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3067,7 +3067,7 @@
     },
     {
       "id": "faiss-simd-optimization",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-simd-optimization/",
+      "source": "Plugins/domains/vectordb-ann/faiss-simd-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3085,7 +3085,7 @@
     },
     {
       "id": "faiss-source-analysis",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-source-analysis/",
+      "source": "Plugins/domains/vectordb-ann/faiss-source-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3103,7 +3103,7 @@
     },
     {
       "id": "faiss-sra-test",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-sra-test/",
+      "source": "Plugins/domains/vectordb-ann/faiss-sra-test/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3121,7 +3121,7 @@
     },
     {
       "id": "faiss-turboquant-optimization",
-      "source": "Plugins/code-optimizer/skills/vectordb/faiss/faiss-turboquant-optimization/",
+      "source": "Plugins/domains/vectordb-ann/faiss-turboquant-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7432,7 +7432,7 @@
     },
     {
       "id": "milvus-go-alloc-reduction",
-      "source": "Plugins/code-optimizer/skills/vectordb/milvus-go-alloc-reduction/",
+      "source": "Plugins/domains/vectordb-ann/milvus-go-alloc-reduction/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7450,7 +7450,7 @@
     },
     {
       "id": "milvus-offline-build-packaging",
-      "source": "Plugins/code-optimizer/skills/vectordb/milvus-offline-build-packaging/",
+      "source": "Plugins/domains/vectordb-ann/milvus-offline-build-packaging/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7468,7 +7468,7 @@
     },
     {
       "id": "milvus-sve-hnsw-kernel",
-      "source": "Plugins/code-optimizer/skills/vectordb/milvus-sve-hnsw-kernel/",
+      "source": "Plugins/domains/vectordb-ann/milvus-sve-hnsw-kernel/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7965,7 +7965,7 @@
     },
     {
       "id": "openviking-deploy",
-      "source": "Plugins/app-tuner/skills/openviking-deploy/",
+      "source": "Plugins/domains/vectordb-ann/openviking-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7982,7 +7982,7 @@
     },
     {
       "id": "openviking-sve-optimization",
-      "source": "Plugins/code-optimizer/skills/vectordb/openviking-sve-optimization/",
+      "source": "Plugins/domains/vectordb-ann/openviking-sve-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8694,7 +8694,7 @@
     },
     {
       "id": "pgvector-deploy",
-      "source": "Plugins/app-tuner/skills/vectordb/pgvector-deploy/",
+      "source": "Plugins/domains/vectordb-ann/pgvector-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8711,7 +8711,7 @@
     },
     {
       "id": "pgvector-optimize",
-      "source": "Plugins/code-optimizer/skills/pgvector-optimize/",
+      "source": "Plugins/domains/vectordb-ann/pgvector-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10271,7 +10271,7 @@
     },
     {
       "id": "vector-db-optimization-migration",
-      "source": "Plugins/code-optimizer/skills/vector-db-optimization-migration/",
+      "source": "Plugins/domains/vectordb-ann/vector-db-optimization-migration/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10289,7 +10289,7 @@
     },
     {
       "id": "vector-experiment-methodology",
-      "source": "Plugins/code-optimizer/skills/vector-experiment-methodology/",
+      "source": "Plugins/domains/vectordb-ann/vector-experiment-methodology/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10307,7 +10307,7 @@
     },
     {
       "id": "vector-search-optimize",
-      "source": "Plugins/code-optimizer/skills/vector-search-optimize/",
+      "source": "Plugins/domains/vectordb-ann/vector-search-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10325,7 +10325,7 @@
     },
     {
       "id": "vector-ut-st-validation",
-      "source": "Plugins/code-optimizer/skills/vector-ut-st-validation/",
+      "source": "Plugins/domains/vectordb-ann/vector-ut-st-validation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10343,7 +10343,7 @@
     },
     {
       "id": "vectordbbench-deploy",
-      "source": "Plugins/app-tuner/skills/vectordb/vectordbbench-deploy/",
+      "source": "Plugins/domains/vectordb-ann/vectordbbench-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10518,7 +10518,7 @@
     },
     {
       "id": "vsag-rabitq-optimization",
-      "source": "Plugins/code-optimizer/skills/vectordb/vsag-rabitq-optimization/",
+      "source": "Plugins/domains/vectordb-ann/vsag-rabitq-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

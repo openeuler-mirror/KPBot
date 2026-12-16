@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "Plugins/code-optimizer/skills/vector-experiment-methodology/scripts/compare_results.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "Plugins/domains/vectordb-ann/vector-experiment-methodology/scripts/compare_results.py"
 SPEC = importlib.util.spec_from_file_location("faiss_result_comparison", SCRIPT)
 COMPARISON = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(COMPARISON)

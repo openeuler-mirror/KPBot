@@ -4,7 +4,7 @@
 
 ## 成员
 
-| Skill | 职责 | 所属包 | 取自技能 frontmatter 的 description 首句 |
+| Skill | 所属包 | 取自技能 frontmatter 的 description 首句 |
 |---|---|---|---|
 | [`arm-instructions-query`](arm-instructions-query/SKILL.md) | code-optimizer | 查询 ARM NEON/SVE/SME 指令集详细信息及 ACLE（Arm C Language Extensions）内联函数 |
 | [`kpbot-ai-host-insight`](kpbot-ai-host-insight/SKILL.md) | common | 针对一个已指定的 CPU 推理或加速器 Host 机制，核对源码并编写带对照变量、测点和判定条件的中文验证单 |

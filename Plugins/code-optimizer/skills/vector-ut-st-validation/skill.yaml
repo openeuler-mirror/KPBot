@@ -1,9 +1,0 @@
-id: vector-ut-st-validation
-type: tool
-visibility: public
-domain: vectordb-ann
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - scripts
