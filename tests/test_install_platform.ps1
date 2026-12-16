@@ -135,6 +135,16 @@ try {
     Assert-True ([IO.File]::ReadAllText((Join-Path $verified $resource)) -ceq 'Long-path resource') 'Long-path resource was lost on reinstall'
     [IO.Directory]::Move($verified, (Join-Path $installedSkill 'references'))
 
+    # A catalog entry whose SKILL.md is gone is stale: the install stops and the
+    # previous installation stays as it was.
+    [IO.Directory]::Move((Join-Path $sourceSkill 'references'), $resourceRoot)
+    Remove-Item -LiteralPath (Join-Path $sourceSkill 'SKILL.md')
+    & $fixtureInstaller 'global' 'opencode'
+    Assert-True ($LASTEXITCODE -ne 0) 'A stale catalog entry did not fail the installation'
+    Assert-True (Test-Path -LiteralPath (Join-Path $globalConfig 'skills/old-skill/SKILL.md')) 'Stale catalog entry removed an installed skill'
+    Write-Fixture (Join-Path $sourceSkill 'SKILL.md') 'Old skill'
+    [IO.Directory]::Move($resourceRoot, (Join-Path $sourceSkill 'references'))
+
     [IO.Directory]::Move((Join-Path $sourceSkill 'references'), $resourceRoot)
     Remove-Item -LiteralPath $sourceSkill -Recurse -Force
     Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/new-skill/SKILL.md') 'New skill'

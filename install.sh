@@ -259,58 +259,18 @@ if [ -z "$PYTHON_BIN" ]; then
     exit 1
 fi
 
-# --- Determine config root directory ---
-if [ "$LEVEL" = "global" ]; then
-    if [ "$TOOL" = "opencode" ]; then
-        CONFIG_ROOT="$HOME/.config/opencode"
-    else
-        CONFIG_ROOT="$HOME/.claude"
-    fi
-else
-    # Project-level: default to current directory, allow override via install_path arg
-    if [ -n "$INSTALL_PATH" ]; then
-        if ! mkdir -p "$INSTALL_PATH" 2>/dev/null; then
-            err "Cannot create install path: $INSTALL_PATH"
-            exit 1
-        fi
-        INSTALL_BASE="$(cd "$INSTALL_PATH" && pwd)"
-    else
-        INSTALL_BASE="$PWD"
-    fi
-    CONFIG_ROOT_BASE="$INSTALL_BASE"
-
-    if [ "$TOOL" = "opencode" ]; then
-        CONFIG_ROOT="$CONFIG_ROOT_BASE/.opencode"
-    else
-        CONFIG_ROOT="$CONFIG_ROOT_BASE/.claude"
-    fi
-fi
-
-# --- Clean up legacy brand subdirectory ---
-if [ -e "$CONFIG_ROOT/$BRAND" ] || [ -L "$CONFIG_ROOT/$BRAND" ]; then
-    rm -rf "$CONFIG_ROOT/$BRAND"
-fi
-
-show_banner
-echo "  Tool:      $TOOL"
-echo "  Level:     $LEVEL"
-echo "  Path:      $CONFIG_ROOT"
-echo ""
-
-# --- Step 0: Preview ---
-step "[0/4] Checking items to be installed..."
-
-# Collect skills from all plugins supported by the target tool (including nested packages)
+# --- Catalog selection (docs/repo-structure.md section 1.1) ---
+# Runs before any mkdir/rm below, so a bad catalog stops the install with the
+# project directory and the previous installation untouched.
 SKILL_COUNT=0
 SKILLS_TO_INSTALL=""
-
-# --- Catalog selection (docs/repo-structure.md section 1.1) ---
 # catalog/skills.json + catalog/packages.json are the single source of truth for
 # which skills exist and which platforms they support; the install set always
 # comes from tools/catalog_select.py. There is no directory walk to fall back
 # to: the skills live in two layouts (package skills/ trees and Plugins/domains,
-# workflows, tools), and only the catalog describes both. A missing or
-# unreadable catalog stops the install before anything is touched.
+# workflows, tools), and only the catalog describes both. A missing, unreadable
+# or stale catalog, or one that selects nothing for the tool, stops the install:
+# an empty set would otherwise retire every previously installed skill.
 # Output rows: <id>\t<source>\t<package_dir>\t<package>\t<plugin_root>.
 if [ ! -f "$PLUGIN_ROOT/catalog/skills.json" ] || [ ! -f "$PLUGIN_ROOT/catalog/packages.json" ]; then
     err "catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it."
@@ -352,6 +312,52 @@ while IFS=$'\t' read -r name src pkgdir pkg plugin; do
     # non-ASCII names under some Git Bash locales).
     SKILL_SOURCE="${SKILL_SOURCE:+$SKILL_SOURCE$'\n'}$name=$src;$pkgdir"
 done <<< "$CATALOG_ROWS"
+if [ "$SKILL_COUNT" -eq 0 ]; then
+    err "catalog selects no skill for $TOOL; run tools/build_catalog.py and tools/validate_catalog.py, then retry."
+    exit 1
+fi
+
+# --- Determine config root directory ---
+if [ "$LEVEL" = "global" ]; then
+    if [ "$TOOL" = "opencode" ]; then
+        CONFIG_ROOT="$HOME/.config/opencode"
+    else
+        CONFIG_ROOT="$HOME/.claude"
+    fi
+else
+    # Project-level: default to current directory, allow override via install_path arg
+    if [ -n "$INSTALL_PATH" ]; then
+        if ! mkdir -p "$INSTALL_PATH" 2>/dev/null; then
+            err "Cannot create install path: $INSTALL_PATH"
+            exit 1
+        fi
+        INSTALL_BASE="$(cd "$INSTALL_PATH" && pwd)"
+    else
+        INSTALL_BASE="$PWD"
+    fi
+    CONFIG_ROOT_BASE="$INSTALL_BASE"
+
+    if [ "$TOOL" = "opencode" ]; then
+        CONFIG_ROOT="$CONFIG_ROOT_BASE/.opencode"
+    else
+        CONFIG_ROOT="$CONFIG_ROOT_BASE/.claude"
+    fi
+fi
+
+# --- Clean up legacy brand subdirectory ---
+if [ -e "$CONFIG_ROOT/$BRAND" ] || [ -L "$CONFIG_ROOT/$BRAND" ]; then
+    rm -rf "$CONFIG_ROOT/$BRAND"
+fi
+
+show_banner
+echo "  Tool:      $TOOL"
+echo "  Level:     $LEVEL"
+echo "  Path:      $CONFIG_ROOT"
+echo ""
+
+# --- Step 0: Preview ---
+step "[0/4] Checking items to be installed..."
+
 echo ""
 echo -e "${BOLD}以下内容将被安装/替换：${NC}"
 echo ""

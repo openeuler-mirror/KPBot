@@ -325,7 +325,7 @@ bash "$FIX/install.sh" project claude "$FIX/proj2" > "$TMPROOT/fixture-nocatalog
 status=$?
 check "missing catalog fails the install"        '[ "$status" -ne 0 ]'
 check "missing catalog names the remedy"         'grep -q "catalog/skills.json or catalog/packages.json is missing" "$TMPROOT/fixture-nocatalog.log"'
-check "missing catalog installs nothing"         '[ ! -e "$FIX/proj2/.claude/skills" ]'
+check "missing catalog creates nothing"          '[ ! -e "$FIX/proj2" ]'
 
 echo
 echo "Result: $pass passed, $fail failed"

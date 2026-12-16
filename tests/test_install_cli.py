@@ -124,7 +124,9 @@ class LegacyInstallTests(unittest.TestCase):
         result = self.run_cli("install")
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("catalog/skills.json or catalog/packages.json is missing", result.stdout + result.stderr)
+        # The check runs before anything is created or removed.
         self.assertFalse((self.project / ".opencode").exists())
+        self.assertFalse((self.project / ".claude").exists())
 
     def test_stale_catalog_entry_stops_the_install_before_any_write(self):
         self.assert_success(self.run_cli("install"))
@@ -134,6 +136,24 @@ class LegacyInstallTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("catalog is stale", result.stdout + result.stderr)
         self.assertTrue((config / "skills/example/SKILL.md").is_file())
+
+    def test_empty_selection_stops_the_install_and_keeps_the_previous_installation(self):
+        self.assert_success(self.run_cli("install"))
+        config = self.project / ".opencode"
+        before = {path.relative_to(config): path.read_bytes()
+                  for path in config.rglob("*") if path.is_file()}
+        # A readable catalog that selects nothing for opencode: the plugin metadata
+        # no longer names it, so the regenerated catalog drops every entry.
+        metadata = json.loads((self.plugin / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        write(self.plugin / ".claude-plugin/plugin.json", json.dumps(dict(metadata, platforms=["claude"])))
+        write(self.repository / "Plugins/unsupported/.claude-plugin/plugin.json", json.dumps({"platforms": ["claude"]}))
+        self.build_catalog()
+        result = self.run_cli("install")
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("catalog selects no skill for opencode", result.stdout + result.stderr)
+        after = {path.relative_to(config): path.read_bytes()
+                 for path in config.rglob("*") if path.is_file()}
+        self.assertEqual(after, before)
 
     def test_install_and_uninstall_fall_back_when_python3_is_unavailable(self):
         self.assert_success(self.run_cli("install", fallback=True))

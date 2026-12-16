@@ -12,7 +12,7 @@
 | --- | --- |
 | 技能单元 | 一个技能 = 一个目录 + 一个 `SKILL.md`；目录内不得再出现 `SKILL.md` |
 | 技能 ID | 目录名 = frontmatter `name` = 技能 ID；kebab-case；全局唯一 |
-| 分组 | 只由 `catalog/skills.json` 声明，不依赖目录是否有 `DOMAIN.md` |
+| 分组 | 分组成员由 `catalog/skills.json` 声明；生成器与选择器以父目录的 `DOMAIN.md` 识别分组并补齐包级资源（§6 规则 1），无 `DOMAIN.md` 的目录不被视为分组 |
 | 归属 | 类型、领域、可见性、依赖只写在 `skill.yaml`，不写进 `SKILL.md` 正文，不靠目录位置表达 |
 | 平台差异 | 只出现在 `Plugins/platform/*.yaml` 与构建产物中；主源正文保持平台中立 |
 | 历史内容 | 已有的 `metadata`、`compatibility`、`license` 等字段原样保留（`metadata.domain` 除外，见硬规则 5），`evals/` 与 `cases/` 并存 |

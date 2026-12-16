@@ -196,7 +196,11 @@ try {
             # rejects a trailing separator, so normalise before Join-Path.
             $rel = $s.source.TrimEnd('/')
             $src = Join-Path $PSScriptRoot $rel
-            if (-not [IO.File]::Exists((Join-Path $src 'SKILL.md'))) { continue }
+            # A listed skill whose SKILL.md is gone means the catalog is stale; skipping it
+            # would silently retire an installed skill (same rule as tools/catalog_select.py).
+            if (-not [IO.File]::Exists((Join-Path $src 'SKILL.md'))) {
+                throw "catalog is stale, rerun tools/build_catalog.py: missing SKILL.md under $rel"
+            }
             if (-not $skills.Contains($s.id)) { $skills[$s.id] = $src }
         }
         # Exclusions apply to the opencode install as well: collect each package's
