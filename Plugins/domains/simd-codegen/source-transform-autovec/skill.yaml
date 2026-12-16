@@ -1,0 +1,8 @@
+id: source-transform-autovec
+type: tool
+visibility: public
+domain: simd-codegen
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md

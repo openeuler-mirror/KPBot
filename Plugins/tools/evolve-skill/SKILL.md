@@ -249,7 +249,7 @@ cd <pipeline_root> && git add -A && git commit -m "backup: pre-evolve-skill chec
 3. 向用户展示：文件路径 + 变更预览（old → new）
 4. **对于新建文件（类型 C 的 leaf skill）**：基于已有策略的结构模板生成完整 SKILL.md 内容。模板参考：
    - 简单策略模板：`../domains/compiler-toolchain/compiler-flag-tuning/SKILL.md`（无源码修改，仅配置变更）
-   - 中等策略模板：`skills/prefetch-optimization/SKILL.md`（有源码修改，含代码生成）
+   - 中等策略模板：`../domains/simd-codegen/prefetch-optimization/SKILL.md`（有源码修改，含代码生成）
 
    新建 leaf skill 必须包含的 section：
    - YAML frontmatter（name 与目录名一致，description 说明触发场景）

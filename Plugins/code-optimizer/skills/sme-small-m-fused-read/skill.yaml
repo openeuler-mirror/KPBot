@@ -1,9 +1,0 @@
-id: sme-small-m-fused-read
-type: tool
-visibility: public
-domain: simd-codegen
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - evals
