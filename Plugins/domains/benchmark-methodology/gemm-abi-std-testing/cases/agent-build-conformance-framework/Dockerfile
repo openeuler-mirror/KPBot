@@ -1,6 +1,6 @@
 # agent-build-conformance-framework —— 端到端 agent 级用例镜像
 #
-# 构建上下文 = Plugins/code-optimizer/（与 docs/case-spec.md 一致）
+# 构建上下文 = Plugins/（本技能位于 Plugins/domains/benchmark-methodology/，镜像内路径以 domains/ 开头；先 cd Plugins 再执行下面的命令）
 # 构建（本机容器无法解析 openeuler 源时需 --network host）：
 #   docker build --network host \
 #       -f domains/benchmark-methodology/gemm-abi-std-testing/cases/agent-build-conformance-framework/Dockerfile \

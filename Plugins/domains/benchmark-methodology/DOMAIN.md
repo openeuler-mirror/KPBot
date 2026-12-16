@@ -90,13 +90,13 @@ NUMA 拓扑、统计口径）都针对 mem0/milvus 的向量检索 + 索引构�
 ### 成员登记纪律
 
 - 新增成员只在本文件登记，不改 `skills/kpbot-code-optimizer/SKILL.md` 的全局路由表、不改插件 `README.md` 总表。
-- 目录约定：`skills/benchmark/<skill>/SKILL.md`；本域目录恒带 `DOMAIN.md`。
+- 目录约定（已随迁移变更）：技能平铺为 `Plugins/domains/benchmark-methodology/<skill>/SKILL.md`；本域目录恒带 `DOMAIN.md`。
 - 标定案例数字是 mem0/milvus 负载下收益分布/口径形态，不是对其它基准的承诺。
 
 ### Review
 
 - owners: []（待指派，填写 GitCode 用户名）
-- 评审范围：`Plugins/code-optimizer/skills/benchmark/**`
+- 评审范围：`Plugins/domains/benchmark-methodology/**`
 
 ## 子域：Benchmark 波动归因（原 `benchmark-update/` 分组文档）
 
@@ -153,7 +153,7 @@ decision 的证据与缺项，不得把 `inconclusive` 或 `blocked` 改写成�
 ### Review
 
 - owners: []（待指派，填写 GitCode 用户名）
-- 评审范围：`Plugins/app-tuner/skills/benchmark-update/**`
+- 评审范围：`Plugins/domains/benchmark-methodology/**`
 
 ## 子域：精度（原 `precision/` 分组文档）
 
@@ -280,7 +280,7 @@ minimal-implementation → quantify-and-decide → traceability-and-reverify`。
 ### 成员登记纪律
 
 - 新增成员只在本文件登记，不改 `skills/kpbot-code-optimizer/SKILL.md` 的全局路由表、不改插件 `README.md` 总表。
-- 目录约定：`skills/perf-engineering/<skill>/SKILL.md`；本域目录恒带 `DOMAIN.md`。
+- 目录约定（已随迁移变更）：技能平铺为 `Plugins/domains/benchmark-methodology/<skill>/SKILL.md`；本域目录恒带 `DOMAIN.md`。
 - 标定案例来源：mem0 + Milvus 联调优化项目（mem0 2.0.14 + Milvus 2.4.5，鲲鹏 aarch64），
   数字是**收益分布形态**，不是对其它系统的收益承诺。
 
