@@ -15,6 +15,8 @@
 - 探测本机 `neon/sve/sme` 及扩展能力位
 - 输出 `--list` 和 `--json`
 - 支持 `--require neon|sve|sme`
+- 支持 `--target <0xd01|0xd03|0xd06>`：以 `kunpeng-microarch/scripts/isa_capabilities.json` 的目标平台能力矩阵覆盖本机探测结果（`source=target-profile`）；该文件按同级安装布局或源码树布局从脚本位置自动定位
+- 能力矩阵缺失时显式报错、仍输出本机探测结果供参考，并以退出码 1 结束，不会把本机能力当成目标平台门控结果
 
 ### 2. `detect_vector_capabilities.sh`
 
@@ -174,6 +176,7 @@ python3 ./select_register_allocation.py --isa neon --dtype float32 --n 4 --codeg
 
 - 运行内部 fixture 级 benchmark，不代表目标项目真实收益
 - 通过 `preflight_benchmark_env.py` 先判断当前机器能否跑
+- 基准夹具 `assets/fixtures/benchmark_add*.c` 是可选内容，本仓库未附带；缺失时按 `skip` 退出（退出码 2）
 
 ### 12. `benchmark_real_source.sh`
 
@@ -208,10 +211,18 @@ python3 ./select_register_allocation.py --isa neon --dtype float32 --n 4 --codeg
 
 职责：
 
-- 对 scalar、driver 和共享头做 host-side smoke compile
+- 对 scalar、driver 和共享头做 host-side smoke compile（夹具与 case 目录存在时）
 - 如果 `generate/` 中存在某架构的运行时产物，再结合 preflight 对这些产物做该架构下的 smoke compile
 - `--compile-only` 使用编译器支持探测得到的架构 flags，不要求本机可运行该 ISA，适合 SVE 语法级检查
 - 同时检查 `*_generated.c` 和 `.S/.s/.asm` artifacts
+- 标量夹具 `assets/fixtures/` 与 case 源码 `assets/real-source-cases/` 是可选内容，本仓库未附带；目录不存在时跳过对应的烟测编译并继续检查 `--source` 与 `generate/` 产物
+
+### 16. `test_detect_isa_features.sh`
+
+职责：
+
+- `detect_isa_features.sh --target` 的自测，覆盖三个目标平台的能力位、`--require` 退出码、未知平台报错和能力矩阵缺失时的显式报错
+- 依赖 `bash` 与 `python3`：`bash scripts/test_detect_isa_features.sh`
 
 ## 推荐调用顺序
 

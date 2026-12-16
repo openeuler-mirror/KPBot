@@ -36,7 +36,6 @@
 apply-vectorization/
 ├── SKILL.md
 ├── README.md
-├── assets/
 ├── docs/
 │   └── arm-intrinsics-manual/
 ├── references/
@@ -54,7 +53,6 @@ apply-vectorization/
 - `docs/`
 - `references/`
 - `scripts/`
-- `assets/`
 
 它不包含 `tests/`、`evals/`、`.agents/`、`.claude/`、`.opencode/` 这些仓库回归或兼容入口材料。使用时直接复制整个 `apply-vectorization` 目录到目标项目的 `.claude/skills/` 下即可，脚本和文档都按本目录相对路径工作。
 

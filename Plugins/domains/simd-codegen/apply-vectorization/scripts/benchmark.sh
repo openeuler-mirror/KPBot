@@ -61,6 +61,12 @@ if [[ -n "$baseline_disable_flags" ]]; then
   IFS='|' read -r -a baseline_disable_flags_arr <<<"$baseline_disable_flags"
 fi
 
+# 基准夹具是可选内容：仓库未随分发版提供 assets/fixtures/，缺失时按 skip 退出而不是报编译错误。
+if [[ ! -f "$src" ]]; then
+  echo "跳过：未找到 ${arch_label} 基准夹具 $src（本仓库未附带该夹具）"
+  exit 2
+fi
+
 bin="$tmp_dir/benchmark_${target_arch}"
 log="$tmp_dir/benchmark_${target_arch}.log"
 compile_cmd=("$compiler_path")

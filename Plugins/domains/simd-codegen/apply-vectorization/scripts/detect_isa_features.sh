@@ -27,9 +27,14 @@ usage() {
 未指定 --target 时检测本机能力；指定 --target 时以目标平台微架构能力矩阵为准，
 本机探测仅作为附加参考（source=target-profile）。
 
+能力矩阵取自 kunpeng-microarch 技能的 scripts/isa_capabilities.json：安装布局下与本技能
+同级（<skills>/kunpeng-microarch/），源码树中位于 Plugins/code-optimizer/skills/kunpeng-microarch/，
+脚本会从自身位置逐级向上查找这两种布局。找不到矩阵时 --target 无法生效：脚本会显式报错、
+输出本机探测结果供参考，并以退出码 1 结束。
+
 退出码:
   0  成功，且支持当前能力项
-  1  参数错误或探测失败
+  1  参数错误、目标平台能力矩阵缺失或探测失败
   3  本机不支持当前能力项
 EOF
 }
@@ -40,14 +45,38 @@ required_item=""
 target_platform=""
 capability_json=""
 
-# Path of the Kunpeng microarch ISA capability matrix (relative to this skill).
-ISA_CAPABILITIES_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/kunpeng-microarch/scripts/isa_capabilities.json"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Locate the Kunpeng microarch ISA capability matrix (kunpeng-microarch/scripts/isa_capabilities.json).
+# The lookup walks up from this script instead of assuming a fixed depth, so both layouts resolve:
+#   - installed distribution: skills are siblings, e.g. <skills>/apply-vectorization and <skills>/kunpeng-microarch
+#   - source tree: <Plugins>/domains/simd-codegen/apply-vectorization and <Plugins>/code-optimizer/skills/kunpeng-microarch
+# Empty result means the matrix is not available next to this skill.
+resolve_isa_capabilities_file() {
+  local dir="$script_dir"
+  local candidate
+  while [[ -n "$dir" && "$dir" != "/" ]]; do
+    for candidate in \
+      "$dir/kunpeng-microarch/scripts/isa_capabilities.json" \
+      "$dir/code-optimizer/skills/kunpeng-microarch/scripts/isa_capabilities.json"; do
+      if [[ -f "$candidate" ]]; then
+        printf '%s\n' "$candidate"
+        return 0
+      fi
+    done
+    dir="${dir%/*}"
+  done
+  return 1
+}
+
+ISA_CAPABILITIES_FILE="$(resolve_isa_capabilities_file || true)"
+isa_matrix_missing=0
 
 apply_target_profile() {
   target_platform="$1"
   local profile
   profile="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); p=d["platforms"].get(sys.argv[2]);
-print(" ".join("1" if p["isa"].get(k) else "0" for k in ["neon","sve","sme","dotprod","fp16","bf16","i8mm"]))' "$ISA_CAPABILITIES_FILE" "$target_platform" 2>/dev/null)"
+print(" ".join("1" if p["isa"].get(k) else "0" for k in ["neon","sve","sme","dotprod","fp16","bf16","i8mm"]))' "$ISA_CAPABILITIES_FILE" "$target_platform" 2>/dev/null || true)"
   if [[ -z "$profile" ]]; then
     echo "[错误] 未知目标平台或无法读取能力矩阵: $target_platform（支持: 0xd01/0xd03/0xd06）" >&2
     exit 1
@@ -223,7 +252,12 @@ fi
 
 # Target platform profile overrides local detection when --target is given.
 if [[ -n "$target_platform" ]]; then
-  apply_target_profile "$target_platform"
+  if [[ -z "$ISA_CAPABILITIES_FILE" ]]; then
+    echo "[错误] 未找到目标平台能力矩阵 kunpeng-microarch/scripts/isa_capabilities.json（已从 $script_dir 逐级向上查找同级安装布局与源码树布局），--target $target_platform 无法生效；请确认 kunpeng-microarch 技能已随本技能一起安装。以下为本机探测结果，不代表目标平台能力。" >&2
+    isa_matrix_missing=1
+  else
+    apply_target_profile "$target_platform"
+  fi
 fi
 
 available=()
@@ -304,6 +338,17 @@ supports_item() {
       ;;
   esac
 }
+
+if [[ "$isa_matrix_missing" -eq 1 ]]; then
+  # 能力矩阵缺失时仍输出本机探测结果供参考，但以退出码 1 结束，
+  # 避免调用方把本机能力误当成目标平台门控结果。
+  if [[ "$format" == "json" ]]; then
+    print_json
+  else
+    print_text
+  fi
+  exit 1
+fi
 
 if [[ "$mode" == "require" ]]; then
   if supports_item "$required_item"; then

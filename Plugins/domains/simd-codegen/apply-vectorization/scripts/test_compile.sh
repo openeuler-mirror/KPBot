@@ -33,6 +33,8 @@ usage() {
 说明:
   - 默认模式会先做运行时 preflight，只编译当前 generate/ 中可运行架构的产物。
   - --compile-only 只使用编译器支持探测得到的架构 flags 做语法/编译级检查，不要求本机支持运行该 ISA。
+  - 标量夹具 assets/fixtures/ 与 case 源码 assets/real-source-cases/ 是可选内容：
+    目录存在时才做对应的烟测编译，不存在时跳过并继续检查 --source 与 generate/ 产物。
 EOF
 }
 
@@ -70,37 +72,59 @@ if [[ "$target_arch" != "neon" && "$target_arch" != "sve" && "$target_arch" != "
   exit 1
 fi
 
-scalar_sources=(
-  "$fixtures_dir/simple_add_scalar.c"
-  "$fixtures_dir/nested_bias_scalar.c"
-  "$fixtures_dir/not_vectorizable_prefix_sum.c"
-  "$fixtures_dir/irregular_scatter_matmul.c"
-)
+# 标量夹具与 case 源码目录不是必备内容：目录存在时才做烟测编译，缺失时跳过而不是报编译错误。
+compile_objects() {
+  local src
+  for src in "$@"; do
+    out="$tmp_dir/$(basename "${src%.c}").o"
+    cc -std=c11 -O2 -c "$src" -o "$out"
+  done
+}
 
-echo "[信息] 正在对标量夹具做烟测编译"
-for src in "${scalar_sources[@]}"; do
-  out="$tmp_dir/$(basename "${src%.c}").o"
-  cc -std=c11 -O2 -c "$src" -o "$out"
-done
+smoke_skipped=""
+if [[ -d "$fixtures_dir" ]]; then
+  echo "[信息] 正在对标量夹具做烟测编译（$fixtures_dir）"
+  compile_objects \
+    "$fixtures_dir/simple_add_scalar.c" \
+    "$fixtures_dir/nested_bias_scalar.c" \
+    "$fixtures_dir/not_vectorizable_prefix_sum.c" \
+    "$fixtures_dir/irregular_scatter_matmul.c"
+else
+  echo "[信息] 未找到标量夹具目录 $fixtures_dir，跳过标量夹具烟测编译"
+  smoke_skipped="标量夹具"
+fi
 
-echo "[信息] 正在对 case 源码的 scalar/driver 做烟测编译"
-while IFS= read -r src; do
-  out="$tmp_dir/$(basename "${src%.c}").o"
-  cc -std=c11 -O2 -c "$src" -o "$out"
-done < <(
-  find "$cases_dir" -maxdepth 1 -type f \
-    \( -name 'cblas_*_scalar.c' -o -name 'cblas_*_driver.c' \) \
-    | sort
-)
+if [[ -d "$cases_dir" ]]; then
+  echo "[信息] 正在对 case 源码的 scalar/driver 做烟测编译（$cases_dir）"
+  while IFS= read -r src; do
+    compile_objects "$src"
+  done < <(
+    find "$cases_dir" -maxdepth 1 -type f \
+      \( -name 'cblas_*_scalar.c' -o -name 'cblas_*_driver.c' \) \
+      | sort
+  )
+else
+  echo "[信息] 未找到 case 源码目录 $cases_dir，跳过 case scalar/driver 烟测编译"
+  smoke_skipped="${smoke_skipped:+$smoke_skipped、}case scalar/driver"
+fi
 
-generated_count="$(
-  find "$generate_dir" -maxdepth 1 -type f \
-    \( -name "*_${target_arch}_generated.c" -o -name "*_${target_arch}_*.S" -o -name "*_${target_arch}_*.s" -o -name "*_${target_arch}_*.asm" \) \
-    2>/dev/null | wc -l | tr -d ' '
-)"
+if [[ -z "$smoke_skipped" ]]; then
+  smoke_summary="标量、driver 烟测编译通过"
+else
+  smoke_summary="标量、driver 烟测编译已跳过（未找到 $smoke_skipped 目录）"
+fi
+
+generated_count=0
+if [[ -d "$generate_dir" ]]; then
+  generated_count="$(
+    find "$generate_dir" -maxdepth 1 -type f \
+      \( -name "*_${target_arch}_generated.c" -o -name "*_${target_arch}_*.S" -o -name "*_${target_arch}_*.s" -o -name "*_${target_arch}_*.asm" \) \
+      | wc -l | tr -d ' '
+  )"
+fi
 if [[ "$generated_count" == "0" ]]; then
   if [[ "$compile_only" != true || "${#extra_sources[@]}" -eq 0 ]]; then
-    echo "[完成] 标量与 driver 烟测编译通过；generate/ 中暂无 ${target_arch} 产物"
+    echo "[完成] $smoke_summary；generate/ 中暂无 ${target_arch} 产物"
     exit 0
   fi
 fi
@@ -206,7 +230,7 @@ if [[ "$generated_count" != "0" ]]; then
 fi
 
 if [[ "$compile_only" == true ]]; then
-  echo "[完成] 标量、driver 与 ${target_arch} compile-only 检查通过"
+  echo "[完成] $smoke_summary；${target_arch} compile-only 检查通过"
 else
-  echo "[完成] 标量、driver 与 ${target_arch} 运行时产物烟测编译通过"
+  echo "[完成] $smoke_summary；${target_arch} 运行时产物烟测编译通过"
 fi
