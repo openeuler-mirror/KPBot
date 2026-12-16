@@ -302,19 +302,30 @@ mkdir -p "$FIX/Plugins/demo/.claude-plugin" \
          "$FIX/Plugins/demo/skills/nodom/gamma" \
          "$FIX/proj"
 cp "$INSTALLER" "$FIX/install.sh"
-printf '{"name":"demo"}\n' > "$FIX/Plugins/demo/.claude-plugin/plugin.json"
+# install.sh reads only catalog/*.json: generate the fixture catalog with the real generator.
+mkdir -p "$FIX/tools"
+cp "$ROOT/tools/build_catalog.py" "$ROOT/tools/catalog_select.py" "$FIX/tools/"
+printf '{"name":"demo","platforms":["claude","opencode"]}\n' > "$FIX/Plugins/demo/.claude-plugin/plugin.json"
 printf '{"version":"test"}\n' > "$FIX/package.json"
 printf -- '---\nname: alpha\ndescription: flat skill\n---\n' > "$FIX/Plugins/demo/skills/alpha/SKILL.md"
 printf '# dom domain\n' > "$FIX/Plugins/demo/skills/dom/DOMAIN.md"
 printf -- '---\nname: beta\ndescription: grouped skill\n---\n' > "$FIX/Plugins/demo/skills/dom/beta/SKILL.md"
 printf -- '---\nname: gamma\ndescription: orphan skill\n---\n' > "$FIX/Plugins/demo/skills/nodom/gamma/SKILL.md"
+"$PY3" "$FIX/tools/build_catalog.py" >/dev/null 2>&1
 bash "$FIX/install.sh" project claude "$FIX/proj" > "$TMPROOT/fixture.log" 2>&1
 FIX_SKILLS="$FIX/proj/.claude/skills"
 check "flat skill installed"                   '[ -f "$FIX_SKILLS/alpha/SKILL.md" ]'
 check "grouped skill installed flat"           '[ -f "$FIX_SKILLS/beta/SKILL.md" ]'
 check "group dir not installed"                '[ ! -e "$FIX_SKILLS/dom" ]'
 check "group without DOMAIN.md not installed"  '[ ! -e "$FIX_SKILLS/gamma" ]'
-check "warns about group without DOMAIN.md"    'grep -q "skill group without DOMAIN.md" "$TMPROOT/fixture.log"'
+
+echo "== catalog gate (fixture: no catalog, no install) =="
+mv "$FIX/catalog" "$FIX/catalog.off"
+bash "$FIX/install.sh" project claude "$FIX/proj2" > "$TMPROOT/fixture-nocatalog.log" 2>&1
+status=$?
+check "missing catalog fails the install"        '[ "$status" -ne 0 ]'
+check "missing catalog names the remedy"         'grep -q "catalog/skills.json or catalog/packages.json is missing" "$TMPROOT/fixture-nocatalog.log"'
+check "missing catalog installs nothing"         '[ ! -e "$FIX/proj2/.claude/skills" ]'
 
 echo
 echo "Result: $pass passed, $fail failed"

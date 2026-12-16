@@ -9,10 +9,13 @@ hand-edited: rerun this script after adding, moving or removing a skill.
     python3 tools/build_catalog.py            # rewrite catalog/*.json
     python3 tools/build_catalog.py --check    # exit 1 if the files are stale
 
-Discovery mirrors the primary installers (install.sh list_skills and
-install.ps1 Get-SkillDirectories): a directory holding SKILL.md is a skill; a
-directory holding DOMAIN.md is a group that is searched recursively (<= 4
-levels); anything else is internal to a skill and is not a catalog entry.
+Discovery is the only enumeration of the tree: the installers read
+catalog/*.json and never walk Plugins/ themselves. A directory holding SKILL.md
+is a skill; a directory holding DOMAIN.md is a group that is searched
+recursively (<= 4 levels); anything else is internal to a skill and is not a
+catalog entry (a half-written skill without SKILL.md is therefore not installed;
+the installer stops when a listed entry's directory is gone, i.e. when this
+generator has not been rerun after a move).
 Overlays under Plugins/*/opencode and Plugins/*/dsh are platform copies and
 are not catalog entries either.
 
@@ -22,11 +25,11 @@ skills. A skill there is not inside a package directory, so no plugin.json is
 available to fall back on: its skill.yaml must declare package and platforms, and
 the generator stops when either is missing rather than guessing.
 
-adapters/dsh/catalog.mjs is slightly more permissive: it also descends into a
-legacy group that has member skills but no DOMAIN.md. The catalog deliberately
-follows the stricter rule, because a group without DOMAIN.md is exactly the
-case that made the oceanbase-optimize skills uninstallable (!578). The DSH
-behaviour is reconciled when the installers are switched to read the catalog.
+Only a DOMAIN.md group is searched, never a legacy group that has member skills
+but no DOMAIN.md: such a group is exactly the case that made the
+oceanbase-optimize skills uninstallable (!578). A member that should be
+installed therefore needs either a DOMAIN.md in its parent or its own entry at
+a skills/ or layout root.
 
 Per-skill governance fields (type, domain, layer, visibility, parent,
 requires, platforms, package) come from the skill's own skill.yaml when
