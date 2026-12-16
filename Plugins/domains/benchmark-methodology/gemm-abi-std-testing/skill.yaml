@@ -1,0 +1,9 @@
+id: gemm-abi-std-testing
+type: tool
+visibility: public
+domain: benchmark-methodology
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - cases

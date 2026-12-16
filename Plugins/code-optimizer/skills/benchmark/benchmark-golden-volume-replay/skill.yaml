@@ -1,9 +1,0 @@
-id: benchmark-golden-volume-replay
-type: tool
-visibility: public
-domain: benchmark-methodology
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - cases

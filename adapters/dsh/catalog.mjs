@@ -112,7 +112,7 @@ async function* skillDirectories(directory, excludes, depth = 1) {
       continue;
     }
     // No SKILL.md: a group (DOMAIN.md, or a legacy one-level group), a skill's
-    // internal resource directory (benchmark/evals, libco/cases), or a broken
+    // internal resource directory (benchmark-methodology/evals, concurrency-runtime/cases), or a broken
     // skill. Recurse first and decide by what it produced.
     let produced = 0;
     if (depth < 4) {

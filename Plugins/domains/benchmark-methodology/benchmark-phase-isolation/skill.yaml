@@ -1,0 +1,10 @@
+id: benchmark-phase-isolation
+type: tool
+visibility: public
+domain: benchmark-methodology
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - cases
