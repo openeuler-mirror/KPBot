@@ -83,7 +83,7 @@ sudo python3 <skill_dir>/scripts/runtime_install.py apply --yes [--version X] [-
 python3 <skill_dir>/scripts/runtime_install.py verify [--prefix DIR] [--nexmark-home DIR] [--no-nexmark]
 ```
 
-调 flink-dist-check 与 nexmark-check。退出码 **0** 全部通过；**1** 有检查失败，或兄弟检查 skill 没装（一项都没查，报 `NOT VERIFIED` 并列出缺哪个——不是通过）；`--no-nexmark` 时 nexmark-check 记 `disabled`，不算缺。兄弟检查按 skill 名定位，不依赖目录层级：`ENV_PREPARE_ENV_FAMILY_DIR` 指定了目录就只认它（没装就是 `missing`）；否则依次找源码树的 `skills/bigdata/flink-velox-env/<检查 skill>/`、安装后平铺的 `<config>/skills/<检查 skill>/`。
+调 flink-dist-check 与 nexmark-check。退出码 **0** 全部通过；**1** 有检查失败，或兄弟检查 skill 没装（一项都没查，报 `NOT VERIFIED` 并列出缺哪个——不是通过）；`--no-nexmark` 时 nexmark-check 记 `disabled`，不算缺。兄弟检查按 skill 名定位，不依赖目录层级：`ENV_PREPARE_ENV_FAMILY_DIR` 指定了目录就只认它（没装就是 `missing`）；否则依次找源码树的 `Plugins/domains/bigdata-stream/<检查 skill>/`、安装后平铺的 `<config>/skills/<检查 skill>/`。
 
 ## 环境约定
 

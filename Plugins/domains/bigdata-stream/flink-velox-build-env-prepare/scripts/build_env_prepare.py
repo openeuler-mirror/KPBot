@@ -566,14 +566,12 @@ ENV_CHECKS = (('toolchain', 'flink-velox-toolchain-check', 'toolchain_check.py',
 def checker_path(skill, script):
     """Where a sibling check skill lives. An explicit family dir (ENV_PREPARE_ENV_FAMILY_DIR)
     is authoritative — nothing else is searched; otherwise the skill name is looked up in the
-    source tree (skills/bigdata/flink-velox-env/<check>/) and in the flat layout install.sh
+    source tree (Plugins/domains/bigdata-stream/<check>/) and in the flat layout install.sh
     produces (<config>/skills/<check>/)."""
     here = os.path.dirname(os.path.abspath(__file__))
     family = os.environ.get('ENV_PREPARE_ENV_FAMILY_DIR')
     cands = [os.path.join(family, skill, 'scripts', script)] if family else [
-        os.path.join(here, '..', '..', '..', 'flink-velox-env', skill, 'scripts', script),
-        os.path.join(here, '..', '..', skill, 'scripts', script),
-        os.path.join(here, '..', '..', 'flink-velox-env', skill, 'scripts', script)]
+        os.path.join(here, '..', '..', skill, 'scripts', script)]
     return next((os.path.realpath(c) for c in cands if os.path.isfile(c)), None)
 
 

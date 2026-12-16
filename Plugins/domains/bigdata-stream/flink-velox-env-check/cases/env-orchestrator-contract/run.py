@@ -63,7 +63,7 @@ ROOT = CASE_DIR.parents[1]  # skill root
 SCRIPT = ROOT / 'scripts' / 'env_check.py'
 RESULTS = CASE_DIR / 'results'
 SCRATCH = RESULTS / 'scratch'
-REAL_FAMILY = CASE_DIR.parents[2]  # the source-tree flink-velox-env/ directory
+REAL_FAMILY = CASE_DIR.parents[2]  # the domain directory (Plugins/domains/bigdata-stream), where the family lies flat
 
 KEY = 'flink_velox_env_check_result'
 
@@ -717,8 +717,8 @@ class OrchestratorCase(unittest.TestCase):
             m = re.search(r'^name:\s*(\S+)', text, re.M)
             self.assertTrue(m, skill)
             self.assertEqual(m.group(1), skill)
-        listed = sorted(p.name for p in REAL_FAMILY.iterdir() if p.is_dir())
-        self.assertEqual(listed, sorted(expected))
+        # the domain directory also holds every other bigdata-stream skill;
+        # only the presence of the expected members is part of the contract.
 
 
 if __name__ == '__main__':

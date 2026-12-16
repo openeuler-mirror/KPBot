@@ -56,7 +56,7 @@ ROOT = CASE_DIR.parents[1]  # skill root
 SCRIPT = ROOT / 'scripts' / 'setup.py'
 RESULTS = CASE_DIR / 'results'
 SCRATCH = RESULTS / 'scratch'
-BIGDATA = CASE_DIR.parents[2]  # the source-tree bigdata/ directory
+BIGDATA = CASE_DIR.parents[2]  # the domain directory (Plugins/domains/bigdata-stream), where the family lies flat
 
 KEY = 'flink_velox_setup_result'
 
@@ -281,13 +281,13 @@ RUN_SQL_STUB = textwrap.dedent('''\
     ''')
 
 INSTALL_SKILLS = (
-    ('flink-velox-build-env-prepare', 'flink-velox-install/flink-velox-build-env-prepare/scripts/build_env_prepare.py',
+    ('flink-velox-build-env-prepare', 'flink-velox-build-env-prepare/scripts/build_env_prepare.py',
      'build_env_prepare', 'build-env'),
-    ('flink-velox-runtime-install', 'flink-velox-install/flink-velox-runtime-install/scripts/runtime_install.py',
+    ('flink-velox-runtime-install', 'flink-velox-runtime-install/scripts/runtime_install.py',
      'runtime_install', 'runtime'),
-    ('flink-velox-stack-build', 'flink-velox-install/flink-velox-stack-build/scripts/stack_build.py',
+    ('flink-velox-stack-build', 'flink-velox-stack-build/scripts/stack_build.py',
      'stack_build', 'stack'),
-    ('flink-velox-cluster-switch', 'flink-velox-install/flink-velox-cluster-switch/scripts/cluster_switch.py',
+    ('flink-velox-cluster-switch', 'flink-velox-cluster-switch/scripts/cluster_switch.py',
      'cluster_switch', 'switch'),
 )
 
@@ -475,7 +475,7 @@ class SetupContractCase(unittest.TestCase):
         self.assertFalse(r['ready'])  # the native side cannot run on the GlutenFlink build
         self.assertEqual(len(r['steps']), 1)
         switch = r['steps'][0]
-        switch_path = self.stub_path('flink-velox-install/flink-velox-cluster-switch/scripts/cluster_switch.py')
+        switch_path = self.stub_path('flink-velox-cluster-switch/scripts/cluster_switch.py')
         self.assertEqual(switch['skill'], 'flink-velox-cluster-switch')
         self.assertEqual(switch['command'], 'python3 %s apply --yes --to native --json' % switch_path)
         self.assertEqual(switch['status'], 'planned')
@@ -742,7 +742,7 @@ class SetupContractCase(unittest.TestCase):
         # the hand-off preview carries both sides plus the diff, every command runnable
         run_sql = self.stub_path('flink-velox-e2e-verify/scripts/run-sql.sh')
         diff = self.stub_path('flink-velox-e2e-verify/scripts/changelog_diff.py')
-        switch = self.stub_path('flink-velox-install/flink-velox-cluster-switch/scripts/cluster_switch.py')
+        switch = self.stub_path('flink-velox-cluster-switch/scripts/cluster_switch.py')
         self.assertIn('bash %s native e2e/sql/NNN_intent.sql' % run_sql, r['next_step'])
         self.assertIn('bash %s gfv e2e/sql/NNN_intent.sql' % run_sql, r['next_step'])
         self.assertIn('python3 %s apply --yes --to gfv' % switch, r['next_step'])
@@ -1432,11 +1432,11 @@ class SetupContractCase(unittest.TestCase):
     def test_real_family_integrity(self):
         # reads the real source tree only — no stubs, nothing executed
         expected = {
-            'flink-velox-env/flink-velox-env-check/scripts/env_check.py',
-            'flink-velox-install/flink-velox-build-env-prepare/scripts/build_env_prepare.py',
-            'flink-velox-install/flink-velox-runtime-install/scripts/runtime_install.py',
-            'flink-velox-install/flink-velox-stack-build/scripts/stack_build.py',
-            'flink-velox-install/flink-velox-cluster-switch/scripts/cluster_switch.py',
+            'flink-velox-env-check/scripts/env_check.py',
+            'flink-velox-build-env-prepare/scripts/build_env_prepare.py',
+            'flink-velox-runtime-install/scripts/runtime_install.py',
+            'flink-velox-stack-build/scripts/stack_build.py',
+            'flink-velox-cluster-switch/scripts/cluster_switch.py',
             'flink-velox-performance-verify/scripts/performance_verify.py',
             'flink-velox-e2e-verify/scripts/run-sql.sh',
             'flink-velox-e2e-verify/scripts/changelog_diff.py',

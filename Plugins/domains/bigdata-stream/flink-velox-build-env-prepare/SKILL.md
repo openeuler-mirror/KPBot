@@ -78,7 +78,7 @@ sudo python3 <skill_dir>/scripts/build_env_prepare.py apply --yes [--repos-dir D
 python3 <skill_dir>/scripts/build_env_prepare.py verify [--repos-dir DIR]
 ```
 
-调 env 家族五个检查——其中 toolchain / build-tools / cpp-deps 已随 !268 在仓，jdk 与 source-repos 两项的 skill 随 !320 合入：**!320 合入前这两项检查在本仓还不存在**，verify 对它们报 `missing`（detail 注明 "delivered by !320 (pending merge)"）、整体 `NOT VERIFIED`。这是既定纪律：兄弟检查缺失不算验证通过——装上这两个 skill 或等 !320 合入后，verify 才是五个维度的完整复查。退出码 **0** 全部通过；**1** 有检查失败，或兄弟检查 skill 没装（一项都没查，报 `NOT VERIFIED` 并列出缺哪些——不是通过）。兄弟检查按 skill 名定位，不依赖目录层级：`ENV_PREPARE_ENV_FAMILY_DIR` 指定了目录就只认它（没装就是 `missing`）；否则依次找源码树的 `skills/bigdata/flink-velox-env/<检查 skill>/`、安装后平铺的 `<config>/skills/<检查 skill>/`。装完后把 `JAVA_HOME` 指到 JDK 17（`/usr/lib/jvm/java-17-*`）——本 skill 不改 shell 配置。
+调 env 家族五个检查——其中 toolchain / build-tools / cpp-deps 已随 !268 在仓，jdk 与 source-repos 两项的 skill 随 !320 合入：**!320 合入前这两项检查在本仓还不存在**，verify 对它们报 `missing`（detail 注明 "delivered by !320 (pending merge)"）、整体 `NOT VERIFIED`。这是既定纪律：兄弟检查缺失不算验证通过——装上这两个 skill 或等 !320 合入后，verify 才是五个维度的完整复查。退出码 **0** 全部通过；**1** 有检查失败，或兄弟检查 skill 没装（一项都没查，报 `NOT VERIFIED` 并列出缺哪些——不是通过）。兄弟检查按 skill 名定位，不依赖目录层级：`ENV_PREPARE_ENV_FAMILY_DIR` 指定了目录就只认它（没装就是 `missing`）；否则依次找源码树的 `Plugins/domains/bigdata-stream/<检查 skill>/`、安装后平铺的 `<config>/skills/<检查 skill>/`。装完后把 `JAVA_HOME` 指到 JDK 17（`/usr/lib/jvm/java-17-*`）——本 skill 不改 shell 配置。
 
 ## 环境约定
 
