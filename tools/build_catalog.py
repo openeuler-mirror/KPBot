@@ -185,8 +185,9 @@ def build():
     for plugin_root in plugin_manifests():
         pkg_name, platforms, excludes = read_plugin_json(plugin_root)
         skills_root = plugin_root / "skills"
-        if not skills_root.is_dir():
-            continue
+        # A package whose skills have all moved to the new layout no longer has a
+        # skills/ directory; the package itself still ships (plugin.json, platforms,
+        # excludes) and its skills declare package: <name>, so it stays registered.
         for skill_dir in walk_skills(skills_root):
             skills.append(entry_for(skill_dir, pkg_name, platforms))
         packages[pkg_name] = {
