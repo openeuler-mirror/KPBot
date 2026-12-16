@@ -1,0 +1,9 @@
+id: kitex-thrift-codec-selection
+type: tool
+visibility: public
+domain: microservice
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - evals

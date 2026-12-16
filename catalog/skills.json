@@ -2707,7 +2707,7 @@
     },
     {
       "id": "dpdk-optimization",
-      "source": "Plugins/code-optimizer/skills/dpdk-optimization/",
+      "source": "Plugins/domains/microservice/dpdk-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3782,7 +3782,7 @@
     },
     {
       "id": "go-cacheline-optimization",
-      "source": "Plugins/app-tuner/skills/microservice/go/go-cacheline-optimization/",
+      "source": "Plugins/domains/microservice/go-cacheline-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3799,7 +3799,7 @@
     },
     {
       "id": "go-gc-bottleneck-diagnosis",
-      "source": "Plugins/code-optimizer/skills/microservice/go-gc-bottleneck-diagnosis/",
+      "source": "Plugins/domains/microservice/go-gc-bottleneck-diagnosis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3817,7 +3817,7 @@
     },
     {
       "id": "go-pprof-analysis",
-      "source": "Plugins/code-optimizer/skills/microservice/go-pprof-analysis/",
+      "source": "Plugins/domains/microservice/go-pprof-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3835,7 +3835,7 @@
     },
     {
       "id": "go-protobuf-fixed-slice-bulk-copy",
-      "source": "Plugins/code-optimizer/skills/go-protobuf-fixed-slice-bulk-copy/",
+      "source": "Plugins/domains/microservice/go-protobuf-fixed-slice-bulk-copy/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3853,7 +3853,7 @@
     },
     {
       "id": "go-runtime-patch-build",
-      "source": "Plugins/app-tuner/skills/microservice/go/go-runtime-patch-build/",
+      "source": "Plugins/domains/microservice/go-runtime-patch-build/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3870,7 +3870,7 @@
     },
     {
       "id": "go-runtime-tuning",
-      "source": "Plugins/app-tuner/skills/microservice/go/go-runtime-tuning/",
+      "source": "Plugins/domains/microservice/go-runtime-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3887,7 +3887,7 @@
     },
     {
       "id": "go-syncpool-optimization",
-      "source": "Plugins/app-tuner/skills/microservice/go/go-syncpool-optimization/",
+      "source": "Plugins/domains/microservice/go-syncpool-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4177,7 +4177,7 @@
     },
     {
       "id": "kitex-allocation-hotspot-tuning",
-      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-allocation-hotspot-tuning/",
+      "source": "Plugins/domains/microservice/kitex-allocation-hotspot-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4194,7 +4194,7 @@
     },
     {
       "id": "kitex-hot-path-analysis",
-      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-hot-path-analysis/",
+      "source": "Plugins/domains/microservice/kitex-hot-path-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4211,7 +4211,7 @@
     },
     {
       "id": "kitex-profiling",
-      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-profiling/",
+      "source": "Plugins/domains/microservice/kitex-profiling/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4228,7 +4228,7 @@
     },
     {
       "id": "kitex-thrift-codec-selection",
-      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-thrift-codec-selection/",
+      "source": "Plugins/domains/microservice/kitex-thrift-codec-selection/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4245,7 +4245,7 @@
     },
     {
       "id": "kitex-transport-protocol-selection",
-      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-transport-protocol-selection/",
+      "source": "Plugins/domains/microservice/kitex-transport-protocol-selection/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4262,7 +4262,7 @@
     },
     {
       "id": "kitex-transport-tuning",
-      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-transport-tuning/",
+      "source": "Plugins/domains/microservice/kitex-transport-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4279,7 +4279,7 @@
     },
     {
       "id": "kitex-troubleshooting",
-      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-troubleshooting/",
+      "source": "Plugins/domains/microservice/kitex-troubleshooting/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4296,7 +4296,7 @@
     },
     {
       "id": "kitex-version-upgrade-audit",
-      "source": "Plugins/app-tuner/skills/microservice/kitex/kitex-version-upgrade-audit/",
+      "source": "Plugins/domains/microservice/kitex-version-upgrade-audit/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7795,7 +7795,7 @@
     },
     {
       "id": "nginx-baseline-setup",
-      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-baseline-setup/",
+      "source": "Plugins/domains/microservice/nginx-baseline-setup/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7812,7 +7812,7 @@
     },
     {
       "id": "nginx-bottleneck-analysis",
-      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-bottleneck-analysis/",
+      "source": "Plugins/domains/microservice/nginx-bottleneck-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7829,7 +7829,7 @@
     },
     {
       "id": "nginx-conf-tuning",
-      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-conf-tuning/",
+      "source": "Plugins/domains/microservice/nginx-conf-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7846,7 +7846,7 @@
     },
     {
       "id": "nginx-env-tuning",
-      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-env-tuning/",
+      "source": "Plugins/domains/microservice/nginx-env-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7863,7 +7863,7 @@
     },
     {
       "id": "nginx-kunpeng-tuning",
-      "source": "Plugins/app-tuner/skills/microservice/nginx/nginx-kunpeng-tuning/",
+      "source": "Plugins/domains/microservice/nginx-kunpeng-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9513,7 +9513,7 @@
     },
     {
       "id": "sonic-go-pool-optimization",
-      "source": "Plugins/app-tuner/skills/microservice/sonic-go/sonic-go-pool-optimization/",
+      "source": "Plugins/domains/microservice/sonic-go-pool-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",

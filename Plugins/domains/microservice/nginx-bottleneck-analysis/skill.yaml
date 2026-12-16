@@ -1,0 +1,11 @@
+id: nginx-bottleneck-analysis
+type: tool
+visibility: public
+domain: microservice
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

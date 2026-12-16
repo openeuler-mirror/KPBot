@@ -1,0 +1,10 @@
+id: kitex-transport-tuning
+type: tool
+visibility: public
+domain: microservice
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - evals

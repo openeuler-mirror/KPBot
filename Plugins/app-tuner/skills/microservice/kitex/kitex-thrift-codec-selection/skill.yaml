@@ -1,8 +1,0 @@
-id: kitex-thrift-codec-selection
-type: tool
-visibility: public
-domain: microservice
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - evals

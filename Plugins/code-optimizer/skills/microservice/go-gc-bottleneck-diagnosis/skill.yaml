@@ -1,9 +1,0 @@
-id: go-gc-bottleneck-diagnosis
-type: tool
-visibility: public
-domain: microservice
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - cases

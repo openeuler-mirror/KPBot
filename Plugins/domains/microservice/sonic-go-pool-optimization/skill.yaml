@@ -1,0 +1,9 @@
+id: sonic-go-pool-optimization
+type: tool
+visibility: public
+domain: microservice
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
