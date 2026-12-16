@@ -1,8 +1,0 @@
-id: kptools-vllm-offline-cann
-type: tool
-visibility: public
-domain: ai-runtime
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - scripts

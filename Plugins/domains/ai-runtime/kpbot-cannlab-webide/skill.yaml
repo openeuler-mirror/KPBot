@@ -1,0 +1,10 @@
+id: kpbot-cannlab-webide
+type: tool
+visibility: public
+domain: ai-runtime
+platforms: [codex]
+package: common
+resources:
+  - SKILL.md
+  - references
+  - agents

@@ -1,0 +1,11 @@
+id: kptools-train-mem-affinity
+type: tool
+visibility: public
+domain: ai-runtime
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

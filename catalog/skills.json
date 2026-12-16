@@ -56,7 +56,7 @@
     },
     {
       "id": "accelerator-optimization",
-      "source": "Plugins/app-tuner/skills/accelerator-optimization/",
+      "source": "Plugins/domains/ai-runtime/accelerator-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -75,7 +75,7 @@
     },
     {
       "id": "adapt-proxy-capture",
-      "source": "Plugins/app-tuner/skills/adapt-proxy-capture/",
+      "source": "Plugins/domains/ai-runtime/adapt-proxy-capture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -604,7 +604,7 @@
     },
     {
       "id": "analyze-environment",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/analyze-environment/",
+      "source": "Plugins/domains/ai-runtime/analyze-environment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -659,7 +659,7 @@
     },
     {
       "id": "analyze-request-distribution",
-      "source": "Plugins/app-tuner/skills/analyze-request-distribution/",
+      "source": "Plugins/domains/ai-runtime/analyze-request-distribution/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -678,7 +678,7 @@
     },
     {
       "id": "analyze-session-prompts",
-      "source": "Plugins/app-tuner/skills/analyze-session-prompts/",
+      "source": "Plugins/domains/ai-runtime/analyze-session-prompts/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -842,7 +842,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-admission",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-admission/",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-admission/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -859,7 +859,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-config",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-config/",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-config/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -876,7 +876,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-troubleshooting",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-troubleshooting/",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-troubleshooting/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -893,7 +893,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-verification",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-verification/",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-verification/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -910,7 +910,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-workflow",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/layerwise/ascend-pd-p2p-layerwise-workflow/",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-workflow/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -927,7 +927,7 @@
     },
     {
       "id": "ascend-vllm-src",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/ascend-vllm-src/",
+      "source": "Plugins/domains/ai-runtime/ascend-vllm-src/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1437,7 +1437,7 @@
     },
     {
       "id": "capture-prompts",
-      "source": "Plugins/app-tuner/skills/capture-prompts/",
+      "source": "Plugins/domains/ai-runtime/capture-prompts/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1734,7 +1734,7 @@
     },
     {
       "id": "collect-environment",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/collect-environment/",
+      "source": "Plugins/domains/ai-runtime/collect-environment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1753,7 +1753,7 @@
     },
     {
       "id": "compare-d-over-time",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/compare-d-over-time/",
+      "source": "Plugins/domains/ai-runtime/compare-d-over-time/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1772,7 +1772,7 @@
     },
     {
       "id": "compare-p-and-d",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/compare-p-and-d/",
+      "source": "Plugins/domains/ai-runtime/compare-p-and-d/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1791,7 +1791,7 @@
     },
     {
       "id": "compare-p-over-time",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/compare-p-over-time/",
+      "source": "Plugins/domains/ai-runtime/compare-p-over-time/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1847,7 +1847,7 @@
     },
     {
       "id": "correlate-vllm-logs",
-      "source": "Plugins/app-tuner/skills/correlate-vllm-logs/",
+      "source": "Plugins/domains/ai-runtime/correlate-vllm-logs/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3727,7 +3727,7 @@
     },
     {
       "id": "generate-replay-sessions",
-      "source": "Plugins/app-tuner/skills/generate-replay-sessions/",
+      "source": "Plugins/domains/ai-runtime/generate-replay-sessions/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4031,7 +4031,7 @@
     },
     {
       "id": "inspect-proxy-capture",
-      "source": "Plugins/app-tuner/skills/inspect-proxy-capture/",
+      "source": "Plugins/domains/ai-runtime/inspect-proxy-capture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4050,7 +4050,7 @@
     },
     {
       "id": "inspect-tokenizer-backend",
-      "source": "Plugins/app-tuner/skills/inspect-tokenizer-backend/",
+      "source": "Plugins/domains/ai-runtime/inspect-tokenizer-backend/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4313,7 +4313,7 @@
     },
     {
       "id": "kml-fft-tuning",
-      "source": "Plugins/app-tuner/skills/mathlib/kml-fft-tuning/",
+      "source": "Plugins/domains/ai-runtime/kml-fft-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4373,7 +4373,7 @@
     },
     {
       "id": "kpbot-cannlab-webide",
-      "source": "Plugins/common/skills/kpbot-cannlab-webide/",
+      "source": "Plugins/domains/ai-runtime/kpbot-cannlab-webide/",
       "package": "common",
       "platforms": [
         "codex"
@@ -4537,7 +4537,7 @@
     },
     {
       "id": "kpbot-ray-data-performance-analysis",
-      "source": "Plugins/app-tuner/skills/kpbot-ray-data-performance-analysis/",
+      "source": "Plugins/domains/ai-runtime/kpbot-ray-data-performance-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4554,7 +4554,7 @@
     },
     {
       "id": "kpbot-ray-imagenet-setup",
-      "source": "Plugins/app-tuner/skills/kpbot-ray-imagenet-setup/",
+      "source": "Plugins/domains/ai-runtime/kpbot-ray-imagenet-setup/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4655,7 +4655,7 @@
     },
     {
       "id": "kptools-ascend-pd-env",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/kptools-ascend-pd-env/",
+      "source": "Plugins/domains/ai-runtime/kptools-ascend-pd-env/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5250,7 +5250,7 @@
     },
     {
       "id": "kptools-cannlab-env",
-      "source": "Plugins/app-tuner/skills/kptools-cannlab-env/",
+      "source": "Plugins/domains/ai-runtime/kptools-cannlab-env/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5301,7 +5301,7 @@
     },
     {
       "id": "kptools-cpuoffload-analyzer",
-      "source": "Plugins/app-tuner/skills/kptools-cpuoffload-analyzer/",
+      "source": "Plugins/domains/ai-runtime/kptools-cpuoffload-analyzer/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5318,7 +5318,7 @@
     },
     {
       "id": "kptools-cpuoffload-collector",
-      "source": "Plugins/app-tuner/skills/kptools-cpuoffload-collector/",
+      "source": "Plugins/domains/ai-runtime/kptools-cpuoffload-collector/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5403,7 +5403,7 @@
     },
     {
       "id": "kptools-dplb-optimization",
-      "source": "Plugins/app-tuner/skills/kptools-dplb-optimization/",
+      "source": "Plugins/domains/ai-runtime/kptools-dplb-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5420,7 +5420,7 @@
     },
     {
       "id": "kptools-dplb-optimization-install",
-      "source": "Plugins/app-tuner/skills/kptools-dplb-optimization-install/",
+      "source": "Plugins/domains/ai-runtime/kptools-dplb-optimization-install/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5730,7 +5730,7 @@
     },
     {
       "id": "kptools-kperf-topdown-capture",
-      "source": "Plugins/app-tuner/skills/kptools-kperf-topdown-capture/",
+      "source": "Plugins/domains/ai-runtime/kptools-kperf-topdown-capture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5747,7 +5747,7 @@
     },
     {
       "id": "kptools-kvc-bench-matrix",
-      "source": "Plugins/app-tuner/skills/kptools-kvc-bench-matrix/",
+      "source": "Plugins/domains/ai-runtime/kptools-kvc-bench-matrix/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5764,7 +5764,7 @@
     },
     {
       "id": "kptools-kvc-concurrency-analyzer",
-      "source": "Plugins/app-tuner/skills/kptools-kvc-concurrency-analyzer/",
+      "source": "Plugins/domains/ai-runtime/kptools-kvc-concurrency-analyzer/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5781,7 +5781,7 @@
     },
     {
       "id": "kptools-kvc-crosscheck-analyzer",
-      "source": "Plugins/app-tuner/skills/kptools-kvc-crosscheck-analyzer/",
+      "source": "Plugins/domains/ai-runtime/kptools-kvc-crosscheck-analyzer/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5815,7 +5815,7 @@
     },
     {
       "id": "kptools-kvc-packet-size-analyzer",
-      "source": "Plugins/app-tuner/skills/kptools-kvc-packet-size-analyzer/",
+      "source": "Plugins/domains/ai-runtime/kptools-kvc-packet-size-analyzer/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5832,7 +5832,7 @@
     },
     {
       "id": "kptools-kvc-rate-profile-analyzer",
-      "source": "Plugins/app-tuner/skills/kptools-kvc-rate-profile-analyzer/",
+      "source": "Plugins/domains/ai-runtime/kptools-kvc-rate-profile-analyzer/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5849,7 +5849,7 @@
     },
     {
       "id": "kptools-kvc-report-builder",
-      "source": "Plugins/app-tuner/skills/kptools-kvc-report-builder/",
+      "source": "Plugins/domains/ai-runtime/kptools-kvc-report-builder/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5883,7 +5883,7 @@
     },
     {
       "id": "kptools-kvc-structure-analyzer",
-      "source": "Plugins/app-tuner/skills/kptools-kvc-structure-analyzer/",
+      "source": "Plugins/domains/ai-runtime/kptools-kvc-structure-analyzer/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5919,7 +5919,7 @@
     },
     {
       "id": "kptools-mooncake-instrumentation",
-      "source": "Plugins/app-tuner/skills/kptools-mooncake-instrumentation/",
+      "source": "Plugins/domains/ai-runtime/kptools-mooncake-instrumentation/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5936,7 +5936,7 @@
     },
     {
       "id": "kptools-mooncake-log-trace",
-      "source": "Plugins/app-tuner/skills/kptools-mooncake-log-trace/",
+      "source": "Plugins/domains/ai-runtime/kptools-mooncake-log-trace/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6125,7 +6125,7 @@
     },
     {
       "id": "kptools-prompt-capture",
-      "source": "Plugins/app-tuner/skills/kptools-prompt-capture/",
+      "source": "Plugins/domains/ai-runtime/kptools-prompt-capture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6159,7 +6159,7 @@
     },
     {
       "id": "kptools-pypto-deploy",
-      "source": "Plugins/app-tuner/skills/kptools-pypto-deploy/",
+      "source": "Plugins/domains/ai-runtime/kptools-pypto-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6176,7 +6176,7 @@
     },
     {
       "id": "kptools-pypto-monitor",
-      "source": "Plugins/app-tuner/skills/kptools-pypto-monitor/",
+      "source": "Plugins/domains/ai-runtime/kptools-pypto-monitor/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6193,7 +6193,7 @@
     },
     {
       "id": "kptools-pypto-monitor-viz",
-      "source": "Plugins/app-tuner/skills/kptools-pypto-monitor-viz/",
+      "source": "Plugins/domains/ai-runtime/kptools-pypto-monitor-viz/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6210,7 +6210,7 @@
     },
     {
       "id": "kptools-pypto-sim-deploy",
-      "source": "Plugins/app-tuner/skills/kptools-pypto-sim-deploy/",
+      "source": "Plugins/domains/ai-runtime/kptools-pypto-sim-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6244,7 +6244,7 @@
     },
     {
       "id": "kptools-ray-data-environment-check",
-      "source": "Plugins/app-tuner/skills/kptools-ray-data-environment-check/",
+      "source": "Plugins/domains/ai-runtime/kptools-ray-data-environment-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6278,7 +6278,7 @@
     },
     {
       "id": "kptools-ray-imagenet-environment-check",
-      "source": "Plugins/app-tuner/skills/kptools-ray-imagenet-environment-check/",
+      "source": "Plugins/domains/ai-runtime/kptools-ray-imagenet-environment-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6346,7 +6346,7 @@
     },
     {
       "id": "kptools-torchtitan-deploy",
-      "source": "Plugins/app-tuner/skills/kptools-torchtitan-deploy/",
+      "source": "Plugins/domains/ai-runtime/kptools-torchtitan-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6363,7 +6363,7 @@
     },
     {
       "id": "kptools-tpsplit-check",
-      "source": "Plugins/app-tuner/skills/kptools-tpsplit-check/",
+      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6380,7 +6380,7 @@
     },
     {
       "id": "kptools-tpsplit-log-analysis",
-      "source": "Plugins/app-tuner/skills/kptools-tpsplit-log-analysis/",
+      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-log-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6397,7 +6397,7 @@
     },
     {
       "id": "kptools-tpsplit-log-collector",
-      "source": "Plugins/app-tuner/skills/kptools-tpsplit-log-collector/",
+      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-log-collector/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6414,7 +6414,7 @@
     },
     {
       "id": "kptools-tpsplit-log-trace",
-      "source": "Plugins/app-tuner/skills/kptools-tpsplit-log-trace/",
+      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-log-trace/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6431,7 +6431,7 @@
     },
     {
       "id": "kptools-tpsplit-optimization",
-      "source": "Plugins/app-tuner/skills/kptools-tpsplit-optimization/",
+      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6448,7 +6448,7 @@
     },
     {
       "id": "kptools-tpsplit-optimization-verify",
-      "source": "Plugins/app-tuner/skills/kptools-tpsplit-optimization-verify/",
+      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-optimization-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6465,7 +6465,7 @@
     },
     {
       "id": "kptools-tpsplit-report",
-      "source": "Plugins/app-tuner/skills/kptools-tpsplit-report/",
+      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-report/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6482,7 +6482,7 @@
     },
     {
       "id": "kptools-train-mem-affinity",
-      "source": "Plugins/app-tuner/skills/kptools-train-mem-affinity/",
+      "source": "Plugins/domains/ai-runtime/kptools-train-mem-affinity/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6499,7 +6499,7 @@
     },
     {
       "id": "kptools-vllm-ascend-ttft-instrumentation",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-ascend-ttft-instrumentation/",
+      "source": "Plugins/domains/ai-runtime/kptools-vllm-ascend-ttft-instrumentation/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6533,7 +6533,7 @@
     },
     {
       "id": "kptools-vllm-offline-cann",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-offline-cann/",
+      "source": "Plugins/domains/ai-runtime/kptools-vllm-offline-cann/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6550,7 +6550,7 @@
     },
     {
       "id": "kptools-vllm-offline-env-src",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-offline-env-src/",
+      "source": "Plugins/domains/ai-runtime/kptools-vllm-offline-env-src/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6567,7 +6567,7 @@
     },
     {
       "id": "kptools-vllm-offline-pyvenv",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-offline-pyvenv/",
+      "source": "Plugins/domains/ai-runtime/kptools-vllm-offline-pyvenv/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6584,7 +6584,7 @@
     },
     {
       "id": "kptools-vllm-src-analysis",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-src-analysis/",
+      "source": "Plugins/domains/ai-runtime/kptools-vllm-src-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6635,7 +6635,7 @@
     },
     {
       "id": "kptools-vllm-ttft",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft/",
+      "source": "Plugins/domains/ai-runtime/kptools-vllm-ttft/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6669,7 +6669,7 @@
     },
     {
       "id": "kptools-vllm-ttft-instrumentation",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft-instrumentation/",
+      "source": "Plugins/domains/ai-runtime/kptools-vllm-ttft-instrumentation/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6703,7 +6703,7 @@
     },
     {
       "id": "kptools-vllm-ttft-workflow",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft-workflow/",
+      "source": "Plugins/domains/ai-runtime/kptools-vllm-ttft-workflow/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6733,7 +6733,7 @@
     },
     {
       "id": "kunpeng-llama-cpp-tuning",
-      "source": "Plugins/code-optimizer/skills/kunpeng-llama-cpp-tuning/",
+      "source": "Plugins/domains/ai-runtime/kunpeng-llama-cpp-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7486,7 +7486,7 @@
     },
     {
       "id": "model-precision-analysis",
-      "source": "Plugins/app-tuner/skills/model-precision-analysis/",
+      "source": "Plugins/domains/ai-runtime/model-precision-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8071,7 +8071,7 @@
     },
     {
       "id": "operator-cache-prepack",
-      "source": "Plugins/code-optimizer/skills/pytorch-inference/operator-cache-prepack/",
+      "source": "Plugins/domains/ai-runtime/operator-cache-prepack/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8089,7 +8089,7 @@
     },
     {
       "id": "operator-stage-profiling",
-      "source": "Plugins/code-optimizer/skills/pytorch-inference/operator-stage-profiling/",
+      "source": "Plugins/domains/ai-runtime/operator-stage-profiling/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8341,7 +8341,7 @@
     },
     {
       "id": "ort-build-test",
-      "source": "Plugins/code-optimizer/skills/onnxruntime-e2e-build-test/ort-build-test/",
+      "source": "Plugins/domains/ai-runtime/ort-build-test/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8359,7 +8359,7 @@
     },
     {
       "id": "ort-kdnn-attention-opt",
-      "source": "Plugins/code-optimizer/skills/ort-kdnn-attention-opt/",
+      "source": "Plugins/domains/ai-runtime/ort-kdnn-attention-opt/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8433,7 +8433,7 @@
     },
     {
       "id": "parallel-unique-pytorch",
-      "source": "Plugins/code-optimizer/skills/parallel-unique-pytorch/",
+      "source": "Plugins/domains/ai-runtime/parallel-unique-pytorch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8765,7 +8765,7 @@
     },
     {
       "id": "prepare-fastokens-candidate",
-      "source": "Plugins/app-tuner/skills/prepare-fastokens-candidate/",
+      "source": "Plugins/domains/ai-runtime/prepare-fastokens-candidate/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8820,7 +8820,7 @@
     },
     {
       "id": "pytorch-compile-analysis",
-      "source": "Plugins/code-optimizer/skills/pytorch-inference/pytorch-compile-analysis/",
+      "source": "Plugins/domains/ai-runtime/pytorch-compile-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8838,7 +8838,7 @@
     },
     {
       "id": "pytorch-kdnn-compile",
-      "source": "Plugins/code-optimizer/skills/pytorch-inference/pytorch-kdnn-compile/",
+      "source": "Plugins/domains/ai-runtime/pytorch-kdnn-compile/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8856,7 +8856,7 @@
     },
     {
       "id": "pytorch-kdnn-dispatch",
-      "source": "Plugins/code-optimizer/skills/pytorch-inference/pytorch-kdnn-dispatch/",
+      "source": "Plugins/domains/ai-runtime/pytorch-kdnn-dispatch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8874,7 +8874,7 @@
     },
     {
       "id": "pytorch-operator-accuracy",
-      "source": "Plugins/code-optimizer/skills/pytorch-inference/pytorch-operator-accuracy/",
+      "source": "Plugins/domains/ai-runtime/pytorch-operator-accuracy/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9494,7 +9494,7 @@
     },
     {
       "id": "snapshot-tokenizer-environment",
-      "source": "Plugins/app-tuner/skills/snapshot-tokenizer-environment/",
+      "source": "Plugins/domains/ai-runtime/snapshot-tokenizer-environment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9909,7 +9909,7 @@
     },
     {
       "id": "summarize-environment-findings",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/summarize-environment-findings/",
+      "source": "Plugins/domains/ai-runtime/summarize-environment-findings/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9965,7 +9965,7 @@
     },
     {
       "id": "tf-benchmark",
-      "source": "Plugins/code-optimizer/skills/tf-benchmark/",
+      "source": "Plugins/domains/ai-runtime/tf-benchmark/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9983,7 +9983,7 @@
     },
     {
       "id": "tf-env-verify",
-      "source": "Plugins/code-optimizer/skills/tf-env-verify/",
+      "source": "Plugins/domains/ai-runtime/tf-env-verify/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10001,7 +10001,7 @@
     },
     {
       "id": "tf-graph-optimize",
-      "source": "Plugins/code-optimizer/skills/tf-graph-optimize/",
+      "source": "Plugins/domains/ai-runtime/tf-graph-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10019,7 +10019,7 @@
     },
     {
       "id": "tf-inference-opt",
-      "source": "Plugins/code-optimizer/skills/tf-inference-opt/",
+      "source": "Plugins/domains/ai-runtime/tf-inference-opt/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10037,7 +10037,7 @@
     },
     {
       "id": "tf-inference-optimizer",
-      "source": "Plugins/code-optimizer/skills/tf-inference-optimizer/",
+      "source": "Plugins/domains/ai-runtime/tf-inference-optimizer/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10055,7 +10055,7 @@
     },
     {
       "id": "tf-kernel-optimize",
-      "source": "Plugins/code-optimizer/skills/tf-kernel-optimize/",
+      "source": "Plugins/domains/ai-runtime/tf-kernel-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10073,7 +10073,7 @@
     },
     {
       "id": "tf-profile-collector",
-      "source": "Plugins/code-optimizer/skills/tf-profile-collector/",
+      "source": "Plugins/domains/ai-runtime/tf-profile-collector/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10091,7 +10091,7 @@
     },
     {
       "id": "tf-result-verify",
-      "source": "Plugins/code-optimizer/skills/tf-result-verify/",
+      "source": "Plugins/domains/ai-runtime/tf-result-verify/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10234,7 +10234,7 @@
     },
     {
       "id": "validate-prompt-tokenization",
-      "source": "Plugins/app-tuner/skills/validate-prompt-tokenization/",
+      "source": "Plugins/domains/ai-runtime/validate-prompt-tokenization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10378,7 +10378,7 @@
     },
     {
       "id": "verify-tokenizer-replay",
-      "source": "Plugins/app-tuner/skills/verify-tokenizer-replay/",
+      "source": "Plugins/domains/ai-runtime/verify-tokenizer-replay/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10416,7 +10416,7 @@
     },
     {
       "id": "vllm-eplb-analysis",
-      "source": "Plugins/app-tuner/skills/vllm-eplb-analysis/",
+      "source": "Plugins/domains/ai-runtime/vllm-eplb-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10433,7 +10433,7 @@
     },
     {
       "id": "vllm-eplb-benefit-analysis",
-      "source": "Plugins/app-tuner/skills/vllm-eplb-benefit-analysis/",
+      "source": "Plugins/domains/ai-runtime/vllm-eplb-benefit-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10450,7 +10450,7 @@
     },
     {
       "id": "vllm-eplb-deploy-validate",
-      "source": "Plugins/app-tuner/skills/vllm-eplb-deploy-validate/",
+      "source": "Plugins/domains/ai-runtime/vllm-eplb-deploy-validate/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10467,7 +10467,7 @@
     },
     {
       "id": "vllm-eplb-optimization",
-      "source": "Plugins/app-tuner/skills/vllm-eplb-optimization/",
+      "source": "Plugins/domains/ai-runtime/vllm-eplb-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10484,7 +10484,7 @@
     },
     {
       "id": "vllm-eplb-parameter-analysis",
-      "source": "Plugins/app-tuner/skills/vllm-eplb-parameter-analysis/",
+      "source": "Plugins/domains/ai-runtime/vllm-eplb-parameter-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10501,7 +10501,7 @@
     },
     {
       "id": "vllm-fastokens-segment-cache-migration",
-      "source": "Plugins/app-tuner/skills/vllm-fastokens-segment-cache-migration/",
+      "source": "Plugins/domains/ai-runtime/vllm-fastokens-segment-cache-migration/",
       "package": "app-tuner",
       "platforms": [
         "claude",

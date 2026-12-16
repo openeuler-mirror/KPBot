@@ -1,8 +1,0 @@
-id: kptools-vllm-offline-pyvenv
-type: tool
-visibility: public
-domain: ai-runtime
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - scripts

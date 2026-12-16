@@ -107,7 +107,7 @@ check_agentenv_package() {
 check_pdenv_package() {
     local skills="$1"
     local tool="${2:-claude}"
-    local source="$ROOT/Plugins/app-tuner/skills/ascend_kunpeng/kptools-ascend-pd-env"
+    local source="$ROOT/Plugins/domains/ai-runtime/kptools-ascend-pd-env"
     local parent="$skills/kptools-ascend-pd-env"
     local source_skill name
     check "installs P/D environment entry at skill root" '[ -f "$parent/SKILL.md" ]'
