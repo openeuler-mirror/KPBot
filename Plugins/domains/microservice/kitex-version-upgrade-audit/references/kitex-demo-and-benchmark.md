@@ -13,7 +13,9 @@ tar -xzf "go$GO_VERSION.tar.gz" && rm "go$GO_VERSION.tar.gz"
 export GO_BIN="$PWD/go/bin"
 
 # 2) 加载环境：工具链按 GO_BIN / GOROOT / PATH 解析，不写死目录
-. Plugins/domains/microservice/docs/kitex/assets/env.sh
+# KPBOT 为 KPBot 仓库根目录；ASSETS 为 Kitex 专题共享 demo 的位置（源码树，未随包安装）
+KPBOT=/path/to/KPBot; ASSETS="$KPBOT/Plugins/domains/microservice/docs/kitex/assets"
+. "$ASSETS/env.sh"
 go version
 
 # 3) 安装工具并记录实际版本，固定到本轮基线
@@ -22,7 +24,7 @@ go install github.com/cloudwego/thriftgo@latest
 kitex --version; thriftgo --version
 ```
 
-`env.sh` 的解析顺序：`GO_BIN` → `GOROOT` → PATH 上已有的 `go`；三者都没有时直接报错，避免静默用错版本。也可以 `GOROOT=/path/to/go . Plugins/domains/microservice/docs/kitex/assets/env.sh`，或确保 `go` 在 PATH 上后直接 source。
+`env.sh` 的解析顺序：`GO_BIN` → `GOROOT` → PATH 上已有的 `go`；三者都没有时直接报错，避免静默用错版本。也可以 `GOROOT=/path/to/go . "$ASSETS/env.sh"`，或确保 `go` 在 PATH 上后直接 source。
 
 **工具链基线**：本专题 demo 的基线使用 Go 1.24.x（示例 1.24.6）；更高 patch（如 1.26.x）只做兼容性穿刺，不改变基线，也不与基线结果混在同一张对照表里。穿刺需记录：编译是否通过、运行告警（如动态编解码库声明的版本范围）、关键路径是否可用。
 
@@ -34,11 +36,11 @@ kitex --version; thriftgo --version
 
 ```bash
 cd ~/kitex-demo
-cp Plugins/domains/microservice/docs/kitex/assets/echo.thrift .
+cp "$ASSETS/echo.thrift" .
 kitex -module demo -service echo -thrift frugal_tag ./echo.thrift
-cp Plugins/domains/microservice/docs/kitex/assets/handler.go . && cp Plugins/domains/microservice/docs/kitex/assets/server_main.go main.go
-mkdir -p cmd/bench && cp Plugins/domains/microservice/docs/kitex/assets/bench_main.go cmd/bench/main.go
-cp Plugins/domains/microservice/docs/kitex/assets/run_one.sh . && chmod +x run_one.sh
+cp "$ASSETS/handler.go" . && cp "$ASSETS/server_main.go" main.go
+mkdir -p cmd/bench && cp "$ASSETS/bench_main.go" cmd/bench/main.go
+cp "$ASSETS/run_one.sh" . && chmod +x run_one.sh
 go mod tidy && go build -o bin/server . && go build -o bin/bench ./cmd/bench
 ```
 

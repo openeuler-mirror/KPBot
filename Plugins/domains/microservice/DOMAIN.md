@@ -56,8 +56,8 @@ Kitex、Nginx、Go / Sonic 等服务进程性能（领域范围见 [仓库结构
 | Skill / 专题 | 职责 |
 |---|---|
 | [`microservice-ab-testing`](../../tools/microservice-ab-testing/SKILL.md) | 跨语言微服务单变量 A/B 方法：固定负载、预热、指标、正确性、判定和回退 |
-| [`go/`](go/DOMAIN.md) | Go 语言/runtime 专题：`go-runtime-patch-build`、`go-syncpool-optimization` |
-| [`sonic-go/`](sonic-go/DOMAIN.md) | Sonic JSON 编解码组件专题：`sonic-go-pool-optimization` |
+| Go 语言/runtime 专题（见下文`子域：Go 专题`一节） | `go-runtime-patch-build`、`go-syncpool-optimization` |
+| Sonic JSON 编解码组件专题（见下文`子域：Sonic Go 组件专题`一节） | `sonic-go-pool-optimization` |
 | [`nginx-baseline-setup`](nginx-baseline-setup/SKILL.md) | Nginx 调优链入口（部署基线）：场景四要素判定、标准化部署检查、压测基线建立（httpress/wrk/ab）与调优循环纪律（单变量、逐层归因） |
 | [`nginx-bottleneck-analysis`](nginx-bottleneck-analysis/SKILL.md) | Nginx 瓶颈分析：7 类瓶颈判定树、SSL 握手排查优先级、perf 火焰图/PMU 证据采集、参数精调搜索空间，输出分级路由建议 |
 | [`nginx-env-tuning`](nginx-env-tuning/SKILL.md) | Nginx 优化·环境级：干扰服务（存档/恢复）、文件句柄、网卡多队列/RSS、IRQ 逐队列绑核、worker×IRQ 布局 |
@@ -71,8 +71,8 @@ Kitex、Nginx、Go / Sonic 等服务进程性能（领域范围见 [仓库结构
 ### 域内路由
 
 - 任意组件需要通用 A/B 验证 → `microservice-ab-testing`
-- Go 服务 `sync.Pool`/GC 颠簸 → `go/go-syncpool-optimization`；需要打补丁、重编译工具链/服务 → `go/go-runtime-patch-build`
-- Sonic JSON encode/decode 池与 buffer 复用 → `sonic-go/sonic-go-pool-optimization`
+- Go 服务 `sync.Pool`/GC 颠簸 → `go-syncpool-optimization`；需要打补丁、重编译工具链/服务 → `go-runtime-patch-build`
+- Sonic JSON encode/decode 池与 buffer 复用 → `sonic-go-pool-optimization`
 - 数据面转发路径要改代码 → `code-optimizer` 侧 `dpdk-optimization`
 - nginx 场景 → 先由本侧 `nginx-baseline-setup` 建立 L0 基线与循环纪律，再进入 `nginx-bottleneck-analysis` 与分级优化 skill
 - 转发/Web 服务只调配置与系统参数 → 本侧 nginx 调优链（`nginx-baseline-setup` → `nginx-bottleneck-analysis` → 环境级/配置级/加速级） / `kptools-dpdk-tuning`
@@ -118,7 +118,7 @@ CloudWeGo/Kitex 是 Go 微服务 RPC 框架。本专题只放 **Kitex 组件专�
 
 ### 共享资产
 
-- [`assets/`](assets/README.md)：最小 echo demo（IDL、回环 handler、server/bench 模板、一键运行器），供本专题各 skill 复用。
+- [`assets/`](docs/kitex/assets/README.md)：最小 echo demo（IDL、回环 handler、server/bench 模板、一键运行器），供本专题各 skill 复用。
 - [`references/kitex-demo-and-benchmark.md`](kitex-allocation-hotspot-tuning/references/kitex-demo-and-benchmark.md)：demo 搭建与 Kitex 专属测量注意事项。
 
 验证资产按需放置：`evals/eval_queries.json` 只覆盖近名易混对（transport / protocol / codec、allocation / runtime），其余 skill 以 SKILL.md 内的「命中验证与越界验证」作为验收，不强行补齐。
@@ -232,9 +232,32 @@ go-cacheline-optimization
 ### 域内路由
 
 - Sonic JSON 编解码池/热点 → `sonic-go-pool-optimization`
-- 通用 `sync.Pool` 参数 → `../go/go-syncpool-optimization/`
+- 通用 `sync.Pool` 参数 → `go-syncpool-optimization`（按技能名引用，安装后同级）
 - pprof 证据 → `code-optimizer` 侧 `microservice/go-pprof-analysis`
 - 通用 A/B 方法 → `microservice-ab-testing`
+
+### Review
+
+- owners: []（待指派，填写 GitCode 用户名）
+- 评审范围：`Plugins/domains/microservice/**`
+
+## 子域：微服务域（code-optimizer 侧，原 code-optimizer 侧 microservice/ 分组文档）
+
+
+线上服务进程的性能优化。本域按"改代码 / 改配置"分层：**改实现**的热路径优化属于本域；
+**改配置/改 OS 参数/换库**的应用调优属于 app-tuner 侧的同名域（另一个 PR 迁入）。
+
+### 成员
+
+| Skill | 职责 |
+|---|---|
+| [`go-pprof-analysis`](go-pprof-analysis/SKILL.md) | Go 服务 pprof 分析：CPU / heap / goroutine / block / mutex 五类 profile，goroutine 泄漏、`go tool trace`、服务侧瓶颈定位 |
+
+成员（原“后续迁入”清单，均已随本领域迁入）：
+
+- code-optimizer 侧：`go-gc-bottleneck-diagnosis`（Go GC 瓶颈诊断：gctrace + GOMEMLIMIT 证伪，堆峰值/next-GC goal/GOGC/STW 四判据，注入生效验证与透传坑）、`dpdk-optimization`（数据面转发热路径代码的五阶段优化）
+- app-tuner 侧：nginx 调优链（`nginx-baseline-setup` 部署基线 → `nginx-bottleneck-analysis` 瓶颈分析 → `nginx-env-tuning` 环境级 / `nginx-conf-tuning` 配置级 / `nginx-kunpeng-tuning` 加速级）、
+  `kptools-dpdk-tuning`（DPDK 应用诊断 + 顾问双模式）
 
 ### Review
 
