@@ -1,7 +1,7 @@
 # 用例：tier A —— io-optimization 预筛判定与采集脚本纯逻辑单测
 #
 # 拉取与测试方法（人类可读）：
-#   # 构建（构建上下文 = Plugins/app-tuner/，本机容器无法解析 openeuler 源时需 --network host）
+#   # 构建（构建上下文 = Plugins/，先 cd Plugins 再执行；本机容器无法解析 openeuler 源时需 --network host）
 #   docker build --network host \
 #     -f domains/os-system-tuning/io-optimization/cases/unit-prescreen-classify/Dockerfile \
 #     -t kpbot/app-tuner-unit-prescreen:1.0-openeuler24.03 .

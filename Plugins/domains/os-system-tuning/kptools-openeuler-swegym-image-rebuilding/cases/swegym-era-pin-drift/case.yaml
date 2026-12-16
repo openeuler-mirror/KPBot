@@ -1,6 +1,7 @@
 # 用例：agent 级端到端 —— 容器内用 opencode 修复一个"依赖漂移"的 SWE-Gym 任务环境
 #
 # 拉取与测试方法（人类可读）：
+#   # 构建（构建上下文 = Plugins/，先 cd Plugins 再执行；本机容器无法解析 openeuler 源时需 --network host）
 #   docker build --network host -f domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/Dockerfile \
 #       -t kpbot/app-tuner-agent-swegym-era-pin-drift:1.0-openeuler24.03 .
 #   # A/B 对照：同一任务分别在有 skill / 无 skill 下各跑一次

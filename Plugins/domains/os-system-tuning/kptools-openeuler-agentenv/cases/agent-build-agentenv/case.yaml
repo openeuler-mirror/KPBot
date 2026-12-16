@@ -1,6 +1,7 @@
 # 用例：agent 级端到端 —— 容器内用 opencode 调用 kptools-openeuler-agentenv 完成 AgentENV 构建环境准备与 release 编译
 #
 # 拉取与测试方法（人类可读）：
+#   # 构建（构建上下文 = Plugins/，先 cd Plugins 再执行；本机容器无法解析 openeuler 源时需 --network host）
 #   docker build --network host -f domains/os-system-tuning/kptools-openeuler-agentenv/cases/agent-build-agentenv/Dockerfile \
 #       -t kpbot/app-tuner-agent-agent-build-agentenv:1.0-openeuler24.03 .
 #   # A/B 对照：同一任务分别在有 skill / 无 skill 下各跑一次
