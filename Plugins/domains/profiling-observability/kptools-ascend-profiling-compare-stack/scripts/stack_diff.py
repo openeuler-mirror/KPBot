@@ -150,7 +150,7 @@ def locate_trace(path):
 
 
 def find_build_index(skills_dir=None):
-    """兼容 skills/<name>/ 与 skills/<domain>/<name>/ 两种布局。"""
+    """先看同领域的兄弟目录，再兼容 */<skill>/ 与 */*/<skill>/ 两种嵌套。"""
     root = Path(skills_dir) if skills_dir else SKILLS_DIR
     target = "kptools-ascend-profiling-analysis/scripts/build_index.py"
     direct = root / target

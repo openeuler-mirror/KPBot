@@ -123,7 +123,7 @@ def _subtract(ivs, other):
 
 
 def _skill_script(skill_name, rel_path):
-    """按 skill 名找脚本，兼容 skills/<name>/ 与 skills/<domain>/<name>/ 两种布局。"""
+    """按 skill 名找脚本：先看同领域的兄弟目录 <skill_dir>/<rel_path>，再按 */<skill>/ 与 */*/<skill>/ 两种嵌套查找。"""
     direct = SKILLS_DIR / skill_name / rel_path
     if direct.exists():
         return direct

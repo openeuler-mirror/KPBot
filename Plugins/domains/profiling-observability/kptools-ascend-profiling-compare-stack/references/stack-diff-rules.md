@@ -20,8 +20,8 @@
 
 ```
 ../kptools-ascend-profiling-analysis/scripts/build_index.py
-skills/*/kptools-ascend-profiling-analysis/scripts/build_index.py
-skills/*/*/kptools-ascend-profiling-analysis/scripts/build_index.py
+*/kptools-ascend-profiling-analysis/scripts/build_index.py
+*/*/kptools-ascend-profiling-analysis/scripts/build_index.py
 ```
 
 ## 2. 建树
