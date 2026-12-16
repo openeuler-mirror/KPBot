@@ -41,7 +41,7 @@
 > 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
 > [sra](Plugins/domains/bigdata-stream/DOMAIN.md) · [vectordb](Plugins/domains/vectordb-ann/DOMAIN.md) · [libco](Plugins/domains/concurrency-runtime/DOMAIN.md) ·
 > [agentic-infra](Plugins/code-optimizer/skills/agentic-infra/DOMAIN.md) · [microservice](Plugins/domains/microservice/DOMAIN.md) ·
-> [storage](Plugins/code-optimizer/skills/storage/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
+> [database-storage](Plugins/domains/database-storage/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
 
 ## 🧩 插件列表
 

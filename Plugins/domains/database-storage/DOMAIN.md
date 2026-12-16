@@ -682,7 +682,7 @@ architecture（理解进程/缓冲区/锁模型）
 
 ### 候选成员方向（未立项，等素材）
 
-- `storage-io-stack-tuning`：块层 → NVMe 多队列/中断亲和 → 挂载参数 → 页缓存/回写 → `io_uring` 批量提交，配 `fio` 基线口径。
+- `storage-io-stack-tuning`（规划中的 skill，尚未提交）：块层 → NVMe 多队列/中断亲和 → 挂载参数 → 页缓存/回写 → `io_uring` 批量提交，配 `fio` 基线口径。
 - `feature-store-tiering`：从 `sra-dag-tuning` 的 1.20/6.2 抽出特征库内存/SSD 分层的独立使能流程。
 
 两条都需要真实压测记录（设备型号、`fio` 原始输出、业务侧收益）才能写成 skill；只有方法论骨架的不建。
