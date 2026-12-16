@@ -41,6 +41,12 @@ def find_plugin_root(start):
 
 
 PLUGIN_ROOT = find_plugin_root(SKILL_DIR)
+# The skill lives either under a package's skills/ tree (installed or legacy
+# layout) or flat in Plugins/domains/vectordb-ann/ (the domain layout). In the
+# latter case the domain directory is where the sibling skills are, and the
+# repository root is found by the catalog.
+SKILLS_ROOT = PLUGIN_ROOT / "skills" if (PLUGIN_ROOT / "skills").is_dir() else SKILL_DIR.parent
+REPO_ROOT = next((c for c in [SKILL_DIR, *SKILL_DIR.parents] if (c / "catalog" / "skills.json").is_file()), None)
 
 TRIGGER_WORDS = ["OpenViking", "SVE", "space_l2", "space_ip", "space_int8"]
 
@@ -82,9 +88,11 @@ SENSITIVE = [
     (re.compile(r"[Cc]:\\Users\\[a-z][a-z0-9_.-]+\\"), "personal home path"),
 ]
 
+# (path under the package root, path under the repository root in the domain
+# layout, label)
 ROUTING_FILES = [
-    ("skills/vectordb/DOMAIN.md", "vectordb domain registry"),
-    ("skills/vector-search-optimize/SKILL.md", "vector-search engine routing"),
+    ("skills/vectordb/DOMAIN.md", "Plugins/domains/vectordb-ann/DOMAIN.md", "vectordb-ann domain registry"),
+    ("skills/vector-search-optimize/SKILL.md", "Plugins/domains/vectordb-ann/vector-search-optimize/SKILL.md", "vector-search engine routing"),
 ]
 
 failures = []
@@ -152,8 +160,12 @@ def resolve_script(rel):
     if (PLUGIN_ROOT / rel).is_file():
         return True
     parts = rel.split("/")
-    # Standalone skill install: the referenced skill is not present alongside.
-    if len(parts) > 2 and parts[0] == "skills" and not (PLUGIN_ROOT / "skills" / parts[1]).is_dir():
+    if len(parts) > 2 and parts[0] == "skills":
+        # skills/<skill>/... names a sibling skill; look for it where the
+        # siblings are in this layout.
+        if (SKILLS_ROOT / parts[1]).is_dir():
+            return (SKILLS_ROOT / Path(*parts[1:])).is_file()
+        # Standalone skill install: the referenced skill is not present alongside.
         script_refs_skipped.append(rel)
         return True
     return False
@@ -179,11 +191,17 @@ if script_refs_checked == 0:
     fail("no script reference found in docs; expected the arm_query.py evidence command")
 
 # ---- 5. scenario routing ----
-for rel, label in ROUTING_FILES:
-    entry = PLUGIN_ROOT / rel
+for legacy_rel, domain_rel, label in ROUTING_FILES:
+    entry = PLUGIN_ROOT / legacy_rel
+    if not entry.is_file() and REPO_ROOT is not None:
+        entry = REPO_ROOT / domain_rel
     if not entry.is_file():
+        # In the source tree the routing files must exist; only a standalone
+        # install may lack them.
+        if REPO_ROOT is not None:
+            fail("routing file missing: %s (%s)" % (domain_rel, label))
         continue
-    routing_checked.append(rel)
+    routing_checked.append(entry.relative_to(REPO_ROOT).as_posix() if REPO_ROOT else str(entry))
     if SKILL_DIR.name not in read_text(entry):
         routing_missing.append("%s (%s)" % (rel, label))
 if routing_missing:

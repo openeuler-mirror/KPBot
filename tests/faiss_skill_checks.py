@@ -4,8 +4,11 @@ import re
 import unittest
 from pathlib import Path
 
-SKILLS = Path(__file__).resolve().parents[1] / "Plugins/code-optimizer/skills"
-FAISS = SKILLS / "vectordb/faiss"
+# The Faiss skills moved from the vectordb/faiss group to the vectordb-ann domain
+# directory, where they lie flat next to the other skills of that domain; the
+# Faiss sub-domain's text is a section of the domain document.
+FAISS = Path(__file__).resolve().parents[1] / "Plugins/domains/vectordb-ann"
+SKILLS = FAISS
 DOMAIN = FAISS / "DOMAIN.md"
 
 REQUIRED_SECTIONS = ("## 输入", "## 执行步骤", "## 输出", "## 约束")
@@ -37,28 +40,45 @@ def domain_text():
     return DOMAIN.read_text(encoding="utf-8")
 
 
-def domain_section(title):
+def faiss_text():
+    """The Faiss sub-domain's part of the domain document.
+
+    The registry the checks below are about is the Faiss sub-domain's: its member
+    table and its pending list. The domain-level member table at the top lists
+    every skill of the domain, pending ones included, and must not be read as
+    Faiss registrations.
+    """
     text = domain_text()
-    marker = f"## {title}"
-    start = text.find(marker)
+    start = text.find("## 子域：Faiss 性能优化")
     if start == -1:
-        raise AssertionError(f"DOMAIN.md missing section: {marker}")
-    start += len(marker)
-    end = text.find("\n## ", start)
-    return text[start : end if end != -1 else len(text)]
+        raise AssertionError("DOMAIN.md missing the Faiss sub-domain section")
+    return text[start:]
+
+
+def domain_section(title):
+    # The sub-domain's sections sit one level down in the domain document, so
+    # match the heading at any level and stop at the next heading of that level or above.
+    text = faiss_text()
+    match = re.search(rf"^(#{{2,4}}) {re.escape(title)}\s*$", text, re.MULTILINE)
+    if not match:
+        raise AssertionError(f"DOMAIN.md missing section: {title}")
+    start = match.end()
+    following = re.search(rf"^#{{1,{len(match.group(1))}}} ", text[start:], re.MULTILINE)
+    end = start + following.start() if following else len(text)
+    return text[start:end]
 
 
 def domain_members():
-    return set(re.findall(r"\| \[`(faiss-[a-z0-9-]+)`\]\(", domain_text()))
+    return set(re.findall(r"\| \[`(faiss-[a-z0-9-]+)`\]\(", faiss_text()))
 
 
 def domain_pending_skills():
-    text = domain_text()
-    marker = "### 待并入"
+    text = faiss_text()
+    marker = "#### 待并入"
     if marker not in text:
         return set()
     section = text.split(marker, 1)[1]
-    end = section.find("\n## ")
+    end = section.find("\n###")
     if end != -1:
         section = section[:end]
     return set(SKILL_REF_RE.findall(section))

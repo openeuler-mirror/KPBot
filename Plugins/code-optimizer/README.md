@@ -94,7 +94,7 @@ claude plugins install --plugin-dir /path/to/KPBot/Plugins/code-optimizer
 | 领域 | 目录 | 范围 | 当前成员 |
 |---|---|---|---|
 | 搜推（SRA） | [`skills/sra/`](skills/sra/DOMAIN.md) | 搜推 DAG 全栈优化方法总表 | `sra-dag-tuning` |
-| 向量数据库 / 检索 | [`skills/vectordb/`](skills/vectordb/DOMAIN.md) | ANN 索引与向量库（Faiss 子域已并入，DiskANN 陆续并入） | `vsag-rabitq-optimization`、`faiss/`（子域） |
+| 向量数据库 / 检索 | [`domains/vectordb-ann/`](../domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking，技能平铺） | 37 个技能，成员表见该领域文档 |
 | Agentic Infra | [`skills/agentic-infra/`](skills/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径 | `cubesandbox-create-optimize` |
 | 微服务 | [`skills/microservice/`](skills/microservice/DOMAIN.md) | 服务进程性能（改实现侧；配置调优在 app-tuner 同名域） | `go-pprof-analysis` |
 | 存储 | [`skills/storage/`](skills/storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储（占位，0 成员） | — |
@@ -168,7 +168,7 @@ Faiss 专项由 [`faiss-optimize`](../domains/vectordb-ann/faiss-optimize/SKILL.
 
 安装沿用现有 `install.sh`，同时注册五个 Faiss 角色。运行产物保存在独立目录；算法、版本、数据和资源限制由当前任务决定。
 
-Faiss 技能族收在 [`skills/vectordb/faiss/`](skills/vectordb/faiss/DOMAIN.md) 子域下；完整成员清单与路由见该子域的 `DOMAIN.md`，此处不逐项重复。
+Faiss 技能族收在 [`vectordb-ann`](../domains/vectordb-ann/DOMAIN.md) 域下（“子域：Faiss 性能优化”一节）；完整成员清单与路由见该 `DOMAIN.md`，此处不逐项重复。
 
 #### DiskANN
 

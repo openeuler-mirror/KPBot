@@ -15,7 +15,7 @@
 
 **场景收益**（原仓库首页场景表条目）：优化召回、粗排、精排和重排中的关键路径并行、批量打分、Top-K、特征缓存与锁竞争；可结合 **app-tuner** 完成绑核、系统配置和性能库调优。
 
-向量检索层已独立成 [`skills/vectordb/`](../vectordb/DOMAIN.md)（Faiss / DiskANN / VSAG / 通用 CP0–CP7 归该域），
+向量检索层已独立成 [`Plugins/domains/vectordb-ann/`](../../../domains/vectordb-ann/DOMAIN.md)（Faiss / DiskANN / Milvus / VSAG / pgvector / OpenViking 与通用 CP0–CP7 归该域），
 本域只保留业务链路层；embedding 侧 skill（`parallel-unique-pytorch`、`kunpeng-llama-cpp-tuning`）待迁入。
 
 ## 成员登记纪律

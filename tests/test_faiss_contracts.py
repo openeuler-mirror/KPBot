@@ -13,8 +13,8 @@ try:
 except ImportError:
     jsonschema = None
 
-SKILLS = Path(__file__).resolve().parents[1] / "Plugins/code-optimizer/skills"
-WORKFLOW = SKILLS / "vectordb/faiss/faiss-optimize/workflows"
+SKILLS = Path(__file__).resolve().parents[1] / "Plugins/domains/vectordb-ann"
+WORKFLOW = SKILLS / "faiss-optimize/workflows"
 
 
 def state_fixture():
