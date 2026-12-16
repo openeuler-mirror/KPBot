@@ -4,7 +4,7 @@ profiling 采集与分析、eBPF、环境信息收集、topdown（领域范围�
 
 ## 成员
 
-| Skill | 职责 | 所属包 | 取自技能 frontmatter 的 description 首句 |
+| Skill | 所属包 | 取自技能 frontmatter 的 description 首句 |
 |---|---|---|---|
 | [`agent-memory-topdown-analysis`](agent-memory-topdown-analysis/SKILL.md) | code-optimizer | 对记忆框架客户端做 top-down 微架构分析（L1/L2/L3），判断瓶颈在 Retiring / Core / Memory / Frontend 哪一侧，并据此决定继续做算法优化还是转向载荷与解码 |
 | [`kptools-ascend-profiling`](kptools-ascend-profiling/SKILL.md) | app-tuner | 采集 NPU 算子级与服务框架级性能数据：算子执行时间、kernel 数据、HCCL 通信 分析、CPU-NPU 异构 trace、训练迭代分解、请求生命周期/KVCache/Batch 调度 |
