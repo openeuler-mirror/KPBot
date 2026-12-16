@@ -153,13 +153,13 @@ kitex-troubleshooting
 ### Review
 
 - owners: []（待指派，填写 GitCode 用户名）
-- 评审范围：`Plugins/app-tuner/skills/microservice/kitex/**`
+- 评审范围：`Plugins/domains/microservice/**`
 
 ## 子域：Nginx 调优链（原 nginx/ 分组文档）
 
 
 本子域承载 nginx 调优链。`install.sh` 只在含 `DOMAIN.md` 的目录递归安装；本文件使
-`skills/microservice/nginx/<skill>/` 下的 skill 对 claude / opencode 两条安装链可见。
+`Plugins/domains/microservice/<skill>/` 下的 skill 对 claude / opencode 两条安装链可见。
 成员按系列 PR 合入；未合入成员的登记行为规划信息，目录在对应 PR 合入后出现。
 
 ### 成员
@@ -216,7 +216,7 @@ go-cacheline-optimization
 ### Review
 
 - owners: []（待指派，填写 GitCode 用户名）
-- 评审范围：`Plugins/app-tuner/skills/microservice/go/**`
+- 评审范围：`Plugins/domains/microservice/**`
 
 ## 子域：Sonic Go 组件专题（原 sonic-go/ 分组文档）
 
@@ -239,4 +239,4 @@ go-cacheline-optimization
 ### Review
 
 - owners: []（待指派，填写 GitCode 用户名）
-- 评审范围：`Plugins/app-tuner/skills/microservice/sonic-go/**`
+- 评审范围：`Plugins/domains/microservice/**`
