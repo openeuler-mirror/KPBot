@@ -10,7 +10,7 @@ app-tuner 围绕 1 个主编排 skill（`kpbot-app-tuner`）组织，外加分�
 
 - **主编排**: `skills/kpbot-app-tuner/` — 环境采集 → 瓶颈识别 → 动态路由 → 迭代验证 → 报告输出
 - **分析型子 skill**（subskills）: BIOS/OS/网络/CPU 亲和性/编译/性能库/应用配置/加速卡/硬件升级/瓶颈预筛/数据库专项等，路由表见主 skill 的 `SKILL.md`
-- **AgentENV 专项技能包**: `skills/kptools-agentenv-tuning/` — 独立入口及按需安装的专项 skill
+- **AgentENV 专项技能包**: `Plugins/domains/agentic-infra/kptools-agentenv-tuning/` — 独立入口及按需安装的专项 skill
 - **验证类 skill**: `skills/model-precision-analysis/` — 模型优化后的精度回归验证
 
 ## 安装

@@ -1,9 +1,0 @@
-id: benchmark-vitabench-protocol
-type: tool
-visibility: public
-domain: agentic-infra
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - cases

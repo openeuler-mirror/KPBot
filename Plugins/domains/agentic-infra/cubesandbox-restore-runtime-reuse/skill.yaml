@@ -1,0 +1,10 @@
+id: cubesandbox-restore-runtime-reuse
+type: tool
+visibility: public
+domain: agentic-infra
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - cases

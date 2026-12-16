@@ -95,7 +95,7 @@ claude plugins install --plugin-dir /path/to/KPBot/Plugins/code-optimizer
 |---|---|---|---|
 | 搜推（SRA） | [`skills/sra/`](skills/sra/DOMAIN.md) | 搜推 DAG 全栈优化方法总表 | `sra-dag-tuning` |
 | 向量数据库 / 检索 | [`domains/vectordb-ann/`](../domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking，技能平铺） | 37 个技能，成员表见该领域文档 |
-| Agentic Infra | [`skills/agentic-infra/`](skills/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径 | `cubesandbox-create-optimize` |
+| Agentic Infra | [`domains/agentic-infra/`](../domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径 | `cubesandbox-create-optimize` |
 | 微服务 | [`skills/microservice/`](skills/microservice/DOMAIN.md) | 服务进程性能（改实现侧；配置调优在 app-tuner 同名域） | `go-pprof-analysis` |
 | 存储 | [`skills/storage/`](skills/storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储（占位，0 成员） | — |
 
@@ -116,10 +116,10 @@ claude plugins install --plugin-dir /path/to/KPBot/Plugins/code-optimizer
 ### 优化类 (Optimization)
 | 技能 | 描述 |
 |------|------|
-| [cubesandbox-agent-preconnect](skills/cubesandbox-agent-preconnect/SKILL.md) | CubeSandbox Guest 预连接与连接/runtime 复用；自带实施、回退、验证协议和工具，不依赖其他 skill |
+| [cubesandbox-agent-preconnect](../domains/agentic-infra/cubesandbox-agent-preconnect/SKILL.md) | CubeSandbox Guest 预连接与连接/runtime 复用；自带实施、回退、验证协议和工具，不依赖其他 skill |
 | `apply-optimization` | 应用优化方案 |
 | `apply-generic-optimization` | 通用优化应用 |
-| [cubesandbox-master-create-path](skills/cubesandbox-master-create-path/SKILL.md) | 模板解析 TTL 缓存、同键查询合并与 best-effort spec 异步落库，附一致性、构建部署和独立复现工具；不依赖其他 skill |
+| [cubesandbox-master-create-path](../domains/agentic-infra/cubesandbox-master-create-path/SKILL.md) | 模板解析 TTL 缓存、同键查询合并与 best-effort spec 异步落库，附一致性、构建部署和独立复现工具；不依赖其他 skill |
 | `apply-vectorization` | 向量化优化（NEON/SVE） |
 | `asm-optimization` | 汇编级优化 |
 | `branch-elimination` | 分支消除 |
@@ -127,7 +127,7 @@ claude plugins install --plugin-dir /path/to/KPBot/Plugins/code-optimizer
 | `operation-fusion` | 操作融合 |
 | `prefetch-optimization` | 预取优化 |
 | `memory-access-optimization` | 访存优化 |
-| [cubesandbox-rootfs-shadow-pool](skills/cubesandbox-rootfs-shadow-pool/SKILL.md) | rootfs 后台预派生、rename 领养与目录合并持久化，附混合构建、生命周期、容量和独立复现工具；不依赖其他 skill |
+| [cubesandbox-rootfs-shadow-pool](../domains/agentic-infra/cubesandbox-rootfs-shadow-pool/SKILL.md) | rootfs 后台预派生、rename 领养与目录合并持久化，附混合构建、生命周期、容量和独立复现工具；不依赖其他 skill |
 | `scalar-vector-hybrid` | 标量-向量混合优化 |
 | `source-transform-autovec` | 源码变换辅助自动向量化 |
 | `precision-transform` | 精度变换优化 |
@@ -234,7 +234,7 @@ pgvector 专项由 [`pgvector-optimize`](../domains/vectordb-ann/pgvector-optimi
 
 ### Pipeline 类 (Workflow)
 
-> `cubesandbox-create-optimize` 已归入 [Agentic Infra 域](skills/agentic-infra/DOMAIN.md)，成员与职责见该域 `DOMAIN.md`。
+> `cubesandbox-create-optimize` 已归入 [Agentic Infra 域](../domains/agentic-infra/DOMAIN.md)，成员与职责见该域 `DOMAIN.md`。
 | 技能 | 描述 |
 |------|------|
 | `kpbot-code-optimizer` | 优化 Pipeline 编排 |

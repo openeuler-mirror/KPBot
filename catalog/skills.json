@@ -112,7 +112,7 @@
     },
     {
       "id": "agent-benchmark",
-      "source": "Plugins/app-tuner/skills/agentic-infra/agent-benchmark/",
+      "source": "Plugins/domains/agentic-infra/agent-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -383,7 +383,7 @@
     },
     {
       "id": "agentenv-chrome-trace",
-      "source": "Plugins/app-tuner/skills/agentic-infra/agentenv-chrome-trace/",
+      "source": "Plugins/domains/agentic-infra/agentenv-chrome-trace/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -402,7 +402,7 @@
     },
     {
       "id": "agentenv-cluster-tlbi",
-      "source": "Plugins/app-tuner/skills/agentic-infra/agentenv-cluster-tlbi/",
+      "source": "Plugins/domains/agentic-infra/agentenv-cluster-tlbi/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -421,7 +421,7 @@
     },
     {
       "id": "agentenv-dtlbi-pr30652",
-      "source": "Plugins/app-tuner/skills/agentic-infra/agentenv-dtlbi-pr30652/",
+      "source": "Plugins/domains/agentic-infra/agentenv-dtlbi-pr30652/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -438,7 +438,7 @@
     },
     {
       "id": "agentenv-kernel-hz",
-      "source": "Plugins/app-tuner/skills/agentic-infra/agentenv-kernel-hz/",
+      "source": "Plugins/domains/agentic-infra/agentenv-kernel-hz/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -457,7 +457,7 @@
     },
     {
       "id": "agentenv-pvspinlock",
-      "source": "Plugins/app-tuner/skills/agentic-infra/agentenv-pvspinlock/",
+      "source": "Plugins/domains/agentic-infra/agentenv-pvspinlock/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -476,7 +476,7 @@
     },
     {
       "id": "agentenv-snapshot-create-optimize",
-      "source": "Plugins/app-tuner/skills/agentic-infra/agentenv-snapshot-create-optimize/",
+      "source": "Plugins/domains/agentic-infra/agentenv-snapshot-create-optimize/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -495,7 +495,7 @@
     },
     {
       "id": "agentenv-snapshot-fs",
-      "source": "Plugins/app-tuner/skills/agentic-infra/agentenv-snapshot-fs/",
+      "source": "Plugins/domains/agentic-infra/agentenv-snapshot-fs/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -982,7 +982,7 @@
     },
     {
       "id": "benchmark-codeclash-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-codeclash-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-codeclash-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1016,7 +1016,7 @@
     },
     {
       "id": "benchmark-gaia-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-gaia-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-gaia-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1033,7 +1033,7 @@
     },
     {
       "id": "benchmark-genartist-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-genartist-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-genartist-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1086,7 +1086,7 @@
     },
     {
       "id": "benchmark-paperqa-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-paperqa-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-paperqa-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1121,7 +1121,7 @@
     },
     {
       "id": "benchmark-pinchbench-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-pinchbench-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-pinchbench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1174,7 +1174,7 @@
     },
     {
       "id": "benchmark-swebench-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-swebench-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-swebench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1191,7 +1191,7 @@
     },
     {
       "id": "benchmark-terminalbench-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-terminalbench-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-terminalbench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1208,7 +1208,7 @@
     },
     {
       "id": "benchmark-toolbench-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-toolbench-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-toolbench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1225,7 +1225,7 @@
     },
     {
       "id": "benchmark-univa-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-univa-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-univa-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1260,7 +1260,7 @@
     },
     {
       "id": "benchmark-vitabench-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-vitabench-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-vitabench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1294,7 +1294,7 @@
     },
     {
       "id": "benchmark-webarena-protocol",
-      "source": "Plugins/app-tuner/skills/agentic-infra/benchmark-webarena-protocol/",
+      "source": "Plugins/domains/agentic-infra/benchmark-webarena-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1975,7 +1975,7 @@
     },
     {
       "id": "cubesandbox-agent-preconnect",
-      "source": "Plugins/code-optimizer/skills/cubesandbox-agent-preconnect/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-agent-preconnect/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1993,7 +1993,7 @@
     },
     {
       "id": "cubesandbox-async-spec-write",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-async-spec-write/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-async-spec-write/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2011,7 +2011,7 @@
     },
     {
       "id": "cubesandbox-bench-preflight",
-      "source": "Plugins/app-tuner/skills/cubesandbox-bench-preflight/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-bench-preflight/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2030,7 +2030,7 @@
     },
     {
       "id": "cubesandbox-bench-prepare",
-      "source": "Plugins/app-tuner/skills/cubesandbox-bench-prepare/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-bench-prepare/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2049,7 +2049,7 @@
     },
     {
       "id": "cubesandbox-bench-protocol",
-      "source": "Plugins/app-tuner/skills/cubesandbox-bench-protocol/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-bench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2066,7 +2066,7 @@
     },
     {
       "id": "cubesandbox-clone-bench",
-      "source": "Plugins/app-tuner/skills/cubesandbox-clone-bench/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-clone-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2085,7 +2085,7 @@
     },
     {
       "id": "cubesandbox-create-optimize",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-create-optimize/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-create-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2103,7 +2103,7 @@
     },
     {
       "id": "cubesandbox-density-bench",
-      "source": "Plugins/app-tuner/skills/cubesandbox-density-bench/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-density-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2122,7 +2122,7 @@
     },
     {
       "id": "cubesandbox-deployment",
-      "source": "Plugins/app-tuner/skills/agentic-infra/cubesandbox-deployment/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2139,7 +2139,7 @@
     },
     {
       "id": "cubesandbox-deployment-preflight",
-      "source": "Plugins/app-tuner/skills/agentic-infra/cubesandbox-deployment-preflight/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-deployment-preflight/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2158,7 +2158,7 @@
     },
     {
       "id": "cubesandbox-deployment-verify",
-      "source": "Plugins/app-tuner/skills/agentic-infra/cubesandbox-deployment-verify/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-deployment-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2177,7 +2177,7 @@
     },
     {
       "id": "cubesandbox-dirty-page-bench",
-      "source": "Plugins/app-tuner/skills/cubesandbox-dirty-page-bench/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-dirty-page-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2196,7 +2196,7 @@
     },
     {
       "id": "cubesandbox-guest-rpc-overlap",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-guest-rpc-overlap/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-guest-rpc-overlap/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2214,7 +2214,7 @@
     },
     {
       "id": "cubesandbox-lifecycle-bench",
-      "source": "Plugins/app-tuner/skills/cubesandbox-lifecycle-bench/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-lifecycle-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2233,7 +2233,7 @@
     },
     {
       "id": "cubesandbox-master-create-path",
-      "source": "Plugins/code-optimizer/skills/cubesandbox-master-create-path/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-master-create-path/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2251,7 +2251,7 @@
     },
     {
       "id": "cubesandbox-monitor-connection-reuse",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-monitor-connection-reuse/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-monitor-connection-reuse/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2269,7 +2269,7 @@
     },
     {
       "id": "cubesandbox-origin-fsync-group-commit",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-origin-fsync-group-commit/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-origin-fsync-group-commit/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2287,7 +2287,7 @@
     },
     {
       "id": "cubesandbox-pause-resume-bench",
-      "source": "Plugins/app-tuner/skills/cubesandbox-pause-resume-bench/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-pause-resume-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2306,7 +2306,7 @@
     },
     {
       "id": "cubesandbox-replica-metadata-ttl",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-replica-metadata-ttl/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-replica-metadata-ttl/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2324,7 +2324,7 @@
     },
     {
       "id": "cubesandbox-replica-query-singleflight",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-replica-query-singleflight/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-replica-query-singleflight/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2342,7 +2342,7 @@
     },
     {
       "id": "cubesandbox-restore-runtime-reuse",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-restore-runtime-reuse/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-restore-runtime-reuse/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2360,7 +2360,7 @@
     },
     {
       "id": "cubesandbox-restore-source-negative-cache",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-restore-source-negative-cache/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-restore-source-negative-cache/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2378,7 +2378,7 @@
     },
     {
       "id": "cubesandbox-rollback-bench",
-      "source": "Plugins/app-tuner/skills/cubesandbox-rollback-bench/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-rollback-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2397,7 +2397,7 @@
     },
     {
       "id": "cubesandbox-rootfs-origin-lookup",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-rootfs-origin-lookup/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-rootfs-origin-lookup/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2415,7 +2415,7 @@
     },
     {
       "id": "cubesandbox-rootfs-refill-budget",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-rootfs-refill-budget/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-rootfs-refill-budget/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2433,7 +2433,7 @@
     },
     {
       "id": "cubesandbox-rootfs-shadow-pool",
-      "source": "Plugins/code-optimizer/skills/cubesandbox-rootfs-shadow-pool/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-rootfs-shadow-pool/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2451,7 +2451,7 @@
     },
     {
       "id": "cubesandbox-single-node-install",
-      "source": "Plugins/app-tuner/skills/agentic-infra/cubesandbox-single-node-install/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-single-node-install/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2470,7 +2470,7 @@
     },
     {
       "id": "cubesandbox-snapshot-bench",
-      "source": "Plugins/app-tuner/skills/cubesandbox-snapshot-bench/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-snapshot-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2489,7 +2489,7 @@
     },
     {
       "id": "cubesandbox-snapshot-binding-read",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-snapshot-binding-read/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-snapshot-binding-read/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2507,7 +2507,7 @@
     },
     {
       "id": "cubesandbox-snapshot-create-bench",
-      "source": "Plugins/app-tuner/skills/cubesandbox-snapshot-create-bench/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-snapshot-create-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2526,7 +2526,7 @@
     },
     {
       "id": "cubesandbox-spec-final-encoding",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-spec-final-encoding/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-spec-final-encoding/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2544,7 +2544,7 @@
     },
     {
       "id": "cubesandbox-template-cache-encoding",
-      "source": "Plugins/code-optimizer/skills/agentic-infra/cubesandbox-template-cache-encoding/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-template-cache-encoding/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2562,7 +2562,7 @@
     },
     {
       "id": "cubesandbox-template-create-bench",
-      "source": "Plugins/app-tuner/skills/cubesandbox-template-create-bench/",
+      "source": "Plugins/domains/agentic-infra/cubesandbox-template-create-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4422,7 +4422,7 @@
     },
     {
       "id": "kpbot-eat-task-prepare",
-      "source": "Plugins/code-optimizer/skills/kpbot-eat-task-prepare/",
+      "source": "Plugins/domains/agentic-infra/kpbot-eat-task-prepare/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4604,7 +4604,7 @@
     },
     {
       "id": "kptools-agentenv-tuning",
-      "source": "Plugins/app-tuner/skills/agentic-infra/kptools-agentenv-tuning/",
+      "source": "Plugins/domains/agentic-infra/kptools-agentenv-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5711,7 +5711,7 @@
     },
     {
       "id": "kptools-kernel-switch",
-      "source": "Plugins/app-tuner/skills/agentic-infra/kptools-kernel-switch/",
+      "source": "Plugins/domains/agentic-infra/kptools-kernel-switch/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9287,7 +9287,7 @@
     },
     {
       "id": "sandbox-bench-flame",
-      "source": "Plugins/app-tuner/skills/agentic-infra/sandbox-bench-flame/",
+      "source": "Plugins/domains/agentic-infra/sandbox-bench-flame/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9304,7 +9304,7 @@
     },
     {
       "id": "sandbox-bench-topdown",
-      "source": "Plugins/app-tuner/skills/agentic-infra/sandbox-bench-topdown/",
+      "source": "Plugins/domains/agentic-infra/sandbox-bench-topdown/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9321,7 +9321,7 @@
     },
     {
       "id": "sandbox-dirty-page-timeline-profile",
-      "source": "Plugins/app-tuner/skills/sandbox-dirty-page-timeline-profile/",
+      "source": "Plugins/domains/agentic-infra/sandbox-dirty-page-timeline-profile/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9338,7 +9338,7 @@
     },
     {
       "id": "sandbox-profile-evidence-collect",
-      "source": "Plugins/app-tuner/skills/sandbox-profile-evidence-collect/",
+      "source": "Plugins/domains/agentic-infra/sandbox-profile-evidence-collect/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9355,7 +9355,7 @@
     },
     {
       "id": "sandbox-profile-report",
-      "source": "Plugins/app-tuner/skills/sandbox-profile-report/",
+      "source": "Plugins/domains/agentic-infra/sandbox-profile-report/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9372,7 +9372,7 @@
     },
     {
       "id": "sandbox-rollback-timeline-profile",
-      "source": "Plugins/app-tuner/skills/sandbox-rollback-timeline-profile/",
+      "source": "Plugins/domains/agentic-infra/sandbox-rollback-timeline-profile/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9389,7 +9389,7 @@
     },
     {
       "id": "sandbox-stage-latency-analyze",
-      "source": "Plugins/app-tuner/skills/sandbox-stage-latency-analyze/",
+      "source": "Plugins/domains/agentic-infra/sandbox-stage-latency-analyze/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9406,7 +9406,7 @@
     },
     {
       "id": "sandbox-timeline-profile",
-      "source": "Plugins/app-tuner/skills/sandbox-timeline-profile/",
+      "source": "Plugins/domains/agentic-infra/sandbox-timeline-profile/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9423,7 +9423,7 @@
     },
     {
       "id": "sandbox-timeline-svg-render",
-      "source": "Plugins/app-tuner/skills/sandbox-timeline-svg-render/",
+      "source": "Plugins/domains/agentic-infra/sandbox-timeline-svg-render/",
       "package": "app-tuner",
       "platforms": [
         "claude",
