@@ -93,12 +93,12 @@ Agent 运行时基础设施的性能优化：AgentENV 沙箱的安装部署、�
 
 ### 成员
 
-- [`kptools-agentenv-tuning`](kptools-agentenv-tuning/SKILL.md) — AgentENV 沙箱内核适配与调优入口，含 pvspinlock / kernel-hz / cluster-tlbi / snapshot-fs / chrome-trace 五个专项子技能包
+- [`kptools-agentenv-tuning`](kptools-agentenv-tuning/SKILL.md) — AgentENV 沙箱内核适配与调优入口，含 8 个内部子技能（成员表中标注父技能为本技能的那些）
 - [`sandbox-bench-flame`](sandbox-bench-flame/SKILL.md) — AgentENV 官方 benchmark 短时延单项的火焰图采集：长时化 + 连续核绑定脚本生成与 perf 全系统采样
 - [`agentenv-dtlbi-pr30652`](agentenv-dtlbi-pr30652/SKILL.md) — AgentENV coding 负载 KVM 定向 stage-2 TLB 失效优化（openEuler PR #30652）：__tlb_switch_to_host 热点确认门禁 → 换核 → 使能 kvm.direct_tlbi
 - [`cubesandbox-deployment`](cubesandbox-deployment/SKILL.md) — CubeSandbox 单机在线部署：x86_64/ARM64 资产选择、部署预检、SHA-256 校验、官方 one-click 安装与服务健康检查；不含模板或性能测试
-- `cubesandbox-lifecycle-bench`（现居 `../cubesandbox-lifecycle-bench/`）— 一键 29 档 Workflow、路由与共享执行器
-- CubeSandbox 十个单项基准入口（现居本插件 `skills/` 顶层）：
+- `cubesandbox-lifecycle-bench`（本域成员，与本文档同目录）— 一键 29 档 Workflow、路由与共享执行器
+- CubeSandbox 十个单项基准入口（均为本域成员，与本文档同目录）：
   `cubesandbox-bench-preflight`、`cubesandbox-bench-prepare`、
   `cubesandbox-template-create-bench`、`cubesandbox-density-bench`、
   `cubesandbox-snapshot-bench`、`cubesandbox-dirty-page-bench`、
@@ -157,7 +157,7 @@ Agent 运行时基础设施的性能优化：microVM 沙箱（CubeSandbox）与 
 
 - code-optimizer 侧：`cubesandbox-master-create-path`、`cubesandbox-rootfs-shadow-pool`、`cubesandbox-agent-preconnect`
 - app-tuner 侧（原 `Plugins/app-tuner/skills/agentic-infra/`，已迁入本域）：`cubesandbox-deployment`、`cubesandbox-bench-protocol`、
-  `cubesandbox-lifecycle-bench`、`sandbox-timeline-profile`、`kptools-agentenv-tuning`（含 3 个专项子技能包）、`kptools-openeuler-agentenv`
+  `cubesandbox-lifecycle-bench`、`sandbox-timeline-profile`、`kptools-agentenv-tuning`（含 8 个内部子技能）、`kptools-openeuler-agentenv`
 
 快照恢复创建时，若 SetGuestDateTime 与 ReseedRandomDev 串行占用关键路径，且失败实例可隔离，选择 [`cubesandbox-guest-rpc-overlap`](cubesandbox-guest-rpc-overlap/SKILL.md)。
 

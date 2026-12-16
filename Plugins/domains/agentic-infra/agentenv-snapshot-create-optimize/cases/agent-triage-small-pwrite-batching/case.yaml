@@ -1,6 +1,6 @@
 # 用例：agent 级端到端 —— 容器内用 opencode 调用 agentenv-snapshot-create-optimize 完成 AgentENV 诊断
 #
-# 构建（在 Plugins/app-tuner 目录执行）：
+# 构建（在 Plugins/ 目录执行；本技能位于 Plugins/domains/agentic-infra/，镜像内路径以 domains/ 开头）：
 #   docker build --network host -f domains/agentic-infra/agentenv-snapshot-create-optimize/cases/agent-triage-small-pwrite-batching/Dockerfile \
 #       -t kpbot/app-tuner-agentenv-snapshotcreate-triage:1.0-openeuler24.03 .
 #   # A/B 对照：同一任务分别在有 skill / 无 skill 下各跑一次
