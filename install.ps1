@@ -25,20 +25,6 @@ function Read-JsonFile($Path) {
     }
 }
 
-function Get-SkillDirectories($Root, $Depth = 1) {
-    if (-not [IO.Directory]::Exists($Root)) { return }
-    foreach ($child in Get-ChildItem -LiteralPath $Root -Directory | Sort-Object Name) {
-        if ([IO.File]::Exists((Join-Path $child.FullName 'SKILL.md'))) {
-            $child
-        } elseif ($Depth -lt 4 -and [IO.File]::Exists((Join-Path $child.FullName 'DOMAIN.md'))) {
-            Get-SkillDirectories $child.FullName ($Depth + 1)
-        } elseif (Get-ChildItem -LiteralPath $child.FullName -Directory |
-            Where-Object { [IO.File]::Exists((Join-Path $_.FullName 'SKILL.md')) } |
-            Select-Object -First 1) {
-            Write-Warning "Skill group without DOMAIN.md, skipped: $($child.FullName)"
-        }
-    }
-}
 
 function Copy-Tree($Source, $Destination) {
     if ($useWin32Tree) {
@@ -178,69 +164,57 @@ try {
     }
 
     $pluginsRoot = Join-Path $PSScriptRoot 'Plugins'
-    $plugins = @(Get-ChildItem -LiteralPath $pluginsRoot -Directory | Sort-Object Name)
-    $plugins += @($plugins | Get-ChildItem -Directory | Sort-Object Parent, Name)
     $skills = [ordered]@{}
     $excludes = @()
 
-    # --- Catalog-first selection (docs/repo-structure.md section 1.1) ---
+    # --- Catalog selection (docs/repo-structure.md section 1.1) ---
     # Same three rules as tools/catalog_select.py: package declares the tool, the
     # skill is not in the package's <tool>.exclude, and the skill's platforms
-    # include the tool. Falls back to the legacy per-plugin walk when the catalog
-    # is missing or unreadable so an install never depends on it being present.
-    $useCatalog = $false
+    # include the tool. catalog/skills.json + catalog/packages.json are the only
+    # source of the install set: the skills live in two layouts (package skills/
+    # trees and Plugins/domains, workflows, tools) and only the catalog describes
+    # both, so a missing or unreadable catalog stops the install before anything
+    # is touched.
     $catalogSkills = Join-Path $PSScriptRoot 'catalog/skills.json'
     $catalogPackages = Join-Path $PSScriptRoot 'catalog/packages.json'
-    if ([IO.File]::Exists($catalogSkills) -and [IO.File]::Exists($catalogPackages)) {
-        try {
-            $skillDoc = Read-JsonFile $catalogSkills
-            $packageDoc = Read-JsonFile $catalogPackages
-            $packageMap = @{}
-            foreach ($p in $packageDoc.packages.PSObject.Properties) { $packageMap[$p.Name] = $p.Value }
-            foreach ($s in $skillDoc.skills) {
-                $pkg = $packageMap[$s.package]
-                if (-not $pkg -or $tool -cnotin @($pkg.platforms)) { continue }
-                $excl = @()
-                if ($pkg.skills.exclude -and $pkg.skills.exclude.$tool) { $excl = @($pkg.skills.exclude.$tool) }
-                if ($s.id -cin $excl) { continue }
-                if ($tool -cnotin @($s.platforms)) { continue }
-                # catalog sources end with '/'; the Win32 extended-path copy used below
-                # rejects a trailing separator, so normalise before Join-Path.
-                $rel = $s.source.TrimEnd('/')
-                $src = Join-Path $PSScriptRoot $rel
-                if (-not [IO.File]::Exists((Join-Path $src 'SKILL.md'))) { continue }
-                if (-not $skills.Contains($s.id)) { $skills[$s.id] = $src }
+    if (-not ([IO.File]::Exists($catalogSkills) -and [IO.File]::Exists($catalogPackages))) {
+        throw 'catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it.'
+    }
+    try {
+        $skillDoc = Read-JsonFile $catalogSkills
+        $packageDoc = Read-JsonFile $catalogPackages
+        $packageMap = @{}
+        foreach ($p in $packageDoc.packages.PSObject.Properties) { $packageMap[$p.Name] = $p.Value }
+        foreach ($s in $skillDoc.skills) {
+            $pkg = $packageMap[$s.package]
+            if (-not $pkg -or $tool -cnotin @($pkg.platforms)) { continue }
+            $excl = @()
+            if ($pkg.skills.exclude -and $pkg.skills.exclude.$tool) { $excl = @($pkg.skills.exclude.$tool) }
+            if ($s.id -cin $excl) { continue }
+            if ($tool -cnotin @($s.platforms)) { continue }
+            # catalog sources end with '/'; the Win32 extended-path copy used below
+            # rejects a trailing separator, so normalise before Join-Path.
+            $rel = $s.source.TrimEnd('/')
+            $src = Join-Path $PSScriptRoot $rel
+            # A listed skill whose SKILL.md is gone means the catalog is stale; skipping it
+            # would silently retire an installed skill (same rule as tools/catalog_select.py).
+            if (-not [IO.File]::Exists((Join-Path $src 'SKILL.md'))) {
+                throw "catalog is stale, rerun tools/build_catalog.py: missing SKILL.md under $rel"
             }
-            if ($skills.Count -gt 0) { $useCatalog = $true }
-            # Exclusions apply to the opencode install regardless of how the base set was
-            # selected: collect each package's opencode exclude list.
-            if ($tool -eq 'opencode') {
-                foreach ($p in $packageDoc.packages.PSObject.Properties) {
-                    if ($tool -cnotin @($p.Value.platforms)) { continue }
-                    if ($p.Value.skills.exclude -and $p.Value.skills.exclude.opencode) { $excludes += @($p.Value.skills.exclude.opencode) }
-                }
-            }
-        } catch {
-            Write-Warning "catalog unusable for $tool; falling back to legacy plugin discovery: $_"
-            $skills = [ordered]@{}
+            if (-not $skills.Contains($s.id)) { $skills[$s.id] = $src }
         }
-    }
-
-    if (-not $useCatalog) {
-    foreach ($plugin in $plugins) {
-        $skillRoot = Join-Path $plugin.FullName 'skills'
-        $metadata = Read-JsonFile (Join-Path $plugin.FullName '.claude-plugin/plugin.json')
-        if ($metadata.platforms -and $tool -cnotin $metadata.platforms) { continue }
-
-        foreach ($skill in Get-SkillDirectories $skillRoot) {
-            if ($skills.Contains($skill.Name)) {
-                Write-Warning "Duplicate skill name: $($skill.Name) ($($skill.FullName))"
+        # Exclusions apply to the opencode install as well: collect each package's
+        # opencode exclude list.
+        if ($tool -eq 'opencode') {
+            foreach ($p in $packageDoc.packages.PSObject.Properties) {
+                if ($tool -cnotin @($p.Value.platforms)) { continue }
+                if ($p.Value.skills.exclude -and $p.Value.skills.exclude.opencode) { $excludes += @($p.Value.skills.exclude.opencode) }
             }
-            $skills[$skill.Name] = $skill.FullName
         }
-        if ($tool -eq 'opencode' -and $metadata.opencode.exclude) { $excludes += $metadata.opencode.exclude }
+    } catch {
+        throw "catalog unusable for $tool. Run tools/build_catalog.py and tools/validate_catalog.py, then retry. $_"
     }
-    }
+    if ($skills.Count -eq 0) { throw "catalog selects no skill for $tool; run tools/build_catalog.py and tools/validate_catalog.py, then retry." }
 
     $skillsRoot = Join-Path $configRoot 'skills'
     $agentsRoot = Join-Path $configRoot 'agents'

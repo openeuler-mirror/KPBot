@@ -44,9 +44,10 @@ class CodexCatalogCountsTests(unittest.TestCase):
         self.assertEqual(installed, expected["installed_skill_documents"])
         # The source tree also includes the roots of the new layout, where skills
         # live outside any package directory (docs/repo-structure.md §1).
-        roots = [meta.parent.parent / "skills" for meta in module.plugin_manifests(REPO / "Plugins")
-                 if module.plugin_config(meta) is not None]
-        roots += [REPO / "Plugins" / name for name in build_catalog().LAYOUT_ROOTS]
+        generator = build_catalog()
+        roots = [plugin / "skills" for plugin in generator.plugin_manifests()
+                 if "codex" in generator.read_plugin_json(plugin)[1]]
+        roots += [REPO / "Plugins" / name for name in generator.LAYOUT_ROOTS]
         source = sum(1 for root in roots
                      for path in module.skill_resources(root) if path.name == "SKILL.md")
         self.assertEqual(source, expected["source_skill_documents_before_exclusions"])
@@ -62,13 +63,16 @@ class CodexCatalogCountsTests(unittest.TestCase):
         expected = {row[0] for row in selector.load("codex", REPO)}
         self.assertEqual(set(codex().discover_skills(REPO)), expected)
 
-    def test_falls_back_when_catalog_is_unusable(self):
-        """A corrupted catalog must not abort discovery; the legacy walk runs."""
+    def test_unusable_catalog_aborts_discovery(self):
+        """A corrupted catalog aborts discovery: there is no directory walk to
+        fall back to, and guessing would install an unverified set."""
         import tempfile
         import shutil
         module = codex()
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
+            (repo / "tools").mkdir()
+            shutil.copy2(REPO / "tools" / "catalog_select.py", repo / "tools" / "catalog_select.py")
             (repo / "Plugins/demo").mkdir(parents=True)
             (repo / "Plugins/demo/.claude-plugin").mkdir()
             (repo / "Plugins/demo/.claude-plugin/plugin.json").write_text('{"platforms": ["codex"]}', encoding="utf-8")
@@ -77,16 +81,18 @@ class CodexCatalogCountsTests(unittest.TestCase):
             (repo / "catalog").mkdir()
             (repo / "catalog/skills.json").write_text("{broken", encoding="utf-8")
             (repo / "catalog/packages.json").write_text("{}", encoding="utf-8")
-            found = module.discover_skills(repo)
-            self.assertEqual(set(found), {"one"})
+            with self.assertRaisesRegex(ValueError, "catalog unusable"):
+                module.discover_skills(repo)
 
-    def test_falls_back_when_catalog_selects_nothing(self):
+    def test_empty_selection_aborts_discovery(self):
         """A readable catalog whose codex selection is empty must not be treated
         as a valid empty install set (that would uninstall everything)."""
-        import tempfile, json
+        import tempfile, json, shutil
         module = codex()
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
+            (repo / "tools").mkdir()
+            shutil.copy2(REPO / "tools" / "catalog_select.py", repo / "tools" / "catalog_select.py")
             (repo / "Plugins/demo/.claude-plugin").mkdir(parents=True)
             (repo / "Plugins/demo/.claude-plugin/plugin.json").write_text('{"platforms": ["codex"]}', encoding="utf-8")
             (repo / "Plugins/demo/skills/one").mkdir(parents=True)
@@ -94,7 +100,8 @@ class CodexCatalogCountsTests(unittest.TestCase):
             (repo / "catalog").mkdir()
             (repo / "catalog/skills.json").write_text(json.dumps({"schema_version": 1, "skills": []}), encoding="utf-8")
             (repo / "catalog/packages.json").write_text(json.dumps({"schema_version": 1, "packages": {}}), encoding="utf-8")
-            self.assertEqual(set(module.discover_skills(repo)), {"one"})
+            with self.assertRaisesRegex(ValueError, "selects no skill"):
+                module.discover_skills(repo)
 
 
 if __name__ == "__main__":

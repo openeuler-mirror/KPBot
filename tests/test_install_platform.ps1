@@ -11,6 +11,23 @@ function Write-Fixture($Path, $Content) {
     [IO.File]::WriteAllText($Path, $Content)
 }
 
+function Build-Catalog($Root) {
+    # install.ps1 reads only catalog/*.json: generate the fixture catalog with the real generator.
+    $python = $null
+    $savedPreference = $ErrorActionPreference
+    foreach ($candidate in 'python3', 'python') {
+        $command = Get-Command $candidate -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $command) { continue }
+        $ErrorActionPreference = 'Continue'
+        & $command.Source -c 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' *> $null
+        $ErrorActionPreference = $savedPreference
+        if ($LASTEXITCODE -eq 0) { $python = $command; break }
+    }
+    Assert-True ($null -ne $python) 'Python 3 is required to build the fixture catalog'
+    & $python.Source (Join-Path $Root 'tools/build_catalog.py') | Out-Null
+    Assert-True ($LASTEXITCODE -eq 0) "Building the fixture catalog failed for $Root"
+}
+
 function Invoke-Install($Installer, $Level, $Tool, $Path) {
     $installArgs = @($Level, $Tool)
     if ($Path) { $installArgs += $Path }
@@ -45,7 +62,7 @@ try {
     # main source untouched, since the renderer only rewrites SKILL.md and agents/*.md.
     $promptFile = 'kpbot-code-optimizer/prompts/stage.parse-intent.md'
     $actualPrompt = [IO.File]::ReadAllText((Join-Path $open "skills/$promptFile"))
-    $expectedPrompt = [IO.File]::ReadAllText((Join-Path $repo "Plugins/code-optimizer/skills/$promptFile"))
+    $expectedPrompt = [IO.File]::ReadAllText((Join-Path $repo "Plugins/workflows/$promptFile"))
     Assert-True ($actualPrompt -ceq $expectedPrompt) 'Neutral stage prompt was altered on install'
 
     # Platform rendering runs on install (same renderer as install.sh): an internal skill gets
@@ -66,13 +83,14 @@ try {
     [void][IO.Directory]::CreateDirectory((Split-Path -Parent $fixtureAdapter))
     [IO.File]::Copy((Join-Path $repo $windowsAdapter), $fixtureAdapter)
     # install.ps1 renders the opencode install with the shared renderer; the fixture needs it too.
-    foreach ($toolFile in 'tools/render_skills.py', 'tools/platform_yaml.py', 'tools/catalog_select.py', 'Plugins/platform/opencode.yaml') {
+    foreach ($toolFile in 'tools/render_skills.py', 'tools/platform_yaml.py', 'tools/catalog_select.py', 'tools/build_catalog.py', 'Plugins/platform/opencode.yaml') {
         $target = Join-Path $fixture $toolFile
         [void][IO.Directory]::CreateDirectory((Split-Path -Parent $target))
         [IO.File]::Copy((Join-Path $repo $toolFile), $target)
     }
     Write-Fixture (Join-Path $fixture 'package.json') '{"version":"test"}'
     Write-Fixture (Join-Path $fixture 'CLAUDE.md') '[Reference](Plugins/demo/guide.md)'
+    Write-Fixture (Join-Path $fixture 'Plugins/demo/.claude-plugin/plugin.json') '{"name":"demo","platforms":["claude","opencode"]}'
     Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/group/DOMAIN.md') 'Group'
     Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/group/old-skill/SKILL.md') 'Old skill'
     Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/group/old-skill/agents/old-agent.md') 'Old agent'
@@ -93,6 +111,7 @@ try {
     Write-Fixture $instructions 'User configuration'
     Write-Fixture (Join-Path $globalConfig 'skills/custom/SKILL.md') 'User skill'
     Write-Fixture (Join-Path $globalConfig 'agents/custom.md') 'User agent'
+    Build-Catalog $fixture
     Invoke-Install $fixtureInstaller 'global' 'opencode'
 
     $installedConfig = [IO.File]::ReadAllText($instructions)
@@ -110,14 +129,26 @@ try {
     Assert-True ([IO.File]::ReadAllText((Join-Path $verified $resource)) -ceq 'Long-path resource') 'Long-path resource was not copied'
     [IO.Directory]::Move($verified, (Join-Path $installedSkill 'references'))
 
+    Build-Catalog $fixture
     Invoke-Install $fixtureInstaller 'global' 'opencode'
     [IO.Directory]::Move((Join-Path $installedSkill 'references'), $verified)
     Assert-True ([IO.File]::ReadAllText((Join-Path $verified $resource)) -ceq 'Long-path resource') 'Long-path resource was lost on reinstall'
     [IO.Directory]::Move($verified, (Join-Path $installedSkill 'references'))
 
+    # A catalog entry whose SKILL.md is gone is stale: the install stops and the
+    # previous installation stays as it was.
+    [IO.Directory]::Move((Join-Path $sourceSkill 'references'), $resourceRoot)
+    Remove-Item -LiteralPath (Join-Path $sourceSkill 'SKILL.md')
+    & $fixtureInstaller 'global' 'opencode'
+    Assert-True ($LASTEXITCODE -ne 0) 'A stale catalog entry did not fail the installation'
+    Assert-True (Test-Path -LiteralPath (Join-Path $globalConfig 'skills/old-skill/SKILL.md')) 'Stale catalog entry removed an installed skill'
+    Write-Fixture (Join-Path $sourceSkill 'SKILL.md') 'Old skill'
+    [IO.Directory]::Move($resourceRoot, (Join-Path $sourceSkill 'references'))
+
     [IO.Directory]::Move((Join-Path $sourceSkill 'references'), $resourceRoot)
     Remove-Item -LiteralPath $sourceSkill -Recurse -Force
     Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/new-skill/SKILL.md') 'New skill'
+    Build-Catalog $fixture
     Invoke-Install $fixtureInstaller 'global' 'opencode'
 
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $globalConfig 'skills/old-skill'))) 'Stale skill was not removed'

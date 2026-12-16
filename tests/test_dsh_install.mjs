@@ -53,18 +53,66 @@ async function shellFixture(t) {
 async function plugin(root, relative = 'arbitrary/deep/package', metadata = { platforms: ['dsh'] }) {
   const directory = path.join(root, 'Plugins', relative);
   await json(path.join(directory, '.claude-plugin/plugin.json'), metadata);
+  await buildCatalog(root);
   return directory;
 }
+// The adapter reads only catalog/*.json (there is no directory walk to fall back
+// to), so every fixture regenerates its catalog the way tools/build_catalog.py
+// does for the real tree. plugin() and skill() call buildCatalog after writing;
+// a test that changes the tree another way (fs.rm, a manual plugin.json) calls
+// it itself. Unlike the generator, a plugin.json without platforms is kept with
+// an empty platform list so the selection rules can be exercised.
+async function fixtureRoot(directory) {
+  let current = directory;
+  while (!(await exists(path.join(current, 'adapters/dsh/runtime.md')))) {
+    const parent = path.dirname(current);
+    assert.notEqual(parent, current, `no fixture root above ${directory}`);
+    current = parent;
+  }
+  return current;
+}
+
+async function buildCatalog(root) {
+  const skills = [];
+  const packages = {};
+  const relative = target => path.relative(root, target).split(path.sep).join('/') + '/';
+  async function walk(directory, pkg, platforms, depth = 1) {
+    for (const child of (await fs.readdir(directory, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!child.isDirectory()) continue;
+      const target = path.join(directory, child.name);
+      if (await exists(path.join(target, 'SKILL.md'))) skills.push({ id: child.name, source: relative(target), package: pkg, platforms });
+      else if (await exists(path.join(target, 'DOMAIN.md')) && depth < 4) await walk(target, pkg, platforms, depth + 1);
+    }
+  }
+  async function visit(directory) {
+    for (const child of (await fs.readdir(directory, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!child.isDirectory()) continue;
+      const target = path.join(directory, child.name);
+      if (!(await exists(path.join(target, '.claude-plugin/plugin.json')))) { await visit(target); continue; }
+      const metadata = JSON.parse(await fs.readFile(path.join(target, '.claude-plugin/plugin.json'), 'utf8'));
+      const name = metadata.name ?? child.name;
+      const exclude = {};
+      for (const pid of ['claude', 'opencode', 'codex', 'dsh', 'trae', 'workbuddy']) {
+        if (Array.isArray(metadata[pid]?.exclude) && metadata[pid].exclude.length) exclude[pid] = metadata[pid].exclude;
+      }
+      packages[name] = { source: relative(target), platforms: Array.isArray(metadata.platforms) ? metadata.platforms : [],
+        skills: { include: [`package:${name}`], exclude } };
+      if (await exists(path.join(target, 'skills'))) await walk(path.join(target, 'skills'), name, packages[name].platforms);
+    }
+  }
+  if (await exists(path.join(root, 'Plugins'))) await visit(path.join(root, 'Plugins'));
+  skills.sort((a, b) => a.id.localeCompare(b.id));
+  await writeCatalog(root, skills, Object.fromEntries(Object.entries(packages).sort(([a], [b]) => a.localeCompare(b))));
+}
+
 async function skill(directory, skillDir = 'example', name = 'example', extra = '', body) {
   const target = path.join(directory, 'skills', skillDir);
   await put(path.join(target, 'SKILL.md'), markdown(name, extra, body));
+  await buildCatalog(await fixtureRoot(directory));
   return target;
 }
 
-
 // --- Catalog-driven selection (docs/repo-structure.md section 1.1) -----------
-// The cases above build fixtures without catalog/, so they exercise the legacy
-// walk. These build a catalog/ directory so the catalog path is covered too.
 
 async function writeCatalog(root, skills, packages) {
   await json(path.join(root, 'catalog/skills.json'), { schema_version: 1, skills });
@@ -110,36 +158,46 @@ test('catalog path still applies a dsh overlay to the selected skill', async t =
   assert.equal((await readSkill(entry, root)).content, 'DSH runtime instructions.\n\nOverlay body.');
 });
 
-test('a corrupted catalog falls back to the legacy walk instead of aborting', async t => {
-  const { root } = await fixture(t);
+test('a corrupted catalog aborts discovery instead of guessing an install set', async t => {
+  const { root, options, config } = await fixture(t);
   const pkg = await plugin(root, 'domain/package', { platforms: ['dsh'] });
-  await skill(pkg, 'legacy-only', 'legacy-only');
-  await fs.mkdir(path.join(root, 'catalog'), { recursive: true });
+  await skill(pkg, 'example');
   await put(path.join(root, 'catalog/skills.json'), '{broken');
-  await put(path.join(root, 'catalog/packages.json'), '{}');
-
-  const entries = await discoverSkills(root);
-  assert.deepEqual(entries.map(e => e.name), ['legacy-only']);
+  await assert.rejects(discoverSkills(root), /Catalog unreadable/);
+  await assert.rejects(installSkills(options), /Catalog unreadable/);
+  assert.equal(await exists(config), false);
 });
 
-test('legacy walk skips a group leaf without SKILL.md instead of aborting', async t => {
-  // Mirrors Plugins/domains/benchmark-methodology/evals: a DOMAIN.md group that
-  // holds skills plus an internal resource directory. The walk used to throw
-  // Missing SKILL.md there, which made the catalog-less fallback fail on the
-  // real tree.
-  const { root } = await fixture(t);
-  const pkg = await plugin(root, 'domain/package', { platforms: ['dsh'] });
-  const group = path.join(pkg, 'skills/group');
-  await put(path.join(group, 'DOMAIN.md'), '# Domain');
-  await put(path.join(group, 'real/SKILL.md'), markdown('real'));
-  await fs.mkdir(path.join(group, 'evals'), { recursive: true });
-  await put(path.join(group, 'evals/evals.json'), '{}');
-
-  const entries = await discoverSkills(root);
-  assert.deepEqual(entries.map(e => e.name), ['real']);
+test('a missing catalog file aborts discovery before any write', async t => {
+  const { root, options, config } = await fixture(t);
+  await skill(await plugin(root));
+  await fs.unlink(path.join(root, 'catalog/packages.json'));
+  await assert.rejects(discoverSkills(root), /Catalog file missing/);
+  await assert.rejects(installSkills(options), /Catalog file missing/);
+  assert.equal(await exists(config), false);
 });
 
-test('catalog path rejects a duplicate skill name like the legacy walk', async t => {
+test('a catalog entry whose skill directory is gone is stale, not silently skipped', async t => {
+  const { root, options, config } = await fixture(t);
+  const base = await skill(await plugin(root));
+  await fs.rm(base, { recursive: true });
+  await assert.rejects(discoverSkills(root), /Catalog is stale/);
+  await assert.rejects(installSkills(options), /Catalog is stale/);
+  assert.equal(await exists(config), false);
+});
+
+test('a catalog exclude list that is not an array is rejected before any write', async t => {
+  const { root, options, config } = await fixture(t);
+  await skill(await plugin(root));
+  const file = path.join(root, 'catalog/packages.json');
+  const document = JSON.parse(await fs.readFile(file, 'utf8'));
+  document.packages.package.skills.exclude.dsh = '../user';
+  await json(file, document);
+  await assert.rejects(installSkills(options), /Invalid catalog/);
+  assert.equal(await exists(config), false);
+});
+
+test('catalog path rejects a duplicate skill name', async t => {
   const { root } = await fixture(t);
   const a = await plugin(root, 'a', { platforms: ['dsh'] });
   const b = await plugin(root, 'b', { platforms: ['dsh'] });
@@ -173,6 +231,7 @@ test('finds opted-in packages at any depth and survives moves and splits', async
   const split = await plugin(root, 'new/domain/split');
   await fs.mkdir(path.join(split, 'skills'));
   await fs.rename(path.join(moved, 'skills/second'), path.join(split, 'skills/second'));
+  await buildCatalog(root);
 
   entries = await discoverSkills(root);
   assert.deepEqual(new Set(entries.map(entry => entry.name)), new Set(['kunpeng-microarch', 'second']));
@@ -182,6 +241,7 @@ test('finds opted-in packages at any depth and survives moves and splits', async
 test('discovers grouped skills with canonical resources and instruction overlays', async context => {
   const { root, options, config } = await fixture(context);
   const directory = await plugin(root);
+  await put(path.join(directory, 'skills/infrastructure/DOMAIN.md'), '# Infrastructure');
   const base = await skill(directory, 'infrastructure/cube', 'cube');
   await put(path.join(base, 'references/contract.md'), 'Canonical grouped reference');
   await put(path.join(base, 'scripts/check.py'), 'print("fixture")');
@@ -205,6 +265,8 @@ test('discovers grouped skills with canonical resources and instruction overlays
 test('group and nested exclusions apply without treating excluded groups as malformed skills', async context => {
   const { root } = await fixture(context);
   const directory = await plugin(root, 'package', { platforms: ['dsh'], dsh: { exclude: ['blocked-group', 'blocked-child'] } });
+  // Only a DOMAIN.md group is searched for members; the other two directories hold no catalog entry.
+  await put(path.join(directory, 'skills/allowed-group/DOMAIN.md'), '# Group');
   await skill(directory, 'blocked-group/hidden', 'hidden');
   await skill(directory, 'allowed-group/blocked-child', 'blocked-child');
   await skill(directory, 'allowed-group/kept', 'kept');
@@ -227,6 +289,7 @@ test('grouped duplicates and missing entries fail before installation writes', a
   for (const duplicateDirectory of [false, true]) {
     const { root, options, config } = await fixture(context);
     const directory = await plugin(root);
+    await put(path.join(directory, 'skills/group/DOMAIN.md'), '# Group');
     await skill(directory, 'cube', 'cube');
     await skill(directory, `group/${duplicateDirectory ? 'cube' : 'other'}`, duplicateDirectory ? 'other' : 'cube');
     await assert.rejects(installSkills(options), duplicateDirectory ? /Duplicate skill directory/ : /Duplicate skill name/);
@@ -234,12 +297,14 @@ test('grouped duplicates and missing entries fail before installation writes', a
   }
   const { root, options, config } = await fixture(context);
   const directory = await plugin(root);
-  await put(path.join(directory, 'skills/broken/references/guide.md'), 'No entry point');
-  await assert.rejects(installSkills(options), /Missing SKILL.md/);
+  const base = await skill(directory);
+  await fs.rm(base, { recursive: true });
+  // The catalog built by skill() still lists the entry: stale, not silently skipped.
+  await assert.rejects(installSkills(options), /Catalog is stale/);
   assert.equal(await exists(config), false);
 });
 
-test('documentation-only domains are skipped without hiding incomplete skills', async context => {
+test('documentation-only domains are skipped, with or without leftover resources', async context => {
   const { root, options, config } = await fixture(context);
   const directory = await plugin(root);
   await skill(directory, 'example');
@@ -247,21 +312,25 @@ test('documentation-only domains are skipped without hiding incomplete skills', 
   await installSkills(options);
   assert.equal(await exists(path.join(config, 'skills/example/SKILL.md')), true);
   assert.equal(await exists(path.join(config, 'skills/storage')), false);
-  const before = await snapshot(config);
+  // A member without SKILL.md is not a catalog entry either, so nothing of it is copied.
   await put(path.join(directory, 'skills/storage/references/guide.md'), 'Remaining resources');
-  await assert.rejects(installSkills(options), /Missing SKILL.md/);
-  assert.deepEqual(await snapshot(config), before);
+  await installSkills(options);
+  assert.equal(await exists(path.join(config, 'skills/storage')), false);
 });
 
-test('grouped directory links cannot redirect discovery outside the package', async context => {
+test('grouped directory links cannot supply skills: discovery reads only the catalog', async context => {
   const { root, options, config } = await fixture(context);
   const directory = await plugin(root);
+  await skill(directory);
   const outside = path.join(root, 'outside');
   await put(path.join(outside, 'SKILL.md'), markdown('outside'));
   await fs.mkdir(path.join(directory, 'skills/group'), { recursive: true });
   await linkDirectory(outside, path.join(directory, 'skills/group/linked'));
-  await assert.rejects(installSkills(options), /Symlink not allowed/);
-  assert.equal(await exists(config), false);
+  // The generator does not descend into a group without DOMAIN.md, so the link
+  // target is not a catalog entry and is neither read nor copied.
+  await installSkills(options);
+  assert.equal(await exists(path.join(config, 'skills/example/SKILL.md')), true);
+  assert.equal(await exists(path.join(config, 'skills/linked')), false);
   assert.equal(await exists(path.join(outside, 'SKILL.md')), true);
 });
 
@@ -471,6 +540,7 @@ for (const mutation of ['changed', 'missing']) {
     await skill(directory, 'retired', 'retired');
     await installSkills(options);
     await fs.rm(path.join(directory, 'skills/retired'), { recursive: true });
+    await buildCatalog(root);
     const marker = path.join(config, 'skills/retired/.kpbot-dsh-owner.json');
     const copy = fs.cp;
     let expected;
@@ -539,14 +609,18 @@ for (const reason of ['missing-plugins', 'unsupported-platform', 'all-excluded']
         await put(path.join(config, 'skills/user/notes.txt'), 'User content');
       }
       const before = previouslyInstalled ? await snapshot(config) : null;
-      if (reason === 'missing-plugins') await fs.rm(path.join(root, 'Plugins'), { recursive: true });
-      else if (reason === 'unsupported-platform') {
-        await json(path.join(directory, '.claude-plugin/plugin.json'), { platforms: ['claude'] });
+      if (reason === 'missing-plugins') {
+        // The sources are gone but catalog/*.json still list them: stale, not an empty set.
+        await fs.rm(path.join(root, 'Plugins'), { recursive: true });
+        await assert.rejects(discoverSkills(root), /Catalog is stale/);
+        await assert.rejects(installSkills(options), /Catalog is stale/);
       } else {
-        await json(path.join(directory, '.claude-plugin/plugin.json'), { platforms: ['dsh'], dsh: { exclude: ['example'] } });
+        if (reason === 'unsupported-platform') await json(path.join(directory, '.claude-plugin/plugin.json'), { platforms: ['claude'] });
+        else await json(path.join(directory, '.claude-plugin/plugin.json'), { platforms: ['dsh'], dsh: { exclude: ['example'] } });
+        await buildCatalog(root);
+        assert.deepEqual(await discoverSkills(root), []);
+        await assert.rejects(installSkills(options), /No plugins declare DSH skills/);
       }
-      assert.deepEqual(await discoverSkills(root), []);
-      await assert.rejects(installSkills(options), /No plugins declare DSH skills/);
       if (previouslyInstalled) assert.deepEqual(await snapshot(config), before);
       else assert.equal(await exists(config), false);
     });
@@ -632,9 +706,13 @@ test('global and project targets follow HOME, DSH_HOME and paths with spaces', a
 // --- Fail closed on untrusted input -----------------------------------------
 
 test('unsafe names, links and metadata abort before any write', async t => {
+  // An exclude list that is not an array (tools/validate_catalog.py P2 reports the
+  // names themselves) is refused rather than compared against.
   const excluded = await fixture(t);
-  await skill(await plugin(excluded.root, 'a', { platforms: ['dsh'], dsh: { exclude: ['../user'] } }));
-  await assert.rejects(installSkills(excluded.options), /Unsafe skill directory name/);
+  await skill(await plugin(excluded.root, 'a', { platforms: ['dsh'] }));
+  const packages = path.join(excluded.root, 'catalog/packages.json');
+  await json(packages, { schema_version: 1, packages: { a: { source: 'Plugins/a/', platforms: ['dsh'], skills: { exclude: { dsh: '../user' } } } } });
+  await assert.rejects(installSkills(excluded.options), /Invalid catalog/);
   assert.equal(await exists(excluded.config), false);
 
   const linked = await fixture(t);
@@ -645,12 +723,6 @@ test('unsafe names, links and metadata abort before any write', async t => {
   await linkDirectory(outside, path.join(base, 'references'));
   await assert.rejects(installSkills(linked.options), /Symlink not allowed/);
   assert.equal(await fs.readFile(path.join(outside, 'secret'), 'utf8'), 'keep');
-
-  const metadata = await fixture(t);
-  const broken = await plugin(metadata.root);
-  await skill(broken);
-  await put(path.join(broken, '.claude-plugin/plugin.json'), '{"platforms":["dsh"],"dsh":null}');
-  await assert.rejects(installSkills(metadata.options), /Invalid/);
 
   const frontmatter = await fixture(t);
   const invalid = await skill(await plugin(frontmatter.root));

@@ -37,7 +37,7 @@ class LegacyInstallTests(unittest.TestCase):
         # install.sh renders the opencode install with tools/render_skills.py; the fixture package needs it.
         for relative in ("install.sh", "bin/_uninstall.sh",
                         "tools/render_skills.py", "tools/platform_yaml.py", "tools/catalog_select.py",
-                        "Plugins/platform/opencode.yaml"):
+                        "tools/build_catalog.py", "Plugins/platform/opencode.yaml"):
             target = self.repository / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPOSITORY / relative, target)
@@ -54,6 +54,13 @@ class LegacyInstallTests(unittest.TestCase):
             "description": "\u4e2d\u6587\u4e0d\u652f\u6301\u7684\u63d2\u4ef6", "platforms": ["other"],
         }, ensure_ascii=False))
         self.add_skill(unsupported, "unsupported")
+        # install.sh reads only catalog/*.json; regenerate it after every tree change.
+        self.build_catalog()
+
+    def build_catalog(self):
+        result = subprocess.run([sys.executable, str(self.repository / "tools/build_catalog.py")],
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def add_skill(self, plugin, name):
         write(plugin / "skills" / name / "SKILL.md",
@@ -78,6 +85,7 @@ class LegacyInstallTests(unittest.TestCase):
 
     def test_opencode_filters_utf8_metadata_and_retires_managed_skills(self):
         self.add_skill(self.plugin, "retired")
+        self.build_catalog()
         self.assert_success(self.run_cli("install"))
         config = self.project / ".opencode"
         for name in ("drive-only", "batch-only", "unsupported"):
@@ -87,6 +95,7 @@ class LegacyInstallTests(unittest.TestCase):
         retired_source = self.plugin / "skills/retired"
         (retired_source / "SKILL.md").unlink()
         retired_source.rmdir()
+        self.build_catalog()
         write(config / "skills/user/SKILL.md", "User skill")
         self.assert_success(self.run_cli("install"))
         self.assertFalse((config / "skills/retired").exists())
@@ -108,6 +117,43 @@ class LegacyInstallTests(unittest.TestCase):
         self.assert_success(self.run_cli("uninstall", "claude"))
         for name in ("example", "drive-only", "batch-only"):
             self.assertFalse((config / "skills" / name).exists(), name)
+
+    def test_missing_catalog_stops_the_install_before_any_write(self):
+        for name in ("skills", "packages"):
+            (self.repository / "catalog" / (name + ".json")).unlink()
+        result = self.run_cli("install")
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("catalog/skills.json or catalog/packages.json is missing", result.stdout + result.stderr)
+        # The check runs before anything is created or removed.
+        self.assertFalse((self.project / ".opencode").exists())
+        self.assertFalse((self.project / ".claude").exists())
+
+    def test_stale_catalog_entry_stops_the_install_before_any_write(self):
+        self.assert_success(self.run_cli("install"))
+        config = self.project / ".opencode"
+        (self.plugin / "skills/example/SKILL.md").unlink()
+        result = self.run_cli("install")
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("catalog is stale", result.stdout + result.stderr)
+        self.assertTrue((config / "skills/example/SKILL.md").is_file())
+
+    def test_empty_selection_stops_the_install_and_keeps_the_previous_installation(self):
+        self.assert_success(self.run_cli("install"))
+        config = self.project / ".opencode"
+        before = {path.relative_to(config): path.read_bytes()
+                  for path in config.rglob("*") if path.is_file()}
+        # A readable catalog that selects nothing for opencode: the plugin metadata
+        # no longer names it, so the regenerated catalog drops every entry.
+        metadata = json.loads((self.plugin / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        write(self.plugin / ".claude-plugin/plugin.json", json.dumps(dict(metadata, platforms=["claude"])))
+        write(self.repository / "Plugins/unsupported/.claude-plugin/plugin.json", json.dumps({"platforms": ["claude"]}))
+        self.build_catalog()
+        result = self.run_cli("install")
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("catalog selects no skill for opencode", result.stdout + result.stderr)
+        after = {path.relative_to(config): path.read_bytes()
+                 for path in config.rglob("*") if path.is_file()}
+        self.assertEqual(after, before)
 
     def test_install_and_uninstall_fall_back_when_python3_is_unavailable(self):
         self.assert_success(self.run_cli("install", fallback=True))

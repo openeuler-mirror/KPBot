@@ -66,8 +66,21 @@ class CodexInstallTests(unittest.TestCase):
         self.project = self.directory / "project with spaces"
         self.root = self.project / ".agents"
         write_json(self.repository / "package.json", {"version": "test"})
+        # The installer reads only catalog/*.json; the fixture regenerates it with
+        # the real generator whenever its tree changes (see rebuild_catalog).
+        for relative in ("tools/build_catalog.py", "tools/catalog_select.py"):
+            target = self.repository / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(REPOSITORY / relative, target)
         self.plugin = self.add_plugin("optimizer")
         self.add_skill(self.plugin, "example")
+
+    def rebuild_catalog(self):
+        """Regenerate catalog/*.json the way a maintainer does after changing the tree."""
+        spec = importlib.util.spec_from_file_location("build_catalog", self.repository / "tools" / "build_catalog.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.main([])
 
     def add_plugin(self, name, platforms=None, exclude=None):
         plugin = self.repository / "Plugins" / name
@@ -84,20 +97,23 @@ class CodexInstallTests(unittest.TestCase):
         return source
 
     def install(self):
+        self.rebuild_catalog()
         return codex.install(self.repository, self.root, "project")
 
     def installed(self, name="example"):
         return self.root / "skills" / name
 
     def assert_overlap_rejected(self, target):
+        self.rebuild_catalog()
+        # __pycache__ is written by importing the selector, not by the installer.
         before = {path.relative_to(self.repository): path.read_bytes()
-                  for path in self.repository.rglob("*") if path.is_file()}
+                  for path in self.repository.rglob("*") if path.is_file() and "__pycache__" not in path.parts}
         with mock.patch.object(codex.shutil, "copytree", side_effect=AssertionError("Unexpected recursive copy")) as copy:
             with self.assertRaisesRegex(ValueError, "overlaps skill resources"):
                 codex.install(self.repository, target, "project")
             copy.assert_not_called()
         after = {path.relative_to(self.repository): path.read_bytes()
-                 for path in self.repository.rglob("*") if path.is_file()}
+                 for path in self.repository.rglob("*") if path.is_file() and "__pycache__" not in path.parts}
         self.assertEqual(after, before)
         self.assertFalse((target / "skills").exists())
 
@@ -144,6 +160,7 @@ class CodexInstallTests(unittest.TestCase):
         self.assert_overlap_rejected(self.root)
 
     def test_project_root_may_contain_the_repository(self):
+        self.rebuild_catalog()
         target = codex.config_root("project", self.directory)
         self.assertEqual(codex.install(self.repository, target, "project"), 1)
         self.assertTrue((target / "skills/example/SKILL.md").is_file())
@@ -158,7 +175,7 @@ class CodexInstallTests(unittest.TestCase):
 
     def test_filters_plugins_and_skills_using_codex_metadata(self):
         self.add_skill(self.add_plugin("foreign", platforms=["opencode"]), "foreign")
-        self.add_skill(self.add_plugin("legacy", platforms=[]), "legacy")
+        self.add_skill(self.add_plugin("legacy", platforms=["claude"]), "legacy")
         blocked = self.add_plugin("filtered", exclude=["blocked"])
         self.add_skill(blocked, "blocked")
         self.add_skill(blocked, "kept")
@@ -222,12 +239,15 @@ class CodexInstallTests(unittest.TestCase):
                 self.assertEqual(current, original)
 
     def test_linked_group_container_cannot_supply_external_skills(self):
+        # Discovery reads catalog/*.json, which the generator produces without
+        # descending into a group that has no DOMAIN.md, so nothing behind the
+        # link is selected or copied.
         external = self.directory / "outside-group"
         self.add_skill(external, "child")
         with directory_link(external, self.plugin / "skills/group"):
-            with self.assertRaisesRegex(ValueError, "links|regular files"):
-                self.install()
-        self.assertFalse(self.root.exists())
+            self.assertEqual(self.install(), 1)
+        self.assertFalse(self.installed("child").exists())
+        self.assertTrue((external / "skills/child/SKILL.md").is_file())
 
     def test_linked_overlay_parent_cannot_supply_external_instructions(self):
         external = self.directory / "outside-overlay"
@@ -273,6 +293,8 @@ class CodexInstallTests(unittest.TestCase):
         package = self.add_skill(self.plugin, "bundle")
         write(package / "references/contract.json", "{}")
         self.add_skill(self.plugin, "bundle/skills/inner_dir", name="inner-skill")
+        # Only a DOMAIN.md group is searched for members (docs/repo-structure.md §1).
+        write(self.plugin / "skills/infra/DOMAIN.md", "# Infra")
         self.add_skill(self.plugin, "infra/cube")
         self.assertEqual(self.install(), 3)
         self.assertFalse(self.installed("inner-skill").exists())
@@ -421,7 +443,7 @@ class CodexInstallTests(unittest.TestCase):
         self.install()
         original = (self.installed() / "SKILL.md").read_bytes()
         write_json(self.plugin / ".claude-plugin/plugin.json", {"platforms": ["claude"]})
-        with self.assertRaisesRegex(ValueError, "No plugins"):
+        with self.assertRaisesRegex(ValueError, "selects no skill"):
             self.install()
         self.assertEqual((self.installed() / "SKILL.md").read_bytes(), original)
         self.assertTrue((self.root / codex.MANIFEST).is_file())
@@ -437,23 +459,23 @@ class CodexInstallTests(unittest.TestCase):
         self.assertFalse(self.installed("another").exists())
         self.assertFalse(list(self.root.glob(".kpbot-codex-*")))
 
-    def test_missing_skill_entrypoint_is_rejected_before_creating_installation(self):
+    def test_directory_without_entrypoint_is_not_a_catalog_entry_and_is_not_installed(self):
+        # The catalog lists skills, not directories with resources: a half-written
+        # skill has no SKILL.md, so the generator skips it and nothing of it is copied.
         write(self.plugin / "skills/incomplete/references/guide.md", "Incomplete package")
-        with self.assertRaisesRegex(ValueError, "Missing SKILL.md"):
-            self.install()
-        self.assertFalse(self.root.exists())
+        self.assertEqual(self.install(), 1)
+        self.assertFalse(self.installed("incomplete").exists())
 
     def test_documentation_only_domain_is_not_installed_as_a_skill(self):
         write(self.plugin / "skills/bigdata/DOMAIN.md", "Domain without members")
         self.assertEqual(self.install(), 1)
         self.assertFalse(self.installed("bigdata").exists())
 
-    def test_domain_documentation_does_not_hide_missing_skill_entrypoints(self):
+    def test_domain_documentation_without_member_skills_is_not_installed(self):
         write(self.plugin / "skills/incomplete/DOMAIN.md", "Domain description")
         write(self.plugin / "skills/incomplete/references/guide.md", "Remaining resources")
-        with self.assertRaisesRegex(ValueError, "Missing SKILL.md"):
-            self.install()
-        self.assertFalse(self.root.exists())
+        self.assertEqual(self.install(), 1)
+        self.assertFalse(self.installed("incomplete").exists())
 
     def test_lost_skill_entrypoint_cannot_silently_retire_an_installed_skill(self):
         self.add_skill(self.plugin, "another")
@@ -462,11 +484,16 @@ class CodexInstallTests(unittest.TestCase):
                   for path in self.root.rglob("*") if path.is_file()}
         (self.plugin / "skills/example/SKILL.md").unlink()
         write(self.plugin / "skills/example/references/guide.md", "Remaining resources")
-        with self.assertRaisesRegex(ValueError, "Missing SKILL.md"):
-            self.install()
+        # The catalog still lists the skill: a stale entry is an error, not a removal.
+        with self.assertRaisesRegex(ValueError, "stale"):
+            codex.install(self.repository, self.root, "project")
         after = {path.relative_to(self.root): path.read_bytes()
                  for path in self.root.rglob("*") if path.is_file()}
         self.assertEqual(after, before)
+        # Once the catalog is regenerated the skill is no longer listed and is retired.
+        self.assertEqual(self.install(), 1)
+        self.assertFalse(self.installed().exists())
+        self.assertTrue(self.installed("another").is_dir())
 
     def test_excluded_incomplete_package_does_not_block_supported_skills(self):
         write(self.plugin / "skills/incomplete/references/guide.md", "Excluded resources")
@@ -781,6 +808,7 @@ class CodexInstallTests(unittest.TestCase):
                 self.assertFalse(self.root.exists())
 
     def test_cli_defaults_to_project_and_respects_home_for_global_installation(self):
+        self.rebuild_catalog()
         with mock.patch.object(codex, "REPOSITORY", self.repository), \
                 mock.patch.object(codex.Path, "cwd", return_value=self.project), \
                 mock.patch.dict(os.environ, {"HOME": str(self.directory / "home")}), \
@@ -901,8 +929,8 @@ class CodexInstallTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("build_catalog", REPOSITORY / "tools" / "build_catalog.py")
         build_catalog = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(build_catalog)
-        roots = [metadata.parent.parent / "skills" for metadata in codex.plugin_manifests(REPOSITORY / "Plugins")
-                 if codex.plugin_config(metadata) is not None]
+        roots = [plugin / "skills" for plugin in build_catalog.plugin_manifests()
+                 if "codex" in build_catalog.read_plugin_json(plugin)[1]]
         roots += [REPOSITORY / "Plugins" / name for name in build_catalog.LAYOUT_ROOTS]
         source_count = sum(1 for root in roots
                            for path in codex.skill_resources(root) if path.name == "SKILL.md")
@@ -937,6 +965,7 @@ class CodexInstallTests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPOSITORY / relative, target)
             target.chmod(0o755)
+        self.rebuild_catalog()
         for level in ("project", "global"):
             target = self.directory / (level + " home with spaces")
             for command in ("install", "uninstall"):
@@ -953,6 +982,7 @@ class CodexInstallTests(unittest.TestCase):
     @unittest.skipUnless(BASH.is_file(), "Bash is required for CLI integration")
     def test_shell_cli_handles_apostrophes_in_source_and_project_paths(self):
         package = self.directory / "package's \u4e2d\u6587"
+        self.rebuild_catalog()
         shutil.copytree(self.repository, package)
         for relative in ("install.sh", "bin/kpbot", "bin/_uninstall.sh", "bin/_codex.sh", "adapters/codex/install.py"):
             target = package / relative
@@ -983,6 +1013,7 @@ class CodexInstallTests(unittest.TestCase):
         adapter.parent.mkdir(parents=True)
         shutil.copy2(REPOSITORY / "adapters/codex/install.py", adapter)
         project = self.directory / "Codex \u4e2d\u6587 \U0001f680"
+        self.rebuild_catalog()
         for command in ("install", "uninstall"):
             result = subprocess.run(
                 [sys.executable, str(adapter), command, "project", "codex", str(project)],
@@ -1001,6 +1032,7 @@ class CodexInstallTests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPOSITORY / relative, target)
         write(self.repository / "CLAUDE.md", "Fixture instructions")
+        self.rebuild_catalog()
         for script in ("install.sh", "bin/_uninstall.sh"):
             result = subprocess.run(
                 [str(BASH), shell_path(self.repository / script), "project", "claude", "codex"],

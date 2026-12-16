@@ -227,38 +227,6 @@ sys.stdout.buffer.write(("\n".join(excludes) + "\n").encode("utf-8"))
 PY
 }
 
-# Enumerate skill directories under a skills/ root, one "<src-dir>\t<skill-name>"
-# line per skill.
-#   - a directory holding SKILL.md is a skill;
-#   - a directory holding DOMAIN.md is a domain group: its children are searched
-#     recursively (≤4 levels), so `skills/<domain>/<skill>/SKILL.md` and
-#     `skills/<domain>/<sub-domain>/<skill>/SKILL.md` both resolve;
-#   - anything else (subskills/, references/, a nested package's own skills/) is
-#     skill-internal and is not enumerated.
-# Domain groups exist only in the source tree: installation always lands each
-# skill at <config>/skills/<skill-name>/ because both Claude Code and OpenCode
-# discover skills one level deep.
-list_skills() {
-    _walk_skills "$1" 1
-}
-
-_walk_skills() {
-    local dir="$1" depth="$2" child
-    for child in "$dir"/*/; do
-        [ -d "$child" ] || continue
-        child="${child%/}"
-        if [ -f "$child/SKILL.md" ]; then
-            printf '%s\t%s\n' "$child" "$(basename "$child")"
-        elif [ -f "$child/DOMAIN.md" ] && [ "$depth" -lt 4 ]; then
-            _walk_skills "$child" $((depth + 1))
-        elif ls "$child"/*/SKILL.md >/dev/null 2>&1; then
-            # 目录里有子 skill，但自身没有 DOMAIN.md ⇒ 整组会被静默跳过
-            # 注意必须写 stderr：list_skills 的 stdout 被 while-read 当数据流消费
-            warn "skill group without DOMAIN.md, not installed: ${child#"$PLUGIN_ROOT"/}" >&2
-        fi
-    done
-}
-
 # --- No arguments: show error + usage ---
 if [ $# -eq 0 ]; then
     echo -e "${RED}${BOLD}错误：未指定任何参数${NC}"
@@ -288,6 +256,64 @@ fi
 
 if [ -z "$PYTHON_BIN" ]; then
     err "python 3.x is required but not found in PATH (tried: python3, python). Install python3 and retry."
+    exit 1
+fi
+
+# --- Catalog selection (docs/repo-structure.md section 1.1) ---
+# Runs before any mkdir/rm below, so a bad catalog stops the install with the
+# project directory and the previous installation untouched.
+SKILL_COUNT=0
+SKILLS_TO_INSTALL=""
+# catalog/skills.json + catalog/packages.json are the single source of truth for
+# which skills exist and which platforms they support; the install set always
+# comes from tools/catalog_select.py. There is no directory walk to fall back
+# to: the skills live in two layouts (package skills/ trees and Plugins/domains,
+# workflows, tools), and only the catalog describes both. A missing, unreadable
+# or stale catalog, or one that selects nothing for the tool, stops the install:
+# an empty set would otherwise retire every previously installed skill.
+# Output rows: <id>\t<source>\t<package_dir>\t<package>\t<plugin_root>.
+if [ ! -f "$PLUGIN_ROOT/catalog/skills.json" ] || [ ! -f "$PLUGIN_ROOT/catalog/packages.json" ]; then
+    err "catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it."
+    exit 1
+fi
+catalog_err="$(mktemp)"
+# The selector path goes through python_path: the interpreter can be a native Windows
+# binary under Git Bash, which does not read an MSYS-style /d/... path.
+if ! CATALOG_ROWS="$("${PYTHON_BIN}" "$(python_path "$PLUGIN_ROOT/tools/catalog_select.py")" "$TOOL" 2>"$catalog_err")"; then
+    err "catalog unusable for $TOOL: $(cat "$catalog_err" 2>/dev/null)"
+    err "Run tools/build_catalog.py and tools/validate_catalog.py, then retry."
+    rm -f "$catalog_err"
+    exit 1
+fi
+rm -f "$catalog_err"
+SKILL_SOURCE=""
+SKILL_PACKAGE_DIR=""
+while IFS=$'\t' read -r name src pkgdir pkg plugin; do
+    [ -n "$name" ] || continue
+    case " $SKILLS_TO_INSTALL " in
+        *" $name "*) continue ;;
+    esac
+    SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $name"
+    SKILL_COUNT=$((SKILL_COUNT + 1))
+    # A skill that embeds skills/<inner>/SKILL.md also becomes a top-level
+    # discovery link at install time, so it must be counted in the preview or
+    # the preview under-reports the install set.
+    for inner_dir in "$src"/skills/*/; do
+        [ -d "$inner_dir" ] || continue
+        [ -f "$inner_dir/SKILL.md" ] || continue
+        inner_name=$(basename "$inner_dir")
+        case " $SKILLS_TO_INSTALL " in
+            *" $inner_name "*) ;;
+            *) SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $inner_name"; SKILL_COUNT=$((SKILL_COUNT + 1)) ;;
+        esac
+    done
+    # src/pkgdir are consumed by cp/rm below, which read both the MSYS and the
+    # D:/ form; keep them as the selector printed them (cygpath re-encodes
+    # non-ASCII names under some Git Bash locales).
+    SKILL_SOURCE="${SKILL_SOURCE:+$SKILL_SOURCE$'\n'}$name=$src;$pkgdir"
+done <<< "$CATALOG_ROWS"
+if [ "$SKILL_COUNT" -eq 0 ]; then
+    err "catalog selects no skill for $TOOL; run tools/build_catalog.py and tools/validate_catalog.py, then retry."
     exit 1
 fi
 
@@ -331,88 +357,6 @@ echo ""
 
 # --- Step 0: Preview ---
 step "[0/4] Checking items to be installed..."
-
-# Collect skills from all plugins supported by the target tool (including nested packages)
-SKILL_COUNT=0
-SKILLS_TO_INSTALL=""
-
-# --- Catalog-first selection (docs/repo-structure.md section 1.1) ---
-# catalog/skills.json + catalog/packages.json are the single source of truth for
-# which skills exist and which platforms they support. When they are usable, the
-# install set comes from tools/catalog_select.py; otherwise fall back to the
-# legacy per-plugin walk below and say so, so a missing catalog never blocks an
-# install. Output: <id>\t<source>\t<package_dir>\t<package>\t<plugin_root>.
-CATALOG_ROWS=""
-if [ -f "$PLUGIN_ROOT/catalog/skills.json" ] && [ -f "$PLUGIN_ROOT/catalog/packages.json" ]; then
-    if CATALOG_ROWS="$("${PYTHON_BIN}" "$PLUGIN_ROOT/tools/catalog_select.py" "$TOOL" 2>/dev/null)"; then
-        : # usable
-    else
-        warn "catalog unusable for $TOOL; falling back to legacy plugin discovery"
-        CATALOG_ROWS=""
-    fi
-fi
-if [ -n "$CATALOG_ROWS" ]; then
-    SKILL_SOURCE=""
-    SKILL_PACKAGE_DIR=""
-    while IFS=$'\t' read -r name src pkgdir pkg plugin; do
-        [ -n "$name" ] || continue
-        case " $SKILLS_TO_INSTALL " in
-            *" $name "*) continue ;;
-        esac
-        SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $name"
-        SKILL_COUNT=$((SKILL_COUNT + 1))
-        # Same as the legacy loop: a skill that embeds skills/<inner>/SKILL.md
-        # also becomes a top-level discovery link at install time, so it must be
-        # counted in the preview or the preview under-reports the install set.
-        for inner_dir in "$src"/skills/*/; do
-            [ -d "$inner_dir" ] || continue
-            [ -f "$inner_dir/SKILL.md" ] || continue
-            inner_name=$(basename "$inner_dir")
-            case " $SKILLS_TO_INSTALL " in
-                *" $inner_name "*) ;;
-                *) SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $inner_name"; SKILL_COUNT=$((SKILL_COUNT + 1)) ;;
-            esac
-        done
-        src="$(python_path "$src")"
-        pkgdir="$(python_path "$pkgdir")"
-        SKILL_SOURCE="${SKILL_SOURCE:+$SKILL_SOURCE$'\n'}$name=$src;$pkgdir"
-    done <<< "$CATALOG_ROWS"
-else
-for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
-    [ -d "$plugin_dir" ] || continue
-    # Skip plugins that do not declare support for the target tool
-    if ! plugin_supports_tool "$plugin_dir"; then
-        warn "skip plugin: $(basename "$plugin_dir") (not supported on $TOOL)"
-        continue
-    fi
-    skill_src="$plugin_dir/skills"
-    [ -d "$skill_src" ] || continue
-    while IFS=$'\t' read -r skill_src_path name; do
-        [ -n "$name" ] || continue
-        # Per-plugin exclusions (e.g. opencode-only skips for claude-only skills)
-        if plugin_skill_excludes "$plugin_dir" | grep -qx "$name"; then
-            continue
-        fi
-        case " $SKILLS_TO_INSTALL " in
-            *" $name "*) warn "duplicate skill name: $name ($skill_src_path)"; continue ;;
-        esac
-        SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $name"
-        SKILL_COUNT=$((SKILL_COUNT + 1))
-        # Detect package: skills/<name>/skills/<inner>/SKILL.md
-        # 注意 skill_src_path 来自 _walk_skills，结尾斜杠已去掉，必须显式补 '/'
-        for inner_dir in "$skill_src_path"/skills/*/; do
-            [ -d "$inner_dir" ] || continue
-            [ -f "$inner_dir/SKILL.md" ] || continue
-            inner_name=$(basename "$inner_dir")
-            # Only count if name won't collide with top-level
-            case " $SKILLS_TO_INSTALL " in
-                *" $inner_name "*) ;;
-                *) SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $inner_name"; SKILL_COUNT=$((SKILL_COUNT + 1)) ;;
-            esac
-        done
-    done < <(list_skills "$skill_src")
-done
-fi
 
 echo ""
 echo -e "${BOLD}以下内容将被安装/替换：${NC}"
@@ -512,8 +456,7 @@ clean_count=0
 
 # 基底：拷贝目标工具支持的 plugins 的 skills（claude 格式）
 INSTALLED_NAMES=()   # 本次安装的 KPBot 技能名：安装期渲染只作用于这些目录
-if [ -n "$CATALOG_ROWS" ]; then
-    # catalog path: Step 0 recorded <name>=<src>;<package_dir> per skill
+# Step 0 recorded <name>=<src>;<package_dir> per skill in SKILL_SOURCE
     while IFS= read -r line; do
         [ -n "$line" ] || continue
         name="${line%%=*}"
@@ -523,22 +466,6 @@ if [ -n "$CATALOG_ROWS" ]; then
         cp -r "$src" "$STAGE/$name"
         INSTALLED_NAMES+=("$name")
     done <<< "$SKILL_SOURCE"
-else
-for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
-    [ -d "$plugin_dir" ] || continue
-    if ! plugin_supports_tool "$plugin_dir"; then
-        continue
-    fi
-    skill_src="$plugin_dir/skills"
-    [ -d "$skill_src" ] || continue
-    while IFS=$'\t' read -r skill_src_path name; do
-        [ -n "$name" ] || continue
-        rm -rf "${STAGE:?}/$name"
-        cp -r "$skill_src_path" "$STAGE/$name"
-        INSTALLED_NAMES+=("$name")
-    done < <(list_skills "$skill_src")
-done
-fi
 if [ "$TOOL" = "opencode" ]; then
     # 平台差异由渲染器应用到暂存目录中的本次安装技能（主源保持中立，规则见 docs/platform-adapters.md §3）。
     # 只传本次安装的技能名；此时已安装的技能尚未改动，失败时清理暂存目录即可退出。

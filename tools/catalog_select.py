@@ -14,8 +14,8 @@ Rules, in order:
   1. the skill's package must declare <tool> in packages.json platforms;
   2. the skill id must not be in that package's <tool>.exclude list;
   3. the skill's own platforms (from skill.yaml, else the package's) must contain <tool>.
-Exit code 3 (with --check) means "catalog missing or unreadable"; installers
-then fall back to their legacy discovery and say so.
+Exit code 3 (with --check) means "catalog missing, unreadable or stale"; the
+installers stop with that error, they have no directory walk to fall back to.
 """
 
 import json
@@ -48,7 +48,9 @@ def load(tool, repo=REPO):
             continue
         source = repo / skill["source"]
         if not (source / "SKILL.md").is_file():
-            continue
+            # A listed skill whose source is gone means the catalog is stale;
+            # skipping it would silently retire an installed skill.
+            raise ValueError("catalog is stale, rerun tools/build_catalog.py: " + skill["source"])
         # package_dir keeps the legacy meaning of prepare_skill's "package": the
         # directory whose references/scripts/subskills/agents are copied as fallback
         # resources when a skill lacks them. Only DOMAIN.md groups use it. A skill
@@ -81,10 +83,11 @@ def main(argv=None):
     try:
         rows = load(tool)
     except (OSError, ValueError, KeyError) as error:
-        print("catalog unusable: " + str(error), file=sys.stderr)
+        # UTF-8 regardless of the locale: install.sh consumes the rows as paths.
+        sys.stderr.buffer.write(("catalog unusable: " + str(error) + "\n").encode("utf-8"))
         return 3
     for sid, source, package_dir, pkg, plugin in rows:
-        print(f"{sid}\t{source.as_posix()}\t{package_dir.as_posix()}\t{pkg}\t{plugin.as_posix()}")
+        sys.stdout.buffer.write((f"{sid}\t{source.as_posix()}\t{package_dir.as_posix()}\t{pkg}\t{plugin.as_posix()}\n").encode("utf-8"))
     return 0
 
 

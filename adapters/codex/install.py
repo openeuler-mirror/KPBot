@@ -157,94 +157,50 @@ def skill_document(path):
     return validate_name(name.group(1).strip().strip("\"'")), text, match.end()
 
 
-def plugin_manifests(directory):
-    check_directory(directory)
-    if not directory.exists():
-        return
-    metadata_directory = directory / ".claude-plugin"
-    check_directory(metadata_directory)
-    metadata = metadata_directory / "plugin.json"
-    if metadata.exists() or is_link(metadata):
-        yield metadata
-        return
-    for child in sorted(directory.iterdir()):
-        if is_link(child):
-            raise ValueError("Plugin paths must be regular files or directories without links: " + str(child))
-        if child.is_dir():
-            yield from plugin_manifests(child)
+def discover_skills(repository):
+    """Select the Codex skills through catalog/*.json (tools/catalog_select.py).
 
-
-def discover_skills_from_catalog(repository):
-    """Select skills via catalog/*.json (tools/catalog_select.py).
-
-    Returns the same {name: (skill_dir, package_dir, plugin_dir)} shape as the
-    legacy discovery, or None when the catalog is missing/unusable so the
-    caller can fall back.
+    catalog/*.json are the only source of the install set: the skills live in two
+    layouts (package skills/ trees and Plugins/domains, workflows, tools) and only
+    the catalog describes both, so a missing, unreadable or stale catalog raises
+    ValueError instead of falling back to a directory walk. Returns
+    {frontmatter name: (skill_dir, package_dir, plugin_dir)}.
     """
+    selector = repository / "tools" / "catalog_select.py"
     try:
         sys.path.insert(0, str(repository / "tools"))
         import importlib.util
-        spec = importlib.util.spec_from_file_location("catalog_select", repository / "tools" / "catalog_select.py")
+        spec = importlib.util.spec_from_file_location("catalog_select", selector)
         if spec is None or spec.loader is None:
-            return None
+            raise FileNotFoundError(str(selector))
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         rows = module.load("codex", repository)
-    except Exception:
-        return None
+    except Exception as error:
+        raise ValueError("Codex catalog unusable (catalog/skills.json, catalog/packages.json, "
+                         + str(selector) + "); run tools/build_catalog.py and "
+                         "tools/validate_catalog.py: " + str(error)) from error
     if not rows:
-        # A readable catalog that selects nothing for codex is not a usable
-        # selection; treating it as one would uninstall every existing skill.
-        # Fall back to the legacy walk like tools/catalog_select.py --check does.
-        return None
+        # A readable catalog that selects nothing for codex must not be treated as
+        # a valid empty install set: that would uninstall every existing skill.
+        raise ValueError("Codex catalog selects no skill; run tools/build_catalog.py "
+                         "and tools/validate_catalog.py")
+    # The catalog names what to copy. Keep the no-link rule on Plugins/ itself, on
+    # the shared scripts prepare_skill copies, on every ancestor of a selected
+    # skill and on the package metadata that filters it, so a link swapped in
+    # below Plugins/ cannot redirect the copy.
+    for directory in (repository / "Plugins", repository / "Plugins" / "common",
+                      repository / "Plugins" / "common" / "scripts"):
+        check_directory(directory)
     result = {}
-    for sid, source, package_dir, package_name, plugin_dir in rows:
+    for _, source, package_dir, _, plugin_dir in rows:
         name, _, _ = skill_document(source / "SKILL.md")
         if name in result:
             raise ValueError("Duplicate Codex skill name: " + name)
+        for directory in (plugin_dir, plugin_dir / ".claude-plugin", plugin_dir / "skills", package_dir, source):
+            check_directory(directory)
         result[name] = (source, package_dir, plugin_dir)
     return result
-
-
-def discover_skills(repository):
-    selected = discover_skills_from_catalog(repository)
-    if selected is not None:
-        return selected
-    catalog = {}
-    for metadata in plugin_manifests(repository / "Plugins"):
-        plugin = metadata.parent.parent
-        excludes = plugin_config(metadata)
-        if excludes is None:
-            continue
-        check_directory(plugin / "skills")
-        for package in sorted((plugin / "skills").glob("*")):
-            if package.name in excludes:
-                continue
-            if is_link(package):
-                raise ValueError("Skill resources must be regular files or directories: " + str(package))
-            if not package.is_dir():
-                continue
-            check_tree(package)
-            documents = []
-            if (package / "SKILL.md").is_file():
-                documents.append(package / "SKILL.md")
-            else:
-                documents.extend(sorted(package.glob("*/SKILL.md")))
-                documents.extend(sorted(package.glob("skills/*/SKILL.md")))
-            if not documents:
-                if sorted(child.name for child in package.iterdir()) == ["DOMAIN.md"] and (package / "DOMAIN.md").is_file():
-                    continue
-                raise ValueError("Missing SKILL.md or grouped skill entrypoints: " + str(package))
-            for document in documents:
-                name, _, _ = skill_document(document)
-                if name in excludes or document.parent.name in excludes:
-                    continue
-                if name in catalog:
-                    raise ValueError("Duplicate Codex skill name: " + name)
-                catalog[name] = (document.parent, package, plugin)
-    if not catalog:
-        raise ValueError("No plugins declare Codex skills")
-    return catalog
 
 
 def prepare_skill(repository, destination, source, package, plugin):

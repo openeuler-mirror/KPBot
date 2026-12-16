@@ -5,10 +5,10 @@ catalog/packages.json. These tests pin three properties the rest of the
 restructuring depends on:
 
 1. idempotence: regenerating produces byte-identical files;
-2. agreement: the catalog's skill set equals what install.sh / install.ps1
-   enumerate from Plugins/ (a directory holding SKILL.md, or a DOMAIN.md group
-   searched recursively), and equals the set adapters/codex/install.py keys by
-   frontmatter name;
+2. agreement: the catalog's skill set equals an independent enumeration of
+   Plugins/ (a directory holding SKILL.md, or a DOMAIN.md group searched
+   recursively); the installers read only catalog/*.json, so a skill missing
+   from the catalog is never installed;
 3. integrity: every entry points at a real directory whose frontmatter name
    matches the id, and every package/platform value is well-formed.
 
@@ -38,9 +38,11 @@ build_catalog = load_module("build_catalog", REPO / "tools" / "build_catalog.py"
 
 
 def installer_enumeration():
-    """Mirror install.sh list_skills / install.ps1 Get-SkillDirectories, plus the
-    roots of the new layout (Plugins/domains, workflows, tools) that the catalog
-    reads as well; the installers reach them through the catalog."""
+    """Enumerate Plugins/ independently of tools/build_catalog.py: the package
+    skills/ trees (SKILL.md, or a DOMAIN.md group searched recursively) plus the
+    roots of the new layout (Plugins/domains, workflows, tools). The installers
+    no longer walk the tree themselves; this cross-checks that the catalog still
+    lists every skill the tree holds."""
     names = set()
     stack = [(p / "skills", 1) for p in sorted(PLUGINS.iterdir()) if p.is_dir()]
     stack += [(PLUGINS / name, 1) for name in build_catalog.LAYOUT_ROOTS]
@@ -85,8 +87,7 @@ class CatalogTests(unittest.TestCase):
     def test_catalog_covers_codex_enumeration(self):
         """Codex installs a subset: it skips packages that do not declare codex,
         honours codex.exclude, and only looks one level into grouped packages.
-        The catalog must therefore be a superset; the installers are unified to
-        read the catalog in a later PR."""
+        The catalog must therefore be a superset of the Codex install set."""
         catalog_names = {s.get("frontmatter_name", s["id"]) for s in read("skills")["skills"]}
         self.assertTrue(codex_enumeration() <= catalog_names,
                         sorted(codex_enumeration() - catalog_names))

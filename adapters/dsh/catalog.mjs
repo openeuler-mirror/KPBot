@@ -81,166 +81,83 @@ export function parseSkill(text, source) {
   };
 }
 
-async function pluginDirectories(pluginsRoot) {
-  const result = [];
-  async function visit(directory) {
-    const stat = await fs.lstat(directory);
-    if (stat.isSymbolicLink()) throw new Error(`Symlink not allowed: ${directory}`);
-    if (!stat.isDirectory()) return;
-    const metadata = path.join(directory, '.claude-plugin', 'plugin.json');
-    // A manifest marks a package boundary. Its skills, cases and vendored
-    // dependencies are resources, not plugin grouping directories.
-    if (await lstatOptional(metadata)) { result.push(directory); return; }
-    for (const child of (await fs.readdir(directory, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (child.isSymbolicLink()) throw new Error(`Symlink not allowed: ${path.join(directory, child.name)}`);
-      if (child.isDirectory()) await visit(path.join(directory, child.name));
-    }
-  }
-  if (await lstatOptional(pluginsRoot)) await visit(pluginsRoot);
-  return result;
-}
-
-async function* skillDirectories(directory, excludes, depth = 1) {
-  for (const child of (await fs.readdir(directory, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
-    const resourceDir = path.join(directory, child.name);
-    if (child.isSymbolicLink()) throw new Error(`Symlink not allowed: ${resourceDir}`);
-    if (!child.isDirectory()) continue;
-    const skillDir = validateDirectoryName(child.name);
-    if (excludes.includes(skillDir)) continue;
-    if (await lstatOptional(path.join(resourceDir, 'SKILL.md'))) {
-      yield { skillDir, resourceDir };
-      continue;
-    }
-    // No SKILL.md: a group (DOMAIN.md, or a legacy one-level group), a skill's
-    // internal resource directory (benchmark-methodology/evals, concurrency-runtime/cases), or a broken
-    // skill. Recurse first and decide by what it produced.
-    let produced = 0;
-    if (depth < 4) {
-      for await (const entry of skillDirectories(resourceDir, excludes, depth + 1)) {
-        produced++;
-        yield entry;
-      }
-    }
-    if (produced) continue;
-    // Nothing underneath is a skill. Skip it when it carries no skill-structured
-    // subdirectory (pure data such as evals.json); otherwise it is a half-written
-    // skill and must still fail so it cannot be installed silently.
-    const names = await fs.readdir(resourceDir);
-    const looksLikeSkill = names.some(n => ['references', 'scripts', 'subskills', 'agents', 'cases'].includes(n));
-    if (looksLikeSkill) throw new Error(`Missing SKILL.md: ${resourceDir}`);
-    process.stderr.write(`DSH: skipping non-skill directory: ${resourceDir}\n`);
-  }
-}
-
-/** Skills selected by catalog/*.json for the DSH tool, or null when unusable.
+/** Skills selected by catalog/*.json for the DSH tool.
  *
  * Same three rules as tools/catalog_select.py: the package declares 'dsh', the
  * skill is not in the package's dsh.exclude, and the skill's platforms include
- * 'dsh'. Returns [{skillDir, resourceDir, pluginRoot}] in id order.
+ * 'dsh'. The catalog is the only source of the install set: the skills live in
+ * two layouts (package skills/ trees and Plugins/domains, workflows, tools) and
+ * only the catalog describes both, so a missing, unreadable or malformed catalog
+ * throws instead of falling back to a directory walk.
+ * Returns [{skillDir, resourceDir, pluginRoot}] in skill directory order.
  */
 async function catalogSkills(root) {
   const skillsPath = path.join(root, 'catalog', 'skills.json');
   const packagesPath = path.join(root, 'catalog', 'packages.json');
-  if (!(await lstatOptional(skillsPath)) || !(await lstatOptional(packagesPath))) return null;
+  for (const file of [skillsPath, packagesPath]) {
+    if (!(await lstatOptional(file))) throw new Error(`Catalog file missing: ${file}; run tools/build_catalog.py`);
+  }
   let skills, packages;
   try {
     skills = JSON.parse(await fs.readFile(skillsPath, 'utf8')).skills;
     packages = JSON.parse(await fs.readFile(packagesPath, 'utf8')).packages;
-  } catch { return null; }
-  if (!Array.isArray(skills) || !isObject(packages)) return null;
+  } catch (error) {
+    throw new Error(`Catalog unreadable: ${error.message}; run tools/build_catalog.py`);
+  }
+  if (!Array.isArray(skills) || !isObject(packages)) {
+    throw new Error('Invalid catalog: skills must be an array and packages an object; run tools/build_catalog.py');
+  }
   const rows = [];
   for (const skill of skills) {
     const pkg = packages[skill.package];
     if (!pkg || !Array.isArray(pkg.platforms) || !pkg.platforms.includes('dsh')) continue;
     const excluded = pkg.skills?.exclude?.dsh ?? [];
+    if (!Array.isArray(excluded)) {
+      throw new Error(`Invalid catalog: ${skill.package}.skills.exclude.dsh must be an array; run tools/build_catalog.py`);
+    }
     if (excluded.includes(skill.id)) continue;
     if (!Array.isArray(skill.platforms) || !skill.platforms.includes('dsh')) continue;
     const resourceDir = path.join(root, ...skill.source.replace(/\/$/, '').split('/'));
     const pluginRoot = path.join(root, ...pkg.source.replace(/\/$/, '').split('/'));
+    if (!(await lstatOptional(resourceDir))) {
+      throw new Error(`Catalog is stale, rerun tools/build_catalog.py: missing skill directory ${resourceDir}`);
+    }
     // Overlays and install paths are keyed by the source DIRECTORY name, not by
     // the catalog id (they differ for a few skills, e.g. kunpeng_microarch).
-    rows.push({ skillDir: path.basename(resourceDir), resourceDir, pluginRoot });
+    rows.push({ skillDir: validateDirectoryName(path.basename(resourceDir)), resourceDir, pluginRoot });
   }
   rows.sort((a, b) => a.skillDir.localeCompare(b.skillDir));
   return rows;
 }
 
-/** Discover explicitly opted-in packages at any depth below Plugins/. */
+/** Discover the DSH skills that catalog/*.json selects below repositoryRoot. */
 export async function discoverSkills(repositoryRoot) {
   const root = await fs.realpath(repositoryRoot);
   const entries = [];
   const names = new Set();
   const directories = new Set();
-  const selected = await catalogSkills(root);
-  if (selected) {
-    // catalog path: same validation and parsing as the legacy walk, driven by the
-    // catalog's (skillDir, resourceDir, pluginRoot) instead of a directory scan.
-    for (const { skillDir, resourceDir, pluginRoot } of selected) {
-      await checkedPath(root, resourceDir);
-      const overlayRoot = path.join(pluginRoot, 'dsh');
-      const overlayDirectory = path.join(overlayRoot, skillDir);
-      if (await lstatOptional(overlayDirectory)) {
-        await checkedPath(root, overlayDirectory);
-        for (const file of await fs.readdir(overlayDirectory, { withFileTypes: true })) {
-          if (file.isSymbolicLink()) throw new Error(`Symlink not allowed: ${path.join(overlayDirectory, file.name)}`);
-          if (file.name !== 'SKILL.md' || !file.isFile()) {
-            throw new Error(`Only SKILL.md overlays are supported: ${overlayDirectory}`);
-          }
-        }
-      }
-      const base = path.join(resourceDir, 'SKILL.md');
-      const overlay = path.join(overlayDirectory, 'SKILL.md');
-      const skillPath = await checkedPath(root, await lstatOptional(overlay) ? overlay : base);
-      const skill = parseSkill(await fs.readFile(skillPath, 'utf8'), skillPath);
-      if (names.has(skill.name)) throw new Error(`Duplicate skill name: ${skill.name}`);
-      if (directories.has(skillDir)) throw new Error(`Duplicate skill directory: ${skillDir}`);
-      names.add(skill.name);
-      directories.add(skillDir);
-      entries.push({ name: skill.name, description: skill.description, invocation: skill.invocation, path: skillPath, resourceDir, skillDir, pluginRoot });
-    }
-    return entries;
-  }
-  for (const pluginRoot of await pluginDirectories(path.join(root, 'Plugins'))) {
-    const metadataPath = await checkedPath(root, path.join(pluginRoot, '.claude-plugin', 'plugin.json'));
-    let metadata;
-    try { metadata = JSON.parse(await fs.readFile(metadataPath, 'utf8')); }
-    catch (error) { throw new Error(`Invalid plugin metadata ${metadataPath}: ${error.message}`); }
-    if (!isObject(metadata)) throw new Error(`Invalid plugin metadata: ${metadataPath}`);
-    if (metadata.platforms !== undefined && (!Array.isArray(metadata.platforms) || metadata.platforms.some(value => typeof value !== 'string'))) {
-      throw new Error(`Invalid platforms in ${metadataPath}`);
-    }
-    if (!metadata.platforms?.includes('dsh')) continue;
-    if (metadata.dsh !== undefined && !isObject(metadata.dsh)) throw new Error(`Invalid dsh configuration: ${metadataPath}`);
-    const excludes = metadata.dsh?.exclude === undefined ? [] : metadata.dsh.exclude;
-    if (!Array.isArray(excludes)) throw new Error(`Invalid dsh.exclude: ${metadataPath}`);
-    excludes.forEach(validateDirectoryName);
-    const skillsRoot = path.join(pluginRoot, 'skills');
-    if (!(await lstatOptional(skillsRoot))) continue;
-    await checkedPath(root, skillsRoot);
+  for (const { skillDir, resourceDir, pluginRoot } of await catalogSkills(root)) {
+    await checkedPath(root, resourceDir);
     const overlayRoot = path.join(pluginRoot, 'dsh');
-    if (await lstatOptional(overlayRoot)) await checkedPath(root, overlayRoot);
-    for await (const { skillDir, resourceDir } of skillDirectories(skillsRoot, excludes)) {
-      const base = path.join(resourceDir, 'SKILL.md');
-      const overlayDirectory = path.join(overlayRoot, skillDir);
-      if (await lstatOptional(overlayDirectory)) {
-        await checkedPath(root, overlayDirectory);
-        for (const file of await fs.readdir(overlayDirectory, { withFileTypes: true })) {
-          if (file.isSymbolicLink()) throw new Error(`Symlink not allowed: ${path.join(overlayDirectory, file.name)}`);
-          if (file.name !== 'SKILL.md' || !file.isFile()) {
-            throw new Error(`Only SKILL.md overlays are supported: ${overlayDirectory}`);
-          }
+    const overlayDirectory = path.join(overlayRoot, skillDir);
+    if (await lstatOptional(overlayDirectory)) {
+      await checkedPath(root, overlayDirectory);
+      for (const file of await fs.readdir(overlayDirectory, { withFileTypes: true })) {
+        if (file.isSymbolicLink()) throw new Error(`Symlink not allowed: ${path.join(overlayDirectory, file.name)}`);
+        if (file.name !== 'SKILL.md' || !file.isFile()) {
+          throw new Error(`Only SKILL.md overlays are supported: ${overlayDirectory}`);
         }
       }
-      const overlay = path.join(overlayDirectory, 'SKILL.md');
-      await checkedPath(root, base);
-      const skillPath = await checkedPath(root, await lstatOptional(overlay) ? overlay : base);
-      const skill = parseSkill(await fs.readFile(skillPath, 'utf8'), skillPath);
-      if (names.has(skill.name)) throw new Error(`Duplicate skill name: ${skill.name}`);
-      if (directories.has(skillDir)) throw new Error(`Duplicate skill directory: ${skillDir}`);
-      names.add(skill.name);
-      directories.add(skillDir);
-      entries.push({ name: skill.name, description: skill.description, invocation: skill.invocation, path: skillPath, resourceDir, skillDir, pluginRoot });
     }
+    const base = path.join(resourceDir, 'SKILL.md');
+    const overlay = path.join(overlayDirectory, 'SKILL.md');
+    const skillPath = await checkedPath(root, await lstatOptional(overlay) ? overlay : base);
+    const skill = parseSkill(await fs.readFile(skillPath, 'utf8'), skillPath);
+    if (names.has(skill.name)) throw new Error(`Duplicate skill name: ${skill.name}`);
+    if (directories.has(skillDir)) throw new Error(`Duplicate skill directory: ${skillDir}`);
+    names.add(skill.name);
+    directories.add(skillDir);
+    entries.push({ name: skill.name, description: skill.description, invocation: skill.invocation, path: skillPath, resourceDir, skillDir, pluginRoot });
   }
   return entries;
 }
