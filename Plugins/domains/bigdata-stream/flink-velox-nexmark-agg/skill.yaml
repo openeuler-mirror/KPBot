@@ -1,0 +1,12 @@
+id: flink-velox-nexmark-agg
+type: tool
+visibility: public
+domain: bigdata-stream
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

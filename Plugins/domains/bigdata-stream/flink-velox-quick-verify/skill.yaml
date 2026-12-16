@@ -1,0 +1,11 @@
+id: flink-velox-quick-verify
+type: tool
+visibility: public
+domain: bigdata-stream
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals

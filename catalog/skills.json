@@ -1680,7 +1680,7 @@
     },
     {
       "id": "codegen-interface-threading",
-      "source": "Plugins/code-optimizer/skills/codegen-interface-threading/",
+      "source": "Plugins/domains/bigdata-stream/codegen-interface-threading/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1698,7 +1698,7 @@
     },
     {
       "id": "codegen-openmp-integration",
-      "source": "Plugins/code-optimizer/skills/codegen-openmp-integration/",
+      "source": "Plugins/domains/bigdata-stream/codegen-openmp-integration/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1716,7 +1716,7 @@
     },
     {
       "id": "codegen-semantic-path-split",
-      "source": "Plugins/code-optimizer/skills/codegen-semantic-path-split/",
+      "source": "Plugins/domains/bigdata-stream/codegen-semantic-path-split/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3193,7 +3193,7 @@
     },
     {
       "id": "flink-native-bench-protocol",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-native-bench-protocol/",
+      "source": "Plugins/domains/bigdata-stream/flink-native-bench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3210,7 +3210,7 @@
     },
     {
       "id": "flink-native-jni-transport-tax",
-      "source": "Plugins/code-optimizer/skills/flink-native/flink-native-jni-transport-tax/",
+      "source": "Plugins/domains/bigdata-stream/flink-native-jni-transport-tax/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3228,7 +3228,7 @@
     },
     {
       "id": "flink-native-stateful-operator-tuning",
-      "source": "Plugins/code-optimizer/skills/flink-native/flink-native-stateful-operator-tuning/",
+      "source": "Plugins/domains/bigdata-stream/flink-native-stateful-operator-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3246,7 +3246,7 @@
     },
     {
       "id": "flink-nexmark-bench",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-nexmark-bench/",
+      "source": "Plugins/domains/bigdata-stream/flink-nexmark-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3263,7 +3263,7 @@
     },
     {
       "id": "flink-velox-build-env-prepare",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-install/flink-velox-build-env-prepare/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-build-env-prepare/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3280,7 +3280,7 @@
     },
     {
       "id": "flink-velox-build-tools-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-build-tools-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-build-tools-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3297,7 +3297,7 @@
     },
     {
       "id": "flink-velox-cluster-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-cluster-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-cluster-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3314,7 +3314,7 @@
     },
     {
       "id": "flink-velox-cluster-switch",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-install/flink-velox-cluster-switch/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-cluster-switch/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3331,7 +3331,7 @@
     },
     {
       "id": "flink-velox-cpp-deps-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-cpp-deps-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-cpp-deps-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3348,7 +3348,7 @@
     },
     {
       "id": "flink-velox-e2e-verify",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-e2e-verify/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-e2e-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3365,7 +3365,7 @@
     },
     {
       "id": "flink-velox-env-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-env-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-env-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3382,7 +3382,7 @@
     },
     {
       "id": "flink-velox-flink-dist-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-flink-dist-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-flink-dist-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3399,7 +3399,7 @@
     },
     {
       "id": "flink-velox-jdk-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-jdk-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-jdk-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3416,7 +3416,7 @@
     },
     {
       "id": "flink-velox-lib-state-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-lib-state-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-lib-state-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3433,7 +3433,7 @@
     },
     {
       "id": "flink-velox-nexmark-agg",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-nexmark-agg/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-agg/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3450,7 +3450,7 @@
     },
     {
       "id": "flink-velox-nexmark-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-nexmark-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3467,7 +3467,7 @@
     },
     {
       "id": "flink-velox-nexmark-expr",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-nexmark-expr/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-expr/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3484,7 +3484,7 @@
     },
     {
       "id": "flink-velox-nexmark-join",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-nexmark-join/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-join/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3501,7 +3501,7 @@
     },
     {
       "id": "flink-velox-nexmark-rank",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-nexmark-rank/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-rank/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3518,7 +3518,7 @@
     },
     {
       "id": "flink-velox-performance-verify",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-performance-verify/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-performance-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3535,7 +3535,7 @@
     },
     {
       "id": "flink-velox-quick-verify",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-quick-verify/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-quick-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3552,7 +3552,7 @@
     },
     {
       "id": "flink-velox-runtime-install",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-install/flink-velox-runtime-install/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-runtime-install/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3569,7 +3569,7 @@
     },
     {
       "id": "flink-velox-setup",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-setup/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-setup/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3586,7 +3586,7 @@
     },
     {
       "id": "flink-velox-source-repos-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-source-repos-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-source-repos-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3603,7 +3603,7 @@
     },
     {
       "id": "flink-velox-stack-build",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-install/flink-velox-stack-build/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-stack-build/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3620,7 +3620,7 @@
     },
     {
       "id": "flink-velox-toolchain-check",
-      "source": "Plugins/app-tuner/skills/bigdata/flink-velox-env/flink-velox-toolchain-check/",
+      "source": "Plugins/domains/bigdata-stream/flink-velox-toolchain-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4124,7 +4124,7 @@
     },
     {
       "id": "kafka-deployment-benchmark",
-      "source": "Plugins/app-tuner/skills/bigdata/kafka-deployment-benchmark/",
+      "source": "Plugins/domains/bigdata-stream/kafka-deployment-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5677,7 +5677,7 @@
     },
     {
       "id": "kptools-kafka-benchmark",
-      "source": "Plugins/app-tuner/skills/kptools-kafka-benchmark/",
+      "source": "Plugins/domains/bigdata-stream/kptools-kafka-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5694,7 +5694,7 @@
     },
     {
       "id": "kptools-kafka-environment-check",
-      "source": "Plugins/app-tuner/skills/kptools-kafka-environment-check/",
+      "source": "Plugins/domains/bigdata-stream/kptools-kafka-environment-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9584,7 +9584,7 @@
     },
     {
       "id": "sql-hash-join-fast-path",
-      "source": "Plugins/code-optimizer/skills/sql-hash-join-fast-path/",
+      "source": "Plugins/domains/bigdata-stream/sql-hash-join-fast-path/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9602,7 +9602,7 @@
     },
     {
       "id": "sql-join-string-materialization",
-      "source": "Plugins/code-optimizer/skills/sql-join-string-materialization/",
+      "source": "Plugins/domains/bigdata-stream/sql-join-string-materialization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9620,7 +9620,7 @@
     },
     {
       "id": "sql-q51-cumulative-window",
-      "source": "Plugins/code-optimizer/skills/sql-q51-cumulative-window/",
+      "source": "Plugins/domains/bigdata-stream/sql-q51-cumulative-window/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9638,7 +9638,7 @@
     },
     {
       "id": "sql-q51-daily-preaggregation",
-      "source": "Plugins/code-optimizer/skills/sql-q51-daily-preaggregation/",
+      "source": "Plugins/domains/bigdata-stream/sql-q51-daily-preaggregation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9656,7 +9656,7 @@
     },
     {
       "id": "sql-q51-final-topn",
-      "source": "Plugins/code-optimizer/skills/sql-q51-final-topn/",
+      "source": "Plugins/domains/bigdata-stream/sql-q51-final-topn/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9674,7 +9674,7 @@
     },
     {
       "id": "sql-q51-full-outer-alignment",
-      "source": "Plugins/code-optimizer/skills/sql-q51-full-outer-alignment/",
+      "source": "Plugins/domains/bigdata-stream/sql-q51-full-outer-alignment/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9692,7 +9692,7 @@
     },
     {
       "id": "sql-q72-bloom-partition-binding",
-      "source": "Plugins/code-optimizer/skills/sql-q72-bloom-partition-binding/",
+      "source": "Plugins/domains/bigdata-stream/sql-q72-bloom-partition-binding/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9710,7 +9710,7 @@
     },
     {
       "id": "sql-q72-join-filter-bitmask",
-      "source": "Plugins/code-optimizer/skills/sql-q72-join-filter-bitmask/",
+      "source": "Plugins/domains/bigdata-stream/sql-q72-join-filter-bitmask/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9728,7 +9728,7 @@
     },
     {
       "id": "sql-q72-join-quantity-pruning",
-      "source": "Plugins/code-optimizer/skills/sql-q72-join-quantity-pruning/",
+      "source": "Plugins/domains/bigdata-stream/sql-q72-join-quantity-pruning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9746,7 +9746,7 @@
     },
     {
       "id": "sql-q72-parquet-split-pruning",
-      "source": "Plugins/code-optimizer/skills/sql-q72-parquet-split-pruning/",
+      "source": "Plugins/domains/bigdata-stream/sql-q72-parquet-split-pruning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9764,7 +9764,7 @@
     },
     {
       "id": "sql-rollup-reuse",
-      "source": "Plugins/code-optimizer/skills/sql-rollup-reuse/",
+      "source": "Plugins/domains/bigdata-stream/sql-rollup-reuse/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9782,7 +9782,7 @@
     },
     {
       "id": "sql-runtime-filter-pushdown",
-      "source": "Plugins/code-optimizer/skills/sql-runtime-filter-pushdown/",
+      "source": "Plugins/domains/bigdata-stream/sql-runtime-filter-pushdown/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9800,7 +9800,7 @@
     },
     {
       "id": "sql-shuffle-fixed-width-copy",
-      "source": "Plugins/code-optimizer/skills/sql-shuffle-fixed-width-copy/",
+      "source": "Plugins/domains/bigdata-stream/sql-shuffle-fixed-width-copy/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9818,7 +9818,7 @@
     },
     {
       "id": "sql-shuffle-string-codec",
-      "source": "Plugins/code-optimizer/skills/sql-shuffle-string-codec/",
+      "source": "Plugins/domains/bigdata-stream/sql-shuffle-string-codec/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9836,7 +9836,7 @@
     },
     {
       "id": "sql-shuffle-string-reconstruction",
-      "source": "Plugins/code-optimizer/skills/sql-shuffle-string-reconstruction/",
+      "source": "Plugins/domains/bigdata-stream/sql-shuffle-string-reconstruction/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9854,7 +9854,7 @@
     },
     {
       "id": "sra-dag-tuning",
-      "source": "Plugins/code-optimizer/skills/sra/sra-dag-tuning/",
+      "source": "Plugins/domains/bigdata-stream/sra-dag-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9872,7 +9872,7 @@
     },
     {
       "id": "sra-scenario-analysis",
-      "source": "Plugins/code-optimizer/skills/sra/sra-scenario-analysis/",
+      "source": "Plugins/domains/bigdata-stream/sra-scenario-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
