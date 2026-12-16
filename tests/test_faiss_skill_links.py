@@ -1,8 +1,8 @@
 """Guard Faiss skill references against cross-skill relative file paths.
 
 Skills are installed flat at ``<tool>/skills/<skill-name>/`` (see
-``docs/STANDARDS.md`` and ``install.sh``), while the source tree groups them
-under ``skills/vectordb/faiss/``. A relative link that escapes its own skill
+``docs/STANDARDS.md`` and ``install.sh``), while the source tree keeps them under
+``Plugins/domains/vectordb-ann/``. A relative link that escapes its own skill
 directory therefore resolves differently in the two layouts -- or breaks after
 installation. Cross-skill references must use the skill name instead of a
 file path.
@@ -19,7 +19,10 @@ import unittest
 from pathlib import Path
 
 SKILLS = Path(__file__).resolve().parents[1] / "Plugins/code-optimizer/skills"
-FAISS_SUBDOMAIN = SKILLS / "vectordb/faiss"
+# The Faiss skills moved from the vectordb/faiss group to the vectordb-ann domain
+# directory, where every skill of the domain lies flat; the checks themselves do
+# not depend on the layout.
+FAISS_SUBDOMAIN = Path(__file__).resolve().parents[1] / "Plugins/domains/vectordb-ann"
 
 # [text](<dest with space> "title") / [text](dest 'title') / [text](dest (title))
 INLINE_LINK_RE = re.compile(
@@ -89,7 +92,7 @@ def missing_links(skill_root):
 
 
 def skill_dirs():
-    return sorted(d for d in FAISS_SUBDOMAIN.iterdir() if (d / "SKILL.md").is_file())
+    return sorted(d for d in FAISS_SUBDOMAIN.iterdir() if (d / "SKILL.md").is_file() and d.name.startswith("faiss-"))
 
 
 class FaissSkillLinkTests(unittest.TestCase):

@@ -1,0 +1,10 @@
+id: vector-experiment-methodology
+type: tool
+visibility: public
+domain: vectordb-ann
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - scripts
