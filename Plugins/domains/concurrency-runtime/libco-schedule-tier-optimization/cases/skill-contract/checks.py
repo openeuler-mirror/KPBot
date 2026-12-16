@@ -7,7 +7,9 @@ import sys
 from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[2]
-SKILLS = PACKAGE / "skills"
+# Members are flat siblings in the domain directory (docs/repo-structure.md §1); the
+# former nested layout put them under <package>/skills/.
+SKILLS = PACKAGE.parent
 RESULTS = Path(__file__).resolve().parent / "results" / "result.json"
 REQUIRED = ["## 1. 适用对象", "## 2. libco 文件与结构", "## 3. 使用流程", "## 4. 子 skill", "## 5. 验证与门禁"]
 SUB_REQUIRED = ["## 适用条件", "## 验证", "## 反例", "## 证据"]
@@ -35,7 +37,8 @@ for section in REQUIRED:
 for target in re.findall(r"\]\((references/[^)]+)\)", parent):
     if not (PACKAGE / target).is_file():
         failures.append(f"parent: broken reference link {target}")
-for token in sorted(set(re.findall(r"`(libco-[a-z0-9-]+)`", parent))):
+route_tokens = sorted(set(re.findall(r"`(libco-[a-z0-9-]+)`", parent)))
+for token in route_tokens:
     if not (SKILLS / token / "SKILL.md").is_file():
         failures.append(f"parent: route token {token!r} has no skill directory")
 
@@ -60,7 +63,8 @@ def check_evals_file(path, expected):
         failures.append(f"{expected}: empty eval list")
 
 check_evals_file(PACKAGE / "evals/evals.json", PACKAGE.name)
-subskills = sorted(d for d in SKILLS.iterdir() if (d / "SKILL.md").is_file()) if SKILLS.is_dir() else []
+# the parent's own sub-skills: the route tokens it names, resolved among the flat members
+subskills = [SKILLS / token for token in route_tokens if (SKILLS / token / "SKILL.md").is_file()]
 for sub in subskills:
     text = sub.joinpath("SKILL.md").read_text(encoding="utf-8")
     fm_sub = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)

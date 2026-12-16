@@ -2,7 +2,7 @@
 
 一个脚本为**产物级**工具，与构建系统无关（cmake/make/blade 等均适用），知识出处与使用位置见 SKILL.md 对应步骤。
 
-> 产物取证三链（原 inspect_build_flags.sh）已拆分至 `binary-compile-forensics` skill；分配器三方对照（原 allocator_ab.sh，步骤 5）已拆分至 `allocator-ab-trial` skill（microservice/），用法与退出码契约见各自 skill 的 scripts/README.md。
+> 产物取证三链（原 inspect_build_flags.sh）已拆分至 `binary-compile-forensics` skill（Plugins/tools/binary-compile-forensics/）；分配器三方对照（原 allocator_ab.sh，步骤 5）已拆分至 `allocator-ab-trial` skill（Plugins/tools/allocator-ab-trial/），用法与退出码契约见各自 skill 的 scripts/README.md。
 
 ## verify_folly_patch.sh
 

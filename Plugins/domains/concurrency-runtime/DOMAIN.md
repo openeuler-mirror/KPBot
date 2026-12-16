@@ -31,6 +31,7 @@ libco 及其衍生库的上下文切换、共享栈拷贝与验证。默认目�
 
 - 每个 libco 成员必须包含 `SKILL.md` 和 `evals/evals.json`；描述写明 libco。
 - 描述只写“何时使用 + 作用”，实现细节放在正文与 `references/`。
+- 两份共享资料由公开成员自带副本：`other-applicability.md` 在 `libco-aarch64-context-switch`、`libco-schedule-tier-optimization`、`libco-stack-copy-optimization` 中各有一份相同副本；`libco-baseline-and-method-map.md` 在后两者中一致，`libco-aarch64-context-switch` 持有面向上下文切换的版本。修改时同步对应的副本。
 - libco 成员之间不互相依赖；跨领域复用只作为次级参考。内部子技能通过安装后同级路径 `../<父技能>/references/…` 引用父技能的共享资料，父技能自带这些资料。
 - 修改 libco 成员时同步更新 `cases/skill-contract` 的检查范围。
 
