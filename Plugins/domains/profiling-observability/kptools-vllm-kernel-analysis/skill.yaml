@@ -1,0 +1,12 @@
+id: kptools-vllm-kernel-analysis
+type: tool
+visibility: public
+domain: profiling-observability
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals
+  - assets

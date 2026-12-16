@@ -209,7 +209,7 @@ pgvector 专项由 [`pgvector-optimize`](../domains/vectordb-ann/pgvector-optimi
 | [`agent-memory-bench-gate`](../domains/agent-memory/agent-memory-bench-gate/SKILL.md) | 门禁：0 miss + 图规模校验和 + 结果指纹等价 |
 | [`agent-memory-cost-attribution`](../domains/agent-memory/agent-memory-cost-attribution/SKILL.md) | 框架/驱动/服务端三段归因与封闭轴声明 |
 | [`agent-memory-read-scale-curve`](../domains/agent-memory/agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
-| [`agent-memory-topdown-analysis`](skills/agent-memory-topdown-analysis/SKILL.md) | 客户端 top-down（L1/L2/L3）与四象限判读 |
+| [`agent-memory-topdown-analysis`](../domains/profiling-observability/agent-memory-topdown-analysis/SKILL.md) | 客户端 top-down（L1/L2/L3）与四象限判读 |
 | [`agent-memory-cache-miss-analysis`](../domains/agent-memory/agent-memory-cache-miss-analysis/SKILL.md) | 跨级与指令侧缓存缺失率（含平台口径差异） |
 | [`graph-server-flamegraph`](skills/graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与三类热点占比 |
 | [`agent-memory-bottleneck-classification`](../domains/agent-memory/agent-memory-bottleneck-classification/SKILL.md) | 瓶颈判定树、证据链与常见误判 |

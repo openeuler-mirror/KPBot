@@ -1,0 +1,11 @@
+id: kptools-vllm-thread-hotspots
+type: tool
+visibility: public
+domain: profiling-observability
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

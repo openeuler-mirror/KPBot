@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-dequeue"
+SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-dequeue"
 SCRIPT = SKILL / "scripts/dequeue.py"
 
 SPEC = importlib.util.spec_from_file_location("deq_mod", SCRIPT)

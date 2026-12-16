@@ -6,7 +6,7 @@ from pathlib import Path
 
 SCRIPT = (
     Path(__file__).resolve().parents[1]
-    / "Plugins/app-tuner/skills/kptools-ascend-profiling-analysis-nostack/scripts/nostack_analysis.py"
+    / "Plugins/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack/scripts/nostack_analysis.py"
 )
 SPEC = importlib.util.spec_from_file_location("nostack_analysis", SCRIPT)
 na = importlib.util.module_from_spec(SPEC)

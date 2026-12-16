@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = (
     ROOT
-    / "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-steps/scripts/step_groups.py"
+    / "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-steps/scripts/step_groups.py"
 )
 SPEC = importlib.util.spec_from_file_location("kpc_steps", SCRIPT)
 steps_mod = importlib.util.module_from_spec(SPEC)
@@ -500,7 +500,7 @@ class SkillIntegrityTests(unittest.TestCase):
         import re
 
         skill_dir = (
-            ROOT / "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-steps"
+            ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-steps"
         )
         text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
         fm = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)

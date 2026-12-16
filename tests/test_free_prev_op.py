@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/app-tuner/skills/kptools-ascend-profiling-free-prev-op"
+SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-prev-op"
 SCRIPT = SKILL / "scripts/prev_op.py"
 
 SPEC = importlib.util.spec_from_file_location("prev_op_mod", SCRIPT)

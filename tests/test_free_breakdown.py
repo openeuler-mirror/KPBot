@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = (
     ROOT
-    / "Plugins/app-tuner/skills/kptools-ascend-profiling-free-breakdown/scripts/free_breakdown.py"
+    / "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-breakdown/scripts/free_breakdown.py"
 )
 SPEC = importlib.util.spec_from_file_location("free_breakdown", SCRIPT)
 mod = importlib.util.module_from_spec(SPEC)

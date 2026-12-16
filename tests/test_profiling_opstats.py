@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-opstats"
+SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-opstats"
 SCRIPT = SKILL / "scripts/opstats.py"
 
 SPEC = importlib.util.spec_from_file_location("ops_mod", SCRIPT)

@@ -347,7 +347,7 @@
     },
     {
       "id": "agent-memory-topdown-analysis",
-      "source": "Plugins/code-optimizer/skills/agent-memory-topdown-analysis/",
+      "source": "Plugins/domains/profiling-observability/agent-memory-topdown-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4672,7 +4672,7 @@
     },
     {
       "id": "kptools-ascend-profiling",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4689,7 +4689,7 @@
     },
     {
       "id": "kptools-ascend-profiling-aicpu-bottleneck",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-aicpu-bottleneck/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-aicpu-bottleneck/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4706,7 +4706,7 @@
     },
     {
       "id": "kptools-ascend-profiling-analysis",
-      "source": "Plugins/app-tuner/skills/ascend_kunpeng/kptools-ascend-profiling-analysis/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4723,7 +4723,7 @@
     },
     {
       "id": "kptools-ascend-profiling-analysis-nostack",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-analysis-nostack/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4740,7 +4740,7 @@
     },
     {
       "id": "kptools-ascend-profiling-blank-free",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-blank-free/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-blank-free/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4757,7 +4757,7 @@
     },
     {
       "id": "kptools-ascend-profiling-comm-bottleneck",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-comm-bottleneck/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-comm-bottleneck/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4774,7 +4774,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4791,7 +4791,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-bubble",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-bubble/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-bubble/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4808,7 +4808,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-dequeue",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-dequeue/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-dequeue/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4825,7 +4825,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-enqueue",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-enqueue/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-enqueue/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4842,7 +4842,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-free",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-free/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-free/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4859,7 +4859,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-fusion",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-fusion/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-fusion/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4876,7 +4876,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-h2d-d2h",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-h2d-d2h/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-h2d-d2h/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4893,7 +4893,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-hub",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-hub/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-hub/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4910,7 +4910,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-opstats",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-opstats/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-opstats/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4927,7 +4927,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-stack",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-stack/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-stack/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4944,7 +4944,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-steps",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-compare-steps/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-steps/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4961,7 +4961,7 @@
     },
     {
       "id": "kptools-ascend-profiling-dispatch-bottleneck",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-dispatch-bottleneck/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-dispatch-bottleneck/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4978,7 +4978,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-breakdown",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-breakdown/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-breakdown/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4995,7 +4995,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-classify",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-classify/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-classify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5012,7 +5012,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-function-behavior",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-function-behavior/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-function-behavior/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5029,7 +5029,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-host-stack",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-host-stack/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-host-stack/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5046,7 +5046,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-next-op",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-next-op/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-next-op/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5063,7 +5063,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-prev-op",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-prev-op/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-prev-op/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5080,7 +5080,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-window-stats",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-window-stats/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-window-stats/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5097,7 +5097,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-windows",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-free-windows/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-windows/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5114,7 +5114,7 @@
     },
     {
       "id": "kptools-ascend-profiling-h2d-bottleneck",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-h2d-bottleneck/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-h2d-bottleneck/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5131,7 +5131,7 @@
     },
     {
       "id": "kptools-ascend-profiling-host-dispatch",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-host-dispatch/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-host-dispatch/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5148,7 +5148,7 @@
     },
     {
       "id": "kptools-ascend-profiling-prefill-decode",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-prefill-decode/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-prefill-decode/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5165,7 +5165,7 @@
     },
     {
       "id": "kptools-ascend-profiling-step-split",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-step-split/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-step-split/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5182,7 +5182,7 @@
     },
     {
       "id": "kptools-ascend-profiling-stream",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-stream/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-stream/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5199,7 +5199,7 @@
     },
     {
       "id": "kptools-ascend-profiling-timeline-align",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-profiling-timeline-align/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-timeline-align/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5216,7 +5216,7 @@
     },
     {
       "id": "kptools-ascend-smi",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-smi/",
+      "source": "Plugins/domains/profiling-observability/kptools-ascend-smi/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5437,7 +5437,7 @@
     },
     {
       "id": "kptools-dplb-profiler",
-      "source": "Plugins/app-tuner/skills/kptools-dplb-profiler/",
+      "source": "Plugins/domains/profiling-observability/kptools-dplb-profiler/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5641,7 +5641,7 @@
     },
     {
       "id": "kptools-htop-all-cpu-meters",
-      "source": "Plugins/app-tuner/skills/kptools-htop-all-cpu-meters/",
+      "source": "Plugins/domains/profiling-observability/kptools-htop-all-cpu-meters/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5798,7 +5798,7 @@
     },
     {
       "id": "kptools-kvc-engine-log-collect",
-      "source": "Plugins/app-tuner/skills/kptools-kvc-engine-log-collect/",
+      "source": "Plugins/domains/profiling-observability/kptools-kvc-engine-log-collect/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5866,7 +5866,7 @@
     },
     {
       "id": "kptools-kvc-roce-counter-poll",
-      "source": "Plugins/app-tuner/skills/kptools-kvc-roce-counter-poll/",
+      "source": "Plugins/domains/profiling-observability/kptools-kvc-roce-counter-poll/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6004,7 +6004,7 @@
     },
     {
       "id": "kptools-numa-lmbench-bandwidth",
-      "source": "Plugins/app-tuner/skills/kptools-numa-lmbench-bandwidth/",
+      "source": "Plugins/domains/profiling-observability/kptools-numa-lmbench-bandwidth/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6516,7 +6516,7 @@
     },
     {
       "id": "kptools-vllm-kernel-analysis",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-kernel-analysis/",
+      "source": "Plugins/domains/profiling-observability/kptools-vllm-kernel-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6601,7 +6601,7 @@
     },
     {
       "id": "kptools-vllm-step-insn-mix",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-step-insn-mix/",
+      "source": "Plugins/domains/profiling-observability/kptools-vllm-step-insn-mix/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6618,7 +6618,7 @@
     },
     {
       "id": "kptools-vllm-thread-hotspots",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-thread-hotspots/",
+      "source": "Plugins/domains/profiling-observability/kptools-vllm-thread-hotspots/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6652,7 +6652,7 @@
     },
     {
       "id": "kptools-vllm-ttft-collect",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft-collect/",
+      "source": "Plugins/domains/profiling-observability/kptools-vllm-ttft-collect/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10397,7 +10397,7 @@
     },
     {
       "id": "vllm-ascend-profiling",
-      "source": "Plugins/app-tuner/skills/vllm-ascend-profiling/",
+      "source": "Plugins/domains/profiling-observability/vllm-ascend-profiling/",
       "package": "app-tuner",
       "platforms": [
         "claude",
