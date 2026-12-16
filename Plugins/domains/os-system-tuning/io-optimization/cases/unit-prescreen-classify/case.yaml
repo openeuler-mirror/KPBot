@@ -1,14 +1,14 @@
 # 用例：tier A —— io-optimization 预筛判定与采集脚本纯逻辑单测
 #
 # 拉取与测试方法（人类可读）：
-#   # 构建（构建上下文 = Plugins/app-tuner/，本机容器无法解析 openeuler 源时需 --network host）
+#   # 构建（构建上下文 = Plugins/，先 cd Plugins 再执行；本机容器无法解析 openeuler 源时需 --network host）
 #   docker build --network host \
-#     -f skills/io-optimization/cases/unit-prescreen-classify/Dockerfile \
+#     -f domains/os-system-tuning/io-optimization/cases/unit-prescreen-classify/Dockerfile \
 #     -t kpbot/app-tuner-unit-prescreen:1.0-openeuler24.03 .
 #   # 运行（tier A 无 agent 参与，不做 A/B）
 #   docker run --rm kpbot/app-tuner-unit-prescreen:1.0-openeuler24.03
 #   # 也可宿主机直跑（Linux + python3 + gawk）：
-#   cd skills/io-optimization/cases/unit-prescreen-classify && ./entrypoint.sh
+#   cd domains/os-system-tuning/io-optimization/cases/unit-prescreen-classify && ./entrypoint.sh
 #
 # 说明：tier A。PATH 注入 mock 指标工具（mpstat/vmstat/iostat/pidstat/ss/
 # free/findmnt/numastat/perf），跑真实 detect_bottleneck.sh 与两个采集脚本，
@@ -33,8 +33,8 @@ auth: none
 ab: []                     # tier A 不做 A/B 对照
 
 build:
-  context: ../../../../          # 指向 Plugins/app-tuner/
-  dockerfile: skills/io-optimization/cases/unit-prescreen-classify/Dockerfile
+  context: ../../../../..                  # Plugins/: the skill lives under Plugins/domains/<domain>/, so the context is the parent of the skill roots
+  dockerfile: domains/os-system-tuning/io-optimization/cases/unit-prescreen-classify/Dockerfile
 
 entrypoint: ["/workspace/entrypoint.sh"]
 

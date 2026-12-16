@@ -1,7 +1,8 @@
 # 用例：agent 级端到端 —— 容器内用 opencode 修复一个"依赖漂移"的 SWE-Gym 任务环境
 #
 # 拉取与测试方法（人类可读）：
-#   docker build --network host -f skills/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/Dockerfile \
+#   # 构建（构建上下文 = Plugins/，先 cd Plugins 再执行；本机容器无法解析 openeuler 源时需 --network host）
+#   docker build --network host -f domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/Dockerfile \
 #       -t kpbot/app-tuner-agent-swegym-era-pin-drift:1.0-openeuler24.03 .
 #   # A/B 对照：同一任务分别在有 skill / 无 skill 下各跑一次
 #   ./run_ab.sh --save results-ab
@@ -40,8 +41,8 @@ ab:
   uplift: gold_ok_with - gold_ok_without
 
 build:
-  context: ../../../..                         # 指向 Plugins/app-tuner/
-  dockerfile: skills/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/Dockerfile
+  context: ../../../../..                  # Plugins/: the skill lives under Plugins/domains/<domain>/, so the context is the parent of the skill roots
+  dockerfile: domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/cases/swegym-era-pin-drift/Dockerfile
 
 entrypoint: ["/workspace/entrypoint.sh"]
 

@@ -15,13 +15,13 @@ RUN dnf install -y \
 # 被测对象：io-optimization（被测 skill，scripts/ + references/）与其父 skill
 # kpbot-app-tuner 的 scripts/detect_bottleneck.sh。PR14 后二者是同级目录，镜像内
 # 在 /staging 下复刻同样的兄弟关系；cases 不随镜像分发。
-COPY skills/kpbot-app-tuner/scripts/ /staging/kpbot-app-tuner/scripts/
-COPY skills/io-optimization/ /staging/io-optimization/
+COPY workflows/kpbot-app-tuner/scripts/ /staging/kpbot-app-tuner/scripts/
+COPY domains/os-system-tuning/io-optimization/ /staging/io-optimization/
 RUN rm -rf /staging/io-optimization/cases
 
 # 用例自身：单测 + mock 工具 + 执行器
-COPY skills/io-optimization/cases/unit-prescreen-classify/tests/ /workspace/tests/
-COPY skills/io-optimization/cases/unit-prescreen-classify/entrypoint.sh /workspace/entrypoint.sh
+COPY domains/os-system-tuning/io-optimization/cases/unit-prescreen-classify/tests/ /workspace/tests/
+COPY domains/os-system-tuning/io-optimization/cases/unit-prescreen-classify/entrypoint.sh /workspace/entrypoint.sh
 
 RUN mkdir -p /workspace/results \
     && chmod +x /workspace/entrypoint.sh /workspace/tests/mockbin/*

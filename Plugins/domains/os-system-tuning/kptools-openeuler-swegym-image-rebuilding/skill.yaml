@@ -1,8 +1,10 @@
-id: kptools-dpdk-tuning
+id: kptools-openeuler-swegym-image-rebuilding
 type: tool
 visibility: public
 domain: os-system-tuning
 platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
 resources:
   - SKILL.md
-  - references
+  - cases
+  - evals

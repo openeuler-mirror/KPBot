@@ -329,7 +329,7 @@
     },
     {
       "id": "agent-memory-runtime-config",
-      "source": "Plugins/code-optimizer/skills/agent-memory-runtime-config/",
+      "source": "Plugins/domains/os-system-tuning/agent-memory-runtime-config/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -715,7 +715,7 @@
     },
     {
       "id": "application-config-optimization",
-      "source": "Plugins/app-tuner/skills/application-config-optimization/",
+      "source": "Plugins/domains/os-system-tuning/application-config-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1346,7 +1346,7 @@
     },
     {
       "id": "bios-optimization",
-      "source": "Plugins/app-tuner/skills/bios-optimization/",
+      "source": "Plugins/domains/os-system-tuning/bios-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1866,7 +1866,7 @@
     },
     {
       "id": "cpu-affinity-optimization",
-      "source": "Plugins/app-tuner/skills/cpu-affinity-optimization/",
+      "source": "Plugins/domains/os-system-tuning/cpu-affinity-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4105,7 +4105,7 @@
     },
     {
       "id": "io-optimization",
-      "source": "Plugins/app-tuner/skills/io-optimization/",
+      "source": "Plugins/domains/os-system-tuning/io-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4638,7 +4638,7 @@
     },
     {
       "id": "kptools-ascend-hccn",
-      "source": "Plugins/app-tuner/skills/kptools-ascend-hccn/",
+      "source": "Plugins/domains/os-system-tuning/kptools-ascend-hccn/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5386,7 +5386,7 @@
     },
     {
       "id": "kptools-dpdk-tuning",
-      "source": "Plugins/app-tuner/skills/kptools-dpdk-tuning/",
+      "source": "Plugins/domains/os-system-tuning/kptools-dpdk-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6023,7 +6023,7 @@
     },
     {
       "id": "kptools-openeuler-agentenv",
-      "source": "Plugins/app-tuner/skills/kptools-openeuler-agentenv/",
+      "source": "Plugins/domains/os-system-tuning/kptools-openeuler-agentenv/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6040,7 +6040,7 @@
     },
     {
       "id": "kptools-openeuler-swegym-image-rebuilding",
-      "source": "Plugins/app-tuner/skills/kptools-openeuler-swegym-image-rebuilding/",
+      "source": "Plugins/domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7776,7 +7776,7 @@
     },
     {
       "id": "network-optimization",
-      "source": "Plugins/app-tuner/skills/network-optimization/",
+      "source": "Plugins/domains/os-system-tuning/network-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8377,7 +8377,7 @@
     },
     {
       "id": "os-optimization",
-      "source": "Plugins/app-tuner/skills/os-optimization/",
+      "source": "Plugins/domains/os-system-tuning/os-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
