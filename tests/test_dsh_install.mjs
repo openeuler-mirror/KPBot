@@ -123,7 +123,7 @@ test('a corrupted catalog falls back to the legacy walk instead of aborting', as
 });
 
 test('legacy walk skips a group leaf without SKILL.md instead of aborting', async t => {
-  // Mirrors Plugins/code-optimizer/skills/benchmark/evals: a DOMAIN.md group that
+  // Mirrors Plugins/domains/benchmark-methodology/evals: a DOMAIN.md group that
   // holds skills plus an internal resource directory. The walk used to throw
   // Missing SKILL.md there, which made the catalog-less fallback fail on the
   // real tree.

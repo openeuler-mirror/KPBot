@@ -149,7 +149,7 @@
     },
     {
       "id": "agent-memory-bench-matrix",
-      "source": "Plugins/code-optimizer/skills/agent-memory-bench-matrix/",
+      "source": "Plugins/domains/benchmark-methodology/agent-memory-bench-matrix/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -641,7 +641,7 @@
     },
     {
       "id": "analyze-prefetch-policy",
-      "source": "Plugins/code-optimizer/skills/perf-engineering/analyze-prefetch-policy/",
+      "source": "Plugins/domains/benchmark-methodology/analyze-prefetch-policy/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -999,7 +999,7 @@
     },
     {
       "id": "benchmark-cpu-efficiency-variance",
-      "source": "Plugins/app-tuner/skills/benchmark-update/benchmark-cpu-efficiency-variance/",
+      "source": "Plugins/domains/benchmark-methodology/benchmark-cpu-efficiency-variance/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1050,7 +1050,7 @@
     },
     {
       "id": "benchmark-golden-volume-replay",
-      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-golden-volume-replay/",
+      "source": "Plugins/domains/benchmark-methodology/benchmark-golden-volume-replay/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1068,7 +1068,7 @@
     },
     {
       "id": "benchmark-multirunner-topology",
-      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-multirunner-topology/",
+      "source": "Plugins/domains/benchmark-methodology/benchmark-multirunner-topology/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1103,7 +1103,7 @@
     },
     {
       "id": "benchmark-phase-isolation",
-      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-phase-isolation/",
+      "source": "Plugins/domains/benchmark-methodology/benchmark-phase-isolation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1138,7 +1138,7 @@
     },
     {
       "id": "benchmark-seed-stability",
-      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-seed-stability/",
+      "source": "Plugins/domains/benchmark-methodology/benchmark-seed-stability/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1156,7 +1156,7 @@
     },
     {
       "id": "benchmark-statistical-design",
-      "source": "Plugins/code-optimizer/skills/benchmark/benchmark-statistical-design/",
+      "source": "Plugins/domains/benchmark-methodology/benchmark-statistical-design/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1277,7 +1277,7 @@
     },
     {
       "id": "benchmark-wait-variance",
-      "source": "Plugins/app-tuner/skills/benchmark-update/benchmark-wait-variance/",
+      "source": "Plugins/domains/benchmark-methodology/benchmark-wait-variance/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1311,7 +1311,7 @@
     },
     {
       "id": "benchmark-workload-variance",
-      "source": "Plugins/app-tuner/skills/benchmark-update/benchmark-workload-variance/",
+      "source": "Plugins/domains/benchmark-methodology/benchmark-workload-variance/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3709,7 +3709,7 @@
     },
     {
       "id": "gemm-abi-std-testing",
-      "source": "Plugins/code-optimizer/skills/gemm-abi-std-testing/",
+      "source": "Plugins/domains/benchmark-methodology/gemm-abi-std-testing/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4141,7 +4141,7 @@
     },
     {
       "id": "kernel-business-performance-validation",
-      "source": "Plugins/code-optimizer/skills/kernel-business-performance-validation/",
+      "source": "Plugins/domains/benchmark-methodology/kernel-business-performance-validation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -5454,7 +5454,7 @@
     },
     {
       "id": "kptools-dplb-report",
-      "source": "Plugins/app-tuner/skills/kptools-dplb-report/",
+      "source": "Plugins/domains/benchmark-methodology/kptools-dplb-report/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6227,7 +6227,7 @@
     },
     {
       "id": "kptools-ray-data-benchmark",
-      "source": "Plugins/app-tuner/skills/kptools-ray-data-benchmark/",
+      "source": "Plugins/domains/benchmark-methodology/kptools-ray-data-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6261,7 +6261,7 @@
     },
     {
       "id": "kptools-ray-imagenet-benchmark",
-      "source": "Plugins/app-tuner/skills/kptools-ray-imagenet-benchmark/",
+      "source": "Plugins/domains/benchmark-methodology/kptools-ray-imagenet-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6686,7 +6686,7 @@
     },
     {
       "id": "kptools-vllm-ttft-report",
-      "source": "Plugins/app-tuner/skills/kptools-vllm-ttft-report/",
+      "source": "Plugins/domains/benchmark-methodology/kptools-vllm-ttft-report/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6787,7 +6787,7 @@
     },
     {
       "id": "kunpeng-precision-optimization",
-      "source": "Plugins/app-tuner/skills/precision/kunpeng-precision-optimization/",
+      "source": "Plugins/domains/benchmark-methodology/kunpeng-precision-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9890,7 +9890,7 @@
     },
     {
       "id": "summarize-capture-findings",
-      "source": "Plugins/app-tuner/skills/summarize-capture-findings/",
+      "source": "Plugins/domains/benchmark-methodology/summarize-capture-findings/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9928,7 +9928,7 @@
     },
     {
       "id": "summarize-fastokens-migration",
-      "source": "Plugins/app-tuner/skills/summarize-fastokens-migration/",
+      "source": "Plugins/domains/benchmark-methodology/summarize-fastokens-migration/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10143,7 +10143,7 @@
     },
     {
       "id": "tuner-degenerate-axis",
-      "source": "Plugins/code-optimizer/skills/tuner-degenerate-axis/",
+      "source": "Plugins/domains/benchmark-methodology/tuner-degenerate-axis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
