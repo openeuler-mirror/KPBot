@@ -1,8 +1,9 @@
-id: kpbot-training-inference-host-insights
+id: kpbot-ai-host-insight
 type: tool
 visibility: public
 domain: knowledge-meta
-platforms: [claude, opencode, codex, trae, workbuddy]
+platforms: [codex]
+package: common
 resources:
   - SKILL.md
   - references

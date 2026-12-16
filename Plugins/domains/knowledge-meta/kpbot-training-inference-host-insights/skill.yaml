@@ -1,0 +1,10 @@
+id: kpbot-training-inference-host-insights
+type: tool
+visibility: public
+domain: knowledge-meta
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - agents

@@ -28,7 +28,7 @@ usage() {
 本机探测仅作为附加参考（source=target-profile）。
 
 能力矩阵取自 kunpeng-microarch 技能的 scripts/isa_capabilities.json：安装布局下与本技能
-同级（<skills>/kunpeng-microarch/），源码树中位于 Plugins/code-optimizer/skills/kunpeng-microarch/，
+同级（<skills>/kunpeng-microarch/），源码树中位于 Plugins/domains/knowledge-meta/kunpeng-microarch/，
 脚本会从自身位置逐级向上查找这两种布局。找不到矩阵时 --target 无法生效：脚本会显式报错、
 输出本机探测结果供参考，并以退出码 1 结束。
 
@@ -50,7 +50,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Locate the Kunpeng microarch ISA capability matrix (kunpeng-microarch/scripts/isa_capabilities.json).
 # The lookup walks up from this script instead of assuming a fixed depth, so both layouts resolve:
 #   - installed distribution: skills are siblings, e.g. <skills>/apply-vectorization and <skills>/kunpeng-microarch
-#   - source tree: <Plugins>/domains/simd-codegen/apply-vectorization and <Plugins>/code-optimizer/skills/kunpeng-microarch
+#   - source tree: <Plugins>/domains/simd-codegen/apply-vectorization and <Plugins>/domains/knowledge-meta/kunpeng-microarch
 # Empty result means the matrix is not available next to this skill.
 resolve_isa_capabilities_file() {
   local dir="$script_dir"
@@ -58,7 +58,7 @@ resolve_isa_capabilities_file() {
   while [[ -n "$dir" && "$dir" != "/" ]]; do
     for candidate in \
       "$dir/kunpeng-microarch/scripts/isa_capabilities.json" \
-      "$dir/code-optimizer/skills/kunpeng-microarch/scripts/isa_capabilities.json"; do
+      "$dir/domains/knowledge-meta/kunpeng-microarch/scripts/isa_capabilities.json"; do
       if [[ -f "$candidate" ]]; then
         printf '%s\n' "$candidate"
         return 0

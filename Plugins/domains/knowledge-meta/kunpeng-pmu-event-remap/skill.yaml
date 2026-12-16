@@ -3,6 +3,7 @@ type: tool
 visibility: public
 domain: knowledge-meta
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
 resources:
   - SKILL.md
   - references
