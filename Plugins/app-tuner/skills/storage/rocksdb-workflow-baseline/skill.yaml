@@ -1,8 +1,0 @@
-id: rocksdb-workflow-baseline
-type: tool
-visibility: public
-domain: database-storage
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - scripts

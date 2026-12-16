@@ -1,8 +1,0 @@
-id: 3fs-hotspot-code-optimization
-type: tool
-visibility: public
-domain: database-storage
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - scripts

@@ -1,0 +1,11 @@
+id: oceanbase-hotspot-analysis
+type: tool
+visibility: public
+domain: database-storage
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

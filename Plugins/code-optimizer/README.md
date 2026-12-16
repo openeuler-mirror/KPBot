@@ -97,7 +97,7 @@ claude plugins install --plugin-dir /path/to/KPBot/Plugins/code-optimizer
 | 向量数据库 / 检索 | [`domains/vectordb-ann/`](../domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking，技能平铺） | 37 个技能，成员表见该领域文档 |
 | Agentic Infra | [`domains/agentic-infra/`](../domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径 | `cubesandbox-create-optimize` |
 | 微服务 | [`skills/microservice/`](skills/microservice/DOMAIN.md) | 服务进程性能（改实现侧；配置调优在 app-tuner 同名域） | `go-pprof-analysis` |
-| 存储 | [`skills/storage/`](skills/storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储（占位，0 成员） | — |
+| 存储与数据库 | [`domains/database-storage/`](../domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等（原占位的 storage/ 分组文档作为附录并入） | 76 个技能，成员表见该领域文档 |
 
 新增 skill 请登记在所属域的 `DOMAIN.md`，不要改本文件的技能总表，也不要改 `skills/kpbot-code-optimizer/SKILL.md` 的全局路由表——共享行会让并行 PR 必然冲突。
 
@@ -211,13 +211,13 @@ pgvector 专项由 [`pgvector-optimize`](../domains/vectordb-ann/pgvector-optimi
 | [`agent-memory-read-scale-curve`](../domains/agent-memory/agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
 | [`agent-memory-topdown-analysis`](../domains/profiling-observability/agent-memory-topdown-analysis/SKILL.md) | 客户端 top-down（L1/L2/L3）与四象限判读 |
 | [`agent-memory-cache-miss-analysis`](../domains/agent-memory/agent-memory-cache-miss-analysis/SKILL.md) | 跨级与指令侧缓存缺失率（含平台口径差异） |
-| [`graph-server-flamegraph`](skills/graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与三类热点占比 |
+| [`graph-server-flamegraph`](../domains/database-storage/graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与三类热点占比 |
 | [`agent-memory-bottleneck-classification`](../domains/agent-memory/agent-memory-bottleneck-classification/SKILL.md) | 瓶颈判定树、证据链与常见误判 |
 | [`agent-memory-payload-slimming`](../domains/agent-memory/agent-memory-payload-slimming/SKILL.md) | L1 载荷瘦身：查询投影去掉不回传的大字段 |
-| [`bolt-decode-offload`](skills/bolt-decode-offload/SKILL.md) | L2 解码下沉：官方原生扩展替换纯 Python 反序列化 |
-| [`temporal-hydration-offload`](skills/temporal-hydration-offload/SKILL.md) | L3 水合下沉：类型转换挪到原生扩展并可控开关 |
+| [`bolt-decode-offload`](../domains/database-storage/bolt-decode-offload/SKILL.md) | L2 解码下沉：官方原生扩展替换纯 Python 反序列化 |
+| [`temporal-hydration-offload`](../domains/database-storage/temporal-hydration-offload/SKILL.md) | L3 水合下沉：类型转换挪到原生扩展并可控开关 |
 | [`agent-memory-read-scaling`](../domains/agent-memory/agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
-| [`graph-store-readpath-patch`](skills/graph-store-readpath-patch/SKILL.md) | L5 服务端读路径补丁（累积版本 + 产物 md5） |
+| [`graph-store-readpath-patch`](../domains/database-storage/graph-store-readpath-patch/SKILL.md) | L5 服务端读路径补丁（累积版本 + 产物 md5） |
 | [`agent-memory-runtime-config`](../domains/os-system-tuning/agent-memory-runtime-config/SKILL.md) | L6 运行配置：绑核、连接池、JDK、预热 |
 | [`agent-memory-retrieval-recipe`](../domains/agent-memory/agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
 | [`agent-memory-bench-matrix`](../domains/benchmark-methodology/agent-memory-bench-matrix/SKILL.md) | 8 组矩阵复测、phase 判据与有效批次规则 |

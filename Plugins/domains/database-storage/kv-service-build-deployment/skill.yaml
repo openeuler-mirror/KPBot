@@ -1,0 +1,10 @@
+id: kv-service-build-deployment
+type: tool
+visibility: public
+domain: database-storage
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - evals

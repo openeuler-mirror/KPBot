@@ -1,7 +1,0 @@
-id: temporal-hydration-offload
-type: tool
-visibility: public
-domain: database-storage
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
