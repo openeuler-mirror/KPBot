@@ -4,7 +4,7 @@ Spark / Flink、SQL 执行算子、搜推 DAG（领域范围见 [仓库结构与
 
 ## 成员
 
-| Skill | 职责 | 所属包 | 取自技能 frontmatter 的 description 首句 |
+| Skill | 所属包 | 取自技能 frontmatter 的 description 首句 |
 |---|---|---|---|
 | [`codegen-interface-threading`](codegen-interface-threading/SKILL.md) | code-optimizer | 工作场景：为配置驱动的代码生成器新增一个算子语义参数，或把已有语义从编译期 固定改为运行期可传入 |
 | [`codegen-openmp-integration`](codegen-openmp-integration/SKILL.md) | code-optimizer | 工作场景：为已调优的单线程内核接入多线程运行时，或排查多线程版本的性能与 正确性异常 |
@@ -19,7 +19,7 @@ Spark / Flink、SQL 执行算子、搜推 DAG（领域范围见 [仓库结构与
 | [`flink-velox-cluster-switch`](flink-velox-cluster-switch/SKILL.md) | app-tuner | 在 native 与 GlutenFlink 构建之间切换 Flink 的 lib 并重启集群：`--to native` 把 lib 里所有 gluten/velox jar 挪到 lib.gfv-backup/（不删、不覆盖）， `--to gfv` 从备份挪回（lib 已是完整 GlutenFlink 集时只重启） |
 | [`flink-velox-cpp-deps-check`](flink-velox-cpp-deps-check/SKILL.md) | app-tuner | Flink + GlutenFlink（velox 向量化栈）C++ 依赖只读检查，两层：包管理器级 13 个库按头文件在 /usr/include（含 <triplet>/ 子目录）与 /usr/local/include 探测，缺的给 openEuler -devel 包名 |
 | [`flink-velox-e2e-verify`](flink-velox-e2e-verify/SKILL.md) | app-tuner | Flink SQL 双栈端到端等价性验证——同一条 SQL 在原生 Flink 与 GlutenFlink （velox 向量化栈）上以完全相同的固定输入双跑，把 print sink 的 changelog 输出（+I/-U/+U/-D）按多重集折叠还原为最终结果集，两侧零容差精确对比， 产出 MATCH/MISMATCH 等价性裁决 |
-| [`flink-velox-env-check`](flink-velox-env-check/SKILL.md) | app-tuner | Flink + GlutenFlink（velox 向量化栈）环境统筹检查：一条命令按 --goal build|native 依次调 flink-velox-env 检查家族的 9 个子 skill（只读子进程、各自超时），把各项 ok/warn/fail 聚合进六个组（build_env / repos / java / flink / lib / cluster），按组优先级给唯一 next_step（工单指向安装家族对应的修复 skill） |
+| [`flink-velox-env-check`](flink-velox-env-check/SKILL.md) | app-tuner | Flink + GlutenFlink（velox 向量化栈）环境统筹检查：一条命令按 --goal build\|native 依次调 flink-velox-env 检查家族的 9 个子 skill（只读子进程、各自超时），把各项 ok/warn/fail 聚合进六个组（build_env / repos / java / flink / lib / cluster），按组优先级给唯一 next_step（工单指向安装家族对应的修复 skill） |
 | [`flink-velox-flink-dist-check`](flink-velox-flink-dist-check/SKILL.md) | app-tuner | Flink + GlutenFlink（velox 向量化栈）所依赖的 Flink 发行版只读检查：定位安装目录（FLINK_HOME 设了即唯一目标、按原样判 |
 | [`flink-velox-jdk-check`](flink-velox-jdk-check/SKILL.md) | app-tuner | Flink + GlutenFlink（velox 向量化栈）Java 环境只读检查，一遍回答三件事：机器上有没有 JDK 17（构建要用）、 JAVA_HOME 是不是构建脚本该取的那个（它们优先读 JAVA_HOME）、Flink 守护进程跑的是哪个 Java 以及重启会选到哪个 （conf env.java.home → JAVA_HOME → PATH，/proc 读运行中进程） |
 | [`flink-velox-lib-state-check`](flink-velox-lib-state-check/SKILL.md) | app-tuner | Flink + GlutenFlink（velox 向量化栈）在 `$FLINK_HOME/lib` 里部署状态的只读检查：按 jar 把 lib 判成三种构建之一—— native（没有任何 gluten/velox jar）、gfv（planner + runtime + loader + velox4j + 14 个运行依赖齐全）、partial（只有一部分， 类加载会在半途炸） |
