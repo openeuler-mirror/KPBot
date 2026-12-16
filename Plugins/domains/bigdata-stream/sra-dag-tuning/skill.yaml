@@ -1,0 +1,9 @@
+id: sra-dag-tuning
+type: tool
+visibility: public
+domain: bigdata-stream
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - cases

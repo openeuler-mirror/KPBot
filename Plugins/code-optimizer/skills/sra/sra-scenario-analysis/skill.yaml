@@ -1,9 +1,0 @@
-id: sra-scenario-analysis
-type: tool
-visibility: public
-domain: bigdata-stream
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - assets

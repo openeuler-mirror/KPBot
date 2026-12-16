@@ -1,8 +1,0 @@
-id: flink-native-stateful-operator-tuning
-type: tool
-visibility: public
-domain: bigdata-stream
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
