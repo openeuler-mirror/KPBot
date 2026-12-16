@@ -7,7 +7,17 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DETECT="$SCRIPT_DIR/../../apply-vectorization/scripts/detect_isa_features.sh"
+# apply-vectorization 在安装布局下与本技能同级；在源码树中位于 Plugins/domains/simd-codegen/。
+DETECT=""
+for candidate in \
+  "$SCRIPT_DIR/../../apply-vectorization/scripts/detect_isa_features.sh" \
+  "$SCRIPT_DIR/../../../../domains/simd-codegen/apply-vectorization/scripts/detect_isa_features.sh"; do
+  if [ -f "$candidate" ]; then
+    DETECT="$candidate"
+    break
+  fi
+done
+[ -n "$DETECT" ] || { echo "未找到 apply-vectorization/scripts/detect_isa_features.sh" >&2; exit 1; }
 QUERY="$SCRIPT_DIR/query_uarch_b.py"
 
 TEST_PASSED=0

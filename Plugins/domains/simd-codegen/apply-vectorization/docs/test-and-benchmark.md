@@ -139,7 +139,7 @@ compile-only 不读取运行时 preflight 的 ISA 可运行结论，因此只表
 
 `scripts/test_compile.sh [arch]` 现在分两层：
 
-- 先对 scalar/driver 做 host-side smoke compile
+- 先对 scalar/driver 做 host-side smoke compile（`assets/fixtures/`、`assets/real-source-cases/` 是可选内容，目录不存在时跳过这一步）
 - 如果 `generate/` 下已经有某个架构的运行时产物，再结合 preflight 对这些产物做该架构下的 smoke compile
 - 同时编译 `*_generated.c` 和 `.S/.s/.asm` artifacts
 
