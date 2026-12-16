@@ -36,7 +36,7 @@ bash scripts/detect_isa_features.sh --require neon
 bash scripts/detect_isa_features.sh --target 0xd06 --json
 ```
 
-能力矩阵按两种布局自动定位：安装布局下 `kunpeng-microarch` 与本技能同级，源码树中位于 `Plugins/code-optimizer/skills/kunpeng-microarch/`。找不到矩阵时 `--target` 无法生效：脚本显式报错、仍输出本机探测结果供参考，并以退出码 1 结束。
+能力矩阵按两种布局自动定位：安装布局下 `kunpeng-microarch` 与本技能同级，源码树中位于 `Plugins/domains/knowledge-meta/kunpeng-microarch/`。找不到矩阵时 `--target` 无法生效：脚本显式报错、仍输出本机探测结果供参考，并以退出码 1 结束。
 
 `--target` 行为可由 `scripts/test_detect_isa_features.sh` 自测。
 

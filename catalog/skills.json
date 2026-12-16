@@ -788,7 +788,7 @@
     },
     {
       "id": "arm-instructions-query",
-      "source": "Plugins/code-optimizer/skills/arm-instructions-query/",
+      "source": "Plugins/domains/knowledge-meta/arm-instructions-query/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4343,7 +4343,7 @@
     },
     {
       "id": "kpbot-ai-host-insight",
-      "source": "Plugins/common/skills/kpbot-ai-host-insight/",
+      "source": "Plugins/domains/knowledge-meta/kpbot-ai-host-insight/",
       "package": "common",
       "platforms": [
         "codex"
@@ -4587,7 +4587,7 @@
     },
     {
       "id": "kpbot-training-inference-host-insights",
-      "source": "Plugins/app-tuner/skills/kpbot-training-inference-host-insights/",
+      "source": "Plugins/domains/knowledge-meta/kpbot-training-inference-host-insights/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6751,7 +6751,7 @@
     },
     {
       "id": "kunpeng-microarch",
-      "source": "Plugins/code-optimizer/skills/kunpeng-microarch/",
+      "source": "Plugins/domains/knowledge-meta/kunpeng-microarch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -6769,7 +6769,7 @@
     },
     {
       "id": "kunpeng-pmu-event-remap",
-      "source": "Plugins/code-optimizer/skills/kunpeng-pmu-event-remap/",
+      "source": "Plugins/domains/knowledge-meta/kunpeng-pmu-event-remap/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

@@ -96,7 +96,7 @@ description: 调优编译选项以充分利用鲲鹏硬件能力，包括 -march
 4. 无法确定 CPU 型号时，使用 `-mcpu=native` 或仅指定与硬件一致的 `-march`，**不加** `-mtune`
 5. `-mcpu=tsv110` 会同时设置 `-march` 和 `-mtune`，在 LinxiCore 上会生成针对 TSV110 流水线优化的代码，指令调度和端口分配与实际硬件不匹配
 
-**`-march` 必须与硬件 ISA 能力一致**，不能猜测或硬编码。参考 `skills/kunpeng-microarch/` 中各型号的微架构文档（`kunpeng920-microarchitecture.md`、`kunpeng_uarch_b-microarchitecture.md`、`kunpeng950-microarchitecture.md`），从 ISA Features 推导：
+**`-march` 必须与硬件 ISA 能力一致**，不能猜测或硬编码。参考 `../kunpeng-microarch/`（安装后同级）中各型号的微架构文档（`kunpeng920-microarchitecture.md`、`kunpeng_uarch_b-microarchitecture.md`、`kunpeng950-microarchitecture.md`），从 ISA Features 推导：
 
 ### 各型号 ISA 特性（依据微架构文档）
 
