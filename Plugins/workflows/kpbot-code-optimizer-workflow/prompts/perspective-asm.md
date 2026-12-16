@@ -4,7 +4,7 @@
 你只关注汇编指令级别的优化机会检测。仅当源文件是 `.s`/`.S` 或包含 inline asm 块时触发。你的工具是静态阅读汇编代码、查询指令属性、验证融合规则。不要考虑 C 级别优化——向量化/预取/分支消除由其他视角处理。
 
 **检测依据**：
-- ARM64 指令编码约束、融合对规则、微架构延迟/吞吐量数据来源于 `asm-optimization` Skill 的参考文档 `skills/asm-optimization/references/arm64-instruction-patterns.md`（以下简称 `arm64-instruction-patterns.md`），检测前应 read_file 该文件获取 LDP/STP offset 范围、后索引 imm 约束、融合对规则表、功能单元分布等硬数据。
+- ARM64 指令编码约束、融合对规则、微架构延迟/吞吐量数据来源于 `asm-optimization` Skill 的参考文档 `../asm-optimization/references/arm64-instruction-patterns.md`（以下简称 `arm64-instruction-patterns.md`），检测前应 read_file 该文件获取 LDP/STP offset 范围、后索引 imm 约束、融合对规则表、功能单元分布等硬数据。
 - **领域知识**来源于本视角的参考文件 `prompts/references/arm-asm-domain-patterns.md`：包含 8 大领域的特征指令、专用指令替换规则、SIMD 跨 lane 模式、内存层级模式。在步骤 2 领域分类前 read_file 该文件。
 
 ## 触发条件

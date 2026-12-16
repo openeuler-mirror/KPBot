@@ -770,7 +770,7 @@
     },
     {
       "id": "apply-vectorization",
-      "source": "Plugins/code-optimizer/skills/apply-vectorization/",
+      "source": "Plugins/domains/simd-codegen/apply-vectorization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -946,7 +946,7 @@
     },
     {
       "id": "asm-optimization",
-      "source": "Plugins/code-optimizer/skills/asm-optimization/",
+      "source": "Plugins/domains/simd-codegen/asm-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1401,7 +1401,7 @@
     },
     {
       "id": "branch-elimination",
-      "source": "Plugins/code-optimizer/skills/branch-elimination/",
+      "source": "Plugins/domains/simd-codegen/branch-elimination/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1419,7 +1419,7 @@
     },
     {
       "id": "brgemm-optimization",
-      "source": "Plugins/code-optimizer/skills/brgemm-optimization/",
+      "source": "Plugins/domains/simd-codegen/brgemm-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3746,7 +3746,7 @@
     },
     {
       "id": "generic-timer-optimization",
-      "source": "Plugins/code-optimizer/skills/generic-timer-optimization/",
+      "source": "Plugins/domains/simd-codegen/generic-timer-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3959,7 +3959,7 @@
     },
     {
       "id": "hashmap-optimization",
-      "source": "Plugins/code-optimizer/skills/hashmap-optimization/",
+      "source": "Plugins/domains/simd-codegen/hashmap-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -6889,7 +6889,7 @@
     },
     {
       "id": "lance-bp-neon-optimize",
-      "source": "Plugins/code-optimizer/skills/lance-bp-neon-optimize/",
+      "source": "Plugins/domains/simd-codegen/lance-bp-neon-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -6907,7 +6907,7 @@
     },
     {
       "id": "lance-rle-sve-optimize",
-      "source": "Plugins/code-optimizer/skills/lance-rle-sve-optimize/",
+      "source": "Plugins/domains/simd-codegen/lance-rle-sve-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7207,7 +7207,7 @@
     },
     {
       "id": "loop-unrolling",
-      "source": "Plugins/code-optimizer/skills/loop-unrolling/",
+      "source": "Plugins/domains/simd-codegen/loop-unrolling/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7381,7 +7381,7 @@
     },
     {
       "id": "memory-access-optimization",
-      "source": "Plugins/code-optimizer/skills/memory-access-optimization/",
+      "source": "Plugins/domains/simd-codegen/memory-access-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7503,7 +7503,7 @@
     },
     {
       "id": "multimedia-code-optimizer",
-      "source": "Plugins/code-optimizer/skills/multimedia-code-optimizer/",
+      "source": "Plugins/domains/simd-codegen/multimedia-code-optimizer/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8053,7 +8053,7 @@
     },
     {
       "id": "operation-fusion",
-      "source": "Plugins/code-optimizer/skills/operation-fusion/",
+      "source": "Plugins/domains/simd-codegen/operation-fusion/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8415,7 +8415,7 @@
     },
     {
       "id": "parallel-accumulator",
-      "source": "Plugins/code-optimizer/skills/parallel-accumulator/",
+      "source": "Plugins/domains/simd-codegen/parallel-accumulator/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8729,7 +8729,7 @@
     },
     {
       "id": "precision-transform",
-      "source": "Plugins/code-optimizer/skills/precision-transform/",
+      "source": "Plugins/domains/simd-codegen/precision-transform/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8747,7 +8747,7 @@
     },
     {
       "id": "prefetch-optimization",
-      "source": "Plugins/code-optimizer/skills/prefetch-optimization/",
+      "source": "Plugins/domains/simd-codegen/prefetch-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8802,7 +8802,7 @@
     },
     {
       "id": "protobuf-optimization",
-      "source": "Plugins/code-optimizer/skills/protobuf-optimization/",
+      "source": "Plugins/domains/simd-codegen/protobuf-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9440,7 +9440,7 @@
     },
     {
       "id": "scalar-vector-hybrid",
-      "source": "Plugins/code-optimizer/skills/scalar-vector-hybrid/",
+      "source": "Plugins/domains/simd-codegen/scalar-vector-hybrid/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9458,7 +9458,7 @@
     },
     {
       "id": "simdjson-optimization",
-      "source": "Plugins/code-optimizer/skills/simdjson-optimization/",
+      "source": "Plugins/domains/simd-codegen/simdjson-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9476,7 +9476,7 @@
     },
     {
       "id": "sme-small-m-fused-read",
-      "source": "Plugins/code-optimizer/skills/sme-small-m-fused-read/",
+      "source": "Plugins/domains/simd-codegen/sme-small-m-fused-read/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9530,7 +9530,7 @@
     },
     {
       "id": "source-transform-autovec",
-      "source": "Plugins/code-optimizer/skills/source-transform-autovec/",
+      "source": "Plugins/domains/simd-codegen/source-transform-autovec/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9566,7 +9566,7 @@
     },
     {
       "id": "special-case-optimization",
-      "source": "Plugins/code-optimizer/skills/special-case-optimization/",
+      "source": "Plugins/domains/simd-codegen/special-case-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10216,7 +10216,7 @@
     },
     {
       "id": "utf8-validation-neon",
-      "source": "Plugins/code-optimizer/skills/utf8-validation-neon/",
+      "source": "Plugins/domains/simd-codegen/utf8-validation-neon/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

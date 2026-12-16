@@ -1,0 +1,10 @@
+id: loop-unrolling
+type: tool
+visibility: public
+domain: simd-codegen
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - scripts

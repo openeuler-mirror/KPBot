@@ -322,7 +322,7 @@ perf stat 默认给出整条命令或进程范围的计数器。只有测试路�
 - 估算字段重排可节省的字节/缓存行数 → `static_analysis.struct_analysis`
 
 **汇编专项分析**（`file_type == "assembly"`）：
-按 `skills/asm-optimization/SKILL.md` 中步骤 1-13 的检测条件（LDP/STP 合并、后索引寻址、冗余 mov、循环展开评估、NEON 统计、预取检查、循环计数器、指令惯用法、多向量测零、宏融合间隔），输出对应的候选计数。详细检测逻辑以 asm-optimization 为准，此处仅统计候选数量。
+按 skill://asm-optimization 中步骤 1-13 的检测条件（LDP/STP 合并、后索引寻址、冗余 mov、循环展开评估、NEON 统计、预取检查、循环计数器、指令惯用法、多向量测零、宏融合间隔），输出对应的候选计数。详细检测逻辑以 asm-optimization 为准，此处仅统计候选数量。
 
 #### 2f. ARM 指令事实查询门（NEON/SVE only）
 

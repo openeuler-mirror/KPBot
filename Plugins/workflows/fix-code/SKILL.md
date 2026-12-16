@@ -79,7 +79,7 @@ description: 代码语法和功能修复专家。当 verify-optimization 报告�
    - **汇编编译错误分析**（当 source_file 为 .s/.S 时）：
      - 解析 `as` 输出的 `file:line: Error: ...` 格式
      - read_file 出错行前后 5 行汇编代码
-     - 检查对应 ARM64 指令编码约束（见 `skills/asm-optimization/references/arm64-instruction-patterns.md`）
+     - 检查对应 ARM64 指令编码约束（见 `../asm-optimization/references/arm64-instruction-patterns.md`）
      - LDP/STP offset 检查：`#imm` 是否在 [-512, 504] 内且 8 字节对齐
      - 后索引 imm 检查：是否在 0-32760 范围内
      - prfm 格式检查：是否使用 `[Xn, #pimm]` 而非裸 `[Xn]`
