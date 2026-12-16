@@ -1,7 +1,0 @@
-id: kitex-version-upgrade-audit
-type: tool
-visibility: public
-domain: microservice
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md

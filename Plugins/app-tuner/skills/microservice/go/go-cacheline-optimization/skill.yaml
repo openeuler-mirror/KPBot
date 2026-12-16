@@ -1,9 +1,0 @@
-id: go-cacheline-optimization
-type: tool
-visibility: public
-domain: microservice
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - evals

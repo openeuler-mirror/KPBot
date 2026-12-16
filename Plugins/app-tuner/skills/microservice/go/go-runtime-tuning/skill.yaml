@@ -1,9 +1,0 @@
-id: go-runtime-tuning
-type: tool
-visibility: public
-domain: microservice
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - evals
