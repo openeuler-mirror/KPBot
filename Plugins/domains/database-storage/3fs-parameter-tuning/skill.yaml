@@ -1,0 +1,10 @@
+id: 3fs-parameter-tuning
+type: tool
+visibility: public
+domain: database-storage
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - scripts

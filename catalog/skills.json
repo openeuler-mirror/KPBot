@@ -4,7 +4,7 @@
   "skills": [
     {
       "id": "3fs-deployment-installation",
-      "source": "Plugins/app-tuner/skills/3fs-deployment-installation/",
+      "source": "Plugins/domains/database-storage/3fs-deployment-installation/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -21,7 +21,7 @@
     },
     {
       "id": "3fs-hotspot-code-optimization",
-      "source": "Plugins/code-optimizer/skills/3fs-hotspot-code-optimization/",
+      "source": "Plugins/domains/database-storage/3fs-hotspot-code-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -39,7 +39,7 @@
     },
     {
       "id": "3fs-parameter-tuning",
-      "source": "Plugins/app-tuner/skills/3fs-parameter-tuning/",
+      "source": "Plugins/domains/database-storage/3fs-parameter-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1383,7 +1383,7 @@
     },
     {
       "id": "bolt-decode-offload",
-      "source": "Plugins/code-optimizer/skills/bolt-decode-offload/",
+      "source": "Plugins/domains/database-storage/bolt-decode-offload/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1456,7 +1456,7 @@
     },
     {
       "id": "ceph-ansible-deployment",
-      "source": "Plugins/app-tuner/skills/storage/ceph-ansible-deployment/",
+      "source": "Plugins/domains/database-storage/ceph-ansible-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1473,7 +1473,7 @@
     },
     {
       "id": "ceph-block-expansion",
-      "source": "Plugins/app-tuner/skills/storage/ceph-block-expansion/",
+      "source": "Plugins/domains/database-storage/ceph-block-expansion/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1490,7 +1490,7 @@
     },
     {
       "id": "ceph-block-storage-deployment",
-      "source": "Plugins/app-tuner/skills/storage/ceph-block-storage-deployment/",
+      "source": "Plugins/domains/database-storage/ceph-block-storage-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1507,7 +1507,7 @@
     },
     {
       "id": "ceph-build",
-      "source": "Plugins/app-tuner/skills/storage/ceph-build/",
+      "source": "Plugins/domains/database-storage/ceph-build/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1524,7 +1524,7 @@
     },
     {
       "id": "ceph-file-expansion",
-      "source": "Plugins/app-tuner/skills/storage/ceph-file-expansion/",
+      "source": "Plugins/domains/database-storage/ceph-file-expansion/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1541,7 +1541,7 @@
     },
     {
       "id": "ceph-file-storage-deployment",
-      "source": "Plugins/app-tuner/skills/storage/ceph-file-storage-deployment/",
+      "source": "Plugins/domains/database-storage/ceph-file-storage-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1558,7 +1558,7 @@
     },
     {
       "id": "ceph-install",
-      "source": "Plugins/app-tuner/skills/storage/ceph-install/",
+      "source": "Plugins/domains/database-storage/ceph-install/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1575,7 +1575,7 @@
     },
     {
       "id": "ceph-object-expansion",
-      "source": "Plugins/app-tuner/skills/storage/ceph-object-expansion/",
+      "source": "Plugins/domains/database-storage/ceph-object-expansion/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1592,7 +1592,7 @@
     },
     {
       "id": "ceph-object-storage-deployment",
-      "source": "Plugins/app-tuner/skills/storage/ceph-object-storage-deployment/",
+      "source": "Plugins/domains/database-storage/ceph-object-storage-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1609,7 +1609,7 @@
     },
     {
       "id": "ceph-optimization",
-      "source": "Plugins/app-tuner/skills/ceph-optimization/",
+      "source": "Plugins/domains/database-storage/ceph-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1628,7 +1628,7 @@
     },
     {
       "id": "ceph-parameter-tuning",
-      "source": "Plugins/app-tuner/skills/storage/ceph-parameter-tuning/",
+      "source": "Plugins/domains/database-storage/ceph-parameter-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1645,7 +1645,7 @@
     },
     {
       "id": "clickhouse-deployment-benchmark",
-      "source": "Plugins/app-tuner/skills/bigdata/clickhouse-deployment-benchmark/",
+      "source": "Plugins/domains/database-storage/clickhouse-deployment-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2581,7 +2581,7 @@
     },
     {
       "id": "database-workload-analysis",
-      "source": "Plugins/app-tuner/skills/database-workload-analysis/",
+      "source": "Plugins/domains/database-storage/database-workload-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2690,7 +2690,7 @@
     },
     {
       "id": "doris-deployment-benchmark",
-      "source": "Plugins/app-tuner/skills/bigdata/doris-deployment-benchmark/",
+      "source": "Plugins/domains/database-storage/doris-deployment-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3904,7 +3904,7 @@
     },
     {
       "id": "graph-server-flamegraph",
-      "source": "Plugins/code-optimizer/skills/graph-server-flamegraph/",
+      "source": "Plugins/domains/database-storage/graph-server-flamegraph/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3922,7 +3922,7 @@
     },
     {
       "id": "graph-store-readpath-patch",
-      "source": "Plugins/code-optimizer/skills/graph-store-readpath-patch/",
+      "source": "Plugins/domains/database-storage/graph-store-readpath-patch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4087,7 +4087,7 @@
     },
     {
       "id": "interface-microbench-suite",
-      "source": "Plugins/code-optimizer/skills/interface-microbench-suite/",
+      "source": "Plugins/domains/database-storage/interface-microbench-suite/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -5267,7 +5267,7 @@
     },
     {
       "id": "kptools-clickhouse-benchmark",
-      "source": "Plugins/app-tuner/skills/kptools-clickhouse-benchmark/",
+      "source": "Plugins/domains/database-storage/kptools-clickhouse-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5284,7 +5284,7 @@
     },
     {
       "id": "kptools-clickhouse-environment-check",
-      "source": "Plugins/app-tuner/skills/kptools-clickhouse-environment-check/",
+      "source": "Plugins/domains/database-storage/kptools-clickhouse-environment-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5352,7 +5352,7 @@
     },
     {
       "id": "kptools-doris-benchmark",
-      "source": "Plugins/app-tuner/skills/kptools-doris-benchmark/",
+      "source": "Plugins/domains/database-storage/kptools-doris-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5369,7 +5369,7 @@
     },
     {
       "id": "kptools-doris-environment-check",
-      "source": "Plugins/app-tuner/skills/kptools-doris-environment-check/",
+      "source": "Plugins/domains/database-storage/kptools-doris-environment-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6804,7 +6804,7 @@
     },
     {
       "id": "kv-service-architecture",
-      "source": "Plugins/app-tuner/skills/kv-service-architecture/",
+      "source": "Plugins/domains/database-storage/kv-service-architecture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6821,7 +6821,7 @@
     },
     {
       "id": "kv-service-build-deployment",
-      "source": "Plugins/app-tuner/skills/kv-service-build-deployment/",
+      "source": "Plugins/domains/database-storage/kv-service-build-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6838,7 +6838,7 @@
     },
     {
       "id": "kv-service-hotspot-analysis",
-      "source": "Plugins/app-tuner/skills/kv-service-hotspot-analysis/",
+      "source": "Plugins/domains/database-storage/kv-service-hotspot-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6855,7 +6855,7 @@
     },
     {
       "id": "kv-service-performance-optimization",
-      "source": "Plugins/app-tuner/skills/kv-service-performance-optimization/",
+      "source": "Plugins/domains/database-storage/kv-service-performance-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6872,7 +6872,7 @@
     },
     {
       "id": "kv-service-test-verification",
-      "source": "Plugins/app-tuner/skills/kv-service-test-verification/",
+      "source": "Plugins/domains/database-storage/kv-service-test-verification/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7225,7 +7225,7 @@
     },
     {
       "id": "lustre-deployment",
-      "source": "Plugins/app-tuner/skills/storage/lustre-deployment/",
+      "source": "Plugins/domains/database-storage/lustre-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7260,7 +7260,7 @@
     },
     {
       "id": "mariadb-architecture",
-      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-architecture/",
+      "source": "Plugins/domains/database-storage/mariadb-architecture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7277,7 +7277,7 @@
     },
     {
       "id": "mariadb-build-deployment",
-      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-build-deployment/",
+      "source": "Plugins/domains/database-storage/mariadb-build-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7294,7 +7294,7 @@
     },
     {
       "id": "mariadb-hotspot-analysis",
-      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-hotspot-analysis/",
+      "source": "Plugins/domains/database-storage/mariadb-hotspot-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7311,7 +7311,7 @@
     },
     {
       "id": "mariadb-performance-optimization",
-      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-performance-optimization/",
+      "source": "Plugins/domains/database-storage/mariadb-performance-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7328,7 +7328,7 @@
     },
     {
       "id": "mariadb-test-verification",
-      "source": "Plugins/app-tuner/skills/mariadb-optimize/mariadb-test-verification/",
+      "source": "Plugins/domains/database-storage/mariadb-test-verification/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7521,7 +7521,7 @@
     },
     {
       "id": "mysql-app-config-optimization",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-app-config-optimization/",
+      "source": "Plugins/domains/database-storage/mysql-app-config-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7538,7 +7538,7 @@
     },
     {
       "id": "mysql-architecture",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-architecture/",
+      "source": "Plugins/domains/database-storage/mysql-architecture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7555,7 +7555,7 @@
     },
     {
       "id": "mysql-build-deployment",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-build-deployment/",
+      "source": "Plugins/domains/database-storage/mysql-build-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7572,7 +7572,7 @@
     },
     {
       "id": "mysql-container-deployment",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-container-deployment/",
+      "source": "Plugins/domains/database-storage/mysql-container-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7589,7 +7589,7 @@
     },
     {
       "id": "mysql-hotspot-analysis",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-hotspot-analysis/",
+      "source": "Plugins/domains/database-storage/mysql-hotspot-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7606,7 +7606,7 @@
     },
     {
       "id": "mysql-os-optimization",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-os-optimization/",
+      "source": "Plugins/domains/database-storage/mysql-os-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7623,7 +7623,7 @@
     },
     {
       "id": "mysql-performance-optimization",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-performance-optimization/",
+      "source": "Plugins/domains/database-storage/mysql-performance-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7640,7 +7640,7 @@
     },
     {
       "id": "mysql-source-optimization",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-source-optimization/",
+      "source": "Plugins/domains/database-storage/mysql-source-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7657,7 +7657,7 @@
     },
     {
       "id": "mysql-test-verification",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-test-verification/",
+      "source": "Plugins/domains/database-storage/mysql-test-verification/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7674,7 +7674,7 @@
     },
     {
       "id": "mysql-vm-deployment",
-      "source": "Plugins/app-tuner/skills/mysql-optimize/mysql-vm-deployment/",
+      "source": "Plugins/domains/database-storage/mysql-vm-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7691,7 +7691,7 @@
     },
     {
       "id": "nebula-architecture",
-      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-architecture/",
+      "source": "Plugins/domains/database-storage/nebula-architecture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7708,7 +7708,7 @@
     },
     {
       "id": "nebula-build-deployment",
-      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-build-deployment/",
+      "source": "Plugins/domains/database-storage/nebula-build-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7725,7 +7725,7 @@
     },
     {
       "id": "nebula-hotspot-analysis",
-      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-hotspot-analysis/",
+      "source": "Plugins/domains/database-storage/nebula-hotspot-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7742,7 +7742,7 @@
     },
     {
       "id": "nebula-performance-optimization",
-      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-performance-optimization/",
+      "source": "Plugins/domains/database-storage/nebula-performance-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7759,7 +7759,7 @@
     },
     {
       "id": "nebula-test-verification",
-      "source": "Plugins/app-tuner/skills/nebula-optimize/nebula-test-verification/",
+      "source": "Plugins/domains/database-storage/nebula-test-verification/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7880,7 +7880,7 @@
     },
     {
       "id": "oceanbase-architecture",
-      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-architecture/",
+      "source": "Plugins/domains/database-storage/oceanbase-architecture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7897,7 +7897,7 @@
     },
     {
       "id": "oceanbase-build-deployment",
-      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-build-deployment/",
+      "source": "Plugins/domains/database-storage/oceanbase-build-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7914,7 +7914,7 @@
     },
     {
       "id": "oceanbase-hotspot-analysis",
-      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-hotspot-analysis/",
+      "source": "Plugins/domains/database-storage/oceanbase-hotspot-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7931,7 +7931,7 @@
     },
     {
       "id": "oceanbase-performance-optimization",
-      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-performance-optimization/",
+      "source": "Plugins/domains/database-storage/oceanbase-performance-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7948,7 +7948,7 @@
     },
     {
       "id": "oceanbase-test-verification",
-      "source": "Plugins/app-tuner/skills/oceanbase-optimize/oceanbase-test-verification/",
+      "source": "Plugins/domains/database-storage/oceanbase-test-verification/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8524,7 +8524,7 @@
     },
     {
       "id": "pggraph-architecture",
-      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-architecture/",
+      "source": "Plugins/domains/database-storage/pggraph-architecture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8541,7 +8541,7 @@
     },
     {
       "id": "pggraph-build-deployment",
-      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-build-deployment/",
+      "source": "Plugins/domains/database-storage/pggraph-build-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8558,7 +8558,7 @@
     },
     {
       "id": "pggraph-hotspot-analysis",
-      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-hotspot-analysis/",
+      "source": "Plugins/domains/database-storage/pggraph-hotspot-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8575,7 +8575,7 @@
     },
     {
       "id": "pggraph-performance-optimization",
-      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-performance-optimization/",
+      "source": "Plugins/domains/database-storage/pggraph-performance-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8592,7 +8592,7 @@
     },
     {
       "id": "pggraph-test-verification",
-      "source": "Plugins/app-tuner/skills/pggraph-optimize/pggraph-test-verification/",
+      "source": "Plugins/domains/database-storage/pggraph-test-verification/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8609,7 +8609,7 @@
     },
     {
       "id": "pgsql-architecture",
-      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-architecture/",
+      "source": "Plugins/domains/database-storage/pgsql-architecture/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8626,7 +8626,7 @@
     },
     {
       "id": "pgsql-build-deployment",
-      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-build-deployment/",
+      "source": "Plugins/domains/database-storage/pgsql-build-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8643,7 +8643,7 @@
     },
     {
       "id": "pgsql-hotspot-analysis",
-      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-hotspot-analysis/",
+      "source": "Plugins/domains/database-storage/pgsql-hotspot-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8660,7 +8660,7 @@
     },
     {
       "id": "pgsql-performance-optimization",
-      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-performance-optimization/",
+      "source": "Plugins/domains/database-storage/pgsql-performance-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8677,7 +8677,7 @@
     },
     {
       "id": "pgsql-test-verification",
-      "source": "Plugins/app-tuner/skills/pgsql-optimize/pgsql-test-verification/",
+      "source": "Plugins/domains/database-storage/pgsql-test-verification/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8892,7 +8892,7 @@
     },
     {
       "id": "redis-deploy",
-      "source": "Plugins/app-tuner/skills/redis-deploy/",
+      "source": "Plugins/domains/database-storage/redis-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8909,7 +8909,7 @@
     },
     {
       "id": "redis-optimize",
-      "source": "Plugins/app-tuner/skills/redis-optimize/",
+      "source": "Plugins/domains/database-storage/redis-optimize/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9132,7 +9132,7 @@
     },
     {
       "id": "rocksdb-bottleneck-analysis",
-      "source": "Plugins/app-tuner/skills/storage/rocksdb-bottleneck-analysis/",
+      "source": "Plugins/domains/database-storage/rocksdb-bottleneck-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9149,7 +9149,7 @@
     },
     {
       "id": "rocksdb-crc-optimization",
-      "source": "Plugins/app-tuner/skills/storage/rocksdb-crc-optimization/",
+      "source": "Plugins/domains/database-storage/rocksdb-crc-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9166,7 +9166,7 @@
     },
     {
       "id": "rocksdb-deploy-baseline",
-      "source": "Plugins/app-tuner/skills/storage/rocksdb-deploy-baseline/",
+      "source": "Plugins/domains/database-storage/rocksdb-deploy-baseline/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9183,7 +9183,7 @@
     },
     {
       "id": "rocksdb-perf-diagnostics",
-      "source": "Plugins/app-tuner/skills/storage/rocksdb-perf-diagnostics/",
+      "source": "Plugins/domains/database-storage/rocksdb-perf-diagnostics/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9200,7 +9200,7 @@
     },
     {
       "id": "rocksdb-tcmalloc-optimization",
-      "source": "Plugins/app-tuner/skills/storage/rocksdb-tcmalloc-optimization/",
+      "source": "Plugins/domains/database-storage/rocksdb-tcmalloc-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9217,7 +9217,7 @@
     },
     {
       "id": "rocksdb-test-baseline",
-      "source": "Plugins/app-tuner/skills/storage/rocksdb-test-baseline/",
+      "source": "Plugins/domains/database-storage/rocksdb-test-baseline/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9234,7 +9234,7 @@
     },
     {
       "id": "rocksdb-workflow-baseline",
-      "source": "Plugins/app-tuner/skills/storage/rocksdb-workflow-baseline/",
+      "source": "Plugins/domains/database-storage/rocksdb-workflow-baseline/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9947,7 +9947,7 @@
     },
     {
       "id": "temporal-hydration-offload",
-      "source": "Plugins/code-optimizer/skills/temporal-hydration-offload/",
+      "source": "Plugins/domains/database-storage/temporal-hydration-offload/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

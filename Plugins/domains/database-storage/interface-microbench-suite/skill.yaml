@@ -1,0 +1,11 @@
+id: interface-microbench-suite
+type: tool
+visibility: public
+domain: database-storage
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

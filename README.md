@@ -29,7 +29,7 @@
 | [向量数据库与向量检索](Plugins/domains/vectordb-ann/vector-search-optimize/SKILL.md) | **code-optimizer**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
 | [Agent 记忆系统 / 图数据库后端 @ 鲲鹏 / x86_64](Plugins/domains/agent-memory/agent-memory-optimize/SKILL.md) | **code-optimizer**：以 LLM 缓存回放冻结确定性负载，把 ingest/search 耗时拆成客户端、驱动、服务端三段，再按 top-down 与缓存缺失率建模，分层实施载荷瘦身、解码下沉、读路径多副本扩展与服务端解码快路径；要求缓存 0 未命中 + 图规模校验和 + 结果等价，负结果入台账。 |
 | [哈希表与特征 / KV 查表 @ 鲲鹏](Plugins/domains/simd-codegen/hashmap-optimization/SKILL.md) | **code-optimizer**：从查询链路与负载特征出发，区分计算、带宽和延迟瓶颈，通过数据布局与查询实现等改动优化查表热点。 |
-| [MySQL / InnoDB OLTP @ 鲲鹏](Plugins/app-tuner/skills/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
+| [MySQL / InnoDB OLTP @ 鲲鹏](Plugins/domains/database-storage/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
 | [Spark / Flink 大数据处理 @ ARM](Plugins/domains/os-system-tuning/application-config-optimization/references/bigdata-playbook.md) | **app-tuner**：根据物理机或容器的 CPU、内存配额，调整 executor、TaskManager、并行度、内存与框架参数，并结合性能库选型优化运行环境。 |
 | [DPDK 应用 @ 鲲鹏 / ARM](Plugins/domains/os-system-tuning/kptools-dpdk-tuning/SKILL.md) | **app-tuner**：DPDK 应用性能调优双模式 — 现象驱动的分层诊断（PPS/时延/丢包/启动内存排查树）与硬件+场景驱动的分层配置建议（BIOS/内核/EAL/mbuf 内存池/PMD 网卡/功耗低时延）；不修改业务源码，改码需求移交 code-optimizer。 |
 | [DPDK 数据面转发代码 @ 鲲鹏 / ARM](Plugins/domains/microservice/dpdk-optimization/SKILL.md) | **code-optimizer**：DPDK 业务热路径代码五阶段优化 — 线速预算与基线冻结、worker 核 PMU 瓶颈建模（compute/访存延迟/带宽/同步四类）、分层代码杠杆（双循环预取、per-lcore 布局、查表解析、无锁统计、mbuf 复用）与交错 A/B 验证；配置层联动 app-tuner。 |
@@ -41,7 +41,7 @@
 > 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
 > [sra](Plugins/domains/bigdata-stream/DOMAIN.md) · [vectordb](Plugins/domains/vectordb-ann/DOMAIN.md) · [libco](Plugins/domains/concurrency-runtime/DOMAIN.md) ·
 > [agentic-infra](Plugins/code-optimizer/skills/agentic-infra/DOMAIN.md) · [microservice](Plugins/domains/microservice/DOMAIN.md) ·
-> [storage](Plugins/code-optimizer/skills/storage/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
+> [database-storage](Plugins/domains/database-storage/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
 
 ## 🧩 插件列表
 
