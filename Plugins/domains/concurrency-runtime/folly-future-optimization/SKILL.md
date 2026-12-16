@@ -83,7 +83,7 @@ description: >
 ### 步骤 5：分配器三方对照与编译层收尾
 
 1. **分配器**：`LD_PRELOAD=` 同一负载下 glibc / jemalloc / tcmalloc 三方对照（协议脚本见 `allocator-ab-trial` skill，安装后位于 `<config>/skills/allocator-ab-trial/scripts/`；用法与退出码见该 skill 的 SKILL.md；实测数据与部署前检查清单见[分配器三方对照档案](references/allocator-benchmark.md)）
-2. **编译选项**：`-O3` + 按目标 CPU 选 `-mcpu`（映射与 `compiler-flag-tuning` skill 的 canonical 保持一致：读 `cpu_part_id`，0xd01 → `-mcpu=tsv110`，0xd03/0xd06 → `-mcpu=native`（GCC 12 对鲲鹏后端尚未提供独立代号）；LLVM 侧工具链映射见 `llvm-mca-analysis` 的 `mca_analyze.py`（0xd03 → hip10c、0xd06 → hip12a），勿与 GCC 参数混用）。确认与构建系统的全局继承链一致——配置声明值 ≠ 产物生效值，用产物反推（`DW_AT_producer` 字段含实际编译参数指纹）——工具已拆分至 `binary-compile-forensics` skill（comment 版本/参数指纹/SIMD 兜底三链通用层）。
+2. **编译选项**：`-O3` + 按目标 CPU 选 `-mcpu`（映射与 `compiler-flag-tuning` skill 的 canonical 保持一致：读 `cpu_part_id`，0xd01 → `-mcpu=tsv110`，0xd03/0xd06 → `-mcpu=native`（GCC 12 对鲲鹏后端尚未提供独立代号）；LLVM 侧工具链映射见 `llvm-mca-analysis` 的 `mca_analyze.py`（0xd03 → hip10c、0xd06 → hip12），勿与 GCC 参数混用）。确认与构建系统的全局继承链一致——配置声明值 ≠ 产物生效值，用产物反推（`DW_AT_producer` 字段含实际编译参数指纹）——工具已拆分至 `binary-compile-forensics` skill（comment 版本/参数指纹/SIMD 兜底三链通用层）。
 
 ### 步骤 6：终极验证与产物级确认
 

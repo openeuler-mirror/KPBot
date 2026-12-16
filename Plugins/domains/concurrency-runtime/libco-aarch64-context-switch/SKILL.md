@@ -9,8 +9,7 @@ description: >
 
 # AArch64 上下文切换（整数/SP）
 
-本 skill 只负责整数寄存器和栈指针。`d8-d15` 由
-`libco-aarch64-callee-saved-simd` 负责；不要在这里顺手承诺 SIMD 状态。
+本 skill 只负责整数寄存器和栈指针。`d8-d15` 的保存/恢复见 `references/libco-baseline-and-method-map.md` §3「上下文切换」（v8-v15 低 64 位，AAPCS64 callee-saved）；不要在这里顺手承诺 SIMD 状态。
 
 ## 适用条件
 
@@ -20,7 +19,7 @@ description: >
 - 需要确认 16B 栈对齐与 callee-saved 寄存器。
 
 不适用：
-- 只缺 d8-d15 保存（用 SIMD skill）。
+- 只缺 d8-d15 保存（见 `references/libco-baseline-and-method-map.md` §3「上下文切换」）。
 - 普通线程上下文切换/内核调度。
 
 ## 方法
@@ -114,7 +113,7 @@ get_sp:
 - 不要为省指令删除 x19-x29 保存；会污染协程间寄存器。
 - 不要把 `coctx_swap` 改成普通 C 函数或改参数顺序。
 - 不要只测“能跑”，必须做寄存器/栈对齐专项测试。
-- 不要在本 skill 里承诺 d8-d15；单独走 SIMD skill。
+- 不要在本 skill 里承诺 d8-d15；该部分按 `references/libco-baseline-and-method-map.md` §3「上下文切换」单独处理。
 
 ## 迁移到其他应用
 
