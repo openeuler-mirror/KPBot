@@ -1,7 +1,0 @@
-id: tf-result-verify
-type: tool
-visibility: public
-domain: ai-runtime
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md

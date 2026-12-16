@@ -1,9 +1,0 @@
-id: pytorch-kdnn-compile
-type: tool
-visibility: public
-domain: ai-runtime
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - references
-  - cases

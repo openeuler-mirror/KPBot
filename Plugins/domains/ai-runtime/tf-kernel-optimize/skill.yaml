@@ -1,0 +1,8 @@
+id: tf-kernel-optimize
+type: tool
+visibility: public
+domain: ai-runtime
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md

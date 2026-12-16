@@ -1,0 +1,10 @@
+id: ascend-pd-p2p-layerwise-admission
+type: tool
+visibility: public
+domain: ai-runtime
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - evals

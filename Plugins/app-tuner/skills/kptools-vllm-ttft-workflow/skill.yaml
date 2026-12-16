@@ -1,9 +1,0 @@
-id: kptools-vllm-ttft-workflow
-type: tool
-visibility: public
-domain: ai-runtime
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - cases
-  - evals

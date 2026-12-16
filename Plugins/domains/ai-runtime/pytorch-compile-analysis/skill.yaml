@@ -1,0 +1,11 @@
+id: pytorch-compile-analysis
+type: tool
+visibility: public
+domain: ai-runtime
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

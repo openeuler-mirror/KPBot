@@ -1,9 +1,0 @@
-id: vllm-fastokens-segment-cache-migration
-type: tool
-visibility: public
-domain: ai-runtime
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - scripts
-  - evals
