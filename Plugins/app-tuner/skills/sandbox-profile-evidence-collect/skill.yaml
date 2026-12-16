@@ -1,9 +1,0 @@
-id: sandbox-profile-evidence-collect
-type: tool
-visibility: public
-domain: agentic-infra
-platforms: [claude, opencode, codex, trae, workbuddy]
-resources:
-  - SKILL.md
-  - scripts
-  - cases

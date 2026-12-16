@@ -1,0 +1,11 @@
+id: cubesandbox-deployment-preflight
+type: tool
+visibility: public
+domain: agentic-infra
+requires: [cubesandbox-deployment]
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - scripts
+  - cases

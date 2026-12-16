@@ -1,8 +1,0 @@
-id: cubesandbox-spec-final-encoding
-type: tool
-visibility: public
-domain: agentic-infra
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-resources:
-  - SKILL.md
-  - cases

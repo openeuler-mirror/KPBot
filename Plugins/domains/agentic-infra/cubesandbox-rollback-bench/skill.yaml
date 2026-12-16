@@ -1,0 +1,11 @@
+id: cubesandbox-rollback-bench
+type: tool
+visibility: public
+domain: agentic-infra
+requires: [cubesandbox-lifecycle-bench]
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - scripts
+  - cases

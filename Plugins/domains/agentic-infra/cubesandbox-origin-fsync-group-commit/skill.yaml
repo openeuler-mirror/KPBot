@@ -1,0 +1,9 @@
+id: cubesandbox-origin-fsync-group-commit
+type: tool
+visibility: public
+domain: agentic-infra
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: code-optimizer
+resources:
+  - SKILL.md
+  - cases

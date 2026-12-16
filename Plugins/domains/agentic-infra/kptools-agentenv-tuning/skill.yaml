@@ -1,0 +1,12 @@
+id: kptools-agentenv-tuning
+type: tool
+visibility: public
+domain: agentic-infra
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals
