@@ -45,7 +45,7 @@ Agent 在目标环境执行实验并保存原始证据；局部性能结果与�
 | 用户真实历史回放 | pending：尚未提供案例；逻辑 fixture 不算历史回放结果 |
 | 鲲鹏实测结果 | pending：尚未提供目标机器及真实实验，尚未完成整体验收 |
 
-复现命令、逐轮揭示证据的方法及真实目标验收清单见 [反馈回放指引](docs/feedback-replay.md)。
+复现命令、逐轮揭示证据的方法及真实目标验收清单见 [反馈回放指引](feedback-replay.md)。
 
 ## 安装
 
@@ -91,15 +91,15 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 
 ### 领域分组
 
-`code-optimizer` 的主源技能已按 [仓库结构与技能规范](../../docs/repo-structure.md) 归入 `Plugins/domains/<domain>/`、`Plugins/workflows/` 与 `Plugins/tools/`，每个领域目录带 `DOMAIN.md`（范围、成员登记、域内路由、reviewer）。安装器依据 `catalog/skills.json` 一律展开为 `<tool>/skills/<skill>/`，Claude Code 与 OpenCode 侧的可见性保持一致。
+`code-optimizer` 的主源技能已按 [仓库结构与技能规范](../repo-structure.md) 归入 `Plugins/domains/<domain>/`、`Plugins/workflows/` 与 `Plugins/tools/`，每个领域目录带 `DOMAIN.md`（范围、成员登记、域内路由、reviewer）。安装器依据 `catalog/skills.json` 一律展开为 `<tool>/skills/<skill>/`，Claude Code 与 OpenCode 侧的可见性保持一致。
 
 | 领域 | 目录 | 范围 | 当前成员 |
 |---|---|---|---|
-| 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../domains/bigdata-stream/DOMAIN.md) | Spark / Flink、SQL 执行算子、搜推 DAG | 49 个技能，成员表见该领域文档 |
-| 向量数据库 / 检索 | [`domains/vectordb-ann/`](../domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking，技能平铺） | 37 个技能，成员表见该领域文档 |
-| Agentic Infra | [`domains/agentic-infra/`](../domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 64 个技能，成员表见该领域文档 |
-| 微服务 | [`domains/microservice/`](../domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程性能 | 22 个技能，成员表见该领域文档 |
-| 存储与数据库 | [`domains/database-storage/`](../domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等 | 76 个技能，成员表见该领域文档 |
+| 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../../Plugins/domains/bigdata-stream/DOMAIN.md) | Spark / Flink、SQL 执行算子、搜推 DAG | 49 个技能，成员表见该领域文档 |
+| 向量数据库 / 检索 | [`domains/vectordb-ann/`](../../Plugins/domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking，技能平铺） | 37 个技能，成员表见该领域文档 |
+| Agentic Infra | [`domains/agentic-infra/`](../../Plugins/domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 64 个技能，成员表见该领域文档 |
+| 微服务 | [`domains/microservice/`](../../Plugins/domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程性能 | 22 个技能，成员表见该领域文档 |
+| 存储与数据库 | [`domains/database-storage/`](../../Plugins/domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等 | 76 个技能，成员表见该领域文档 |
 
 新增 skill 请登记在所属域的 `DOMAIN.md`，不要改本文件的技能总表，也不要改 `Plugins/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表——共享行会让并行 PR 必然冲突。
 
@@ -118,10 +118,10 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 ### 优化类 (Optimization)
 | 技能 | 描述 |
 |------|------|
-| [cubesandbox-agent-preconnect](../domains/agentic-infra/cubesandbox-agent-preconnect/SKILL.md) | CubeSandbox Guest 预连接与连接/runtime 复用；自带实施、回退、验证协议和工具，不依赖其他 skill |
+| [cubesandbox-agent-preconnect](../../Plugins/domains/agentic-infra/cubesandbox-agent-preconnect/SKILL.md) | CubeSandbox Guest 预连接与连接/runtime 复用；自带实施、回退、验证协议和工具，不依赖其他 skill |
 | `apply-optimization` | 应用优化方案 |
 | `apply-generic-optimization` | 通用优化应用 |
-| [cubesandbox-master-create-path](../domains/agentic-infra/cubesandbox-master-create-path/SKILL.md) | 模板解析 TTL 缓存、同键查询合并与 best-effort spec 异步落库，附一致性、构建部署和独立复现工具；不依赖其他 skill |
+| [cubesandbox-master-create-path](../../Plugins/domains/agentic-infra/cubesandbox-master-create-path/SKILL.md) | 模板解析 TTL 缓存、同键查询合并与 best-effort spec 异步落库，附一致性、构建部署和独立复现工具；不依赖其他 skill |
 | `apply-vectorization` | 向量化优化（NEON/SVE） |
 | `asm-optimization` | 汇编级优化 |
 | `branch-elimination` | 分支消除 |
@@ -129,7 +129,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 | `operation-fusion` | 操作融合 |
 | `prefetch-optimization` | 预取优化 |
 | `memory-access-optimization` | 访存优化 |
-| [cubesandbox-rootfs-shadow-pool](../domains/agentic-infra/cubesandbox-rootfs-shadow-pool/SKILL.md) | rootfs 后台预派生、rename 领养与目录合并持久化，附混合构建、生命周期、容量和独立复现工具；不依赖其他 skill |
+| [cubesandbox-rootfs-shadow-pool](../../Plugins/domains/agentic-infra/cubesandbox-rootfs-shadow-pool/SKILL.md) | rootfs 后台预派生、rename 领养与目录合并持久化，附混合构建、生命周期、容量和独立复现工具；不依赖其他 skill |
 | `scalar-vector-hybrid` | 标量-向量混合优化 |
 | `source-transform-autovec` | 源码变换辅助自动向量化 |
 | `precision-transform` | 精度变换优化 |
@@ -139,8 +139,8 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 ### 推理框架优化 (Inference)
 | 技能 | 描述 |
 |------|------|
-| [`ort-kdnn-attention-opt`](../domains/ai-runtime/ort-kdnn-attention-opt/SKILL.md) | ONNX Runtime + KDNN 的 Attention/MHA 子图识别、融合内核、框架接入、正确性验证与 A/B 基准 |
-| [`tf-inference-opt`](../domains/ai-runtime/tf-inference-opt/SKILL.md) | TensorFlow CPU 推理与 Serving 的图优化、算子库接入、线程调度、序列化与构建调优 |
+| [`ort-kdnn-attention-opt`](../../Plugins/domains/ai-runtime/ort-kdnn-attention-opt/SKILL.md) | ONNX Runtime + KDNN 的 Attention/MHA 子图识别、融合内核、框架接入、正确性验证与 A/B 基准 |
+| [`tf-inference-opt`](../../Plugins/domains/ai-runtime/tf-inference-opt/SKILL.md) | TensorFlow CPU 推理与 Serving 的图优化、算子库接入、线程调度、序列化与构建调优 |
 
 两个技能共用 canonical 内容，Claude Code 和 OpenCode 均通过 `install.sh` 自动安装。
 ORT 技能的模型扫描脚本依赖 Python `onnx` 包；A/B 脚本需已有的 ORT/KDNN benchmark 和模型，
@@ -151,11 +151,11 @@ TF 历史报告中的绝对路径仅用于追溯原实验，不是 KPBot 的运�
 
 ### 向量数据库与向量检索
 
-`kpbot-code-optimizer` 将检索优化任务交给 [`vector-search-optimize`](../domains/vectordb-ann/vector-search-optimize/SKILL.md)。该入口定义一套 [通用 CP0–CP7](../domains/vectordb-ann/vector-search-optimize/references/cp0-cp7.md)，按实际库和执行层级路由。Faiss、DiskANN、pgvector 复用各自的角色、构建入口和实验状态。其他引擎和数据库服务层可直接使用通用流程。
+`kpbot-code-optimizer` 将检索优化任务交给 [`vector-search-optimize`](../../Plugins/domains/vectordb-ann/vector-search-optimize/SKILL.md)。该入口定义一套 [通用 CP0–CP7](../../Plugins/domains/vectordb-ann/vector-search-optimize/references/cp0-cp7.md)，按实际库和执行层级路由。Faiss、DiskANN、pgvector 复用各自的角色、构建入口和实验状态。其他引擎和数据库服务层可直接使用通用流程。
 
 #### Faiss
 
-Faiss 专项由 [`faiss-optimize`](../domains/vectordb-ann/faiss-optimize/SKILL.md) 编排。
+Faiss 专项由 [`faiss-optimize`](../../Plugins/domains/vectordb-ann/faiss-optimize/SKILL.md) 编排。
 
 | 技能 | 职责 |
 |------|------|
@@ -170,31 +170,31 @@ Faiss 专项由 [`faiss-optimize`](../domains/vectordb-ann/faiss-optimize/SKILL.
 
 安装沿用现有 `install.sh`，同时注册五个 Faiss 角色。运行产物保存在独立目录；算法、版本、数据和资源限制由当前任务决定。
 
-Faiss 技能族收在 [`vectordb-ann`](../domains/vectordb-ann/DOMAIN.md) 域下（“子域：Faiss 性能优化”一节）；完整成员清单与路由见该 `DOMAIN.md`，此处不逐项重复。
+Faiss 技能族收在 [`vectordb-ann`](../../Plugins/domains/vectordb-ann/DOMAIN.md) 域下（“子域：Faiss 性能优化”一节）；完整成员清单与路由见该 `DOMAIN.md`，此处不逐项重复。
 
 #### DiskANN
 
-DiskANN 专项由 [`diskann-optimize`](../domains/vectordb-ann/diskann-optimize/SKILL.md) 编排基线、候选实现和复验。安装器同时注册五个专业子 Agent。
+DiskANN 专项由 [`diskann-optimize`](../../Plugins/domains/vectordb-ann/diskann-optimize/SKILL.md) 编排基线、候选实现和复验。安装器同时注册五个专业子 Agent。
 
 | 技能 | 职责 |
 |------|------|
-| [`diskann-optimize`](../domains/vectordb-ann/diskann-optimize/SKILL.md) | CP0–CP7 编排和实验状态管理 |
-| [`diskann-source-analysis`](../domains/vectordb-ann/diskann-source-analysis/SKILL.md) | 确认版本、索引后端、调用链和瓶颈 |
-| [`diskann-benchmark-baseline`](../domains/vectordb-ann/diskann-benchmark-baseline/SKILL.md) | 冻结基线、运行原生基准和采样 |
+| [`diskann-optimize`](../../Plugins/domains/vectordb-ann/diskann-optimize/SKILL.md) | CP0–CP7 编排和实验状态管理 |
+| [`diskann-source-analysis`](../../Plugins/domains/vectordb-ann/diskann-source-analysis/SKILL.md) | 确认版本、索引后端、调用链和瓶颈 |
+| [`diskann-benchmark-baseline`](../../Plugins/domains/vectordb-ann/diskann-benchmark-baseline/SKILL.md) | 冻结基线、运行原生基准和采样 |
 
-三个技能复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`。安装和运行方式见 [DiskANN 快速入门](../domains/vectordb-ann/diskann-optimize/quickstart.md)。
+三个技能复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`。安装和运行方式见 [DiskANN 快速入门](../../Plugins/domains/vectordb-ann/diskann-optimize/quickstart.md)。
 
 #### pgvector
 
-pgvector 专项由 [`pgvector-optimize`](../domains/vectordb-ann/pgvector-optimize/SKILL.md) 编排，覆盖 HNSW/IVFFlat 索引、vector / halfvec / bit / sparsevec 距离内核与精确最近邻。安装器同时注册五个专业子 Agent。
+pgvector 专项由 [`pgvector-optimize`](../../Plugins/domains/vectordb-ann/pgvector-optimize/SKILL.md) 编排，覆盖 HNSW/IVFFlat 索引、vector / halfvec / bit / sparsevec 距离内核与精确最近邻。安装器同时注册五个专业子 Agent。
 
 | 技能 | 职责 |
 |------|------|
-| [`pgvector-optimize`](../domains/vectordb-ann/pgvector-optimize/SKILL.md) | CP0–CP7 编排、五角色交接与实验状态管理 |
+| [`pgvector-optimize`](../../Plugins/domains/vectordb-ann/pgvector-optimize/SKILL.md) | CP0–CP7 编排、五角色交接与实验状态管理 |
 | `pgvector-analyzer` / `pgvector-profiler` | 源码取证、性能采样与基线与复验证据 |
 | `pgvector-candidate-planner` / `pgvector-implementer` / `pgvector-reviewer` | 候选计划、实现、构建测试与独立验收 |
 
-状态契约 `kpbot-pgvector-opt-run.v1` 由 `init_run` / `validate_state` / `validate_handoff` 校验。复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`，初始化与运行方式见 [pgvector 快速入门](../domains/vectordb-ann/pgvector-optimize/references/quickstart.md)。
+状态契约 `kpbot-pgvector-opt-run.v1` 由 `init_run` / `validate_state` / `validate_handoff` 校验。复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`，初始化与运行方式见 [pgvector 快速入门](../../Plugins/domains/vectordb-ann/pgvector-optimize/references/quickstart.md)。
 
 ### 向量数据库 (Vector DB)
 | 技能 | 描述 |
@@ -204,39 +204,39 @@ pgvector 专项由 [`pgvector-optimize`](../domains/vectordb-ann/pgvector-optimi
 ### Agent 记忆系统与图数据库 (Memory / Graph DB)
 | 技能 | 描述 |
 |------|------|
-| [`agent-memory-optimize`](../domains/agent-memory/agent-memory-optimize/SKILL.md) | 编排入口：五阶段流程、职责边界与客户端运行时适配 |
-| [`agent-memory-workload-freeze`](../domains/agent-memory/agent-memory-workload-freeze/SKILL.md) | 负载口径固化（写入/查询集、绑核、清库、预热、波动门限） |
-| [`llm-call-replay-cache`](../tools/llm-call-replay-cache/SKILL.md) | 模型调用录制-回放缓存（record/replay/auto，含脚本与自测） |
-| [`llm-cache-canonicalization`](../tools/llm-cache-canonicalization/SKILL.md) | 缓存 md5 定版、合并、漂移判定与跨机一致性 |
-| [`agent-memory-bench-gate`](../domains/agent-memory/agent-memory-bench-gate/SKILL.md) | 门禁：0 miss + 图规模校验和 + 结果指纹等价 |
-| [`agent-memory-cost-attribution`](../domains/agent-memory/agent-memory-cost-attribution/SKILL.md) | 框架/驱动/服务端三段归因与封闭轴声明 |
-| [`agent-memory-read-scale-curve`](../domains/agent-memory/agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
-| [`agent-memory-topdown-analysis`](../domains/profiling-observability/agent-memory-topdown-analysis/SKILL.md) | 客户端 top-down（L1/L2/L3）与四象限判读 |
-| [`agent-memory-cache-miss-analysis`](../domains/agent-memory/agent-memory-cache-miss-analysis/SKILL.md) | 跨级与指令侧缓存缺失率（含平台口径差异） |
-| [`graph-server-flamegraph`](../domains/agent-memory/graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与三类热点占比 |
-| [`agent-memory-bottleneck-classification`](../domains/agent-memory/agent-memory-bottleneck-classification/SKILL.md) | 瓶颈判定树、证据链与常见误判 |
-| [`agent-memory-payload-slimming`](../domains/agent-memory/agent-memory-payload-slimming/SKILL.md) | L1 载荷瘦身：查询投影去掉不回传的大字段 |
-| [`bolt-decode-offload`](../domains/agent-memory/bolt-decode-offload/SKILL.md) | L2 解码下沉：官方原生扩展替换纯 Python 反序列化 |
-| [`temporal-hydration-offload`](../domains/agent-memory/temporal-hydration-offload/SKILL.md) | L3 水合下沉：类型转换挪到原生扩展并可控开关 |
-| [`agent-memory-read-scaling`](../domains/agent-memory/agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
-| [`graph-store-readpath-patch`](../domains/agent-memory/graph-store-readpath-patch/SKILL.md) | L5 服务端读路径补丁（累积版本 + 产物 md5） |
-| [`agent-memory-runtime-config`](../domains/os-system-tuning/agent-memory-runtime-config/SKILL.md) | L6 运行配置：绑核、连接池、JDK、预热 |
-| [`agent-memory-retrieval-recipe`](../domains/agent-memory/agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
-| [`agent-memory-bench-matrix`](../domains/benchmark-methodology/agent-memory-bench-matrix/SKILL.md) | 8 组矩阵复测、phase 判据与有效批次规则 |
-| [`agent-memory-negative-results`](../domains/agent-memory/agent-memory-negative-results/SKILL.md) | 负结果台账：结构性无效、反转与测量陷阱 |
+| [`agent-memory-optimize`](../../Plugins/domains/agent-memory/agent-memory-optimize/SKILL.md) | 编排入口：五阶段流程、职责边界与客户端运行时适配 |
+| [`agent-memory-workload-freeze`](../../Plugins/domains/agent-memory/agent-memory-workload-freeze/SKILL.md) | 负载口径固化（写入/查询集、绑核、清库、预热、波动门限） |
+| [`llm-call-replay-cache`](../../Plugins/tools/llm-call-replay-cache/SKILL.md) | 模型调用录制-回放缓存（record/replay/auto，含脚本与自测） |
+| [`llm-cache-canonicalization`](../../Plugins/tools/llm-cache-canonicalization/SKILL.md) | 缓存 md5 定版、合并、漂移判定与跨机一致性 |
+| [`agent-memory-bench-gate`](../../Plugins/domains/agent-memory/agent-memory-bench-gate/SKILL.md) | 门禁：0 miss + 图规模校验和 + 结果指纹等价 |
+| [`agent-memory-cost-attribution`](../../Plugins/domains/agent-memory/agent-memory-cost-attribution/SKILL.md) | 框架/驱动/服务端三段归因与封闭轴声明 |
+| [`agent-memory-read-scale-curve`](../../Plugins/domains/agent-memory/agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
+| [`agent-memory-topdown-analysis`](../../Plugins/domains/profiling-observability/agent-memory-topdown-analysis/SKILL.md) | 客户端 top-down（L1/L2/L3）与四象限判读 |
+| [`agent-memory-cache-miss-analysis`](../../Plugins/domains/agent-memory/agent-memory-cache-miss-analysis/SKILL.md) | 跨级与指令侧缓存缺失率（含平台口径差异） |
+| [`graph-server-flamegraph`](../../Plugins/domains/agent-memory/graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与三类热点占比 |
+| [`agent-memory-bottleneck-classification`](../../Plugins/domains/agent-memory/agent-memory-bottleneck-classification/SKILL.md) | 瓶颈判定树、证据链与常见误判 |
+| [`agent-memory-payload-slimming`](../../Plugins/domains/agent-memory/agent-memory-payload-slimming/SKILL.md) | L1 载荷瘦身：查询投影去掉不回传的大字段 |
+| [`bolt-decode-offload`](../../Plugins/domains/agent-memory/bolt-decode-offload/SKILL.md) | L2 解码下沉：官方原生扩展替换纯 Python 反序列化 |
+| [`temporal-hydration-offload`](../../Plugins/domains/agent-memory/temporal-hydration-offload/SKILL.md) | L3 水合下沉：类型转换挪到原生扩展并可控开关 |
+| [`agent-memory-read-scaling`](../../Plugins/domains/agent-memory/agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
+| [`graph-store-readpath-patch`](../../Plugins/domains/agent-memory/graph-store-readpath-patch/SKILL.md) | L5 服务端读路径补丁（累积版本 + 产物 md5） |
+| [`agent-memory-runtime-config`](../../Plugins/domains/os-system-tuning/agent-memory-runtime-config/SKILL.md) | L6 运行配置：绑核、连接池、JDK、预热 |
+| [`agent-memory-retrieval-recipe`](../../Plugins/domains/agent-memory/agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
+| [`agent-memory-bench-matrix`](../../Plugins/domains/benchmark-methodology/agent-memory-bench-matrix/SKILL.md) | 8 组矩阵复测、phase 判据与有效批次规则 |
+| [`agent-memory-negative-results`](../../Plugins/domains/agent-memory/agent-memory-negative-results/SKILL.md) | 负结果台账：结构性无效、反转与测量陷阱 |
 
 服务端优化对象是 Neo4j 等图数据库的读路径与存储解码，不是向量索引库内部算法：索引库（Faiss/DiskANN/VSAG）内部优化仍走上面的向量检索入口。
 
 ### 媒体库优化 (Media)
 | 技能 | 描述 |
 |------|------|
-| [`multimedia-code-optimizer`](../domains/simd-codegen/multimedia-code-optimizer/SKILL.md) | 面向 Linux AArch64 的媒体计算密集型代码优化，结合领域优化知识与微架构性能建模，改进关键代码片段的实现，提供统一成本评估、独立正确性验证与代码集成能力。 |
+| [`multimedia-code-optimizer`](../../Plugins/domains/simd-codegen/multimedia-code-optimizer/SKILL.md) | 面向 Linux AArch64 的媒体计算密集型代码优化，结合领域优化知识与微架构性能建模，改进关键代码片段的实现，提供统一成本评估、独立正确性验证与代码集成能力。 |
 
 支持指定函数、循环或局部代码片段优化，也可依据已有 Top-down／perf 报告确定优化目标。当前适配 Claude Code，可直接调用，或从 `kpbot-code-optimizer` 的“媒体库优化”进入。
 
 ### Pipeline 类 (Workflow)
 
-> `cubesandbox-create-optimize` 已归入 [Agentic Infra 域](../domains/agentic-infra/DOMAIN.md)，成员与职责见该域 `DOMAIN.md`。
+> `cubesandbox-create-optimize` 已归入 [Agentic Infra 域](../../Plugins/domains/agentic-infra/DOMAIN.md)，成员与职责见该域 `DOMAIN.md`。
 | 技能 | 描述 |
 |------|------|
 | `kpbot-code-optimizer` | 优化 Pipeline 编排 |

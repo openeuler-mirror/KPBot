@@ -228,7 +228,7 @@ description: 当 vLLM-Ascend 首 token 延迟回归，且已有基线与回归 t
 
 `SKILL.md` 写触发条件和用法。`skill.yaml` 写入口 ID、能力、版本化契约、输入、输出和随包资源；工作流用 `workflow.yaml` 并声明 `steps`。所属包的 `plugin.yaml` 负责导出入口和声明插件依赖。
 
-例：py-spy 的 `name` 和 `id` 都是 `kptools-py-spy`，能力是 `python.stack.sample`，契约是 `python-process-sample/v1`。独立采集接收 Python PID，交付栈文件或诊断；离线回放接收模拟决定，交付回执。`resources` 列出 `SKILL.md`、`scripts`、`references`、`evals` 和 `cases`。包清单的 `exports: ["skill.yaml"]` 让构建器找到这个入口。[能力清单](https://gitcode.com/mxj1314/KPBot/blob/master/Plugins/tools/kptools-py-spy/skill.yaml) · [所属包清单](https://gitcode.com/mxj1314/KPBot/blob/master/Plugins/app-tuner/.claude-plugin/plugin.json)
+例：py-spy 的 `name` 和 `id` 都是 `kptools-py-spy`，能力是 `python.stack.sample`，契约是 `python-process-sample/v1`。独立采集接收 Python PID，交付栈文件或诊断；离线回放接收模拟决定，交付回执。`resources` 列出 `SKILL.md`、`scripts`、`references`、`evals` 和 `cases`。包清单的 `exports: ["skill.yaml"]` 让构建器找到这个入口。[能力清单](https://gitcode.com/mxj1314/KPBot/blob/master/Plugins/tools/kptools-py-spy/skill.yaml) · [所属包清单](https://gitcode.com/mxj1314/KPBot/blob/master/Plugins/packages/app-tuner/.claude-plugin/plugin.json)
 
 ### 5.3 编写 cases
 

@@ -57,14 +57,14 @@ claude --plugin-dir /path/to/KPBot/dist/claude/app-tuner
 
 | 类别 | 查阅位置 | 说明 |
 |------|----------|------|
-| 主编排与子技能路由 | [`Plugins/workflows/kpbot-app-tuner/SKILL.md`](../workflows/kpbot-app-tuner/SKILL.md) 路由表 | 主编排器的瓶颈路由目标，含职责边界 |
+| 主编排与子技能路由 | [`Plugins/workflows/kpbot-app-tuner/SKILL.md`](../../Plugins/workflows/kpbot-app-tuner/SKILL.md) 路由表 | 主编排器的瓶颈路由目标，含职责边界 |
 | 分域独立 skill | `Plugins/domains/<domain>/DOMAIN.md` | `ai-runtime`、`database-storage`、`bigdata-stream`、`profiling-observability`、`agentic-infra`、`os-system-tuning`、`microservice` 等域的成员表 |
 | 跨领域通用工具 skill | `Plugins/tools/` | 采集器、分析器与实验纪律工具 |
 | 全部归属 `app-tuner` 的技能清单 | [`catalog/skills.json`](../../catalog/skills.json) | 唯一事实源，按 `package: "app-tuner"` 过滤 |
 
 ## 目录结构
 
-`app-tuner` 发布包对应的主源技能已按 [仓库结构与技能规范](../../docs/repo-structure.md) 迁入顶层目录，由 `catalog/skills.json` 与 `catalog/packages.json` 统一登记：
+`app-tuner` 发布包对应的主源技能已按 [仓库结构与技能规范](../repo-structure.md) 迁入顶层目录，由 `catalog/skills.json` 与 `catalog/packages.json` 统一登记：
 
 ```
 Plugins/

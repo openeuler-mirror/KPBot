@@ -59,7 +59,7 @@
 - 安装位置：项目级 `.dsh/skills/`，全局 `$DSH_HOME/skills/` 或 `~/.dsh/skills/`。
 - 技能 ID（`adapters/dsh/catalog.mjs:7-14, 64`）：目录名原样保留，但 frontmatter `name` 必须符合 `^[a-z0-9]+(?:-[a-z0-9]+)*$`。
 - 支持的 frontmatter：`disable-model-invocation`、`user-invocable`、`model-invocable`（须为布尔）。
-- 现状：`Plugins/code-optimizer/dsh/kpbot-code-optimizer/SKILL.md` 是一份 159 行的重写版（主源 1123 行），见 [覆盖层收敛清单](overlay-convergence.md)。
+- 现状：`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 是一份 159 行的重写版（主源 1123 行），见 [覆盖层收敛清单](overlay-convergence.md)。
 
 ### 2.5 Trae
 

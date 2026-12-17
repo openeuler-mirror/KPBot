@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-REPO = Path(__file__).resolve().parents[4]
+REPO = Path(__file__).resolve().parents[2]
 TESTS = Path(__file__).resolve().parent
 REQUIRED = [
     'prompts/stage.design-experiment.md',

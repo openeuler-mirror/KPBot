@@ -7,12 +7,12 @@ Not covered, on purpose:
 - Paths to a script or reference file inside another skill's directory
   (../<parent>/scripts/x.sh). Those are file paths, not skill references.
 - Repo-relative editor targets in evolve-skill (skills/<skill>/SKILL.md,
-  the bare analyze-hotspot/SKILL.md, and ../<dir>/<skill>/SKILL.md once a
-  skill has left <package>/skills/). Maintainers use them as paths to edit,
-  so they are not runtime references. They are checked for one thing only:
-  the path must resolve from the package root (see
-  test_editor_targets_still_resolve and
-  test_package_relative_targets_resolve), which is exactly what stops
+  the bare analyze-hotspot/SKILL.md, ../<dir>/<skill>/SKILL.md, and
+  Plugins/<dir>/.../<skill>/SKILL.md once a skill has left <package>/skills/).
+  Maintainers use them as paths to edit, so they are not runtime references.
+  They are checked to resolve from the package root or repository root (see
+  test_editor_targets_still_resolve, test_package_relative_targets_resolve,
+  and test_repo_relative_targets_resolve), which is exactly what stops
   holding when the named skill moves.
 - Other Markdown inside a skill directory (references/, README.md).
 - Overlays under Plugins/<plugin>/opencode and Plugins/<plugin>/dsh. They are
@@ -54,6 +54,10 @@ EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*
 SIBLING_RESOURCE = re.compile(r"(?<![A-Za-z0-9_./-])\.\.\/([A-Za-z0-9][A-Za-z0-9-]*)\/(?!SKILL[.]md(?![A-Za-z0-9]))[A-Za-z0-9]")
 # ../<dir>/<skill>/SKILL.md: an editor target for a skill outside <package>/skills/
 PACKAGE_RELATIVE_TARGET = re.compile("(?<![A-Za-z0-9_./-])(?:[.][.]/)+(?:[A-Za-z0-9][A-Za-z0-9-]*/)+[A-Za-z0-9][A-Za-z0-9-]*/SKILL[.]md")
+# Plugins/<dir>/.../(SKILL.md|prompts/<file>): repo-root relative editor target
+REPO_RELATIVE_TARGET = re.compile(
+    r"(?<![A-Za-z0-9_./-])Plugins/(?:workflows|domains|tools)/(?:[A-Za-z0-9][A-Za-z0-9-]*/)+(?:SKILL\.md|prompts/[A-Za-z0-9][A-Za-z0-9_.-]*)"
+)
 ANCHORED_REF = re.compile("skill://([A-Za-z0-9_.-]+)#([^ )]+)")
 TOOLS = ("claude", "opencode", "codex", "dsh")
 
@@ -211,6 +215,22 @@ class SkillReferenceTests(unittest.TestCase):
                 if not target.is_file():
                     broken.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
                                   f" does not exist under {root.relative_to(REPO).as_posix()}/")
+        self.assertEqual(broken, [], "\n".join(broken))
+
+    def test_repo_relative_targets_resolve(self):
+        """Plugins/<dir>/.../(SKILL.md|prompts/<file>) is a repo-root relative
+        editor target (used in evolve-skill after skills left <package>/skills/).
+        Every such path must resolve to an existing file under the repository root."""
+        matched = 0
+        broken = []
+        for path in main_source_skill_docs():
+            for match, line in refs_in(path, REPO_RELATIVE_TARGET):
+                matched += 1
+                target = REPO / match.group(0)
+                if not target.is_file():
+                    broken.append(f"{path.relative_to(REPO).as_posix()}:{line}: {match.group(0)}"
+                                  " does not exist under repository root")
+        self.assertGreater(matched, 0, "expected repo-relative editor targets (e.g. in evolve-skill)")
         self.assertEqual(broken, [], "\n".join(broken))
 
     def test_sibling_resource_paths_target_installable_skills(self):
