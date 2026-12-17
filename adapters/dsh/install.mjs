@@ -66,7 +66,7 @@ async function managedState(root) {
 
 async function copySharedScript(repositoryRoot, destination, content) {
   if (!content.includes('print_logo.sh')) return;
-  const source = path.join(repositoryRoot, 'Plugins', 'common', 'scripts', 'print_logo.sh');
+  const source = path.join(repositoryRoot, 'Plugins', 'shared', 'core', 'print_logo.sh');
   if (!(await lstatOptional(source))) throw new Error(`Missing shared script: ${source}`);
   // Check all source ancestors as well as the file itself.
   await checkAncestors(path.dirname(source));

@@ -746,7 +746,7 @@
         "name": "Kunpeng Acceleration Team"
       },
       "category": "productivity",
-      "source": "./Plugins/common",
+      "source": "./Plugins/packages/common",
       "version": "1.0.0",
       "platforms": [
         "codex"

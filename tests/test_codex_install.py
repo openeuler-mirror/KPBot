@@ -123,7 +123,7 @@ class CodexInstallTests(unittest.TestCase):
         self.assertFalse(target.exists())
 
     def test_destinations_inside_any_plugin_resources_are_rejected_before_copying(self):
-        for relative in ("Plugins/common/scripts", "Plugins/unsupported/resources", "Plugins/new-resource"):
+        for relative in ("Plugins/shared/core", "Plugins/unsupported/resources", "Plugins/new-resource"):
             with self.subTest(relative=relative):
                 source = self.repository / relative
                 write(source / "preserve.txt", "Source resource")
@@ -132,7 +132,7 @@ class CodexInstallTests(unittest.TestCase):
                 self.assertFalse(target.exists())
 
     def test_global_destination_inside_shared_scripts_is_rejected_before_copying(self):
-        source = self.repository / "Plugins/common/scripts"
+        source = self.repository / "Plugins/shared/core"
         write(source / "preserve.txt", "Shared script resource")
         target = codex.config_root("global", source)
         self.assert_overlap_rejected(target)
@@ -283,14 +283,14 @@ class CodexInstallTests(unittest.TestCase):
 
     def test_linked_common_parent_cannot_supply_external_shared_scripts(self):
         self.add_skill(self.plugin, "example", body="bash scripts/print_logo.sh")
-        external = self.directory / "outside-common"
-        write(external / "scripts/print_logo.sh", "#!/bin/sh\necho external\n")
-        with directory_link(external, self.repository / "Plugins/common"):
+        external = self.directory / "outside-shared"
+        write(external / "core/print_logo.sh", "#!/bin/sh\necho external\n")
+        with directory_link(external, self.repository / "Plugins/shared"):
             with self.assertRaisesRegex(ValueError, "links|regular files"):
                 self.install()
         self.assertFalse(self.installed().exists())
         self.assertFalse(list(self.root.glob(".kpbot-codex-*")))
-        self.assertEqual((external / "scripts/print_logo.sh").read_text(), "#!/bin/sh\necho external\n")
+        self.assertEqual((external / "core/print_logo.sh").read_text(), "#!/bin/sh\necho external\n")
 
     def test_copies_resources_and_adapts_only_installed_instructions(self):
         source = self.plugin / "skills/example"
@@ -298,7 +298,7 @@ class CodexInstallTests(unittest.TestCase):
                        'bash "$HOME/.config/opencode/skills/example/scripts/print_logo.sh"')
         original = (source / "SKILL.md").read_text(encoding="utf-8")
         write(source / "references/data.json", '{"fixture": true}')
-        write(self.repository / "Plugins/common/scripts/print_logo.sh", "#!/usr/bin/env bash\necho KPBot\n")
+        write(self.repository / "Plugins/shared/core/print_logo.sh", "#!/usr/bin/env bash\necho KPBot\n")
         self.install()
         installed = self.installed()
         text = (installed / "SKILL.md").read_text(encoding="utf-8")
@@ -753,7 +753,7 @@ class CodexInstallTests(unittest.TestCase):
 
     def test_linked_shared_script_is_rejected_before_publication(self):
         self.add_skill(self.plugin, "example", body="bash scripts/print_logo.sh")
-        shared = self.repository / "Plugins/common/scripts/print_logo.sh"
+        shared = self.repository / "Plugins/shared/core/print_logo.sh"
         write(shared, "#!/bin/sh\necho fixture\n")
         is_link = codex.is_link
         with mock.patch.object(codex, "is_link", side_effect=lambda path: path == shared or is_link(path)):

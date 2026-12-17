@@ -21,7 +21,7 @@ the single source of truth (catalog/skills.json + catalog/packages.json):
   2. Local `--plugin-dir` session load (`claude --plugin-dir dist/claude/<pkg>`):
      Materialize self-contained plugin directories under `dist/claude/<pkg>/`
      (containing `.claude-plugin/plugin.json`, `skills/<id>/`, `agents/*.md`,
-     and referenced shared scripts from `Plugins/common/scripts/`):
+     and referenced shared scripts from `Plugins/shared/core/`):
 
          python3 tools/build_claude_plugins.py --bundle dist/claude
 """
@@ -34,7 +34,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
-COMMON_SCRIPTS = REPO / "Plugins" / "common" / "scripts"
+COMMON_SCRIPTS = REPO / "Plugins" / "shared" / "core"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catalog_select  # noqa: E402
