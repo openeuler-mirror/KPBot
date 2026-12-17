@@ -231,10 +231,20 @@ class InstallerPassThrough(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("app-tuner\tplugin\t", proc.stdout)
 
-    def test_dsh_rejects_plugin_selection_for_now(self):
-        proc = self.run_install("project", "dsh", str(self.tmp / "proj"), "--plugins", "memoryhub")
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn("not supported for dsh", proc.stderr)
+    def test_dsh_install_is_limited_to_the_named_plugin_closure(self):
+        if shutil.which("node") is None or not (REPO / "node_modules" / "yaml").exists():
+            self.skipTest("node + yaml dependency not available")
+        listed = self.run_install("project", "dsh", "--list-plugins")
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertIn("kpbot-pr-maintainer\tplugin\t1\t", listed.stdout)
+        proc = self.run_install("project", "dsh", str(self.tmp / "proj"), "--plugins", "kpbot-pr-maintainer")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        installed = sorted(p.name for p in (self.tmp / "proj" / ".dsh" / "skills").iterdir())
+        self.assertEqual(installed, ["kpbot-pr-maintainer"])
+        bad = self.run_install("project", "dsh", str(self.tmp / "proj2"), "--plugins=nope")
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("unknown plugin", bad.stdout + bad.stderr)
+        self.assertFalse((self.tmp / "proj2" / ".dsh").exists())
 
     def test_codex_install_is_limited_to_the_named_plugin(self):
         proc = self.run_install("project", "codex", str(self.tmp / "proj"), "--plugins", "openwiki-sync")

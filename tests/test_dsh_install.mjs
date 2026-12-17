@@ -832,3 +832,43 @@ test('adapter-level DSH overlays replace only SKILL.md and are protected from ov
   await put(path.join(overlayDir, 'extra.md'), 'Not allowed.');
   await assert.rejects(discoverSkills(root), /Only SKILL.md overlays are supported/);
 });
+
+test('DSH --plugins resolves transitive dependencies and bundles and rejects unknown/empty plugins', async t => {
+  const { root, options, config } = await shellFixture(t);
+  await put(path.join(root, 'Plugins/tools/leaf/SKILL.md'), markdown('leaf'));
+  await put(path.join(root, 'Plugins/tools/mid/SKILL.md'), markdown('mid'));
+  await put(path.join(root, 'Plugins/tools/other/SKILL.md'), markdown('other'));
+  await writeCatalog(
+    root,
+    [
+      { id: 'leaf', source: 'Plugins/tools/leaf/', package: 'pkg-leaf', platforms: ['dsh'] },
+      { id: 'mid', source: 'Plugins/tools/mid/', package: 'pkg-mid', platforms: ['dsh'], requires: ['leaf'] },
+      { id: 'other', source: 'Plugins/tools/other/', package: 'pkg-other', platforms: ['dsh'] },
+    ],
+    {
+      'pkg-leaf': { source: 'Plugins/packages/pkg-leaf/', platforms: ['dsh'], skills: { exclude: {} } },
+      'pkg-mid': { source: 'Plugins/packages/pkg-mid/', platforms: ['dsh'], skills: { exclude: {} }, dependencies: ['pkg-leaf'] },
+      'pkg-other': { source: 'Plugins/packages/pkg-other/', platforms: ['dsh'], skills: { exclude: {} } },
+      'pkg-bundle': { kind: 'bundle', source: 'Plugins/tools/', platforms: ['dsh'], skills: { exclude: {} }, dependencies: ['pkg-mid', 'pkg-other'] },
+    },
+  );
+
+  const selected = await installSkills({ ...options, plugins: ['pkg-mid'] });
+  assert.deepEqual(selected.installed, ['leaf', 'mid']);
+  assert.equal(await exists(path.join(config, 'skills/other')), false);
+
+  const bundled = await installSkills({ ...options, plugins: ['pkg-bundle'] });
+  assert.deepEqual(bundled.installed, ['leaf', 'mid', 'other']);
+
+  await assert.rejects(installSkills({ ...options, installPath: path.join(root, 'bad'), plugins: ['unknown-pkg'] }), /unknown plugin 'unknown-pkg'/);
+  assert.equal(await exists(path.join(root, 'bad/.dsh')), false);
+  await assert.rejects(main(['install', 'project', 'dsh', '--plugins='], { repositoryRoot: root }), /--plugins needs/);
+  await assert.rejects(main(['uninstall', 'project', 'dsh', '--plugins', 'pkg-leaf'], { repositoryRoot: root }), /only apply to install/);
+
+  const env = { ...process.env, HOME: path.join(root, 'home') };
+  const listed = spawnSync(bash, [shellPath(path.join(root, 'install.sh')), 'project', 'dsh', '--list-plugins'],
+    { cwd: root, env, encoding: 'utf8' });
+  assert.equal(listed.status, 0, `${listed.stdout}\n${listed.stderr}`);
+  assert.match(listed.stdout, /pkg-bundle\tbundle\t0\tpkg-mid,pkg-other/);
+  assert.match(listed.stdout, /pkg-mid\tplugin\t1\tpkg-leaf/);
+});

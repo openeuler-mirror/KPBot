@@ -55,12 +55,11 @@ esac
 # Later arguments may be legacy install paths named "dsh".
 case "${1:-}:${2:-}" in
     dsh:*|project:dsh|global:dsh)
-        if [ -n "$KPBOT_PLUGINS" ] || [ "$KPBOT_LIST_PLUGINS" -eq 1 ]; then
-            echo "install.sh: --plugins/--list-plugins are not supported for dsh yet; omit them to install every plugin" >&2
-            exit 1
-        fi
         _dsh_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-        exec node "$_dsh_root/adapters/dsh/install.mjs" install "$@"
+        _dsh_extra=()
+        [ "$KPBOT_LIST_PLUGINS" -eq 1 ] && _dsh_extra+=(--list-plugins)
+        [ -n "$KPBOT_PLUGINS" ] && _dsh_extra+=(--plugins "$KPBOT_PLUGINS")
+        exec node "$_dsh_root/adapters/dsh/install.mjs" install "$@" ${_dsh_extra[@]+"${_dsh_extra[@]}"}
         ;;
 esac
 

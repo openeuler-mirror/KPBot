@@ -25,6 +25,9 @@ kpbot uninstall project dsh /path/to/project
 ```bash
 npm ci --ignore-scripts
 bash install.sh project dsh /path/to/project
+# 按需只安装指定插件及其依赖闭包（可用 --list-plugins 查看可用插件）
+bash install.sh project dsh /path/to/project --plugins kpbot-tools-microarch
+bash install.sh project dsh --list-plugins
 ```
 
 项目级技能位于 `.dsh/skills/`，用户级位于 `${DSH_HOME:-$HOME/.dsh}/skills/`。DSH 项目根是最近的 `.git` 祖先：请将项目级技能安装在该根目录，未使用 Git 时安装到启动 DSH 的目录。同名非 KPBot 管理技能会阻止安装；安装清单只管理本次安装的技能，不修改用户的 AGENTS.md、预设或权限配置。

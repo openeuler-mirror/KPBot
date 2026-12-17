@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { discoverSkills, readSkill, assertSafeTree, lstatOptional, validateDirectoryName } from './catalog.mjs';
+import { discoverSkills, listPlugins, readSkill, assertSafeTree, lstatOptional, validateDirectoryName } from './catalog.mjs';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MANIFEST = 'kpbot-manifest.json';
@@ -84,8 +84,8 @@ function containsPath(parent, child) {
   return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
 }
 
-export async function installSkills({ repositoryRoot = repository, ...options } = {}) {
-  const entries = await discoverSkills(repositoryRoot);
+export async function installSkills({ repositoryRoot = repository, plugins = null, ...options } = {}) {
+  const entries = await discoverSkills(repositoryRoot, { plugins });
   if (!entries.length) throw new Error('No plugins declare DSH skills; use uninstall to remove an existing installation');
   const root = configRoot(options);
   const realRepositoryRoot = await fs.realpath(repositoryRoot);
@@ -202,18 +202,54 @@ export async function uninstallSkills(options = {}) {
   return { root, removed: manifest.installed_skills };
 }
 
-const HELP = `Usage: node adapters/dsh/install.mjs <install|uninstall> [project|global] [dsh] [path]
+const HELP = `Usage: node adapters/dsh/install.mjs <install|uninstall> [project|global] [dsh] [path] [--plugins <a,b,...>] [--list-plugins]
   project path: project root (default: current directory), installs .dsh/skills
   global path: DSH home (default: DSH_HOME or ~/.dsh), installs skills/
+  --plugins <a,b,...>: install only these plugins and their dependencies
+  --list-plugins: list DSH-supported plugins and exit
 Examples:
   kpbot install project dsh "/path/with spaces"
-  kpbot install global dsh
+  kpbot install project dsh --plugins kpbot-tools-profiling
+  kpbot install global dsh --list-plugins
   kpbot uninstall project dsh "/path/with spaces"`;
 
-export async function main(args = process.argv.slice(2)) {
+function extractPluginFlags(args) {
+  const positional = [];
+  const pluginValues = [];
+  let hasPlugins = false;
+  let listOnly = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--list-plugins') {
+      listOnly = true;
+    } else if (arg === '--plugins') {
+      hasPlugins = true;
+      if (i + 1 >= args.length) throw new Error('--plugins needs a comma-separated list of plugin names (see --list-plugins)');
+      pluginValues.push(args[++i]);
+    } else if (arg.startsWith('--plugins=')) {
+      hasPlugins = true;
+      pluginValues.push(arg.slice('--plugins='.length));
+    } else {
+      positional.push(arg);
+    }
+  }
+  const plugins = hasPlugins
+    ? pluginValues.flatMap(value => value.split(',').map(part => part.trim()).filter(Boolean))
+    : null;
+  if (hasPlugins && !plugins.length) {
+    throw new Error('--plugins needs a comma-separated list of plugin names (see --list-plugins)');
+  }
+  return { positional, plugins, listOnly };
+}
+
+export async function main(args = process.argv.slice(2), { repositoryRoot = repository } = {}) {
   if (args.includes('--help') || args.includes('-h')) { console.log(HELP); return; }
-  const [command, ...rest] = args;
+  const { positional, plugins, listOnly } = extractPluginFlags(args);
+  const [command, ...rest] = positional;
   if (!['install', 'uninstall'].includes(command)) throw new Error(HELP);
+  if (command === 'uninstall' && (plugins || listOnly)) {
+    throw new Error('--plugins/--list-plugins only apply to install');
+  }
   let level = 'project';
   if (['project', 'global'].includes(rest[0])) level = rest.shift();
   const explicitPlatform = rest[0] === 'dsh';
@@ -223,7 +259,13 @@ export async function main(args = process.argv.slice(2)) {
     throw new Error(`Unknown platform or ambiguous path: ${rest[0]}; use dsh followed by an absolute or ./relative path`);
   }
   if (rest.length > 1) throw new Error(HELP);
-  const options = { level, installPath: rest[0] };
+  if (listOnly) {
+    for (const row of await listPlugins(repositoryRoot)) {
+      console.log(`${row.name}\t${row.kind}\t${row.count}\t${row.dependencies.join(',')}`);
+    }
+    return;
+  }
+  const options = { repositoryRoot, level, installPath: rest[0], ...(plugins ? { plugins } : {}) };
   const result = command === 'install' ? await installSkills(options) : await uninstallSkills(options);
   console.log(`DSH ${command}: ${(result.installed || result.removed).length} skill(s), ${result.root}`);
 }
