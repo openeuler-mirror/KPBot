@@ -167,14 +167,15 @@ def skill_document(path):
     return validate_name(name.group(1).strip().strip("\"'")), text, match.end()
 
 
-def discover_skills(repository):
+def discover_skills(repository, plugins=None):
     """Select the Codex skills through catalog/*.json (tools/catalog_select.py).
 
     catalog/*.json are the only source of the install set: the skills live in two
     layouts (package skills/ trees and Plugins/domains, workflows, tools) and only
     the catalog describes both, so a missing, unreadable or stale catalog raises
     ValueError instead of falling back to a directory walk. Returns
-    {frontmatter name: (skill_dir, package_dir, plugin_dir)}.
+    {frontmatter name: (skill_dir, package_dir, plugin_dir)}. plugins limits the
+    set to the named plugins and their dependency closure (catalog_select --plugins).
     """
     selector = repository / "tools" / "catalog_select.py"
     try:
@@ -185,8 +186,11 @@ def discover_skills(repository):
             raise FileNotFoundError(str(selector))
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        rows = module.load("codex", repository)
+        rows = module.load("codex", repository, plugins)
     except Exception as error:
+        if type(error).__name__ == "UnknownPluginError":
+            # a typo in --plugins, not a broken catalog
+            raise ValueError(str(error)) from error
         raise ValueError("Codex catalog unusable (catalog/skills.json, catalog/packages.json, "
                          + str(selector) + "); run tools/build_catalog.py and "
                          "tools/validate_catalog.py: " + str(error)) from error
@@ -266,11 +270,11 @@ def prepare_skill(repository, destination, source, package, plugin):
     }) + "\n", encoding="utf-8")
 
 
-def install(repository, root, level):
+def install(repository, root, level, plugins=None):
     previous = managed_state(root)
     manifest_path = root / MANIFEST
     previous_manifest = manifest_path.read_bytes() if manifest_path.exists() else None
-    catalog = discover_skills(repository)
+    catalog = discover_skills(repository, plugins)
     destination = root.resolve()
     resource_roots = {plugin / name for _, _, plugin in catalog.values() for name in ("skills", "codex")}
     # Shared scripts and undeclared plugins are also source resources.
@@ -367,7 +371,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Install or uninstall KPBot Codex skills")
     parser.add_argument("command", choices=("install", "uninstall"))
     parser.add_argument("arguments", nargs="*", metavar="[project|global] codex [path]")
+    parser.add_argument("--plugins", action="append", metavar="A,B",
+                        help="install only these plugins and their dependencies (comma-separated, repeatable)")
     args = parser.parse_args(argv)
+    plugins = None
+    if args.plugins:
+        plugins = [name.strip() for value in args.plugins for name in value.split(",") if name.strip()]
+        if not plugins:
+            parser.error("--plugins needs at least one plugin name")
+        if args.command != "install":
+            parser.error("--plugins only applies to install")
     tokens = list(args.arguments)
     level = tokens.pop(0) if tokens and tokens[0] in ("project", "global") else "project"
     if not tokens or tokens.pop(0) != "codex" or len(tokens) > 1:
@@ -375,7 +388,7 @@ def main(argv=None):
     try:
         root = config_root(level, tokens[0] if tokens else None)
         if args.command == "install":
-            install(REPOSITORY, root, level)
+            install(REPOSITORY, root, level, plugins)
         else:
             uninstall(root)
     except (OSError, ValueError) as exc:

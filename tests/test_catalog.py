@@ -109,8 +109,15 @@ class CatalogTests(unittest.TestCase):
 
     def test_packages_json_agrees_with_plugin_json(self):
         """platforms and per-platform excludes in packages.json come from each
-        package's plugin.json; they must not drift from it."""
-        for name, pkg in read("packages")["packages"].items():
+        package's plugin.json; they must not drift from it. A domain bundle
+        (kind: bundle) has no plugin.json: it is generated from domain.yaml and
+        its platforms are the union of its member plugins'."""
+        packages = read("packages")["packages"]
+        for name, pkg in packages.items():
+            if pkg.get("kind") == "bundle":
+                union = {p for dep in pkg["dependencies"] for p in packages[dep]["platforms"]}
+                self.assertEqual(set(pkg["platforms"]), union, name)
+                continue
             plugin_json = json.loads((REPO / pkg["source"] / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
             self.assertEqual(pkg["platforms"], plugin_json.get("platforms"), name)
             for pid in ("codex", "dsh", "opencode"):

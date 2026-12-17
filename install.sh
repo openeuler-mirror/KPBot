@@ -5,9 +5,47 @@
 
 set -e
 
+# --- Plugin selection: --plugins <a,b> / --plugins=<a,b> / --list-plugins ---
+# Stripped from the positional arguments before anything else reads them, so the
+# level/tool/install_path parsing below (and the Codex/DSH dispatch) never sees
+# them. --plugins limits the install set to the named plugins plus their
+# dependency closure (tools/catalog_select.py); without it everything is installed.
+KPBOT_PLUGINS=""
+KPBOT_LIST_PLUGINS=0
+_kp_args=()
+_kp_expect=0
+for _kp_arg in "$@"; do
+    if [ "$_kp_expect" -eq 1 ]; then
+        KPBOT_PLUGINS="${KPBOT_PLUGINS:+$KPBOT_PLUGINS,}$_kp_arg"
+        _kp_expect=0
+        continue
+    fi
+    case "$_kp_arg" in
+        --plugins)      _kp_expect=1 ;;
+        --plugins=*)    KPBOT_PLUGINS="${KPBOT_PLUGINS:+$KPBOT_PLUGINS,}${_kp_arg#--plugins=}" ;;
+        --list-plugins) KPBOT_LIST_PLUGINS=1 ;;
+        *)              _kp_args+=("$_kp_arg") ;;
+    esac
+done
+if [ "$_kp_expect" -eq 1 ]; then
+    echo "install.sh: --plugins needs a comma-separated list of plugin names (see --list-plugins)" >&2
+    exit 1
+fi
+set -- ${_kp_args[@]+"${_kp_args[@]}"}
+
 case "${1:-}:${2:-}" in
     codex:*|project:codex|global:codex)
         _codex_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+        if [ "$KPBOT_LIST_PLUGINS" -eq 1 ]; then
+            for _cand in python3 python; do
+                command -v "$_cand" >/dev/null 2>&1 && exec "$_cand" "$_codex_root/tools/catalog_select.py" codex --list-plugins
+            done
+            echo "install.sh: python 3 is required for --list-plugins" >&2
+            exit 1
+        fi
+        if [ -n "$KPBOT_PLUGINS" ]; then
+            exec bash "$_codex_root/bin/_codex.sh" install "$@" --plugins "$KPBOT_PLUGINS"
+        fi
         exec bash "$_codex_root/bin/_codex.sh" install "$@"
         ;;
 esac
@@ -16,6 +54,10 @@ esac
 # Later arguments may be legacy install paths named "dsh".
 case "${1:-}:${2:-}" in
     dsh:*|project:dsh|global:dsh)
+        if [ -n "$KPBOT_PLUGINS" ] || [ "$KPBOT_LIST_PLUGINS" -eq 1 ]; then
+            echo "install.sh: --plugins/--list-plugins are not supported for dsh yet; omit them to install every plugin" >&2
+            exit 1
+        fi
         _dsh_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
         exec node "$_dsh_root/adapters/dsh/install.mjs" install "$@"
         ;;
@@ -146,7 +188,13 @@ Arguments:
   install_path - Project-level installation directory (default: current working directory)
 
 Options:
-  --help  - Show this help message
+  --help                 - Show this help message
+  --plugins <a,b,...>    - Install only these plugins and the plugins they depend on
+                           (e.g. kpbot-db-mysql, or the bundle kpbot-database-storage).
+                           The list replaces the previous KPBot install set: plugins left
+                           out are uninstalled. Without --plugins every plugin is installed.
+  --list-plugins         - List the plugins available for the tool and exit
+                           (columns: plugin, kind, skills, dependencies)
 
 Examples:
   install.sh                              # Project-level, Claude Code
@@ -157,6 +205,9 @@ Examples:
   install.sh project codex "/my project" # Codex project skills
   install.sh global codex                 # Codex user skills
   install.sh project claude /path/to/proj # Project-level, Claude Code, custom path
+  install.sh project claude --plugins kpbot-db-mysql      # MySQL plugin (+ its dependencies) only
+  install.sh project opencode --plugins kpbot-database-storage  # every database-storage plugin
+  install.sh global codex --list-plugins  # Plugins available for Codex
   install.sh project dsh "/my project"    # DSH project root (spaces supported)
   install.sh global dsh                    # DSH_HOME or ~/.dsh
   install.sh global dsh "/my dsh home"     # Custom DSH home
@@ -187,7 +238,7 @@ VERSION=$("${PYTHON_BIN}" -c 'import json,sys; sys.stdout.buffer.write(str(json.
 PLUGINS_DIR="$PLUGIN_ROOT/Plugins"
 
 # --- No arguments: show error + usage ---
-if [ $# -eq 0 ]; then
+if [ $# -eq 0 ] && [ -z "$KPBOT_PLUGINS" ] && [ "$KPBOT_LIST_PLUGINS" -eq 0 ]; then
     echo -e "${RED}${BOLD}错误：未指定任何参数${NC}"
     echo ""
     show_help
@@ -218,6 +269,10 @@ if [ -z "$PYTHON_BIN" ]; then
     exit 1
 fi
 
+if [ "$KPBOT_LIST_PLUGINS" -eq 1 ]; then
+    exec "${PYTHON_BIN}" "$(python_path "$PLUGIN_ROOT/tools/catalog_select.py")" "$TOOL" --list-plugins
+fi
+
 # --- Catalog selection (docs/repo-structure.md section 1.1) ---
 # Runs before any mkdir/rm below, so a bad catalog stops the install with the
 # project directory and the previous installation untouched.
@@ -236,9 +291,13 @@ if [ ! -f "$PLUGIN_ROOT/catalog/skills.json" ] || [ ! -f "$PLUGIN_ROOT/catalog/p
     exit 1
 fi
 catalog_err="$(mktemp)"
+SELECT_ARGS=("$TOOL")
+if [ -n "$KPBOT_PLUGINS" ]; then
+    SELECT_ARGS+=(--plugins "$KPBOT_PLUGINS")
+fi
 # The selector path goes through python_path: the interpreter can be a native Windows
 # binary under Git Bash, which does not read an MSYS-style /d/... path.
-if ! CATALOG_ROWS="$("${PYTHON_BIN}" "$(python_path "$PLUGIN_ROOT/tools/catalog_select.py")" "$TOOL" 2>"$catalog_err")"; then
+if ! CATALOG_ROWS="$("${PYTHON_BIN}" "$(python_path "$PLUGIN_ROOT/tools/catalog_select.py")" "${SELECT_ARGS[@]}" 2>"$catalog_err")"; then
     err "catalog unusable for $TOOL: $(cat "$catalog_err" 2>/dev/null)"
     err "Run tools/build_catalog.py and tools/validate_catalog.py, then retry."
     rm -f "$catalog_err"

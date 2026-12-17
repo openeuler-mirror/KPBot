@@ -16,11 +16,13 @@
 id: kptools-ascend-profiling-free-windows   # = 目录名 = frontmatter name
 type: tool                                   # tool | workflow | knowledge | method
 domain: profiling-observability              # repo-structure.md §4 的 15 个领域之一，或 workflows / tools
+subdomain: null                              # 仅已拆分的领域（有 domain.yaml）填写，见 repo-structure.md §1.2
 layer: tune                                  # tune | optimize | both
 visibility: public                           # public | internal
 parent: null                                 # internal 时指回父技能
-requires:                                    # 依赖的其他技能 ID
+requires:                                    # 硬依赖：依赖的其他技能 ID（跨包时安装器一并安装其所在插件）
   - kptools-env-collect
+suggests: []                                 # 软依赖：按名提到、但不随本技能安装的其他技能 ID
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: app-tuner                           # 所属发布包（packages.json 的键）
 version: 1.0.0
@@ -43,7 +45,9 @@ resources:                                   # 随包分发的资源
 | `layer` | 是 | `tune` / `optimize` / `both` | 不改源码的调优 / 改源码的优化 / 两者皆有 |
 | `visibility` | 是 | `public` / `internal` | `internal` 表示供工作流或其他技能调用、不直接面向用户；构建期注入各平台的隐藏字段（见 [平台适配表](platform-adapters.md)） |
 | `parent` | `visibility: internal` 时必填 | 技能 ID | 指回父技能或所属工作流 |
-| `requires` | 否 | 技能 ID 列表 | 被 `install` 用于校验依赖是否同包安装；被工作流用于生成候选列表 |
+| `requires` | 否 | 技能 ID 列表 | 硬依赖。被工作流用于生成候选列表；跨包时由 `tools/build_catalog.py` 汇总为插件级 `dependencies`，`--plugins` 安装与 Claude Code marketplace 据此一并安装依赖插件 |
+| `suggests` | 否 | 技能 ID 列表 | 软依赖：正文按名提到、但不随本技能安装的技能（移交、路由、出处）。不产生插件依赖；已拆分领域的技能提到其他插件的技能时，必须在 `requires` 或 `suggests` 中声明（R12） |
+| `subdomain` | 已拆分领域必填 | `domain.yaml` 中登记的子领域 ID | 与技能所在的 `domains/<domain>/<subdomain>/` 一致，决定技能随哪个子领域插件发布（R10、R11） |
 | `platforms` | 是 | 平台 ID 列表 | 该技能支持的平台；是 `packages.json` 中平台过滤的输入 |
 | `package` | 是 | `packages.json` 的键 | 所属发布包 |
 | `version` | 否 | 语义化版本 | 沿用现有试点字段 |
@@ -128,6 +132,28 @@ resources:                                   # 随包分发的资源
 
 `skills.include` 支持两种选择器：`package:<name>`（`skill.yaml` 的 `package` 等于该值的全部技能）和直接列出技能 ID。`exclude` 按平台列出排除项，取代各 `plugin.json` 中的 `codex.exclude` / `dsh.exclude` / `opencode.exclude`。
 
+两个生成字段支撑按插件安装（[仓库结构 §1.2](repo-structure.md)）：
+
+- `dependencies`：该包依赖的其他包，由跨包的 `requires` 推导，只在非空时出现；
+- `kind: "bundle"`：整域 bundle（来自 `domain.yaml` 的 `bundle`），不含技能，`dependencies` 是该领域的全部子领域插件，`platforms` 是它们的并集。
+
+```json
+"kpbot-db-redis": {
+  "source": "Plugins/domains/database-storage/redis/",
+  "platforms": ["claude", "opencode", "codex", "dsh", "trae", "workbuddy"],
+  "skills": {"include": ["package:kpbot-db-redis"], "exclude": {}},
+  "dependencies": ["app-tuner", "code-optimizer"]
+},
+"kpbot-database-storage": {
+  "kind": "bundle",
+  "source": "Plugins/domains/database-storage/",
+  "description": "…",
+  "platforms": ["claude", "opencode", "codex", "dsh", "trae", "workbuddy"],
+  "skills": {"include": [], "exclude": {}},
+  "dependencies": ["kpbot-db-mariadb", "kpbot-db-mysql", "…"]
+}
+```
+
 ---
 
 ## 4. 校验规则
@@ -143,8 +169,14 @@ resources:                                   # 随包分发的资源
 | 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` / `layer` / `visibility` 取值合法 | 阻断（`--strict` 已可全量通过） |
 | 6 | `catalog/skills.json` 的条目与 `skill.yaml` 一致；`source` 指向的目录存在 | 报告 → 阻断 |
 | 7 | `Plugins/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；`Plugins/<插件>/dsh/` 下的 `SKILL.md` 不在此规则内——保留的 `code-optimizer/dsh/kpbot-code-optimizer/SKILL.md` 是 DSH 原生执行协议，不是主源改写 | 报告 → 阻断 |
-| 8 | `requires` 与 `parent` 引用的技能 ID 存在 | 报告 → 阻断 |
+| 8 | `requires`、`suggests` 与 `parent` 引用的技能 ID 存在；同一 ID 不同时出现在 `requires` 与 `suggests` | 报告 → 阻断 |
 | 9 | 生成器重跑后 `catalog/*.json` 无差异（幂等） | 阻断 |
+| 10 | 已拆分领域：`domain.yaml`、子领域目录、`skill.yaml` 的 `subdomain` 三者一致；领域根目录只有 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录带 `DOMAIN.md` 与同名 `.claude-plugin/plugin.json`，不放共享资源目录 | 阻断 |
+| 11 | 子领域技能的 `package` 等于子领域插件；有 `parent` 的内部技能随父技能的包发布 | 阻断 |
+| 12 | 子领域技能在运行时文档中按名提到的其他插件的技能，必须出现在 `requires` 或 `suggests` 中 | 阻断 |
+| 13 | 插件 `dependencies` 指向已定义的包且无环 | 阻断 |
+
+R10–R13 只作用于已拆分的领域，从引入起即为阻断。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致。
 
 ---
 

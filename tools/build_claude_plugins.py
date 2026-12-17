@@ -85,11 +85,19 @@ def render_marketplace(repo=REPO):
     marketplace_path = repo / ".claude-plugin" / "marketplace.json"
     data = json.loads(marketplace_path.read_text(encoding="utf-8"))
     by_pkg = claude_skills_by_package(repo)
+    _skills, packages = catalog_select.read_catalog(repo)
+    generated = generated_entries(repo, data, packages, by_pkg)
 
     updated_plugins = []
     for plugin in data.get("plugins", []):
+        name = plugin.get("name")
+        if name in generated:
+            # entries for split-domain plugins are regenerated below, never hand-kept
+            continue
+        if is_generated_package(packages.get(name)):
+            # the package is gone or no longer ships on Claude: drop its stale entry
+            continue
         entry = dict(plugin)
-        name = entry.get("name")
         pkg_skills = by_pkg.get(name, [])
         if pkg_skills and not skills_are_inside_plugin_root(pkg_skills):
             entry["source"] = "./"
@@ -104,10 +112,83 @@ def render_marketplace(repo=REPO):
             entry.pop("strict", None)
             entry.pop("skills", None)
             entry.pop("agents", None)
+        deps = claude_dependencies(packages, name)
+        if deps:
+            entry["dependencies"] = deps
+        else:
+            entry.pop("dependencies", None)
         updated_plugins.append(entry)
+    updated_plugins.extend(generated[name] for name in sorted(generated))
 
     data["plugins"] = updated_plugins
     return data
+
+
+def is_generated_package(pkg):
+    """Split-domain plugins and domain bundles live under Plugins/domains/ and get
+    generated marketplace entries; every other entry keeps its hand-written metadata."""
+    return bool(pkg) and str(pkg.get("source", "")).startswith("Plugins/domains/")
+
+
+def claude_dependencies(packages, name):
+    """Plugin dependencies from catalog/packages.json, limited to Claude plugins.
+
+    Claude Code installs every entry of a plugin's `dependencies` together with it
+    (https://code.claude.com/docs/en/plugins/dependencies.md); bare names resolve
+    in this marketplace.
+    """
+    deps = []
+    for dep in (packages.get(name) or {}).get("dependencies") or []:
+        if "claude" in (packages.get(dep) or {}).get("platforms", []):
+            deps.append(dep)
+    return deps
+
+
+def generated_entries(repo, data, packages, by_pkg):
+    """Marketplace entries for split-domain plugins and bundles, keyed by name."""
+    owner = data.get("owner") or {}
+    version = data.get("version") or "1.0.0"
+    out = {}
+    for name, pkg in sorted(packages.items()):
+        if not is_generated_package(pkg) or "claude" not in pkg.get("platforms", []):
+            continue
+        entry = {"name": name}
+        if pkg.get("kind") == "bundle":
+            entry.update({
+                "description": pkg.get("description") or name,
+                "author": dict(owner),
+                "category": "performance",
+                "source": "./",
+                "strict": False,
+                "version": version,
+                "platforms": list(pkg.get("platforms", [])),
+                "skills": [],
+            })
+        else:
+            pkg_skills = by_pkg.get(name, [])
+            if not pkg_skills:
+                continue
+            manifest = json.loads((repo / pkg["source"] / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+            entry.update({
+                "description": manifest.get("description") or name,
+                "author": manifest.get("author") or dict(owner),
+                "category": manifest.get("category") or "performance",
+                "source": "./",
+                "strict": False,
+                "version": manifest.get("version") or version,
+                "platforms": list(pkg.get("platforms", [])),
+            })
+            if manifest.get("keywords"):
+                entry["tags"] = list(manifest["keywords"])
+            entry["skills"] = ["./" + src.relative_to(repo).as_posix() for _sid, src, _root in pkg_skills]
+            agents = collect_agent_paths(pkg_skills, repo)
+            if agents:
+                entry["agents"] = agents
+        deps = claude_dependencies(packages, name)
+        if deps:
+            entry["dependencies"] = deps
+        out[name] = entry
+    return out
 
 
 def dump_json(obj):
@@ -117,14 +198,30 @@ def dump_json(obj):
 def build_bundles(out_root, repo=REPO, packages=None):
     """Materialize self-contained Claude Code plugin directories under out_root."""
     by_pkg = claude_skills_by_package(repo)
+    _skills, catalog_packages = catalog_select.read_catalog(repo)
     out_root = Path(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
     shared_scripts = sorted(COMMON_SCRIPTS.glob("*.sh")) if COMMON_SCRIPTS.is_dir() else []
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".git")
 
-    target_pkgs = sorted(packages) if packages else sorted(by_pkg.keys())
+    domain_bundles = sorted(n for n, p in catalog_packages.items()
+                            if p.get("kind") == "bundle" and "claude" in p.get("platforms", []))
+    target_pkgs = sorted(packages) if packages else sorted(set(by_pkg) | set(domain_bundles))
     built = []
     for pkg_name in target_pkgs:
+        if pkg_name in domain_bundles:
+            # a domain bundle has no skills: its manifest only lists the member plugins
+            pkg_out = out_root / pkg_name
+            if pkg_out.exists():
+                shutil.rmtree(pkg_out)
+            (pkg_out / ".claude-plugin").mkdir(parents=True)
+            bundle = catalog_packages[pkg_name]
+            manifest = {"name": pkg_name, "description": bundle.get("description") or pkg_name,
+                        "dependencies": claude_dependencies(catalog_packages, pkg_name)}
+            with open(pkg_out / ".claude-plugin" / "plugin.json", "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(dump_json(manifest))
+            built.append((pkg_name, 0, pkg_out))
+            continue
         entries = by_pkg.get(pkg_name)
         if not entries:
             raise SystemExit(f"unknown or non-claude package: {pkg_name}")
@@ -164,6 +261,11 @@ def build_bundles(out_root, repo=REPO, packages=None):
             manifest["agents"] = sorted(bundled_agents)
         else:
             manifest.pop("agents", None)
+        deps = claude_dependencies(catalog_packages, pkg_name)
+        if deps:
+            manifest["dependencies"] = deps
+        else:
+            manifest.pop("dependencies", None)
         with open(pkg_out / ".claude-plugin" / "plugin.json", "w", encoding="utf-8", newline="\n") as fh:
             fh.write(dump_json(manifest))
         built.append((pkg_name, len(entries), pkg_out))

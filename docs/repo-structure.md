@@ -35,7 +35,9 @@ KPBot/
 │  ├─ domains/             # 按领域归类的技能（15 个领域）
 │  │  ├─ <domain>/
 │  │  │  ├─ DOMAIN.md      # 领域范围、成员表、域内路由、边界、准入判据
-│  │  │  └─ <skill-id>/    # 一个技能一个目录；与领域强绑定的工具也放在这里
+│  │  │  ├─ domain.yaml    # 仅拆分为子领域插件的领域才有（见 §1.2）
+│  │  │  ├─ <subdomain>/   # 子领域 = 插件 = 负责人目录，下面再放 <skill-id>/（§1.2）
+│  │  │  └─ <skill-id>/    # 未拆分领域：一个技能一个目录；与领域强绑定的工具也放在这里
 │  │  └─ ...
 │  ├─ tools/               # 跨领域通用工具（不绑定任何领域对象，平铺，不建子目录）
 │  ├─ shared/              # 跨领域公共资源
@@ -65,6 +67,37 @@ KPBot/
 1. **`Plugins/` 是主源，`dist/` 是产物。** 任何平台专有的内容（frontmatter 注入、工具名映射、路径占位符替换）只在 `dist/<platform>/` 中出现，仓库内不提交整文件的 SKILL.md 覆盖层。
 2. **`catalog/` 是唯一事实源。** 安装器、测试、文档统计都读 catalog；目录结构只是主源的存放方式，不承担"发现"职责。
 3. **发布包与主源解耦。** marketplace 的插件名（`app-tuner`、`code-optimizer`、`common`、`public/*`）由 `catalog/packages.json` 映射到新主源集合；`dist/<platform>/` 保持现有插件形态，用户无感。
+
+### 1.2 子领域插件（拆分后的重领域）
+
+技能多、description 总量大的领域可以拆成若干**子领域**，每个子领域就是一个可单独安装的插件，同时也是一个负责人目录（便于定位归属、按路径做 CI 管控）。拆分是按领域选择加入的：领域根目录下有 `domain.yaml` 即表示已拆分，未拆分的领域不受影响。
+
+```text
+Plugins/domains/<domain>/
+├─ domain.yaml                 # 子领域注册表：子领域 → 插件名、范围、owners；可选整域 bundle
+├─ DOMAIN.md                   # 领域范围与准入判据（手写）+ 子领域索引与成员表（生成）
+└─ <subdomain>/
+   ├─ .claude-plugin/plugin.json   # 子领域插件的发布元数据（name = domain.yaml 中的 plugin）
+   ├─ DOMAIN.md                    # 子领域说明（手写）+ 成员表（生成）
+   └─ <skill-id>/                  # 技能目录，skill.yaml 声明 subdomain
+```
+
+规则（由 `tools/validate_catalog.py` 的 R10–R13 阻断）：
+
+1. **注册、目录、字段三者一致**：`skill.yaml` 的 `subdomain` 必须在 `domain.yaml` 中登记，且等于技能所在的子领域目录名；已拆分领域的每个技能都必须声明 `subdomain`；领域根目录只放 `domain.yaml`、`DOMAIN.md` 和已登记的子领域目录；子领域目录内不放共享的 `references/`、`scripts/`、`subskills/`、`agents/`。
+2. **发布归属**：子领域技能的 `package` 等于该子领域的插件名；例外是 `visibility: internal` 且有 `parent` 的内部子技能，它们的目录仍归子领域负责人，但**随父技能所在的包发布**（例如 `ceph-optimization` 随 `kpbot-app-tuner` 所在的 `app-tuner` 发布），保证派发它的工作流总能找到它。
+3. **依赖显式化**：子领域技能在运行时文档（`SKILL.md`、`references/`、`agents/`）里按名提到的、属于其他插件的技能，必须写进 `requires`（硬依赖，安装时一并装上）或 `suggests`（软依赖，只在运行时提示）。默认用 `suggests`；只有"不装就无法完成本技能流程"的才用 `requires`。
+4. **插件依赖由生成器推导**：`tools/build_catalog.py` 把跨包的 `requires` 汇总成 `catalog/packages.json` 中各包的 `dependencies`，不手写；依赖图必须无环。`domain.yaml` 的 `bundle` 生成一个不含技能、依赖本域全部子领域插件的包，用于整域安装。
+5. **安装**：不带参数时安装器仍安装全部插件（行为不变）。`install.sh … --plugins <插件>[,<插件>…]`（Claude Code、OpenCode、Codex）只安装所列插件及其依赖闭包，`--list-plugins` 列出可用插件；Claude Code marketplace 中各插件的 `dependencies` 由 `tools/build_claude_plugins.py` 生成，`/plugin install` 时自动安装依赖。DSH 与 `install.ps1` 暂不支持按插件选择。
+6. **运行时兜底**：`Plugins/workflows/kpbot-app-tuner/references/domain-plugins.md` 列出全部子领域插件（`tools/build_domain_docs.py` 生成）。工作流确定目标系统后，若对应插件未安装，应提示用户安装，而不是静默跳过。
+7. **规模**：按 token 而不是按技能个数衡量，单个插件的 description 总量建议不超过约 4k tokens；只要有独立的用户群和负责人，技能少的子领域也可以单独成插件。
+
+生成物（成员表、插件索引、catalog、marketplace）都有 `--check`，改动技能后依次运行：
+
+```bash
+python3 tools/build_catalog.py && python3 tools/build_domain_docs.py && python3 tools/build_claude_plugins.py
+python3 tools/validate_catalog.py --strict
+```
 
 ---
 

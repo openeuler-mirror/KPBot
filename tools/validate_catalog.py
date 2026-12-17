@@ -10,6 +10,8 @@ warnings by default and errors under --strict, so the catalog can land before
 every skill has a skill.yaml while --strict remains the end-state gate.
 R9 (regeneration is byte-identical) is enforced by tools/build_catalog.py
 --check and by tests/test_catalog.py, not by this validator.
+R10-R13 cover domains split into subdomain plugins (domain.yaml present) and
+block from the start: they only apply to directories that opted in.
 """
 
 import argparse
@@ -19,7 +21,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_catalog import top_level_yaml  # noqa: E402  (same tools/ directory)
+from build_catalog import as_list, domain_registries, top_level_yaml  # noqa: E402  (same tools/ directory)
 
 REPO = Path(__file__).resolve().parents[1]
 PLUGINS = REPO / "Plugins"
@@ -57,6 +59,174 @@ def load(name):
     if not path.is_file():
         raise SystemExit(f"missing {path}; run tools/build_catalog.py")
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+# Directories a subdomain may not hold: catalog_select treats a DOMAIN.md
+# directory as the fallback-resource "package_dir" of its members, so a shared
+# resource directory here would be copied into every member at install time.
+GROUP_RESOURCE_DIRS = ("references", "scripts", "subskills", "agents")
+# Files allowed directly in a split domain's root besides its subdomain directories.
+SPLIT_DOMAIN_ROOT_FILES = {"domain.yaml", "DOMAIN.md"}
+# How a skill names another skill in its documents: `id`, skill://id, ../id/
+REF_PATTERNS = (
+    re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`"),
+    re.compile(r"skill://([a-z0-9]+(?:-[a-z0-9]+)*)"),
+    re.compile(r"(?<![A-Za-z0-9_.-])\.\./([a-z0-9]+(?:-[a-z0-9]+)+)/"),
+)
+# Test and evaluation assets are not runtime documents.
+REF_SKIP_DIRS = {"evals", "cases", "node_modules", "__pycache__"}
+
+
+def skill_documents(src):
+    """Runtime documents of a skill: SKILL.md, references/**.md, agents/*.md."""
+    docs = [src / "SKILL.md"]
+    for sub in ("references", "agents"):
+        root = src / sub
+        if root.is_dir():
+            docs.extend(p for p in sorted(root.rglob("*.md")) if not REF_SKIP_DIRS & set(p.parts))
+    return [p for p in docs if p.is_file()]
+
+
+def referenced_skills(src, known):
+    found = set()
+    for doc in skill_documents(src):
+        text = doc.read_text(encoding="utf-8", errors="replace")
+        for pattern in REF_PATTERNS:
+            found.update(m for m in pattern.findall(text) if m in known)
+    return found
+
+
+def check_split_domains(rep, skills, packages):
+    """R10-R12: domains split into subdomain plugins (Plugins/domains/<d>/domain.yaml).
+
+    R10 layout: the registry, the directories and the skill.yaml `subdomain`
+        field agree; a split domain's root holds only domain.yaml, DOMAIN.md and
+        registered subdomain directories; a subdomain directory holds DOMAIN.md
+        and .claude-plugin/plugin.json and no shared resource directory.
+    R11 package: a subdomain skill ships in its subdomain's plugin, except an
+        internal skill with a parent, which ships with its parent's package so
+        the workflow that dispatches it always has it.
+    R12 references: every skill another plugin owns that a subdomain skill names
+        in its runtime documents is declared in requires (installed with it) or
+        suggests (runtime hint), so no dependency is implicit.
+    """
+    by_id = {s.get("id"): s for s in skills}
+    registries = {}
+    plugin_owner = {}
+    for domain_dir, data in domain_registries():
+        domain = domain_dir.name
+        rel_dir = domain_dir.relative_to(REPO).as_posix()
+        if data.get("domain") != domain:
+            rep.error("R10", f"{rel_dir}/domain.yaml: domain is {data.get('domain')!r}, directory is {domain!r}")
+        subdomains = data.get("subdomains") or {}
+        if not isinstance(subdomains, dict) or not subdomains:
+            rep.error("R10", f"{rel_dir}/domain.yaml: subdomains must be a non-empty mapping")
+            subdomains = {}
+        registries[domain] = subdomains
+        for sub, meta in subdomains.items():
+            meta = meta or {}
+            sub_dir = domain_dir / sub
+            where = f"{rel_dir}/{sub}"
+            if not SKILL_ID.match(str(sub)):
+                rep.error("R10", f"{where}: subdomain id must be kebab-case")
+            if not (sub_dir / "DOMAIN.md").is_file():
+                rep.error("R10", f"{where}: registered subdomain needs a directory with DOMAIN.md")
+            plugin = meta.get("plugin")
+            if not plugin:
+                rep.error("R10", f"{where}: domain.yaml must name the subdomain's plugin")
+            else:
+                if plugin in plugin_owner:
+                    rep.error("R10", f"{where}: plugin {plugin!r} is already used by {plugin_owner[plugin]}")
+                plugin_owner[plugin] = where
+                manifest = sub_dir / ".claude-plugin" / "plugin.json"
+                try:
+                    name = json.loads(manifest.read_text(encoding="utf-8")).get("name")
+                except (OSError, ValueError):
+                    name = None
+                if name != plugin:
+                    rep.error("R10", f"{where}: .claude-plugin/plugin.json must exist and be named {plugin!r}")
+                elif plugin not in packages:
+                    rep.error("R10", f"{where}: plugin {plugin!r} is missing from catalog/packages.json; rerun tools/build_catalog.py")
+            for res in GROUP_RESOURCE_DIRS:
+                if (sub_dir / res).exists():
+                    rep.error("R10", f"{where}: a subdomain directory may not hold a shared {res}/ (it would be copied into every member)")
+        bundle = (data.get("bundle") or {}).get("plugin")
+        if bundle and bundle in plugin_owner:
+            rep.error("R10", f"{rel_dir}/domain.yaml: bundle {bundle!r} reuses a subdomain plugin name")
+        for child in sorted(domain_dir.iterdir(), key=lambda p: p.name):
+            if child.name.startswith(".") or child.name == "__pycache__":
+                continue
+            if child.is_dir() and child.name in subdomains:
+                continue
+            if child.is_file() and child.name in SPLIT_DOMAIN_ROOT_FILES:
+                continue
+            rep.error("R10", f"{rel_dir}/{child.name}: a split domain's root holds only domain.yaml, DOMAIN.md "
+                             "and the subdomain directories registered in domain.yaml")
+
+    known = set(by_id)
+    for s in skills:
+        sid = s.get("id", "?")
+        domain = s.get("domain")
+        sub = s.get("subdomain")
+        source = s.get("source", "")
+        if domain not in registries:
+            if sub is not None:
+                rep.error("R10", f"{sid}: subdomain {sub!r} declared but Plugins/domains/{domain}/domain.yaml does not exist")
+            continue
+        subdomains = registries[domain]
+        if sub is None:
+            rep.error("R10", f"{sid}: domain {domain} is split into subdomains; skill.yaml must declare subdomain")
+            continue
+        if sub not in subdomains:
+            rep.error("R10", f"{sid}: subdomain {sub!r} is not registered in Plugins/domains/{domain}/domain.yaml")
+            continue
+        expected = f"Plugins/domains/{domain}/{sub}/{sid}/"
+        if source != expected:
+            rep.error("R10", f"{sid}: subdomain {sub!r} means the skill lives at {expected}, found {source}")
+        # R11 package ownership
+        plugin = (subdomains[sub] or {}).get("plugin")
+        parent = s.get("parent")
+        if s.get("visibility") == "internal" and parent:
+            parent_pkg = (by_id.get(parent) or {}).get("package")
+            if parent_pkg and s.get("package") != parent_pkg:
+                rep.error("R11", f"{sid}: internal skill ships with its parent {parent} (package {parent_pkg!r}), "
+                                 f"found {s.get('package')!r}")
+        elif plugin and s.get("package") != plugin:
+            rep.error("R11", f"{sid}: subdomain {sub!r} ships as plugin {plugin!r}; skill.yaml says package {s.get('package')!r}")
+        # R12 references to other plugins are declared
+        declared = set(s.get("requires") or []) | set(s.get("suggests") or []) | ({parent} if parent else set())
+        for ref in sorted(referenced_skills(REPO / source, known) - {sid}):
+            if by_id[ref].get("package") == s.get("package") or ref in declared:
+                continue
+            rep.error("R12", f"{sid}: names {ref} (plugin {by_id[ref].get('package')}) but declares it in neither "
+                             "requires (installed with it) nor suggests (runtime hint)")
+
+
+def check_plugin_dependencies(rep, packages):
+    """R13: plugin dependencies name defined packages and form no cycle."""
+    for name, pkg in packages.items():
+        for dep in pkg.get("dependencies") or []:
+            if dep not in packages:
+                rep.error("R13", f"{name}: depends on undefined plugin {dep!r}")
+            elif dep == name:
+                rep.error("R13", f"{name}: depends on itself")
+    state = {}
+
+    def visit(name, path):
+        if state.get(name) == "done":
+            return
+        if state.get(name) == "active":
+            cycle = path[path.index(name):] + [name]
+            rep.error("R13", "plugin dependency cycle: " + " -> ".join(cycle))
+            return
+        state[name] = "active"
+        for dep in (packages.get(name) or {}).get("dependencies") or []:
+            if dep in packages and dep != name:
+                visit(dep, path + [name])
+        state[name] = "done"
+
+    for name in sorted(packages):
+        visit(name, [])
 
 
 def main(argv=None):
@@ -124,7 +294,7 @@ def main(argv=None):
             # skill.yaml does not declare them (see build_catalog docstring), so
             # "present in catalog but absent from skill.yaml" is expected for
             # those two and is not a drift signal. Their validity is R5's job.
-            for field in ("type", "domain", "layer", "visibility", "parent"):
+            for field in ("type", "domain", "subdomain", "layer", "visibility", "parent"):
                 in_manifest = field in manifest and manifest[field] is not None
                 in_catalog = s.get(field) is not None
                 if in_manifest != in_catalog:
@@ -142,6 +312,8 @@ def main(argv=None):
                         "R6", f"{sid}: catalog {field}={s.get(field)!r} but skill.yaml says {manifest[field]!r}")
             if isinstance(manifest.get("requires"), list) and sorted(s.get("requires") or []) != sorted(manifest["requires"]):
                 (rep.error if args.strict else rep.warn)("R6", f"{sid}: catalog requires differs from skill.yaml")
+            if sorted(s.get("suggests") or []) != sorted(as_list(manifest.get("suggests"))):
+                (rep.error if args.strict else rep.warn)("R6", f"{sid}: catalog suggests differs from skill.yaml")
             if s.get("type") not in TYPES:
                 (rep.error if args.strict else rep.warn)("R5", f"{sid}: type missing or invalid")
             if s.get("domain") not in DOMAINS:
@@ -167,6 +339,11 @@ def main(argv=None):
         for req in s.get("requires", []) or []:
             if req not in seen:
                 (rep.error if args.strict else rep.warn)("R8", f"{sid}: requires unknown skill {req}")
+        for sug in s.get("suggests", []) or []:
+            if sug not in seen:
+                (rep.error if args.strict else rep.warn)("R8", f"{sid}: suggests unknown skill {sug}")
+            elif sug in (s.get("requires") or []):
+                (rep.error if args.strict else rep.warn)("R8", f"{sid}: {sug} is listed in both requires and suggests")
         if s.get("parent") and s["parent"] not in seen:
             (rep.error if args.strict else rep.warn)("R8", f"{sid}: parent {s['parent']} is not a skill")
 
@@ -187,6 +364,9 @@ def main(argv=None):
             for name in excl:
                 if name not in seen and not any(PLUGINS.rglob(name + "/SKILL.md")):
                     rep.error("P2", f"{pname}: {pid}.exclude names unknown skill {name!r}")
+
+    check_split_domains(rep, skills, packages)
+    check_plugin_dependencies(rep, packages)
 
     for line in rep.errors:
         print("ERROR " + line)
