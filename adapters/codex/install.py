@@ -60,6 +60,16 @@ def check_directory(path):
         raise ValueError("Expected a directory without links: " + str(path))
 
 
+def check_ancestors(root, target):
+    """Reject a symlink or non-directory on root and every directory down to target."""
+    check_directory(root)
+    rel = target.relative_to(root)
+    current = root
+    for part in rel.parts:
+        current = current / part
+        check_directory(current)
+
+
 def local_npm_artifacts(directory, names):
     if "SKILL.md" not in names or "package-lock.json" not in names:
         return set()
@@ -187,18 +197,18 @@ def discover_skills(repository):
                          "and tools/validate_catalog.py")
     # The catalog names what to copy. Keep the no-link rule on Plugins/ itself, on
     # the shared scripts prepare_skill copies, on every ancestor of a selected
-    # skill and on the package metadata that filters it, so a link swapped in
-    # below Plugins/ cannot redirect the copy.
-    for directory in (repository / "Plugins", repository / "Plugins" / "common",
-                      repository / "Plugins" / "common" / "scripts"):
-        check_directory(directory)
+    # skill (including Plugins/domains/<domain>/, workflows/, tools/) and on the
+    # package metadata that filters it, so a link swapped in below Plugins/ cannot
+    # redirect the copy.
+    plugins_root = repository / "Plugins"
+    check_ancestors(plugins_root, plugins_root / "common" / "scripts")
     result = {}
     for _, source, package_dir, _, plugin_dir in rows:
+        for directory in (plugin_dir / ".claude-plugin", plugin_dir / "skills", package_dir, source):
+            check_ancestors(plugins_root, directory)
         name, _, _ = skill_document(source / "SKILL.md")
         if name in result:
             raise ValueError("Duplicate Codex skill name: " + name)
-        for directory in (plugin_dir, plugin_dir / ".claude-plugin", plugin_dir / "skills", package_dir, source):
-            check_directory(directory)
         result[name] = (source, package_dir, plugin_dir)
     return result
 
