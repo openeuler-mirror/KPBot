@@ -1,0 +1,30 @@
+{
+  "name": "kpbot-tools-ab-bench",
+  "version": "1.0.0",
+  "description": "A/B 对照基准与产物取证 — 单变量交替 A/B 测量协议、分配器对照、同进程短内核配对基准、逐项叠加验证、微服务 A/B 验证、性能数据可视化、火焰图解析与三方库优化、变体构建安全、二进制编译参数与链接布局取证、LLM 调用录制回放缓存与优化报告撰写（KPBot 跨领域共享工具插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/packages/kpbot-tools-ab-bench",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "ab-testing",
+    "benchmark",
+    "flamegraph",
+    "forensics",
+    "allocator",
+    "visualization",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

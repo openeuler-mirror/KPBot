@@ -5,6 +5,7 @@ domain: concurrency-runtime
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
+requires: [allocator-ab-trial]
 resources:
   - SKILL.md
   - references

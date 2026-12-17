@@ -10,26 +10,6 @@
   "homepage": "https://atomgit.com/openeuler/KPBot",
   "plugins": [
     {
-      "name": "common",
-      "description": "Codex 公共技能，支持 CANNLab WebIDE、可编辑的 Excalidraw 绘图和单项 CPU 推理或 Host 开销验证",
-      "author": {
-        "name": "Kunpeng Acceleration Team"
-      },
-      "category": "productivity",
-      "source": "./Plugins/packages/common",
-      "version": "1.0.0",
-      "platforms": [
-        "codex"
-      ],
-      "tags": [
-        "excalidraw",
-        "diagrams",
-        "ai",
-        "inference",
-        "host"
-      ]
-    },
-    {
       "name": "openwiki-sync",
       "description": "OpenWiki 代码仓文档自动生成与同步 — 为代码仓生成 OpenWiki 并托管到独立 wiki 仓，记录代码仓与 wiki 仓的关联关系；代码 commit 后自动增量更新 wiki 仓并生成对应 commit，覆盖初次生成、关联恢复、增量更新、wiki 查询全场景，支持 GitCode/Gitee/GitHub/通用 git 平台",
       "author": {
@@ -280,7 +260,6 @@
         "./Plugins/domains/ai-runtime/kpbot-ray-imagenet-setup",
         "./Plugins/domains/knowledge-meta/kpbot-training-inference-host-insights",
         "./Plugins/domains/agentic-infra/kptools-agentenv-tuning",
-        "./Plugins/tools/kptools-arthas",
         "./Plugins/domains/os-system-tuning/kptools-ascend-hccn",
         "./Plugins/domains/ai-runtime/kptools-ascend-pd-env",
         "./Plugins/domains/profiling-observability/kptools-ascend-profiling",
@@ -316,28 +295,15 @@
         "./Plugins/domains/profiling-observability/kptools-ascend-profiling-stream",
         "./Plugins/domains/profiling-observability/kptools-ascend-profiling-timeline-align",
         "./Plugins/domains/profiling-observability/kptools-ascend-smi",
-        "./Plugins/tools/kptools-bios-collector",
         "./Plugins/domains/ai-runtime/kptools-cannlab-env",
         "./Plugins/domains/ai-runtime/kptools-cpuoffload-analyzer",
         "./Plugins/domains/ai-runtime/kptools-cpuoffload-collector",
-        "./Plugins/tools/kptools-devkit",
         "./Plugins/domains/os-system-tuning/kptools-dpdk-tuning",
         "./Plugins/domains/ai-runtime/kptools-dplb-optimization",
         "./Plugins/domains/ai-runtime/kptools-dplb-optimization-install",
         "./Plugins/domains/profiling-observability/kptools-dplb-profiler",
         "./Plugins/domains/benchmark-methodology/kptools-dplb-report",
-        "./Plugins/tools/kptools-ebpf-biolatency",
-        "./Plugins/tools/kptools-ebpf-execsnoop",
-        "./Plugins/tools/kptools-ebpf-funclatency",
-        "./Plugins/tools/kptools-ebpf-memleak",
-        "./Plugins/tools/kptools-ebpf-offcpu",
-        "./Plugins/tools/kptools-ebpf-opensnoop",
-        "./Plugins/tools/kptools-ebpf-runqlat",
-        "./Plugins/tools/kptools-ebpf-syscount",
-        "./Plugins/tools/kptools-ebpf-tcplatecy",
-        "./Plugins/tools/kptools-env-collect",
         "./Plugins/domains/profiling-observability/kptools-htop-all-cpu-meters",
-        "./Plugins/tools/kptools-jvmjit",
         "./Plugins/domains/bigdata-stream/kptools-kafka-benchmark",
         "./Plugins/domains/bigdata-stream/kptools-kafka-environment-check",
         "./Plugins/domains/agentic-infra/kptools-kernel-switch",
@@ -354,16 +320,10 @@
         "./Plugins/tools/kptools-memory-dimm-inventory",
         "./Plugins/domains/ai-runtime/kptools-mooncake-instrumentation",
         "./Plugins/domains/ai-runtime/kptools-mooncake-log-trace",
-        "./Plugins/tools/kptools-nmon",
-        "./Plugins/tools/kptools-node-profiler",
         "./Plugins/domains/profiling-observability/kptools-numa-lmbench-bandwidth",
         "./Plugins/domains/os-system-tuning/kptools-openeuler-agentenv",
         "./Plugins/domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding",
-        "./Plugins/tools/kptools-os-collector",
-        "./Plugins/tools/kptools-perf-collect",
-        "./Plugins/tools/kptools-perf-report",
         "./Plugins/domains/ai-runtime/kptools-prompt-capture",
-        "./Plugins/tools/kptools-py-spy",
         "./Plugins/domains/ai-runtime/kptools-pypto-deploy",
         "./Plugins/domains/ai-runtime/kptools-pypto-monitor",
         "./Plugins/domains/ai-runtime/kptools-pypto-monitor-viz",
@@ -372,9 +332,6 @@
         "./Plugins/domains/ai-runtime/kptools-ray-data-environment-check",
         "./Plugins/domains/benchmark-methodology/kptools-ray-imagenet-benchmark",
         "./Plugins/domains/ai-runtime/kptools-ray-imagenet-environment-check",
-        "./Plugins/tools/kptools-shell-format-quality-checker",
-        "./Plugins/tools/kptools-thread-affinity-analyzer",
-        "./Plugins/tools/kptools-thread-affinity-collector",
         "./Plugins/domains/ai-runtime/kptools-torchtitan-deploy",
         "./Plugins/domains/ai-runtime/kptools-tpsplit-check",
         "./Plugins/domains/ai-runtime/kptools-tpsplit-log-analysis",
@@ -398,7 +355,6 @@
         "./Plugins/domains/benchmark-methodology/kptools-vllm-ttft-report",
         "./Plugins/domains/ai-runtime/kptools-vllm-ttft-workflow",
         "./Plugins/domains/benchmark-methodology/kunpeng-precision-optimization",
-        "./Plugins/tools/microservice-ab-testing",
         "./Plugins/domains/ai-runtime/model-precision-analysis",
         "./Plugins/domains/os-system-tuning/network-optimization",
         "./Plugins/domains/microservice/nginx-baseline-setup",
@@ -412,16 +368,6 @@
         "./Plugins/workflows/performance-library-selection",
         "./Plugins/domains/vectordb-ann/pgvector-deploy",
         "./Plugins/domains/ai-runtime/prepare-fastokens-candidate",
-        "./Plugins/tools/repo-analysis-arch",
-        "./Plugins/tools/repo-analysis-class",
-        "./Plugins/tools/repo-analysis-dataflow",
-        "./Plugins/tools/repo-analysis-process",
-        "./Plugins/tools/repo-analysis-sequence",
-        "./Plugins/tools/repo-analysis-tree",
-        "./Plugins/tools/repo-view-engine",
-        "./Plugins/tools/repo-view-render",
-        "./Plugins/tools/repo-view-skills",
-        "./Plugins/tools/repo-view-verify",
         "./Plugins/domains/agentic-infra/sandbox-bench-flame",
         "./Plugins/domains/agentic-infra/sandbox-bench-topdown",
         "./Plugins/domains/agentic-infra/sandbox-dirty-page-timeline-profile",
@@ -436,8 +382,6 @@
         "./Plugins/domains/benchmark-methodology/summarize-capture-findings",
         "./Plugins/domains/ai-runtime/summarize-environment-findings",
         "./Plugins/domains/benchmark-methodology/summarize-fastokens-migration",
-        "./Plugins/tools/topdown-analysis-advisor",
-        "./Plugins/tools/topdown-quality-diagnosis",
         "./Plugins/domains/compression-codec/uadk-accelerator-optimization",
         "./Plugins/domains/ai-runtime/validate-prompt-tokenization",
         "./Plugins/domains/vectordb-ann/vectordbbench-deploy",
@@ -588,9 +532,6 @@
         "./Plugins/domains/os-system-tuning/agent-memory-runtime-config",
         "./Plugins/domains/profiling-observability/agent-memory-topdown-analysis",
         "./Plugins/domains/agent-memory/agent-memory-workload-freeze",
-        "./Plugins/tools/allocation-path-optimization",
-        "./Plugins/tools/allocator-ab-trial",
-        "./Plugins/tools/alternating-ab-protocol",
         "./Plugins/tools/analyze-architecture",
         "./Plugins/workflows/analyze-caller-context",
         "./Plugins/workflows/analyze-hotspot",
@@ -608,21 +549,13 @@
         "./Plugins/domains/benchmark-methodology/benchmark-phase-isolation",
         "./Plugins/domains/benchmark-methodology/benchmark-seed-stability",
         "./Plugins/domains/benchmark-methodology/benchmark-statistical-design",
-        "./Plugins/tools/benchmark-visualization",
-        "./Plugins/tools/binary-compile-forensics",
-        "./Plugins/tools/blocking-to-async-dispatch",
         "./Plugins/domains/agent-memory/bolt-decode-offload",
         "./Plugins/domains/simd-codegen/branch-elimination",
         "./Plugins/domains/simd-codegen/brgemm-optimization",
-        "./Plugins/tools/codegen-hw-capability-guard",
         "./Plugins/domains/bigdata-stream/codegen-interface-threading",
         "./Plugins/domains/bigdata-stream/codegen-openmp-integration",
         "./Plugins/domains/bigdata-stream/codegen-semantic-path-split",
         "./Plugins/domains/compiler-toolchain/compiler-flag-tuning",
-        "./Plugins/tools/cpu-model-whitelist-gap",
-        "./Plugins/tools/cross-arch-regression-audit",
-        "./Plugins/tools/cross-cpu-generation-diff",
-        "./Plugins/tools/cross-version-patch-porter",
         "./Plugins/domains/agentic-infra/cubesandbox-agent-preconnect",
         "./Plugins/domains/agentic-infra/cubesandbox-async-spec-write",
         "./Plugins/domains/agentic-infra/cubesandbox-create-optimize",
@@ -670,8 +603,6 @@
         "./Plugins/domains/vectordb-ann/faiss-sra-test",
         "./Plugins/domains/vectordb-ann/faiss-turboquant-optimization",
         "./Plugins/workflows/fix-code",
-        "./Plugins/tools/flamegraph-libopt",
-        "./Plugins/tools/flamegraph-parsing",
         "./Plugins/domains/bigdata-stream/flink-native-jni-transport-tax",
         "./Plugins/domains/bigdata-stream/flink-native-stateful-operator-tuning",
         "./Plugins/domains/concurrency-runtime/folly-future-optimization",
@@ -688,12 +619,8 @@
         "./Plugins/domains/agent-memory/graph-server-flamegraph",
         "./Plugins/domains/agent-memory/graph-store-readpath-patch",
         "./Plugins/domains/simd-codegen/hashmap-optimization",
-        "./Plugins/tools/hot-library-version-gap",
-        "./Plugins/tools/hot-path-overhead-elimination",
-        "./Plugins/tools/incremental-e2e-validation",
         "./Plugins/workflows/interactive-optimizer",
         "./Plugins/domains/benchmark-methodology/kernel-business-performance-validation",
-        "./Plugins/tools/kernel-paired-benchmark",
         "./Plugins/workflows/kpbot-code-optimizer",
         "./Plugins/workflows/kpbot-code-optimizer-workflow",
         "./Plugins/domains/agentic-infra/kpbot-eat-task-prepare",
@@ -713,11 +640,6 @@
         "./Plugins/domains/concurrency-runtime/libco-stack-copy-remainder",
         "./Plugins/domains/concurrency-runtime/libco-stack-copy-save-swap",
         "./Plugins/domains/concurrency-runtime/libco-stack-copy-tier-tuning",
-        "./Plugins/tools/link-mode-layout-sensitivity",
-        "./Plugins/tools/llm-cache-canonicalization",
-        "./Plugins/tools/llm-call-replay-cache",
-        "./Plugins/tools/llvm-mca-analysis",
-        "./Plugins/tools/llvm-mca-visualize",
         "./Plugins/domains/agent-memory/locomo-benchmark-replay",
         "./Plugins/domains/simd-codegen/loop-unrolling",
         "./Plugins/domains/compression-codec/lz4-hash-candidate-optimization",
@@ -734,26 +656,11 @@
         "./Plugins/domains/simd-codegen/operation-fusion",
         "./Plugins/domains/ai-runtime/operator-cache-prepack",
         "./Plugins/domains/ai-runtime/operator-stage-profiling",
-        "./Plugins/tools/opt-acceptance-gate",
-        "./Plugins/tools/opt-anti-fake-speedup",
-        "./Plugins/tools/opt-bottleneck-migration",
-        "./Plugins/tools/opt-bottleneck-mining",
-        "./Plugins/tools/opt-candidate-falsification",
-        "./Plugins/tools/opt-clean-attribution",
-        "./Plugins/tools/opt-experiment-spec",
-        "./Plugins/tools/opt-instruction-attribution",
-        "./Plugins/tools/opt-measurement-infra",
-        "./Plugins/tools/opt-minimal-implementation",
-        "./Plugins/tools/opt-onboarding-and-baseline",
-        "./Plugins/tools/opt-quantify-and-decide",
-        "./Plugins/tools/opt-traceability-and-reverify",
         "./Plugins/domains/ai-runtime/ort-build-test",
         "./Plugins/domains/ai-runtime/ort-kdnn-attention-opt",
         "./Plugins/domains/simd-codegen/parallel-accumulator",
         "./Plugins/domains/ai-runtime/parallel-unique-pytorch",
         "./Plugins/workflows/parse-intent",
-        "./Plugins/tools/perf-attach-window-isolation",
-        "./Plugins/tools/perf-optimization-report",
         "./Plugins/domains/vectordb-ann/pgvector-optimize",
         "./Plugins/domains/simd-codegen/precision-transform",
         "./Plugins/domains/simd-codegen/prefetch-optimization",
@@ -763,14 +670,12 @@
         "./Plugins/domains/ai-runtime/pytorch-kdnn-compile",
         "./Plugins/domains/ai-runtime/pytorch-kdnn-dispatch",
         "./Plugins/domains/ai-runtime/pytorch-operator-accuracy",
-        "./Plugins/tools/register-pressure-analysis",
         "./Plugins/tools/remote-runner",
         "./Plugins/domains/compiler-toolchain/rust-compiler-tuning",
         "./Plugins/domains/simd-codegen/scalar-vector-hybrid",
         "./Plugins/domains/simd-codegen/simdjson-optimization",
         "./Plugins/domains/simd-codegen/sme-small-m-fused-read",
         "./Plugins/domains/simd-codegen/source-transform-autovec",
-        "./Plugins/tools/spe-event-aggregation",
         "./Plugins/domains/simd-codegen/special-case-optimization",
         "./Plugins/domains/bigdata-stream/sql-hash-join-fast-path",
         "./Plugins/domains/bigdata-stream/sql-join-string-materialization",
@@ -799,10 +704,7 @@
         "./Plugins/domains/ai-runtime/tf-profile-collector",
         "./Plugins/domains/ai-runtime/tf-result-verify",
         "./Plugins/domains/benchmark-methodology/tuner-degenerate-axis",
-        "./Plugins/tools/unix-domain-socket-migration",
-        "./Plugins/tools/use-analysis",
         "./Plugins/domains/simd-codegen/utf8-validation-neon",
-        "./Plugins/tools/variant-build-safety",
         "./Plugins/domains/vectordb-ann/vector-db-optimization-migration",
         "./Plugins/domains/vectordb-ann/vector-experiment-methodology",
         "./Plugins/domains/vectordb-ann/vector-search-optimize",
@@ -832,7 +734,9 @@
         "./Plugins/domains/vectordb-ann/pgvector-optimize/agents/pgvector-reviewer.md"
       ],
       "dependencies": [
+        "kpbot-tools-ab-bench",
         "kpbot-tools-async",
+        "kpbot-tools-microarch",
         "kpbot-tools-profiling"
       ]
     },
@@ -1280,8 +1184,87 @@
       ]
     },
     {
+      "name": "kpbot-tools",
+      "description": "KPBot 跨领域通用工具全部插件：采样/eBPF/语言剖析/系统画像/代码仓视图/实验纪律/A-B 基准与取证/ARM64 微架构/通用优化模式",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-tools-ab-bench",
+        "kpbot-tools-async",
+        "kpbot-tools-ebpf",
+        "kpbot-tools-microarch",
+        "kpbot-tools-opt-discipline",
+        "kpbot-tools-opt-patterns",
+        "kpbot-tools-profiling",
+        "kpbot-tools-repo-view",
+        "kpbot-tools-runtime-profilers",
+        "kpbot-tools-sysperf"
+      ]
+    },
+    {
+      "name": "kpbot-tools-ab-bench",
+      "description": "A/B 对照基准与产物取证 — 单变量交替 A/B 测量协议、分配器对照、同进程短内核配对基准、逐项叠加验证、微服务 A/B 验证、性能数据可视化、火焰图解析与三方库优化、变体构建安全、二进制编译参数与链接布局取证、LLM 调用录制回放缓存与优化报告撰写（KPBot 跨领域共享工具插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "ab-testing",
+        "benchmark",
+        "flamegraph",
+        "forensics",
+        "allocator",
+        "visualization",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/tools/allocator-ab-trial",
+        "./Plugins/tools/alternating-ab-protocol",
+        "./Plugins/tools/benchmark-visualization",
+        "./Plugins/tools/binary-compile-forensics",
+        "./Plugins/tools/flamegraph-libopt",
+        "./Plugins/tools/flamegraph-parsing",
+        "./Plugins/tools/incremental-e2e-validation",
+        "./Plugins/tools/kernel-paired-benchmark",
+        "./Plugins/tools/link-mode-layout-sensitivity",
+        "./Plugins/tools/llm-cache-canonicalization",
+        "./Plugins/tools/llm-call-replay-cache",
+        "./Plugins/tools/microservice-ab-testing",
+        "./Plugins/tools/perf-optimization-report",
+        "./Plugins/tools/variant-build-safety"
+      ]
+    },
+    {
       "name": "kpbot-tools-async",
-      "description": "异步派发与批处理实现模式 — RPC 请求批处理与批大小调参、跨线程完成队列交接（eventfd 契约、MPSC 取舍）（KPBot 共享工具插件，被 code-optimizer 与 kpbot-db-redis 依赖）",
+      "description": "异步派发与批处理实现 — RPC 请求批处理与批大小调参、回调线程到事件循环的跨线程完成队列交接（eventfd 契约、MPSC 取舍）（KPBot 跨领域共享工具插件）",
       "author": {
         "name": "Kunpeng Acceleration Team"
       },
@@ -1314,8 +1297,184 @@
       ]
     },
     {
+      "name": "kpbot-tools-ebpf",
+      "description": "eBPF 内核追踪套件 — 基于 bcc/eBPF 的块 IO 延迟、短命进程风暴、内核函数耗时、内存泄漏、off-CPU 睡眠栈、文件打开风暴、调度队列延迟、系统调用频次与 TCP 建连/重传采集（KPBot 跨领域共享工具插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "ebpf",
+        "bcc",
+        "offcpu",
+        "biolatency",
+        "runqlat",
+        "syscount",
+        "tcpretrans",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/tools/kptools-ebpf-biolatency",
+        "./Plugins/tools/kptools-ebpf-execsnoop",
+        "./Plugins/tools/kptools-ebpf-funclatency",
+        "./Plugins/tools/kptools-ebpf-memleak",
+        "./Plugins/tools/kptools-ebpf-offcpu",
+        "./Plugins/tools/kptools-ebpf-opensnoop",
+        "./Plugins/tools/kptools-ebpf-runqlat",
+        "./Plugins/tools/kptools-ebpf-syscount",
+        "./Plugins/tools/kptools-ebpf-tcplatecy"
+      ]
+    },
+    {
+      "name": "kpbot-tools-microarch",
+      "description": "ARM64 微架构与指令级分析 — LLVM MCA 流水线仿真与时序可视化、AArch64 寄存器压力与 spill 分析、ARM SPE 离线事件聚合、CPU 型号白名单缺口排查、跨架构移植退化审计、跨代 CPU 机制敏感度对比与代码生成硬件能力守卫（KPBot 跨领域共享工具插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "llvm-mca",
+        "aarch64",
+        "microarchitecture",
+        "register-pressure",
+        "spe",
+        "cross-arch",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/tools/codegen-hw-capability-guard",
+        "./Plugins/tools/cpu-model-whitelist-gap",
+        "./Plugins/tools/cross-arch-regression-audit",
+        "./Plugins/tools/cross-cpu-generation-diff",
+        "./Plugins/tools/llvm-mca-analysis",
+        "./Plugins/tools/llvm-mca-visualize",
+        "./Plugins/tools/register-pressure-analysis",
+        "./Plugins/tools/spe-event-aggregation"
+      ],
+      "dependencies": [
+        "kpbot-tools-profiling"
+      ]
+    },
+    {
+      "name": "kpbot-tools-opt-discipline",
+      "description": "性能优化实验纪律 — 优化实验全流程方法论：陌生环境接手与基线锁定、阶段门控采集基建、分层瓶颈下钻、候选可证伪排序、实验前 spec/plan、最小变量面实现、指令级归因、防假提速、干净归因、量化决策、接受门禁、六列溯源复验与热点迁移认知（KPBot 跨领域共享工具插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "experiment",
+        "methodology",
+        "attribution",
+        "baseline",
+        "falsification",
+        "acceptance-gate",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/tools/opt-acceptance-gate",
+        "./Plugins/tools/opt-anti-fake-speedup",
+        "./Plugins/tools/opt-bottleneck-migration",
+        "./Plugins/tools/opt-bottleneck-mining",
+        "./Plugins/tools/opt-candidate-falsification",
+        "./Plugins/tools/opt-clean-attribution",
+        "./Plugins/tools/opt-experiment-spec",
+        "./Plugins/tools/opt-instruction-attribution",
+        "./Plugins/tools/opt-measurement-infra",
+        "./Plugins/tools/opt-minimal-implementation",
+        "./Plugins/tools/opt-onboarding-and-baseline",
+        "./Plugins/tools/opt-quantify-and-decide",
+        "./Plugins/tools/opt-traceability-and-reverify",
+        "./Plugins/tools/perf-attach-window-isolation"
+      ],
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    {
+      "name": "kpbot-tools-opt-patterns",
+      "description": "通用优化模式与工程工具 — 分配路径开销优化、热点路径机制性开销消除、系统热点库版本差距核对、同步 RPC 改原生异步派发、同机 loopback TCP 迁 UDS、跨版本语义补丁移植与部署 Shell 脚本只读质检（KPBot 跨领域共享工具插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "allocation",
+        "hot-path",
+        "async-dispatch",
+        "uds",
+        "patch-porting",
+        "shell-check",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/tools/allocation-path-optimization",
+        "./Plugins/tools/blocking-to-async-dispatch",
+        "./Plugins/tools/cross-version-patch-porter",
+        "./Plugins/tools/hot-library-version-gap",
+        "./Plugins/tools/hot-path-overhead-elimination",
+        "./Plugins/tools/kptools-shell-format-quality-checker",
+        "./Plugins/tools/unix-domain-socket-migration"
+      ]
+    },
+    {
       "name": "kpbot-tools-profiling",
-      "description": "性能证据采集工具 — ARM SPE 采集与解析、perf c2c cacheline 争用采集与解析、进程/绑核与网络队列/IRQ/NUMA 只读采集（KPBot 共享工具插件，被 app-tuner、code-optimizer 与 kpbot-db-redis 依赖）",
+      "description": "核心硬件与主机采样 — ARM SPE 采样与分级、perf c2c cacheline 争用采样、进程/绑核与网络队列/IRQ/NUMA 只读采集（KPBot 跨领域共享工具插件）",
       "author": {
         "name": "Kunpeng Acceleration Team"
       },
@@ -1347,6 +1506,130 @@
         "./Plugins/domains/microservice/go-cacheline-optimization",
         "./Plugins/tools/kptools-network-collector",
         "./Plugins/tools/kptools-proc-collector"
+      ]
+    },
+    {
+      "name": "kpbot-tools-repo-view",
+      "description": "代码仓多维架构视图 — 代码仓架构图、类型/类图、数据流视图、进程/线程并发视图、调用时序图与模块结构树的源码考古、IR 渲染与证据核验（KPBot 跨领域共享工具插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "architecture",
+        "repo-analysis",
+        "mermaid",
+        "dataflow",
+        "sequence-diagram",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/tools/repo-analysis-arch",
+        "./Plugins/tools/repo-analysis-class",
+        "./Plugins/tools/repo-analysis-dataflow",
+        "./Plugins/tools/repo-analysis-process",
+        "./Plugins/tools/repo-analysis-sequence",
+        "./Plugins/tools/repo-analysis-tree",
+        "./Plugins/tools/repo-view-engine",
+        "./Plugins/tools/repo-view-render",
+        "./Plugins/tools/repo-view-skills",
+        "./Plugins/tools/repo-view-verify"
+      ]
+    },
+    {
+      "name": "kpbot-tools-runtime-profilers",
+      "description": "语言运行时剖析器 — Java（Arthas 在线诊断、perf + JVMTI JIT 符号化采样）、Node.js（V8 CPU 火焰图）与 Python（py-spy 火焰图与 GIL 分析）运行时性能采集（KPBot 跨领域共享工具插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "java",
+        "arthas",
+        "jvmti",
+        "nodejs",
+        "v8",
+        "python",
+        "py-spy",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/tools/kptools-arthas",
+        "./Plugins/tools/kptools-jvmjit",
+        "./Plugins/tools/kptools-node-profiler",
+        "./Plugins/tools/kptools-py-spy"
+      ]
+    },
+    {
+      "name": "kpbot-tools-sysperf",
+      "description": "系统画像与 Topdown 诊断 — 服务器静态环境、BIOS/OS 配置、nmon 系统资源、鲲鹏 DevKit Topdown 微架构采集与质量诊断、运行期线程绑核采样分析、一键特征采集与画像报告及 USE 排查法（KPBot 跨领域共享工具插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "sysperf",
+        "topdown",
+        "devkit",
+        "nmon",
+        "bios",
+        "affinity",
+        "use-method",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/tools/kptools-bios-collector",
+        "./Plugins/tools/kptools-devkit",
+        "./Plugins/tools/kptools-env-collect",
+        "./Plugins/tools/kptools-nmon",
+        "./Plugins/tools/kptools-os-collector",
+        "./Plugins/tools/kptools-perf-collect",
+        "./Plugins/tools/kptools-perf-report",
+        "./Plugins/tools/kptools-thread-affinity-analyzer",
+        "./Plugins/tools/kptools-thread-affinity-collector",
+        "./Plugins/tools/topdown-analysis-advisor",
+        "./Plugins/tools/topdown-quality-diagnosis",
+        "./Plugins/tools/use-analysis"
       ]
     }
   ]

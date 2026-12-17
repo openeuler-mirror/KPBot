@@ -1,7 +1,7 @@
 {
   "name": "kpbot-tools-async",
   "version": "1.0.0",
-  "description": "异步派发与批处理实现模式 — RPC 请求批处理与批大小调参、跨线程完成队列交接（eventfd 契约、MPSC 取舍）（KPBot 共享工具插件，被 code-optimizer 与 kpbot-db-redis 依赖）",
+  "description": "异步派发与批处理实现 — RPC 请求批处理与批大小调参、回调线程到事件循环的跨线程完成队列交接（eventfd 契约、MPSC 取舍）（KPBot 跨领域共享工具插件）",
   "author": {
     "name": "Kunpeng Acceleration Team"
   },

@@ -1,0 +1,30 @@
+{
+  "name": "kpbot-tools-opt-patterns",
+  "version": "1.0.0",
+  "description": "通用优化模式与工程工具 — 分配路径开销优化、热点路径机制性开销消除、系统热点库版本差距核对、同步 RPC 改原生异步派发、同机 loopback TCP 迁 UDS、跨版本语义补丁移植与部署 Shell 脚本只读质检（KPBot 跨领域共享工具插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/packages/kpbot-tools-opt-patterns",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "allocation",
+    "hot-path",
+    "async-dispatch",
+    "uds",
+    "patch-porting",
+    "shell-check",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

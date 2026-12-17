@@ -4,6 +4,6 @@ visibility: public
 domain: tools
 layer: both
 platforms: [claude, opencode, codex, trae, workbuddy]
-package: app-tuner
+package: kpbot-tools-repo-view
 resources:
   - SKILL.md

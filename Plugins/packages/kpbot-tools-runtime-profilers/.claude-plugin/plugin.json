@@ -1,0 +1,30 @@
+{
+  "name": "kpbot-tools-runtime-profilers",
+  "version": "1.0.0",
+  "description": "语言运行时剖析器 — Java（Arthas 在线诊断、perf + JVMTI JIT 符号化采样）、Node.js（V8 CPU 火焰图）与 Python（py-spy 火焰图与 GIL 分析）运行时性能采集（KPBot 跨领域共享工具插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/packages/kpbot-tools-runtime-profilers",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "java",
+    "arthas",
+    "jvmti",
+    "nodejs",
+    "v8",
+    "python",
+    "py-spy",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

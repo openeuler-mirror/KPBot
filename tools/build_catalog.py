@@ -287,31 +287,55 @@ def domain_registries():
     return found
 
 
-def add_domain_bundles(packages):
-    """Register each domain bundle (domain.yaml `bundle`) as a skill-less package.
+def tools_registry():
+    """Return (tools_dir, data) when Plugins/tools/tools.yaml exists, else None.
 
-    A bundle installs a whole split domain: its dependencies are the domain's
-    subdomain plugins, and its platforms are the union of theirs.
+    Plugins/tools/ stays flat (no subdirectories, docs/repo-structure.md section 1),
+    so its skills ship in packaging-only plugins under Plugins/packages/<plugin>/
+    registered in Plugins/tools/tools.yaml.
+    """
+    path = PLUGINS / "tools" / "tools.yaml"
+    if not path.is_file():
+        return None
+    import platform_yaml
+
+    return path.parent, (platform_yaml.parse(path.read_text(encoding="utf-8")) or {})
+
+
+def _register_bundle(packages, source_dir, bundle, members):
+    name = (bundle or {}).get("plugin")
+    if not name:
+        return
+    platforms = []
+    for member in members:
+        for pid in (packages.get(member) or {}).get("platforms", []):
+            if pid not in platforms:
+                platforms.append(pid)
+    packages[name] = {
+        "kind": "bundle",
+        "source": source_dir.relative_to(REPO).as_posix() + "/",
+        "description": (bundle or {}).get("description") or "",
+        "platforms": [p for p in PLATFORM_IDS if p in platforms],
+        "skills": {"include": [], "exclude": {}},
+        "dependencies": members,
+    }
+
+
+def add_domain_bundles(packages):
+    """Register each domain/tools bundle as a skill-less package.
+
+    A bundle installs a whole split domain (domain.yaml `bundle`) or the full
+    cross-domain toolset (tools.yaml `bundle`): its dependencies are the member
+    plugins, and its platforms are the union of theirs.
     """
     for domain_dir, data in domain_registries():
-        bundle = data.get("bundle") or {}
-        name = bundle.get("plugin")
-        if not name:
-            continue
         members = sorted({(sub or {}).get("plugin") for sub in (data.get("subdomains") or {}).values()} - {None})
-        platforms = []
-        for member in members:
-            for pid in (packages.get(member) or {}).get("platforms", []):
-                if pid not in platforms:
-                    platforms.append(pid)
-        packages[name] = {
-            "kind": "bundle",
-            "source": domain_dir.relative_to(REPO).as_posix() + "/",
-            "description": bundle.get("description") or "",
-            "platforms": [p for p in PLATFORM_IDS if p in platforms],
-            "skills": {"include": [], "exclude": {}},
-            "dependencies": members,
-        }
+        _register_bundle(packages, domain_dir, data.get("bundle"), members)
+    reg = tools_registry()
+    if reg is not None:
+        tools_dir, data = reg
+        members = sorted(k for k in (data.get("plugins") or {}).keys() if k)
+        _register_bundle(packages, tools_dir, data.get("bundle"), members)
 
 
 def as_list(value):

@@ -4,7 +4,9 @@ visibility: public
 domain: tools
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
+package: kpbot-tools-microarch
+requires: [arm-spe-analysis]
+suggests: [alternating-ab-protocol]
 resources:
   - SKILL.md
   - references

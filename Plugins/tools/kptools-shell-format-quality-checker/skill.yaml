@@ -4,7 +4,8 @@ visibility: public
 domain: tools
 layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
-package: app-tuner
+package: kpbot-tools-opt-patterns
+suggests: [kptools-ascend-pd-env]
 resources:
   - SKILL.md
   - references

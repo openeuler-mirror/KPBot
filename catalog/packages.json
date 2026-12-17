@@ -74,7 +74,9 @@
         }
       },
       "dependencies": [
+        "kpbot-tools-ab-bench",
         "kpbot-tools-async",
+        "kpbot-tools-microarch",
         "kpbot-tools-profiling"
       ]
     },
@@ -334,6 +336,52 @@
         "exclude": {}
       }
     },
+    "kpbot-tools": {
+      "kind": "bundle",
+      "source": "Plugins/tools/",
+      "description": "KPBot 跨领域通用工具全部插件：采样/eBPF/语言剖析/系统画像/代码仓视图/实验纪律/A-B 基准与取证/ARM64 微架构/通用优化模式",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-tools-ab-bench",
+        "kpbot-tools-async",
+        "kpbot-tools-ebpf",
+        "kpbot-tools-microarch",
+        "kpbot-tools-opt-discipline",
+        "kpbot-tools-opt-patterns",
+        "kpbot-tools-profiling",
+        "kpbot-tools-repo-view",
+        "kpbot-tools-runtime-profilers",
+        "kpbot-tools-sysperf"
+      ]
+    },
+    "kpbot-tools-ab-bench": {
+      "source": "Plugins/packages/kpbot-tools-ab-bench/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-ab-bench"
+        ],
+        "exclude": {}
+      }
+    },
     "kpbot-tools-async": {
       "source": "Plugins/packages/kpbot-tools-async/",
       "platforms": [
@@ -351,6 +399,79 @@
         "exclude": {}
       }
     },
+    "kpbot-tools-ebpf": {
+      "source": "Plugins/packages/kpbot-tools-ebpf/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-ebpf"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-tools-microarch": {
+      "source": "Plugins/packages/kpbot-tools-microarch/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-microarch"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-tools-profiling"
+      ]
+    },
+    "kpbot-tools-opt-discipline": {
+      "source": "Plugins/packages/kpbot-tools-opt-discipline/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-opt-discipline"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    "kpbot-tools-opt-patterns": {
+      "source": "Plugins/packages/kpbot-tools-opt-patterns/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-opt-patterns"
+        ],
+        "exclude": {}
+      }
+    },
     "kpbot-tools-profiling": {
       "source": "Plugins/packages/kpbot-tools-profiling/",
       "platforms": [
@@ -364,6 +485,55 @@
       "skills": {
         "include": [
           "package:kpbot-tools-profiling"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-tools-repo-view": {
+      "source": "Plugins/packages/kpbot-tools-repo-view/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-repo-view"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-tools-runtime-profilers": {
+      "source": "Plugins/packages/kpbot-tools-runtime-profilers/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-runtime-profilers"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-tools-sysperf": {
+      "source": "Plugins/packages/kpbot-tools-sysperf/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-sysperf"
         ],
         "exclude": {}
       }

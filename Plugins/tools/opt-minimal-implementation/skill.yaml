@@ -4,7 +4,8 @@ visibility: public
 domain: tools
 layer: both
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
+package: kpbot-tools-opt-discipline
+suggests: [mem0-schema-aware-seed-insert]
 resources:
   - SKILL.md
   - references

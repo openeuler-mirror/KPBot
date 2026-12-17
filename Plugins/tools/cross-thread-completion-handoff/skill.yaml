@@ -5,6 +5,7 @@ domain: tools
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: kpbot-tools-async
+suggests: [blocking-to-async-dispatch]
 resources:
   - SKILL.md
   - references

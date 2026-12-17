@@ -4,7 +4,8 @@ visibility: public
 domain: tools
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
+package: kpbot-tools-ab-bench
+suggests: [vector-experiment-methodology, verify-optimization]
 resources:
   - SKILL.md
   - references

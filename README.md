@@ -117,7 +117,7 @@ install.sh [level] [tool] [install_path]
 | `--plugins <a,b,...>` | 插件名（见 `--list-plugins`） | 全部插件 | 只安装所列插件及其依赖（Claude Code / OpenCode / Codex）；列表即完整安装集合，未列出的插件会被卸载 |
 | `--list-plugins` | — | — | 列出目标工具可用的插件、技能数与依赖后退出 |
 
-重领域按子领域拆成了可单独安装的插件（目前是 `database-storage`：`kpbot-db-mysql`、`kpbot-db-rocksdb`、`kpbot-storage-ceph` 等 11 个，另有整域 bundle `kpbot-database-storage`），只装需要的子领域可以减少每次加载的技能 description。规则见 [仓库结构 §1.2](docs/repo-structure.md)。
+重领域按子领域拆成了可单独安装的插件（`database-storage`：`kpbot-db-mysql`、`kpbot-db-rocksdb`、`kpbot-storage-ceph` 等 11 个，整域 bundle `kpbot-database-storage`），跨领域通用工具也拆成了 10 个轻量共享插件（`kpbot-tools-profiling`、`kpbot-tools-ebpf`、`kpbot-tools-sysperf`、`kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-microarch`、`kpbot-tools-repo-view` 等，整套 bundle `kpbot-tools`），只装需要的插件可以显著减少每次加载的技能 description。规则见 [仓库结构 §1.2](docs/repo-structure.md)。
 
 ### 安装示例
 

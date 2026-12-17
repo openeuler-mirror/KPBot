@@ -1,8 +1,8 @@
 # 领域插件索引
 
-> 由 `tools/build_domain_docs.py` 从各领域的 `domain.yaml` 与 `catalog/packages.json` 生成，请勿手改。
+> 由 `tools/build_domain_docs.py` 从各领域的 `domain.yaml`、`Plugins/tools/tools.yaml` 与 `catalog/packages.json` 生成，请勿手改。
 
-已拆分为子领域插件的领域，其技能**只在安装了对应插件时**才存在。诊断确定目标系统后，
+已拆分为子领域插件的领域及跨领域共享工具插件，其技能**只在安装了对应插件时**才存在。诊断确定目标系统后，
 若下表中对应插件的技能不在当前可用技能里，不得静默跳过该方向：在报告与交互中明确提示用户
 安装该插件（或整域 bundle），并说明缺失插件对结论的影响。
 
@@ -27,8 +27,24 @@
 | `kpbot-storage-parallel-fs` | database-storage / parallel-fs | DeepSeek 3FS 与 Lustre 并行文件系统的部署、参数调优与热点代码优化 | — |
 | `kpbot-db-olap` | database-storage / olap | ClickHouse 与 Apache Doris 的部署、环境检查与有界只读基准 | — |
 
-## 整域 bundle
+## 跨领域工具插件（tools）
 
-| 插件 | 领域 | 说明 |
+| 插件 | 名称 | 适用场景 | 依赖插件 |
+|---|---|---|---|
+| `kpbot-tools-profiling` | 核心硬件与主机采样 | ARM SPE 采样与分级、perf c2c cacheline 争用采样、进程/绑核与网络队列/IRQ/NUMA 只读采集 | — |
+| `kpbot-tools-async` | 异步派发与批处理实现 | RPC 请求批处理与批大小调参、回调线程到事件循环的跨线程完成队列交接（eventfd 契约、MPSC 取舍） | — |
+| `kpbot-tools-ebpf` | eBPF 内核追踪套件 | 基于 bcc/eBPF 的块 IO 延迟、短命进程风暴、内核函数耗时、内存泄漏、off-CPU 睡眠栈、文件打开风暴、调度队列延迟、系统调用频次与 TCP 建连/重传采集 | — |
+| `kpbot-tools-runtime-profilers` | 语言运行时剖析器 | Java（Arthas 在线诊断、perf + JVMTI JIT 符号化采样）、Node.js（V8 CPU 火焰图）与 Python（py-spy 火焰图与 GIL 分析）运行时性能采集 | — |
+| `kpbot-tools-sysperf` | 系统画像与 Topdown 诊断 | 服务器静态环境、BIOS/OS 配置、nmon 系统资源、鲲鹏 DevKit Topdown 微架构采集与质量诊断、运行期线程绑核采样分析、一键特征采集与画像报告及 USE 排查法 | — |
+| `kpbot-tools-repo-view` | 代码仓多维架构视图 | 代码仓架构图、类型/类图、数据流视图、进程/线程并发视图、调用时序图与模块结构树的源码考古、IR 渲染与证据核验 | — |
+| `kpbot-tools-opt-discipline` | 性能优化实验纪律 | 优化实验全流程方法论：陌生环境接手与基线锁定、阶段门控采集基建、分层瓶颈下钻、候选可证伪排序、实验前 spec/plan、最小变量面实现、指令级归因、防假提速、干净归因、量化决策、接受门禁、六列溯源复验与热点迁移认知 | `kpbot-tools-ab-bench` |
+| `kpbot-tools-ab-bench` | A/B 对照基准与产物取证 | 单变量交替 A/B 测量协议、分配器对照、同进程短内核配对基准、逐项叠加验证、微服务 A/B 验证、性能数据可视化、火焰图解析与三方库优化、变体构建安全、二进制编译参数与链接布局取证、LLM 调用录制回放缓存与优化报告撰写 | — |
+| `kpbot-tools-microarch` | ARM64 微架构与指令级分析 | LLVM MCA 流水线仿真与时序可视化、AArch64 寄存器压力与 spill 分析、ARM SPE 离线事件聚合、CPU 型号白名单缺口排查、跨架构移植退化审计、跨代 CPU 机制敏感度对比与代码生成硬件能力守卫 | `kpbot-tools-profiling` |
+| `kpbot-tools-opt-patterns` | 通用优化模式与工程工具 | 分配路径开销优化、热点路径机制性开销消除、系统热点库版本差距核对、同步 RPC 改原生异步派发、同机 loopback TCP 迁 UDS、跨版本语义补丁移植与部署 Shell 脚本只读质检 | — |
+
+## 整域 / 整套 bundle
+
+| 插件 | 范围 | 说明 |
 |---|---|---|
 | `kpbot-database-storage` | database-storage | 数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris |
+| `kpbot-tools` | tools | KPBot 跨领域通用工具全部插件：采样/eBPF/语言剖析/系统画像/代码仓视图/实验纪律/A-B 基准与取证/ARM64 微架构/通用优化模式 |

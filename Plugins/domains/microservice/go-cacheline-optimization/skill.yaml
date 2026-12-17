@@ -5,6 +5,7 @@ domain: microservice
 layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: kpbot-tools-profiling
+suggests: [go-pprof-analysis, go-runtime-patch-build, go-runtime-tuning, go-syncpool-optimization, microservice-ab-testing]
 resources:
   - SKILL.md
   - references
