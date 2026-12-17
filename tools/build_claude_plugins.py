@@ -124,10 +124,14 @@ def render_marketplace(repo=REPO):
     return data
 
 
+GENERATED_ROOTS = ("Plugins/domains/", "Plugins/packages/")
+
+
 def is_generated_package(pkg):
-    """Split-domain plugins and domain bundles live under Plugins/domains/ and get
-    generated marketplace entries; every other entry keeps its hand-written metadata."""
-    return bool(pkg) and str(pkg.get("source", "")).startswith("Plugins/domains/")
+    """Split-domain plugins, domain bundles (Plugins/domains/) and shared
+    packaging-only plugins (Plugins/packages/, e.g. kpbot-tools-*) get generated
+    marketplace entries; every other entry keeps its hand-written metadata."""
+    return bool(pkg) and str(pkg.get("source", "")).startswith(GENERATED_ROOTS)
 
 
 def claude_dependencies(packages, name):

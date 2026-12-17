@@ -35,6 +35,8 @@ BUNDLE = "kpbot-database-storage"
 INTERNAL = {"ceph-optimization", "database-workload-analysis"}
 MOVED_TO_AGENT_MEMORY = {"graph-server-flamegraph", "graph-store-readpath-patch", "bolt-decode-offload",
                          "temporal-hydration-offload"}
+REDIS_REQUIRES = {"rpc-request-batching", "cross-thread-completion-handoff", "arm-spe-analysis",
+                  "go-cacheline-optimization", "kptools-proc-collector", "kptools-network-collector"}
 
 
 def catalog(name):
@@ -95,9 +97,25 @@ class Packaging(unittest.TestCase):
 
     def test_only_hard_requires_create_plugin_dependencies(self):
         deps = {p: self.packages[p].get("dependencies", []) for p in EXPECTED.values()}
-        # kv-service-* and redis-optimize consume collectors and implementations owned by the core packages
-        self.assertEqual(deps.pop("kpbot-db-redis"), ["app-tuner", "code-optimizer"])
+        # kv-service-* and redis-optimize require six skills, which ship in two small
+        # shared plugins instead of the two core packages
+        self.assertEqual(deps.pop("kpbot-db-redis"), ["kpbot-tools-async", "kpbot-tools-profiling"])
         self.assertTrue(all(not d for d in deps.values()), deps)
+
+    def test_redis_pulls_exactly_the_six_required_skills(self):
+        rows = catalog_select.load("claude", plugins=["kpbot-db-redis"])
+        extra = sorted(r[0] for r in rows if r[3] != "kpbot-db-redis")
+        self.assertEqual(extra, sorted(REDIS_REQUIRES))
+        required = {r for s in catalog("skills")["skills"] if s.get("subdomain") == "redis"
+                    for r in s.get("requires") or []}
+        self.assertEqual(required, REDIS_REQUIRES)
+
+    def test_core_packages_keep_the_skills_moved_to_shared_plugins(self):
+        # app-tuner / code-optimizer users must still receive the six skills
+        reachable = set()
+        for core in ("app-tuner", "code-optimizer"):
+            reachable |= {r[0] for r in catalog_select.load("claude", plugins=[core])}
+        self.assertTrue(REDIS_REQUIRES <= reachable, REDIS_REQUIRES - reachable)
 
     def test_marketplace_publishes_every_plugin_with_its_dependencies(self):
         for plugin in list(EXPECTED.values()) + [BUNDLE]:
@@ -115,7 +133,7 @@ class Packaging(unittest.TestCase):
         self.assertEqual(len(mysql), 10)
         self.assertTrue(all(s.startswith("mysql-") for s in mysql), mysql)
         redis = {row[3] for row in catalog_select.load("claude", plugins=["kpbot-db-redis"])}
-        self.assertEqual(redis, {"kpbot-db-redis", "app-tuner", "code-optimizer"})
+        self.assertEqual(redis, {"kpbot-db-redis", "kpbot-tools-async", "kpbot-tools-profiling"})
         bundle = {row[3] for row in catalog_select.load("opencode", plugins=[BUNDLE])}
         self.assertTrue(set(EXPECTED.values()) <= bundle)
 

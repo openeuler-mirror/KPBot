@@ -846,7 +846,7 @@
     {
       "id": "arm-spe-analysis",
       "source": "Plugins/tools/arm-spe-analysis/",
-      "package": "code-optimizer",
+      "package": "kpbot-tools-profiling",
       "platforms": [
         "claude",
         "opencode",
@@ -2046,7 +2046,7 @@
     {
       "id": "cross-thread-completion-handoff",
       "source": "Plugins/tools/cross-thread-completion-handoff/",
-      "package": "code-optimizer",
+      "package": "kpbot-tools-async",
       "platforms": [
         "claude",
         "opencode",
@@ -3988,7 +3988,7 @@
     {
       "id": "go-cacheline-optimization",
       "source": "Plugins/domains/microservice/go-cacheline-optimization/",
-      "package": "app-tuner",
+      "package": "kpbot-tools-profiling",
       "platforms": [
         "claude",
         "opencode",
@@ -6304,7 +6304,7 @@
     {
       "id": "kptools-network-collector",
       "source": "Plugins/tools/kptools-network-collector/",
-      "package": "app-tuner",
+      "package": "kpbot-tools-profiling",
       "platforms": [
         "claude",
         "opencode",
@@ -6467,7 +6467,7 @@
     {
       "id": "kptools-proc-collector",
       "source": "Plugins/tools/kptools-proc-collector/",
-      "package": "app-tuner",
+      "package": "kpbot-tools-profiling",
       "platforms": [
         "claude",
         "opencode",
@@ -9947,7 +9947,7 @@
     {
       "id": "rpc-request-batching",
       "source": "Plugins/tools/rpc-request-batching/",
-      "package": "code-optimizer",
+      "package": "kpbot-tools-async",
       "platforms": [
         "claude",
         "opencode",

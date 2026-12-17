@@ -134,7 +134,7 @@ resources:                                   # 随包分发的资源
 
 两个生成字段支撑按插件安装（[仓库结构 §1.2](repo-structure.md)）：
 
-- `dependencies`：该包依赖的其他包，由跨包的 `requires` 推导，只在非空时出现；
+- `dependencies`：该包依赖的其他包，由跨包的 `requires` 推导，并合并该包 `plugin.json` 里声明的 `dependencies`（仅用于技能迁入共享小插件后，原大包保持原有成员），只在非空时出现；
 - `kind: "bundle"`：整域 bundle（来自 `domain.yaml` 的 `bundle`），不含技能，`dependencies` 是该领域的全部子领域插件，`platforms` 是它们的并集。
 
 ```json
@@ -142,7 +142,7 @@ resources:                                   # 随包分发的资源
   "source": "Plugins/domains/database-storage/redis/",
   "platforms": ["claude", "opencode", "codex", "dsh", "trae", "workbuddy"],
   "skills": {"include": ["package:kpbot-db-redis"], "exclude": {}},
-  "dependencies": ["app-tuner", "code-optimizer"]
+  "dependencies": ["kpbot-tools-async", "kpbot-tools-profiling"]
 },
 "kpbot-database-storage": {
   "kind": "bundle",

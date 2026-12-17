@@ -1,0 +1,29 @@
+{
+  "name": "kpbot-tools-profiling",
+  "version": "1.0.0",
+  "description": "性能证据采集工具 — ARM SPE 采集与解析、perf c2c cacheline 争用采集与解析、进程/绑核与网络队列/IRQ/NUMA 只读采集（KPBot 共享工具插件，被 app-tuner、code-optimizer 与 kpbot-db-redis 依赖）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/packages/kpbot-tools-profiling",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "profiling",
+    "spe",
+    "c2c",
+    "cacheline",
+    "collector",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

@@ -22,7 +22,7 @@
 | `kpbot-db-pggraph` | database-storage / pggraph | pgGraph（PostgreSQL 的 Rust/pgrx 图扩展）的架构、构建部署、热点分析、性能优化与验证 | — |
 | `kpbot-db-nebula` | database-storage / nebula | NebulaGraph 3.8 的架构、构建部署、热点分析、性能优化与验证 | — |
 | `kpbot-db-rocksdb` | database-storage / rocksdb | RocksDB 嵌入式 KV 引擎的基线部署与测试、瓶颈诊断，以及 CRC 与内存分配热点优化 | — |
-| `kpbot-db-redis` | database-storage / redis | Redis 与 Kvrocks 派生 KV 服务（Redis 协议族）的部署、架构、热点分析、性能优化、YCSB 验证与接口微基准 | `app-tuner`, `code-optimizer` |
+| `kpbot-db-redis` | database-storage / redis | Redis 与 Kvrocks 派生 KV 服务（Redis 协议族）的部署、架构、热点分析、性能优化、YCSB 验证与接口微基准 | `kpbot-tools-async`, `kpbot-tools-profiling` |
 | `kpbot-storage-ceph` | database-storage / ceph | Ceph 块/文件/对象存储的源码编译、安装、部署、扩容与参数调优 | — |
 | `kpbot-storage-parallel-fs` | database-storage / parallel-fs | DeepSeek 3FS 与 Lustre 并行文件系统的部署、参数调优与热点代码优化 | — |
 | `kpbot-db-olap` | database-storage / olap | ClickHouse 与 Apache Doris 的部署、环境检查与有界只读基准 | — |

@@ -205,6 +205,9 @@ def build():
             "platforms": platforms,
             "skills": {"include": ["package:" + pkg_name], "exclude": excludes},
         }
+        declared = declared_dependencies(plugin_root)
+        if declared:
+            packages[pkg_name]["dependencies"] = declared
     for name in LAYOUT_ROOTS:
         for skill_dir in walk_skills(PLUGINS / name):
             skills.append(entry_for(skill_dir, None, None))
@@ -225,6 +228,21 @@ def build():
     }
 
 
+def declared_dependencies(plugin_root):
+    """Plugin names listed in plugin.json `dependencies` (the Claude Code field).
+
+    Only needed where skill-level `requires` cannot express the link: a package
+    whose former members moved to a smaller shared plugin (kpbot-tools-*)
+    declares that plugin so its users keep receiving those skills. Only bare
+    plugin names are accepted; versions and other marketplaces are not used here.
+    """
+    path = plugin_root / ".claude-plugin" / "plugin.json"
+    deps = json.loads(path.read_text(encoding="utf-8")).get("dependencies") or []
+    if not isinstance(deps, list) or not all(isinstance(d, str) and SKILL_ID.match(d) for d in deps):
+        raise SystemExit(f"{path}: dependencies must be a list of plugin names")
+    return sorted(set(deps))
+
+
 def add_plugin_dependencies(skills, packages):
     """Derive plugin-level dependencies from skill-level `requires`.
 
@@ -233,7 +251,8 @@ def add_plugin_dependencies(skills, packages):
     the skill manifests; installers resolve it transitively (catalog_select
     --plugins) and build_claude_plugins.py copies it into marketplace.json.
     `suggests` is deliberately ignored: a soft reference is a runtime hint, not
-    an install-time dependency.
+    an install-time dependency. Dependencies a package declares in its
+    plugin.json (declared_dependencies) are kept and merged.
     """
     owner = {s["id"]: s.get("package") for s in skills}
     deps = {}
@@ -243,8 +262,9 @@ def add_plugin_dependencies(skills, packages):
             if target and target != s.get("package"):
                 deps.setdefault(s.get("package"), set()).add(target)
     for name, pkg in packages.items():
-        if deps.get(name):
-            pkg["dependencies"] = sorted(deps[name])
+        merged = set(pkg.get("dependencies") or []) | deps.get(name, set())
+        if merged:
+            pkg["dependencies"] = sorted(merged)
 
 
 def domain_registries():

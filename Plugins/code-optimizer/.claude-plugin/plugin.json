@@ -103,6 +103,7 @@
     "wire-format",
     "changelog"
   ],
+  "dependencies": ["kpbot-tools-async", "kpbot-tools-profiling"],
   "platforms": [
     "claude",
     "opencode",

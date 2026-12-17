@@ -142,6 +142,13 @@ class DerivedDependencies(unittest.TestCase):
         self.assertEqual(packages["tools"], {})
         self.assertEqual(packages["core"], {})
 
+    def test_declared_plugin_dependencies_are_merged(self):
+        skills = [{"id": "a-1", "package": "db-a", "requires": ["tool-y"]},
+                  {"id": "tool-y", "package": "tools", "requires": []}]
+        packages = {"db-a": {"dependencies": ["shared"]}, "tools": {}, "shared": {}}
+        build_catalog.add_plugin_dependencies(skills, packages)
+        self.assertEqual(packages["db-a"], {"dependencies": ["shared", "tools"]})
+
     def test_list_fields_accept_all_manifest_spellings(self):
         self.assertEqual(build_catalog.as_list(["a", None, "b"]), ["a", "b"])
         self.assertEqual(build_catalog.as_list("a, b,"), ["a", "b"])

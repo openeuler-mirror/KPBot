@@ -37,6 +37,7 @@
     "pmu",
     "collection-quality"
   ],
+  "dependencies": ["kpbot-tools-profiling"],
   "platforms": [
     "claude",
     "opencode",

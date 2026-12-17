@@ -15,7 +15,10 @@
           "package:app-tuner"
         ],
         "exclude": {}
-      }
+      },
+      "dependencies": [
+        "kpbot-tools-profiling"
+      ]
     },
     "code-optimizer": {
       "source": "Plugins/code-optimizer/",
@@ -69,7 +72,11 @@
             "multimedia-code-optimizer"
           ]
         }
-      }
+      },
+      "dependencies": [
+        "kpbot-tools-async",
+        "kpbot-tools-profiling"
+      ]
     },
     "common": {
       "source": "Plugins/common/",
@@ -242,8 +249,8 @@
         "exclude": {}
       },
       "dependencies": [
-        "app-tuner",
-        "code-optimizer"
+        "kpbot-tools-async",
+        "kpbot-tools-profiling"
       ]
     },
     "kpbot-db-rocksdb": {
@@ -323,6 +330,40 @@
       "skills": {
         "include": [
           "package:kpbot-storage-parallel-fs"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-tools-async": {
+      "source": "Plugins/packages/kpbot-tools-async/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-async"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-tools-profiling": {
+      "source": "Plugins/packages/kpbot-tools-profiling/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-tools-profiling"
         ],
         "exclude": {}
       }

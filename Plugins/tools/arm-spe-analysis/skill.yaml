@@ -4,7 +4,7 @@ visibility: public
 domain: tools
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
+package: kpbot-tools-profiling
 resources:
   - SKILL.md
   - references

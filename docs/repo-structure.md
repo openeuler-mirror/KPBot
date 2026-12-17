@@ -40,6 +40,7 @@ KPBot/
 │  │  │  └─ <skill-id>/    # 未拆分领域：一个技能一个目录；与领域强绑定的工具也放在这里
 │  │  └─ ...
 │  ├─ tools/               # 跨领域通用工具（不绑定任何领域对象，平铺，不建子目录）
+│  ├─ packages/            # 只有发布元数据的共享小插件（plugin.json），成员由 skill.yaml 的 package 归入（§1.2）
 │  ├─ shared/              # 跨领域公共资源
 │  │  ├─ core/             # 被多个技能引用的公共脚本（如 print_logo.sh）
 │  │  ├─ methods/          # 通用方法（如 USE 分析、A/B 协议）
@@ -87,7 +88,7 @@ Plugins/domains/<domain>/
 1. **注册、目录、字段三者一致**：`skill.yaml` 的 `subdomain` 必须在 `domain.yaml` 中登记，且等于技能所在的子领域目录名；已拆分领域的每个技能都必须声明 `subdomain`；领域根目录只放 `domain.yaml`、`DOMAIN.md` 和已登记的子领域目录；子领域目录内不放共享的 `references/`、`scripts/`、`subskills/`、`agents/`。
 2. **发布归属**：子领域技能的 `package` 等于该子领域的插件名；例外是 `visibility: internal` 且有 `parent` 的内部子技能，它们的目录仍归子领域负责人，但**随父技能所在的包发布**（例如 `ceph-optimization` 随 `kpbot-app-tuner` 所在的 `app-tuner` 发布），保证派发它的工作流总能找到它。
 3. **依赖显式化**：子领域技能在运行时文档（`SKILL.md`、`references/`、`agents/`）里按名提到的、属于其他插件的技能，必须写进 `requires`（硬依赖，安装时一并装上）或 `suggests`（软依赖，只在运行时提示）。默认用 `suggests`；只有"不装就无法完成本技能流程"的才用 `requires`。
-4. **插件依赖由生成器推导**：`tools/build_catalog.py` 把跨包的 `requires` 汇总成 `catalog/packages.json` 中各包的 `dependencies`，不手写；依赖图必须无环。`domain.yaml` 的 `bundle` 生成一个不含技能、依赖本域全部子领域插件的包，用于整域安装。
+4. **插件依赖由生成器推导**：`tools/build_catalog.py` 把跨包的 `requires` 汇总成 `catalog/packages.json` 中各包的 `dependencies`，不手写；依赖图必须无环。`domain.yaml` 的 `bundle` 生成一个不含技能、依赖本域全部子领域插件的包，用于整域安装。依赖按插件整包安装（Claude Code 只支持插件级依赖），所以被硬依赖的技能应放在小的共享插件里，而不是大包里：这类只有发布元数据、不含技能目录的插件根放在 `Plugins/packages/<插件>/.claude-plugin/plugin.json`（如 `kpbot-tools-profiling`、`kpbot-tools-async`），成员仍留在原目录、用 `skill.yaml` 的 `package` 归入。技能从大包迁入共享插件时，原大包在自己的 `plugin.json` 里用 Claude Code 的 `dependencies` 字段声明该共享插件，保证原有用户不丢技能；生成器把这类声明与推导出的依赖合并。
 5. **安装**：不带参数时安装器仍安装全部插件（行为不变）。`install.sh … --plugins <插件>[,<插件>…]`（Claude Code、OpenCode、Codex）只安装所列插件及其依赖闭包，`--list-plugins` 列出可用插件；Claude Code marketplace 中各插件的 `dependencies` 由 `tools/build_claude_plugins.py` 生成，`/plugin install` 时自动安装依赖。DSH 与 `install.ps1` 暂不支持按插件选择。
 6. **运行时兜底**：`Plugins/workflows/kpbot-app-tuner/references/domain-plugins.md` 列出全部子领域插件（`tools/build_domain_docs.py` 生成）。工作流确定目标系统后，若对应插件未安装，应提示用户安装，而不是静默跳过。
 7. **规模**：按 token 而不是按技能个数衡量，单个插件的 description 总量建议不超过约 4k tokens；只要有独立的用户群和负责人，技能少的子领域也可以单独成插件。
