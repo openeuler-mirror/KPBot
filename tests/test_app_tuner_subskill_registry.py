@@ -12,11 +12,13 @@ SKILL_DIR = ROOT / "Plugins/workflows/kpbot-app-tuner"
 # - database-workload-analysis is nested under application-config-optimization
 # - vllm-ascend-profiling is nested under accelerator-optimization
 # - ceph-optimization hands OS-layer findings to os-optimization
+# - uadk-accelerator-optimization is routed conditionally on crypto/compression hotspots
 NON_COVERAGE_SUBSKILLS = {
     "io-optimization",
     "database-workload-analysis",
     "vllm-ascend-profiling",
     "ceph-optimization",
+    "uadk-accelerator-optimization",
 }
 
 
