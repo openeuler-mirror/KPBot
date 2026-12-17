@@ -27,7 +27,7 @@ RocksDB 嵌入式 KV 引擎的基线部署与测试、瓶颈诊断，以及 CRC 
 - 需要基线构建、部署产物或 `deploy.env` → `rocksdb-deploy-baseline`
 - 需要执行 100W 基线测试、报告或数据备份 → `rocksdb-test-baseline`
 - 需要完整基线流程或只部署/只测试调度 → `rocksdb-workflow-baseline`
-- 问题落在系统栈（磁盘 IO 调度、挂载参数、页缓存、NVMe 队列）→ `os-system-tuning` 对应技能；落在业务代码的存储访问模式 → `code-optimizer`
+- 问题落在系统栈（磁盘 IO 调度、挂载参数、页缓存、NVMe 队列）→ [os-system-tuning 域](../../os-system-tuning/DOMAIN.md) 对应技能；落在业务代码的存储访问模式 → `code-optimizer`
 - 以 RocksDB 为存储层的 Redis 协议服务（Kvrocks 派生）→ 子领域 [`redis`](../redis/DOMAIN.md)；MariaDB 的 MyRocks 引擎问题从 [`mariadb`](../mariadb/DOMAIN.md) 路由过来
 
 ## 验收口径

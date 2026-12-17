@@ -31,7 +31,7 @@ Ceph 块/文件/对象存储的源码编译、安装、部署、扩容与参数�
 - ceph-ansible 自动化部署 → `ceph-ansible-deployment`
 - RBD 块存储部署 → `ceph-block-storage-deployment`；RGW 对象存储部署 → `ceph-object-storage-deployment`；CephFS 文件存储部署 → `ceph-file-storage-deployment`
 - 块 / 文件 / 对象存储扩容 → `ceph-block-expansion` / `ceph-file-expansion` / `ceph-object-expansion`
-- 问题落在系统栈（磁盘 IO 调度、挂载参数、页缓存、NVMe 队列、网络存储）→ `os-system-tuning` 对应技能
+- 问题落在系统栈（磁盘 IO 调度、挂载参数、页缓存、NVMe 队列、网络存储）→ [os-system-tuning 域](../../os-system-tuning/DOMAIN.md) 对应技能
 
 ## 验收口径
 

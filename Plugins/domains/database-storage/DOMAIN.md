@@ -48,7 +48,7 @@ MySQL / MariaDB / OceanBase / PostgreSQL 系 / NebulaGraph、RocksDB、Redis 协
 ## 与其他领域的边界
 
 - 图数据库客户端与服务端读路径的四个分层杠杆 `graph-server-flamegraph`、`graph-store-readpath-patch`、`bolt-decode-offload`、`temporal-hydration-offload` 是 `agent-memory-optimize` 链路（L2/L3/L5）的组成部分，已迁到 [agent-memory 域](../agent-memory/DOMAIN.md)。
-- 系统存储栈（块层调度、文件系统挂载、NVMe 多队列与 IRQ 亲和、页缓存回写、io_uring/libaio）归 `os-system-tuning` 与 `code-optimizer` 的对应技能；业务代码的存储访问模式归 `code-optimizer`。
+- 系统存储栈（块层调度、文件系统挂载、NVMe 多队列与 IRQ 亲和、页缓存回写、io_uring/libaio）归 [os-system-tuning 域](../os-system-tuning/DOMAIN.md) 与 `code-optimizer` 的对应技能；业务代码的存储访问模式归 `code-optimizer`。
 
 ## 附：code-optimizer 侧原 storage/ 分组文档（占位，写于本域尚无成员时）
 
