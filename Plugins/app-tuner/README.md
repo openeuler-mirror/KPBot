@@ -8,7 +8,7 @@
 
 app-tuner 围绕 1 个主编排 skill（`kpbot-app-tuner`）组织，外加分域独立 skill 和工具辅助 skill，形成完整的应用性能调优体系：
 
-- **主编排**: `skills/kpbot-app-tuner/` — 环境采集 → 瓶颈识别 → 动态路由 → 迭代验证 → 报告输出
+- **主编排**: `Plugins/workflows/kpbot-app-tuner/` — 环境采集 → 瓶颈识别 → 动态路由 → 迭代验证 → 报告输出
 - **分析型子 skill**（subskills）: BIOS/OS/网络/CPU 亲和性/编译/性能库/应用配置/加速卡/硬件升级/瓶颈预筛/数据库专项等，路由表见主 skill 的 `SKILL.md`
 - **AgentENV 专项技能包**: `Plugins/domains/agentic-infra/kptools-agentenv-tuning/` — 独立入口及按需安装的专项 skill
 - **验证类 skill**: `Plugins/domains/ai-runtime/model-precision-analysis/` — 模型优化后的精度回归验证
@@ -55,23 +55,21 @@ claude plugins install --plugin-dir /path/to/KPBot/Plugins/app-tuner
 
 | 类别 | 查阅位置 | 说明 |
 |------|----------|------|
-| 分析型子 skill（subskills） | [`skills/kpbot-app-tuner/SKILL.md`](skills/kpbot-app-tuner/SKILL.md) 路由表 | 主编排器的瓶颈路由目标，含职责边界 |
-| 分域独立 skill | `skills/` 下各域目录的 `DOMAIN.md` | microservice/nginx、ascend_kunpeng、bigdata、storage 等域的成员表 |
-| 工具辅助类 skill | `ls skills/kptools-*` | 采集器/分析器/部署器，只读或主动探测 |
-| 独立调优 skill | `skills/` 目录 | 场景优化、环境部署、时序剖析等独立入口 |
+| 主编排与子技能路由 | [`Plugins/workflows/kpbot-app-tuner/SKILL.md`](../workflows/kpbot-app-tuner/SKILL.md) 路由表 | 主编排器的瓶颈路由目标，含职责边界 |
+| 分域独立 skill | `Plugins/domains/<domain>/DOMAIN.md` | `ai-runtime`、`database-storage`、`bigdata-stream`、`profiling-observability`、`agentic-infra`、`os-system-tuning`、`microservice` 等域的成员表 |
+| 跨领域通用工具 skill | `Plugins/tools/` | 采集器、分析器与实验纪律工具 |
+| 全部归属 `app-tuner` 的技能清单 | [`catalog/skills.json`](../../catalog/skills.json) | 唯一事实源，按 `package: "app-tuner"` 过滤 |
 
 ## 目录结构
 
+`app-tuner` 发布包对应的主源技能已按 [仓库结构与技能规范](../../docs/repo-structure.md) 迁入顶层目录，由 `catalog/skills.json` 与 `catalog/packages.json` 统一登记：
+
 ```
-skills/
-├── kpbot-app-tuner/          # 主编排 skill（候选子 skill 自 PR14 起为同级目录，由 skill.yaml parent 关联）
-├── kptools-*                 # 工具辅助类 skill（采集、分析、部署）
-├── microservice/             # 微服务域（nginx 调优链等）
-├── ascend_kunpeng/           # 昇腾+鲲鹏域
-├── bigdata/                  # 大数据域
-├── storage/                  # 存储域
-├── agentic-infra/            # Agent 基础设施域
-└── ...                       # 独立调优/验证/环境部署 skill
+Plugins/
+├── workflows/kpbot-app-tuner/   # 主编排 skill（内部子技能已拉平为同级技能，由 skill.yaml parent 关联）
+├── domains/<domain>/            # 按 15 个领域归类的技能，每域带 DOMAIN.md
+├── tools/                       # 跨领域通用工具（kptools-* 等）
+└── app-tuner/                   # 发布包元数据（.claude-plugin/plugin.json）、文档、示例与测试
 ```
 
 ## 卸载

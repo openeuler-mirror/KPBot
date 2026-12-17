@@ -51,7 +51,7 @@ EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*
 # installed tree where every skill is a sibling (docs/repo-structure.md §2.3,
 # resource references). SKILL.md itself is excluded: that form is a cross-skill
 # link and must use skill://<id>.
-SIBLING_RESOURCE = re.compile("(?<![A-Za-z0-9_./-])\.\.\/([A-Za-z0-9][A-Za-z0-9-]*)\/(?!SKILL[.]md(?![A-Za-z0-9]))[A-Za-z0-9]")
+SIBLING_RESOURCE = re.compile(r"(?<![A-Za-z0-9_./-])\.\.\/([A-Za-z0-9][A-Za-z0-9-]*)\/(?!SKILL[.]md(?![A-Za-z0-9]))[A-Za-z0-9]")
 # ../<dir>/<skill>/SKILL.md: an editor target for a skill outside <package>/skills/
 PACKAGE_RELATIVE_TARGET = re.compile("(?<![A-Za-z0-9_./-])(?:[.][.]/)+(?:[A-Za-z0-9][A-Za-z0-9-]*/)+[A-Za-z0-9][A-Za-z0-9-]*/SKILL[.]md")
 ANCHORED_REF = re.compile("skill://([A-Za-z0-9_.-]+)#([^ )]+)")

@@ -47,11 +47,9 @@ metadata:
 `nebula-test-verification`；改代码/调参 → `nebula-performance-optimization`；
 OS/BIOS/网卡/绑核等系统层 → `kpbot-app-tuner` 的对应 subskill。
 
-> 交接说明：上述三个姊妹 skill 与本 skill 同属 nebula-optimize 领域分组，由同一系列
-> PR 交付（源码位于 `Plugins/app-tuner/skills/nebula-optimize/`，`install.sh` 会把五个
-> 成员平铺安装到 `<tool>/skills/<name>/`，安装后入口即可用——该安装行为随系列第 5 个
-> PR 的 `nebula-optimize/DOMAIN.md` 合入后生效；在此之前 install.sh 对缺 DOMAIN.md 的
-> 领域分组按设计整组跳过，入口暂不可用属预期窗口期）。若当前环境找不到对应
+> 交接说明：上述三个姊妹 skill 与本 skill 均已归入 `Plugins/domains/database-storage/`
+> （领域文档见 `Plugins/domains/database-storage/DOMAIN.md`，由 `catalog/skills.json` 统一登记，
+> `install.sh` 会把全部成员平铺安装到 `<tool>/skills/<name>/`）。若当前环境找不到对应
 > 入口（未安装/未合入），不要凭空继续部署、压测或改码：把本 skill 已产出的证据包
 > （perf.data/folded、pidstat/mpstat、/stats 采样、窗口与结论）连同待办（部署需求、
 > 压测计划、候选改动清单）交回维护者，由其安装对应 skill 或人工继续。

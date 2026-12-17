@@ -40,11 +40,9 @@ aarch64/鲲鹏环境；LDBC SF1 构建数百秒、CSR 约 830MB（具体以 `rep
 **不适用**：线程/缓存/WAL/连接池调优 → `pggraph-performance-optimization`；
 压测口径与正确性 → `pggraph-test-verification`；perf/火焰图 → `pggraph-hotspot-analysis`。
 
-> 交接说明：上述姊妹 skill 与本 skill 同属 pggraph-optimize 领域分组，由同一系列 PR 交付
-> （源码位于 `Plugins/app-tuner/skills/pggraph-optimize/`，`install.sh` 会把五个成员平铺
-> 安装到 `<tool>/skills/<name>/`，安装后入口即可用——该安装行为随系列第 1 个 PR 交付的
-> `pggraph-optimize/DOMAIN.md`（install.sh 依赖它识别分组）合入后生效；此前 install.sh
-> 对缺 DOMAIN.md 的领域分组按设计整组跳过，已合入成员暂不安装，属预期窗口期）。若当前环境找不到对应入口
+> 交接说明：上述姊妹 skill 与本 skill 均已归入 `Plugins/domains/database-storage/`
+> （领域文档见 `Plugins/domains/database-storage/DOMAIN.md`，由 `catalog/skills.json` 统一登记，
+> `install.sh` 会把五个成员平铺安装到 `<tool>/skills/<name>/`）。若当前环境找不到对应入口
 > （未安装/未合入），把部署状态、日志与错误信息连同待办交回维护者，由其安装对应
 > skill 或人工继续，不要凭空调参/改码。
 

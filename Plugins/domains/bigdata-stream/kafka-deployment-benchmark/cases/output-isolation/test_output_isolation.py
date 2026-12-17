@@ -14,7 +14,7 @@ SKILL = Path(__file__).resolve().parents[2]
 class OutputIsolationTests(unittest.TestCase):
     def test_generated_files_are_ignored_in_both_layouts(self):
         for layout in (
-            "Plugins/app-tuner/skills/bigdata/example",
+            "Plugins/domains/bigdata-stream/example",
             ".claude/skills/example",
         ):
             with (

@@ -266,7 +266,7 @@ Skills 按功能定位分为五大类，每类技能有明确的职责边界和�
 | `kptools-env-check` | 环境检查（CPU 设备、BIOS/OS 配置、UB 配置） |
 | `kptools-frequency-collector` | 采集 core/uncore 主频 |
 
-> 查看完整技能列表：`ls skills/`
+> 查看完整技能列表：见 [`catalog/skills.json`](../catalog/skills.json)（主源位于 `Plugins/domains/`、`Plugins/workflows/`、`Plugins/tools/` 及 `Plugins/public/`）
 
 ---
 
@@ -434,9 +434,9 @@ skills:
 
 | 层级 | 目录 | 用途 | 内容示例 |
 | --- | --- | --- | --- |
-| 领域根目录 | `skills/` | KPBot Skills 鲲鹏领域软件开发/优化/问题定位等 skills | — |
-| 领域分组 | `skills/<域>/` | 按领域归并 skill 的源码分组，安装时展开为平铺目录；一个分组对应一个 review 归属 | `skills/<域>/` |
-| 领域分组说明 | `skills/<域>/DOMAIN.md` | 该域的范围、成员登记表、域内路由、reviewer；缺失则整组不参与安装 | `skills/<域>/DOMAIN.md` |
+| 领域目录 | `Plugins/domains/<域>/` | 按 15 个领域归并 skill 的主源目录，安装时展开为平铺目录；一个领域对应 review 归属 | `Plugins/domains/ai-runtime/` |
+| 领域说明 | `Plugins/domains/<域>/DOMAIN.md` | 该域的范围、成员登记表、域内路由、reviewer；生成器据此递归发现成员 | `Plugins/domains/ai-runtime/DOMAIN.md` |
+| 工作流 / 通用工具 | `Plugins/workflows/`、`Plugins/tools/` | 优化流水线及其阶段技能 / 跨领域通用工具 | `Plugins/workflows/kpbot-code-optimizer/` |
 | Skill 内 | `references/` | 按需加载的知识文档 | API 指南、最佳实践、约束说明 |
 | Skill 内 | `assets/` | 输出时使用的静态资源 | 模板文件、图标 |
 | Skill 内 | `scripts/` | 可执行脚本 | 数据生成、验证脚本 |
@@ -444,7 +444,7 @@ skills:
 
 ### 领域分组
 
-- 判定规则：含 `SKILL.md` 的目录是 skill；含 `DOMAIN.md` 的目录是领域分组（可再嵌一层子域）；两者都没有的目录不参与安装，`install.sh` 会对「有子 skill 却缺 `DOMAIN.md`」的目录告警。
+- 判定规则：含 `SKILL.md` 的目录是 skill；含 `DOMAIN.md` 的目录是领域分组（见 [仓库结构与技能规范](repo-structure.md)）；`tools/build_catalog.py` 生成的 `catalog/skills.json` 与 `catalog/packages.json` 是安装器的唯一事实源。
 - 安装布局恒为 `<tool>/skills/<skill-name>/`：Claude Code 与 OpenCode 只发现一层，分组只存在于源码树，不改变工具侧可见性。
-- 新增 skill 登记在所属域的 `DOMAIN.md`，不要改 `skills/kpbot-code-optimizer/SKILL.md` 的全局路由表或插件 `README.md` 的总表——共享行会让并行 PR 必然冲突。
-- 评审归属按路径判定：改动落在 `skills/<域>/**` 内，由该域 reviewer 评审；跨域改动（路由入口、`install.sh`、`README.md`）另行指定。
+- 新增 skill 登记在所属域的 `Plugins/domains/<域>/DOMAIN.md`，不要改 `Plugins/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表或插件 `README.md` 的总表——共享行会让并行 PR 必然冲突。
+- 评审归属按路径判定：改动落在 `Plugins/domains/<域>/**` 内，由该域 reviewer 评审；跨域改动（路由入口、`install.sh`、`README.md`）另行指定。
