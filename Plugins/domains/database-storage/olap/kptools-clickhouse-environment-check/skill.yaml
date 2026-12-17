@@ -1,0 +1,14 @@
+id: kptools-clickhouse-environment-check
+type: tool
+visibility: public
+domain: database-storage
+subdomain: olap
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-olap
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

@@ -1,0 +1,29 @@
+{
+  "name": "kpbot-tools-async",
+  "version": "1.0.0",
+  "description": "异步派发与批处理实现模式 — RPC 请求批处理与批大小调参、跨线程完成队列交接（eventfd 契约、MPSC 取舍）（KPBot 共享工具插件，被 code-optimizer 与 kpbot-db-redis 依赖）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/packages/kpbot-tools-async",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "async",
+    "rpc",
+    "batching",
+    "eventfd",
+    "completion-queue",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

@@ -1,0 +1,13 @@
+id: mysql-architecture
+type: knowledge
+visibility: public
+domain: database-storage
+subdomain: mysql
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-mysql
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

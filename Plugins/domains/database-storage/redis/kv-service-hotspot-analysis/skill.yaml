@@ -1,0 +1,14 @@
+id: kv-service-hotspot-analysis
+type: method
+visibility: public
+domain: database-storage
+subdomain: redis
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-redis
+requires: [arm-spe-analysis, go-cacheline-optimization]
+suggests: [opt-bottleneck-mining, topdown-quality-diagnosis]
+resources:
+  - SKILL.md
+  - references
+  - evals

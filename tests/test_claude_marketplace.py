@@ -29,12 +29,14 @@ class ClaudeMarketplaceTests(unittest.TestCase):
             src_root = (REPO / source).resolve()
             self.assertTrue(src_root.is_dir(), f"{name}: source dir missing: {source}")
 
-            if name in ("code-optimizer", "app-tuner"):
+            if name in ("code-optimizer", "app-tuner") or plugin.get("strict") is False:
+                # packages whose skills live outside their package root (the two core
+                # packages and the split-domain plugins) list their skills explicitly
                 self.assertEqual(source, "./")
                 self.assertFalse(plugin.get("strict", True))
                 expected_skills = [
                     "./" + s.relative_to(REPO).as_posix()
-                    for _sid, s, _root in by_pkg[name]
+                    for _sid, s, _root in by_pkg.get(name, [])
                 ]
                 self.assertEqual(plugin.get("skills"), expected_skills)
                 for rel in plugin["skills"]:
@@ -83,6 +85,33 @@ class ClaudeMarketplaceTests(unittest.TestCase):
                         self.assertTrue((pkg_dir / rel).is_file(), f"missing bundled agent: {rel}")
             # Shared script referenced by kpbot-code-optimizer is copied into its bundle copy.
             self.assertTrue((out / "code-optimizer/skills/kpbot-code-optimizer/scripts/print_logo.sh").is_file())
+
+    def test_dependencies_reach_marketplace_and_plugin_dir_bundles(self):
+        packages = catalog_select.read_catalog(REPO)[1]
+        data = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+        names = {p["name"] for p in data["plugins"]}
+        for plugin in data["plugins"]:
+            for dep in plugin.get("dependencies", []):
+                # bare names resolve in this marketplace, so every dependency must be listed here
+                self.assertIn(dep, names, plugin["name"])
+            self.assertEqual(plugin.get("dependencies", []), bcp.claude_dependencies(packages, plugin["name"]),
+                             plugin["name"])
+        bundles = [n for n, p in packages.items() if p.get("kind") == "bundle"]
+        with_deps = [n for n, p in packages.items() if p.get("dependencies") and p.get("kind") != "bundle"]
+        targets = bundles[:1] + with_deps[:1]
+        if not targets:
+            self.skipTest("no plugin declares dependencies")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "claude"
+            bcp.build_bundles(out, REPO, packages=targets)
+            for name in targets:
+                manifest = json.loads((out / name / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+                self.assertEqual(manifest["dependencies"], bcp.claude_dependencies(packages, name), name)
+            for name in bundles[:1]:
+                self.assertFalse((out / name / "skills").exists(), name)
+                manifest = json.loads((out / name / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+                self.assertTrue(manifest.get("version"), name)
+                self.assertTrue((manifest.get("author") or {}).get("name"), name)
 
 
 if __name__ == "__main__":

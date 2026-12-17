@@ -1,0 +1,13 @@
+id: oceanbase-architecture
+type: knowledge
+visibility: public
+domain: database-storage
+subdomain: oceanbase
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-oceanbase
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

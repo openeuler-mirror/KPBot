@@ -1,0 +1,16 @@
+id: redis-optimize
+type: tool
+visibility: public
+domain: database-storage
+subdomain: redis
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-redis
+requires: [kptools-network-collector, kptools-proc-collector]
+suggests: [kpbot-app-tuner]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

@@ -1,0 +1,11 @@
+id: rocksdb-workflow-baseline
+type: workflow
+visibility: public
+domain: database-storage
+subdomain: rocksdb
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-rocksdb
+resources:
+  - SKILL.md
+  - scripts

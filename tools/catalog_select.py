@@ -9,13 +9,24 @@ diverge again.
 
     python3 tools/catalog_select.py <tool>            # one "<id>\t<source>\t<package_dir>\t<package>\t<plugin_root>" per line
     python3 tools/catalog_select.py <tool> --check    # exit 0 if the catalog is usable, 3 otherwise
+    python3 tools/catalog_select.py <tool> --plugins kpbot-db-mysql[,<plugin>...]
+                                                      # only these plugins and their dependency closure
+    python3 tools/catalog_select.py <tool> --list-plugins
+                                                      # "<plugin>\t<kind>\t<skills>\t<dependencies>" per line
 
 Rules, in order:
   1. the skill's package must declare <tool> in packages.json platforms;
   2. the skill id must not be in that package's <tool>.exclude list;
   3. the skill's own platforms (from skill.yaml, else the package's) must contain <tool>.
+Without --plugins every package is selected, which is the historical "install
+everything" behaviour. With --plugins the named plugins are expanded with the
+"dependencies" lists of catalog/packages.json (generated from skill.yaml
+`requires` and from bundle definitions in Plugins/domains/<domain>/domain.yaml,
+see docs/repo-structure.md section 1.2) and only skills of that closure pass;
+the three rules still apply to every skill of the closure.
 Exit code 3 (with --check) means "catalog missing, unreadable or stale"; the
 installers stop with that error, they have no directory walk to fall back to.
+Exit code 2 means the command line named an unknown plugin.
 """
 
 import json
@@ -26,19 +37,68 @@ REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "catalog"
 
 
-def load(tool, repo=REPO):
-    """Return the list of (id, source_dir, package_dir, package_name, plugin_root) for tool."""
+class UnknownPluginError(ValueError):
+    """A --plugins name that catalog/packages.json does not define."""
+
+
+def read_catalog(repo=REPO):
     skills_path = repo / "catalog" / "skills.json"
     packages_path = repo / "catalog" / "packages.json"
     if not skills_path.is_file() or not packages_path.is_file():
         raise FileNotFoundError("catalog/*.json not found")
     skills = json.loads(skills_path.read_text(encoding="utf-8"))["skills"]
     packages = json.loads(packages_path.read_text(encoding="utf-8"))["packages"]
+    return skills, packages
+
+
+def resolve_plugins(packages, names):
+    """Return the set of package names reachable from names through "dependencies".
+
+    A bundle (kind: bundle) is a package without skills whose dependencies are
+    its member plugins; it is resolved like any other package. Unknown names
+    raise UnknownPluginError so a typo cannot silently install nothing.
+    """
+    wanted = [n.strip() for n in names if n and n.strip()]
+    if not wanted:
+        raise UnknownPluginError("no plugin named")
+    closure = set()
+    stack = list(wanted)
+    while stack:
+        name = stack.pop()
+        if name in closure:
+            continue
+        pkg = packages.get(name)
+        if pkg is None:
+            raise UnknownPluginError(
+                "unknown plugin " + repr(name) + "; known plugins: " + ", ".join(sorted(packages)))
+        closure.add(name)
+        stack.extend(pkg.get("dependencies") or [])
+    return closure
+
+
+def split_plugin_args(values):
+    """--plugins accepts comma-separated lists and may be repeated."""
+    names = []
+    for value in values or []:
+        names.extend(part for part in value.split(",") if part.strip())
+    return names
+
+
+def load(tool, repo=REPO, plugins=None):
+    """Return the list of (id, source_dir, package_dir, package_name, plugin_root) for tool.
+
+    plugins=None selects every package; otherwise only the dependency closure
+    of the named plugins (see resolve_plugins).
+    """
+    skills, packages = read_catalog(repo)
+    allowed = None if plugins is None else resolve_plugins(packages, plugins)
     selected = []
     for skill in skills:
         pkg_name = skill.get("package")
         pkg = packages.get(pkg_name)
         if pkg is None:
+            continue
+        if allowed is not None and pkg_name not in allowed:
             continue
         if tool not in pkg.get("platforms", []):
             continue
@@ -60,7 +120,9 @@ def load(tool, repo=REPO):
         # duplicate them (the parent's agents/ once per child) for no benefit.
         # The group is recognised by its DOMAIN.md rather than by the position of
         # "skills" in the path, so a domains/<domain>/<skill> source (the new
-        # layout) and a <plugin>/skills/<group>/<skill> source behave alike.
+        # layout) and a <plugin>/skills/<group>/<skill> source behave alike. A
+        # subdomain directory (domains/<domain>/<subdomain>/) is such a group too;
+        # validate_catalog R9 keeps resource directories out of it.
         package_dir = source.parent if (source.parent / "DOMAIN.md").is_file() else source
         selected.append((skill["id"], source, package_dir, pkg_name, repo / pkg["source"]))
     # stable order: by id, and duplicates must not exist (validator R1)
@@ -68,26 +130,79 @@ def load(tool, repo=REPO):
     return selected
 
 
+def list_plugins(tool, repo=REPO):
+    """Return [(name, kind, skill_count_for_tool, dependencies)] for the plugins usable on tool."""
+    skills, packages = read_catalog(repo)
+    counts = {}
+    for sid, _source, _pkg_dir, pkg_name, _root in load(tool, repo):
+        counts[pkg_name] = counts.get(pkg_name, 0) + 1
+    rows = []
+    for name, pkg in sorted(packages.items()):
+        if tool not in pkg.get("platforms", []):
+            continue
+        kind = pkg.get("kind", "plugin")
+        if kind != "bundle" and not counts.get(name):
+            continue
+        rows.append((name, kind, counts.get(name, 0), list(pkg.get("dependencies") or [])))
+    return rows
+
+
+def _write(text, stream=None):
+    # UTF-8 regardless of the locale: install.sh consumes the rows as paths.
+    (stream or sys.stdout).buffer.write(text.encode("utf-8"))
+
+
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
+    argv = sys.argv[1:] if argv is None else list(argv)
     if not argv:
         print(__doc__, file=sys.stderr)
         return 2
     tool = argv[0]
-    if "--check" in argv:
-        try:
-            rows = load(tool)
-        except (OSError, ValueError, KeyError):
-            return 3
-        return 0 if rows else 3
+    rest = argv[1:]
+    check = False
+    listing = False
+    plugin_values = []
+    i = 0
+    while i < len(rest):
+        arg = rest[i]
+        if arg == "--check":
+            check = True
+        elif arg == "--list-plugins":
+            listing = True
+        elif arg == "--plugins":
+            if i + 1 >= len(rest):
+                _write("--plugins needs a value\n", sys.stderr)
+                return 2
+            plugin_values.append(rest[i + 1])
+            i += 1
+        elif arg.startswith("--plugins="):
+            plugin_values.append(arg.split("=", 1)[1])
+        else:
+            _write("unknown argument: " + arg + "\n", sys.stderr)
+            return 2
+        i += 1
+    plugins = split_plugin_args(plugin_values) if plugin_values else None
+    if plugin_values and not plugins:
+        _write("--plugins needs at least one plugin name\n", sys.stderr)
+        return 2
     try:
-        rows = load(tool)
+        if listing:
+            for name, kind, count, deps in list_plugins(tool):
+                _write(f"{name}\t{kind}\t{count}\t{','.join(deps)}\n")
+            return 0
+        rows = load(tool, plugins=plugins)
+    except UnknownPluginError as error:
+        _write("catalog_select: " + str(error) + "\n", sys.stderr)
+        return 2
     except (OSError, ValueError, KeyError) as error:
-        # UTF-8 regardless of the locale: install.sh consumes the rows as paths.
-        sys.stderr.buffer.write(("catalog unusable: " + str(error) + "\n").encode("utf-8"))
+        if check:
+            return 3
+        _write("catalog unusable: " + str(error) + "\n", sys.stderr)
         return 3
+    if check:
+        return 0 if rows else 3
     for sid, source, package_dir, pkg, plugin in rows:
-        sys.stdout.buffer.write((f"{sid}\t{source.as_posix()}\t{package_dir.as_posix()}\t{pkg}\t{plugin.as_posix()}\n").encode("utf-8"))
+        _write(f"{sid}\t{source.as_posix()}\t{package_dir.as_posix()}\t{pkg}\t{plugin.as_posix()}\n")
     return 0
 
 

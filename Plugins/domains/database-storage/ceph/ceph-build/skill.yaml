@@ -1,0 +1,13 @@
+id: ceph-build
+type: method
+visibility: public
+domain: database-storage
+subdomain: ceph
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-storage-ceph
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

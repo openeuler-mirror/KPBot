@@ -1,0 +1,13 @@
+id: kv-service-build-deployment
+type: method
+visibility: public
+domain: database-storage
+subdomain: redis
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-redis
+suggests: [rocksdb-deploy-baseline]
+resources:
+  - SKILL.md
+  - references
+  - evals

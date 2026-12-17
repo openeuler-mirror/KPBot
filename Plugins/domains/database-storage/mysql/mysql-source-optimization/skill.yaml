@@ -1,0 +1,14 @@
+id: mysql-source-optimization
+type: tool
+visibility: public
+domain: database-storage
+subdomain: mysql
+layer: optimize
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-mysql
+suggests: [kpbot-code-optimizer]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

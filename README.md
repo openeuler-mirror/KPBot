@@ -29,7 +29,7 @@
 | [向量数据库与向量检索](Plugins/domains/vectordb-ann/vector-search-optimize/SKILL.md) | **code-optimizer**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
 | [Agent 记忆系统 / 图数据库后端 @ 鲲鹏 / x86_64](Plugins/domains/agent-memory/agent-memory-optimize/SKILL.md) | **code-optimizer**：以 LLM 缓存回放冻结确定性负载，把 ingest/search 耗时拆成客户端、驱动、服务端三段，再按 top-down 与缓存缺失率建模，分层实施载荷瘦身、解码下沉、读路径多副本扩展与服务端解码快路径；要求缓存 0 未命中 + 图规模校验和 + 结果等价，负结果入台账。 |
 | [哈希表与特征 / KV 查表 @ 鲲鹏](Plugins/domains/simd-codegen/hashmap-optimization/SKILL.md) | **code-optimizer**：从查询链路与负载特征出发，区分计算、带宽和延迟瓶颈，通过数据布局与查询实现等改动优化查表热点。 |
-| [MySQL / InnoDB OLTP @ 鲲鹏](Plugins/domains/database-storage/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
+| [MySQL / InnoDB OLTP @ 鲲鹏](Plugins/domains/database-storage/mysql/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
 | [Spark / Flink 大数据处理 @ ARM](Plugins/domains/os-system-tuning/application-config-optimization/references/bigdata-playbook.md) | **app-tuner**：根据物理机或容器的 CPU、内存配额，调整 executor、TaskManager、并行度、内存与框架参数，并结合性能库选型优化运行环境。 |
 | [DPDK 应用 @ 鲲鹏 / ARM](Plugins/domains/os-system-tuning/kptools-dpdk-tuning/SKILL.md) | **app-tuner**：DPDK 应用性能调优双模式 — 现象驱动的分层诊断（PPS/时延/丢包/启动内存排查树）与硬件+场景驱动的分层配置建议（BIOS/内核/EAL/mbuf 内存池/PMD 网卡/功耗低时延）；不修改业务源码，改码需求移交 code-optimizer。 |
 | [DPDK 数据面转发代码 @ 鲲鹏 / ARM](Plugins/domains/microservice/dpdk-optimization/SKILL.md) | **code-optimizer**：DPDK 业务热路径代码五阶段优化 — 线速预算与基线冻结、worker 核 PMU 瓶颈建模（compute/访存延迟/带宽/同步四类）、分层代码杠杆（双循环预取、per-lcore 布局、查表解析、无锁统计、mbuf 复用）与交错 A/B 验证；配置层联动 app-tuner。 |
@@ -114,6 +114,10 @@ install.sh [level] [tool] [install_path]
 | `level` | `project` / `global` | `project` | 安装级别：项目级或全局级 |
 | `tool` | `claude` / `opencode` / `codex` / `dsh` | `claude` | 目标 AI 编码工具（Codex 使用 Bash/Python 入口） |
 | `install_path` | 任意路径 | 当前目录（项目级） | 项目根目录，或全局 DSH 安装目录 |
+| `--plugins <a,b,...>` | 插件名（见 `--list-plugins`） | 全部插件 | 只安装所列插件及其依赖（Claude Code / OpenCode / Codex）；列表即完整安装集合，未列出的插件会被卸载 |
+| `--list-plugins` | — | — | 列出目标工具可用的插件、技能数与依赖后退出 |
+
+重领域按子领域拆成了可单独安装的插件（目前是 `database-storage`：`kpbot-db-mysql`、`kpbot-db-rocksdb`、`kpbot-storage-ceph` 等 11 个，另有整域 bundle `kpbot-database-storage`），只装需要的子领域可以减少每次加载的技能 description。规则见 [仓库结构 §1.2](docs/repo-structure.md)。
 
 ### 安装示例
 
@@ -130,6 +134,15 @@ bash /path/to/KPBot/install.sh global claude
 
 # 全局安装（OpenCode）
 bash /path/to/KPBot/install.sh global opencode
+
+# 只安装 MySQL 子领域插件（依赖会一并安装）
+bash /path/to/KPBot/install.sh project claude --plugins kpbot-db-mysql
+
+# 安装整个数据库与存储域
+bash /path/to/KPBot/install.sh project opencode --plugins kpbot-database-storage
+
+# 查看可用插件
+bash /path/to/KPBot/install.sh project claude --list-plugins
 ```
 
 ### Windows PowerShell 安装
@@ -376,6 +389,9 @@ claude plugins marketplace add https://atomgit.com/openEuler/KPBot.git
 
 # 安装单个插件
 claude plugins install code-optimizer --marketplace kpbot-marketplace
+
+# 安装单个子领域插件（marketplace 中声明的 dependencies 会自动安装）
+claude plugins install kpbot-db-mysql --marketplace kpbot-marketplace
 ```
 
 ---

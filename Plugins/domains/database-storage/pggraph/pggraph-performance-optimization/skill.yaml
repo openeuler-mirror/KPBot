@@ -1,0 +1,14 @@
+id: pggraph-performance-optimization
+type: tool
+visibility: public
+domain: database-storage
+subdomain: pggraph
+layer: both
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-pggraph
+suggests: [bios-optimization, cpu-affinity-optimization, kpbot-app-tuner, kpbot-code-optimizer, network-optimization, os-optimization]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

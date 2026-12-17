@@ -31,8 +31,15 @@ oceanbase-optimize skills uninstallable (!578). A member that should be
 installed therefore needs either a DOMAIN.md in its parent or its own entry at
 a skills/ or layout root.
 
-Per-skill governance fields (type, domain, layer, visibility, parent,
-requires, platforms, package) come from the skill's own skill.yaml when
+A domain split into subdomains (docs/repo-structure.md section 1.2) keeps its
+subdomain directories one level below the domain, each with a DOMAIN.md (so the
+walk descends into it) and a .claude-plugin/plugin.json (so it is a package of
+its own); Plugins/domains/<domain>/domain.yaml registers them and may define a
+skill-less bundle package that depends on all of them. Package "dependencies"
+are derived from skill.yaml `requires` across packages, never hand-written.
+
+Per-skill governance fields (type, domain, subdomain, layer, visibility, parent,
+requires, suggests, platforms, package) come from the skill's own skill.yaml when
 present; otherwise platform and package are derived from the plugin.json of
 the enclosing package and the rest are left null. That keeps the catalog
 useful before every skill has a skill.yaml, and the validator reports what is
@@ -198,19 +205,122 @@ def build():
             "platforms": platforms,
             "skills": {"include": ["package:" + pkg_name], "exclude": excludes},
         }
+        declared = declared_dependencies(plugin_root)
+        if declared:
+            packages[pkg_name]["dependencies"] = declared
     for name in LAYOUT_ROOTS:
         for skill_dir in walk_skills(PLUGINS / name):
             skills.append(entry_for(skill_dir, None, None))
     skills.sort(key=lambda e: e["id"])
     for e in skills:
         # keep key order stable
-        for k in ("type", "domain", "layer", "visibility", "parent"):
+        for k in ("type", "domain", "subdomain", "layer", "visibility", "parent"):
             if e[k] is None:
                 del e[k]
+        # suggests is new and optional: only skills that declare it carry the key
+        if not e.get("suggests"):
+            e.pop("suggests", None)
+    add_plugin_dependencies(skills, packages)
+    add_domain_bundles(packages)
     return {
         "skills": {"schema_version": 1, "generated_from": "Plugins/", "skills": skills},
         "packages": {"schema_version": 1, "packages": dict(sorted(packages.items()))},
     }
+
+
+def declared_dependencies(plugin_root):
+    """Plugin names listed in plugin.json `dependencies` (the Claude Code field).
+
+    Only needed where skill-level `requires` cannot express the link: a package
+    whose former members moved to a smaller shared plugin (kpbot-tools-*)
+    declares that plugin so its users keep receiving those skills. Only bare
+    plugin names are accepted; versions and other marketplaces are not used here.
+    """
+    path = plugin_root / ".claude-plugin" / "plugin.json"
+    deps = json.loads(path.read_text(encoding="utf-8")).get("dependencies") or []
+    if not isinstance(deps, list) or not all(isinstance(d, str) and SKILL_ID.match(d) for d in deps):
+        raise SystemExit(f"{path}: dependencies must be a list of plugin names")
+    return sorted(set(deps))
+
+
+def add_plugin_dependencies(skills, packages):
+    """Derive plugin-level dependencies from skill-level `requires`.
+
+    A plugin depends on every other plugin that owns a skill one of its skills
+    requires. The list is generated, never hand-written, so it cannot drift from
+    the skill manifests; installers resolve it transitively (catalog_select
+    --plugins) and build_claude_plugins.py copies it into marketplace.json.
+    `suggests` is deliberately ignored: a soft reference is a runtime hint, not
+    an install-time dependency. Dependencies a package declares in its
+    plugin.json (declared_dependencies) are kept and merged.
+    """
+    owner = {s["id"]: s.get("package") for s in skills}
+    deps = {}
+    for s in skills:
+        for req in s.get("requires") or []:
+            target = owner.get(req)
+            if target and target != s.get("package"):
+                deps.setdefault(s.get("package"), set()).add(target)
+    for name, pkg in packages.items():
+        merged = set(pkg.get("dependencies") or []) | deps.get(name, set())
+        if merged:
+            pkg["dependencies"] = sorted(merged)
+
+
+def domain_registries():
+    """Return [(domain_dir, data)] for every Plugins/domains/<domain>/domain.yaml.
+
+    domain.yaml registers the subdomains of a domain that is split into
+    plugin-sized subdomain directories (docs/repo-structure.md section 1.2).
+    """
+    found = []
+    root = PLUGINS / "domains"
+    paths = sorted(root.glob("*/domain.yaml")) if root.is_dir() else []
+    if not paths:
+        # keep the generator self-contained (no sibling import) for trees without split domains
+        return found
+    import platform_yaml  # stdlib-only YAML subset parser shared with the platform adapters
+
+    for path in paths:
+        data = platform_yaml.parse(path.read_text(encoding="utf-8")) or {}
+        found.append((path.parent, data))
+    return found
+
+
+def add_domain_bundles(packages):
+    """Register each domain bundle (domain.yaml `bundle`) as a skill-less package.
+
+    A bundle installs a whole split domain: its dependencies are the domain's
+    subdomain plugins, and its platforms are the union of theirs.
+    """
+    for domain_dir, data in domain_registries():
+        bundle = data.get("bundle") or {}
+        name = bundle.get("plugin")
+        if not name:
+            continue
+        members = sorted({(sub or {}).get("plugin") for sub in (data.get("subdomains") or {}).values()} - {None})
+        platforms = []
+        for member in members:
+            for pid in (packages.get(member) or {}).get("platforms", []):
+                if pid not in platforms:
+                    platforms.append(pid)
+        packages[name] = {
+            "kind": "bundle",
+            "source": domain_dir.relative_to(REPO).as_posix() + "/",
+            "description": bundle.get("description") or "",
+            "platforms": [p for p in PLATFORM_IDS if p in platforms],
+            "skills": {"include": [], "exclude": {}},
+            "dependencies": members,
+        }
+
+
+def as_list(value):
+    """skill.yaml list fields accept [a, b], a block list or a comma string."""
+    if isinstance(value, list):
+        return [v for v in value if v]
+    if isinstance(value, str):
+        return [s.strip() for s in value.split(",") if s.strip()]
+    return []
 
 
 def entry_for(skill_dir, default_package, default_platforms):
@@ -240,11 +350,13 @@ def entry_for(skill_dir, default_package, default_platforms):
         "platforms": skill_platforms,
                 "type": manifest.get("type"),
                 "domain": manifest.get("domain"),
+                "subdomain": manifest.get("subdomain"),
                 "layer": manifest.get("layer"),
                 "visibility": manifest.get("visibility"),
                 "parent": manifest.get("parent"),
                 "requires": manifest.get("requires") if isinstance(manifest.get("requires"), list) else (
                     [s.strip() for s in manifest["requires"].split(",")] if isinstance(manifest.get("requires"), str) else []),
+                "suggests": as_list(manifest.get("suggests")),
             }
     if fm_name is not None:
         entry["frontmatter_name"] = fm_name

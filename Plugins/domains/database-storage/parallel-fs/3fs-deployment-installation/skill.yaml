@@ -1,0 +1,12 @@
+id: 3fs-deployment-installation
+type: tool
+visibility: public
+domain: database-storage
+subdomain: parallel-fs
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-storage-parallel-fs
+resources:
+  - SKILL.md
+  - references
+  - scripts

@@ -1,0 +1,14 @@
+id: interface-microbench-suite
+type: tool
+visibility: public
+domain: database-storage
+subdomain: redis
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-db-redis
+suggests: [rocksdb-test-baseline]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

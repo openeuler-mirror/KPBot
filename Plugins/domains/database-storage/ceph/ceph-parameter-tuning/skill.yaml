@@ -1,0 +1,14 @@
+id: ceph-parameter-tuning
+type: method
+visibility: public
+domain: database-storage
+subdomain: ceph
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-storage-ceph
+suggests: [ceph-optimization, cpu-affinity-optimization, hardware-upgrade-analysis, network-optimization]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals
