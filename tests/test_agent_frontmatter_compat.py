@@ -11,6 +11,7 @@ own copy of the agent file, no longer exists: every overlay was removed and the
 sources are neutral.
 """
 
+import json
 import re
 import sys
 import unittest
@@ -23,15 +24,16 @@ def surface_agents():
     """(skill_md, agent_file) pairs on the installers' registration surface.
 
     install.sh / install.ps1 register ``<skill>/agents/*.md`` for every
-    installed skill, i.e. the immediate ``agents/`` directory of each
-    directory holding a SKILL.md. Nested fixtures (e.g.
+    cataloged skill, i.e. the immediate ``agents/`` directory of each
+    skill listed in ``catalog/skills.json``. Nested fixtures (e.g.
     ``cases/**/.opencode/agents/``) are skill-internal and out of scope.
     """
+    catalog = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))
     out = []
-    for skill_md in (REPO / "Plugins").rglob("SKILL.md"):
-        if "skills" not in skill_md.parts:
-            continue
-        agents_dir = skill_md.parent / "agents"
+    for entry in catalog["skills"]:
+        skill_dir = REPO / entry["source"]
+        skill_md = skill_dir / "SKILL.md"
+        agents_dir = skill_dir / "agents"
         if agents_dir.is_dir():
             for agent in agents_dir.glob("*.md"):
                 out.append((skill_md, agent))
