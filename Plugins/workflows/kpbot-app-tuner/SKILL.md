@@ -326,6 +326,8 @@ node scripts/dynamic_workflow_manager.js record-execution \
 | vLLM Ascend NPU profiling | `skill://vllm-ascend-profiling`，由 `gpu_npu_bottleneck` 路由直接派发，或由加速卡 skill 在 NPU+vLLM 委托场景按需引用（Stage-1 环境诊断/TTFT profiling 采集） |
 | 模型精度验证 | `skill://model-precision-analysis`，由应用配置 skill 在量化、精度策略、图或算子变更后按需引用；不进入候选列表、不修改环境，只输出精度回归结论 |
 
+已拆分为子领域插件的领域（如 `database-storage`），其专项技能只在用户安装了对应插件时才存在。确定目标系统后，若所需的专项技能不在当前可用技能中，读取 `references/domain-plugins.md`（由 `tools/build_domain_docs.py` 生成），在交互与报告中提示用户安装对应插件，不得静默跳过该方向。
+
 ## Framework Ownership Boundary
 
 主框架只维护跨 skill 的公共能力，不承接各专项 skill 的领域细节：
@@ -366,6 +368,7 @@ node scripts/dynamic_workflow_manager.js record-execution \
 - `references/candidate-skill-analysis.md` — 候选 skill 分析清单与输出校验
 - `references/subagent-orchestration.md` — subagent 任务包、JSON schema 和候选池合并
 - `references/platform-tuning-notes.md` — 平台调优笔记
+- `references/domain-plugins.md` — 子领域插件索引：目标系统的专项技能未安装时，据此提示用户安装哪个插件
 
 ### Phase 3 按需读取
 
