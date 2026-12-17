@@ -38,4 +38,4 @@
 - 这是单次技能轨迹缺口，不是稳定的性能结论。
 - 本技能只提供诊断和候选优化流程；是否提升性能必须用 Go benchmark 的配对 A/B、CV/MAD 和正确性门禁验证。
 - fixture/estimate 不能作为实测证据。
-- 候选技能未注册到路由或 marketplace。
+- 已迁入 `Plugins/domains/microservice/` 并随 `code-optimizer` 包登记至 `catalog/skills.json`。

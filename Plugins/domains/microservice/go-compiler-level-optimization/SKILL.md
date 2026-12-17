@@ -1,11 +1,11 @@
 ---
 name: go-compiler-level-optimization
-description: 诊断并优化 Go 编译器级热点（内联预算、逃逸、bounds check、PGO）；由 Skill-RSI 从 Kunpeng gjson 轨迹生成，候选技能，需人工评审后注册。
+description: 诊断并优化 Go 编译器级热点（内联预算、逃逸分析、bounds check 消除与 PGO），以编译器诊断输出和配对 benchmark 证据驱动可验证的源码级改动。
 ---
 
 # Go compiler-level optimization
 
-> 候选技能：由 Skill-RSI 生成，尚未注册到路由或 marketplace。
+> 来源说明：最初由 Skill-RSI 从 Kunpeng gjson 轨迹提炼，已迁入 `microservice` 领域并随 `code-optimizer` 包登记至 `catalog/skills.json`。
 
 ## 功能
 
@@ -36,7 +36,7 @@ description: 诊断并优化 Go 编译器级热点（内联预算、逃逸、bou
 ## 诊断顺序
 
 1. 用 `go test -bench ... -cpuprofile` 或现有 profile 确认热点函数。
-2. 用 `go build -gcflags=-m`（必要时 `-m -m`）检查 inline、escape、bounds check 决策。
+2. 用 `go build -gcflags=-m`（必要时 `-m -m`）检查 inline 与 escape 决策，用 `go build -gcflags='-d=ssa/check_bce/debug=1'`（必要时 `-d=ssa/prove/debug=1`）检查 bounds check 决策。
 3. 用 `benchstat` 对比修改前后的 `ns/op`、`B/op`、`allocs/op`，并检查 CV/MAD。
 4. 只做能被编译器输出或 benchmark 证实的改动；没有证据时返回 `skipped`。
 
@@ -44,7 +44,7 @@ description: 诊断并优化 Go 编译器级热点（内联预算、逃逸、bou
 
 - Inline：减小 wrapper、拆分过大函数、避免阻止内联的闭包/接口；必要时用 `//go:noinline` 做对照实验。
 - Escape：返回具体类型、避免不必要的指针/接口、复用 scratch buffer、预分配。
-- Bounds check：hoist 长度计算、使用切片范围、减少重复索引；用 `-gcflags=-m` 确认消除。
+- Bounds check：hoist 长度计算、使用切片范围、减少重复索引；用 `-gcflags='-d=ssa/check_bce/debug=1'` 确认消除。
 - PGO：在工具链支持时用 `-pgo` 做 A/B，确认收益超过噪声。
 - 不使用 C 编译器 `-O3`/`-march`、NEON intrinsic 或 objdump 作为 Go 主路径。
 
@@ -78,6 +78,5 @@ description: 诊断并优化 Go 编译器级热点（内联预算、逃逸、bou
 
 ## 限制
 
-- 候选技能不得写成已验收成功；没有 target/historical 证据时只能输出 estimate。
+- 没有 target/historical 实测证据时只能输出 estimate，不得写成已验证收益。
 - 不改变公开 API 语义，不默认开启 FastPath/FastString，不特判 benchmark 输入。
-- 注册到路由或 marketplace 之前必须人工评审。

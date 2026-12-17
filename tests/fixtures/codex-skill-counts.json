@@ -1,8 +1,8 @@
 {
-  "measured_source_commit": "Plugins tree b788f07a3bc0ccfa0f5fdda81af75b0e03c5527e",
-  "upstream_commit": "d3c041320076b367df8372c97edc8894b43c2f67",
-  "manifest_skills": 587,
-  "installed_skill_documents": 587,
-  "source_skill_documents_before_exclusions": 598,
-  "note": "Measured with a real project-level Codex installation on Linux for kptools-htop-all-cpu-meters on the d3c04132 baseline after !590 merged. The upstream d3c04132 baseline is 586/586/597; this candidate adds one flat skill with one SKILL.md, so all three counts increase by one. installed_skill_documents is counted by recursive rglob('SKILL.md'), and source_skill_documents_before_exclusions is counted before platform exclusions. The installed-copy tier-A contract also passed all 43 tests. Rerun test_codex_install.py after any skill-inventory change."
+  "measured_source_commit": "Plugins tree ad0e0e8396cc7d772bf7240f5971398e7f43c1ef",
+  "upstream_commit": "f09f5c388dc11dceeea355d7058d225157d8a8fd",
+  "manifest_skills": 588,
+  "installed_skill_documents": 588,
+  "source_skill_documents_before_exclusions": 599,
+  "note": "Measured with a real project-level Codex installation on Linux (openEuler 24.03 SP3 aarch64) after moving go-compiler-level-optimization from Plugins/skill-rsi/staging/ into Plugins/domains/microservice/ (code-optimizer package) on the f09f5c388dc11dceeea355d7058d225157d8a8fd baseline. Baseline was 587/587/598; promoting one flat skill with one SKILL.md increases all three counts by one. Rerun test_codex_install.py after any skill-inventory change."
 }

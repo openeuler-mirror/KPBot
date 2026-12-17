@@ -8,6 +8,7 @@ Kitex、Nginx、Go / Sonic 等服务进程性能（领域范围见 [仓库结构
 |---|---|---|
 | [`dpdk-optimization`](dpdk-optimization/SKILL.md) | DPDK 数据面业务代码性能优化标准流程 — 按"口径确认与线速预算 → 基线冻结 → 热点定位与 瓶颈建模 → 杠杆实施 → A/B 验证与记账"五阶段优化 DPDK 应用转发/收发包热路径代码， 基于 worker 核 PMU（top-down/SPE/cycles per packet）判定计算、访存延迟、带宽、同步与 系统开销四类瓶颈，查 DPDK 代码杠杆知识库（热路径纪律、批处理与双循环预取、per-lcore 化 与 cache line 对齐、查表结构与解析去重、协议分支热冷分离、NEON 向量化、无锁统计与 SP/SC 环、mbuf 复用与零拷贝）实施并交错 A/B 验证，无收益回滚记账 |
 | [`go-cacheline-optimization`](go-cacheline-optimization/SKILL.md) | 当 Go 服务出现 cache miss、跨核缓存行迁移或怀疑伪共享/真共享时使用 |
+| [`go-compiler-level-optimization`](go-compiler-level-optimization/SKILL.md) | 诊断并优化 Go 编译器级热点（内联预算、逃逸分析、bounds check 消除与 PGO），以编译器诊断输出和配对 benchmark 证据驱动可验证的源码级改动 |
 | [`go-gc-bottleneck-diagnosis`](go-gc-bottleneck-diagnosis/SKILL.md) | 用 gctrace + GOMEMLIMIT 诊断 Go GC 是不是瓶颈：注入 `GODEBUG=gctrace=1` 后核对堆 live 峰值、next-GC goal、 GOGC 是否被 gc_tuner 钉死、STW 停顿，判断 GOMEMLIMIT 是否真正触发 |
 | [`go-pprof-analysis`](go-pprof-analysis/SKILL.md) | Go 语言 pprof 性能分析 |
 | [`go-protobuf-fixed-slice-bulk-copy`](go-protobuf-fixed-slice-bulk-copy/SKILL.md) | 把 Go 代码（尤其 protobuf-go internal/impl 生成式 codec）中小端机器上 fixed32/fixed64 家族 repeated 字段的逐元素编解码循环（protowire.AppendFixed32/ConsumeFixed32 + math.Float32bits/frombits 逐个转换）替换为一次性内存视图批量拷贝（unsafe.SliceData/unsafe.Slice 重解释 + append/copy），实测序列化 ~12x、反序列化 1.3~3.4x |

@@ -2,7 +2,7 @@ id: batch-drive-optimize-pipeline
 type: tool
 visibility: public
 domain: workflows
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+platforms: [claude, workbuddy]
 package: code-optimizer
 resources:
   - SKILL.md

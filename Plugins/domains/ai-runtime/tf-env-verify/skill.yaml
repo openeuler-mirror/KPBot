@@ -2,7 +2,7 @@ id: tf-env-verify
 type: tool
 visibility: public
 domain: ai-runtime
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+platforms: [claude, opencode, trae, workbuddy]
 package: code-optimizer
 resources:
   - SKILL.md

@@ -2,7 +2,7 @@ id: kpbot-code-optimizer-workflow
 type: tool
 visibility: public
 domain: workflows
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+platforms: [claude, opencode, trae, workbuddy]
 package: code-optimizer
 resources:
   - SKILL.md
