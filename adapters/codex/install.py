@@ -205,7 +205,7 @@ def discover_skills(repository, plugins=None):
     # package metadata that filters it, so a link swapped in below Plugins/ cannot
     # redirect the copy.
     plugins_root = repository / "Plugins"
-    check_ancestors(plugins_root, plugins_root / "common" / "scripts")
+    check_ancestors(plugins_root, plugins_root / "shared" / "core")
     result = {}
     for _, source, package_dir, _, plugin_dir in rows:
         for directory in (plugin_dir / ".claude-plugin", plugin_dir / "skills", package_dir, source):
@@ -256,7 +256,7 @@ def prepare_skill(repository, destination, source, package, plugin):
             body = body.replace(old, new)
         document.write_text(text[:body_start] + COMPATIBILITY + body, encoding="utf-8")
     text = (destination / "SKILL.md").read_text(encoding="utf-8")
-    for shared in (repository / "Plugins/common/scripts").glob("*.sh"):
+    for shared in (repository / "Plugins/shared/core").glob("*.sh"):
         target = destination / "scripts" / shared.name
         if shared.name in text and not target.exists():
             check_directory(shared.parent)

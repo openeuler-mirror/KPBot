@@ -79,7 +79,7 @@
       ]
     },
     "common": {
-      "source": "Plugins/common/",
+      "source": "Plugins/packages/common/",
       "platforms": [
         "codex"
       ],

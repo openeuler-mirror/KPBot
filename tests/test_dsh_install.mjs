@@ -627,7 +627,7 @@ for (const reason of ['missing-plugins', 'unsupported-platform', 'all-excluded']
   }
 }
 
-for (const location of ['skill', 'skills-parent', 'overlay', 'common/scripts', 'unsupported/resources', 'new-resource']) {
+for (const location of ['skill', 'skills-parent', 'overlay', 'shared/core', 'unsupported/resources', 'new-resource']) {
   test(`DSH refuses destinations overlapping ${location} resources before any copy`, async context => {
     const { root } = await fixture(context);
     const directory = await plugin(root);
@@ -652,8 +652,8 @@ for (const location of ['skill', 'skills-parent', 'overlay', 'common/scripts', '
 test('global DSH home inside common scripts is rejected before any copy', async context => {
   const { root } = await fixture(context);
   await skill(await plugin(root));
-  const installPath = path.join(root, 'Plugins/common/scripts/new-dsh-home');
-  await put(path.join(root, 'Plugins/common/scripts/preserve.sh'), 'Shared source');
+  const installPath = path.join(root, 'Plugins/shared/core/new-dsh-home');
+  await put(path.join(root, 'Plugins/shared/core/preserve.sh'), 'Shared source');
   const before = await snapshot(root);
   const injected = context.mock.method(fs, 'cp', async () => { throw new Error('Unexpected recursive copy'); });
   try {

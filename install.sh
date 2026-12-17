@@ -235,7 +235,7 @@ TOOL="claude"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_ROOT="$SCRIPT_DIR"
 VERSION=$("${PYTHON_BIN}" -c 'import json,sys; sys.stdout.buffer.write(str(json.load(open(sys.argv[1], encoding="utf-8"))["version"]).encode("utf-8"))' "$(python_path "$PLUGIN_ROOT/package.json")" 2>/dev/null || echo "unknown")
-# Plugins root (used for shared scripts under Plugins/common/scripts/)
+# Plugins root (used for shared scripts under Plugins/shared/core/)
 PLUGINS_DIR="$PLUGIN_ROOT/Plugins"
 
 # --- No arguments: show error + usage ---
@@ -532,7 +532,7 @@ done
 for skill_dir in "$CONFIG_ROOT/skills"/*/; do
     [ -d "$skill_dir" ] || continue
     [ -f "$skill_dir/SKILL.md" ] || continue
-        for shared_script in "$PLUGINS_DIR/common/scripts/"*.sh; do
+        for shared_script in "$PLUGINS_DIR/shared/core/"*.sh; do
         [ -f "$shared_script" ] || continue
         script_name=$(basename "$shared_script")
         if grep -q "$script_name" "$skill_dir/SKILL.md" 2>/dev/null; then

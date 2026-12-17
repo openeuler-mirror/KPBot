@@ -261,7 +261,7 @@ try {
                 throw "OpenCode platform rendering failed (exit $LASTEXITCODE). An agent definition that still carries a scalar tools key can stop OpenCode from starting, so the install stops here."
             }
         }
-        $commonRoot = Join-Path $pluginsRoot 'common/scripts'
+        $commonRoot = Join-Path $pluginsRoot 'shared/core'
         $commonScripts = @(Get-ChildItem -LiteralPath $commonRoot -Filter '*.sh' -File -ErrorAction SilentlyContinue)
         $agents = [ordered]@{}
         foreach ($skill in $prepared) {
