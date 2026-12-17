@@ -231,12 +231,33 @@ class CodexInstallTests(unittest.TestCase):
                 try:
                     with directory_link(outside, source):
                         with self.assertRaisesRegex(ValueError, "links|regular files"):
-                            self.install()
+                            codex.install(self.repository, self.root, "project")
                 finally:
                     outside.rename(source)
                 current = {path.relative_to(self.root): path.read_bytes()
                            for path in self.root.rglob("*") if path.is_file()}
                 self.assertEqual(current, original)
+
+    def test_linked_domain_root_ancestor_cannot_replace_an_existing_installation(self):
+        domain_skill = self.repository / "Plugins/domains/demo/domain-example"
+        write(self.repository / "Plugins/domains/demo/DOMAIN.md", "# Demo domain\n")
+        write(domain_skill / "SKILL.md", "---\nname: domain-example\ndescription: Domain skill\n---\nBody\n")
+        write(domain_skill / "skill.yaml", "id: domain-example\npackage: optimizer\nplatforms: [codex]\ndomain: demo\n")
+        self.assertEqual(self.install(), 2)
+        original = {path.relative_to(self.root): path.read_bytes()
+                    for path in self.root.rglob("*") if path.is_file()}
+        domains_dir = self.repository / "Plugins/domains"
+        outside = self.directory / "outside-domains"
+        domains_dir.rename(outside)
+        try:
+            with directory_link(outside, domains_dir):
+                with self.assertRaisesRegex(ValueError, "links|regular files"):
+                    codex.install(self.repository, self.root, "project")
+        finally:
+            outside.rename(domains_dir)
+        current = {path.relative_to(self.root): path.read_bytes()
+                   for path in self.root.rglob("*") if path.is_file()}
+        self.assertEqual(current, original)
 
     def test_linked_group_container_cannot_supply_external_skills(self):
         # Discovery reads catalog/*.json, which the generator produces without
@@ -954,9 +975,11 @@ class CodexInstallTests(unittest.TestCase):
         for name in ("drive-claude-optimize-pipeline", "multimedia-code-optimizer", "kunpeng-knowledge"):
             self.assertFalse(self.installed(name).exists(), name)
         self.assertTrue((self.installed("kpbot-code-optimizer") / "scripts/print_logo.sh").is_file())
-        nested = self.installed("kptools-agentenv-tuning") / "skills/agentenv-cluster-tlbi/SKILL.md"
-        self.assertTrue(nested.is_file())
-        self.assertFalse(self.installed("agentenv-cluster-tlbi").exists())
+        # AgentENV subskills were flattened to top-level skills and moved to
+        # Plugins/domains/agentic-infra/, while nested helper resources survive install.
+        self.assertTrue((self.installed("agentenv-cluster-tlbi") / "SKILL.md").is_file())
+        self.assertFalse((self.installed("kptools-agentenv-tuning") / "skills/agentenv-cluster-tlbi").exists())
+        self.assertTrue((self.installed("kptools-agentenv-tuning") / "scripts/collect_environment.sh").is_file())
 
     @unittest.skipUnless(BASH.is_file(), "Bash is required for CLI integration")
     def test_cli_install_and_uninstall_project_and_global_with_spaces(self):
