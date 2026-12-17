@@ -1,6 +1,6 @@
 # 大数据与流处理域
 
-Spark / Flink、SQL 执行算子、搜推 DAG（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。本域目录由 `app-tuner` 与 `code-optimizer` 两个包中 `domain: bigdata-stream` 的技能迁入而成；原先的 `flink-velox-env/`、`flink-velox-install/`、`flink-native/`、`sra/` 分组各有领域文档，其正文作为子域说明按原文保留在文末；`bigdata/` 分组仍留有 `database-storage` 领域的成员，其文档保留在原处。技能一律按名引用，安装后与其他技能平铺同级。
+Spark / Flink、SQL 执行算子、搜推 DAG（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。本域目录由 `app-tuner` 与 `code-optimizer` 两个包中 `domain: bigdata-stream` 的技能迁入而成；原先的 `bigdata/`、`flink-velox-env/`、`flink-velox-install/`、`flink-native/`、`sra/` 分组各有领域文档，其正文作为子域说明保留在文末。技能一律按名引用，安装后与其他技能平铺同级。
 
 ## 成员
 
@@ -238,3 +238,33 @@ Flink SQL 流作业在 native 向量化执行栈（Flink planner 影子翻译 + 
 - owners: []（待指派，填写 GitCode 用户名）
 - 评审范围：`Plugins/domains/bigdata-stream/**`
 - 判定口径：路径即归属——改动落在本域目录内由本域 reviewer 评审；跨域改动（`install.sh`、`docs/STANDARDS.md`、`kpbot-code-optimizer` 路由入口）另行指定。
+
+## 子域：大数据框架调优（原 app-tuner 侧 bigdata/ 分组文档）
+
+大数据**框架层**的性能调优：Spark / Flink 在 ARM（鲲鹏）上的参数推荐、资源计算与基准执行协议；后续可扩展到 Hive / ClickHouse / Doris / Kafka 等组件。
+
+### 现状：框架调优知识与脚本位置
+
+除本域已独立的 `flink-velox-*` 与 `kafka-*` 技能外，Spark / Flink 通用框架调优方法与脚本位于同级技能 `application-config-optimization`（已迁入 `Plugins/domains/os-system-tuning/`）：
+
+| 位置 | 内容 |
+|---|---|
+| [`application-config-optimization/references/bigdata-playbook.md`](../os-system-tuning/application-config-optimization/references/bigdata-playbook.md) | Spark / Flink 参数推荐（ARM）、容器内存计算公式、Benchmark 执行流程与 Spark on YARN 资源自动计算 |
+| `../os-system-tuning/application-config-optimization/scripts/` | `apply_spark_config.sh`、`apply_flink_config.sh`、`run_tpcds_benchmark.sh`、`start_tm.sh`、`cleanup_benchmark_env.sh` |
+| [`application-config-optimization/SKILL.md`](../os-system-tuning/application-config-optimization/SKILL.md)「大数据框架专项承接」 | 承接路由：`workload_type` 命中 spark/flink 或检测到 `spark-defaults.conf` / `flink-conf.yaml` 时引用上述 playbook |
+
+### 准入判据与边界
+
+1. 结论落在**框架层**（Spark/Flink/计算引擎的配置、资源模型、shuffle/状态后端、并行度与内存配比），不是单机 OS 层也不是业务 SQL 改写；
+2. 带**可复现的 benchmark 口径**（数据集、查询集如 TPC-DS 的规模因子、并发、SLA 指标）；
+3. 有环境检测与候选命令输出的分离（推荐器模式：先出 JSON 候选动作，再由主框架安全门控执行）。
+4. 边界：算子/编译器层归对应 `code-optimizer` 技能；单机系统层与分布式存储客户端归 `os-system-tuning` / `database-storage`；容器与沙箱归 `agentic-infra`。
+
+### 规划中的候选成员
+
+- `bigdata-framework-tuning`（规划中，尚未提交）：待原作者确认后将 `bigdata-playbook.md` 与 5 个脚本抽成独立技能。
+
+### Review
+
+- owners: []（待指派，填写 GitCode 用户名）
+- 评审范围：`Plugins/domains/bigdata-stream/**`
