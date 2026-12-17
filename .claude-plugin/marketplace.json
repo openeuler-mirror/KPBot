@@ -203,6 +203,7 @@
         "./Plugins/domains/benchmark-methodology/gemm-abi-std-testing",
         "./Plugins/domains/simd-codegen/generic-timer-optimization",
         "./Plugins/tools/git-track-changes",
+        "./Plugins/domains/microservice/go-compiler-level-optimization",
         "./Plugins/domains/microservice/go-gc-bottleneck-diagnosis",
         "./Plugins/domains/microservice/go-pprof-analysis",
         "./Plugins/domains/microservice/go-protobuf-fixed-slice-bulk-copy",
