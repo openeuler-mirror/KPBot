@@ -1,0 +1,13 @@
+id: pgsql-architecture
+type: knowledge
+visibility: public
+domain: database-storage
+subdomain: postgresql
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-postgresql
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

@@ -92,7 +92,6 @@
       ],
       "strict": false,
       "skills": [
-        "./Plugins/domains/database-storage/3fs-hotspot-code-optimization",
         "./Plugins/workflows/adversarial-review",
         "./Plugins/domains/agent-memory/agent-memory-bench-gate",
         "./Plugins/domains/benchmark-methodology/agent-memory-bench-matrix",
@@ -132,7 +131,7 @@
         "./Plugins/tools/benchmark-visualization",
         "./Plugins/tools/binary-compile-forensics",
         "./Plugins/tools/blocking-to-async-dispatch",
-        "./Plugins/domains/database-storage/bolt-decode-offload",
+        "./Plugins/domains/agent-memory/bolt-decode-offload",
         "./Plugins/domains/simd-codegen/branch-elimination",
         "./Plugins/domains/simd-codegen/brgemm-optimization",
         "./Plugins/tools/codegen-hw-capability-guard",
@@ -207,14 +206,13 @@
         "./Plugins/domains/microservice/go-gc-bottleneck-diagnosis",
         "./Plugins/domains/microservice/go-pprof-analysis",
         "./Plugins/domains/microservice/go-protobuf-fixed-slice-bulk-copy",
-        "./Plugins/domains/database-storage/graph-server-flamegraph",
-        "./Plugins/domains/database-storage/graph-store-readpath-patch",
+        "./Plugins/domains/agent-memory/graph-server-flamegraph",
+        "./Plugins/domains/agent-memory/graph-store-readpath-patch",
         "./Plugins/domains/simd-codegen/hashmap-optimization",
         "./Plugins/tools/hot-library-version-gap",
         "./Plugins/tools/hot-path-overhead-elimination",
         "./Plugins/tools/incremental-e2e-validation",
         "./Plugins/workflows/interactive-optimizer",
-        "./Plugins/domains/database-storage/interface-microbench-suite",
         "./Plugins/domains/benchmark-methodology/kernel-business-performance-validation",
         "./Plugins/tools/kernel-paired-benchmark",
         "./Plugins/workflows/kpbot-code-optimizer",
@@ -313,7 +311,7 @@
         "./Plugins/domains/bigdata-stream/sql-shuffle-string-reconstruction",
         "./Plugins/domains/bigdata-stream/sra-dag-tuning",
         "./Plugins/domains/bigdata-stream/sra-scenario-analysis",
-        "./Plugins/domains/database-storage/temporal-hydration-offload",
+        "./Plugins/domains/agent-memory/temporal-hydration-offload",
         "./Plugins/domains/ai-runtime/tf-benchmark",
         "./Plugins/domains/ai-runtime/tf-env-verify",
         "./Plugins/domains/ai-runtime/tf-graph-optimize",
@@ -384,8 +382,6 @@
       ],
       "strict": false,
       "skills": [
-        "./Plugins/domains/database-storage/3fs-deployment-installation",
-        "./Plugins/domains/database-storage/3fs-parameter-tuning",
         "./Plugins/domains/ai-runtime/accelerator-optimization",
         "./Plugins/domains/ai-runtime/adapt-proxy-capture",
         "./Plugins/domains/agentic-infra/agent-benchmark",
@@ -422,18 +418,7 @@
         "./Plugins/domains/benchmark-methodology/benchmark-workload-variance",
         "./Plugins/domains/os-system-tuning/bios-optimization",
         "./Plugins/domains/ai-runtime/capture-prompts",
-        "./Plugins/domains/database-storage/ceph-ansible-deployment",
-        "./Plugins/domains/database-storage/ceph-block-expansion",
-        "./Plugins/domains/database-storage/ceph-block-storage-deployment",
-        "./Plugins/domains/database-storage/ceph-build",
-        "./Plugins/domains/database-storage/ceph-file-expansion",
-        "./Plugins/domains/database-storage/ceph-file-storage-deployment",
-        "./Plugins/domains/database-storage/ceph-install",
-        "./Plugins/domains/database-storage/ceph-object-expansion",
-        "./Plugins/domains/database-storage/ceph-object-storage-deployment",
-        "./Plugins/domains/database-storage/ceph-optimization",
-        "./Plugins/domains/database-storage/ceph-parameter-tuning",
-        "./Plugins/domains/database-storage/clickhouse-deployment-benchmark",
+        "./Plugins/domains/database-storage/ceph/ceph-optimization",
         "./Plugins/domains/ai-runtime/collect-environment",
         "./Plugins/domains/ai-runtime/compare-d-over-time",
         "./Plugins/domains/ai-runtime/compare-p-and-d",
@@ -457,8 +442,7 @@
         "./Plugins/domains/agentic-infra/cubesandbox-snapshot-bench",
         "./Plugins/domains/agentic-infra/cubesandbox-snapshot-create-bench",
         "./Plugins/domains/agentic-infra/cubesandbox-template-create-bench",
-        "./Plugins/domains/database-storage/database-workload-analysis",
-        "./Plugins/domains/database-storage/doris-deployment-benchmark",
+        "./Plugins/domains/database-storage/mysql/database-workload-analysis",
         "./Plugins/domains/bigdata-stream/flink-native-bench-protocol",
         "./Plugins/domains/bigdata-stream/flink-nexmark-bench",
         "./Plugins/domains/bigdata-stream/flink-velox-build-env-prepare",
@@ -546,13 +530,9 @@
         "./Plugins/domains/profiling-observability/kptools-ascend-smi",
         "./Plugins/tools/kptools-bios-collector",
         "./Plugins/domains/ai-runtime/kptools-cannlab-env",
-        "./Plugins/domains/database-storage/kptools-clickhouse-benchmark",
-        "./Plugins/domains/database-storage/kptools-clickhouse-environment-check",
         "./Plugins/domains/ai-runtime/kptools-cpuoffload-analyzer",
         "./Plugins/domains/ai-runtime/kptools-cpuoffload-collector",
         "./Plugins/tools/kptools-devkit",
-        "./Plugins/domains/database-storage/kptools-doris-benchmark",
-        "./Plugins/domains/database-storage/kptools-doris-environment-check",
         "./Plugins/domains/os-system-tuning/kptools-dpdk-tuning",
         "./Plugins/domains/ai-runtime/kptools-dplb-optimization",
         "./Plugins/domains/ai-runtime/kptools-dplb-optimization-install",
@@ -632,63 +612,20 @@
         "./Plugins/domains/benchmark-methodology/kptools-vllm-ttft-report",
         "./Plugins/domains/ai-runtime/kptools-vllm-ttft-workflow",
         "./Plugins/domains/benchmark-methodology/kunpeng-precision-optimization",
-        "./Plugins/domains/database-storage/kv-service-architecture",
-        "./Plugins/domains/database-storage/kv-service-build-deployment",
-        "./Plugins/domains/database-storage/kv-service-hotspot-analysis",
-        "./Plugins/domains/database-storage/kv-service-performance-optimization",
-        "./Plugins/domains/database-storage/kv-service-test-verification",
-        "./Plugins/domains/database-storage/lustre-deployment",
-        "./Plugins/domains/database-storage/mariadb-architecture",
-        "./Plugins/domains/database-storage/mariadb-build-deployment",
-        "./Plugins/domains/database-storage/mariadb-hotspot-analysis",
-        "./Plugins/domains/database-storage/mariadb-performance-optimization",
-        "./Plugins/domains/database-storage/mariadb-test-verification",
         "./Plugins/tools/microservice-ab-testing",
         "./Plugins/domains/ai-runtime/model-precision-analysis",
-        "./Plugins/domains/database-storage/mysql-app-config-optimization",
-        "./Plugins/domains/database-storage/mysql-architecture",
-        "./Plugins/domains/database-storage/mysql-build-deployment",
-        "./Plugins/domains/database-storage/mysql-container-deployment",
-        "./Plugins/domains/database-storage/mysql-hotspot-analysis",
-        "./Plugins/domains/database-storage/mysql-os-optimization",
-        "./Plugins/domains/database-storage/mysql-performance-optimization",
-        "./Plugins/domains/database-storage/mysql-source-optimization",
-        "./Plugins/domains/database-storage/mysql-test-verification",
-        "./Plugins/domains/database-storage/mysql-vm-deployment",
-        "./Plugins/domains/database-storage/nebula-architecture",
-        "./Plugins/domains/database-storage/nebula-build-deployment",
-        "./Plugins/domains/database-storage/nebula-hotspot-analysis",
-        "./Plugins/domains/database-storage/nebula-performance-optimization",
-        "./Plugins/domains/database-storage/nebula-test-verification",
         "./Plugins/domains/os-system-tuning/network-optimization",
         "./Plugins/domains/microservice/nginx-baseline-setup",
         "./Plugins/domains/microservice/nginx-bottleneck-analysis",
         "./Plugins/domains/microservice/nginx-conf-tuning",
         "./Plugins/domains/microservice/nginx-env-tuning",
         "./Plugins/domains/microservice/nginx-kunpeng-tuning",
-        "./Plugins/domains/database-storage/oceanbase-architecture",
-        "./Plugins/domains/database-storage/oceanbase-build-deployment",
-        "./Plugins/domains/database-storage/oceanbase-hotspot-analysis",
-        "./Plugins/domains/database-storage/oceanbase-performance-optimization",
-        "./Plugins/domains/database-storage/oceanbase-test-verification",
         "./Plugins/domains/vectordb-ann/openviking-deploy",
         "./Plugins/domains/os-system-tuning/os-optimization",
         "./Plugins/workflows/other-optimization",
         "./Plugins/workflows/performance-library-selection",
-        "./Plugins/domains/database-storage/pggraph-architecture",
-        "./Plugins/domains/database-storage/pggraph-build-deployment",
-        "./Plugins/domains/database-storage/pggraph-hotspot-analysis",
-        "./Plugins/domains/database-storage/pggraph-performance-optimization",
-        "./Plugins/domains/database-storage/pggraph-test-verification",
-        "./Plugins/domains/database-storage/pgsql-architecture",
-        "./Plugins/domains/database-storage/pgsql-build-deployment",
-        "./Plugins/domains/database-storage/pgsql-hotspot-analysis",
-        "./Plugins/domains/database-storage/pgsql-performance-optimization",
-        "./Plugins/domains/database-storage/pgsql-test-verification",
         "./Plugins/domains/vectordb-ann/pgvector-deploy",
         "./Plugins/domains/ai-runtime/prepare-fastokens-candidate",
-        "./Plugins/domains/database-storage/redis-deploy",
-        "./Plugins/domains/database-storage/redis-optimize",
         "./Plugins/tools/repo-analysis-arch",
         "./Plugins/tools/repo-analysis-class",
         "./Plugins/tools/repo-analysis-dataflow",
@@ -699,13 +636,6 @@
         "./Plugins/tools/repo-view-render",
         "./Plugins/tools/repo-view-skills",
         "./Plugins/tools/repo-view-verify",
-        "./Plugins/domains/database-storage/rocksdb-bottleneck-analysis",
-        "./Plugins/domains/database-storage/rocksdb-crc-optimization",
-        "./Plugins/domains/database-storage/rocksdb-deploy-baseline",
-        "./Plugins/domains/database-storage/rocksdb-perf-diagnostics",
-        "./Plugins/domains/database-storage/rocksdb-tcmalloc-optimization",
-        "./Plugins/domains/database-storage/rocksdb-test-baseline",
-        "./Plugins/domains/database-storage/rocksdb-workflow-baseline",
         "./Plugins/domains/agentic-infra/sandbox-bench-flame",
         "./Plugins/domains/agentic-infra/sandbox-bench-topdown",
         "./Plugins/domains/agentic-infra/sandbox-dirty-page-timeline-profile",
@@ -851,6 +781,449 @@
         "pull-request",
         "review",
         "automation"
+      ]
+    },
+    {
+      "name": "kpbot-database-storage",
+      "description": "数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-db-mariadb",
+        "kpbot-db-mysql",
+        "kpbot-db-nebula",
+        "kpbot-db-oceanbase",
+        "kpbot-db-olap",
+        "kpbot-db-pggraph",
+        "kpbot-db-postgresql",
+        "kpbot-db-redis",
+        "kpbot-db-rocksdb",
+        "kpbot-storage-ceph",
+        "kpbot-storage-parallel-fs"
+      ]
+    },
+    {
+      "name": "kpbot-db-mariadb",
+      "description": "MariaDB — MariaDB 10.11（兼容 10.3）的架构、构建部署、热点分析、性能优化与验证（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "mariadb",
+        "innodb",
+        "oltp",
+        "tpcc",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/mariadb/mariadb-architecture",
+        "./Plugins/domains/database-storage/mariadb/mariadb-build-deployment",
+        "./Plugins/domains/database-storage/mariadb/mariadb-hotspot-analysis",
+        "./Plugins/domains/database-storage/mariadb/mariadb-performance-optimization",
+        "./Plugins/domains/database-storage/mariadb/mariadb-test-verification"
+      ]
+    },
+    {
+      "name": "kpbot-db-mysql",
+      "description": "MySQL — MySQL 8.0（兼容 Percona Server）的架构、物理机/容器/虚机部署、热点分析、配置/OS/源码优化与验证（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "mysql",
+        "innodb",
+        "percona",
+        "oltp",
+        "sysbench",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/mysql/mysql-app-config-optimization",
+        "./Plugins/domains/database-storage/mysql/mysql-architecture",
+        "./Plugins/domains/database-storage/mysql/mysql-build-deployment",
+        "./Plugins/domains/database-storage/mysql/mysql-container-deployment",
+        "./Plugins/domains/database-storage/mysql/mysql-hotspot-analysis",
+        "./Plugins/domains/database-storage/mysql/mysql-os-optimization",
+        "./Plugins/domains/database-storage/mysql/mysql-performance-optimization",
+        "./Plugins/domains/database-storage/mysql/mysql-source-optimization",
+        "./Plugins/domains/database-storage/mysql/mysql-test-verification",
+        "./Plugins/domains/database-storage/mysql/mysql-vm-deployment"
+      ]
+    },
+    {
+      "name": "kpbot-db-nebula",
+      "description": "NebulaGraph — NebulaGraph 3.8 的架构、构建部署、热点分析、性能优化与验证（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "nebula",
+        "nebulagraph",
+        "graph-database",
+        "ldbc",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/nebula/nebula-architecture",
+        "./Plugins/domains/database-storage/nebula/nebula-build-deployment",
+        "./Plugins/domains/database-storage/nebula/nebula-hotspot-analysis",
+        "./Plugins/domains/database-storage/nebula/nebula-performance-optimization",
+        "./Plugins/domains/database-storage/nebula/nebula-test-verification"
+      ]
+    },
+    {
+      "name": "kpbot-db-oceanbase",
+      "description": "OceanBase — OceanBase CE 4.3 的架构、构建部署、热点分析、性能优化与验证（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "oceanbase",
+        "obproxy",
+        "distributed-database",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/oceanbase/oceanbase-architecture",
+        "./Plugins/domains/database-storage/oceanbase/oceanbase-build-deployment",
+        "./Plugins/domains/database-storage/oceanbase/oceanbase-hotspot-analysis",
+        "./Plugins/domains/database-storage/oceanbase/oceanbase-performance-optimization",
+        "./Plugins/domains/database-storage/oceanbase/oceanbase-test-verification"
+      ]
+    },
+    {
+      "name": "kpbot-db-olap",
+      "description": "OLAP 分析引擎 — ClickHouse 与 Apache Doris 的部署、环境检查与有界只读基准（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "clickhouse",
+        "doris",
+        "olap",
+        "benchmark",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/olap/clickhouse-deployment-benchmark",
+        "./Plugins/domains/database-storage/olap/doris-deployment-benchmark",
+        "./Plugins/domains/database-storage/olap/kptools-clickhouse-benchmark",
+        "./Plugins/domains/database-storage/olap/kptools-clickhouse-environment-check",
+        "./Plugins/domains/database-storage/olap/kptools-doris-benchmark",
+        "./Plugins/domains/database-storage/olap/kptools-doris-environment-check"
+      ]
+    },
+    {
+      "name": "kpbot-db-pggraph",
+      "description": "pgGraph — pgGraph（PostgreSQL 的 Rust/pgrx 图扩展）的架构、构建部署、热点分析、性能优化与验证（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "pggraph",
+        "postgresql",
+        "graph",
+        "pgrx",
+        "ldbc",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/pggraph/pggraph-architecture",
+        "./Plugins/domains/database-storage/pggraph/pggraph-build-deployment",
+        "./Plugins/domains/database-storage/pggraph/pggraph-hotspot-analysis",
+        "./Plugins/domains/database-storage/pggraph/pggraph-performance-optimization",
+        "./Plugins/domains/database-storage/pggraph/pggraph-test-verification"
+      ]
+    },
+    {
+      "name": "kpbot-db-postgresql",
+      "description": "PostgreSQL — PostgreSQL 17/18 的架构、源码构建部署、热点分析、性能优化与验证（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "postgresql",
+        "pgsql",
+        "oltp",
+        "pgvector",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/postgresql/pgsql-architecture",
+        "./Plugins/domains/database-storage/postgresql/pgsql-build-deployment",
+        "./Plugins/domains/database-storage/postgresql/pgsql-hotspot-analysis",
+        "./Plugins/domains/database-storage/postgresql/pgsql-performance-optimization",
+        "./Plugins/domains/database-storage/postgresql/pgsql-test-verification"
+      ]
+    },
+    {
+      "name": "kpbot-db-redis",
+      "description": "Redis 与 Kvrocks — Redis 与 Kvrocks 派生 KV 服务（Redis 协议族）的部署、架构、热点分析、性能优化、YCSB 验证与接口微基准（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "redis",
+        "kvrocks",
+        "resp",
+        "kv-service",
+        "ycsb",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/redis/interface-microbench-suite",
+        "./Plugins/domains/database-storage/redis/kv-service-architecture",
+        "./Plugins/domains/database-storage/redis/kv-service-build-deployment",
+        "./Plugins/domains/database-storage/redis/kv-service-hotspot-analysis",
+        "./Plugins/domains/database-storage/redis/kv-service-performance-optimization",
+        "./Plugins/domains/database-storage/redis/kv-service-test-verification",
+        "./Plugins/domains/database-storage/redis/redis-deploy",
+        "./Plugins/domains/database-storage/redis/redis-optimize"
+      ],
+      "dependencies": [
+        "app-tuner",
+        "code-optimizer"
+      ]
+    },
+    {
+      "name": "kpbot-db-rocksdb",
+      "description": "RocksDB — RocksDB 嵌入式 KV 引擎的基线部署与测试、瓶颈诊断，以及 CRC 与内存分配热点优化（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "rocksdb",
+        "lsm",
+        "compaction",
+        "ycsb",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/rocksdb/rocksdb-bottleneck-analysis",
+        "./Plugins/domains/database-storage/rocksdb/rocksdb-crc-optimization",
+        "./Plugins/domains/database-storage/rocksdb/rocksdb-deploy-baseline",
+        "./Plugins/domains/database-storage/rocksdb/rocksdb-perf-diagnostics",
+        "./Plugins/domains/database-storage/rocksdb/rocksdb-tcmalloc-optimization",
+        "./Plugins/domains/database-storage/rocksdb/rocksdb-test-baseline",
+        "./Plugins/domains/database-storage/rocksdb/rocksdb-workflow-baseline"
+      ]
+    },
+    {
+      "name": "kpbot-storage-ceph",
+      "description": "Ceph — Ceph 块/文件/对象存储的源码编译、安装、部署、扩容与参数调优（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "ceph",
+        "rbd",
+        "rgw",
+        "cephfs",
+        "distributed-storage",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/ceph/ceph-ansible-deployment",
+        "./Plugins/domains/database-storage/ceph/ceph-block-expansion",
+        "./Plugins/domains/database-storage/ceph/ceph-block-storage-deployment",
+        "./Plugins/domains/database-storage/ceph/ceph-build",
+        "./Plugins/domains/database-storage/ceph/ceph-file-expansion",
+        "./Plugins/domains/database-storage/ceph/ceph-file-storage-deployment",
+        "./Plugins/domains/database-storage/ceph/ceph-install",
+        "./Plugins/domains/database-storage/ceph/ceph-object-expansion",
+        "./Plugins/domains/database-storage/ceph/ceph-object-storage-deployment",
+        "./Plugins/domains/database-storage/ceph/ceph-parameter-tuning"
+      ]
+    },
+    {
+      "name": "kpbot-storage-parallel-fs",
+      "description": "并行文件系统（3FS / Lustre） — DeepSeek 3FS 与 Lustre 并行文件系统的部署、参数调优与热点代码优化（KPBot database-storage 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "3fs",
+        "hf3fs",
+        "lustre",
+        "parallel-filesystem",
+        "hpc",
+        "kunpeng",
+        "arm",
+        "aarch64",
+        "performance"
+      ],
+      "skills": [
+        "./Plugins/domains/database-storage/parallel-fs/3fs-deployment-installation",
+        "./Plugins/domains/database-storage/parallel-fs/3fs-hotspot-code-optimization",
+        "./Plugins/domains/database-storage/parallel-fs/3fs-parameter-tuning",
+        "./Plugins/domains/database-storage/parallel-fs/lustre-deployment"
       ]
     }
   ]

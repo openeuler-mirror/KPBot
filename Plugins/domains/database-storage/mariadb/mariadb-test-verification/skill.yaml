@@ -1,0 +1,13 @@
+id: mariadb-test-verification
+type: tool
+visibility: public
+domain: database-storage
+subdomain: mariadb
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-mariadb
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

@@ -4,8 +4,8 @@
   "skills": [
     {
       "id": "3fs-deployment-installation",
-      "source": "Plugins/domains/database-storage/3fs-deployment-installation/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/parallel-fs/3fs-deployment-installation/",
+      "package": "kpbot-storage-parallel-fs",
       "platforms": [
         "claude",
         "opencode",
@@ -15,6 +15,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "parallel-fs",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -22,8 +23,8 @@
     },
     {
       "id": "3fs-hotspot-code-optimization",
-      "source": "Plugins/domains/database-storage/3fs-hotspot-code-optimization/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/database-storage/parallel-fs/3fs-hotspot-code-optimization/",
+      "package": "kpbot-storage-parallel-fs",
       "platforms": [
         "claude",
         "opencode",
@@ -34,15 +35,21 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "parallel-fs",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-vectorization",
+        "kunpeng-microarch",
+        "llvm-mca-analysis"
+      ],
       "frontmatter_name": "3fs-hotspot-code-optimization"
     },
     {
       "id": "3fs-parameter-tuning",
-      "source": "Plugins/domains/database-storage/3fs-parameter-tuning/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/parallel-fs/3fs-parameter-tuning/",
+      "package": "kpbot-storage-parallel-fs",
       "platforms": [
         "claude",
         "opencode",
@@ -52,6 +59,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "parallel-fs",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1441,7 +1449,7 @@
     },
     {
       "id": "bolt-decode-offload",
-      "source": "Plugins/domains/database-storage/bolt-decode-offload/",
+      "source": "Plugins/domains/agent-memory/bolt-decode-offload/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1452,7 +1460,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "database-storage",
+      "domain": "agent-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -1517,8 +1525,8 @@
     },
     {
       "id": "ceph-ansible-deployment",
-      "source": "Plugins/domains/database-storage/ceph-ansible-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-ansible-deployment/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1528,6 +1536,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1535,8 +1544,8 @@
     },
     {
       "id": "ceph-block-expansion",
-      "source": "Plugins/domains/database-storage/ceph-block-expansion/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-block-expansion/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1546,6 +1555,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1553,8 +1563,8 @@
     },
     {
       "id": "ceph-block-storage-deployment",
-      "source": "Plugins/domains/database-storage/ceph-block-storage-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-block-storage-deployment/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1564,6 +1574,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1571,8 +1582,8 @@
     },
     {
       "id": "ceph-build",
-      "source": "Plugins/domains/database-storage/ceph-build/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-build/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1582,6 +1593,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1589,8 +1601,8 @@
     },
     {
       "id": "ceph-file-expansion",
-      "source": "Plugins/domains/database-storage/ceph-file-expansion/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-file-expansion/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1600,6 +1612,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1607,8 +1620,8 @@
     },
     {
       "id": "ceph-file-storage-deployment",
-      "source": "Plugins/domains/database-storage/ceph-file-storage-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-file-storage-deployment/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1618,6 +1631,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1625,8 +1639,8 @@
     },
     {
       "id": "ceph-install",
-      "source": "Plugins/domains/database-storage/ceph-install/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-install/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1636,6 +1650,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1643,8 +1658,8 @@
     },
     {
       "id": "ceph-object-expansion",
-      "source": "Plugins/domains/database-storage/ceph-object-expansion/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-object-expansion/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1654,6 +1669,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1661,8 +1677,8 @@
     },
     {
       "id": "ceph-object-storage-deployment",
-      "source": "Plugins/domains/database-storage/ceph-object-storage-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-object-storage-deployment/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1672,6 +1688,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1679,7 +1696,7 @@
     },
     {
       "id": "ceph-optimization",
-      "source": "Plugins/domains/database-storage/ceph-optimization/",
+      "source": "Plugins/domains/database-storage/ceph/ceph-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1690,6 +1707,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -1698,8 +1716,8 @@
     },
     {
       "id": "ceph-parameter-tuning",
-      "source": "Plugins/domains/database-storage/ceph-parameter-tuning/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/ceph/ceph-parameter-tuning/",
+      "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
         "opencode",
@@ -1709,15 +1727,22 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "ceph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "ceph-optimization",
+        "cpu-affinity-optimization",
+        "hardware-upgrade-analysis",
+        "network-optimization"
+      ],
       "frontmatter_name": "ceph-parameter-tuning"
     },
     {
       "id": "clickhouse-deployment-benchmark",
-      "source": "Plugins/domains/database-storage/clickhouse-deployment-benchmark/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/olap/clickhouse-deployment-benchmark/",
+      "package": "kpbot-db-olap",
       "platforms": [
         "claude",
         "opencode",
@@ -1727,6 +1752,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "olap",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -2696,7 +2722,7 @@
     },
     {
       "id": "database-workload-analysis",
-      "source": "Plugins/domains/database-storage/database-workload-analysis/",
+      "source": "Plugins/domains/database-storage/mysql/database-workload-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2707,6 +2733,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -2810,8 +2837,8 @@
     },
     {
       "id": "doris-deployment-benchmark",
-      "source": "Plugins/domains/database-storage/doris-deployment-benchmark/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/olap/doris-deployment-benchmark/",
+      "package": "kpbot-db-olap",
       "platforms": [
         "claude",
         "opencode",
@@ -2821,6 +2848,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "olap",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -4107,7 +4135,7 @@
     },
     {
       "id": "graph-server-flamegraph",
-      "source": "Plugins/domains/database-storage/graph-server-flamegraph/",
+      "source": "Plugins/domains/agent-memory/graph-server-flamegraph/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4118,7 +4146,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "database-storage",
+      "domain": "agent-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -4126,7 +4154,7 @@
     },
     {
       "id": "graph-store-readpath-patch",
-      "source": "Plugins/domains/database-storage/graph-store-readpath-patch/",
+      "source": "Plugins/domains/agent-memory/graph-store-readpath-patch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4137,7 +4165,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "database-storage",
+      "domain": "agent-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -4297,8 +4325,8 @@
     },
     {
       "id": "interface-microbench-suite",
-      "source": "Plugins/domains/database-storage/interface-microbench-suite/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/database-storage/redis/interface-microbench-suite/",
+      "package": "kpbot-db-redis",
       "platforms": [
         "claude",
         "opencode",
@@ -4309,9 +4337,13 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "redis",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "rocksdb-test-baseline"
+      ],
       "frontmatter_name": "interface-microbench-suite"
     },
     {
@@ -5544,8 +5576,8 @@
     },
     {
       "id": "kptools-clickhouse-benchmark",
-      "source": "Plugins/domains/database-storage/kptools-clickhouse-benchmark/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/olap/kptools-clickhouse-benchmark/",
+      "package": "kpbot-db-olap",
       "platforms": [
         "claude",
         "opencode",
@@ -5555,6 +5587,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "olap",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5562,8 +5595,8 @@
     },
     {
       "id": "kptools-clickhouse-environment-check",
-      "source": "Plugins/domains/database-storage/kptools-clickhouse-environment-check/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/olap/kptools-clickhouse-environment-check/",
+      "package": "kpbot-db-olap",
       "platforms": [
         "claude",
         "opencode",
@@ -5573,6 +5606,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "olap",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5634,8 +5668,8 @@
     },
     {
       "id": "kptools-doris-benchmark",
-      "source": "Plugins/domains/database-storage/kptools-doris-benchmark/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/olap/kptools-doris-benchmark/",
+      "package": "kpbot-db-olap",
       "platforms": [
         "claude",
         "opencode",
@@ -5645,6 +5679,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "olap",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5652,8 +5687,8 @@
     },
     {
       "id": "kptools-doris-environment-check",
-      "source": "Plugins/domains/database-storage/kptools-doris-environment-check/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/olap/kptools-doris-environment-check/",
+      "package": "kpbot-db-olap",
       "platforms": [
         "claude",
         "opencode",
@@ -5663,6 +5698,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "olap",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7167,8 +7203,8 @@
     },
     {
       "id": "kv-service-architecture",
-      "source": "Plugins/domains/database-storage/kv-service-architecture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/redis/kv-service-architecture/",
+      "package": "kpbot-db-redis",
       "platforms": [
         "claude",
         "opencode",
@@ -7178,6 +7214,7 @@
       ],
       "type": "knowledge",
       "domain": "database-storage",
+      "subdomain": "redis",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7185,8 +7222,8 @@
     },
     {
       "id": "kv-service-build-deployment",
-      "source": "Plugins/domains/database-storage/kv-service-build-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/redis/kv-service-build-deployment/",
+      "package": "kpbot-db-redis",
       "platforms": [
         "claude",
         "opencode",
@@ -7196,15 +7233,19 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "redis",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "rocksdb-deploy-baseline"
+      ],
       "frontmatter_name": "kv-service-build-deployment"
     },
     {
       "id": "kv-service-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/kv-service-hotspot-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/redis/kv-service-hotspot-analysis/",
+      "package": "kpbot-db-redis",
       "platforms": [
         "claude",
         "opencode",
@@ -7214,15 +7255,23 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "redis",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "arm-spe-analysis",
+        "go-cacheline-optimization"
+      ],
+      "suggests": [
+        "opt-bottleneck-mining",
+        "topdown-quality-diagnosis"
+      ],
       "frontmatter_name": "kv-service-hotspot-analysis"
     },
     {
       "id": "kv-service-performance-optimization",
-      "source": "Plugins/domains/database-storage/kv-service-performance-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/redis/kv-service-performance-optimization/",
+      "package": "kpbot-db-redis",
       "platforms": [
         "claude",
         "opencode",
@@ -7232,15 +7281,23 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "redis",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "cross-thread-completion-handoff",
+        "rpc-request-batching"
+      ],
+      "suggests": [
+        "blocking-to-async-dispatch",
+        "rocksdb-perf-diagnostics"
+      ],
       "frontmatter_name": "kv-service-performance-optimization"
     },
     {
       "id": "kv-service-test-verification",
-      "source": "Plugins/domains/database-storage/kv-service-test-verification/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/redis/kv-service-test-verification/",
+      "package": "kpbot-db-redis",
       "platforms": [
         "claude",
         "opencode",
@@ -7250,9 +7307,14 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "redis",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "alternating-ab-protocol",
+        "rocksdb-test-baseline"
+      ],
       "frontmatter_name": "kv-service-test-verification"
     },
     {
@@ -7605,8 +7667,8 @@
     },
     {
       "id": "lustre-deployment",
-      "source": "Plugins/domains/database-storage/lustre-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/parallel-fs/lustre-deployment/",
+      "package": "kpbot-storage-parallel-fs",
       "platforms": [
         "claude",
         "opencode",
@@ -7616,9 +7678,16 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "parallel-fs",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "ceph-block-storage-deployment",
+        "ceph-file-storage-deployment",
+        "ceph-object-storage-deployment",
+        "ceph-parameter-tuning"
+      ],
       "frontmatter_name": "lustre-deployment"
     },
     {
@@ -7642,8 +7711,8 @@
     },
     {
       "id": "mariadb-architecture",
-      "source": "Plugins/domains/database-storage/mariadb-architecture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mariadb/mariadb-architecture/",
+      "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
         "opencode",
@@ -7653,15 +7722,19 @@
       ],
       "type": "knowledge",
       "domain": "database-storage",
+      "subdomain": "mariadb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "rocksdb-perf-diagnostics"
+      ],
       "frontmatter_name": "mariadb-architecture"
     },
     {
       "id": "mariadb-build-deployment",
-      "source": "Plugins/domains/database-storage/mariadb-build-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mariadb/mariadb-build-deployment/",
+      "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
         "opencode",
@@ -7671,15 +7744,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mariadb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-app-tuner"
+      ],
       "frontmatter_name": "mariadb-build-deployment"
     },
     {
       "id": "mariadb-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/mariadb-hotspot-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mariadb/mariadb-hotspot-analysis/",
+      "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
         "opencode",
@@ -7689,15 +7766,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mariadb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-app-tuner"
+      ],
       "frontmatter_name": "mariadb-hotspot-analysis"
     },
     {
       "id": "mariadb-performance-optimization",
-      "source": "Plugins/domains/database-storage/mariadb-performance-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mariadb/mariadb-performance-optimization/",
+      "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
         "opencode",
@@ -7707,15 +7788,26 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mariadb",
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "bios-optimization",
+        "cpu-affinity-optimization",
+        "io-optimization",
+        "kpbot-app-tuner",
+        "kpbot-code-optimizer",
+        "network-optimization",
+        "os-optimization",
+        "rocksdb-perf-diagnostics"
+      ],
       "frontmatter_name": "mariadb-performance-optimization"
     },
     {
       "id": "mariadb-test-verification",
-      "source": "Plugins/domains/database-storage/mariadb-test-verification/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mariadb/mariadb-test-verification/",
+      "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
         "opencode",
@@ -7725,6 +7817,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mariadb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7914,8 +8007,8 @@
     },
     {
       "id": "mysql-app-config-optimization",
-      "source": "Plugins/domains/database-storage/mysql-app-config-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-app-config-optimization/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -7925,6 +8018,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7932,8 +8026,8 @@
     },
     {
       "id": "mysql-architecture",
-      "source": "Plugins/domains/database-storage/mysql-architecture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-architecture/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -7943,6 +8037,7 @@
       ],
       "type": "knowledge",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7950,8 +8045,8 @@
     },
     {
       "id": "mysql-build-deployment",
-      "source": "Plugins/domains/database-storage/mysql-build-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-build-deployment/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -7961,15 +8056,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "bios-optimization"
+      ],
       "frontmatter_name": "mysql-build-deployment"
     },
     {
       "id": "mysql-container-deployment",
-      "source": "Plugins/domains/database-storage/mysql-container-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-container-deployment/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -7979,15 +8078,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "bios-optimization"
+      ],
       "frontmatter_name": "mysql-container-deployment"
     },
     {
       "id": "mysql-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/mysql-hotspot-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-hotspot-analysis/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -7997,15 +8100,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-app-tuner"
+      ],
       "frontmatter_name": "mysql-hotspot-analysis"
     },
     {
       "id": "mysql-os-optimization",
-      "source": "Plugins/domains/database-storage/mysql-os-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-os-optimization/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -8015,15 +8122,22 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "bios-optimization",
+        "kpbot-app-tuner",
+        "network-optimization",
+        "os-optimization"
+      ],
       "frontmatter_name": "mysql-os-optimization"
     },
     {
       "id": "mysql-performance-optimization",
-      "source": "Plugins/domains/database-storage/mysql-performance-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-performance-optimization/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -8033,15 +8147,24 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "bios-optimization",
+        "database-workload-analysis",
+        "kpbot-app-tuner",
+        "kpbot-code-optimizer",
+        "network-optimization",
+        "os-optimization"
+      ],
       "frontmatter_name": "mysql-performance-optimization"
     },
     {
       "id": "mysql-source-optimization",
-      "source": "Plugins/domains/database-storage/mysql-source-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-source-optimization/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -8051,15 +8174,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-code-optimizer"
+      ],
       "frontmatter_name": "mysql-source-optimization"
     },
     {
       "id": "mysql-test-verification",
-      "source": "Plugins/domains/database-storage/mysql-test-verification/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-test-verification/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -8069,6 +8196,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8076,8 +8204,8 @@
     },
     {
       "id": "mysql-vm-deployment",
-      "source": "Plugins/domains/database-storage/mysql-vm-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/mysql/mysql-vm-deployment/",
+      "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
         "opencode",
@@ -8087,15 +8215,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "mysql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "bios-optimization"
+      ],
       "frontmatter_name": "mysql-vm-deployment"
     },
     {
       "id": "nebula-architecture",
-      "source": "Plugins/domains/database-storage/nebula-architecture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/nebula/nebula-architecture/",
+      "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
         "opencode",
@@ -8105,6 +8237,7 @@
       ],
       "type": "knowledge",
       "domain": "database-storage",
+      "subdomain": "nebula",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8112,8 +8245,8 @@
     },
     {
       "id": "nebula-build-deployment",
-      "source": "Plugins/domains/database-storage/nebula-build-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/nebula/nebula-build-deployment/",
+      "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
         "opencode",
@@ -8123,6 +8256,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "nebula",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8130,8 +8264,8 @@
     },
     {
       "id": "nebula-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/nebula-hotspot-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/nebula/nebula-hotspot-analysis/",
+      "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
         "opencode",
@@ -8141,15 +8275,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "nebula",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-app-tuner"
+      ],
       "frontmatter_name": "nebula-hotspot-analysis"
     },
     {
       "id": "nebula-performance-optimization",
-      "source": "Plugins/domains/database-storage/nebula-performance-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/nebula/nebula-performance-optimization/",
+      "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
         "opencode",
@@ -8159,15 +8297,24 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "nebula",
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "bios-optimization",
+        "cpu-affinity-optimization",
+        "kpbot-app-tuner",
+        "kpbot-code-optimizer",
+        "network-optimization",
+        "os-optimization"
+      ],
       "frontmatter_name": "nebula-performance-optimization"
     },
     {
       "id": "nebula-test-verification",
-      "source": "Plugins/domains/database-storage/nebula-test-verification/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/nebula/nebula-test-verification/",
+      "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
         "opencode",
@@ -8177,6 +8324,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "nebula",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8293,8 +8441,8 @@
     },
     {
       "id": "oceanbase-architecture",
-      "source": "Plugins/domains/database-storage/oceanbase-architecture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-architecture/",
+      "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
         "opencode",
@@ -8304,6 +8452,7 @@
       ],
       "type": "knowledge",
       "domain": "database-storage",
+      "subdomain": "oceanbase",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8311,8 +8460,8 @@
     },
     {
       "id": "oceanbase-build-deployment",
-      "source": "Plugins/domains/database-storage/oceanbase-build-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-build-deployment/",
+      "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
         "opencode",
@@ -8322,6 +8471,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "oceanbase",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8329,8 +8479,8 @@
     },
     {
       "id": "oceanbase-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/oceanbase-hotspot-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-hotspot-analysis/",
+      "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
         "opencode",
@@ -8340,15 +8490,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "oceanbase",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-app-tuner"
+      ],
       "frontmatter_name": "oceanbase-hotspot-analysis"
     },
     {
       "id": "oceanbase-performance-optimization",
-      "source": "Plugins/domains/database-storage/oceanbase-performance-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-performance-optimization/",
+      "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
         "opencode",
@@ -8358,15 +8512,24 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "oceanbase",
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "bios-optimization",
+        "cpu-affinity-optimization",
+        "kpbot-app-tuner",
+        "kpbot-code-optimizer",
+        "network-optimization",
+        "os-optimization"
+      ],
       "frontmatter_name": "oceanbase-performance-optimization"
     },
     {
       "id": "oceanbase-test-verification",
-      "source": "Plugins/domains/database-storage/oceanbase-test-verification/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-test-verification/",
+      "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
         "opencode",
@@ -8376,6 +8539,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "oceanbase",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8970,8 +9134,8 @@
     },
     {
       "id": "pggraph-architecture",
-      "source": "Plugins/domains/database-storage/pggraph-architecture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/pggraph/pggraph-architecture/",
+      "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
         "opencode",
@@ -8981,6 +9145,7 @@
       ],
       "type": "knowledge",
       "domain": "database-storage",
+      "subdomain": "pggraph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8988,8 +9153,8 @@
     },
     {
       "id": "pggraph-build-deployment",
-      "source": "Plugins/domains/database-storage/pggraph-build-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/pggraph/pggraph-build-deployment/",
+      "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
         "opencode",
@@ -8999,15 +9164,21 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "pggraph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "cpu-affinity-optimization",
+        "kpbot-app-tuner",
+        "os-optimization"
+      ],
       "frontmatter_name": "pggraph-build-deployment"
     },
     {
       "id": "pggraph-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/pggraph-hotspot-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/pggraph/pggraph-hotspot-analysis/",
+      "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
         "opencode",
@@ -9017,15 +9188,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "pggraph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-app-tuner"
+      ],
       "frontmatter_name": "pggraph-hotspot-analysis"
     },
     {
       "id": "pggraph-performance-optimization",
-      "source": "Plugins/domains/database-storage/pggraph-performance-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/pggraph/pggraph-performance-optimization/",
+      "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
         "opencode",
@@ -9035,15 +9210,24 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "pggraph",
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "bios-optimization",
+        "cpu-affinity-optimization",
+        "kpbot-app-tuner",
+        "kpbot-code-optimizer",
+        "network-optimization",
+        "os-optimization"
+      ],
       "frontmatter_name": "pggraph-performance-optimization"
     },
     {
       "id": "pggraph-test-verification",
-      "source": "Plugins/domains/database-storage/pggraph-test-verification/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/pggraph/pggraph-test-verification/",
+      "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
         "opencode",
@@ -9053,6 +9237,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "pggraph",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9060,8 +9245,8 @@
     },
     {
       "id": "pgsql-architecture",
-      "source": "Plugins/domains/database-storage/pgsql-architecture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/postgresql/pgsql-architecture/",
+      "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
         "opencode",
@@ -9071,6 +9256,7 @@
       ],
       "type": "knowledge",
       "domain": "database-storage",
+      "subdomain": "postgresql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9078,8 +9264,8 @@
     },
     {
       "id": "pgsql-build-deployment",
-      "source": "Plugins/domains/database-storage/pgsql-build-deployment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/postgresql/pgsql-build-deployment/",
+      "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
         "opencode",
@@ -9089,6 +9275,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "postgresql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9096,8 +9283,8 @@
     },
     {
       "id": "pgsql-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/pgsql-hotspot-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/postgresql/pgsql-hotspot-analysis/",
+      "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
         "opencode",
@@ -9107,6 +9294,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "postgresql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9114,8 +9302,8 @@
     },
     {
       "id": "pgsql-performance-optimization",
-      "source": "Plugins/domains/database-storage/pgsql-performance-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/postgresql/pgsql-performance-optimization/",
+      "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
         "opencode",
@@ -9125,6 +9313,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "postgresql",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -9132,8 +9321,8 @@
     },
     {
       "id": "pgsql-test-verification",
-      "source": "Plugins/domains/database-storage/pgsql-test-verification/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/postgresql/pgsql-test-verification/",
+      "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
         "opencode",
@@ -9143,6 +9332,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "postgresql",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9358,8 +9548,8 @@
     },
     {
       "id": "redis-deploy",
-      "source": "Plugins/domains/database-storage/redis-deploy/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/redis/redis-deploy/",
+      "package": "kpbot-db-redis",
       "platforms": [
         "claude",
         "opencode",
@@ -9369,6 +9559,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "redis",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9376,8 +9567,8 @@
     },
     {
       "id": "redis-optimize",
-      "source": "Plugins/domains/database-storage/redis-optimize/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/redis/redis-optimize/",
+      "package": "kpbot-db-redis",
       "platforms": [
         "claude",
         "opencode",
@@ -9387,9 +9578,16 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "redis",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "kptools-network-collector",
+        "kptools-proc-collector"
+      ],
+      "suggests": [
+        "kpbot-app-tuner"
+      ],
       "frontmatter_name": "redis-optimize"
     },
     {
@@ -9612,8 +9810,8 @@
     },
     {
       "id": "rocksdb-bottleneck-analysis",
-      "source": "Plugins/domains/database-storage/rocksdb-bottleneck-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-bottleneck-analysis/",
+      "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
         "opencode",
@@ -9623,15 +9821,19 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "rocksdb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "nginx-bottleneck-analysis"
+      ],
       "frontmatter_name": "rocksdb-bottleneck-analysis"
     },
     {
       "id": "rocksdb-crc-optimization",
-      "source": "Plugins/domains/database-storage/rocksdb-crc-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-crc-optimization/",
+      "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
         "opencode",
@@ -9641,6 +9843,7 @@
       ],
       "type": "method",
       "domain": "database-storage",
+      "subdomain": "rocksdb",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -9648,8 +9851,8 @@
     },
     {
       "id": "rocksdb-deploy-baseline",
-      "source": "Plugins/domains/database-storage/rocksdb-deploy-baseline/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-deploy-baseline/",
+      "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
         "opencode",
@@ -9659,6 +9862,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "rocksdb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9666,8 +9870,8 @@
     },
     {
       "id": "rocksdb-perf-diagnostics",
-      "source": "Plugins/domains/database-storage/rocksdb-perf-diagnostics/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/",
+      "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
         "opencode",
@@ -9677,6 +9881,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "rocksdb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9684,8 +9889,8 @@
     },
     {
       "id": "rocksdb-tcmalloc-optimization",
-      "source": "Plugins/domains/database-storage/rocksdb-tcmalloc-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-tcmalloc-optimization/",
+      "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
         "opencode",
@@ -9695,6 +9900,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "rocksdb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9702,8 +9908,8 @@
     },
     {
       "id": "rocksdb-test-baseline",
-      "source": "Plugins/domains/database-storage/rocksdb-test-baseline/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-test-baseline/",
+      "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
         "opencode",
@@ -9713,6 +9919,7 @@
       ],
       "type": "tool",
       "domain": "database-storage",
+      "subdomain": "rocksdb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -9720,8 +9927,8 @@
     },
     {
       "id": "rocksdb-workflow-baseline",
-      "source": "Plugins/domains/database-storage/rocksdb-workflow-baseline/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-workflow-baseline/",
+      "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
         "opencode",
@@ -9731,6 +9938,7 @@
       ],
       "type": "workflow",
       "domain": "database-storage",
+      "subdomain": "rocksdb",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10469,7 +10677,7 @@
     },
     {
       "id": "temporal-hydration-offload",
-      "source": "Plugins/domains/database-storage/temporal-hydration-offload/",
+      "source": "Plugins/domains/agent-memory/temporal-hydration-offload/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10480,7 +10688,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "database-storage",
+      "domain": "agent-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],

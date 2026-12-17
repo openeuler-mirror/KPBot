@@ -1,0 +1,28 @@
+{
+  "name": "kpbot-db-pggraph",
+  "version": "1.0.0",
+  "description": "pgGraph — pgGraph（PostgreSQL 的 Rust/pgrx 图扩展）的架构、构建部署、热点分析、性能优化与验证（KPBot database-storage 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/domains/database-storage/pggraph",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "pggraph",
+    "postgresql",
+    "graph",
+    "pgrx",
+    "ldbc",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

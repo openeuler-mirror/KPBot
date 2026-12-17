@@ -1,0 +1,13 @@
+id: kv-service-architecture
+type: knowledge
+visibility: public
+domain: database-storage
+subdomain: redis
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-redis
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

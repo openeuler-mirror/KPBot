@@ -1,0 +1,66 @@
+# 数据库与存储域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: database-storage
+title: 数据库与存储域
+owners: []
+bundle:
+  plugin: kpbot-database-storage
+  description: "数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris"
+subdomains:
+  mysql:
+    plugin: kpbot-db-mysql
+    title: "MySQL"
+    scope: "MySQL 8.0（兼容 Percona Server）的架构、物理机/容器/虚机部署、热点分析、配置/OS/源码优化与验证"
+    owners: []
+  mariadb:
+    plugin: kpbot-db-mariadb
+    title: "MariaDB"
+    scope: "MariaDB 10.11（兼容 10.3）的架构、构建部署、热点分析、性能优化与验证"
+    owners: []
+  oceanbase:
+    plugin: kpbot-db-oceanbase
+    title: "OceanBase"
+    scope: "OceanBase CE 4.3 的架构、构建部署、热点分析、性能优化与验证"
+    owners: []
+  postgresql:
+    plugin: kpbot-db-postgresql
+    title: "PostgreSQL"
+    scope: "PostgreSQL 17/18 的架构、源码构建部署、热点分析、性能优化与验证"
+    owners: []
+  pggraph:
+    plugin: kpbot-db-pggraph
+    title: "pgGraph"
+    scope: "pgGraph（PostgreSQL 的 Rust/pgrx 图扩展）的架构、构建部署、热点分析、性能优化与验证"
+    owners: []
+  nebula:
+    plugin: kpbot-db-nebula
+    title: "NebulaGraph"
+    scope: "NebulaGraph 3.8 的架构、构建部署、热点分析、性能优化与验证"
+    owners: []
+  rocksdb:
+    plugin: kpbot-db-rocksdb
+    title: "RocksDB"
+    scope: "RocksDB 嵌入式 KV 引擎的基线部署与测试、瓶颈诊断，以及 CRC 与内存分配热点优化"
+    owners: []
+  redis:
+    plugin: kpbot-db-redis
+    title: "Redis 与 Kvrocks"
+    scope: "Redis 与 Kvrocks 派生 KV 服务（Redis 协议族）的部署、架构、热点分析、性能优化、YCSB 验证与接口微基准"
+    owners: []
+  ceph:
+    plugin: kpbot-storage-ceph
+    title: "Ceph"
+    scope: "Ceph 块/文件/对象存储的源码编译、安装、部署、扩容与参数调优"
+    owners: []
+  parallel-fs:
+    plugin: kpbot-storage-parallel-fs
+    title: "并行文件系统（3FS / Lustre）"
+    scope: "DeepSeek 3FS 与 Lustre 并行文件系统的部署、参数调优与热点代码优化"
+    owners: []
+  olap:
+    plugin: kpbot-db-olap
+    title: "OLAP 分析引擎"
+    scope: "ClickHouse 与 Apache Doris 的部署、环境检查与有界只读基准"
+    owners: []

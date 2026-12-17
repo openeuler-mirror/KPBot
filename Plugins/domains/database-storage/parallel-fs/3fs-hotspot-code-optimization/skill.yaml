@@ -1,0 +1,12 @@
+id: 3fs-hotspot-code-optimization
+type: tool
+visibility: public
+domain: database-storage
+subdomain: parallel-fs
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-storage-parallel-fs
+suggests: [apply-vectorization, kunpeng-microarch, llvm-mca-analysis]
+resources:
+  - SKILL.md
+  - scripts

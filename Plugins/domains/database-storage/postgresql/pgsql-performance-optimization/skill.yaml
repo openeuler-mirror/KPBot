@@ -1,0 +1,13 @@
+id: pgsql-performance-optimization
+type: tool
+visibility: public
+domain: database-storage
+subdomain: postgresql
+layer: both
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-postgresql
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

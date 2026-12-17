@@ -1,0 +1,14 @@
+id: pggraph-build-deployment
+type: tool
+visibility: public
+domain: database-storage
+subdomain: pggraph
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-pggraph
+suggests: [cpu-affinity-optimization, kpbot-app-tuner, os-optimization]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

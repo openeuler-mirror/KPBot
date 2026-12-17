@@ -1,0 +1,13 @@
+id: kv-service-test-verification
+type: method
+visibility: public
+domain: database-storage
+subdomain: redis
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-redis
+suggests: [alternating-ab-protocol, rocksdb-test-baseline]
+resources:
+  - SKILL.md
+  - references
+  - evals

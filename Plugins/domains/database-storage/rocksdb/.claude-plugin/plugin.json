@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-db-rocksdb",
+  "version": "1.0.0",
+  "description": "RocksDB — RocksDB 嵌入式 KV 引擎的基线部署与测试、瓶颈诊断，以及 CRC 与内存分配热点优化（KPBot database-storage 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/domains/database-storage/rocksdb",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "rocksdb",
+    "lsm",
+    "compaction",
+    "ycsb",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

@@ -1,0 +1,14 @@
+id: oceanbase-hotspot-analysis
+type: tool
+visibility: public
+domain: database-storage
+subdomain: oceanbase
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-oceanbase
+suggests: [kpbot-app-tuner]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

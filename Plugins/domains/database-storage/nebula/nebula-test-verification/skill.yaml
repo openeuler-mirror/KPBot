@@ -1,0 +1,13 @@
+id: nebula-test-verification
+type: tool
+visibility: public
+domain: database-storage
+subdomain: nebula
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-nebula
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

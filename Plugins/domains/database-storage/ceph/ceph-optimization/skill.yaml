@@ -1,0 +1,14 @@
+id: ceph-optimization
+type: method
+domain: database-storage
+subdomain: ceph
+layer: tune
+visibility: internal
+parent: kpbot-app-tuner
+package: app-tuner
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

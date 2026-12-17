@@ -83,6 +83,185 @@
         "exclude": {}
       }
     },
+    "kpbot-database-storage": {
+      "kind": "bundle",
+      "source": "Plugins/domains/database-storage/",
+      "description": "数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-db-mariadb",
+        "kpbot-db-mysql",
+        "kpbot-db-nebula",
+        "kpbot-db-oceanbase",
+        "kpbot-db-olap",
+        "kpbot-db-pggraph",
+        "kpbot-db-postgresql",
+        "kpbot-db-redis",
+        "kpbot-db-rocksdb",
+        "kpbot-storage-ceph",
+        "kpbot-storage-parallel-fs"
+      ]
+    },
+    "kpbot-db-mariadb": {
+      "source": "Plugins/domains/database-storage/mariadb/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-db-mariadb"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-db-mysql": {
+      "source": "Plugins/domains/database-storage/mysql/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-db-mysql"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-db-nebula": {
+      "source": "Plugins/domains/database-storage/nebula/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-db-nebula"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-db-oceanbase": {
+      "source": "Plugins/domains/database-storage/oceanbase/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-db-oceanbase"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-db-olap": {
+      "source": "Plugins/domains/database-storage/olap/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-db-olap"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-db-pggraph": {
+      "source": "Plugins/domains/database-storage/pggraph/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-db-pggraph"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-db-postgresql": {
+      "source": "Plugins/domains/database-storage/postgresql/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-db-postgresql"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-db-redis": {
+      "source": "Plugins/domains/database-storage/redis/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-db-redis"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "app-tuner",
+        "code-optimizer"
+      ]
+    },
+    "kpbot-db-rocksdb": {
+      "source": "Plugins/domains/database-storage/rocksdb/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-db-rocksdb"
+        ],
+        "exclude": {}
+      }
+    },
     "kpbot-pr-maintainer": {
       "source": "Plugins/public/kpbot-pr-maintainer/",
       "platforms": [
@@ -111,6 +290,39 @@
       "skills": {
         "include": [
           "package:kpbot-skill-quality-review"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-storage-ceph": {
+      "source": "Plugins/domains/database-storage/ceph/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-storage-ceph"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-storage-parallel-fs": {
+      "source": "Plugins/domains/database-storage/parallel-fs/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-storage-parallel-fs"
         ],
         "exclude": {}
       }

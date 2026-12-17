@@ -1,0 +1,13 @@
+id: pggraph-test-verification
+type: tool
+visibility: public
+domain: database-storage
+subdomain: pggraph
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-pggraph
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

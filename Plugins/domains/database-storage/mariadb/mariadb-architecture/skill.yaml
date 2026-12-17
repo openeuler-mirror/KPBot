@@ -1,0 +1,14 @@
+id: mariadb-architecture
+type: knowledge
+visibility: public
+domain: database-storage
+subdomain: mariadb
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-mariadb
+suggests: [rocksdb-perf-diagnostics]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

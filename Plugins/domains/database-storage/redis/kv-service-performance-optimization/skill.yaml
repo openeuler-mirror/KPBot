@@ -1,0 +1,14 @@
+id: kv-service-performance-optimization
+type: method
+visibility: public
+domain: database-storage
+subdomain: redis
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-redis
+requires: [cross-thread-completion-handoff, rpc-request-batching]
+suggests: [blocking-to-async-dispatch, rocksdb-perf-diagnostics]
+resources:
+  - SKILL.md
+  - references
+  - evals

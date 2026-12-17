@@ -1,0 +1,14 @@
+id: lustre-deployment
+type: method
+visibility: public
+domain: database-storage
+subdomain: parallel-fs
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-storage-parallel-fs
+suggests: [ceph-block-storage-deployment, ceph-file-storage-deployment, ceph-object-storage-deployment, ceph-parameter-tuning]
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

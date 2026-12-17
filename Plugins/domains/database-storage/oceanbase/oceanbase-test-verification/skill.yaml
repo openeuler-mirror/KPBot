@@ -1,0 +1,14 @@
+id: oceanbase-test-verification
+type: tool
+visibility: public
+domain: database-storage
+subdomain: oceanbase
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-db-oceanbase
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

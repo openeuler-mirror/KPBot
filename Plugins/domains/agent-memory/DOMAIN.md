@@ -23,9 +23,13 @@ LLM Agent 记忆框架（mem0、Zep、Letta/MemGPT、MemoRAG、Cognee 及自研 
 | [`agent-memory-read-scaling`](agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
 | [`agent-memory-retrieval-recipe`](agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
 | [`agent-memory-workload-freeze`](agent-memory-workload-freeze/SKILL.md) | 负载口径固化（写入/查询集、绑核、清库、预热、波动门限） |
+| [`bolt-decode-offload`](bolt-decode-offload/SKILL.md) | L2 解码下沉：官方原生扩展替换驱动层纯 Python 协议反序列化（原属 database-storage 域） |
+| [`graph-server-flamegraph`](graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与解码/相似度/查询执行三类热点占比，为 L5 读路径补丁提供依据（原属 database-storage 域） |
+| [`graph-store-readpath-patch`](graph-store-readpath-patch/SKILL.md) | L5 服务端读路径补丁：快路径、记忆化与单遍就地，累积版本 + 产物 md5（原属 database-storage 域） |
 | [`locomo-benchmark-replay`](locomo-benchmark-replay/SKILL.md) | 运行 LOCOMO trace-stress-replay 记忆基准并解读四相位结果：四角色容器、manifest 单一版本源、结果文件字段与坑点 |
 | [`mem0-flatidx-scalar-index`](mem0-flatidx-scalar-index/SKILL.md) | 记忆检索的过滤/索引下推：把 metadata JSON 里的高频过滤键提为顶层标量字段 + INVERTED 索引，候选集从全库收窄到每租户分片；标定案例 mem0 + Milvus（QA 检索吞吐 +179.6%） |
 | [`mem0-schema-aware-seed-insert`](mem0-schema-aware-seed-insert/SKILL.md) | 数据接口（collection schema）变更后，旁路写入路径（benchmark seed 直插）的 schema 感知对齐，避免"列数不符"崩溃 |
+| [`temporal-hydration-offload`](temporal-hydration-offload/SKILL.md) | L3 水合下沉：字段级类型转换挪到原生扩展并可控开关（原属 database-storage 域） |
 
 ## 成员登记纪律
 
