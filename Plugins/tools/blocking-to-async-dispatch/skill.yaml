@@ -4,7 +4,8 @@ visibility: public
 domain: tools
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
+package: kpbot-tools-opt-patterns
+suggests: [cross-thread-completion-handoff, rpc-request-batching]
 resources:
   - SKILL.md
   - references

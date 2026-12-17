@@ -5,6 +5,7 @@ domain: workflows
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
+requires: [arm-spe-analysis, register-pressure-analysis]
 resources:
   - SKILL.md
   - references

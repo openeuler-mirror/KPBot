@@ -4,7 +4,8 @@ visibility: public
 domain: tools
 layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
-package: app-tuner
+package: kpbot-tools-sysperf
+suggests: [cpu-affinity-optimization, kptools-proc-collector, kptools-train-mem-affinity]
 resources:
   - SKILL.md
   - references

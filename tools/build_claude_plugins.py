@@ -124,7 +124,7 @@ def render_marketplace(repo=REPO):
     return data
 
 
-GENERATED_ROOTS = ("Plugins/domains/", "Plugins/packages/")
+GENERATED_ROOTS = ("Plugins/domains/", "Plugins/packages/", "Plugins/tools/")
 
 
 def is_generated_package(pkg):

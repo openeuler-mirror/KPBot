@@ -1,0 +1,28 @@
+{
+  "name": "kpbot-tools-repo-view",
+  "version": "1.0.0",
+  "description": "代码仓多维架构视图 — 代码仓架构图、类型/类图、数据流视图、进程/线程并发视图、调用时序图与模块结构树的源码考古、IR 渲染与证据核验（KPBot 跨领域共享工具插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/packages/kpbot-tools-repo-view",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "architecture",
+    "repo-analysis",
+    "mermaid",
+    "dataflow",
+    "sequence-diagram",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

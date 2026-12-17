@@ -10,8 +10,9 @@ warnings by default and errors under --strict, so the catalog can land before
 every skill has a skill.yaml while --strict remains the end-state gate.
 R9 (regeneration is byte-identical) is enforced by tools/build_catalog.py
 --check and by tests/test_catalog.py, not by this validator.
-R10-R13 cover domains split into subdomain plugins (domain.yaml present) and
-block from the start: they only apply to directories that opted in.
+R10-R14 cover domains split into subdomain plugins (domain.yaml present) and
+the cross-domain tool plugins (tools.yaml present), and block from the start:
+they only apply to locations that opted in.
 """
 
 import argparse
@@ -21,7 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_catalog import as_list, domain_registries, top_level_yaml  # noqa: E402  (same tools/ directory)
+from build_catalog import as_list, domain_registries, tools_registry, top_level_yaml  # noqa: E402  (same tools/ directory)
 
 REPO = Path(__file__).resolve().parents[1]
 PLUGINS = REPO / "Plugins"
@@ -202,6 +203,100 @@ def check_split_domains(rep, skills, packages):
                              "requires (installed with it) nor suggests (runtime hint)")
 
 
+# Files allowed directly in Plugins/tools/ besides flat skill directories.
+TOOLS_ROOT_FILES = {"tools.yaml", "README.md"}
+
+
+def check_tools_registry(rep, skills, packages):
+    """R14 (+ R12): cross-domain tool plugins registered in Plugins/tools/tools.yaml.
+
+    Plugins/tools/ stays flat (each child directory is a skill with SKILL.md),
+    while its skills ship in small shared plugins under Plugins/packages/<plugin>/
+    so domain plugins can require individual tool families without pulling core
+    monoliths. Skills kept in common or core workflow packages must be listed
+    explicitly under `exempt` in tools.yaml.
+    """
+    reg = tools_registry()
+    if reg is None:
+        return
+    tools_dir, data = reg
+    rel_dir = tools_dir.relative_to(REPO).as_posix()
+    if data.get("location") != "tools":
+        rep.error("R14", f"{rel_dir}/tools.yaml: location must be 'tools', found {data.get('location')!r}")
+    tool_plugins = data.get("plugins") or {}
+    if not isinstance(tool_plugins, dict) or not tool_plugins:
+        rep.error("R14", f"{rel_dir}/tools.yaml: plugins must be a non-empty mapping")
+        tool_plugins = {}
+    for plugin, meta in tool_plugins.items():
+        if not SKILL_ID.match(str(plugin)):
+            rep.error("R14", f"{rel_dir}/tools.yaml: plugin name {plugin!r} must be kebab-case")
+        manifest = PLUGINS / "packages" / str(plugin) / ".claude-plugin" / "plugin.json"
+        try:
+            name = json.loads(manifest.read_text(encoding="utf-8")).get("name")
+        except (OSError, ValueError):
+            name = None
+        if name != plugin:
+            rep.error("R14", f"{rel_dir}/tools.yaml: Plugins/packages/{plugin}/.claude-plugin/plugin.json must exist and be named {plugin!r}")
+        elif plugin not in packages:
+            rep.error("R14", f"{rel_dir}/tools.yaml: plugin {plugin!r} is missing from catalog/packages.json; rerun tools/build_catalog.py")
+    bundle = (data.get("bundle") or {}).get("plugin")
+    if bundle and bundle in tool_plugins:
+        rep.error("R14", f"{rel_dir}/tools.yaml: bundle {bundle!r} reuses a tool plugin name")
+
+    for child in sorted(tools_dir.iterdir(), key=lambda p: p.name):
+        if child.name.startswith(".") or child.name == "__pycache__":
+            continue
+        if child.is_dir() and (child / "SKILL.md").is_file():
+            continue
+        if child.is_file() and child.name in TOOLS_ROOT_FILES:
+            continue
+        rep.error("R14", f"{rel_dir}/{child.name}: Plugins/tools/ stays flat and holds only tools.yaml, README.md "
+                         "and skill directories containing SKILL.md")
+
+    exempt_cfg = data.get("exempt") or {}
+    exempt_owner = {}
+    for pkg_name, sids in exempt_cfg.items():
+        for sid in sids or []:
+            if sid in exempt_owner:
+                rep.error("R14", f"{rel_dir}/tools.yaml: {sid} is listed under multiple exempt packages")
+            exempt_owner[sid] = pkg_name
+
+    by_id = {s.get("id"): s for s in skills}
+    known = set(by_id)
+    seen_under_tools = set()
+    for s in skills:
+        sid = s.get("id", "?")
+        source = s.get("source", "")
+        pkg = s.get("package")
+        if source.startswith("Plugins/tools/"):
+            seen_under_tools.add(sid)
+            if s.get("domain") != "tools":
+                rep.error("R14", f"{sid}: skill under Plugins/tools/ must declare domain: tools, found {s.get('domain')!r}")
+            if s.get("subdomain") is not None:
+                rep.error("R14", f"{sid}: Plugins/tools/ is flat and does not use subdomain (found {s.get('subdomain')!r})")
+            parent = s.get("parent")
+            if s.get("visibility") == "internal" and parent:
+                parent_pkg = (by_id.get(parent) or {}).get("package")
+                if parent_pkg and pkg != parent_pkg:
+                    rep.error("R14", f"{sid}: internal tool skill ships with its parent {parent} (package {parent_pkg!r}), found {pkg!r}")
+            if sid in exempt_owner:
+                if pkg != exempt_owner[sid]:
+                    rep.error("R14", f"{sid}: tools.yaml exempts it under package {exempt_owner[sid]!r}, skill.yaml says {pkg!r}")
+            elif pkg not in tool_plugins:
+                rep.error("R14", f"{sid}: package {pkg!r} is neither a registered plugin in tools.yaml nor listed in tools.yaml exempt")
+        if pkg in tool_plugins:
+            parent = s.get("parent")
+            declared = set(s.get("requires") or []) | set(s.get("suggests") or []) | ({parent} if parent else set())
+            for ref in sorted(referenced_skills(REPO / source, known) - {sid}):
+                if by_id[ref].get("package") == pkg or ref in declared:
+                    continue
+                rep.error("R12", f"{sid}: names {ref} (plugin {by_id[ref].get('package')}) but declares it in neither "
+                                 "requires (installed with it) nor suggests (runtime hint)")
+
+    for sid in sorted(set(exempt_owner) - seen_under_tools):
+        rep.error("R14", f"{rel_dir}/tools.yaml: exempt skill {sid!r} does not live under Plugins/tools/")
+
+
 def check_plugin_dependencies(rep, packages):
     """R13: plugin dependencies name defined packages and form no cycle."""
     for name, pkg in packages.items():
@@ -366,6 +461,7 @@ def main(argv=None):
                     rep.error("P2", f"{pname}: {pid}.exclude names unknown skill {name!r}")
 
     check_split_domains(rep, skills, packages)
+    check_tools_registry(rep, skills, packages)
     check_plugin_dependencies(rep, packages)
 
     for line in rep.errors:

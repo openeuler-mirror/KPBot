@@ -1,0 +1,31 @@
+{
+  "name": "kpbot-tools-sysperf",
+  "version": "1.0.0",
+  "description": "系统画像与 Topdown 诊断 — 服务器静态环境、BIOS/OS 配置、nmon 系统资源、鲲鹏 DevKit Topdown 微架构采集与质量诊断、运行期线程绑核采样分析、一键特征采集与画像报告及 USE 排查法（KPBot 跨领域共享工具插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/packages/kpbot-tools-sysperf",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "sysperf",
+    "topdown",
+    "devkit",
+    "nmon",
+    "bios",
+    "affinity",
+    "use-method",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

@@ -173,10 +173,11 @@ resources:                                   # 随包分发的资源
 | 9 | 生成器重跑后 `catalog/*.json` 无差异（幂等） | 阻断 |
 | 10 | 已拆分领域：`domain.yaml`、子领域目录、`skill.yaml` 的 `subdomain` 三者一致；领域根目录只有 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录带 `DOMAIN.md` 与同名 `.claude-plugin/plugin.json`，不放共享资源目录 | 阻断 |
 | 11 | 子领域技能的 `package` 等于子领域插件；有 `parent` 的内部技能随父技能的包发布 | 阻断 |
-| 12 | 子领域技能在运行时文档中按名提到的其他插件的技能，必须出现在 `requires` 或 `suggests` 中 | 阻断 |
+| 12 | 子领域技能与 `tools.yaml` 登记的工具插件技能在运行时文档中按名提到的其他插件的技能，必须出现在 `requires` 或 `suggests` 中 | 阻断 |
 | 13 | 插件 `dependencies` 指向已定义的包且无环 | 阻断 |
+| 14 | `Plugins/tools/tools.yaml`：保持平铺布局（只含 `tools.yaml`、`README.md` 与含 `SKILL.md` 的技能目录）；登记的每个工具插件在 `Plugins/packages/<插件>/.claude-plugin/plugin.json` 有同名清单；`Plugins/tools/` 下所有技能归入已登记工具插件或在 `exempt` 中显式豁免（有 `parent` 的内部技能随父技能的包发布） | 阻断 |
 
-R10–R13 只作用于已拆分的领域，从引入起即为阻断。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致。
+R10–R14 只作用于已拆分的领域与 `Plugins/tools/`，从引入起即为阻断。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致。
 
 ---
 

@@ -4,7 +4,8 @@ visibility: public
 domain: tools
 layer: both
 platforms: [claude, opencode, codex, trae, workbuddy]
-package: app-tuner
+package: kpbot-tools-sysperf
+suggests: [kptools-ascend-smi, kptools-network-collector, kptools-proc-collector]
 resources:
   - SKILL.md
   - references

@@ -1,7 +1,7 @@
 {
   "name": "kpbot-tools-profiling",
   "version": "1.0.0",
-  "description": "性能证据采集工具 — ARM SPE 采集与解析、perf c2c cacheline 争用采集与解析、进程/绑核与网络队列/IRQ/NUMA 只读采集（KPBot 共享工具插件，被 app-tuner、code-optimizer 与 kpbot-db-redis 依赖）",
+  "description": "核心硬件与主机采样 — ARM SPE 采样与分级、perf c2c cacheline 争用采样、进程/绑核与网络队列/IRQ/NUMA 只读采集（KPBot 跨领域共享工具插件）",
   "author": {
     "name": "Kunpeng Acceleration Team"
   },

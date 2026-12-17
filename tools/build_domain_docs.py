@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_catalog import domain_registries  # noqa: E402  (same tools/ directory)
+from build_catalog import domain_registries, tools_registry  # noqa: E402  (same tools/ directory)
 
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "catalog"
@@ -133,7 +133,38 @@ def domain_blocks(domain_dir, data, skills, packages):
     return domain_doc, sub_docs
 
 
-def plugin_index(registries, packages):
+def tools_blocks(tools_dir, data, skills, packages):
+    plugins = data.get("plugins") or {}
+    exempt = {sid: pkg for pkg, sids in (data.get("exempt") or {}).items() for sid in (sids or [])}
+    members = sorted((s for s in skills if s.get("source", "").startswith("Plugins/tools/")
+                      or s.get("package") in plugins), key=lambda s: s["id"])
+    by_pkg = {}
+    for s in members:
+        by_pkg.setdefault(s.get("package"), []).append(s)
+    summaries = {s["id"]: description_summary(REPO / s["source"] / "SKILL.md") for s in members}
+
+    plugin_rows = []
+    for plugin, meta in plugins.items():
+        meta = meta or {}
+        deps = ", ".join(f"`{d}`" for d in (packages.get(plugin) or {}).get("dependencies") or []) or "—"
+        plugin_rows.append((f"`{plugin}`", meta.get("title") or plugin, len(by_pkg.get(plugin, [])),
+                            deps, meta.get("scope") or ""))
+    plugin_block = table(("插件", "名称", "技能数", "依赖插件", "范围"), plugin_rows)
+    bundle = (data.get("bundle") or {}).get("plugin")
+    if bundle:
+        plugin_block += f"\n整套跨领域工具一键安装用 bundle 插件 `{bundle}`（依赖上表全部工具插件，本身不含技能）。\n"
+
+    member_rows = []
+    for s in members:
+        rel_link = f"{s['id']}/SKILL.md" if s["source"].startswith("Plugins/tools/") else f"../{s['source'][len('Plugins/'):]}SKILL.md"
+        pkg = s.get("package")
+        group = ((plugins.get(pkg) or {}).get("title")) or ("豁免（" + pkg + "）" if s["id"] in exempt else pkg)
+        member_rows.append((f"[`{s['id']}`]({rel_link})", group, f"`{pkg}`", summaries[s["id"]]))
+    return {"plugins": plugin_block,
+            "members": table(("Skill", "分组", "发布插件", "description 首句"), member_rows)}
+
+
+def plugin_index(registries, tools_reg, packages):
     rows = []
     bundles = []
     for domain_dir, data in registries:
@@ -146,12 +177,22 @@ def plugin_index(registries, packages):
         bundle = (data.get("bundle") or {}).get("plugin")
         if bundle:
             bundles.append((f"`{bundle}`", domain, (data.get("bundle") or {}).get("description") or ""))
+    tool_rows = []
+    if tools_reg is not None:
+        _tools_dir, data = tools_reg
+        for plugin, meta in (data.get("plugins") or {}).items():
+            meta = meta or {}
+            deps = ", ".join(f"`{d}`" for d in (packages.get(plugin) or {}).get("dependencies") or []) or "—"
+            tool_rows.append((f"`{plugin}`", meta.get("title") or plugin, meta.get("scope") or "", deps))
+        bundle = (data.get("bundle") or {}).get("plugin")
+        if bundle:
+            bundles.append((f"`{bundle}`", "tools", (data.get("bundle") or {}).get("description") or ""))
     out = [
         "# 领域插件索引",
         "",
-        "> 由 `tools/build_domain_docs.py` 从各领域的 `domain.yaml` 与 `catalog/packages.json` 生成，请勿手改。",
+        "> 由 `tools/build_domain_docs.py` 从各领域的 `domain.yaml`、`Plugins/tools/tools.yaml` 与 `catalog/packages.json` 生成，请勿手改。",
         "",
-        "已拆分为子领域插件的领域，其技能**只在安装了对应插件时**才存在。诊断确定目标系统后，",
+        "已拆分为子领域插件的领域及跨领域共享工具插件，其技能**只在安装了对应插件时**才存在。诊断确定目标系统后，",
         "若下表中对应插件的技能不在当前可用技能里，不得静默跳过该方向：在报告与交互中明确提示用户",
         "安装该插件（或整域 bundle），并说明缺失插件对结论的影响。",
         "",
@@ -164,8 +205,11 @@ def plugin_index(registries, packages):
         "",
         table(("插件", "领域 / 子领域", "适用场景", "依赖插件"), rows).rstrip("\n"),
     ]
+    if tool_rows:
+        out += ["", "## 跨领域工具插件（tools）", "",
+                table(("插件", "名称", "适用场景", "依赖插件"), tool_rows).rstrip("\n")]
     if bundles:
-        out += ["", "## 整域 bundle", "", table(("插件", "领域", "说明"), bundles).rstrip("\n")]
+        out += ["", "## 整域 / 整套 bundle", "", table(("插件", "范围", "说明"), bundles).rstrip("\n")]
     return "\n".join(out) + "\n"
 
 
@@ -173,6 +217,7 @@ def render():
     """Return ({path: new_text}, [problems])."""
     skills, packages = read_catalog()
     registries = domain_registries()
+    tools_reg = tools_registry()
     outputs = {}
     problems = []
     for domain_dir, data in registries:
@@ -185,8 +230,17 @@ def render():
                 problems.append(f"{where}: missing")
                 continue
             outputs[path] = replace_blocks(path.read_text(encoding="utf-8"), blocks, where, problems)
-    if registries:
-        outputs[PLUGIN_INDEX] = plugin_index(registries, packages)
+    if tools_reg is not None:
+        tools_dir, data = tools_reg
+        readme = tools_dir / "README.md"
+        where = readme.relative_to(REPO).as_posix()
+        if not readme.is_file():
+            problems.append(f"{where}: missing")
+        else:
+            outputs[readme] = replace_blocks(readme.read_text(encoding="utf-8"),
+                                             tools_blocks(tools_dir, data, skills, packages), where, problems)
+    if registries or tools_reg is not None:
+        outputs[PLUGIN_INDEX] = plugin_index(registries, tools_reg, packages)
     return outputs, problems
 
 

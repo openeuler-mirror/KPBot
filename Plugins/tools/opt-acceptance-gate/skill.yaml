@@ -4,7 +4,9 @@ visibility: public
 domain: tools
 layer: both
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
+package: kpbot-tools-opt-discipline
+requires: [alternating-ab-protocol]
+suggests: [benchmark-statistical-design]
 resources:
   - SKILL.md
   - references
