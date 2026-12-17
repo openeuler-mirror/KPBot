@@ -9,6 +9,10 @@ import sys
 import tempfile
 import unittest
 
+_DEFAULT_SCRIPTS = str(Path(__file__).resolve().parents[2] / "Plugins/workflows/kpbot-code-optimizer/scripts")
+if _DEFAULT_SCRIPTS not in sys.path:
+    sys.path.append(_DEFAULT_SCRIPTS)
+
 import experiment_record
 from experiment_record import validate_record, write_record
 
