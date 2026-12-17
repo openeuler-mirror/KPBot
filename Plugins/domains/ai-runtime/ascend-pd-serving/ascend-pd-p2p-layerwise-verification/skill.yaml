@@ -1,0 +1,14 @@
+id: ascend-pd-p2p-layerwise-verification
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ascend-pd-serving
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ascend-pd
+suggests:
+  - kptools-ascend-profiling-analysis
+resources:
+  - SKILL.md
+  - scripts
+  - evals

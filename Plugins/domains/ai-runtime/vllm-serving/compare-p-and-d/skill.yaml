@@ -1,0 +1,12 @@
+id: compare-p-and-d
+type: method
+domain: ai-runtime
+subdomain: vllm-serving
+layer: tune
+visibility: internal
+parent: kptools-ascend-pd-env
+package: kpbot-ai-vllm-serving
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - evals

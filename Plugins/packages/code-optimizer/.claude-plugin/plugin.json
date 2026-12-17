@@ -103,7 +103,10 @@
     "wire-format",
     "changelog"
   ],
-  "dependencies": ["kpbot-tools-async", "kpbot-tools-profiling"],
+  "dependencies": [
+    "kpbot-tools-async",
+    "kpbot-tools-profiling"
+  ],
   "platforms": [
     "claude",
     "opencode",
@@ -117,14 +120,7 @@
       "drive-claude-optimize-pipeline",
       "batch-drive-optimize-pipeline",
       "kpbot-code-optimizer-workflow",
-      "multimedia-code-optimizer",
-      "tf-inference-optimizer",
-      "tf-env-verify",
-      "tf-profile-collector",
-      "tf-graph-optimize",
-      "tf-kernel-optimize",
-      "tf-result-verify",
-      "tf-benchmark"
+      "multimedia-code-optimizer"
     ]
   },
   "dsh": {
@@ -132,14 +128,7 @@
       "drive-claude-optimize-pipeline",
       "batch-drive-optimize-pipeline",
       "kpbot-code-optimizer-workflow",
-      "multimedia-code-optimizer",
-      "tf-inference-optimizer",
-      "tf-env-verify",
-      "tf-profile-collector",
-      "tf-graph-optimize",
-      "tf-kernel-optimize",
-      "tf-result-verify",
-      "tf-benchmark"
+      "multimedia-code-optimizer"
     ]
   },
   "opencode": {

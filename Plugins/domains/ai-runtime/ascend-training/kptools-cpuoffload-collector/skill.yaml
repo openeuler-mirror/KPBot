@@ -1,0 +1,15 @@
+id: kptools-cpuoffload-collector
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ascend-training
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ascend-training
+suggests:
+  - kptools-proc-collector
+  - kptools-thread-affinity-collector
+resources:
+  - SKILL.md
+  - scripts
+  - evals

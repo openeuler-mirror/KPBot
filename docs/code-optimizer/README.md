@@ -139,8 +139,8 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 ### 推理框架优化 (Inference)
 | 技能 | 描述 |
 |------|------|
-| [`ort-kdnn-attention-opt`](../../Plugins/domains/ai-runtime/ort-kdnn-attention-opt/SKILL.md) | ONNX Runtime + KDNN 的 Attention/MHA 子图识别、融合内核、框架接入、正确性验证与 A/B 基准 |
-| [`tf-inference-opt`](../../Plugins/domains/ai-runtime/tf-inference-opt/SKILL.md) | TensorFlow CPU 推理与 Serving 的图优化、算子库接入、线程调度、序列化与构建调优 |
+| [`ort-kdnn-attention-opt`](../../Plugins/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/SKILL.md) | ONNX Runtime + KDNN 的 Attention/MHA 子图识别、融合内核、框架接入、正确性验证与 A/B 基准 |
+| [`tf-inference-opt`](../../Plugins/domains/ai-runtime/tensorflow/tf-inference-opt/SKILL.md) | TensorFlow CPU 推理与 Serving 的图优化、算子库接入、线程调度、序列化与构建调优 |
 
 两个技能共用 canonical 内容，Claude Code 和 OpenCode 均通过 `install.sh` 自动安装。
 ORT 技能的模型扫描脚本依赖 Python `onnx` 包；A/B 脚本需已有的 ORT/KDNN benchmark 和模型，

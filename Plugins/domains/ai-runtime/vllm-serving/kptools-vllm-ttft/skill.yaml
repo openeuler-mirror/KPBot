@@ -1,0 +1,16 @@
+id: kptools-vllm-ttft
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: vllm-serving
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-vllm-serving
+suggests:
+  - kptools-ascend-profiling
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

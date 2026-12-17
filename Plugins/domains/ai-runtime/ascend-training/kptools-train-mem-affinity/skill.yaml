@@ -1,0 +1,20 @@
+id: kptools-train-mem-affinity
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ascend-training
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ascend-training
+suggests:
+  - cpu-affinity-optimization
+  - hardware-upgrade-analysis
+  - kptools-ascend-hccn
+  - kptools-ascend-profiling-analysis
+  - kptools-thread-affinity-collector
+  - os-optimization
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

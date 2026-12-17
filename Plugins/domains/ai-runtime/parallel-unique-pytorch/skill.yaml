@@ -1,9 +1,0 @@
-id: parallel-unique-pytorch
-type: method
-visibility: public
-domain: ai-runtime
-layer: optimize
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
-resources:
-  - SKILL.md

@@ -15,6 +15,14 @@
 
 | 插件 | 领域 / 子领域 | 适用场景 | 依赖插件 |
 |---|---|---|---|
+| `kpbot-ai-vllm-serving` | ai-runtime / vllm-serving | vLLM 与 vLLM-Ascend 首 token 延迟（TTFT）打点与诊断、源码版本锚点、CANN/Python 离线包裁剪、libkperf TopDown 采集、MoE 专家负载均衡（EPLB）、fastokens 段缓存迁移、Proxy Prompt 采集分析与 P/D 容器环境对比 | — |
+| `kpbot-ai-vllm-tpsplit` | ai-runtime / vllm-tpsplit | vLLM-Ascend 张量并行（TP）切分可行性测算、跨机到单机 TP+DP 拓扑迁移与去 Ray 化部署、TTFT 打点日志采集解析与 L4-L6 收益验证 | — |
+| `kpbot-ai-ascend-pd` | ai-runtime / ascend-pd-serving | vLLM-Ascend PD 分离 P2P Layerwise 准入/配置/验证/排障、MindIE Motor（DPLB）编译安装与负载均衡部署，以及 PyPTO Serving 真机/模拟器部署与 PD_DIAG 监控 | — |
+| `kpbot-ai-kv-cache` | ai-runtime / kv-cache-transport | Mooncake KV 传输层 C++ 源码打点编译与容器部署，以及 KV Cache 传输压测矩阵、RoCE 报文特征、速率剖面、并发弹性、应用层结构、四源总量对账与 HTML 报告构建 | — |
+| `kpbot-ai-ascend-training` | ai-runtime / ascend-training | torchtitan-npu 部署与排障、CPU offload 内存采集与分析、分布式训练 rank NUMA 内存亲和性、模型优化前后精度回归判定，以及 CANNLab 分设容器/WebIDE 远程调试与硬件加速子技能 | — |
+| `kpbot-ai-pytorch-ort` | ai-runtime / pytorch-ort-cpu | 鲲鹏/ARM CPU 上的 PyTorch 算子 KDNN 接入与 torch.compile 分析、并行 unique 自定义算子、ONNX Runtime 构建测试与 KDNN Attention 融合、推理算子实例缓存/阶段归因、llama.cpp Embedding 调优与 KML_FFT 数学库调优 | — |
+| `kpbot-ai-tensorflow` | ai-runtime / tensorflow | 鲲鹏/ARM CPU 上 TensorFlow 推理与 Serving 的端到端优化工作流：环境核验、多维 profiling、Grappler 图重写融合、自定义 fused kernel（含 KDNN 接入）、正确性/收益三重验证与容量压测 | — |
+| `kpbot-ai-ray-data` | ai-runtime / ray-data | Ray Data 数据集代码与运行 profile 性能分析、环境只读体检，以及 CPU 模式 Ray ImageNet 图像预处理基准环境搭建与前置检查 | — |
 | `kpbot-db-mysql` | database-storage / mysql | MySQL 8.0（兼容 Percona Server）的架构、物理机/容器/虚机部署、热点分析、配置/OS/源码优化与验证 | — |
 | `kpbot-db-mariadb` | database-storage / mariadb | MariaDB 10.11（兼容 10.3）的架构、构建部署、热点分析、性能优化与验证 | — |
 | `kpbot-db-oceanbase` | database-storage / oceanbase | OceanBase CE 4.3 的架构、构建部署、热点分析、性能优化与验证 | — |
@@ -46,5 +54,6 @@
 
 | 插件 | 范围 | 说明 |
 |---|---|---|
+| `kpbot-ai-runtime` | ai-runtime | AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data |
 | `kpbot-database-storage` | database-storage | 数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris |
 | `kpbot-tools` | tools | KPBot 跨领域通用工具全部插件：采样/eBPF/语言剖析/系统画像/代码仓视图/实验纪律/A-B 基准与取证/ARM64 微架构/通用优化模式 |

@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-ai-kv-cache",
+  "version": "1.0.0",
+  "description": "KV Cache 传输与 Mooncake 分析 — Mooncake KV 传输层 C++ 源码打点编译与容器部署，以及 KV Cache 传输压测矩阵、RoCE 报文特征、速率剖面、并发弹性、应用层结构、四源总量对账与 HTML 报告构建（KPBot ai-runtime 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/domains/ai-runtime/kv-cache-transport",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "kv-cache",
+    "mooncake",
+    "roce",
+    "rdma",
+    "vllm",
+    "pd-disaggregation",
+    "ascend",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

@@ -1,0 +1,12 @@
+id: kptools-dplb-optimization
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ascend-pd-serving
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ascend-pd
+resources:
+  - SKILL.md
+  - references
+  - evals

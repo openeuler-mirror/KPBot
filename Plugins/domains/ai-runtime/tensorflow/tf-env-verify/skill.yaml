@@ -1,0 +1,11 @@
+id: tf-env-verify
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: tensorflow
+layer: optimize
+platforms: [claude, opencode, trae, workbuddy]
+package: kpbot-ai-tensorflow
+resources:
+  - SKILL.md
+  - scripts

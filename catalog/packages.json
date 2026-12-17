@@ -44,27 +44,13 @@
             "drive-claude-optimize-pipeline",
             "batch-drive-optimize-pipeline",
             "kpbot-code-optimizer-workflow",
-            "multimedia-code-optimizer",
-            "tf-inference-optimizer",
-            "tf-env-verify",
-            "tf-profile-collector",
-            "tf-graph-optimize",
-            "tf-kernel-optimize",
-            "tf-result-verify",
-            "tf-benchmark"
+            "multimedia-code-optimizer"
           ],
           "dsh": [
             "drive-claude-optimize-pipeline",
             "batch-drive-optimize-pipeline",
             "kpbot-code-optimizer-workflow",
-            "multimedia-code-optimizer",
-            "tf-inference-optimizer",
-            "tf-env-verify",
-            "tf-profile-collector",
-            "tf-graph-optimize",
-            "tf-kernel-optimize",
-            "tf-result-verify",
-            "tf-benchmark"
+            "multimedia-code-optimizer"
           ],
           "trae": [
             "drive-claude-optimize-pipeline",
@@ -88,6 +74,182 @@
       "skills": {
         "include": [
           "package:common"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-ai-ascend-pd": {
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ai-ascend-pd"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-ai-ascend-training": {
+      "source": "Plugins/domains/ai-runtime/ascend-training/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ai-ascend-training"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-ai-kv-cache": {
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ai-kv-cache"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-ai-pytorch-ort": {
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ai-pytorch-ort"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-ai-ray-data": {
+      "source": "Plugins/domains/ai-runtime/ray-data/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ai-ray-data"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-ai-runtime": {
+      "kind": "bundle",
+      "source": "Plugins/domains/ai-runtime/",
+      "description": "AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-ai-ascend-pd",
+        "kpbot-ai-ascend-training",
+        "kpbot-ai-kv-cache",
+        "kpbot-ai-pytorch-ort",
+        "kpbot-ai-ray-data",
+        "kpbot-ai-tensorflow",
+        "kpbot-ai-vllm-serving",
+        "kpbot-ai-vllm-tpsplit"
+      ]
+    },
+    "kpbot-ai-tensorflow": {
+      "source": "Plugins/domains/ai-runtime/tensorflow/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ai-tensorflow"
+        ],
+        "exclude": {
+          "codex": [
+            "tf-inference-optimizer",
+            "tf-env-verify",
+            "tf-profile-collector",
+            "tf-graph-optimize",
+            "tf-kernel-optimize",
+            "tf-result-verify",
+            "tf-benchmark"
+          ],
+          "dsh": [
+            "tf-inference-optimizer",
+            "tf-env-verify",
+            "tf-profile-collector",
+            "tf-graph-optimize",
+            "tf-kernel-optimize",
+            "tf-result-verify",
+            "tf-benchmark"
+          ]
+        }
+      }
+    },
+    "kpbot-ai-vllm-serving": {
+      "source": "Plugins/domains/ai-runtime/vllm-serving/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ai-vllm-serving"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-ai-vllm-tpsplit": {
+      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ai-vllm-tpsplit"
         ],
         "exclude": {}
       }

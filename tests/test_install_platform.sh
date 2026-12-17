@@ -107,7 +107,7 @@ check_agentenv_package() {
 check_pdenv_package() {
     local skills="$1"
     local tool="${2:-claude}"
-    local source="$ROOT/Plugins/domains/ai-runtime/kptools-ascend-pd-env"
+    local source="$ROOT/Plugins/domains/ai-runtime/vllm-serving/kptools-ascend-pd-env"
     local parent="$skills/kptools-ascend-pd-env"
     local source_skill name
     check "installs P/D environment entry at skill root" '[ -f "$parent/SKILL.md" ]'
@@ -117,7 +117,7 @@ check_pdenv_package() {
     check "parent skill no longer embeds subskills" '[ ! -e "$parent/subskills" ]'
     check "installs P/D summary subskill at top level" \
         '[ -r "$skills/summarize-environment-findings/SKILL.md" ]'
-    for source_skill in "$ROOT/Plugins/domains/ai-runtime"/*/SKILL.md; do
+    for source_skill in "$ROOT/Plugins/domains/ai-runtime/vllm-serving"/*/SKILL.md; do
         [ -f "$source_skill" ] || continue
         name="$(basename "$(dirname "$source_skill")")"
         case "$name" in collect-environment|analyze-environment|compare-p-over-time|compare-d-over-time|compare-p-and-d|summarize-environment-findings) ;; *) continue ;; esac

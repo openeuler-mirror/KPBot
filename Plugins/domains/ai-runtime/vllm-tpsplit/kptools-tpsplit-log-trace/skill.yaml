@@ -1,0 +1,12 @@
+id: kptools-tpsplit-log-trace
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: vllm-tpsplit
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-vllm-tpsplit
+resources:
+  - SKILL.md
+  - scripts
+  - evals

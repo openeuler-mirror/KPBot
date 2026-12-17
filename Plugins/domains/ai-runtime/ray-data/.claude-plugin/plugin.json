@@ -1,0 +1,26 @@
+{
+  "name": "kpbot-ai-ray-data",
+  "version": "1.0.0",
+  "description": "Ray Data 预处理与性能分析 — Ray Data 数据集代码与运行 profile 性能分析、环境只读体检，以及 CPU 模式 Ray ImageNet 图像预处理基准环境搭建与前置检查（KPBot ai-runtime 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/domains/ai-runtime/ray-data",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "ray",
+    "ray-data",
+    "imagenet",
+    "preprocessing",
+    "kunpeng",
+    "cpu",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

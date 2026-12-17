@@ -1,0 +1,14 @@
+id: kptools-pypto-sim-deploy
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ascend-pd-serving
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ascend-pd
+suggests:
+  - kptools-cannlab-env
+resources:
+  - SKILL.md
+  - references
+  - evals

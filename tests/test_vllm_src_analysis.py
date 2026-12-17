@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "Plugins/domains/ai-runtime/kptools-vllm-src-analysis/scripts"
+SCRIPTS = ROOT / "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-src-analysis/scripts"
 
 
 def _load(name):

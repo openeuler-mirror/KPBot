@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-ai-vllm-tpsplit",
+  "version": "1.0.0",
+  "description": "vLLM TP 拆分与拓扑迁移 — vLLM-Ascend 张量并行（TP）切分可行性测算、跨机到单机 TP+DP 拓扑迁移与去 Ray 化部署、TTFT 打点日志采集解析与 L4-L6 收益验证（KPBot ai-runtime 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/domains/ai-runtime/vllm-tpsplit",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "vllm",
+    "vllm-ascend",
+    "tp-split",
+    "tensor-parallel",
+    "data-parallel",
+    "ttft",
+    "ascend",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

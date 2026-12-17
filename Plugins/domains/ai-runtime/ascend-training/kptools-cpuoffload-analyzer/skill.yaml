@@ -1,0 +1,14 @@
+id: kptools-cpuoffload-analyzer
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ascend-training
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ascend-training
+suggests:
+  - kptools-thread-affinity-analyzer
+resources:
+  - SKILL.md
+  - references
+  - scripts

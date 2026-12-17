@@ -1,0 +1,16 @@
+id: kptools-mooncake-instrumentation
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: kv-cache-transport
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-kv-cache
+suggests:
+  - kptools-tpsplit-log-analysis
+  - kptools-tpsplit-log-trace
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

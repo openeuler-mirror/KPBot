@@ -1,0 +1,14 @@
+id: kptools-ray-imagenet-benchmark
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ray-data
+layer: both
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ray-data
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals
