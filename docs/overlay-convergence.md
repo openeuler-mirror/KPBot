@@ -10,7 +10,7 @@
 
 OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/opencode/` 目录。平台差异由 `tools/render_skills.py` 在安装期渲染（规则见 [平台适配表 §3](platform-adapters.md)）。
 
-仍保留的唯一覆盖层是 `code-optimizer/dsh/kpbot-code-optimizer/SKILL.md`：它是 DSH 的原生执行协议（`resourceBase` 解析、`subagent` 异步返回启动名称、`ask_user_question` 无自动同意计时器），不是工具名改写，见 §4。
+仍保留的唯一覆盖层是 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`：它是 DSH 的原生执行协议（`resourceBase` 解析、`subagent` 异步返回启动名称、`ask_user_question` 无自动同意计时器），不是工具名改写，见 §4。
 
 收敛分四个 MR 完成：
 
@@ -61,7 +61,7 @@ OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/
 
 ## 4. 保留的 DSH 覆盖层
 
-`code-optimizer/dsh/kpbot-code-optimizer/SKILL.md`（159 行）是 DSH 的原生执行协议，与主源不是同一种东西：
+`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`（159 行）是 DSH 的原生执行协议，与主源不是同一种东西：
 
 - 用 `skill({name})` 输出的 `resourceBase` 解析共享资源目录；
 - `subagent` 返回启动名称而不是阶段结果，完成通知另行交付；

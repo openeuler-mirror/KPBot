@@ -2,7 +2,7 @@
   "schema_version": 1,
   "packages": {
     "app-tuner": {
-      "source": "Plugins/app-tuner/",
+      "source": "Plugins/packages/app-tuner/",
       "platforms": [
         "claude",
         "opencode",
@@ -21,7 +21,7 @@
       ]
     },
     "code-optimizer": {
-      "source": "Plugins/code-optimizer/",
+      "source": "Plugins/packages/code-optimizer/",
       "platforms": [
         "claude",
         "opencode",

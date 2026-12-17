@@ -349,7 +349,7 @@ def main(argv=None):
 
     # R7 overlays: an opencode overlay is always a tool-name rewrite of a main source that
     # should have been converged. A dsh overlay is exempt: the one that remains
-    # (code-optimizer/dsh/kpbot-code-optimizer) is the DSH native protocol, not a rewrite
+    # (adapters/dsh/overlays/kpbot-code-optimizer) is the DSH native protocol, not a rewrite
     # (docs/overlay-convergence.md section 4).
     for overlay in PLUGINS.rglob("SKILL.md"):
         parts = overlay.relative_to(PLUGINS).parts

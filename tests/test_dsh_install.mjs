@@ -805,3 +805,30 @@ test('CLI rejects unknown platforms and ambiguous arguments', async () => {
   await assert.rejects(main(['uninstall', 'project', 'claude']), /Unknown platform/);
   await assert.rejects(main(['install', 'project', 'dsh', '/a', '/b']), /Usage/);
 });
+
+test('adapter-level DSH overlays replace only SKILL.md and are protected from overlap', async t => {
+  const { root, options, config } = await fixture(t);
+  const pkg = await plugin(root, 'packages/demo', { platforms: ['dsh'] });
+  const source = await skill(pkg, 'entry-skill', 'entry-skill', 'Base body.');
+  await put(path.join(source, 'prompts/stage.md'), 'Canonical prompt.');
+  const overlayDir = path.join(root, 'adapters/dsh/overlays/entry-skill');
+  await put(path.join(overlayDir, 'SKILL.md'), markdown('entry-skill', '', 'Adapter overlay body.'));
+  await writeCatalog(root,
+    [{ id: 'entry-skill', source: 'Plugins/packages/demo/skills/entry-skill/', package: 'demo', platforms: ['dsh'] }],
+    { demo: { source: 'Plugins/packages/demo/', platforms: ['dsh'], skills: { exclude: {} } } });
+
+  const [entry] = await discoverSkills(root);
+  assert.equal(entry.path, path.join(overlayDir, 'SKILL.md'));
+  await installSkills(options);
+  const installedSkill = await fs.readFile(path.join(config, 'skills/entry-skill/SKILL.md'), 'utf8');
+  assert.match(installedSkill, /DSH runtime instructions\.\n\nAdapter overlay body\./);
+  assert.equal(await fs.readFile(path.join(config, 'skills/entry-skill/prompts/stage.md'), 'utf8'), 'Canonical prompt.');
+
+  await assert.rejects(
+    installSkills({ repositoryRoot: root, level: 'global', installPath: path.join(root, 'adapters/dsh/overlays/new-home') }),
+    /overlaps skill resources/,
+  );
+
+  await put(path.join(overlayDir, 'extra.md'), 'Not allowed.');
+  await assert.rejects(discoverSkills(root), /Only SKILL.md overlays are supported/);
+});

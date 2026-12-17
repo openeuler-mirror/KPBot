@@ -168,7 +168,7 @@ resources:                                   # 随包分发的资源
 | 4 | 技能目录内（不含自身）没有第二个 `SKILL.md` | 报告 → 阻断 |
 | 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` / `layer` / `visibility` 取值合法 | 阻断（`--strict` 已可全量通过） |
 | 6 | `catalog/skills.json` 的条目与 `skill.yaml` 一致；`source` 指向的目录存在 | 报告 → 阻断 |
-| 7 | `Plugins/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；`Plugins/<插件>/dsh/` 下的 `SKILL.md` 不在此规则内——保留的 `code-optimizer/dsh/kpbot-code-optimizer/SKILL.md` 是 DSH 原生执行协议，不是主源改写 | 报告 → 阻断 |
+| 7 | `Plugins/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；保留的 DSH 原生执行协议覆盖层已迁至 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，不在此规则内 | 报告 → 阻断 |
 | 8 | `requires`、`suggests` 与 `parent` 引用的技能 ID 存在；同一 ID 不同时出现在 `requires` 与 `suggests` | 报告 → 阻断 |
 | 9 | 生成器重跑后 `catalog/*.json` 无差异（幂等） | 阻断 |
 | 10 | 已拆分领域：`domain.yaml`、子领域目录、`skill.yaml` 的 `subdomain` 三者一致；领域根目录只有 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录带 `DOMAIN.md` 与同名 `.claude-plugin/plugin.json`，不放共享资源目录 | 阻断 |

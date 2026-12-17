@@ -138,9 +138,12 @@ export async function discoverSkills(repositoryRoot) {
   const directories = new Set();
   for (const { skillDir, resourceDir, pluginRoot } of await catalogSkills(root)) {
     await checkedPath(root, resourceDir);
-    const overlayRoot = path.join(pluginRoot, 'dsh');
-    const overlayDirectory = path.join(overlayRoot, skillDir);
-    if (await lstatOptional(overlayDirectory)) {
+    const adapterOverlayDir = path.join(root, 'adapters', 'dsh', 'overlays', skillDir);
+    const pluginOverlayDir = path.join(pluginRoot, 'dsh', skillDir);
+    const overlayDirectory = (await lstatOptional(adapterOverlayDir))
+      ? adapterOverlayDir
+      : ((await lstatOptional(pluginOverlayDir)) ? pluginOverlayDir : null);
+    if (overlayDirectory) {
       await checkedPath(root, overlayDirectory);
       for (const file of await fs.readdir(overlayDirectory, { withFileTypes: true })) {
         if (file.isSymbolicLink()) throw new Error(`Symlink not allowed: ${path.join(overlayDirectory, file.name)}`);
@@ -150,14 +153,24 @@ export async function discoverSkills(repositoryRoot) {
       }
     }
     const base = path.join(resourceDir, 'SKILL.md');
-    const overlay = path.join(overlayDirectory, 'SKILL.md');
-    const skillPath = await checkedPath(root, await lstatOptional(overlay) ? overlay : base);
+    const overlay = overlayDirectory ? path.join(overlayDirectory, 'SKILL.md') : null;
+    const hasOverlay = Boolean(overlay && await lstatOptional(overlay));
+    const skillPath = await checkedPath(root, hasOverlay ? overlay : base);
     const skill = parseSkill(await fs.readFile(skillPath, 'utf8'), skillPath);
     if (names.has(skill.name)) throw new Error(`Duplicate skill name: ${skill.name}`);
     if (directories.has(skillDir)) throw new Error(`Duplicate skill directory: ${skillDir}`);
     names.add(skill.name);
     directories.add(skillDir);
-    entries.push({ name: skill.name, description: skill.description, invocation: skill.invocation, path: skillPath, resourceDir, skillDir, pluginRoot });
+    entries.push({
+      name: skill.name,
+      description: skill.description,
+      invocation: skill.invocation,
+      path: skillPath,
+      resourceDir,
+      skillDir,
+      pluginRoot,
+      overlayDir: hasOverlay ? overlayDirectory : null,
+    });
   }
   return entries;
 }

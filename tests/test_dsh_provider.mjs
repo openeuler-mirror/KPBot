@@ -43,7 +43,7 @@ test('native provider lists the real package and loads DSH instructions with can
     const entries = await provider.list();
     const entry = entries.find(entry => entry.name === 'kpbot-code-optimizer');
     assert.ok(entry);
-    assert.match(entry.path, /[/\\]dsh[/\\]kpbot-code-optimizer[/\\]SKILL\.md$/);
+    assert.match(entry.path, /[/\\]adapters[/\\]dsh[/\\]overlays[/\\]kpbot-code-optimizer[/\\]SKILL\.md$/);
     assert.equal(entry.resourceBase.kind, 'directory');
     assert.notEqual(path.dirname(entry.path), entry.resourceBase.path);
     assert.ok((await fs.stat(path.join(entry.resourceBase.path, 'scripts', 'experiment_record.py'))).isFile());
@@ -95,7 +95,7 @@ test('native lookup rejects aborted requests and stale name selections', async (
 });
 
 test('DSH entry retains shared experiment gates and uses native async delegation', async () => {
-  const entry = await fs.readFile(path.join(root, 'Plugins/code-optimizer/dsh/kpbot-code-optimizer/SKILL.md'), 'utf8');
+  const entry = await fs.readFile(path.join(root, 'adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md'), 'utf8');
   for (const required of ['resourceBase', 'subagent({', 'send_message', 'ask_user_question', 'todo_write',
     'experiment_record.py', 'experiment_feedback.py', 'launch_claimed', 'current_context.json',
     'correctness_verdict', 'local_performance_verdict', 'system_acceptance', 'candidate_path',

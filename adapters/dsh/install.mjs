@@ -88,10 +88,17 @@ export async function installSkills({ repositoryRoot = repository, ...options } 
   const entries = await discoverSkills(repositoryRoot);
   if (!entries.length) throw new Error('No plugins declare DSH skills; use uninstall to remove an existing installation');
   const root = configRoot(options);
-  const resourceRoots = new Set(entries.flatMap(entry => ['skills', 'dsh'].map(name => path.join(entry.pluginRoot, name))));
-  // Include common scripts and other plugin resources, not only opted-in skills.
-  resourceRoots.add(path.join(await fs.realpath(repositoryRoot), 'Plugins'));
+  const realRepositoryRoot = await fs.realpath(repositoryRoot);
+  const resourceRoots = new Set(entries.flatMap(entry => [
+    path.join(entry.pluginRoot, 'skills'),
+    path.join(entry.pluginRoot, 'dsh'),
+    ...(entry.overlayDir ? [entry.overlayDir] : []),
+  ]));
+  // Include common scripts, adapter overlays and other plugin resources, not only opted-in skills.
+  resourceRoots.add(path.join(realRepositoryRoot, 'Plugins'));
   resourceRoots.add(path.resolve(repositoryRoot, 'Plugins'));
+  resourceRoots.add(path.join(realRepositoryRoot, 'adapters', 'dsh', 'overlays'));
+  resourceRoots.add(path.resolve(repositoryRoot, 'adapters', 'dsh', 'overlays'));
   for (const source of resourceRoots) {
     if (containsPath(source, root) || containsPath(root, source)) {
       throw new Error(`Installation directory overlaps skill resources: ${root}`);
@@ -99,8 +106,7 @@ export async function installSkills({ repositoryRoot = repository, ...options } 
   }
   const prepared = await Promise.all(entries.map(async entry => {
     await assertSafeTree(entry.resourceDir);
-    const overlay = path.join(entry.pluginRoot, 'dsh', entry.skillDir);
-    if (await lstatOptional(overlay)) await assertSafeTree(overlay);
+    if (entry.overlayDir && await lstatOptional(entry.overlayDir)) await assertSafeTree(entry.overlayDir);
     return { entry, skill: await readSkill(entry, repositoryRoot) };
   }));
   const previous = await managedState(root);
@@ -125,8 +131,9 @@ export async function installSkills({ repositoryRoot = repository, ...options } 
     for (const { entry, skill } of prepared) {
       const target = path.join(fresh, entry.skillDir);
       await fs.cp(entry.resourceDir, target, { recursive: true });
-      const overlay = path.join(entry.pluginRoot, 'dsh', entry.skillDir);
-      if (await lstatOptional(overlay)) await fs.cp(overlay, target, { recursive: true, force: true });
+      if (entry.overlayDir && await lstatOptional(entry.overlayDir)) {
+        await fs.cp(entry.overlayDir, target, { recursive: true, force: true });
+      }
       const original = (await fs.readFile(entry.path, 'utf8')).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
       const header = /^---\n[\s\S]*?\n---(?:\n|$)/.exec(original)[0].trimEnd();
       await fs.writeFile(path.join(target, 'SKILL.md'), `${header}\n\n${skill.content}\n`);

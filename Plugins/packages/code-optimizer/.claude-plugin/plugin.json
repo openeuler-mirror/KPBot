@@ -5,7 +5,7 @@
   "author": {
     "name": "Kunpeng Acceleration Team"
   },
-  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/code-optimizer",
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/docs/code-optimizer",
   "license": "MulanPSL-2.0",
   "keywords": [
     "performance",

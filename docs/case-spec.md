@@ -43,7 +43,7 @@ skills/<skill>/cases/<case>/
 └── opt/                 # 运行时 agent 产物（kernel_opt.c），不入库
 ```
 
-构建上下文统一为插件根（`Plugins/code-optimizer/`），`case.yaml` 用相对路径指回。
+构建上下文统一为 `Plugins/` 根，`case.yaml` 按 `domains/<domain>/<skill>/...`（或 `workflows/<skill>/...`、`tools/<skill>/...`）相对路径指回。
 
 ---
 
