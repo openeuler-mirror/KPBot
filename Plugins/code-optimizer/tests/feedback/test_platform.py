@@ -93,15 +93,23 @@ class PlatformTests(unittest.TestCase):
                 import json
                 report = json.loads((case / 'results/result.json').read_text(encoding='utf-8'))
                 self.assertTrue(report['success'])
-                # The main source is wherever the catalog says: prepare-project and
-                # verify-optimization moved to Plugins/workflows/, so a fixed package
-                # path no longer finds them. The opencode branch still names the
-                # retired overlay directory; that is older than this change.
+                # The main source is wherever the catalog says: prepare-project,
+                # verify-optimization and kpbot-code-optimizer live under Plugins/workflows/.
+                # OpenCode overlays were converged into install-time rendering (tools/render_skills.py).
                 catalog = json.loads((REPO / 'catalog' / 'skills.json').read_text(encoding='utf-8'))['skills']
                 main_source = {s['id']: REPO / s['source'] / 'SKILL.md' for s in catalog}
+                if tool == 'opencode':
+                    sys.path.insert(0, str(REPO / 'tools'))
+                    import render_skills as rs
+                    opencode_platform = rs.load_platforms(['opencode'])['opencode']
                 for name in ('prepare-project', 'verify-optimization', 'kpbot-code-optimizer'):
-                    source = REPO / 'Plugins/code-optimizer' / 'opencode' / name / 'SKILL.md' if tool == 'opencode' else main_source[name]
-                    self.assertEqual((installed.parent / name / 'SKILL.md').read_bytes(), source.read_bytes())
+                    source = main_source[name]
+                    if tool == 'opencode':
+                        text = source.read_bytes().decode('utf-8')
+                        expected_bytes = rs.render_skill_md(text, opencode_platform, rs.is_internal(source.parent)).encode('utf-8')
+                    else:
+                        expected_bytes = source.read_bytes()
+                    self.assertEqual((installed.parent / name / 'SKILL.md').read_bytes(), expected_bytes)
                 scripts = installed / 'scripts' 
                 env = dict(os.environ, PYTHONPATH=str(scripts), PYTHONDONTWRITEBYTECODE='1')
                 try:
