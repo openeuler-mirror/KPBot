@@ -6,7 +6,7 @@
 
 ## 概述
 
-code-optimizer 提供 78 个专业技能（skills），覆盖从热点分析到代码优化的完整 Pipeline：
+code-optimizer 提供覆盖从热点分析到代码优化完整 Pipeline 的专业技能（完整清单见 [`catalog/skills.json`](../../catalog/skills.json)）：
 
 - **性能分析**: 热点分析、火焰图解析、Top-down 分析、SPE 分析、调用上下文分析
 - **优化决策**: 意图解析、任务分解、优化策略决策、架构分析
@@ -53,19 +53,19 @@ Agent 在目标环境执行实验并保存原始证据；局部性能结果与�
 
 ```bash
 # 克隆 KPBot 仓库
-git clone https://gitcode.com/KPBot/KPBot.git
+git clone https://gitcode.com/openeuler/KPBot.git
 
 # 安装到你的项目
 cd /path/to/your-c-project
-/path/to/KPBot/init.sh project opencode
+/path/to/KPBot/install.sh project opencode
 
 # 启动
 opencode
 ```
 
-安装后 `init.sh` 会自动：
+安装后 `install.sh` 会自动：
 1. 将适用于 OpenCode 的技能安装到 `.opencode/skills/`
-2. 生成 `AGENTS.md` 系统提示词
+2. 生成 `AGENTS.md` 系统提示词（若仓库根存在 `CLAUDE.md`，不存在则跳过）
 
 验证安装：
 
@@ -77,7 +77,7 @@ opencode debug skill | grep optimize   # 确认 skills 已注册
 
 ```bash
 # 安装 marketplace
-claude plugins marketplace add https://gitcode.com/KPBot/KPBot.git
+claude plugins marketplace add https://gitcode.com/openeuler/KPBot.git
 
 # 或本地安装
 claude plugins install --plugin-dir /path/to/KPBot/Plugins/code-optimizer
@@ -89,17 +89,17 @@ claude plugins install --plugin-dir /path/to/KPBot/Plugins/code-optimizer
 
 ### 领域分组
 
-`skills/` 顶层仍是平铺 skill；按领域归并的 skill 收在 `skills/<域>/` 下，域目录带 `DOMAIN.md`（范围、成员登记、域内路由、reviewer）。安装时一律展开为 `<tool>/skills/<skill>/`，Claude Code 与 OpenCode 侧的可见性与平铺时完全一致。目录约定见 `docs/STANDARDS.md` 的「领域分组」。
+`code-optimizer` 的主源技能已按 [仓库结构与技能规范](../../docs/repo-structure.md) 归入 `Plugins/domains/<domain>/`、`Plugins/workflows/` 与 `Plugins/tools/`，每个领域目录带 `DOMAIN.md`（范围、成员登记、域内路由、reviewer）。安装器依据 `catalog/skills.json` 一律展开为 `<tool>/skills/<skill>/`，Claude Code 与 OpenCode 侧的可见性保持一致。
 
 | 领域 | 目录 | 范围 | 当前成员 |
 |---|---|---|---|
-| 搜推（SRA） | [`skills/sra/`](skills/sra/DOMAIN.md) | 搜推 DAG 全栈优化方法总表 | `sra-dag-tuning` |
+| 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../domains/bigdata-stream/DOMAIN.md) | Spark / Flink、SQL 执行算子、搜推 DAG | 49 个技能，成员表见该领域文档 |
 | 向量数据库 / 检索 | [`domains/vectordb-ann/`](../domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking，技能平铺） | 37 个技能，成员表见该领域文档 |
-| Agentic Infra | [`domains/agentic-infra/`](../domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径 | `cubesandbox-create-optimize` |
-| 微服务 | [`skills/microservice/`](skills/microservice/DOMAIN.md) | 服务进程性能（改实现侧；配置调优在 app-tuner 同名域） | `go-pprof-analysis` |
-| 存储与数据库 | [`domains/database-storage/`](../domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等（原占位的 storage/ 分组文档作为附录并入） | 76 个技能，成员表见该领域文档 |
+| Agentic Infra | [`domains/agentic-infra/`](../domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 64 个技能，成员表见该领域文档 |
+| 微服务 | [`domains/microservice/`](../domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程性能 | 22 个技能，成员表见该领域文档 |
+| 存储与数据库 | [`domains/database-storage/`](../domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等 | 76 个技能，成员表见该领域文档 |
 
-新增 skill 请登记在所属域的 `DOMAIN.md`，不要改本文件的技能总表，也不要改 `skills/kpbot-code-optimizer/SKILL.md` 的全局路由表——共享行会让并行 PR 必然冲突。
+新增 skill 请登记在所属域的 `DOMAIN.md`，不要改本文件的技能总表，也不要改 `Plugins/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表——共享行会让并行 PR 必然冲突。
 
 ### 分析类 (Analysis)
 | 技能 | 描述 |

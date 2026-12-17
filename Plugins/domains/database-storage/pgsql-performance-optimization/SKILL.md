@@ -79,7 +79,5 @@ metadata:
 姊妹 skill：`pgsql-architecture`（机制知识库）、`pgsql-build-deployment`（编译
 部署）、`pgsql-test-verification`（测试验证）、`pgsql-hotspot-analysis`（热点
 分析）。同属 pgsql-optimize 领域分组，由同一系列 PR 交付（源码位于
-`Plugins/app-tuner/skills/pgsql-optimize/`，`install.sh` 会把五个成员平铺安装到
-`<tool>/skills/<name>/`，安装后入口即可用——该安装行为随分组 DOMAIN.md 合入后
-生效；此前 install.sh 对缺 DOMAIN.md 的领域分组按设计整组跳过，入口暂不可用属
-预期窗口期）。找不到姊妹入口时把优化记录（变更/A/B/判定）交回维护者。
+`Plugins/domains/database-storage/`，`install.sh` 会把五个成员平铺安装到
+`<tool>/skills/<name>/`，领域文档见 `Plugins/domains/database-storage/DOMAIN.md`，由 `catalog/skills.json` 统一登记）。找不到姊妹入口时把优化记录（变更/A/B/判定）交回维护者。
