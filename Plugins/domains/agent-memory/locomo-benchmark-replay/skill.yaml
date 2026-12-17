@@ -1,7 +1,8 @@
 id: locomo-benchmark-replay
-type: tool
+type: method
 visibility: public
 domain: agent-memory
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

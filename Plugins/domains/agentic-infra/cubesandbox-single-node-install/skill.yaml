@@ -2,6 +2,7 @@ id: cubesandbox-single-node-install
 type: tool
 visibility: public
 domain: agentic-infra
+layer: tune
 requires: [cubesandbox-deployment]
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner

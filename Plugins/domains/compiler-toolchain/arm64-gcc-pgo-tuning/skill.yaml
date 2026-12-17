@@ -2,6 +2,7 @@ id: arm64-gcc-pgo-tuning
 type: tool
 visibility: public
 domain: compiler-toolchain
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

@@ -1,5 +1,5 @@
 id: compare-p-over-time
-type: tool
+type: method
 domain: ai-runtime
 layer: tune
 visibility: internal

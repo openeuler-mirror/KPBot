@@ -1,7 +1,8 @@
 id: sql-shuffle-string-reconstruction
-type: tool
+type: method
 visibility: public
 domain: bigdata-stream
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

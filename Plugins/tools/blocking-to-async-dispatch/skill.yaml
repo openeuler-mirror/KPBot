@@ -1,7 +1,8 @@
 id: blocking-to-async-dispatch
-type: tool
+type: method
 visibility: public
 domain: tools
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

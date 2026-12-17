@@ -1,5 +1,5 @@
 id: agentenv-chrome-trace
-type: tool
+type: method
 domain: agentic-infra
 layer: tune
 visibility: internal

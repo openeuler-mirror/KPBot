@@ -1,5 +1,5 @@
 id: performance-library-selection
-type: tool
+type: workflow
 domain: workflows
 layer: tune
 visibility: internal

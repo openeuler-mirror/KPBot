@@ -1,7 +1,8 @@
 id: ceph-object-expansion
-type: tool
+type: method
 visibility: public
 domain: database-storage
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

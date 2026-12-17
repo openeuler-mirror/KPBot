@@ -2,6 +2,7 @@ id: kpbot-skill-quality-review
 type: tool
 visibility: public
 domain: tools
+layer: both
 package: kpbot-skill-quality-review
 platforms: [claude, opencode, trae, workbuddy]
 resources:

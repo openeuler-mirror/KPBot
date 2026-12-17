@@ -2,6 +2,7 @@ id: kptools-openeuler-agentenv
 type: tool
 visibility: public
 domain: os-system-tuning
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

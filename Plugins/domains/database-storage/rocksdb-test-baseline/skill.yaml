@@ -2,6 +2,7 @@ id: rocksdb-test-baseline
 type: tool
 visibility: public
 domain: database-storage
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 name: rocksdb-test-baseline

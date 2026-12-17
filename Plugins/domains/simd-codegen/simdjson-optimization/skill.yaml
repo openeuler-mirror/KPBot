@@ -2,6 +2,7 @@ id: simdjson-optimization
 type: tool
 visibility: public
 domain: simd-codegen
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

@@ -1,7 +1,8 @@
 id: rocksdb-crc-optimization
-type: tool
+type: method
 visibility: public
 domain: database-storage
+layer: optimize
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 name: rocksdb-crc-optimization

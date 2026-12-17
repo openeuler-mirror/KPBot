@@ -1,5 +1,5 @@
 id: libco-stack-copy-save-swap
-type: tool
+type: method
 domain: concurrency-runtime
 layer: optimize
 visibility: internal

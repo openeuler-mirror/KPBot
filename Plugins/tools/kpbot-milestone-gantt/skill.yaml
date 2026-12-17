@@ -2,6 +2,7 @@ id: kpbot-milestone-gantt
 type: tool
 visibility: public
 domain: tools
+layer: both
 platforms: [codex]
 package: common
 resources:

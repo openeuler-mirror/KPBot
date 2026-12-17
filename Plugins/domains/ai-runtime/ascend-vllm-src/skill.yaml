@@ -1,5 +1,5 @@
 id: ascend-vllm-src
-type: tool
+type: knowledge
 domain: ai-runtime
 layer: tune
 visibility: internal

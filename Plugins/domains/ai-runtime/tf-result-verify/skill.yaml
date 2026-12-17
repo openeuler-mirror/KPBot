@@ -1,7 +1,8 @@
 id: tf-result-verify
-type: tool
+type: method
 visibility: public
 domain: ai-runtime
+layer: optimize
 platforms: [claude, opencode, trae, workbuddy]
 package: code-optimizer
 resources:

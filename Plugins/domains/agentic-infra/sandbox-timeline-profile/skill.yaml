@@ -1,7 +1,8 @@
 id: sandbox-timeline-profile
-type: tool
+type: workflow
 visibility: public
 domain: agentic-infra
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

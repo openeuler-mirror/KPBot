@@ -1,7 +1,8 @@
 id: branch-elimination
-type: tool
+type: method
 visibility: public
 domain: simd-codegen
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

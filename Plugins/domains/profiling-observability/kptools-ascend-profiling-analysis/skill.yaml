@@ -1,7 +1,8 @@
 id: kptools-ascend-profiling-analysis
-type: tool
+type: workflow
 visibility: public
 domain: profiling-observability
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

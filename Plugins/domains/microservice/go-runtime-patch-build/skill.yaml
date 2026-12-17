@@ -1,7 +1,8 @@
 id: go-runtime-patch-build
-type: tool
+type: method
 visibility: public
 domain: microservice
+layer: optimize
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

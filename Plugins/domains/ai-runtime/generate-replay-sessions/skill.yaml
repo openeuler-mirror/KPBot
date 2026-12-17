@@ -1,5 +1,5 @@
 id: generate-replay-sessions
-type: tool
+type: method
 domain: ai-runtime
 layer: tune
 visibility: internal

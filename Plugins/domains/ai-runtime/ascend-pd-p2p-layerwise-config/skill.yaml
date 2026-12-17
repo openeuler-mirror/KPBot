@@ -2,6 +2,7 @@ id: ascend-pd-p2p-layerwise-config
 type: tool
 visibility: public
 domain: ai-runtime
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

@@ -2,6 +2,7 @@ id: vectordbbench-deploy
 type: tool
 visibility: public
 domain: vectordb-ann
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

@@ -2,6 +2,7 @@ id: kpbot-excalidraw-diagrams
 type: tool
 visibility: public
 domain: tools
+layer: both
 platforms: [codex]
 package: common
 resources:

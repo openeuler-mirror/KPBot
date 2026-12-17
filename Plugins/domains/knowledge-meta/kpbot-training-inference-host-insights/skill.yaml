@@ -1,7 +1,8 @@
 id: kpbot-training-inference-host-insights
-type: tool
+type: method
 visibility: public
 domain: knowledge-meta
+layer: both
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

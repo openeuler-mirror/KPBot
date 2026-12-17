@@ -2,6 +2,7 @@ id: flink-velox-cluster-switch
 type: tool
 visibility: public
 domain: bigdata-stream
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

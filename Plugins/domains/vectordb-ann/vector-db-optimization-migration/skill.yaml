@@ -2,6 +2,7 @@ id: vector-db-optimization-migration
 type: tool
 visibility: public
 domain: vectordb-ann
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

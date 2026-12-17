@@ -1,7 +1,8 @@
 id: go-protobuf-fixed-slice-bulk-copy
-type: tool
+type: method
 visibility: public
 domain: microservice
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

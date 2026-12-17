@@ -2,6 +2,7 @@ id: vllm-eplb-benefit-analysis
 type: tool
 visibility: public
 domain: ai-runtime
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

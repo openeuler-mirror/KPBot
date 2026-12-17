@@ -1,7 +1,8 @@
 id: kitex-transport-protocol-selection
-type: tool
+type: method
 visibility: public
 domain: microservice
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

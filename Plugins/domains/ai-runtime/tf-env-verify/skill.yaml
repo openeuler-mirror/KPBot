@@ -2,6 +2,7 @@ id: tf-env-verify
 type: tool
 visibility: public
 domain: ai-runtime
+layer: optimize
 platforms: [claude, opencode, trae, workbuddy]
 package: code-optimizer
 resources:

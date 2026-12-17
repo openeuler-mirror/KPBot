@@ -1,5 +1,5 @@
 id: other-optimization
-type: tool
+type: workflow
 domain: workflows
 layer: tune
 visibility: internal

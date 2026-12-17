@@ -2,6 +2,7 @@ id: kptools-node-profiler
 type: tool
 visibility: public
 domain: tools
+layer: both
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

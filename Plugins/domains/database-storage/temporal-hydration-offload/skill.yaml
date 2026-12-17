@@ -1,7 +1,8 @@
 id: temporal-hydration-offload
-type: tool
+type: method
 visibility: public
 domain: database-storage
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

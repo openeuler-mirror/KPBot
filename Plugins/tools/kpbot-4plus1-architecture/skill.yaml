@@ -1,7 +1,8 @@
 id: kpbot-4plus1-architecture
-type: tool
+type: method
 visibility: public
 domain: tools
+layer: both
 platforms: [codex]
 package: common
 resources:

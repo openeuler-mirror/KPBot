@@ -1,5 +1,5 @@
 id: validate-prompt-tokenization
-type: tool
+type: method
 domain: ai-runtime
 layer: tune
 visibility: internal
