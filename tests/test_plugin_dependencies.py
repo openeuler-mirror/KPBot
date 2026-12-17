@@ -219,6 +219,13 @@ class InstallerPassThrough(unittest.TestCase):
         self.assertIn("unknown plugin", proc.stdout + proc.stderr)
         self.assertFalse((self.tmp / "proj" / ".claude").exists())
 
+    def test_empty_plugins_value_is_an_error_not_a_full_install(self):
+        for flag in (["--plugins="], ["--plugins", ""], ["--plugins= , "]):
+            proc = self.run_install("project", "claude", str(self.tmp / "proj"), *flag)
+            self.assertNotEqual(proc.returncode, 0, flag)
+            self.assertIn("--plugins", proc.stderr, flag)
+            self.assertFalse((self.tmp / "proj" / ".claude").exists(), flag)
+
     def test_list_plugins_prints_the_selector_table(self):
         proc = self.run_install("--list-plugins")
         self.assertEqual(proc.returncode, 0, proc.stderr)

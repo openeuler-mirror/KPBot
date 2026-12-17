@@ -109,6 +109,9 @@ class ClaudeMarketplaceTests(unittest.TestCase):
                 self.assertEqual(manifest["dependencies"], bcp.claude_dependencies(packages, name), name)
             for name in bundles[:1]:
                 self.assertFalse((out / name / "skills").exists(), name)
+                manifest = json.loads((out / name / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+                self.assertTrue(manifest.get("version"), name)
+                self.assertTrue((manifest.get("author") or {}).get("name"), name)
 
 
 if __name__ == "__main__":

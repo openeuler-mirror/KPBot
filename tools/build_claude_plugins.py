@@ -208,6 +208,11 @@ def build_bundles(out_root, repo=REPO, packages=None):
     shared_scripts = sorted(COMMON_SCRIPTS.glob("*.sh")) if COMMON_SCRIPTS.is_dir() else []
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".git")
 
+    marketplace_path = repo / ".claude-plugin" / "marketplace.json"
+    marketplace_meta = json.loads(marketplace_path.read_text(encoding="utf-8")) if marketplace_path.is_file() else {}
+    bundle_version = marketplace_meta.get("version") or "1.0.0"
+    bundle_author = dict(marketplace_meta.get("owner") or {"name": "Kunpeng Acceleration Team"})
+
     domain_bundles = sorted(n for n, p in catalog_packages.items()
                             if p.get("kind") == "bundle" and "claude" in p.get("platforms", []))
     target_pkgs = sorted(packages) if packages else sorted(set(by_pkg) | set(domain_bundles))
@@ -220,8 +225,13 @@ def build_bundles(out_root, repo=REPO, packages=None):
                 shutil.rmtree(pkg_out)
             (pkg_out / ".claude-plugin").mkdir(parents=True)
             bundle = catalog_packages[pkg_name]
-            manifest = {"name": pkg_name, "description": bundle.get("description") or pkg_name,
-                        "dependencies": claude_dependencies(catalog_packages, pkg_name)}
+            manifest = {
+                "name": pkg_name,
+                "version": bundle_version,
+                "description": bundle.get("description") or pkg_name,
+                "author": bundle_author,
+                "dependencies": claude_dependencies(catalog_packages, pkg_name),
+            }
             with open(pkg_out / ".claude-plugin" / "plugin.json", "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(dump_json(manifest))
             built.append((pkg_name, 0, pkg_out))

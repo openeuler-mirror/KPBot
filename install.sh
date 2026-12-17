@@ -11,6 +11,7 @@ set -e
 # them. --plugins limits the install set to the named plugins plus their
 # dependency closure (tools/catalog_select.py); without it everything is installed.
 KPBOT_PLUGINS=""
+KPBOT_HAS_PLUGINS=0
 KPBOT_LIST_PLUGINS=0
 _kp_args=()
 _kp_expect=0
@@ -21,13 +22,13 @@ for _kp_arg in "$@"; do
         continue
     fi
     case "$_kp_arg" in
-        --plugins)      _kp_expect=1 ;;
-        --plugins=*)    KPBOT_PLUGINS="${KPBOT_PLUGINS:+$KPBOT_PLUGINS,}${_kp_arg#--plugins=}" ;;
+        --plugins)      KPBOT_HAS_PLUGINS=1; _kp_expect=1 ;;
+        --plugins=*)    KPBOT_HAS_PLUGINS=1; KPBOT_PLUGINS="${KPBOT_PLUGINS:+$KPBOT_PLUGINS,}${_kp_arg#--plugins=}" ;;
         --list-plugins) KPBOT_LIST_PLUGINS=1 ;;
         *)              _kp_args+=("$_kp_arg") ;;
     esac
 done
-if [ "$_kp_expect" -eq 1 ]; then
+if [ "$_kp_expect" -eq 1 ] || { [ "$KPBOT_HAS_PLUGINS" -eq 1 ] && [ -z "${KPBOT_PLUGINS//[ ,	]/}" ]; }; then
     echo "install.sh: --plugins needs a comma-separated list of plugin names (see --list-plugins)" >&2
     exit 1
 fi

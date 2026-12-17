@@ -108,5 +108,5 @@ architecture（理解链路）
 
 #### Review
 
-- owners: []（待指派，填写 GitCode 用户名）
-- 评审范围：`Plugins/domains/database-storage/**`
+- owners：以 [`../domain.yaml`](../domain.yaml) 为准（待指派，填写 GitCode 用户名）
+- 评审范围：`Plugins/domains/database-storage/mariadb/**`
