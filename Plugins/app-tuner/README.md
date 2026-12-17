@@ -42,11 +42,13 @@ opencode debug skill | grep app-tuner
 ### Claude Code
 
 ```bash
-# 安装 marketplace
-claude plugins marketplace add https://atomgit.com/openeuler/KPBot.git
+# 方式一：通过 marketplace 原生安装（直接读取 .claude-plugin/marketplace.json）
+claude plugins marketplace add https://gitcode.com/openeuler/KPBot.git
+claude plugins install app-tuner@kpbot-marketplace
 
-# 或本地安装
-claude plugins install --plugin-dir /path/to/KPBot/Plugins/app-tuner
+# 方式二：本地 --plugin-dir 会话加载（从 catalog 构建自包含插件目录，不入库）
+python3 /path/to/KPBot/tools/build_claude_plugins.py --bundle /path/to/KPBot/dist/claude --package app-tuner
+claude --plugin-dir /path/to/KPBot/dist/claude/app-tuner
 ```
 
 ## 技能组成

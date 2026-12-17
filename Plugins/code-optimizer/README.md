@@ -76,11 +76,13 @@ opencode debug skill | grep optimize   # 确认 skills 已注册
 ### Claude Code
 
 ```bash
-# 安装 marketplace
+# 方式一：通过 marketplace 原生安装（直接读取 .claude-plugin/marketplace.json）
 claude plugins marketplace add https://gitcode.com/openeuler/KPBot.git
+claude plugins install code-optimizer@kpbot-marketplace
 
-# 或本地安装
-claude plugins install --plugin-dir /path/to/KPBot/Plugins/code-optimizer
+# 方式二：本地 --plugin-dir 会话加载（从 catalog 构建自包含插件目录，不入库）
+python3 /path/to/KPBot/tools/build_claude_plugins.py --bundle /path/to/KPBot/dist/claude --package code-optimizer
+claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 ```
 
 安装后，Claude Code 会根据上下文自动激活相关 skills。
