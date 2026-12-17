@@ -7,9 +7,6 @@
   },
   "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/code-optimizer",
   "license": "MulanPSL-2.0",
-  "skills": [
-    "./skills"
-  ],
   "keywords": [
     "performance",
     "optimization",
