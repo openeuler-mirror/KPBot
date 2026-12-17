@@ -297,6 +297,85 @@ def check_tools_registry(rep, skills, packages):
         rep.error("R14", f"{rel_dir}/tools.yaml: exempt skill {sid!r} does not live under Plugins/tools/")
 
 
+# Advisory description budget for split-domain and shared-tool plugins:
+# ~4,000 tokens (~6,000 frontmatter description chars at ~1.5 chars/token).
+PLUGIN_BUDGET_CHARS = 6000
+
+
+def frontmatter_description_chars(skill_md):
+    """Whitespace-collapsed character length of SKILL.md frontmatter description."""
+    if not skill_md.is_file():
+        return 0
+    text = skill_md.read_text(encoding="utf-8", errors="replace")
+    if not text.startswith("---"):
+        return 0
+    end = text.find("\n---", 3)
+    lines = text[3:end].splitlines() if end != -1 else []
+    parts = []
+    for index, line in enumerate(lines):
+        if not line.startswith("description:"):
+            continue
+        head = line[len("description:"):].strip()
+        if head in (">", "|", ">-", "|-", ">+", "|+"):
+            for nxt in lines[index + 1:]:
+                if nxt and not nxt.startswith((" ", "\t")):
+                    break
+                parts.append(nxt.strip())
+        else:
+            parts.append(head.strip("\"'"))
+        break
+    return len(re.sub(r"\s+", " ", " ".join(parts)).strip())
+
+
+def check_plugin_token_budgets(rep, skills, repo=REPO):
+    """R15 (advisory warning): split-domain and shared-tool plugins stay within ~4k tokens.
+
+    Warns (never blocks, even under --strict) when a subdomain or shared-tool
+    plugin's public descriptions exceed PLUGIN_BUDGET_CHARS (~4k tokens) or when
+    a split-domain subdomain holds <= 1 skill, unless `size_exception` is set in
+    its domain.yaml / tools.yaml entry.
+    """
+    public_chars_by_pkg = {}
+    subdomain_counts = {}
+    for s in skills:
+        pkg = s.get("package")
+        if s.get("visibility") != "internal":
+            skill_md = repo / s.get("source", "") / "SKILL.md"
+            public_chars_by_pkg[pkg] = public_chars_by_pkg.get(pkg, 0) + frontmatter_description_chars(skill_md)
+        if s.get("subdomain"):
+            key = (s.get("domain"), s.get("subdomain"))
+            subdomain_counts[key] = subdomain_counts.get(key, 0) + 1
+
+    for domain_dir, data in domain_registries():
+        domain = domain_dir.name
+        reg_rel = (domain_dir / "domain.yaml").relative_to(REPO).as_posix()
+        for sub, meta in (data.get("subdomains") or {}).items():
+            meta = meta or {}
+            if meta.get("size_exception"):
+                continue
+            plugin = meta.get("plugin")
+            chars = public_chars_by_pkg.get(plugin, 0)
+            if chars > PLUGIN_BUDGET_CHARS:
+                rep.warn("R15", f"{plugin}: public descriptions total {chars} chars (~{chars * 2 // 3} tokens), "
+                                f"exceeding ~4k-token budget; split further or document size_exception in {reg_rel}")
+            count = subdomain_counts.get((domain, sub), 0)
+            if count <= 1:
+                rep.warn("R15", f"{plugin}: subdomain {domain}/{sub} holds {count} skill(s) without size_exception in {reg_rel}")
+
+    reg = tools_registry()
+    if reg is not None:
+        tools_dir, data = reg
+        reg_rel = (tools_dir / "tools.yaml").relative_to(REPO).as_posix()
+        for plugin, meta in (data.get("plugins") or {}).items():
+            meta = meta or {}
+            if meta.get("size_exception"):
+                continue
+            chars = public_chars_by_pkg.get(plugin, 0)
+            if chars > PLUGIN_BUDGET_CHARS:
+                rep.warn("R15", f"{plugin}: public descriptions total {chars} chars (~{chars * 2 // 3} tokens), "
+                                f"exceeding ~4k-token budget; split further or document size_exception in {reg_rel}")
+
+
 def check_plugin_dependencies(rep, packages):
     """R13: plugin dependencies name defined packages and form no cycle."""
     for name, pkg in packages.items():
@@ -463,6 +542,7 @@ def main(argv=None):
     check_split_domains(rep, skills, packages)
     check_tools_registry(rep, skills, packages)
     check_plugin_dependencies(rep, packages)
+    check_plugin_token_budgets(rep, skills)
 
     for line in rep.errors:
         print("ERROR " + line)

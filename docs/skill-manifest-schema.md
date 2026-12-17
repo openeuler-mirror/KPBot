@@ -176,8 +176,9 @@ resources:                                   # 随包分发的资源
 | 12 | 子领域技能与 `tools.yaml` 登记的工具插件技能在运行时文档中按名提到的其他插件的技能，必须出现在 `requires` 或 `suggests` 中 | 阻断 |
 | 13 | 插件 `dependencies` 指向已定义的包且无环 | 阻断 |
 | 14 | `Plugins/tools/tools.yaml`：保持平铺布局（只含 `tools.yaml`、`README.md` 与含 `SKILL.md` 的技能目录）；登记的每个工具插件在 `Plugins/packages/<插件>/.claude-plugin/plugin.json` 有同名清单；`Plugins/tools/` 下所有技能归入已登记工具插件或在 `exempt` 中显式豁免（有 `parent` 的内部技能随父技能的包发布） | 阻断 |
+| 15 | 子领域插件与 `tools.yaml` 工具插件的公开技能 description 总量建议不超过约 4k tokens（6,000 字符），且子领域技能数不少于 2 个；超出且未在注册表登记 `size_exception` 时输出提示告警（`--strict` 下仍为告警不阻断） | 告警 |
 
-R10–R14 只作用于已拆分的领域与 `Plugins/tools/`，从引入起即为阻断。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致。
+R10–R14 只作用于已拆分的领域与 `Plugins/tools/`，从引入起即为阻断；R15 为规模提示告警。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致；CODEOWNERS 与按变更路径识别受影响插件/用例由 `tools/plugin_governance.py` 提供。
 
 ---
 
