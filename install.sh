@@ -183,49 +183,8 @@ TOOL="claude"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_ROOT="$SCRIPT_DIR"
 VERSION=$("${PYTHON_BIN}" -c 'import json,sys; sys.stdout.buffer.write(str(json.load(open(sys.argv[1], encoding="utf-8"))["version"]).encode("utf-8"))' "$(python_path "$PLUGIN_ROOT/package.json")" 2>/dev/null || echo "unknown")
-# Plugins: iterate all plugin skill directories dynamically
+# Plugins root (used for shared scripts under Plugins/common/scripts/)
 PLUGINS_DIR="$PLUGIN_ROOT/Plugins"
-
-# Read JSON field from a plugin.json with a tiny python fallback.
-# Usage: plugin_matches_platform <plugin_dir>
-plugin_supports_tool() {
-    local plugin_dir="$1"
-    local pjson="$plugin_dir/.claude-plugin/plugin.json"
-    [ -f "$pjson" ] || return 0   # legacy plugin without metadata: install everywhere
-    "${PYTHON_BIN}" - "$(python_path "$pjson")" "$TOOL" <<'PY'
-import json, sys
-try:
-    d = json.load(open(sys.argv[1], encoding="utf-8"))
-    platforms = d.get("platforms")
-except Exception:
-    platforms = None
-if not platforms:
-    sys.exit(0)  # no platform declaration: treat as supported everywhere
-sys.exit(0 if sys.argv[2] in platforms else 1)
-PY
-}
-
-# Get skills excluded on the current tool from a plugin.json.
-# Usage: plugin_skill_excludes <plugin_dir>
-plugin_skill_excludes() {
-    local plugin_dir="$1"
-    local pjson="$plugin_dir/.claude-plugin/plugin.json"
-    [ -f "$pjson" ] || return 0
-    "${PYTHON_BIN}" - "$(python_path "$pjson")" "$TOOL" <<'PY' | tr -d '\r'
-import json, sys
-try:
-    d = json.load(open(sys.argv[1], encoding="utf-8"))
-    excludes = (d.get("opencode") or {}).get("exclude")
-except Exception:
-    excludes = None
-if not excludes:
-    sys.exit(0)
-# Current tool is not opencode: no per-skill exclusions apply.
-if sys.argv[2] != "opencode":
-    sys.exit(0)
-sys.stdout.buffer.write(("\n".join(excludes) + "\n").encode("utf-8"))
-PY
-}
 
 # --- No arguments: show error + usage ---
 if [ $# -eq 0 ]; then
@@ -287,7 +246,6 @@ if ! CATALOG_ROWS="$("${PYTHON_BIN}" "$(python_path "$PLUGIN_ROOT/tools/catalog_
 fi
 rm -f "$catalog_err"
 SKILL_SOURCE=""
-SKILL_PACKAGE_DIR=""
 while IFS=$'\t' read -r name src pkgdir pkg plugin; do
     [ -n "$name" ] || continue
     case " $SKILLS_TO_INSTALL " in
@@ -295,22 +253,10 @@ while IFS=$'\t' read -r name src pkgdir pkg plugin; do
     esac
     SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $name"
     SKILL_COUNT=$((SKILL_COUNT + 1))
-    # A skill that embeds skills/<inner>/SKILL.md also becomes a top-level
-    # discovery link at install time, so it must be counted in the preview or
-    # the preview under-reports the install set.
-    for inner_dir in "$src"/skills/*/; do
-        [ -d "$inner_dir" ] || continue
-        [ -f "$inner_dir/SKILL.md" ] || continue
-        inner_name=$(basename "$inner_dir")
-        case " $SKILLS_TO_INSTALL " in
-            *" $inner_name "*) ;;
-            *) SKILLS_TO_INSTALL="$SKILLS_TO_INSTALL $inner_name"; SKILL_COUNT=$((SKILL_COUNT + 1)) ;;
-        esac
-    done
-    # src/pkgdir are consumed by cp/rm below, which read both the MSYS and the
-    # D:/ form; keep them as the selector printed them (cygpath re-encodes
-    # non-ASCII names under some Git Bash locales).
-    SKILL_SOURCE="${SKILL_SOURCE:+$SKILL_SOURCE$'\n'}$name=$src;$pkgdir"
+    # src is consumed by cp below, which reads both the MSYS and the D:/ form;
+    # keep it as the selector printed it (cygpath re-encodes non-ASCII names
+    # under some Git Bash locales).
+    SKILL_SOURCE="${SKILL_SOURCE:+$SKILL_SOURCE$'\n'}$name=$src"
 done <<< "$CATALOG_ROWS"
 if [ "$SKILL_COUNT" -eq 0 ]; then
     err "catalog selects no skill for $TOOL; run tools/build_catalog.py and tools/validate_catalog.py, then retry."
@@ -456,12 +402,11 @@ clean_count=0
 
 # 基底：拷贝目标工具支持的 plugins 的 skills（claude 格式）
 INSTALLED_NAMES=()   # 本次安装的 KPBot 技能名：安装期渲染只作用于这些目录
-# Step 0 recorded <name>=<src>;<package_dir> per skill in SKILL_SOURCE
+# Step 0 recorded <name>=<src> per skill in SKILL_SOURCE
     while IFS= read -r line; do
         [ -n "$line" ] || continue
         name="${line%%=*}"
-        rest="${line#*=}"
-        src="${rest%%;*}"
+        src="${line#*=}"
         rm -rf "${STAGE:?}/$name"
         cp -r "$src" "$STAGE/$name"
         INSTALLED_NAMES+=("$name")
@@ -496,56 +441,6 @@ for name in ${INSTALLED_NAMES[@]+"${INSTALLED_NAMES[@]}"}; do
 done
 rm -rf "${STAGE:?}"
 skill_count=$(ls -d "$CONFIG_ROOT/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
-
-if [ "$TOOL" = "opencode" ]; then
-    # 应用各插件声明的排除列表（拷贝完成后统一删除，防止被重新带回来）
-    for plugin_dir in "$PLUGINS_DIR"/*/ "$PLUGINS_DIR"/*/*/; do
-        [ -d "$plugin_dir" ] || continue
-        if ! plugin_supports_tool "$plugin_dir"; then
-            continue
-        fi
-        plugin_skip="$(plugin_skill_excludes "$plugin_dir")"
-        for skip_name in $plugin_skip; do
-            rm -rf "$CONFIG_ROOT/skills/$skip_name" 2>/dev/null || true
-        done
-    done
-    ok "OpenCode skill exclusions applied"
-else
-    :
-fi
-
-# Nested packages → tool-discoverable symlinks
-# When a plugin directory has skills/<inner>/SKILL.md, the tool scans one-level
-# deep only. Mirror the inner skill at root via symlinks so relative paths
-# (subskills/, references/, scripts/, agents/) still resolve correctly.
-link_count=0
-for pkg_dir in "$CONFIG_ROOT/skills"/*/; do
-    [ -d "$pkg_dir" ] || continue
-    pkg_name=$(basename "$pkg_dir")
-    # Detect canonical inner skill: <pkg>/skills/<name>/SKILL.md
-    for inner_dir in "$pkg_dir"skills/*/; do
-        [ -d "$inner_dir" ] || continue
-        [ -f "$inner_dir/SKILL.md" ] || continue
-        inner_name=$(basename "$inner_dir")
-        target="$CONFIG_ROOT/skills/$inner_name"
-        # Skip if already exists as a regular directory (don't overwrite flat skills)
-        [ -d "$target" ] && continue
-        mkdir -p "$target"
-        # Copy main SKILL.md (the tool reads content from here)
-        cp "$inner_dir/SKILL.md" "$target/"
-        # Symlink sub-resources so relative path references resolve
-        for sub in subskills references scripts agents; do
-            if [ -d "$inner_dir/$sub" ] && [ ! -e "$target/$sub" ]; then
-                ln -s "../$pkg_name/skills/$inner_name/$sub" "$target/$sub"
-            elif [ -d "$pkg_dir/$sub" ] && [ ! -e "$target/$sub" ]; then
-                # Fallback: package-level resource
-                ln -s "../$pkg_name/$sub" "$target/$sub"
-            fi
-        done
-        ok "Discovery link: $inner_name → $pkg_name/skills/$inner_name"
-        link_count=$((link_count + 1))
-    done
-done
 
 # Register skill-owned agents (agents/*.md) into the platform agent directory.
 # 目录名 "agents" 在两种平台均被识别：
@@ -593,13 +488,9 @@ chmod +x "$CONFIG_ROOT/skills/"*"/scripts/"*.sh 2>/dev/null || true
 # Also cover nested helper scripts (e.g. skills/<name>/scripts/tools/*.sh)
 chmod +x "$CONFIG_ROOT/skills/"*"/scripts/"*"/"*.sh 2>/dev/null || true
 
-# Final count (after skips and discovery links)
+# Final count
 skill_count=$(ls -d "$CONFIG_ROOT/skills"/*/ 2>/dev/null | wc -l | tr -d ' ')
-if [ "$link_count" -gt 0 ]; then
-    ok "Skills: $skill_count installed ($TOOL, including $link_count discovery link(s))"
-else
-    ok "Skills: $skill_count installed ($TOOL)"
-fi
+ok "Skills: $skill_count installed ($TOOL)"
 echo ""
 
 # --- Step 2: Install config file ---

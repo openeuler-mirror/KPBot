@@ -165,7 +165,6 @@ try {
 
     $pluginsRoot = Join-Path $PSScriptRoot 'Plugins'
     $skills = [ordered]@{}
-    $excludes = @()
 
     # --- Catalog selection (docs/repo-structure.md section 1.1) ---
     # Same three rules as tools/catalog_select.py: package declares the tool, the
@@ -203,14 +202,6 @@ try {
             }
             if (-not $skills.Contains($s.id)) { $skills[$s.id] = $src }
         }
-        # Exclusions apply to the opencode install as well: collect each package's
-        # opencode exclude list.
-        if ($tool -eq 'opencode') {
-            foreach ($p in $packageDoc.packages.PSObject.Properties) {
-                if ($tool -cnotin @($p.Value.platforms)) { continue }
-                if ($p.Value.skills.exclude -and $p.Value.skills.exclude.opencode) { $excludes += @($p.Value.skills.exclude.opencode) }
-            }
-        }
     } catch {
         throw "catalog unusable for $tool. Run tools/build_catalog.py and tools/validate_catalog.py, then retry. $_"
     }
@@ -238,30 +229,7 @@ try {
     try {
         [void][IO.Directory]::CreateDirectory($stage)
         foreach ($name in $skills.Keys) {
-            if ($name -notin $excludes) {
-                Copy-Tree $skills[$name] (Join-Path $stage $name)
-            }
-        }
-
-        # Flatten packaged skills for discovery and supply package-level fallback resources.
-        foreach ($packageDir in Get-ChildItem -LiteralPath $stage -Directory | Sort-Object Name) {
-            $innerRoot = Join-Path $packageDir.FullName 'skills'
-            if (-not [IO.Directory]::Exists($innerRoot)) { continue }
-            foreach ($inner in Get-ChildItem -LiteralPath $innerRoot -Directory | Sort-Object Name) {
-                if ($inner.Name -in $excludes -or -not [IO.File]::Exists((Join-Path $inner.FullName 'SKILL.md'))) {
-                    continue
-                }
-                $target = Join-Path $stage $inner.Name
-                if ([IO.Directory]::Exists($target)) { continue }
-                Copy-Tree $inner.FullName $target
-                foreach ($resource in 'subskills', 'references', 'scripts', 'agents') {
-                    $fallback = Join-Path $packageDir.FullName $resource
-                    $resourceTarget = Join-Path $target $resource
-                    if ([IO.Directory]::Exists($fallback) -and -not [IO.Directory]::Exists($resourceTarget)) {
-                        Copy-Tree $fallback $resourceTarget
-                    }
-                }
-            }
+            Copy-Tree $skills[$name] (Join-Path $stage $name)
         }
 
         $prepared = @(Get-ChildItem -LiteralPath $stage -Directory | Sort-Object Name)
