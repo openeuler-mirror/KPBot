@@ -1,7 +1,8 @@
 id: kunpeng-knowledge
-type: tool
+type: knowledge
 visibility: public
 domain: knowledge-meta
+layer: both
 package: kunpeng-knowledge
 platforms: [opencode]
 resources:

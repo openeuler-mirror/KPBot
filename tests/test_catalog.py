@@ -201,6 +201,12 @@ class CatalogTests(unittest.TestCase):
             if not (src / "skill.yaml").is_file():
                 self.assertNotIn("visibility", skill, skill["id"])
 
+    def test_validator_strict_passes(self):
+        proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py"), "--strict"],
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("0 error(s), 0 warning(s)", proc.stdout)
+
     def test_validator_detects_hand_edited_catalog(self):
         """Editing catalog/skills.json by hand to add a governance field that
         skill.yaml does not declare must be reported (R6)."""
@@ -208,20 +214,20 @@ class CatalogTests(unittest.TestCase):
         target = CATALOG / "skills.json"
         original = target.read_text(encoding="utf-8")
         try:
-            # pick a skill whose skill.yaml does not declare layer; the generated manifests
-            # from the domain assignment leave it out, so adding it to the catalog is drift
+            # pick a public skill whose skill.yaml does not declare parent,
+            # so adding it to the catalog is hand-edit drift
             undeclared = next(s["id"] for s in json.loads(original)["skills"]
-                             if "layer" not in build_catalog.top_level_yaml(REPO / s["source"] / "skill.yaml"))
+                             if "parent" not in build_catalog.top_level_yaml(REPO / s["source"] / "skill.yaml"))
             edited = original.replace(
                 '"id": "' + undeclared + '",',
-                '"id": "' + undeclared + '",\n      "layer": "tune",', 1)
+                '"id": "' + undeclared + '",\n      "parent": "kpbot-app-tuner",', 1)
             self.assertNotEqual(edited, original)
             with open(target, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(edited)
             proc = subprocess.run([sys.executable, str(REPO / "tools" / "validate_catalog.py"), "--strict"],
                                   capture_output=True, text=True)
             self.assertEqual(proc.returncode, 1)
-            self.assertIn("[R6] " + undeclared + ": layer is set in catalog but not declared in skill.yaml", proc.stdout)
+            self.assertIn("[R6] " + undeclared + ": parent is set in catalog but not declared in skill.yaml", proc.stdout)
         finally:
             with open(target, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(original)

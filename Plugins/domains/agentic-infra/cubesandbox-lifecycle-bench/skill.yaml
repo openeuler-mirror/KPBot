@@ -2,6 +2,7 @@ id: cubesandbox-lifecycle-bench
 type: tool
 visibility: public
 domain: agentic-infra
+layer: tune
 requires: [cubesandbox-bench-protocol]
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner

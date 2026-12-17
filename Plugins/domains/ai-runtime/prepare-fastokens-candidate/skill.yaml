@@ -1,5 +1,5 @@
 id: prepare-fastokens-candidate
-type: tool
+type: method
 domain: ai-runtime
 layer: tune
 visibility: internal

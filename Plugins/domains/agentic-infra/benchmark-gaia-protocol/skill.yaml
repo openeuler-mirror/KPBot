@@ -1,7 +1,8 @@
 id: benchmark-gaia-protocol
-type: tool
+type: method
 visibility: public
 domain: agentic-infra
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

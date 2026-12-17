@@ -1,5 +1,5 @@
 id: summarize-fastokens-migration
-type: tool
+type: method
 domain: benchmark-methodology
 layer: tune
 visibility: internal

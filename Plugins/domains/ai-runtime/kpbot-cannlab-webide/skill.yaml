@@ -1,7 +1,8 @@
 id: kpbot-cannlab-webide
-type: tool
+type: method
 visibility: public
 domain: ai-runtime
+layer: both
 platforms: [codex]
 package: common
 resources:

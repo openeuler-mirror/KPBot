@@ -2,6 +2,7 @@ id: kptools-vllm-ttft-report
 type: tool
 visibility: public
 domain: benchmark-methodology
+layer: both
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

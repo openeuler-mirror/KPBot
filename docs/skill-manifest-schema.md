@@ -54,7 +54,7 @@ resources:                                   # 随包分发的资源
 
 ### 1.3 与现有试点的关系
 
-每个技能目录有一份 `skill.yaml`（601 个），另有 3 个 `workflow.yaml`。最早的试点清单（`rocksdb-*`、`benchmark-update/*` 等）先定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`；本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。迁移期新生成的清单只填写能从仓库事实推导的字段（`id`、`type`、`domain`、`platforms`、`resources`），`layer` 留空由校验规则 5 报告。`visibility` 不从仓库推导：除已标 `internal` 的子技能外，其余清单一律显式写 `public`——渲染器此前就把未标 `internal` 的技能按公开处理，写明只是记录现状。
+每个技能目录有一份 `skill.yaml`（601 个），另有 3 个 `workflow.yaml`。最早的试点清单（`rocksdb-*`、`benchmark-update/*` 等）先定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`；本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。全部 601 份清单均已补齐 `type`、`domain`、`layer`、`visibility`、`platforms` 与 `package` 字段，`tools/validate_catalog.py --strict` 零错误零告警通过。
 
 `workflow.yaml` 继续用于声明 `steps`；工作流类型的技能同时持有 `skill.yaml`（治理字段）与 `workflow.yaml`（步骤编排）。
 
@@ -140,7 +140,7 @@ resources:                                   # 随包分发的资源
 | 2 | ID = 目录名 = frontmatter `name`，且符合 `^[a-z0-9]+(-[a-z0-9]+)*$` | 阻断 |
 | 3 | frontmatter 至少含 `name` 与 `description` | 阻断 |
 | 4 | 技能目录内（不含自身）没有第二个 `SKILL.md` | 报告 → 阻断 |
-| 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` 取值合法 | 报告 → 告警；`--strict` 下阻断。迁移期 `layer` 可缺省，当前 548 份清单缺该字段；`visibility` 已在全部 601 份清单中声明 |
+| 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` / `layer` / `visibility` 取值合法 | 阻断（`--strict` 已可全量通过） |
 | 6 | `catalog/skills.json` 的条目与 `skill.yaml` 一致；`source` 指向的目录存在 | 报告 → 阻断 |
 | 7 | `Plugins/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；`Plugins/<插件>/dsh/` 下的 `SKILL.md` 不在此规则内——保留的 `code-optimizer/dsh/kpbot-code-optimizer/SKILL.md` 是 DSH 原生执行协议，不是主源改写 | 报告 → 阻断 |
 | 8 | `requires` 与 `parent` 引用的技能 ID 存在 | 报告 → 阻断 |

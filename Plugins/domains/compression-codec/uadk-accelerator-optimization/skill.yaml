@@ -1,5 +1,5 @@
 id: uadk-accelerator-optimization
-type: tool
+type: method
 domain: compression-codec
 layer: tune
 visibility: internal

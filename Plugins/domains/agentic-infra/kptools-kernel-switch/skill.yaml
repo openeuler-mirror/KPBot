@@ -1,5 +1,5 @@
 id: kptools-kernel-switch
-type: tool
+type: workflow
 domain: agentic-infra
 layer: tune
 visibility: internal

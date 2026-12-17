@@ -2,6 +2,7 @@ id: folly-future-optimization
 type: tool
 visibility: public
 domain: concurrency-runtime
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

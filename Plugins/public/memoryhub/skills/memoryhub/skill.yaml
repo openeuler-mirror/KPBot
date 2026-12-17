@@ -2,6 +2,7 @@ id: memoryhub
 type: tool
 visibility: public
 domain: knowledge-meta
+layer: both
 package: memoryhub
 platforms: [claude, opencode, trae, workbuddy]
 resources:

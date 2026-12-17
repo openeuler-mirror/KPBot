@@ -2,6 +2,7 @@ id: rocksdb-perf-diagnostics
 type: tool
 visibility: public
 domain: database-storage
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

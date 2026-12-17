@@ -1,7 +1,8 @@
 id: fp8-lossless-compression-selection
-type: tool
+type: knowledge
 visibility: public
 domain: compression-codec
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

@@ -1,7 +1,8 @@
 id: libco-aarch64-context-switch
-type: tool
+type: method
 visibility: public
 domain: concurrency-runtime
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

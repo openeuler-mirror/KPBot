@@ -1,5 +1,5 @@
 id: hardware-upgrade-analysis
-type: tool
+type: method
 domain: tools
 layer: tune
 visibility: internal

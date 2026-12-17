@@ -1,7 +1,8 @@
 id: opt-onboarding-and-baseline
-type: tool
+type: method
 visibility: public
 domain: tools
+layer: both
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

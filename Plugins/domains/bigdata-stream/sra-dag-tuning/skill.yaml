@@ -1,7 +1,8 @@
 id: sra-dag-tuning
-type: tool
+type: knowledge
 visibility: public
 domain: bigdata-stream
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

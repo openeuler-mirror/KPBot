@@ -2,6 +2,7 @@ id: incremental-e2e-validation
 type: tool
 visibility: public
 domain: tools
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

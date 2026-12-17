@@ -1,7 +1,8 @@
 id: kunpeng-precision-optimization
-type: tool
+type: knowledge
 visibility: public
 domain: benchmark-methodology
+layer: both
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

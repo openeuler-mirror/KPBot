@@ -2,6 +2,7 @@ id: kpbot-pr-maintainer
 type: tool
 visibility: public
 domain: tools
+layer: both
 package: kpbot-pr-maintainer
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 resources:

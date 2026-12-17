@@ -1,7 +1,8 @@
 id: cubesandbox-restore-source-negative-cache
-type: tool
+type: method
 visibility: public
 domain: agentic-infra
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

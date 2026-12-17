@@ -1,5 +1,5 @@
 id: database-workload-analysis
-type: tool
+type: method
 domain: database-storage
 layer: tune
 visibility: internal

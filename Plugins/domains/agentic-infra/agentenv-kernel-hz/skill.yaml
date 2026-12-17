@@ -1,5 +1,5 @@
 id: agentenv-kernel-hz
-type: tool
+type: method
 domain: agentic-infra
 layer: tune
 visibility: internal

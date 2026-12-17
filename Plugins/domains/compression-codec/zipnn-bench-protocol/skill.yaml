@@ -2,6 +2,7 @@ id: zipnn-bench-protocol
 type: tool
 visibility: public
 domain: compression-codec
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

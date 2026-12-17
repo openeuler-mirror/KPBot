@@ -1,7 +1,8 @@
 id: decompose-tasks
-type: tool
+type: workflow
 visibility: public
 domain: workflows
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

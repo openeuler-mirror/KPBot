@@ -1,7 +1,8 @@
 id: gemm-abi-std-testing
-type: tool
+type: method
 visibility: public
 domain: benchmark-methodology
+layer: both
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:

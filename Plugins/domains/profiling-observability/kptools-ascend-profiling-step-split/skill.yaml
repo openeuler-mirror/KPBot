@@ -2,6 +2,7 @@ id: kptools-ascend-profiling-step-split
 type: tool
 visibility: public
 domain: profiling-observability
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

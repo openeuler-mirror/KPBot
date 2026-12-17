@@ -1,7 +1,8 @@
 id: ascend-pd-p2p-layerwise-workflow
-type: tool
+type: workflow
 visibility: public
 domain: ai-runtime
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

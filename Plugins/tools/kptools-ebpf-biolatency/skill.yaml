@@ -2,6 +2,7 @@ id: kptools-ebpf-biolatency
 type: tool
 visibility: public
 domain: tools
+layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
 resources:

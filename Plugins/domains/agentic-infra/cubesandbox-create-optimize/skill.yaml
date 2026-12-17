@@ -2,6 +2,7 @@ id: cubesandbox-create-optimize
 type: tool
 visibility: public
 domain: agentic-infra
+layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
 resources:
