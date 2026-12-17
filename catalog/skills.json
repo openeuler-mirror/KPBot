@@ -968,10 +968,6 @@
       "package": "code-optimizer",
       "platforms": [
         "claude",
-        "opencode",
-        "codex",
-        "dsh",
-        "trae",
         "workbuddy"
       ],
       "type": "tool",
@@ -2729,10 +2725,6 @@
       "package": "code-optimizer",
       "platforms": [
         "claude",
-        "opencode",
-        "codex",
-        "dsh",
-        "trae",
         "workbuddy"
       ],
       "type": "tool",
@@ -3798,6 +3790,25 @@
       "frontmatter_name": "go-cacheline-optimization"
     },
     {
+      "id": "go-compiler-level-optimization",
+      "source": "Plugins/domains/microservice/go-compiler-level-optimization/",
+      "package": "code-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "method",
+      "domain": "microservice",
+      "layer": "optimize",
+      "visibility": "public",
+      "requires": [],
+      "frontmatter_name": "go-compiler-level-optimization"
+    },
+    {
       "id": "go-gc-bottleneck-diagnosis",
       "source": "Plugins/domains/microservice/go-gc-bottleneck-diagnosis/",
       "package": "code-optimizer",
@@ -4409,8 +4420,6 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex",
-        "dsh",
         "trae",
         "workbuddy"
       ],
@@ -7507,10 +7516,6 @@
       "package": "code-optimizer",
       "platforms": [
         "claude",
-        "opencode",
-        "codex",
-        "dsh",
-        "trae",
         "workbuddy"
       ],
       "type": "tool",
@@ -9970,8 +9975,6 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex",
-        "dsh",
         "trae",
         "workbuddy"
       ],
@@ -9988,8 +9991,6 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex",
-        "dsh",
         "trae",
         "workbuddy"
       ],
@@ -10006,8 +10007,6 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex",
-        "dsh",
         "trae",
         "workbuddy"
       ],
@@ -10042,8 +10041,6 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex",
-        "dsh",
         "trae",
         "workbuddy"
       ],
@@ -10060,8 +10057,6 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex",
-        "dsh",
         "trae",
         "workbuddy"
       ],
@@ -10078,8 +10073,6 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex",
-        "dsh",
         "trae",
         "workbuddy"
       ],
@@ -10096,8 +10089,6 @@
       "platforms": [
         "claude",
         "opencode",
-        "codex",
-        "dsh",
         "trae",
         "workbuddy"
       ],

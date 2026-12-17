@@ -12,7 +12,6 @@ resources:
   - SKILL.md
   - scripts
   - assets
-  - references
 supervisor:
   action: deploy
   inputs:

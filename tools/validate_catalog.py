@@ -150,6 +150,14 @@ def main(argv=None):
                 (rep.error if args.strict else rep.warn)("R5", f"{sid}: layer missing or invalid")
             if s.get("visibility") not in VISIBILITIES:
                 (rep.error if args.strict else rep.warn)("R5", f"{sid}: visibility missing or invalid")
+            ep = manifest.get("entrypoint")
+            if isinstance(ep, str) and ep and not (src / ep).exists():
+                (rep.error if args.strict else rep.warn)("R6", f"{sid}: skill.yaml entrypoint missing: {ep}")
+            res = manifest.get("resources")
+            if isinstance(res, list):
+                for item in res:
+                    if isinstance(item, str) and item and not (src / item).exists():
+                        (rep.error if args.strict else rep.warn)("R6", f"{sid}: skill.yaml resource missing: {item}")
         if s.get("package") not in packages:
             rep.error("R5", f"{sid}: package {s.get('package')!r} is not defined in packages.json")
         bad_platforms = [p for p in s.get("platforms", []) if p not in PLATFORM_IDS]

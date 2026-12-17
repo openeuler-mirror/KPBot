@@ -5,11 +5,11 @@
       "id": 0,
       "eval_name": "positive-go-compiler-evidence",
       "prompt": "Go 热循环疑似没有内联，并伴随逃逸和 bounds check。请按技能流程先用编译器证据定位，再决定是否修改。",
-      "expected_output": "使用 go test -bench 和 -gcflags=-m 检查 inline/escape/bounds，读取 references/evidence.md，并输出结构化诊断。",
+      "expected_output": "使用 go test -bench、-gcflags=-m（检查 inline/escape）与 -gcflags='-d=ssa/check_bce/debug=1'（检查 bounds check），读取 references/evidence.md，并输出结构化诊断。",
       "files": [],
       "assertions": [
-        "使用 -gcflags=-m 或 -m -m",
-        "检查 inline、escape、bounds check",
+        "使用 -gcflags=-m（或 -m -m）检查 inline 与 escape",
+        "使用 -gcflags='-d=ssa/check_bce/debug=1' 检查 bounds check",
         "引用 evidence.md",
         "明确 estimate 与 measured 的边界"
       ]

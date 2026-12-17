@@ -80,6 +80,8 @@ kptools-memory-dimm-inventory PR 在 !601 合入后的上游 `fcde85df699c933a66
 
 `kptools-htop-all-cpu-meters` PR 在 !590 合入后的上游 `d3c041320076b367df8372c97edc8894b43c2f67` 上做真实项目级安装：基线为 `586` / `586` / `597`，加入该平铺技能后为 `manifest_skills=587` / `installed_skill_documents=587` / `source_skill_documents_before_exclusions=598`；计数快照已按候选 `Plugins` 树 `b788f07a3bc0ccfa0f5fdda81af75b0e03c5527e` 同步，安装副本的 43 项离线契约全部通过。
 
+`go-compiler-level-optimization` 从 `Plugins/skill-rsi/staging/` 正式迁入 `Plugins/domains/microservice/`（`code-optimizer` 包）后，在上游 `f09f5c388dc11dceeea355d7058d225157d8a8fd` 基线上做真实项目级 Codex 安装核对：基线为 `587` / `587` / `598`，加入该平铺技能后为 `manifest_skills=588` / `installed_skill_documents=588` / `source_skill_documents_before_exclusions=599`；快照绑定的候选 `Plugins` 树为 `ad0e0e8396cc7d772bf7240f5971398e7f43c1ef`，`tests/test_codex_install.py` 与 `tests/test_codex_catalog_counts.py` 全部通过。
+
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”
 未绑定可复现的树状态，不应用作当前版本的验证结论。

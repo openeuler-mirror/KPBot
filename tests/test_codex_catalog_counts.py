@@ -31,6 +31,15 @@ def codex():
 
 
 class CodexCatalogCountsTests(unittest.TestCase):
+    def test_fixture_provenance_uses_real_git_hashes(self):
+        import re
+        expected = json.loads((REPO / "tests/fixtures/codex-skill-counts.json").read_text(encoding="utf-8"))
+        upstream = expected.get("upstream_commit", "")
+        measured = expected.get("measured_source_commit", "")
+        self.assertRegex(upstream, r"^[0-9a-f]{40}$")
+        self.assertFalse(upstream.endswith("0" * 16), f"placeholder upstream_commit: {upstream}")
+        self.assertRegex(measured, r"^Plugins tree [0-9a-f]{40}$")
+
     def test_discovery_matches_fixture(self):
         module = codex()
         expected = json.loads((REPO / "tests/fixtures/codex-skill-counts.json").read_text(encoding="utf-8"))
