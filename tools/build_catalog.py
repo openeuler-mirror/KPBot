@@ -267,14 +267,14 @@ def add_plugin_dependencies(skills, packages):
             pkg["dependencies"] = sorted(merged)
 
 
-def domain_registries():
+def domain_registries(repo=REPO):
     """Return [(domain_dir, data)] for every Plugins/domains/<domain>/domain.yaml.
 
     domain.yaml registers the subdomains of a domain that is split into
     plugin-sized subdomain directories (docs/repo-structure.md section 1.2).
     """
     found = []
-    root = PLUGINS / "domains"
+    root = Path(repo) / "Plugins" / "domains"
     paths = sorted(root.glob("*/domain.yaml")) if root.is_dir() else []
     if not paths:
         # keep the generator self-contained (no sibling import) for trees without split domains
@@ -287,14 +287,14 @@ def domain_registries():
     return found
 
 
-def tools_registry():
+def tools_registry(repo=REPO):
     """Return (tools_dir, data) when Plugins/tools/tools.yaml exists, else None.
 
     Plugins/tools/ stays flat (no subdirectories, docs/repo-structure.md section 1),
     so its skills ship in packaging-only plugins under Plugins/packages/<plugin>/
     registered in Plugins/tools/tools.yaml.
     """
-    path = PLUGINS / "tools" / "tools.yaml"
+    path = Path(repo) / "Plugins" / "tools" / "tools.yaml"
     if not path.is_file():
         return None
     import platform_yaml

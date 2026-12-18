@@ -20,19 +20,18 @@ subdomain: null                              # 仅已拆分的领域（有 domai
 layer: tune                                  # tune | optimize | both
 visibility: public                           # public | internal
 parent: null                                 # internal 时指回父技能
-requires:                                    # 硬依赖：依赖的其他技能 ID（跨包时安装器一并安装其所在插件）
-  - kptools-env-collect
+requires: []                                 # 硬依赖：依赖的其他技能 ID（跨包时安装器一并安装其所在插件）
 suggests: []                                 # 软依赖：按名提到、但不随本技能安装的其他技能 ID
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner                           # 所属发布包（packages.json 的键）
-version: 1.0.0
-description: 分析 Ascend Profiling 中空闲窗口……
-entrypoint: scripts/collect.sh               # 相对技能目录
+# version: 1.0.0                             # 可选试点字段
+# entrypoint: scripts/free_windows.py        # 可选试点字段（相对技能目录）
 resources:                                   # 随包分发的资源
   - SKILL.md
   - references
   - scripts
-  - cases
+  - evals
+  - assets
 ```
 
 ### 1.2 字段说明
@@ -58,7 +57,7 @@ resources:                                   # 随包分发的资源
 
 ### 1.3 与现有试点的关系
 
-每个技能目录有一份 `skill.yaml`（601 个），另有 3 个 `workflow.yaml`。最早的试点清单（`rocksdb-*`、`benchmark-update/*` 等）先定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`；本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。全部 601 份清单均已补齐 `type`、`domain`、`layer`、`visibility`、`platforms` 与 `package` 字段，`tools/validate_catalog.py --strict` 零错误零告警通过。
+每个技能目录有一份 `skill.yaml`（602 个），另有 3 个 `workflow.yaml`。最早的试点清单（`rocksdb-*`、`benchmark-update/*` 等）先定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`；本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。全部 602 份清单均已补齐 `type`、`domain`、`layer`、`visibility`、`platforms` 与 `package` 字段，`tools/validate_catalog.py --strict` 零错误零告警通过。
 
 `workflow.yaml` 继续用于声明 `steps`；工作流类型的技能同时持有 `skill.yaml`（治理字段）与 `workflow.yaml`（步骤编排）。
 
@@ -76,14 +75,14 @@ resources:                                   # 随包分发的资源
     {
       "id": "kptools-ascend-profiling-free-windows",
       "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-windows/",
+      "package": "app-tuner",
+      "platforms": ["claude", "opencode", "codex", "trae", "workbuddy"],
       "type": "tool",
       "domain": "profiling-observability",
       "layer": "tune",
       "visibility": "public",
-      "parent": null,
-      "requires": ["kptools-env-collect"],
-      "platforms": ["claude", "opencode", "codex", "dsh", "trae", "workbuddy"],
-      "package": "app-tuner"
+      "requires": [],
+      "frontmatter_name": "kptools-ascend-profiling-free-windows"
     }
   ]
 }
@@ -176,8 +175,9 @@ resources:                                   # 随包分发的资源
 | 12 | 子领域技能与 `tools.yaml` 登记的工具插件技能在运行时文档中按名提到的其他插件的技能，必须出现在 `requires` 或 `suggests` 中 | 阻断 |
 | 13 | 插件 `dependencies` 指向已定义的包且无环 | 阻断 |
 | 14 | `Plugins/tools/tools.yaml`：保持平铺布局（只含 `tools.yaml`、`README.md` 与含 `SKILL.md` 的技能目录）；登记的每个工具插件在 `Plugins/packages/<插件>/.claude-plugin/plugin.json` 有同名清单；`Plugins/tools/` 下所有技能归入已登记工具插件或在 `exempt` 中显式豁免（有 `parent` 的内部技能随父技能的包发布） | 阻断 |
+| 15 | 子领域插件与 `tools.yaml` 工具插件的公开技能 description 总量建议不超过约 4k tokens（6,000 字符），且子领域技能数不少于 2 个；超出且未在注册表登记 `size_exception` 时输出提示告警（`--strict` 下仍为告警不阻断） | 告警 |
 
-R10–R14 只作用于已拆分的领域与 `Plugins/tools/`，从引入起即为阻断。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致。
+R10–R14 只作用于已拆分的领域与 `Plugins/tools/`，从引入起即为阻断；R15 为规模提示告警。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致；CODEOWNERS 与按变更路径识别受影响插件/用例由 `tools/plugin_governance.py` 提供。
 
 ---
 
