@@ -159,6 +159,20 @@ try {
     Assert-True (@($manifest.installed_skills).Count -eq 1 -and $manifest.installed_skills[0] -eq 'new-skill') 'Wrong managed skills in manifest'
     Assert-True (@(Get-ChildItem -LiteralPath $globalConfig -Filter 'AGENTS.md.bak.*' -File).Count -eq 1) 'Unchanged config was backed up again'
 
+    # Selective plugin installation (--plugins / --list-plugins) and dependency closure
+    $selectiveProject = Join-Path $temp 'selective project'
+    $listed = & $installer 'project' 'claude' '--list-plugins'
+    Assert-True ($LASTEXITCODE -eq 0 -and ($listed -match '^kpbot-db-redis\tplugin\t')) '--list-plugins failed in PowerShell'
+    & $installer 'project' 'claude' $selectiveProject '--plugins' 'kpbot-db-redis'
+    Assert-True ($LASTEXITCODE -eq 0) 'PowerShell --plugins kpbot-db-redis failed'
+    Assert-True (Test-Path -LiteralPath (Join-Path $selectiveProject '.claude/skills/redis-optimize/SKILL.md')) 'Missing redis skill'
+    Assert-True (Test-Path -LiteralPath (Join-Path $selectiveProject '.claude/skills/arm-spe-analysis/SKILL.md')) 'Missing transitive dependency skill'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $selectiveProject '.claude/skills/mysql-architecture'))) 'Unselected plugin was installed'
+    & $installer 'project' 'claude' (Join-Path $temp 'bad-empty') '--plugins='
+    Assert-True ($LASTEXITCODE -ne 0 -and -not (Test-Path -LiteralPath (Join-Path $temp 'bad-empty/.claude'))) 'Empty --plugins= should fail closed'
+    $badCaseOut = & $installer 'project' 'claude' (Join-Path $temp 'bad-case') '--plugins' 'KPBOT-DB-REDIS' 2>&1 | Out-String
+    Assert-True ($LASTEXITCODE -ne 0 -and $badCaseOut -match 'unknown plugin' -and -not (Test-Path -LiteralPath (Join-Path $temp 'bad-case/.claude'))) 'Uppercase plugin name should fail with unknown plugin'
+
     Write-Host 'PowerShell installation regression checks passed.'
 } finally {
     $env:XDG_CONFIG_HOME = $originalConfigHome

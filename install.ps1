@@ -7,14 +7,18 @@ $useWin32Tree = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 
 function Show-Usage {
     Write-Host @'
-Usage: install.ps1 [project|global] [claude|opencode|dsh] [install_path]
+Usage: install.ps1 [project|global] [claude|opencode|dsh] [install_path] [--plugins <a,b,...>] [--list-plugins]
        install.ps1 -h | --help
 
 Defaults: project, claude, current directory.
 A global DSH path overrides DSH_HOME. Other global installs use the user config directory.
+Options:
+  --plugins <a,b,...>  Install only these plugins and their dependency closure
+  --list-plugins       List plugins available for the target tool and exit
 Examples:
   .\install.ps1 project claude 'C:\My Project'
-  .\install.ps1 global opencode
+  .\install.ps1 project claude 'C:\My Project' --plugins kpbot-db-mysql
+  .\install.ps1 global opencode --list-plugins
   .\install.ps1 global dsh 'C:\My DSH Home'
 '@
 }
@@ -111,27 +115,83 @@ if ($args.Count -eq 0) {
     exit 1
 }
 
+function Resolve-PluginClosure($PackageMap, [string[]]$Wanted) {
+    $cleaned = @($Wanted | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    if ($cleaned.Count -eq 0) {
+        throw '--plugins needs a comma-separated list of plugin names (see --list-plugins)'
+    }
+    $closure = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+    $stack = New-Object 'System.Collections.Generic.Stack[string]'
+    foreach ($n in $cleaned) { $stack.Push($n) }
+    while ($stack.Count -gt 0) {
+        $name = $stack.Pop()
+        if ($closure.Contains($name)) { continue }
+        if ($PackageMap.Keys -cnotcontains $name) {
+            $known = ($PackageMap.Keys | Sort-Object) -join ', '
+            throw "unknown plugin '$name'; known plugins: $known"
+        }
+        [void]$closure.Add($name)
+        $pkg = $PackageMap[$name]
+        if ($pkg.dependencies) {
+            foreach ($dep in @($pkg.dependencies)) { $stack.Push([string]$dep) }
+        }
+    }
+    return $closure
+}
+
 try {
+    $positional = @()
+    $pluginValues = @()
+    $hasPlugins = $false
+    $listPlugins = $false
+    for ($i = 0; $i -lt $args.Count; $i++) {
+        $arg = [string]$args[$i]
+        if ($arg -ceq '--list-plugins') {
+            $listPlugins = $true
+        } elseif ($arg -ceq '--plugins') {
+            $hasPlugins = $true
+            if ($i + 1 -ge $args.Count) {
+                throw '--plugins needs a comma-separated list of plugin names (see --list-plugins)'
+            }
+            $i++
+            $pluginValues += [string]$args[$i]
+        } elseif ($arg.StartsWith('--plugins=')) {
+            $hasPlugins = $true
+            $pluginValues += $arg.Substring('--plugins='.Length)
+        } else {
+            $positional += $arg
+        }
+    }
+    $requestedPlugins = $null
+    if ($hasPlugins) {
+        $requestedPlugins = @($pluginValues | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        if ($requestedPlugins.Count -eq 0) {
+            throw '--plugins needs a comma-separated list of plugin names (see --list-plugins)'
+        }
+    }
+
     $level = 'project'
     $tool = 'claude'
     $position = 0
-    if ($args[$position] -cin @('project', 'global')) {
-        $level = $args[$position]
+    if ($position -lt $positional.Count -and $positional[$position] -cin @('project', 'global')) {
+        $level = $positional[$position]
         $position++
     }
-    if ($position -lt $args.Count -and $args[$position] -cin @('claude', 'opencode', 'dsh')) {
-        $tool = $args[$position]
+    if ($position -lt $positional.Count -and $positional[$position] -cin @('claude', 'opencode', 'dsh')) {
+        $tool = $positional[$position]
         $position++
     }
-    if ($args.Count - $position -gt 1) {
+    if ($positional.Count - $position -gt 1) {
         throw 'Expected [project|global] [claude|opencode|dsh] [install_path]. See --help.'
     }
-    $installPath = $args[$position]
+    $installPath = if ($position -lt $positional.Count) { $positional[$position] } else { $null }
 
     if ($tool -eq 'dsh') {
         $node = Get-Command node -CommandType Application | Select-Object -First 1
         $adapterArgs = @('install', $level, 'dsh')
         if ($installPath) { $adapterArgs += $installPath }
+        if ($listPlugins) { $adapterArgs += '--list-plugins' }
+        if ($requestedPlugins) { $adapterArgs += @('--plugins', ($requestedPlugins -join ',')) }
         & $node.Source (Join-Path $PSScriptRoot 'adapters/dsh/install.mjs') @adapterArgs
         exit $LASTEXITCODE
     }
@@ -179,12 +239,41 @@ try {
     if (-not ([IO.File]::Exists($catalogSkills) -and [IO.File]::Exists($catalogPackages))) {
         throw 'catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it.'
     }
+    $skillDoc = $null
+    $packageMap = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([System.StringComparer]::Ordinal)
     try {
         $skillDoc = Read-JsonFile $catalogSkills
         $packageDoc = Read-JsonFile $catalogPackages
-        $packageMap = @{}
         foreach ($p in $packageDoc.packages.PSObject.Properties) { $packageMap[$p.Name] = $p.Value }
+    } catch {
+        throw "catalog unusable for $tool. Run tools/build_catalog.py and tools/validate_catalog.py, then retry. $_"
+    }
+    if ($listPlugins) {
+        $counts = New-Object 'System.Collections.Generic.Dictionary[string,int]' ([System.StringComparer]::Ordinal)
         foreach ($s in $skillDoc.skills) {
+            $pkg = $packageMap[$s.package]
+            if (-not $pkg -or $tool -cnotin @($pkg.platforms)) { continue }
+            $excl = @()
+            if ($pkg.skills.exclude -and $pkg.skills.exclude.$tool) { $excl = @($pkg.skills.exclude.$tool) }
+            if ($s.id -cin $excl) { continue }
+            if ($tool -cnotin @($s.platforms)) { continue }
+            $counts[$s.package] = ($(if ($counts.ContainsKey($s.package)) { $counts[$s.package] } else { 0 })) + 1
+        }
+        foreach ($name in ($packageMap.Keys | Sort-Object)) {
+            $pkg = $packageMap[$name]
+            if ($tool -cnotin @($pkg.platforms)) { continue }
+            $kind = if ($pkg.kind) { [string]$pkg.kind } else { 'plugin' }
+            $cnt = if ($counts.ContainsKey($name)) { $counts[$name] } else { 0 }
+            if ($kind -ne 'bundle' -and $cnt -eq 0) { continue }
+            $deps = if ($pkg.dependencies) { (@($pkg.dependencies) -join ',') } else { '' }
+            Write-Output "$name`t$kind`t$cnt`t$deps"
+        }
+        exit 0
+    }
+    $allowedPackages = if ($requestedPlugins) { Resolve-PluginClosure $packageMap $requestedPlugins } else { $null }
+    try {
+        foreach ($s in $skillDoc.skills) {
+            if ($null -ne $allowedPackages -and -not $allowedPackages.Contains([string]$s.package)) { continue }
             $pkg = $packageMap[$s.package]
             if (-not $pkg -or $tool -cnotin @($pkg.platforms)) { continue }
             $excl = @()

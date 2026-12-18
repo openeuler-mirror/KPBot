@@ -81,17 +81,32 @@ export function parseSkill(text, source) {
   };
 }
 
-/** Skills selected by catalog/*.json for the DSH tool.
- *
- * Same three rules as tools/catalog_select.py: the package declares 'dsh', the
- * skill is not in the package's dsh.exclude, and the skill's platforms include
- * 'dsh'. The catalog is the only source of the install set: the skills live in
- * two layouts (package skills/ trees and Plugins/domains, workflows, tools) and
- * only the catalog describes both, so a missing, unreadable or malformed catalog
- * throws instead of falling back to a directory walk.
- * Returns [{skillDir, resourceDir, pluginRoot}] in skill directory order.
- */
-async function catalogSkills(root) {
+export function resolvePlugins(packages, names) {
+  if (!isObject(packages)) {
+    throw new Error('Invalid catalog: skills must be an array and packages an object; run tools/build_catalog.py');
+  }
+  const wanted = (names || []).map(name => String(name).trim()).filter(Boolean);
+  if (!wanted.length) throw new Error('--plugins needs at least one plugin name');
+  const closure = new Set();
+  const stack = [...wanted];
+  while (stack.length) {
+    const name = stack.pop();
+    if (closure.has(name)) continue;
+    const pkg = packages[name];
+    if (!isObject(pkg)) {
+      throw new Error(`unknown plugin '${name}'; known plugins: ${Object.keys(packages).sort().join(', ')}`);
+    }
+    closure.add(name);
+    const deps = pkg.dependencies ?? [];
+    if (!Array.isArray(deps)) {
+      throw new Error(`Invalid catalog: ${name}.dependencies must be an array; run tools/build_catalog.py`);
+    }
+    stack.push(...deps);
+  }
+  return closure;
+}
+
+async function readCatalogFiles(root) {
   const skillsPath = path.join(root, 'catalog', 'skills.json');
   const packagesPath = path.join(root, 'catalog', 'packages.json');
   for (const file of [skillsPath, packagesPath]) {
@@ -107,8 +122,23 @@ async function catalogSkills(root) {
   if (!Array.isArray(skills) || !isObject(packages)) {
     throw new Error('Invalid catalog: skills must be an array and packages an object; run tools/build_catalog.py');
   }
+  return { skills, packages };
+}
+
+/** Skills selected by catalog/*.json for the DSH tool.
+ *
+ * Same three rules as tools/catalog_select.py: the package declares 'dsh', the
+ * skill is not in the package's dsh.exclude, and the skill's platforms include
+ * 'dsh'. When plugins is provided, only skills in the transitive dependency
+ * closure of those plugins are selected.
+ * Returns [{skillDir, resourceDir, pluginRoot, packageName}] in skill directory order.
+ */
+async function catalogSkills(root, plugins = null) {
+  const { skills, packages } = await readCatalogFiles(root);
+  const allowed = plugins ? resolvePlugins(packages, plugins) : null;
   const rows = [];
   for (const skill of skills) {
+    if (allowed && !allowed.has(skill.package)) continue;
     const pkg = packages[skill.package];
     if (!pkg || !Array.isArray(pkg.platforms) || !pkg.platforms.includes('dsh')) continue;
     const excluded = pkg.skills?.exclude?.dsh ?? [];
@@ -124,19 +154,39 @@ async function catalogSkills(root) {
     }
     // Overlays and install paths are keyed by the source DIRECTORY name, not by
     // the catalog id (they differ for a few skills, e.g. kunpeng_microarch).
-    rows.push({ skillDir: validateDirectoryName(path.basename(resourceDir)), resourceDir, pluginRoot });
+    rows.push({ skillDir: validateDirectoryName(path.basename(resourceDir)), resourceDir, pluginRoot, packageName: skill.package });
   }
   rows.sort((a, b) => a.skillDir.localeCompare(b.skillDir));
   return rows;
 }
 
+/** List plugins available on DSH: [{name, kind, count, dependencies}]. */
+export async function listPlugins(repositoryRoot) {
+  const root = await fs.realpath(repositoryRoot);
+  const { packages } = await readCatalogFiles(root);
+  const counts = new Map();
+  for (const row of await catalogSkills(root)) {
+    counts.set(row.packageName, (counts.get(row.packageName) || 0) + 1);
+  }
+  const result = [];
+  for (const name of Object.keys(packages).sort()) {
+    const pkg = packages[name];
+    if (!pkg || !Array.isArray(pkg.platforms) || !pkg.platforms.includes('dsh')) continue;
+    const kind = pkg.kind || 'plugin';
+    const count = counts.get(name) || 0;
+    if (kind !== 'bundle' && count === 0) continue;
+    result.push({ name, kind, count, dependencies: Array.isArray(pkg.dependencies) ? [...pkg.dependencies] : [] });
+  }
+  return result;
+}
+
 /** Discover the DSH skills that catalog/*.json selects below repositoryRoot. */
-export async function discoverSkills(repositoryRoot) {
+export async function discoverSkills(repositoryRoot, { plugins = null } = {}) {
   const root = await fs.realpath(repositoryRoot);
   const entries = [];
   const names = new Set();
   const directories = new Set();
-  for (const { skillDir, resourceDir, pluginRoot } of await catalogSkills(root)) {
+  for (const { skillDir, resourceDir, pluginRoot } of await catalogSkills(root, plugins)) {
     await checkedPath(root, resourceDir);
     const adapterOverlayDir = path.join(root, 'adapters', 'dsh', 'overlays', skillDir);
     const pluginOverlayDir = path.join(pluginRoot, 'dsh', skillDir);
