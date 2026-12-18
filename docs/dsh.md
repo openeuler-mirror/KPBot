@@ -25,7 +25,8 @@ kpbot uninstall project dsh /path/to/project
 ```bash
 npm ci --ignore-scripts
 bash install.sh project dsh /path/to/project
-# 按需只安装指定插件及其依赖闭包（可用 --list-plugins 查看可用插件）
+# 按需只安装指定插件及其依赖闭包（可用 --list-plugins 查看可用插件；
+# 与 install.sh 其他平台一致，--plugins 列表会替换当前 KPBot 安装集，未列出的已托管插件技能会被移除）
 bash install.sh project dsh /path/to/project --plugins kpbot-tools-microarch
 bash install.sh project dsh --list-plugins
 ```

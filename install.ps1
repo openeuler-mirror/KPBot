@@ -120,13 +120,13 @@ function Resolve-PluginClosure($PackageMap, [string[]]$Wanted) {
     if ($cleaned.Count -eq 0) {
         throw '--plugins needs a comma-separated list of plugin names (see --list-plugins)'
     }
-    $closure = New-Object 'System.Collections.Generic.HashSet[string]'
+    $closure = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
     $stack = New-Object 'System.Collections.Generic.Stack[string]'
     foreach ($n in $cleaned) { $stack.Push($n) }
     while ($stack.Count -gt 0) {
         $name = $stack.Pop()
         if ($closure.Contains($name)) { continue }
-        if (-not $PackageMap.ContainsKey($name)) {
+        if ($PackageMap.Keys -cnotcontains $name) {
             $known = ($PackageMap.Keys | Sort-Object) -join ', '
             throw "unknown plugin '$name'; known plugins: $known"
         }
@@ -240,7 +240,7 @@ try {
         throw 'catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it.'
     }
     $skillDoc = $null
-    $packageMap = @{}
+    $packageMap = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([System.StringComparer]::Ordinal)
     try {
         $skillDoc = Read-JsonFile $catalogSkills
         $packageDoc = Read-JsonFile $catalogPackages
@@ -249,7 +249,7 @@ try {
         throw "catalog unusable for $tool. Run tools/build_catalog.py and tools/validate_catalog.py, then retry. $_"
     }
     if ($listPlugins) {
-        $counts = @{}
+        $counts = New-Object 'System.Collections.Generic.Dictionary[string,int]' ([System.StringComparer]::Ordinal)
         foreach ($s in $skillDoc.skills) {
             $pkg = $packageMap[$s.package]
             if (-not $pkg -or $tool -cnotin @($pkg.platforms)) { continue }

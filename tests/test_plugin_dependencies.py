@@ -85,7 +85,7 @@ class ResolvePlugins(unittest.TestCase):
 
 class LoadWithPlugins(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
         skills = [skill("core-x", "core"), skill("tool-y", "tools"), skill("a-1", "db-a", requires=["tool-y"]),
                   skill("b-1", "db-b", platforms=("claude",))]
         packages = dict(ResolvePlugins.PACKAGES)
@@ -197,7 +197,7 @@ class RealCatalog(unittest.TestCase):
 @unittest.skipIf(shutil.which("bash") is None, "bash not available")
 class InstallerPassThrough(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp())
+        self.tmp = Path(tempfile.mkdtemp()).resolve()
 
     def tearDown(self):
         shutil.rmtree(self.tmp)

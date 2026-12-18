@@ -853,12 +853,14 @@ test('DSH --plugins resolves transitive dependencies and bundles and rejects unk
     },
   );
 
-  const selected = await installSkills({ ...options, plugins: ['pkg-mid'] });
-  assert.deepEqual(selected.installed, ['leaf', 'mid']);
-  assert.equal(await exists(path.join(config, 'skills/other')), false);
-
   const bundled = await installSkills({ ...options, plugins: ['pkg-bundle'] });
   assert.deepEqual(bundled.installed, ['leaf', 'mid', 'other']);
+  assert.equal(await exists(path.join(config, 'skills/other/SKILL.md')), true);
+
+  // --plugins replaces the previous KPBot DSH install set: unselected managed skills are removed.
+  const replaced = await installSkills({ ...options, plugins: ['pkg-mid'] });
+  assert.deepEqual(replaced.installed, ['leaf', 'mid']);
+  assert.equal(await exists(path.join(config, 'skills/other')), false);
 
   await assert.rejects(installSkills({ ...options, installPath: path.join(root, 'bad'), plugins: ['unknown-pkg'] }), /unknown plugin 'unknown-pkg'/);
   assert.equal(await exists(path.join(root, 'bad/.dsh')), false);

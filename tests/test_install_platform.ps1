@@ -170,6 +170,8 @@ try {
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $selectiveProject '.claude/skills/mysql-architecture'))) 'Unselected plugin was installed'
     & $installer 'project' 'claude' (Join-Path $temp 'bad-empty') '--plugins='
     Assert-True ($LASTEXITCODE -ne 0 -and -not (Test-Path -LiteralPath (Join-Path $temp 'bad-empty/.claude'))) 'Empty --plugins= should fail closed'
+    $badCaseOut = & $installer 'project' 'claude' (Join-Path $temp 'bad-case') '--plugins' 'KPBOT-DB-REDIS' 2>&1 | Out-String
+    Assert-True ($LASTEXITCODE -ne 0 -and $badCaseOut -match 'unknown plugin' -and -not (Test-Path -LiteralPath (Join-Path $temp 'bad-case/.claude'))) 'Uppercase plugin name should fail with unknown plugin'
 
     Write-Host 'PowerShell installation regression checks passed.'
 } finally {
