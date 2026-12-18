@@ -11,7 +11,7 @@ description: Optimize TensorFlow CPU inference and serving through profiling, gr
 
 本 skill 管 **TF 框架层**：图怎么执行（融合/折叠）、算子怎么路由（库接入/回退）、线程怎么调度（池治理）、请求怎么编解码（序列化）、二进制怎么编译（构建）、以及怎么证明变快了（基准）。
 
-以框架集成为主，但不把现有算子库当作能力上限。热点需要时可编写专用融合 kernel、修改布局或联合调优图与内核；GEMM tile/pack/汇编细节可按需参考 `arm-fp-gemm`、`cpu-gemm-optimization` 等可用 skill。没有专门 skill 也不妨碍实现可验证的小原型。
+以框架集成为主，但不把现有算子库当作能力上限。热点需要时可编写专用融合 kernel、修改布局或联合调优图与内核；GEMM 的 tile/pack/汇编等底层内核细节可按需参考已安装的专项 GEMM 优化 skill。没有专门 skill 也不妨碍实现可验证的小原型。
 
 ## 按任务选择深度
 
