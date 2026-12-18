@@ -67,7 +67,7 @@ mem0 2.0.14 的 `create_col` 是 5 字段含 BM25，见文件首部"标定镜像
 归属串组数为 0"。只靠请求总数 + 顶层过滤计数等于 10000（`user_id == "trace-user-001"`）不够——过滤器
 漏选中另一租户时，请求总数与单租户行数仍可能不变；必须回到逐查询级别核对"返回了谁、返回了几条"。
 
-## 3. 证伪的方向（详见 negative-results.md 补充）
+## 3. 证伪的方向（详见 `agent-memory-negative-results` 补充）
 
 - **TOP3 实体 boost 削减**：`grep -c` 于采样栈零命中 → **采样中未观察到**该分支执行（短调用可能完整落在
   两次栈采样之间，不能据此断言"零触发"；要确证需统计同一回放中的分支进入次数，或从完整输入验证实体提取
@@ -83,20 +83,16 @@ mem0 2.0.14 的 `create_col` 是 5 字段含 BM25，见文件首部"标定镜像
 
 ## 4. 与本案例对应的原子 skill
 
-本案例的可复用实现已拆成独立原子 skill（随独立 PR 逐个合入，合入前按名称待落地引用，落地后平铺引用）：
+本案例的可复用实现已拆成独立原子 skill：
 
 | 环节 | skill |
 |---|---|
-| 过滤/索引下推（L8） | `mem0-flatidx-scalar-index`（独立 PR 待合入） |
-| 数据接口变更后写入路径对齐 | `mem0-schema-aware-seed-insert`（独立 PR 待合入） |
-| Go 检索结果合并分配削减 | `milvus-go-alloc-reduction`（独立 PR 待合入） |
-| SVE 距离内核确认 / 带宽受限判定 | `milvus-sve-hnsw-kernel`（独立 PR 待合入） |
-| 基准运行与解读 | `locomo-benchmark-replay`（独立 PR 待合入） |
-| 测量方法论七阶段 | `perf-engineering/` 域的 `opt-*` 七个 skill（独立 PR 待合入） |
-
-> 这些 skill 尚未随本仓库合入时，其实现要点已内联在 `references/levers.md`（L8 小节含
-> `create_col` / `index_params` / `insert` / `update` / `_create_filter` 的具体做法），
-> 可作为不依赖外部 skill 的自足实现入口。
+| 过滤/索引下推（L8） | `mem0-flatidx-scalar-index` |
+| 数据接口变更后写入路径对齐 | `mem0-schema-aware-seed-insert` |
+| Go 检索结果合并分配削减 | `milvus-go-alloc-reduction` |
+| SVE 距离内核确认 / 带宽受限判定 | `milvus-sve-hnsw-kernel` |
+| 基准运行与解读 | `locomo-benchmark-replay` |
+| 测量与优化方法论 | `skills/tools/`（`kpbot-tools-opt-discipline` 插件）中的 `opt-*` 系列 skill |
 
 ## 5. 与标定案例 1 的差异（方法论适用性）
 
