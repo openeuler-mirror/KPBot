@@ -77,6 +77,8 @@ kpbot install project codex        # 项目级安装到 Codex
 kpbot install global codex         # 全局安装到 Codex
 kpbot install project claude       # 项目级安装到 Claude Code
 kpbot install project opencode /path/to/project  # 指定路径
+kpbot list-plugins                 # 查看可用插件、技能数与依赖（可选 claude/opencode/codex/dsh）
+kpbot install project claude --plugins kpbot-ai-vllm-serving  # 按需只装指定插件及依赖
 ```
 
 安装后验证：
@@ -106,7 +108,7 @@ git clone https://atomgit.com/openEuler/KPBot.git
 ### 用法
 
 ```bash
-install.sh [level] [tool] [install_path]
+install.sh [level] [tool] [install_path] [--plugins <a,b,...>] [--list-plugins]
 ```
 
 | 参数 | 可选值 | 默认值 | 说明 |
@@ -114,10 +116,10 @@ install.sh [level] [tool] [install_path]
 | `level` | `project` / `global` | `project` | 安装级别：项目级或全局级 |
 | `tool` | `claude` / `opencode` / `codex` / `dsh` | `claude` | 目标 AI 编码工具（Codex 使用 Bash/Python 入口） |
 | `install_path` | 任意路径 | 当前目录（项目级） | 项目根目录，或全局 DSH 安装目录 |
-| `--plugins <a,b,...>` | 插件名（见 `--list-plugins`） | 全部插件 | 只安装所列插件及其依赖（Claude Code / OpenCode / Codex）；列表即完整安装集合，未列出的插件会被卸载 |
+| `--plugins <a,b,...>` | 插件名（见 `--list-plugins`） | 全部插件 | 只安装所列插件及其依赖（Claude Code / OpenCode / Codex / DSH）；列表即完整安装集合，未列出的插件会被卸载 |
 | `--list-plugins` | — | — | 列出目标工具可用的插件、技能数与依赖后退出 |
 
-重领域按子领域拆成了可单独安装的插件（`database-storage`：`kpbot-db-mysql`、`kpbot-db-rocksdb`、`kpbot-storage-ceph` 等 11 个，整域 bundle `kpbot-database-storage`），跨领域通用工具也拆成了 10 个轻量共享插件（`kpbot-tools-profiling`、`kpbot-tools-ebpf`、`kpbot-tools-sysperf`、`kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-microarch`、`kpbot-tools-repo-view` 等，整套 bundle `kpbot-tools`），只装需要的插件可以显著减少每次加载的技能 description。规则见 [仓库结构 §1.2](docs/repo-structure.md)。
+重领域按子领域拆成了可单独安装的插件与整域 bundle（如 [database-storage](skills/domains/database-storage/DOMAIN.md) 11 个子插件：`kpbot-db-mysql`、`kpbot-db-rocksdb`、`kpbot-storage-ceph` 等，整域 bundle `kpbot-database-storage`；[ai-runtime](skills/domains/ai-runtime/DOMAIN.md) 8 个子插件；[bigdata-stream](skills/domains/bigdata-stream/DOMAIN.md) 7 个子插件），跨领域通用工具也拆成了 10 个轻量共享插件（`kpbot-tools-profiling`、`kpbot-tools-ebpf`、`kpbot-tools-sysperf`、`kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-microarch`、`kpbot-tools-repo-view` 等，整套 bundle `kpbot-tools`）。只装需要的插件可以显著减少每次加载的技能 description，完整清单可通过 `--list-plugins` 或 `kpbot list-plugins` 查看；规则见 [仓库结构 §1.2](docs/repo-structure.md)。
 
 ### 安装示例
 
@@ -135,13 +137,18 @@ bash /path/to/KPBot/install.sh global claude
 # 全局安装（OpenCode）
 bash /path/to/KPBot/install.sh global opencode
 
-# 只安装 MySQL 子领域插件（依赖会一并安装）
+# 只安装 MySQL、vLLM 推理服务或 Flink+Velox 子领域插件（依赖会一并安装）
 bash /path/to/KPBot/install.sh project claude --plugins kpbot-db-mysql
+bash /path/to/KPBot/install.sh project codex --plugins kpbot-ai-vllm-serving
+bash /path/to/KPBot/install.sh project claude --plugins kpbot-bigdata-flink-velox-install
+
+# 按需安装到 DSH
+bash /path/to/KPBot/install.sh project dsh --plugins kpbot-ai-pytorch-ort
 
 # 安装整个数据库与存储域
 bash /path/to/KPBot/install.sh project opencode --plugins kpbot-database-storage
 
-# 查看可用插件
+# 查看目标工具可用插件（支持 claude / opencode / codex / dsh）
 bash /path/to/KPBot/install.sh project claude --list-plugins
 ```
 
@@ -160,6 +167,10 @@ Claude Code 和 OpenCode 的技能目录使用 Win32 扩展路径复制和清理
 
 # 将 DSH 技能安装到指定项目（先安装 npm 依赖）
 .\install.ps1 project dsh 'C:\Work\My Project'
+
+# 按需安装指定子领域插件及依赖，或查看可用插件
+.\install.ps1 project claude 'C:\Work\My Project' --plugins kpbot-db-mysql
+.\install.ps1 global opencode --list-plugins
 ```
 
 ### 安装路径
