@@ -1,8 +1,8 @@
-"""Plugins/tools/ ships as ten lightweight shared plugins + bundle kpbot-tools.
+"""skills/tools/ ships as ten lightweight shared plugins + bundle kpbot-tools.
 
 Pins the cross-domain tool split (docs/repo-structure.md section 1.2):
 
-- Plugins/tools/ stays physically flat (only tools.yaml, README.md and skill
+- skills/tools/ stays physically flat (only tools.yaml, README.md and skill
   directories) while 83 of its 93 skills (+ go-cacheline-optimization) ship in
   ten cohesive kpbot-tools-* plugins and 10 explicitly exempted skills stay in
   common / app-tuner / code-optimizer;
@@ -32,9 +32,9 @@ import catalog_select  # noqa: E402
 import platform_yaml  # noqa: E402
 import validate_catalog  # noqa: E402
 
-TOOLS_DIR = REPO / "Plugins" / "tools"
+TOOLS_DIR = REPO / "skills" / "tools"
 EXPECTED_PLUGINS = {
-    "kpbot-tools-profiling": 4,          # 3 in Plugins/tools/ + go-cacheline-optimization
+    "kpbot-tools-profiling": 4,          # 3 in skills/tools/ + go-cacheline-optimization
     "kpbot-tools-async": 2,
     "kpbot-tools-ebpf": 9,
     "kpbot-tools-runtime-profilers": 4,
@@ -115,7 +115,7 @@ class ToolsLayoutAndPackaging(unittest.TestCase):
                 continue
             bare = target.split("#")[0]
             if bare:
-                self.assertTrue((readme.parent / bare).exists(), f"broken link in Plugins/tools/README.md: {target}")
+                self.assertTrue((readme.parent / bare).exists(), f"broken link in skills/tools/README.md: {target}")
 
 
 class ValidatorR14Tests(unittest.TestCase):

@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-hub"
+SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-compare-hub"
 SCRIPT = SKILL / "scripts/hub.py"
 
 SPEC = importlib.util.spec_from_file_location("hub_mod", SCRIPT)

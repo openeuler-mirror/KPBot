@@ -2,7 +2,7 @@
 """Synchronize .claude-plugin/marketplace.json and build native Claude Code plugin bundles.
 
 After the domain refactor moved code-optimizer and app-tuner skills into
-Plugins/domains/, Plugins/workflows/, and Plugins/tools/, those package
+skills/domains/, skills/workflows/, and skills/tools/, those package
 directories no longer hold a local skills/ subdirectory.
 
 This tool keeps both native Claude Code plugin installation paths working from
@@ -12,7 +12,7 @@ the single source of truth (catalog/skills.json + catalog/packages.json):
      Packages whose skills live outside their own package directory are
      registered in `.claude-plugin/marketplace.json` with `"source": "./"`,
      `"strict": false`, and explicit `"skills"` / `"agents"` path arrays
-     generated from catalog/*.json. Standalone plugins under `Plugins/public/`
+     generated from catalog/*.json. Standalone plugins under `skills/public/`
      keep their package directory as `"source"`.
 
          python3 tools/build_claude_plugins.py          # update marketplace.json
@@ -21,7 +21,7 @@ the single source of truth (catalog/skills.json + catalog/packages.json):
   2. Local `--plugin-dir` session load (`claude --plugin-dir dist/claude/<pkg>`):
      Materialize self-contained plugin directories under `dist/claude/<pkg>/`
      (containing `.claude-plugin/plugin.json`, `skills/<id>/`, `agents/*.md`,
-     and referenced shared scripts from `Plugins/shared/core/`):
+     and referenced shared scripts from `skills/shared/core/`):
 
          python3 tools/build_claude_plugins.py --bundle dist/claude
 """
@@ -34,7 +34,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
-COMMON_SCRIPTS = REPO / "Plugins" / "shared" / "core"
+COMMON_SCRIPTS = REPO / "skills" / "shared" / "core"
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catalog_select  # noqa: E402
@@ -65,7 +65,7 @@ def skills_are_inside_plugin_root(entries):
 
 
 def collect_agent_paths(entries, repo=REPO):
-    """Return sorted relative ./Plugins/.../agents/*.md paths for a package."""
+    """Return sorted relative ./skills/.../agents/*.md paths for a package."""
     agents = []
     seen_names = set()
     for _sid, source, _plugin_root in entries:
@@ -124,12 +124,12 @@ def render_marketplace(repo=REPO):
     return data
 
 
-GENERATED_ROOTS = ("Plugins/domains/", "Plugins/packages/", "Plugins/tools/")
+GENERATED_ROOTS = ("skills/domains/", "skills/packages/", "skills/tools/")
 
 
 def is_generated_package(pkg):
-    """Split-domain plugins, domain bundles (Plugins/domains/) and shared
-    packaging-only plugins (Plugins/packages/, e.g. kpbot-tools-*) get generated
+    """Split-domain plugins, domain bundles (skills/domains/) and shared
+    packaging-only plugins (skills/packages/, e.g. kpbot-tools-*) get generated
     marketplace entries; every other entry keeps its hand-written metadata."""
     return bool(pkg) and str(pkg.get("source", "")).startswith(GENERATED_ROOTS)
 

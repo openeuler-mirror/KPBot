@@ -10,11 +10,11 @@ import unittest
 
 SCRIPT = (
     Path(__file__).resolve().parents[1]
-    / "Plugins/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack/scripts/detect_steps.py"
+    / "skills/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack/scripts/detect_steps.py"
 )
 REPORT_SCRIPT = (
     Path(__file__).resolve().parents[1]
-    / "Plugins/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack/scripts/report_html_nostack.py"
+    / "skills/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack/scripts/report_html_nostack.py"
 )
 
 

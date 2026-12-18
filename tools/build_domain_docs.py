@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Generate the member tables of split domains and the domain-plugin index.
 
-A domain split into subdomain plugins (Plugins/domains/<domain>/domain.yaml,
+A domain split into subdomain plugins (skills/domains/<domain>/domain.yaml,
 docs/repo-structure.md section 1.2) keeps its member lists generated, so the
 directory, skill.yaml and the documentation cannot drift apart:
 
-* Plugins/domains/<domain>/DOMAIN.md: the subdomain index and the full member
+* skills/domains/<domain>/DOMAIN.md: the subdomain index and the full member
   table, between <!-- BEGIN GENERATED:subdomains --> / <!-- BEGIN GENERATED:members -->
   and the matching END markers;
-* Plugins/domains/<domain>/<subdomain>/DOMAIN.md: that subdomain's member table,
+* skills/domains/<domain>/<subdomain>/DOMAIN.md: that subdomain's member table,
   between the members markers;
-* Plugins/workflows/kpbot-app-tuner/references/domain-plugins.md: the index the
+* skills/workflows/kpbot-app-tuner/references/domain-plugins.md: the index the
   app-tuner workflow reads when the target system's plugin is not installed, so
   it can tell the user which plugin to add instead of silently skipping it.
 
@@ -31,7 +31,7 @@ from build_catalog import domain_registries, tools_registry  # noqa: E402  (same
 
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "catalog"
-PLUGIN_INDEX = REPO / "Plugins" / "workflows" / "kpbot-app-tuner" / "references" / "domain-plugins.md"
+PLUGIN_INDEX = REPO / "skills" / "workflows" / "kpbot-app-tuner" / "references" / "domain-plugins.md"
 MAX_SUMMARY = 120
 BLOCK = re.compile(r"(<!-- BEGIN GENERATED:(?P<name>[a-z-]+)[^>]*-->\n)(?P<body>.*?)(<!-- END GENERATED:(?P=name) -->)", re.S)
 
@@ -136,7 +136,7 @@ def domain_blocks(domain_dir, data, skills, packages):
 def tools_blocks(tools_dir, data, skills, packages):
     plugins = data.get("plugins") or {}
     exempt = {sid: pkg for pkg, sids in (data.get("exempt") or {}).items() for sid in (sids or [])}
-    members = sorted((s for s in skills if s.get("source", "").startswith("Plugins/tools/")
+    members = sorted((s for s in skills if s.get("source", "").startswith("skills/tools/")
                       or s.get("package") in plugins), key=lambda s: s["id"])
     by_pkg = {}
     for s in members:
@@ -156,7 +156,7 @@ def tools_blocks(tools_dir, data, skills, packages):
 
     member_rows = []
     for s in members:
-        rel_link = f"{s['id']}/SKILL.md" if s["source"].startswith("Plugins/tools/") else f"../{s['source'][len('Plugins/'):]}SKILL.md"
+        rel_link = f"{s['id']}/SKILL.md" if s["source"].startswith("skills/tools/") else f"../{s['source'][len('skills/'):]}SKILL.md"
         pkg = s.get("package")
         group = ((plugins.get(pkg) or {}).get("title")) or ("豁免（" + pkg + "）" if s["id"] in exempt else pkg)
         member_rows.append((f"[`{s['id']}`]({rel_link})", group, f"`{pkg}`", summaries[s["id"]]))
@@ -190,7 +190,7 @@ def plugin_index(registries, tools_reg, packages):
     out = [
         "# 领域插件索引",
         "",
-        "> 由 `tools/build_domain_docs.py` 从各领域的 `domain.yaml`、`Plugins/tools/tools.yaml` 与 `catalog/packages.json` 生成，请勿手改。",
+        "> 由 `tools/build_domain_docs.py` 从各领域的 `domain.yaml`、`skills/tools/tools.yaml` 与 `catalog/packages.json` 生成，请勿手改。",
         "",
         "已拆分为子领域插件的领域及跨领域共享工具插件，其技能**只在安装了对应插件时**才存在。诊断确定目标系统后，",
         "若下表中对应插件的技能不在当前可用技能里，不得静默跳过该方向：在报告与交互中明确提示用户",

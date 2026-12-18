@@ -62,7 +62,7 @@ try {
     # main source untouched, since the renderer only rewrites SKILL.md and agents/*.md.
     $promptFile = 'kpbot-code-optimizer/prompts/stage.parse-intent.md'
     $actualPrompt = [IO.File]::ReadAllText((Join-Path $open "skills/$promptFile"))
-    $expectedPrompt = [IO.File]::ReadAllText((Join-Path $repo "Plugins/workflows/$promptFile"))
+    $expectedPrompt = [IO.File]::ReadAllText((Join-Path $repo "skills/workflows/$promptFile"))
     Assert-True ($actualPrompt -ceq $expectedPrompt) 'Neutral stage prompt was altered on install'
 
     # Platform rendering runs on install (same renderer as install.sh): an internal skill gets
@@ -71,7 +71,7 @@ try {
     Assert-True ($internal.Contains("metadata:`n" + '  opencode/autoinvoke: false') -or $internal.Contains("metadata:`r`n" + '  opencode/autoinvoke: false')) 'Internal skill was not hidden for OpenCode by the renderer'
     $public = [IO.File]::ReadAllText((Join-Path $open 'skills/compiler-flag-tuning/SKILL.md'))
     Assert-True (-not $public.Contains('opencode/autoinvoke')) 'Public skill unexpectedly hidden for OpenCode'
-    $main = [IO.File]::ReadAllText((Join-Path $repo 'Plugins/domains/compiler-toolchain/compiler-flag-tuning/SKILL.md'))
+    $main = [IO.File]::ReadAllText((Join-Path $repo 'skills/domains/compiler-toolchain/compiler-flag-tuning/SKILL.md'))
     Assert-True ($public -ceq $main) 'Converged skill differs from its neutral main source after rendering'
 
     $fixture = Join-Path $temp ('source fixture ' + ('s' * 77))
@@ -83,23 +83,23 @@ try {
     [void][IO.Directory]::CreateDirectory((Split-Path -Parent $fixtureAdapter))
     [IO.File]::Copy((Join-Path $repo $windowsAdapter), $fixtureAdapter)
     # install.ps1 renders the opencode install with the shared renderer; the fixture needs it too.
-    foreach ($toolFile in 'tools/render_skills.py', 'tools/platform_yaml.py', 'tools/catalog_select.py', 'tools/build_catalog.py', 'Plugins/platform/opencode.yaml') {
+    foreach ($toolFile in 'tools/render_skills.py', 'tools/platform_yaml.py', 'tools/catalog_select.py', 'tools/build_catalog.py', 'skills/platform/opencode.yaml') {
         $target = Join-Path $fixture $toolFile
         [void][IO.Directory]::CreateDirectory((Split-Path -Parent $target))
         [IO.File]::Copy((Join-Path $repo $toolFile), $target)
     }
     Write-Fixture (Join-Path $fixture 'package.json') '{"version":"test"}'
-    Write-Fixture (Join-Path $fixture 'CLAUDE.md') '[Reference](Plugins/demo/guide.md)'
-    Write-Fixture (Join-Path $fixture 'Plugins/demo/.claude-plugin/plugin.json') '{"name":"demo","platforms":["claude","opencode"]}'
-    Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/group/DOMAIN.md') 'Group'
-    Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/group/old-skill/SKILL.md') 'Old skill'
-    Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/group/old-skill/agents/old-agent.md') 'Old agent'
-    Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/ungrouped/hidden/SKILL.md') 'Ungrouped skill'
+    Write-Fixture (Join-Path $fixture 'CLAUDE.md') '[Reference](skills/demo/guide.md)'
+    Write-Fixture (Join-Path $fixture 'skills/demo/.claude-plugin/plugin.json') '{"name":"demo","platforms":["claude","opencode"]}'
+    Write-Fixture (Join-Path $fixture 'skills/demo/skills/group/DOMAIN.md') 'Group'
+    Write-Fixture (Join-Path $fixture 'skills/demo/skills/group/old-skill/SKILL.md') 'Old skill'
+    Write-Fixture (Join-Path $fixture 'skills/demo/skills/group/old-skill/agents/old-agent.md') 'Old agent'
+    Write-Fixture (Join-Path $fixture 'skills/demo/skills/ungrouped/hidden/SKILL.md') 'Ungrouped skill'
 
     # Build the data under a short path, then rename only its shallow directory.
     # Windows PowerShell 5.1 can construct this fixture even with MAX_PATH enabled.
     $resource = (('r' * 48), ('r' * 48), ('r' * 48), 'payload.txt') -join [IO.Path]::DirectorySeparatorChar
-    $sourceSkill = Join-Path $fixture 'Plugins/demo/skills/group/old-skill'
+    $sourceSkill = Join-Path $fixture 'skills/demo/skills/group/old-skill'
     $resourceRoot = Join-Path $temp 'data'
     Write-Fixture (Join-Path $resourceRoot $resource) 'Long-path resource'
     [IO.Directory]::Move($resourceRoot, (Join-Path $sourceSkill 'references'))
@@ -115,7 +115,7 @@ try {
     Invoke-Install $fixtureInstaller 'global' 'opencode'
 
     $installedConfig = [IO.File]::ReadAllText($instructions)
-    $reference = $fixture.Replace('\', '/') + '/Plugins/demo/guide.md'
+    $reference = $fixture.Replace('\', '/') + '/skills/demo/guide.md'
     Assert-True ($installedConfig.Contains("](<$reference>)")) 'Config contains an invalid path'
     $backup = Get-ChildItem -LiteralPath $globalConfig -Filter 'AGENTS.md.bak.*' -File
     Assert-True ([IO.File]::ReadAllText($backup.FullName) -eq 'User configuration') 'Config backup is missing or wrong'
@@ -147,7 +147,7 @@ try {
 
     [IO.Directory]::Move((Join-Path $sourceSkill 'references'), $resourceRoot)
     Remove-Item -LiteralPath $sourceSkill -Recurse -Force
-    Write-Fixture (Join-Path $fixture 'Plugins/demo/skills/new-skill/SKILL.md') 'New skill'
+    Write-Fixture (Join-Path $fixture 'skills/demo/skills/new-skill/SKILL.md') 'New skill'
     Build-Catalog $fixture
     Invoke-Install $fixtureInstaller 'global' 'opencode'
 

@@ -16,7 +16,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-vllm-kernel-analysis"
+SKILL = ROOT / "skills/domains/profiling-observability/kptools-vllm-kernel-analysis"
 SCRIPT = SKILL / "scripts/kernel_analysis.py"
 
 

@@ -38,7 +38,7 @@ class CodexCatalogCountsTests(unittest.TestCase):
         measured = expected.get("measured_source_commit", "")
         self.assertRegex(upstream, r"^[0-9a-f]{40}$")
         self.assertFalse(upstream.endswith("0" * 16), f"placeholder upstream_commit: {upstream}")
-        self.assertRegex(measured, r"^Plugins tree [0-9a-f]{40}$")
+        self.assertRegex(measured, r"^skills tree [0-9a-f]{40}$")
 
     def test_discovery_matches_fixture(self):
         module = codex()
@@ -56,7 +56,7 @@ class CodexCatalogCountsTests(unittest.TestCase):
         generator = build_catalog()
         roots = [plugin / "skills" for plugin in generator.plugin_manifests()
                  if "codex" in generator.read_plugin_json(plugin)[1]]
-        roots += [REPO / "Plugins" / name for name in generator.LAYOUT_ROOTS]
+        roots += [REPO / "skills" / name for name in generator.LAYOUT_ROOTS]
         source = sum(1 for root in roots
                      for path in module.skill_resources(root) if path.name == "SKILL.md")
         self.assertEqual(source, expected["source_skill_documents_before_exclusions"])
@@ -82,11 +82,11 @@ class CodexCatalogCountsTests(unittest.TestCase):
             repo = Path(tmp)
             (repo / "tools").mkdir()
             shutil.copy2(REPO / "tools" / "catalog_select.py", repo / "tools" / "catalog_select.py")
-            (repo / "Plugins/demo").mkdir(parents=True)
-            (repo / "Plugins/demo/.claude-plugin").mkdir()
-            (repo / "Plugins/demo/.claude-plugin/plugin.json").write_text('{"platforms": ["codex"]}', encoding="utf-8")
-            (repo / "Plugins/demo/skills/one").mkdir(parents=True)
-            (repo / "Plugins/demo/skills/one/SKILL.md").write_text("---\nname: one\ndescription: d\n---\n", encoding="utf-8")
+            (repo / "skills/demo").mkdir(parents=True)
+            (repo / "skills/demo/.claude-plugin").mkdir()
+            (repo / "skills/demo/.claude-plugin/plugin.json").write_text('{"platforms": ["codex"]}', encoding="utf-8")
+            (repo / "skills/demo/skills/one").mkdir(parents=True)
+            (repo / "skills/demo/skills/one/SKILL.md").write_text("---\nname: one\ndescription: d\n---\n", encoding="utf-8")
             (repo / "catalog").mkdir()
             (repo / "catalog/skills.json").write_text("{broken", encoding="utf-8")
             (repo / "catalog/packages.json").write_text("{}", encoding="utf-8")
@@ -102,10 +102,10 @@ class CodexCatalogCountsTests(unittest.TestCase):
             repo = Path(tmp)
             (repo / "tools").mkdir()
             shutil.copy2(REPO / "tools" / "catalog_select.py", repo / "tools" / "catalog_select.py")
-            (repo / "Plugins/demo/.claude-plugin").mkdir(parents=True)
-            (repo / "Plugins/demo/.claude-plugin/plugin.json").write_text('{"platforms": ["codex"]}', encoding="utf-8")
-            (repo / "Plugins/demo/skills/one").mkdir(parents=True)
-            (repo / "Plugins/demo/skills/one/SKILL.md").write_text("---\nname: one\ndescription: d\n---\n", encoding="utf-8")
+            (repo / "skills/demo/.claude-plugin").mkdir(parents=True)
+            (repo / "skills/demo/.claude-plugin/plugin.json").write_text('{"platforms": ["codex"]}', encoding="utf-8")
+            (repo / "skills/demo/skills/one").mkdir(parents=True)
+            (repo / "skills/demo/skills/one/SKILL.md").write_text("---\nname: one\ndescription: d\n---\n", encoding="utf-8")
             (repo / "catalog").mkdir()
             (repo / "catalog/skills.json").write_text(json.dumps({"schema_version": 1, "skills": []}), encoding="utf-8")
             (repo / "catalog/packages.json").write_text(json.dumps({"schema_version": 1, "packages": {}}), encoding="utf-8")

@@ -8,14 +8,14 @@ Not covered, on purpose:
   (../<parent>/scripts/x.sh). Those are file paths, not skill references.
 - Repo-relative editor targets in evolve-skill (skills/<skill>/SKILL.md,
   the bare analyze-hotspot/SKILL.md, ../<dir>/<skill>/SKILL.md, and
-  Plugins/<dir>/.../<skill>/SKILL.md once a skill has left <package>/skills/).
+  skills/<dir>/.../<skill>/SKILL.md once a skill has left <package>/skills/).
   Maintainers use them as paths to edit, so they are not runtime references.
   They are checked to resolve from the package root or repository root (see
   test_editor_targets_still_resolve, test_package_relative_targets_resolve,
   and test_repo_relative_targets_resolve), which is exactly what stops
   holding when the named skill moves.
 - Other Markdown inside a skill directory (references/, README.md).
-- Overlays under Plugins/<plugin>/opencode and Plugins/<plugin>/dsh. They are
+- Overlays under skills/<plugin>/opencode and skills/<plugin>/dsh. They are
   copies scheduled for removal by the overlay convergence plan.
 
 Relative links break whenever a skill is moved between plugins or domains,
@@ -30,7 +30,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-PLUGINS = REPO / "Plugins"
+PLUGINS = REPO / "skills"
 sys.path.insert(0, str(REPO / "tools"))
 
 import build_catalog  # noqa: E402
@@ -54,9 +54,9 @@ EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*
 SIBLING_RESOURCE = re.compile(r"(?<![A-Za-z0-9_./-])\.\.\/([A-Za-z0-9][A-Za-z0-9-]*)\/(?!SKILL[.]md(?![A-Za-z0-9]))[A-Za-z0-9]")
 # ../<dir>/<skill>/SKILL.md: an editor target for a skill outside <package>/skills/
 PACKAGE_RELATIVE_TARGET = re.compile("(?<![A-Za-z0-9_./-])(?:[.][.]/)+(?:[A-Za-z0-9][A-Za-z0-9-]*/)+[A-Za-z0-9][A-Za-z0-9-]*/SKILL[.]md")
-# Plugins/<dir>/.../(SKILL.md|prompts/<file>): repo-root relative editor target
+# skills/<dir>/.../(SKILL.md|prompts/<file>): repo-root relative editor target
 REPO_RELATIVE_TARGET = re.compile(
-    r"(?<![A-Za-z0-9_./-])Plugins/(?:workflows|domains|tools)/(?:[A-Za-z0-9][A-Za-z0-9-]*/)+(?:SKILL\.md|prompts/[A-Za-z0-9][A-Za-z0-9_.-]*)"
+    r"(?<![A-Za-z0-9_./-])skills/(?:workflows|domains|tools)/(?:[A-Za-z0-9][A-Za-z0-9-]*/)+(?:SKILL\.md|prompts/[A-Za-z0-9][A-Za-z0-9_.-]*)"
 )
 ANCHORED_REF = re.compile("skill://([A-Za-z0-9_.-]+)#([^ )]+)")
 TOOLS = ("claude", "opencode", "codex", "dsh")
@@ -125,7 +125,7 @@ def is_editor_target(path, match):
 def package_root(path):
     """The directory a skill's package-relative editor paths are written from.
 
-    For a skill under Plugins/<package>/ that is the package directory. A skill
+    For a skill under skills/<package>/ that is the package directory. A skill
     that moved to tools/, workflows/ or domains/ keeps the package it ships in,
     so the root is the source of the package its catalog entry names."""
     parts = path.relative_to(PLUGINS).parts
@@ -155,7 +155,7 @@ class SkillReferenceTests(unittest.TestCase):
     def test_installable_skill_ids_come_from_the_catalog(self):
         installable = installable_skill_ids()
         self.assertGreater(len(installable), 500, "catalog selection returned too few skills")
-        # Plugins/public/<x>/skills/<x>/ layouts that a "skills at depth 1" rule would drop
+        # skills/public/<x>/skills/<x>/ layouts that a "skills at depth 1" rule would drop
         for skill_id in ("kpbot-pr-maintainer", "memoryhub", "openwiki-sync"):
             self.assertIn(skill_id, installable)
 
@@ -171,7 +171,7 @@ class SkillReferenceTests(unittest.TestCase):
     def test_editor_targets_still_resolve(self):
         """skills/<id>/<file> is written from the package root and resolves only
         while the skill sits under <package>/skills/<id>/. A skill that moved to
-        Plugins/workflows, domains or tools leaves every such pointer dangling
+        skills/workflows, domains or tools leaves every such pointer dangling
         (evolve-skill kept four after the stage skills moved, and three
         skills/kpbot-code-optimizer/prompts/ paths outlived !618); the pointer
         must then be rewritten as skill://<id> or as the new path."""
@@ -218,7 +218,7 @@ class SkillReferenceTests(unittest.TestCase):
         self.assertEqual(broken, [], "\n".join(broken))
 
     def test_repo_relative_targets_resolve(self):
-        """Plugins/<dir>/.../(SKILL.md|prompts/<file>) is a repo-root relative
+        """skills/<dir>/.../(SKILL.md|prompts/<file>) is a repo-root relative
         editor target (used in evolve-skill after skills left <package>/skills/).
         Every such path must resolve to an existing file under the repository root."""
         matched = 0

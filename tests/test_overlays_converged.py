@@ -50,7 +50,7 @@ def prose(path):
 
 class OverlaysConverged(unittest.TestCase):
     def test_no_opencode_overlay_is_left(self):
-        left = sorted(p.parent.name for p in (REPO / "Plugins").glob("*/opencode/*/SKILL.md"))
+        left = sorted(p.parent.name for p in (REPO / "skills").glob("*/opencode/*/SKILL.md"))
         self.assertEqual(left, [])
 
     def test_converged_sources_carry_no_claude_tool_call(self):

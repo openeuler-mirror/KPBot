@@ -47,7 +47,7 @@ Provider 按需读取指令正文，包目录内的资源使用原始技能资�
 
 采用现有包声明和稀疏覆盖层，不引入第二套领域索引。DSH 适配器位于 `adapters/dsh/`，业务技能及其覆盖文件随领域包移动。
 
-发现器在 `Plugins/` 下按包声明递归发现，领域目录名及分组深度不参与识别。包的 `.claude-plugin/plugin.json` 显式声明 `platforms` 包含 `dsh`，才会被加载；`skills/` 为基础内容，`dsh/` 首版只提供同名技能的 `SKILL.md` 指令覆盖，额外资源覆盖会明确报错，确保原生 Provider 与复制安装行为一致；脚本、提示词和 references 复用基础技能资源。`dsh.exclude` 排除暂不支持的技能。技能通过 frontmatter 的稳定 `name` 标识，目录名与资源相对关系保留。
+发现器在 `skills/` 下按包声明递归发现，领域目录名及分组深度不参与识别。包的 `.claude-plugin/plugin.json` 显式声明 `platforms` 包含 `dsh`，才会被加载；`skills/` 为基础内容，`dsh/` 首版只提供同名技能的 `SKILL.md` 指令覆盖，额外资源覆盖会明确报错，确保原生 Provider 与复制安装行为一致；脚本、提示词和 references 复用基础技能资源。`dsh.exclude` 排除暂不支持的技能。技能通过 frontmatter 的稳定 `name` 标识，目录名与资源相对关系保留。
 
 无入口的一级分组支持 `skills/<group>/<skill>/SKILL.md`：每个子技能以自己的目录作为资源根，安装时使用子技能目录名，覆盖文件仍位于 `dsh/<skill>/SKILL.md`。`dsh.exclude` 可排除整个分组或单个子技能。已有 `SKILL.md` 的技能目录保持完整，其内部嵌套资源不会再次展平成重复技能；既无入口也无子技能的目录仍会报错。
 
@@ -67,7 +67,7 @@ DSH 工具协议集中在 `adapters/dsh/runtime.md`，原生加载和复制安�
 
 复制安装要求至少发现一个可安装的 DSH 技能。插件目录缺失、全部插件未声明 DSH 或所有技能均被排除时，安装会报错并保留旧技能和清单；如需清空安装，请使用卸载命令。
 
-安装目录与仓库 `Plugins/` 不能互相包含；公共脚本 `Plugins/shared/core/`、未声明 DSH 的插件及新增资源目录也受保护。此类路径在创建目录和复制资源前即被拒绝，避免将安装结果写回源码。安装在工程根目录的 `.dsh/` 不受影响。
+安装目录与仓库 `skills/` 不能互相包含；公共脚本 `skills/shared/core/`、未声明 DSH 的插件及新增资源目录也受保护。此类路径在创建目录和复制资源前即被拒绝，避免将安装结果写回源码。安装在工程根目录的 `.dsh/` 不受影响。
 
 ```bash
 npm ci --ignore-scripts

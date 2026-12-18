@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render platform-neutral skill sources into dist/<platform>/.
 
-Reads Plugins/platform/<platform>.yaml (see docs/platform-adapters.md section 3)
+Reads skills/platform/<platform>.yaml (see docs/platform-adapters.md section 3)
 and applies exactly four whitelisted transformations to a skill directory:
 
   1. neutral tool names -> the platform's tool names (tools map); a mapping whose
@@ -61,7 +61,7 @@ sys.path.insert(0, str(REPO / "tools"))
 import catalog_select  # noqa: E402
 import platform_yaml  # noqa: E402
 
-PLATFORM_DIR = REPO / "Plugins" / "platform"
+PLATFORM_DIR = REPO / "skills" / "platform"
 DIST = REPO / "dist"
 PILOT_SKILLS = ("apply-optimization", "arm-instructions-query", "compiler-flag-tuning")
 SKILL_DIR_TOKEN = "$" + "{SKILL_DIR}"
@@ -80,7 +80,7 @@ class RenderError(ValueError):
 # ---------------------------------------------------------------- platforms
 
 def load_platforms(names=None):
-    """Return {platform_id: parsed yaml} for Plugins/platform/*.yaml."""
+    """Return {platform_id: parsed yaml} for skills/platform/*.yaml."""
     platforms = {}
     for path in sorted(PLATFORM_DIR.glob("*.yaml")):
         data = platform_yaml.load(path)

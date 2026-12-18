@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-db-postgresql",
+  "version": "1.0.0",
+  "description": "PostgreSQL — PostgreSQL 17/18 的架构、源码构建部署、热点分析、性能优化与验证（KPBot database-storage 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/database-storage/postgresql",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "postgresql",
+    "pgsql",
+    "oltp",
+    "pgvector",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

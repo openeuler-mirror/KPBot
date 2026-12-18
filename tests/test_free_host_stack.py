@@ -10,7 +10,7 @@ from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-host-stack"
+SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-free-host-stack"
 SCRIPT = SKILL / "scripts/host_stack.py"
 
 SPEC = importlib.util.spec_from_file_location("host_stack_mod", SCRIPT)

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "packages": {
     "app-tuner": {
-      "source": "Plugins/packages/app-tuner/",
+      "source": "skills/packages/app-tuner/",
       "platforms": [
         "claude",
         "opencode",
@@ -21,7 +21,7 @@
       ]
     },
     "code-optimizer": {
-      "source": "Plugins/packages/code-optimizer/",
+      "source": "skills/packages/code-optimizer/",
       "platforms": [
         "claude",
         "opencode",
@@ -67,7 +67,7 @@
       ]
     },
     "common": {
-      "source": "Plugins/packages/common/",
+      "source": "skills/packages/common/",
       "platforms": [
         "codex"
       ],
@@ -79,7 +79,7 @@
       }
     },
     "kpbot-ai-ascend-pd": {
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/",
       "platforms": [
         "claude",
         "opencode",
@@ -95,7 +95,7 @@
       }
     },
     "kpbot-ai-ascend-training": {
-      "source": "Plugins/domains/ai-runtime/ascend-training/",
+      "source": "skills/domains/ai-runtime/ascend-training/",
       "platforms": [
         "claude",
         "opencode",
@@ -111,7 +111,7 @@
       }
     },
     "kpbot-ai-kv-cache": {
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/",
       "platforms": [
         "claude",
         "opencode",
@@ -127,7 +127,7 @@
       }
     },
     "kpbot-ai-pytorch-ort": {
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/",
       "platforms": [
         "claude",
         "opencode",
@@ -144,7 +144,7 @@
       }
     },
     "kpbot-ai-ray-data": {
-      "source": "Plugins/domains/ai-runtime/ray-data/",
+      "source": "skills/domains/ai-runtime/ray-data/",
       "platforms": [
         "claude",
         "opencode",
@@ -161,7 +161,7 @@
     },
     "kpbot-ai-runtime": {
       "kind": "bundle",
-      "source": "Plugins/domains/ai-runtime/",
+      "source": "skills/domains/ai-runtime/",
       "description": "AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data",
       "platforms": [
         "claude",
@@ -187,7 +187,7 @@
       ]
     },
     "kpbot-ai-tensorflow": {
-      "source": "Plugins/domains/ai-runtime/tensorflow/",
+      "source": "skills/domains/ai-runtime/tensorflow/",
       "platforms": [
         "claude",
         "opencode",
@@ -223,7 +223,7 @@
       }
     },
     "kpbot-ai-vllm-serving": {
-      "source": "Plugins/domains/ai-runtime/vllm-serving/",
+      "source": "skills/domains/ai-runtime/vllm-serving/",
       "platforms": [
         "claude",
         "opencode",
@@ -239,7 +239,7 @@
       }
     },
     "kpbot-ai-vllm-tpsplit": {
-      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/",
+      "source": "skills/domains/ai-runtime/vllm-tpsplit/",
       "platforms": [
         "claude",
         "opencode",
@@ -256,7 +256,7 @@
     },
     "kpbot-database-storage": {
       "kind": "bundle",
-      "source": "Plugins/domains/database-storage/",
+      "source": "skills/domains/database-storage/",
       "description": "数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris",
       "platforms": [
         "claude",
@@ -285,7 +285,7 @@
       ]
     },
     "kpbot-db-mariadb": {
-      "source": "Plugins/domains/database-storage/mariadb/",
+      "source": "skills/domains/database-storage/mariadb/",
       "platforms": [
         "claude",
         "opencode",
@@ -301,7 +301,7 @@
       }
     },
     "kpbot-db-mysql": {
-      "source": "Plugins/domains/database-storage/mysql/",
+      "source": "skills/domains/database-storage/mysql/",
       "platforms": [
         "claude",
         "opencode",
@@ -317,7 +317,7 @@
       }
     },
     "kpbot-db-nebula": {
-      "source": "Plugins/domains/database-storage/nebula/",
+      "source": "skills/domains/database-storage/nebula/",
       "platforms": [
         "claude",
         "opencode",
@@ -333,7 +333,7 @@
       }
     },
     "kpbot-db-oceanbase": {
-      "source": "Plugins/domains/database-storage/oceanbase/",
+      "source": "skills/domains/database-storage/oceanbase/",
       "platforms": [
         "claude",
         "opencode",
@@ -349,7 +349,7 @@
       }
     },
     "kpbot-db-olap": {
-      "source": "Plugins/domains/database-storage/olap/",
+      "source": "skills/domains/database-storage/olap/",
       "platforms": [
         "claude",
         "opencode",
@@ -365,7 +365,7 @@
       }
     },
     "kpbot-db-pggraph": {
-      "source": "Plugins/domains/database-storage/pggraph/",
+      "source": "skills/domains/database-storage/pggraph/",
       "platforms": [
         "claude",
         "opencode",
@@ -381,7 +381,7 @@
       }
     },
     "kpbot-db-postgresql": {
-      "source": "Plugins/domains/database-storage/postgresql/",
+      "source": "skills/domains/database-storage/postgresql/",
       "platforms": [
         "claude",
         "opencode",
@@ -397,7 +397,7 @@
       }
     },
     "kpbot-db-redis": {
-      "source": "Plugins/domains/database-storage/redis/",
+      "source": "skills/domains/database-storage/redis/",
       "platforms": [
         "claude",
         "opencode",
@@ -418,7 +418,7 @@
       ]
     },
     "kpbot-db-rocksdb": {
-      "source": "Plugins/domains/database-storage/rocksdb/",
+      "source": "skills/domains/database-storage/rocksdb/",
       "platforms": [
         "claude",
         "opencode",
@@ -434,7 +434,7 @@
       }
     },
     "kpbot-pr-maintainer": {
-      "source": "Plugins/public/kpbot-pr-maintainer/",
+      "source": "skills/public/kpbot-pr-maintainer/",
       "platforms": [
         "claude",
         "opencode",
@@ -451,7 +451,7 @@
       }
     },
     "kpbot-skill-quality-review": {
-      "source": "Plugins/public/kpbot-skill-quality-review/",
+      "source": "skills/public/kpbot-skill-quality-review/",
       "platforms": [
         "claude",
         "opencode",
@@ -466,7 +466,7 @@
       }
     },
     "kpbot-storage-ceph": {
-      "source": "Plugins/domains/database-storage/ceph/",
+      "source": "skills/domains/database-storage/ceph/",
       "platforms": [
         "claude",
         "opencode",
@@ -482,7 +482,7 @@
       }
     },
     "kpbot-storage-parallel-fs": {
-      "source": "Plugins/domains/database-storage/parallel-fs/",
+      "source": "skills/domains/database-storage/parallel-fs/",
       "platforms": [
         "claude",
         "opencode",
@@ -500,7 +500,7 @@
     },
     "kpbot-tools": {
       "kind": "bundle",
-      "source": "Plugins/tools/",
+      "source": "skills/tools/",
       "description": "KPBot 跨领域通用工具全部插件：采样/eBPF/语言剖析/系统画像/代码仓视图/实验纪律/A-B 基准与取证/ARM64 微架构/通用优化模式",
       "platforms": [
         "claude",
@@ -528,7 +528,7 @@
       ]
     },
     "kpbot-tools-ab-bench": {
-      "source": "Plugins/packages/kpbot-tools-ab-bench/",
+      "source": "skills/packages/kpbot-tools-ab-bench/",
       "platforms": [
         "claude",
         "opencode",
@@ -545,7 +545,7 @@
       }
     },
     "kpbot-tools-async": {
-      "source": "Plugins/packages/kpbot-tools-async/",
+      "source": "skills/packages/kpbot-tools-async/",
       "platforms": [
         "claude",
         "opencode",
@@ -562,7 +562,7 @@
       }
     },
     "kpbot-tools-ebpf": {
-      "source": "Plugins/packages/kpbot-tools-ebpf/",
+      "source": "skills/packages/kpbot-tools-ebpf/",
       "platforms": [
         "claude",
         "opencode",
@@ -578,7 +578,7 @@
       }
     },
     "kpbot-tools-microarch": {
-      "source": "Plugins/packages/kpbot-tools-microarch/",
+      "source": "skills/packages/kpbot-tools-microarch/",
       "platforms": [
         "claude",
         "opencode",
@@ -598,7 +598,7 @@
       ]
     },
     "kpbot-tools-opt-discipline": {
-      "source": "Plugins/packages/kpbot-tools-opt-discipline/",
+      "source": "skills/packages/kpbot-tools-opt-discipline/",
       "platforms": [
         "claude",
         "opencode",
@@ -618,7 +618,7 @@
       ]
     },
     "kpbot-tools-opt-patterns": {
-      "source": "Plugins/packages/kpbot-tools-opt-patterns/",
+      "source": "skills/packages/kpbot-tools-opt-patterns/",
       "platforms": [
         "claude",
         "opencode",
@@ -635,7 +635,7 @@
       }
     },
     "kpbot-tools-profiling": {
-      "source": "Plugins/packages/kpbot-tools-profiling/",
+      "source": "skills/packages/kpbot-tools-profiling/",
       "platforms": [
         "claude",
         "opencode",
@@ -652,7 +652,7 @@
       }
     },
     "kpbot-tools-repo-view": {
-      "source": "Plugins/packages/kpbot-tools-repo-view/",
+      "source": "skills/packages/kpbot-tools-repo-view/",
       "platforms": [
         "claude",
         "opencode",
@@ -668,7 +668,7 @@
       }
     },
     "kpbot-tools-runtime-profilers": {
-      "source": "Plugins/packages/kpbot-tools-runtime-profilers/",
+      "source": "skills/packages/kpbot-tools-runtime-profilers/",
       "platforms": [
         "claude",
         "opencode",
@@ -684,7 +684,7 @@
       }
     },
     "kpbot-tools-sysperf": {
-      "source": "Plugins/packages/kpbot-tools-sysperf/",
+      "source": "skills/packages/kpbot-tools-sysperf/",
       "platforms": [
         "claude",
         "opencode",
@@ -701,7 +701,7 @@
       }
     },
     "kunpeng-knowledge": {
-      "source": "Plugins/public/kunpeng-knowledge/",
+      "source": "skills/public/kunpeng-knowledge/",
       "platforms": [
         "opencode"
       ],
@@ -713,7 +713,7 @@
       }
     },
     "memoryhub": {
-      "source": "Plugins/public/memoryhub/",
+      "source": "skills/public/memoryhub/",
       "platforms": [
         "claude",
         "opencode",
@@ -728,7 +728,7 @@
       }
     },
     "openwiki-sync": {
-      "source": "Plugins/public/openwiki-sync/",
+      "source": "skills/public/openwiki-sync/",
       "platforms": [
         "claude",
         "opencode",

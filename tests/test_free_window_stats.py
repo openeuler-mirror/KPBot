@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-window-stats"
+SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-free-window-stats"
 SCRIPT = SKILL / "scripts/free_window_stats.py"
 
 SPEC = importlib.util.spec_from_file_location("free_window_stats_mod", SCRIPT)

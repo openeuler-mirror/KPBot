@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_from": "Plugins/",
+  "generated_from": "skills/",
   "skills": [
     {
       "id": "3fs-deployment-installation",
-      "source": "Plugins/domains/database-storage/parallel-fs/3fs-deployment-installation/",
+      "source": "skills/domains/database-storage/parallel-fs/3fs-deployment-installation/",
       "package": "kpbot-storage-parallel-fs",
       "platforms": [
         "claude",
@@ -23,7 +23,7 @@
     },
     {
       "id": "3fs-hotspot-code-optimization",
-      "source": "Plugins/domains/database-storage/parallel-fs/3fs-hotspot-code-optimization/",
+      "source": "skills/domains/database-storage/parallel-fs/3fs-hotspot-code-optimization/",
       "package": "kpbot-storage-parallel-fs",
       "platforms": [
         "claude",
@@ -48,7 +48,7 @@
     },
     {
       "id": "3fs-parameter-tuning",
-      "source": "Plugins/domains/database-storage/parallel-fs/3fs-parameter-tuning/",
+      "source": "skills/domains/database-storage/parallel-fs/3fs-parameter-tuning/",
       "package": "kpbot-storage-parallel-fs",
       "platforms": [
         "claude",
@@ -67,7 +67,7 @@
     },
     {
       "id": "accelerator-optimization",
-      "source": "Plugins/domains/ai-runtime/ascend-training/accelerator-optimization/",
+      "source": "skills/domains/ai-runtime/ascend-training/accelerator-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -87,7 +87,7 @@
     },
     {
       "id": "adapt-proxy-capture",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/adapt-proxy-capture/",
+      "source": "skills/domains/ai-runtime/vllm-serving/adapt-proxy-capture/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -107,7 +107,7 @@
     },
     {
       "id": "adversarial-review",
-      "source": "Plugins/workflows/adversarial-review/",
+      "source": "skills/workflows/adversarial-review/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -126,7 +126,7 @@
     },
     {
       "id": "agent-benchmark",
-      "source": "Plugins/domains/agentic-infra/agent-benchmark/",
+      "source": "skills/domains/agentic-infra/agent-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -145,7 +145,7 @@
     },
     {
       "id": "agent-memory-bench-gate",
-      "source": "Plugins/domains/agent-memory/agent-memory-bench-gate/",
+      "source": "skills/domains/agent-memory/agent-memory-bench-gate/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -164,7 +164,7 @@
     },
     {
       "id": "agent-memory-bench-matrix",
-      "source": "Plugins/domains/benchmark-methodology/agent-memory-bench-matrix/",
+      "source": "skills/domains/benchmark-methodology/agent-memory-bench-matrix/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -183,7 +183,7 @@
     },
     {
       "id": "agent-memory-bottleneck-classification",
-      "source": "Plugins/domains/agent-memory/agent-memory-bottleneck-classification/",
+      "source": "skills/domains/agent-memory/agent-memory-bottleneck-classification/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -202,7 +202,7 @@
     },
     {
       "id": "agent-memory-cache-miss-analysis",
-      "source": "Plugins/domains/agent-memory/agent-memory-cache-miss-analysis/",
+      "source": "skills/domains/agent-memory/agent-memory-cache-miss-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -221,7 +221,7 @@
     },
     {
       "id": "agent-memory-cost-attribution",
-      "source": "Plugins/domains/agent-memory/agent-memory-cost-attribution/",
+      "source": "skills/domains/agent-memory/agent-memory-cost-attribution/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -240,7 +240,7 @@
     },
     {
       "id": "agent-memory-negative-results",
-      "source": "Plugins/domains/agent-memory/agent-memory-negative-results/",
+      "source": "skills/domains/agent-memory/agent-memory-negative-results/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -259,7 +259,7 @@
     },
     {
       "id": "agent-memory-optimize",
-      "source": "Plugins/domains/agent-memory/agent-memory-optimize/",
+      "source": "skills/domains/agent-memory/agent-memory-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -278,7 +278,7 @@
     },
     {
       "id": "agent-memory-payload-slimming",
-      "source": "Plugins/domains/agent-memory/agent-memory-payload-slimming/",
+      "source": "skills/domains/agent-memory/agent-memory-payload-slimming/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -297,7 +297,7 @@
     },
     {
       "id": "agent-memory-read-scale-curve",
-      "source": "Plugins/domains/agent-memory/agent-memory-read-scale-curve/",
+      "source": "skills/domains/agent-memory/agent-memory-read-scale-curve/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -316,7 +316,7 @@
     },
     {
       "id": "agent-memory-read-scaling",
-      "source": "Plugins/domains/agent-memory/agent-memory-read-scaling/",
+      "source": "skills/domains/agent-memory/agent-memory-read-scaling/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -335,7 +335,7 @@
     },
     {
       "id": "agent-memory-retrieval-recipe",
-      "source": "Plugins/domains/agent-memory/agent-memory-retrieval-recipe/",
+      "source": "skills/domains/agent-memory/agent-memory-retrieval-recipe/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -354,7 +354,7 @@
     },
     {
       "id": "agent-memory-runtime-config",
-      "source": "Plugins/domains/os-system-tuning/agent-memory-runtime-config/",
+      "source": "skills/domains/os-system-tuning/agent-memory-runtime-config/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -373,7 +373,7 @@
     },
     {
       "id": "agent-memory-topdown-analysis",
-      "source": "Plugins/domains/profiling-observability/agent-memory-topdown-analysis/",
+      "source": "skills/domains/profiling-observability/agent-memory-topdown-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -392,7 +392,7 @@
     },
     {
       "id": "agent-memory-workload-freeze",
-      "source": "Plugins/domains/agent-memory/agent-memory-workload-freeze/",
+      "source": "skills/domains/agent-memory/agent-memory-workload-freeze/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -411,7 +411,7 @@
     },
     {
       "id": "agentenv-chrome-trace",
-      "source": "Plugins/domains/agentic-infra/agentenv-chrome-trace/",
+      "source": "skills/domains/agentic-infra/agentenv-chrome-trace/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -430,7 +430,7 @@
     },
     {
       "id": "agentenv-cluster-tlbi",
-      "source": "Plugins/domains/agentic-infra/agentenv-cluster-tlbi/",
+      "source": "skills/domains/agentic-infra/agentenv-cluster-tlbi/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -449,7 +449,7 @@
     },
     {
       "id": "agentenv-dtlbi-pr30652",
-      "source": "Plugins/domains/agentic-infra/agentenv-dtlbi-pr30652/",
+      "source": "skills/domains/agentic-infra/agentenv-dtlbi-pr30652/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -467,7 +467,7 @@
     },
     {
       "id": "agentenv-kernel-hz",
-      "source": "Plugins/domains/agentic-infra/agentenv-kernel-hz/",
+      "source": "skills/domains/agentic-infra/agentenv-kernel-hz/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -486,7 +486,7 @@
     },
     {
       "id": "agentenv-pvspinlock",
-      "source": "Plugins/domains/agentic-infra/agentenv-pvspinlock/",
+      "source": "skills/domains/agentic-infra/agentenv-pvspinlock/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -505,7 +505,7 @@
     },
     {
       "id": "agentenv-snapshot-create-optimize",
-      "source": "Plugins/domains/agentic-infra/agentenv-snapshot-create-optimize/",
+      "source": "skills/domains/agentic-infra/agentenv-snapshot-create-optimize/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -524,7 +524,7 @@
     },
     {
       "id": "agentenv-snapshot-fs",
-      "source": "Plugins/domains/agentic-infra/agentenv-snapshot-fs/",
+      "source": "skills/domains/agentic-infra/agentenv-snapshot-fs/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -543,7 +543,7 @@
     },
     {
       "id": "allocation-path-optimization",
-      "source": "Plugins/tools/allocation-path-optimization/",
+      "source": "skills/tools/allocation-path-optimization/",
       "package": "kpbot-tools-opt-patterns",
       "platforms": [
         "claude",
@@ -562,7 +562,7 @@
     },
     {
       "id": "allocator-ab-trial",
-      "source": "Plugins/tools/allocator-ab-trial/",
+      "source": "skills/tools/allocator-ab-trial/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -584,7 +584,7 @@
     },
     {
       "id": "alternating-ab-protocol",
-      "source": "Plugins/tools/alternating-ab-protocol/",
+      "source": "skills/tools/alternating-ab-protocol/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -607,7 +607,7 @@
     },
     {
       "id": "analyze-architecture",
-      "source": "Plugins/tools/analyze-architecture/",
+      "source": "skills/tools/analyze-architecture/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -626,7 +626,7 @@
     },
     {
       "id": "analyze-caller-context",
-      "source": "Plugins/workflows/analyze-caller-context/",
+      "source": "skills/workflows/analyze-caller-context/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -645,7 +645,7 @@
     },
     {
       "id": "analyze-environment",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/analyze-environment/",
+      "source": "skills/domains/ai-runtime/vllm-serving/analyze-environment/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -665,7 +665,7 @@
     },
     {
       "id": "analyze-hotspot",
-      "source": "Plugins/workflows/analyze-hotspot/",
+      "source": "skills/workflows/analyze-hotspot/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -684,7 +684,7 @@
     },
     {
       "id": "analyze-prefetch-policy",
-      "source": "Plugins/domains/benchmark-methodology/analyze-prefetch-policy/",
+      "source": "skills/domains/benchmark-methodology/analyze-prefetch-policy/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -703,7 +703,7 @@
     },
     {
       "id": "analyze-request-distribution",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/analyze-request-distribution/",
+      "source": "skills/domains/ai-runtime/vllm-serving/analyze-request-distribution/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -723,7 +723,7 @@
     },
     {
       "id": "analyze-session-prompts",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/analyze-session-prompts/",
+      "source": "skills/domains/ai-runtime/vllm-serving/analyze-session-prompts/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -743,7 +743,7 @@
     },
     {
       "id": "analyze-testcase",
-      "source": "Plugins/workflows/analyze-testcase/",
+      "source": "skills/workflows/analyze-testcase/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -762,7 +762,7 @@
     },
     {
       "id": "application-config-optimization",
-      "source": "Plugins/domains/os-system-tuning/application-config-optimization/",
+      "source": "skills/domains/os-system-tuning/application-config-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -781,7 +781,7 @@
     },
     {
       "id": "apply-generic-optimization",
-      "source": "Plugins/workflows/apply-generic-optimization/",
+      "source": "skills/workflows/apply-generic-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -800,7 +800,7 @@
     },
     {
       "id": "apply-optimization",
-      "source": "Plugins/workflows/apply-optimization/",
+      "source": "skills/workflows/apply-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -819,7 +819,7 @@
     },
     {
       "id": "apply-vectorization",
-      "source": "Plugins/domains/simd-codegen/apply-vectorization/",
+      "source": "skills/domains/simd-codegen/apply-vectorization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -838,7 +838,7 @@
     },
     {
       "id": "arm-instructions-query",
-      "source": "Plugins/domains/knowledge-meta/arm-instructions-query/",
+      "source": "skills/domains/knowledge-meta/arm-instructions-query/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -857,7 +857,7 @@
     },
     {
       "id": "arm-spe-analysis",
-      "source": "Plugins/tools/arm-spe-analysis/",
+      "source": "skills/tools/arm-spe-analysis/",
       "package": "kpbot-tools-profiling",
       "platforms": [
         "claude",
@@ -876,7 +876,7 @@
     },
     {
       "id": "arm64-gcc-pgo-tuning",
-      "source": "Plugins/domains/compiler-toolchain/arm64-gcc-pgo-tuning/",
+      "source": "skills/domains/compiler-toolchain/arm64-gcc-pgo-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -895,7 +895,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-admission",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-admission/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-admission/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -918,7 +918,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-config",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-config/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-config/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -937,7 +937,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-troubleshooting",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-troubleshooting/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-troubleshooting/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -956,7 +956,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-verification",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-verification/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-verification/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -978,7 +978,7 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-workflow",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-workflow/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-workflow/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -997,7 +997,7 @@
     },
     {
       "id": "ascend-vllm-src",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/ascend-vllm-src/",
+      "source": "skills/domains/ai-runtime/vllm-serving/ascend-vllm-src/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1017,7 +1017,7 @@
     },
     {
       "id": "asm-optimization",
-      "source": "Plugins/domains/simd-codegen/asm-optimization/",
+      "source": "skills/domains/simd-codegen/asm-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1036,7 +1036,7 @@
     },
     {
       "id": "batch-drive-optimize-pipeline",
-      "source": "Plugins/workflows/batch-drive-optimize-pipeline/",
+      "source": "skills/workflows/batch-drive-optimize-pipeline/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1051,7 +1051,7 @@
     },
     {
       "id": "benchmark-codeclash-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-codeclash-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-codeclash-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1069,7 +1069,7 @@
     },
     {
       "id": "benchmark-cpu-efficiency-variance",
-      "source": "Plugins/domains/benchmark-methodology/benchmark-cpu-efficiency-variance/",
+      "source": "skills/domains/benchmark-methodology/benchmark-cpu-efficiency-variance/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1087,7 +1087,7 @@
     },
     {
       "id": "benchmark-gaia-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-gaia-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-gaia-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1105,7 +1105,7 @@
     },
     {
       "id": "benchmark-genartist-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-genartist-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-genartist-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1123,7 +1123,7 @@
     },
     {
       "id": "benchmark-golden-volume-replay",
-      "source": "Plugins/domains/benchmark-methodology/benchmark-golden-volume-replay/",
+      "source": "skills/domains/benchmark-methodology/benchmark-golden-volume-replay/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1142,7 +1142,7 @@
     },
     {
       "id": "benchmark-multirunner-topology",
-      "source": "Plugins/domains/benchmark-methodology/benchmark-multirunner-topology/",
+      "source": "skills/domains/benchmark-methodology/benchmark-multirunner-topology/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1161,7 +1161,7 @@
     },
     {
       "id": "benchmark-paperqa-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-paperqa-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-paperqa-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1179,7 +1179,7 @@
     },
     {
       "id": "benchmark-phase-isolation",
-      "source": "Plugins/domains/benchmark-methodology/benchmark-phase-isolation/",
+      "source": "skills/domains/benchmark-methodology/benchmark-phase-isolation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1198,7 +1198,7 @@
     },
     {
       "id": "benchmark-pinchbench-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-pinchbench-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-pinchbench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1216,7 +1216,7 @@
     },
     {
       "id": "benchmark-seed-stability",
-      "source": "Plugins/domains/benchmark-methodology/benchmark-seed-stability/",
+      "source": "skills/domains/benchmark-methodology/benchmark-seed-stability/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1235,7 +1235,7 @@
     },
     {
       "id": "benchmark-statistical-design",
-      "source": "Plugins/domains/benchmark-methodology/benchmark-statistical-design/",
+      "source": "skills/domains/benchmark-methodology/benchmark-statistical-design/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1254,7 +1254,7 @@
     },
     {
       "id": "benchmark-swebench-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-swebench-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-swebench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1272,7 +1272,7 @@
     },
     {
       "id": "benchmark-terminalbench-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-terminalbench-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-terminalbench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1290,7 +1290,7 @@
     },
     {
       "id": "benchmark-toolbench-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-toolbench-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-toolbench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1308,7 +1308,7 @@
     },
     {
       "id": "benchmark-univa-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-univa-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-univa-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1326,7 +1326,7 @@
     },
     {
       "id": "benchmark-visualization",
-      "source": "Plugins/tools/benchmark-visualization/",
+      "source": "skills/tools/benchmark-visualization/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -1345,7 +1345,7 @@
     },
     {
       "id": "benchmark-vitabench-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-vitabench-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-vitabench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1363,7 +1363,7 @@
     },
     {
       "id": "benchmark-wait-variance",
-      "source": "Plugins/domains/benchmark-methodology/benchmark-wait-variance/",
+      "source": "skills/domains/benchmark-methodology/benchmark-wait-variance/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1381,7 +1381,7 @@
     },
     {
       "id": "benchmark-webarena-protocol",
-      "source": "Plugins/domains/agentic-infra/benchmark-webarena-protocol/",
+      "source": "skills/domains/agentic-infra/benchmark-webarena-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1399,7 +1399,7 @@
     },
     {
       "id": "benchmark-workload-variance",
-      "source": "Plugins/domains/benchmark-methodology/benchmark-workload-variance/",
+      "source": "skills/domains/benchmark-methodology/benchmark-workload-variance/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1417,7 +1417,7 @@
     },
     {
       "id": "binary-compile-forensics",
-      "source": "Plugins/tools/binary-compile-forensics/",
+      "source": "skills/tools/binary-compile-forensics/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -1440,7 +1440,7 @@
     },
     {
       "id": "bios-optimization",
-      "source": "Plugins/domains/os-system-tuning/bios-optimization/",
+      "source": "skills/domains/os-system-tuning/bios-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1459,7 +1459,7 @@
     },
     {
       "id": "blocking-to-async-dispatch",
-      "source": "Plugins/tools/blocking-to-async-dispatch/",
+      "source": "skills/tools/blocking-to-async-dispatch/",
       "package": "kpbot-tools-opt-patterns",
       "platforms": [
         "claude",
@@ -1482,7 +1482,7 @@
     },
     {
       "id": "bolt-decode-offload",
-      "source": "Plugins/domains/agent-memory/bolt-decode-offload/",
+      "source": "skills/domains/agent-memory/bolt-decode-offload/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1501,7 +1501,7 @@
     },
     {
       "id": "branch-elimination",
-      "source": "Plugins/domains/simd-codegen/branch-elimination/",
+      "source": "skills/domains/simd-codegen/branch-elimination/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1520,7 +1520,7 @@
     },
     {
       "id": "brgemm-optimization",
-      "source": "Plugins/domains/simd-codegen/brgemm-optimization/",
+      "source": "skills/domains/simd-codegen/brgemm-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1539,7 +1539,7 @@
     },
     {
       "id": "capture-prompts",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/capture-prompts/",
+      "source": "skills/domains/ai-runtime/vllm-serving/capture-prompts/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -1559,7 +1559,7 @@
     },
     {
       "id": "ceph-ansible-deployment",
-      "source": "Plugins/domains/database-storage/ceph/ceph-ansible-deployment/",
+      "source": "skills/domains/database-storage/ceph/ceph-ansible-deployment/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1578,7 +1578,7 @@
     },
     {
       "id": "ceph-block-expansion",
-      "source": "Plugins/domains/database-storage/ceph/ceph-block-expansion/",
+      "source": "skills/domains/database-storage/ceph/ceph-block-expansion/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1597,7 +1597,7 @@
     },
     {
       "id": "ceph-block-storage-deployment",
-      "source": "Plugins/domains/database-storage/ceph/ceph-block-storage-deployment/",
+      "source": "skills/domains/database-storage/ceph/ceph-block-storage-deployment/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1616,7 +1616,7 @@
     },
     {
       "id": "ceph-build",
-      "source": "Plugins/domains/database-storage/ceph/ceph-build/",
+      "source": "skills/domains/database-storage/ceph/ceph-build/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1635,7 +1635,7 @@
     },
     {
       "id": "ceph-file-expansion",
-      "source": "Plugins/domains/database-storage/ceph/ceph-file-expansion/",
+      "source": "skills/domains/database-storage/ceph/ceph-file-expansion/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1654,7 +1654,7 @@
     },
     {
       "id": "ceph-file-storage-deployment",
-      "source": "Plugins/domains/database-storage/ceph/ceph-file-storage-deployment/",
+      "source": "skills/domains/database-storage/ceph/ceph-file-storage-deployment/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1673,7 +1673,7 @@
     },
     {
       "id": "ceph-install",
-      "source": "Plugins/domains/database-storage/ceph/ceph-install/",
+      "source": "skills/domains/database-storage/ceph/ceph-install/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1692,7 +1692,7 @@
     },
     {
       "id": "ceph-object-expansion",
-      "source": "Plugins/domains/database-storage/ceph/ceph-object-expansion/",
+      "source": "skills/domains/database-storage/ceph/ceph-object-expansion/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1711,7 +1711,7 @@
     },
     {
       "id": "ceph-object-storage-deployment",
-      "source": "Plugins/domains/database-storage/ceph/ceph-object-storage-deployment/",
+      "source": "skills/domains/database-storage/ceph/ceph-object-storage-deployment/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1730,7 +1730,7 @@
     },
     {
       "id": "ceph-optimization",
-      "source": "Plugins/domains/database-storage/ceph/ceph-optimization/",
+      "source": "skills/domains/database-storage/ceph/ceph-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1750,7 +1750,7 @@
     },
     {
       "id": "ceph-parameter-tuning",
-      "source": "Plugins/domains/database-storage/ceph/ceph-parameter-tuning/",
+      "source": "skills/domains/database-storage/ceph/ceph-parameter-tuning/",
       "package": "kpbot-storage-ceph",
       "platforms": [
         "claude",
@@ -1775,7 +1775,7 @@
     },
     {
       "id": "clickhouse-deployment-benchmark",
-      "source": "Plugins/domains/database-storage/olap/clickhouse-deployment-benchmark/",
+      "source": "skills/domains/database-storage/olap/clickhouse-deployment-benchmark/",
       "package": "kpbot-db-olap",
       "platforms": [
         "claude",
@@ -1794,7 +1794,7 @@
     },
     {
       "id": "codegen-hw-capability-guard",
-      "source": "Plugins/tools/codegen-hw-capability-guard/",
+      "source": "skills/tools/codegen-hw-capability-guard/",
       "package": "kpbot-tools-microarch",
       "platforms": [
         "claude",
@@ -1813,7 +1813,7 @@
     },
     {
       "id": "codegen-interface-threading",
-      "source": "Plugins/domains/bigdata-stream/codegen-interface-threading/",
+      "source": "skills/domains/bigdata-stream/codegen-interface-threading/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1832,7 +1832,7 @@
     },
     {
       "id": "codegen-openmp-integration",
-      "source": "Plugins/domains/bigdata-stream/codegen-openmp-integration/",
+      "source": "skills/domains/bigdata-stream/codegen-openmp-integration/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1851,7 +1851,7 @@
     },
     {
       "id": "codegen-semantic-path-split",
-      "source": "Plugins/domains/bigdata-stream/codegen-semantic-path-split/",
+      "source": "skills/domains/bigdata-stream/codegen-semantic-path-split/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1870,7 +1870,7 @@
     },
     {
       "id": "collect-environment",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/collect-environment/",
+      "source": "skills/domains/ai-runtime/vllm-serving/collect-environment/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -1890,7 +1890,7 @@
     },
     {
       "id": "compare-d-over-time",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/compare-d-over-time/",
+      "source": "skills/domains/ai-runtime/vllm-serving/compare-d-over-time/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -1910,7 +1910,7 @@
     },
     {
       "id": "compare-p-and-d",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/compare-p-and-d/",
+      "source": "skills/domains/ai-runtime/vllm-serving/compare-p-and-d/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -1930,7 +1930,7 @@
     },
     {
       "id": "compare-p-over-time",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/compare-p-over-time/",
+      "source": "skills/domains/ai-runtime/vllm-serving/compare-p-over-time/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -1950,7 +1950,7 @@
     },
     {
       "id": "compiler-flag-tuning",
-      "source": "Plugins/domains/compiler-toolchain/compiler-flag-tuning/",
+      "source": "skills/domains/compiler-toolchain/compiler-flag-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1969,7 +1969,7 @@
     },
     {
       "id": "compiler-optimization",
-      "source": "Plugins/domains/compiler-toolchain/compiler-optimization/",
+      "source": "skills/domains/compiler-toolchain/compiler-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -1988,7 +1988,7 @@
     },
     {
       "id": "correlate-vllm-logs",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/correlate-vllm-logs/",
+      "source": "skills/domains/ai-runtime/vllm-serving/correlate-vllm-logs/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -2008,7 +2008,7 @@
     },
     {
       "id": "cpu-affinity-optimization",
-      "source": "Plugins/domains/os-system-tuning/cpu-affinity-optimization/",
+      "source": "skills/domains/os-system-tuning/cpu-affinity-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2027,7 +2027,7 @@
     },
     {
       "id": "cpu-model-whitelist-gap",
-      "source": "Plugins/tools/cpu-model-whitelist-gap/",
+      "source": "skills/tools/cpu-model-whitelist-gap/",
       "package": "kpbot-tools-microarch",
       "platforms": [
         "claude",
@@ -2046,7 +2046,7 @@
     },
     {
       "id": "cross-arch-regression-audit",
-      "source": "Plugins/tools/cross-arch-regression-audit/",
+      "source": "skills/tools/cross-arch-regression-audit/",
       "package": "kpbot-tools-microarch",
       "platforms": [
         "claude",
@@ -2069,7 +2069,7 @@
     },
     {
       "id": "cross-cpu-generation-diff",
-      "source": "Plugins/tools/cross-cpu-generation-diff/",
+      "source": "skills/tools/cross-cpu-generation-diff/",
       "package": "kpbot-tools-microarch",
       "platforms": [
         "claude",
@@ -2088,7 +2088,7 @@
     },
     {
       "id": "cross-thread-completion-handoff",
-      "source": "Plugins/tools/cross-thread-completion-handoff/",
+      "source": "skills/tools/cross-thread-completion-handoff/",
       "package": "kpbot-tools-async",
       "platforms": [
         "claude",
@@ -2110,7 +2110,7 @@
     },
     {
       "id": "cross-version-patch-porter",
-      "source": "Plugins/tools/cross-version-patch-porter/",
+      "source": "skills/tools/cross-version-patch-porter/",
       "package": "kpbot-tools-opt-patterns",
       "platforms": [
         "claude",
@@ -2129,7 +2129,7 @@
     },
     {
       "id": "cubesandbox-agent-preconnect",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-agent-preconnect/",
+      "source": "skills/domains/agentic-infra/cubesandbox-agent-preconnect/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2148,7 +2148,7 @@
     },
     {
       "id": "cubesandbox-async-spec-write",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-async-spec-write/",
+      "source": "skills/domains/agentic-infra/cubesandbox-async-spec-write/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2167,7 +2167,7 @@
     },
     {
       "id": "cubesandbox-bench-preflight",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-bench-preflight/",
+      "source": "skills/domains/agentic-infra/cubesandbox-bench-preflight/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2187,7 +2187,7 @@
     },
     {
       "id": "cubesandbox-bench-prepare",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-bench-prepare/",
+      "source": "skills/domains/agentic-infra/cubesandbox-bench-prepare/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2207,7 +2207,7 @@
     },
     {
       "id": "cubesandbox-bench-protocol",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-bench-protocol/",
+      "source": "skills/domains/agentic-infra/cubesandbox-bench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2225,7 +2225,7 @@
     },
     {
       "id": "cubesandbox-clone-bench",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-clone-bench/",
+      "source": "skills/domains/agentic-infra/cubesandbox-clone-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2245,7 +2245,7 @@
     },
     {
       "id": "cubesandbox-create-optimize",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-create-optimize/",
+      "source": "skills/domains/agentic-infra/cubesandbox-create-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2264,7 +2264,7 @@
     },
     {
       "id": "cubesandbox-density-bench",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-density-bench/",
+      "source": "skills/domains/agentic-infra/cubesandbox-density-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2284,7 +2284,7 @@
     },
     {
       "id": "cubesandbox-deployment",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-deployment/",
+      "source": "skills/domains/agentic-infra/cubesandbox-deployment/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2302,7 +2302,7 @@
     },
     {
       "id": "cubesandbox-deployment-preflight",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-deployment-preflight/",
+      "source": "skills/domains/agentic-infra/cubesandbox-deployment-preflight/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2322,7 +2322,7 @@
     },
     {
       "id": "cubesandbox-deployment-verify",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-deployment-verify/",
+      "source": "skills/domains/agentic-infra/cubesandbox-deployment-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2342,7 +2342,7 @@
     },
     {
       "id": "cubesandbox-dirty-page-bench",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-dirty-page-bench/",
+      "source": "skills/domains/agentic-infra/cubesandbox-dirty-page-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2362,7 +2362,7 @@
     },
     {
       "id": "cubesandbox-guest-rpc-overlap",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-guest-rpc-overlap/",
+      "source": "skills/domains/agentic-infra/cubesandbox-guest-rpc-overlap/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2381,7 +2381,7 @@
     },
     {
       "id": "cubesandbox-lifecycle-bench",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-lifecycle-bench/",
+      "source": "skills/domains/agentic-infra/cubesandbox-lifecycle-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2401,7 +2401,7 @@
     },
     {
       "id": "cubesandbox-master-create-path",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-master-create-path/",
+      "source": "skills/domains/agentic-infra/cubesandbox-master-create-path/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2420,7 +2420,7 @@
     },
     {
       "id": "cubesandbox-monitor-connection-reuse",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-monitor-connection-reuse/",
+      "source": "skills/domains/agentic-infra/cubesandbox-monitor-connection-reuse/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2439,7 +2439,7 @@
     },
     {
       "id": "cubesandbox-origin-fsync-group-commit",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-origin-fsync-group-commit/",
+      "source": "skills/domains/agentic-infra/cubesandbox-origin-fsync-group-commit/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2458,7 +2458,7 @@
     },
     {
       "id": "cubesandbox-pause-resume-bench",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-pause-resume-bench/",
+      "source": "skills/domains/agentic-infra/cubesandbox-pause-resume-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2478,7 +2478,7 @@
     },
     {
       "id": "cubesandbox-replica-metadata-ttl",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-replica-metadata-ttl/",
+      "source": "skills/domains/agentic-infra/cubesandbox-replica-metadata-ttl/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2497,7 +2497,7 @@
     },
     {
       "id": "cubesandbox-replica-query-singleflight",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-replica-query-singleflight/",
+      "source": "skills/domains/agentic-infra/cubesandbox-replica-query-singleflight/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2516,7 +2516,7 @@
     },
     {
       "id": "cubesandbox-restore-runtime-reuse",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-restore-runtime-reuse/",
+      "source": "skills/domains/agentic-infra/cubesandbox-restore-runtime-reuse/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2535,7 +2535,7 @@
     },
     {
       "id": "cubesandbox-restore-source-negative-cache",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-restore-source-negative-cache/",
+      "source": "skills/domains/agentic-infra/cubesandbox-restore-source-negative-cache/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2554,7 +2554,7 @@
     },
     {
       "id": "cubesandbox-rollback-bench",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-rollback-bench/",
+      "source": "skills/domains/agentic-infra/cubesandbox-rollback-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2574,7 +2574,7 @@
     },
     {
       "id": "cubesandbox-rootfs-origin-lookup",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-rootfs-origin-lookup/",
+      "source": "skills/domains/agentic-infra/cubesandbox-rootfs-origin-lookup/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2593,7 +2593,7 @@
     },
     {
       "id": "cubesandbox-rootfs-refill-budget",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-rootfs-refill-budget/",
+      "source": "skills/domains/agentic-infra/cubesandbox-rootfs-refill-budget/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2612,7 +2612,7 @@
     },
     {
       "id": "cubesandbox-rootfs-shadow-pool",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-rootfs-shadow-pool/",
+      "source": "skills/domains/agentic-infra/cubesandbox-rootfs-shadow-pool/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2631,7 +2631,7 @@
     },
     {
       "id": "cubesandbox-single-node-install",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-single-node-install/",
+      "source": "skills/domains/agentic-infra/cubesandbox-single-node-install/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2651,7 +2651,7 @@
     },
     {
       "id": "cubesandbox-snapshot-bench",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-snapshot-bench/",
+      "source": "skills/domains/agentic-infra/cubesandbox-snapshot-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2671,7 +2671,7 @@
     },
     {
       "id": "cubesandbox-snapshot-binding-read",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-snapshot-binding-read/",
+      "source": "skills/domains/agentic-infra/cubesandbox-snapshot-binding-read/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2690,7 +2690,7 @@
     },
     {
       "id": "cubesandbox-snapshot-create-bench",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-snapshot-create-bench/",
+      "source": "skills/domains/agentic-infra/cubesandbox-snapshot-create-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2710,7 +2710,7 @@
     },
     {
       "id": "cubesandbox-spec-final-encoding",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-spec-final-encoding/",
+      "source": "skills/domains/agentic-infra/cubesandbox-spec-final-encoding/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2729,7 +2729,7 @@
     },
     {
       "id": "cubesandbox-template-cache-encoding",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-template-cache-encoding/",
+      "source": "skills/domains/agentic-infra/cubesandbox-template-cache-encoding/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2748,7 +2748,7 @@
     },
     {
       "id": "cubesandbox-template-create-bench",
-      "source": "Plugins/domains/agentic-infra/cubesandbox-template-create-bench/",
+      "source": "skills/domains/agentic-infra/cubesandbox-template-create-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2768,7 +2768,7 @@
     },
     {
       "id": "database-workload-analysis",
-      "source": "Plugins/domains/database-storage/mysql/database-workload-analysis/",
+      "source": "skills/domains/database-storage/mysql/database-workload-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -2788,7 +2788,7 @@
     },
     {
       "id": "decide-optimization",
-      "source": "Plugins/workflows/decide-optimization/",
+      "source": "skills/workflows/decide-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2807,7 +2807,7 @@
     },
     {
       "id": "decompose-tasks",
-      "source": "Plugins/workflows/decompose-tasks/",
+      "source": "skills/workflows/decompose-tasks/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2826,7 +2826,7 @@
     },
     {
       "id": "diskann-benchmark-baseline",
-      "source": "Plugins/domains/vectordb-ann/diskann-benchmark-baseline/",
+      "source": "skills/domains/vectordb-ann/diskann-benchmark-baseline/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2845,7 +2845,7 @@
     },
     {
       "id": "diskann-optimize",
-      "source": "Plugins/domains/vectordb-ann/diskann-optimize/",
+      "source": "skills/domains/vectordb-ann/diskann-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2864,7 +2864,7 @@
     },
     {
       "id": "diskann-source-analysis",
-      "source": "Plugins/domains/vectordb-ann/diskann-source-analysis/",
+      "source": "skills/domains/vectordb-ann/diskann-source-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2883,7 +2883,7 @@
     },
     {
       "id": "doris-deployment-benchmark",
-      "source": "Plugins/domains/database-storage/olap/doris-deployment-benchmark/",
+      "source": "skills/domains/database-storage/olap/doris-deployment-benchmark/",
       "package": "kpbot-db-olap",
       "platforms": [
         "claude",
@@ -2902,7 +2902,7 @@
     },
     {
       "id": "dpdk-optimization",
-      "source": "Plugins/domains/microservice/dpdk-optimization/",
+      "source": "skills/domains/microservice/dpdk-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2921,7 +2921,7 @@
     },
     {
       "id": "drive-claude-optimize-pipeline",
-      "source": "Plugins/workflows/drive-claude-optimize-pipeline/",
+      "source": "skills/workflows/drive-claude-optimize-pipeline/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2936,7 +2936,7 @@
     },
     {
       "id": "evolve-skill",
-      "source": "Plugins/tools/evolve-skill/",
+      "source": "skills/tools/evolve-skill/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2955,7 +2955,7 @@
     },
     {
       "id": "faiss-algorithm-optimization",
-      "source": "Plugins/domains/vectordb-ann/faiss-algorithm-optimization/",
+      "source": "skills/domains/vectordb-ann/faiss-algorithm-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2974,7 +2974,7 @@
     },
     {
       "id": "faiss-benchmark-baseline",
-      "source": "Plugins/domains/vectordb-ann/faiss-benchmark-baseline/",
+      "source": "skills/domains/vectordb-ann/faiss-benchmark-baseline/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -2993,7 +2993,7 @@
     },
     {
       "id": "faiss-build",
-      "source": "Plugins/domains/vectordb-ann/faiss-build/",
+      "source": "skills/domains/vectordb-ann/faiss-build/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3012,7 +3012,7 @@
     },
     {
       "id": "faiss-early-exit",
-      "source": "Plugins/domains/vectordb-ann/faiss-early-exit/",
+      "source": "skills/domains/vectordb-ann/faiss-early-exit/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3031,7 +3031,7 @@
     },
     {
       "id": "faiss-hnsw-optimization",
-      "source": "Plugins/domains/vectordb-ann/faiss-hnsw-optimization/",
+      "source": "skills/domains/vectordb-ann/faiss-hnsw-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3050,7 +3050,7 @@
     },
     {
       "id": "faiss-ivfpq-optimization",
-      "source": "Plugins/domains/vectordb-ann/faiss-ivfpq-optimization/",
+      "source": "skills/domains/vectordb-ann/faiss-ivfpq-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3069,7 +3069,7 @@
     },
     {
       "id": "faiss-ivfpqfs-optimization",
-      "source": "Plugins/domains/vectordb-ann/faiss-ivfpqfs-optimization/",
+      "source": "skills/domains/vectordb-ann/faiss-ivfpqfs-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3088,7 +3088,7 @@
     },
     {
       "id": "faiss-lut-layout",
-      "source": "Plugins/domains/vectordb-ann/faiss-lut-layout/",
+      "source": "skills/domains/vectordb-ann/faiss-lut-layout/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3107,7 +3107,7 @@
     },
     {
       "id": "faiss-memory-latency",
-      "source": "Plugins/domains/vectordb-ann/faiss-memory-latency/",
+      "source": "skills/domains/vectordb-ann/faiss-memory-latency/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3126,7 +3126,7 @@
     },
     {
       "id": "faiss-optimization-selection",
-      "source": "Plugins/domains/vectordb-ann/faiss-optimization-selection/",
+      "source": "skills/domains/vectordb-ann/faiss-optimization-selection/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3145,7 +3145,7 @@
     },
     {
       "id": "faiss-optimize",
-      "source": "Plugins/domains/vectordb-ann/faiss-optimize/",
+      "source": "skills/domains/vectordb-ann/faiss-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3164,7 +3164,7 @@
     },
     {
       "id": "faiss-perf-profile",
-      "source": "Plugins/domains/vectordb-ann/faiss-perf-profile/",
+      "source": "skills/domains/vectordb-ann/faiss-perf-profile/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3183,7 +3183,7 @@
     },
     {
       "id": "faiss-pq-accumulate-kernel",
-      "source": "Plugins/domains/vectordb-ann/faiss-pq-accumulate-kernel/",
+      "source": "skills/domains/vectordb-ann/faiss-pq-accumulate-kernel/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3202,7 +3202,7 @@
     },
     {
       "id": "faiss-pq-group-scan",
-      "source": "Plugins/domains/vectordb-ann/faiss-pq-group-scan/",
+      "source": "skills/domains/vectordb-ann/faiss-pq-group-scan/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3221,7 +3221,7 @@
     },
     {
       "id": "faiss-rabitq-optimization",
-      "source": "Plugins/domains/vectordb-ann/faiss-rabitq-optimization/",
+      "source": "skills/domains/vectordb-ann/faiss-rabitq-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3240,7 +3240,7 @@
     },
     {
       "id": "faiss-scan-loop-overhead",
-      "source": "Plugins/domains/vectordb-ann/faiss-scan-loop-overhead/",
+      "source": "skills/domains/vectordb-ann/faiss-scan-loop-overhead/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3259,7 +3259,7 @@
     },
     {
       "id": "faiss-simd-layer-port",
-      "source": "Plugins/domains/vectordb-ann/faiss-simd-layer-port/",
+      "source": "skills/domains/vectordb-ann/faiss-simd-layer-port/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3278,7 +3278,7 @@
     },
     {
       "id": "faiss-simd-optimization",
-      "source": "Plugins/domains/vectordb-ann/faiss-simd-optimization/",
+      "source": "skills/domains/vectordb-ann/faiss-simd-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3297,7 +3297,7 @@
     },
     {
       "id": "faiss-source-analysis",
-      "source": "Plugins/domains/vectordb-ann/faiss-source-analysis/",
+      "source": "skills/domains/vectordb-ann/faiss-source-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3316,7 +3316,7 @@
     },
     {
       "id": "faiss-sra-test",
-      "source": "Plugins/domains/vectordb-ann/faiss-sra-test/",
+      "source": "skills/domains/vectordb-ann/faiss-sra-test/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3335,7 +3335,7 @@
     },
     {
       "id": "faiss-turboquant-optimization",
-      "source": "Plugins/domains/vectordb-ann/faiss-turboquant-optimization/",
+      "source": "skills/domains/vectordb-ann/faiss-turboquant-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3354,7 +3354,7 @@
     },
     {
       "id": "fix-code",
-      "source": "Plugins/workflows/fix-code/",
+      "source": "skills/workflows/fix-code/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3373,7 +3373,7 @@
     },
     {
       "id": "flamegraph-libopt",
-      "source": "Plugins/tools/flamegraph-libopt/",
+      "source": "skills/tools/flamegraph-libopt/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -3396,7 +3396,7 @@
     },
     {
       "id": "flamegraph-parsing",
-      "source": "Plugins/tools/flamegraph-parsing/",
+      "source": "skills/tools/flamegraph-parsing/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -3418,7 +3418,7 @@
     },
     {
       "id": "flink-native-bench-protocol",
-      "source": "Plugins/domains/bigdata-stream/flink-native-bench-protocol/",
+      "source": "skills/domains/bigdata-stream/flink-native-bench-protocol/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3436,7 +3436,7 @@
     },
     {
       "id": "flink-native-jni-transport-tax",
-      "source": "Plugins/domains/bigdata-stream/flink-native-jni-transport-tax/",
+      "source": "skills/domains/bigdata-stream/flink-native-jni-transport-tax/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3455,7 +3455,7 @@
     },
     {
       "id": "flink-native-stateful-operator-tuning",
-      "source": "Plugins/domains/bigdata-stream/flink-native-stateful-operator-tuning/",
+      "source": "skills/domains/bigdata-stream/flink-native-stateful-operator-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3474,7 +3474,7 @@
     },
     {
       "id": "flink-nexmark-bench",
-      "source": "Plugins/domains/bigdata-stream/flink-nexmark-bench/",
+      "source": "skills/domains/bigdata-stream/flink-nexmark-bench/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3492,7 +3492,7 @@
     },
     {
       "id": "flink-velox-build-env-prepare",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-build-env-prepare/",
+      "source": "skills/domains/bigdata-stream/flink-velox-build-env-prepare/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3510,7 +3510,7 @@
     },
     {
       "id": "flink-velox-build-tools-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-build-tools-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-build-tools-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3528,7 +3528,7 @@
     },
     {
       "id": "flink-velox-cluster-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-cluster-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-cluster-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3546,7 +3546,7 @@
     },
     {
       "id": "flink-velox-cluster-switch",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-cluster-switch/",
+      "source": "skills/domains/bigdata-stream/flink-velox-cluster-switch/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3564,7 +3564,7 @@
     },
     {
       "id": "flink-velox-cpp-deps-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-cpp-deps-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-cpp-deps-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3582,7 +3582,7 @@
     },
     {
       "id": "flink-velox-e2e-verify",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-e2e-verify/",
+      "source": "skills/domains/bigdata-stream/flink-velox-e2e-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3600,7 +3600,7 @@
     },
     {
       "id": "flink-velox-env-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-env-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-env-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3618,7 +3618,7 @@
     },
     {
       "id": "flink-velox-flink-dist-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-flink-dist-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-flink-dist-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3636,7 +3636,7 @@
     },
     {
       "id": "flink-velox-jdk-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-jdk-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-jdk-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3654,7 +3654,7 @@
     },
     {
       "id": "flink-velox-lib-state-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-lib-state-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-lib-state-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3672,7 +3672,7 @@
     },
     {
       "id": "flink-velox-nexmark-agg",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-agg/",
+      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-agg/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3690,7 +3690,7 @@
     },
     {
       "id": "flink-velox-nexmark-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3708,7 +3708,7 @@
     },
     {
       "id": "flink-velox-nexmark-expr",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-expr/",
+      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-expr/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3726,7 +3726,7 @@
     },
     {
       "id": "flink-velox-nexmark-join",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-join/",
+      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-join/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3744,7 +3744,7 @@
     },
     {
       "id": "flink-velox-nexmark-rank",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-nexmark-rank/",
+      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-rank/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3762,7 +3762,7 @@
     },
     {
       "id": "flink-velox-performance-verify",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-performance-verify/",
+      "source": "skills/domains/bigdata-stream/flink-velox-performance-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3780,7 +3780,7 @@
     },
     {
       "id": "flink-velox-quick-verify",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-quick-verify/",
+      "source": "skills/domains/bigdata-stream/flink-velox-quick-verify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3798,7 +3798,7 @@
     },
     {
       "id": "flink-velox-runtime-install",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-runtime-install/",
+      "source": "skills/domains/bigdata-stream/flink-velox-runtime-install/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3816,7 +3816,7 @@
     },
     {
       "id": "flink-velox-setup",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-setup/",
+      "source": "skills/domains/bigdata-stream/flink-velox-setup/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3834,7 +3834,7 @@
     },
     {
       "id": "flink-velox-source-repos-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-source-repos-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-source-repos-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3852,7 +3852,7 @@
     },
     {
       "id": "flink-velox-stack-build",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-stack-build/",
+      "source": "skills/domains/bigdata-stream/flink-velox-stack-build/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3870,7 +3870,7 @@
     },
     {
       "id": "flink-velox-toolchain-check",
-      "source": "Plugins/domains/bigdata-stream/flink-velox-toolchain-check/",
+      "source": "skills/domains/bigdata-stream/flink-velox-toolchain-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -3888,7 +3888,7 @@
     },
     {
       "id": "folly-future-optimization",
-      "source": "Plugins/domains/concurrency-runtime/folly-future-optimization/",
+      "source": "skills/domains/concurrency-runtime/folly-future-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3909,7 +3909,7 @@
     },
     {
       "id": "fp8-lossless-compression-selection",
-      "source": "Plugins/domains/compression-codec/fp8-lossless-compression-selection/",
+      "source": "skills/domains/compression-codec/fp8-lossless-compression-selection/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3928,7 +3928,7 @@
     },
     {
       "id": "gather-context",
-      "source": "Plugins/workflows/gather-context/",
+      "source": "skills/workflows/gather-context/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3947,7 +3947,7 @@
     },
     {
       "id": "gcov-coverage-analysis",
-      "source": "Plugins/domains/compiler-toolchain/gcov-coverage-analysis/",
+      "source": "skills/domains/compiler-toolchain/gcov-coverage-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3966,7 +3966,7 @@
     },
     {
       "id": "gemm-abi-std-testing",
-      "source": "Plugins/domains/benchmark-methodology/gemm-abi-std-testing/",
+      "source": "skills/domains/benchmark-methodology/gemm-abi-std-testing/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -3985,7 +3985,7 @@
     },
     {
       "id": "generate-replay-sessions",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/generate-replay-sessions/",
+      "source": "skills/domains/ai-runtime/vllm-serving/generate-replay-sessions/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -4005,7 +4005,7 @@
     },
     {
       "id": "generic-timer-optimization",
-      "source": "Plugins/domains/simd-codegen/generic-timer-optimization/",
+      "source": "skills/domains/simd-codegen/generic-timer-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4024,7 +4024,7 @@
     },
     {
       "id": "git-track-changes",
-      "source": "Plugins/tools/git-track-changes/",
+      "source": "skills/tools/git-track-changes/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4043,7 +4043,7 @@
     },
     {
       "id": "go-cacheline-optimization",
-      "source": "Plugins/domains/microservice/go-cacheline-optimization/",
+      "source": "skills/domains/microservice/go-cacheline-optimization/",
       "package": "kpbot-tools-profiling",
       "platforms": [
         "claude",
@@ -4068,7 +4068,7 @@
     },
     {
       "id": "go-compiler-level-optimization",
-      "source": "Plugins/domains/microservice/go-compiler-level-optimization/",
+      "source": "skills/domains/microservice/go-compiler-level-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4087,7 +4087,7 @@
     },
     {
       "id": "go-gc-bottleneck-diagnosis",
-      "source": "Plugins/domains/microservice/go-gc-bottleneck-diagnosis/",
+      "source": "skills/domains/microservice/go-gc-bottleneck-diagnosis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4106,7 +4106,7 @@
     },
     {
       "id": "go-pprof-analysis",
-      "source": "Plugins/domains/microservice/go-pprof-analysis/",
+      "source": "skills/domains/microservice/go-pprof-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4125,7 +4125,7 @@
     },
     {
       "id": "go-protobuf-fixed-slice-bulk-copy",
-      "source": "Plugins/domains/microservice/go-protobuf-fixed-slice-bulk-copy/",
+      "source": "skills/domains/microservice/go-protobuf-fixed-slice-bulk-copy/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4144,7 +4144,7 @@
     },
     {
       "id": "go-runtime-patch-build",
-      "source": "Plugins/domains/microservice/go-runtime-patch-build/",
+      "source": "skills/domains/microservice/go-runtime-patch-build/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4162,7 +4162,7 @@
     },
     {
       "id": "go-runtime-tuning",
-      "source": "Plugins/domains/microservice/go-runtime-tuning/",
+      "source": "skills/domains/microservice/go-runtime-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4180,7 +4180,7 @@
     },
     {
       "id": "go-syncpool-optimization",
-      "source": "Plugins/domains/microservice/go-syncpool-optimization/",
+      "source": "skills/domains/microservice/go-syncpool-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4198,7 +4198,7 @@
     },
     {
       "id": "graph-server-flamegraph",
-      "source": "Plugins/domains/agent-memory/graph-server-flamegraph/",
+      "source": "skills/domains/agent-memory/graph-server-flamegraph/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4217,7 +4217,7 @@
     },
     {
       "id": "graph-store-readpath-patch",
-      "source": "Plugins/domains/agent-memory/graph-store-readpath-patch/",
+      "source": "skills/domains/agent-memory/graph-store-readpath-patch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4236,7 +4236,7 @@
     },
     {
       "id": "hardware-upgrade-analysis",
-      "source": "Plugins/tools/hardware-upgrade-analysis/",
+      "source": "skills/tools/hardware-upgrade-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4255,7 +4255,7 @@
     },
     {
       "id": "hashmap-optimization",
-      "source": "Plugins/domains/simd-codegen/hashmap-optimization/",
+      "source": "skills/domains/simd-codegen/hashmap-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4274,7 +4274,7 @@
     },
     {
       "id": "hot-library-version-gap",
-      "source": "Plugins/tools/hot-library-version-gap/",
+      "source": "skills/tools/hot-library-version-gap/",
       "package": "kpbot-tools-opt-patterns",
       "platforms": [
         "claude",
@@ -4296,7 +4296,7 @@
     },
     {
       "id": "hot-path-overhead-elimination",
-      "source": "Plugins/tools/hot-path-overhead-elimination/",
+      "source": "skills/tools/hot-path-overhead-elimination/",
       "package": "kpbot-tools-opt-patterns",
       "platforms": [
         "claude",
@@ -4315,7 +4315,7 @@
     },
     {
       "id": "incremental-e2e-validation",
-      "source": "Plugins/tools/incremental-e2e-validation/",
+      "source": "skills/tools/incremental-e2e-validation/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -4338,7 +4338,7 @@
     },
     {
       "id": "inspect-proxy-capture",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/inspect-proxy-capture/",
+      "source": "skills/domains/ai-runtime/vllm-serving/inspect-proxy-capture/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -4358,7 +4358,7 @@
     },
     {
       "id": "inspect-tokenizer-backend",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/inspect-tokenizer-backend/",
+      "source": "skills/domains/ai-runtime/vllm-serving/inspect-tokenizer-backend/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -4378,7 +4378,7 @@
     },
     {
       "id": "interactive-optimizer",
-      "source": "Plugins/workflows/interactive-optimizer/",
+      "source": "skills/workflows/interactive-optimizer/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4397,7 +4397,7 @@
     },
     {
       "id": "interface-microbench-suite",
-      "source": "Plugins/domains/database-storage/redis/interface-microbench-suite/",
+      "source": "skills/domains/database-storage/redis/interface-microbench-suite/",
       "package": "kpbot-db-redis",
       "platforms": [
         "claude",
@@ -4420,7 +4420,7 @@
     },
     {
       "id": "io-optimization",
-      "source": "Plugins/domains/os-system-tuning/io-optimization/",
+      "source": "skills/domains/os-system-tuning/io-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4439,7 +4439,7 @@
     },
     {
       "id": "kafka-deployment-benchmark",
-      "source": "Plugins/domains/bigdata-stream/kafka-deployment-benchmark/",
+      "source": "skills/domains/bigdata-stream/kafka-deployment-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4457,7 +4457,7 @@
     },
     {
       "id": "kernel-business-performance-validation",
-      "source": "Plugins/domains/benchmark-methodology/kernel-business-performance-validation/",
+      "source": "skills/domains/benchmark-methodology/kernel-business-performance-validation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4476,7 +4476,7 @@
     },
     {
       "id": "kernel-paired-benchmark",
-      "source": "Plugins/tools/kernel-paired-benchmark/",
+      "source": "skills/tools/kernel-paired-benchmark/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -4495,7 +4495,7 @@
     },
     {
       "id": "kitex-allocation-hotspot-tuning",
-      "source": "Plugins/domains/microservice/kitex-allocation-hotspot-tuning/",
+      "source": "skills/domains/microservice/kitex-allocation-hotspot-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4513,7 +4513,7 @@
     },
     {
       "id": "kitex-hot-path-analysis",
-      "source": "Plugins/domains/microservice/kitex-hot-path-analysis/",
+      "source": "skills/domains/microservice/kitex-hot-path-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4531,7 +4531,7 @@
     },
     {
       "id": "kitex-profiling",
-      "source": "Plugins/domains/microservice/kitex-profiling/",
+      "source": "skills/domains/microservice/kitex-profiling/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4549,7 +4549,7 @@
     },
     {
       "id": "kitex-thrift-codec-selection",
-      "source": "Plugins/domains/microservice/kitex-thrift-codec-selection/",
+      "source": "skills/domains/microservice/kitex-thrift-codec-selection/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4567,7 +4567,7 @@
     },
     {
       "id": "kitex-transport-protocol-selection",
-      "source": "Plugins/domains/microservice/kitex-transport-protocol-selection/",
+      "source": "skills/domains/microservice/kitex-transport-protocol-selection/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4585,7 +4585,7 @@
     },
     {
       "id": "kitex-transport-tuning",
-      "source": "Plugins/domains/microservice/kitex-transport-tuning/",
+      "source": "skills/domains/microservice/kitex-transport-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4603,7 +4603,7 @@
     },
     {
       "id": "kitex-troubleshooting",
-      "source": "Plugins/domains/microservice/kitex-troubleshooting/",
+      "source": "skills/domains/microservice/kitex-troubleshooting/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4621,7 +4621,7 @@
     },
     {
       "id": "kitex-version-upgrade-audit",
-      "source": "Plugins/domains/microservice/kitex-version-upgrade-audit/",
+      "source": "skills/domains/microservice/kitex-version-upgrade-audit/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4639,7 +4639,7 @@
     },
     {
       "id": "kml-fft-tuning",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/kml-fft-tuning/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/kml-fft-tuning/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -4665,7 +4665,7 @@
     },
     {
       "id": "kpbot-4plus1-architecture",
-      "source": "Plugins/tools/kpbot-4plus1-architecture/",
+      "source": "skills/tools/kpbot-4plus1-architecture/",
       "package": "common",
       "platforms": [
         "codex"
@@ -4679,7 +4679,7 @@
     },
     {
       "id": "kpbot-ai-host-insight",
-      "source": "Plugins/domains/knowledge-meta/kpbot-ai-host-insight/",
+      "source": "skills/domains/knowledge-meta/kpbot-ai-host-insight/",
       "package": "common",
       "platforms": [
         "codex"
@@ -4693,7 +4693,7 @@
     },
     {
       "id": "kpbot-app-tuner",
-      "source": "Plugins/workflows/kpbot-app-tuner/",
+      "source": "skills/workflows/kpbot-app-tuner/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4711,7 +4711,7 @@
     },
     {
       "id": "kpbot-cannlab-webide",
-      "source": "Plugins/domains/ai-runtime/ascend-training/kpbot-cannlab-webide/",
+      "source": "skills/domains/ai-runtime/ascend-training/kpbot-cannlab-webide/",
       "package": "kpbot-ai-ascend-training",
       "platforms": [
         "codex"
@@ -4726,7 +4726,7 @@
     },
     {
       "id": "kpbot-code-optimizer",
-      "source": "Plugins/workflows/kpbot-code-optimizer/",
+      "source": "skills/workflows/kpbot-code-optimizer/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4745,7 +4745,7 @@
     },
     {
       "id": "kpbot-code-optimizer-workflow",
-      "source": "Plugins/workflows/kpbot-code-optimizer-workflow/",
+      "source": "skills/workflows/kpbot-code-optimizer-workflow/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4762,7 +4762,7 @@
     },
     {
       "id": "kpbot-eat-task-prepare",
-      "source": "Plugins/domains/agentic-infra/kpbot-eat-task-prepare/",
+      "source": "skills/domains/agentic-infra/kpbot-eat-task-prepare/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4781,7 +4781,7 @@
     },
     {
       "id": "kpbot-excalidraw-diagrams",
-      "source": "Plugins/tools/kpbot-excalidraw-diagrams/",
+      "source": "skills/tools/kpbot-excalidraw-diagrams/",
       "package": "common",
       "platforms": [
         "codex"
@@ -4795,7 +4795,7 @@
     },
     {
       "id": "kpbot-isa-l-crc32-optimization",
-      "source": "Plugins/domains/compression-codec/kpbot-isa-l-crc32-optimization/",
+      "source": "skills/domains/compression-codec/kpbot-isa-l-crc32-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4814,7 +4814,7 @@
     },
     {
       "id": "kpbot-isa-l-gzip-inflate-optimization",
-      "source": "Plugins/domains/compression-codec/kpbot-isa-l-gzip-inflate-optimization/",
+      "source": "skills/domains/compression-codec/kpbot-isa-l-gzip-inflate-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4833,7 +4833,7 @@
     },
     {
       "id": "kpbot-milestone-gantt",
-      "source": "Plugins/tools/kpbot-milestone-gantt/",
+      "source": "skills/tools/kpbot-milestone-gantt/",
       "package": "common",
       "platforms": [
         "codex"
@@ -4847,7 +4847,7 @@
     },
     {
       "id": "kpbot-pr-maintainer",
-      "source": "Plugins/public/kpbot-pr-maintainer/skills/kpbot-pr-maintainer/",
+      "source": "skills/public/kpbot-pr-maintainer/skills/kpbot-pr-maintainer/",
       "package": "kpbot-pr-maintainer",
       "platforms": [
         "claude",
@@ -4866,7 +4866,7 @@
     },
     {
       "id": "kpbot-profiling-advisor",
-      "source": "Plugins/tools/kpbot-profiling-advisor/",
+      "source": "skills/tools/kpbot-profiling-advisor/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4884,7 +4884,7 @@
     },
     {
       "id": "kpbot-ray-data-performance-analysis",
-      "source": "Plugins/domains/ai-runtime/ray-data/kpbot-ray-data-performance-analysis/",
+      "source": "skills/domains/ai-runtime/ray-data/kpbot-ray-data-performance-analysis/",
       "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
@@ -4907,7 +4907,7 @@
     },
     {
       "id": "kpbot-ray-imagenet-setup",
-      "source": "Plugins/domains/ai-runtime/ray-data/kpbot-ray-imagenet-setup/",
+      "source": "skills/domains/ai-runtime/ray-data/kpbot-ray-imagenet-setup/",
       "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
@@ -4926,7 +4926,7 @@
     },
     {
       "id": "kpbot-skill-quality-review",
-      "source": "Plugins/public/kpbot-skill-quality-review/skills/kpbot-skill-quality-review/",
+      "source": "skills/public/kpbot-skill-quality-review/skills/kpbot-skill-quality-review/",
       "package": "kpbot-skill-quality-review",
       "platforms": [
         "claude",
@@ -4943,7 +4943,7 @@
     },
     {
       "id": "kpbot-training-inference-host-insights",
-      "source": "Plugins/domains/knowledge-meta/kpbot-training-inference-host-insights/",
+      "source": "skills/domains/knowledge-meta/kpbot-training-inference-host-insights/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4961,7 +4961,7 @@
     },
     {
       "id": "kptools-agentenv-tuning",
-      "source": "Plugins/domains/agentic-infra/kptools-agentenv-tuning/",
+      "source": "skills/domains/agentic-infra/kptools-agentenv-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -4979,7 +4979,7 @@
     },
     {
       "id": "kptools-arthas",
-      "source": "Plugins/tools/kptools-arthas/",
+      "source": "skills/tools/kptools-arthas/",
       "package": "kpbot-tools-runtime-profilers",
       "platforms": [
         "claude",
@@ -4997,7 +4997,7 @@
     },
     {
       "id": "kptools-ascend-hccn",
-      "source": "Plugins/domains/os-system-tuning/kptools-ascend-hccn/",
+      "source": "skills/domains/os-system-tuning/kptools-ascend-hccn/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5015,7 +5015,7 @@
     },
     {
       "id": "kptools-ascend-pd-env",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-ascend-pd-env/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-ascend-pd-env/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -5041,7 +5041,7 @@
     },
     {
       "id": "kptools-ascend-profiling",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5059,7 +5059,7 @@
     },
     {
       "id": "kptools-ascend-profiling-aicpu-bottleneck",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-aicpu-bottleneck/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-aicpu-bottleneck/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5077,7 +5077,7 @@
     },
     {
       "id": "kptools-ascend-profiling-analysis",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-analysis/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5095,7 +5095,7 @@
     },
     {
       "id": "kptools-ascend-profiling-analysis-nostack",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5113,7 +5113,7 @@
     },
     {
       "id": "kptools-ascend-profiling-blank-free",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-blank-free/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-blank-free/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5131,7 +5131,7 @@
     },
     {
       "id": "kptools-ascend-profiling-comm-bottleneck",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-comm-bottleneck/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-comm-bottleneck/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5149,7 +5149,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5167,7 +5167,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-bubble",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-bubble/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-bubble/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5185,7 +5185,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-dequeue",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-dequeue/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-dequeue/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5203,7 +5203,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-enqueue",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-enqueue/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-enqueue/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5221,7 +5221,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-free",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-free/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-free/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5239,7 +5239,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-fusion",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-fusion/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-fusion/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5257,7 +5257,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-h2d-d2h",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-h2d-d2h/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-h2d-d2h/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5275,7 +5275,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-hub",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-hub/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-hub/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5293,7 +5293,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-opstats",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-opstats/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-opstats/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5311,7 +5311,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-stack",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-stack/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-stack/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5329,7 +5329,7 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-steps",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-steps/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-steps/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5347,7 +5347,7 @@
     },
     {
       "id": "kptools-ascend-profiling-dispatch-bottleneck",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-dispatch-bottleneck/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-dispatch-bottleneck/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5365,7 +5365,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-breakdown",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-breakdown/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-breakdown/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5383,7 +5383,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-classify",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-classify/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-classify/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5401,7 +5401,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-function-behavior",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-function-behavior/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-function-behavior/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5419,7 +5419,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-host-stack",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-host-stack/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-host-stack/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5437,7 +5437,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-next-op",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-next-op/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-next-op/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5455,7 +5455,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-prev-op",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-prev-op/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-prev-op/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5473,7 +5473,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-window-stats",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-window-stats/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-window-stats/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5491,7 +5491,7 @@
     },
     {
       "id": "kptools-ascend-profiling-free-windows",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-windows/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-windows/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5509,7 +5509,7 @@
     },
     {
       "id": "kptools-ascend-profiling-h2d-bottleneck",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-h2d-bottleneck/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-h2d-bottleneck/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5527,7 +5527,7 @@
     },
     {
       "id": "kptools-ascend-profiling-host-dispatch",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-host-dispatch/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-host-dispatch/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5545,7 +5545,7 @@
     },
     {
       "id": "kptools-ascend-profiling-prefill-decode",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-prefill-decode/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-prefill-decode/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5563,7 +5563,7 @@
     },
     {
       "id": "kptools-ascend-profiling-step-split",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-step-split/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-step-split/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5581,7 +5581,7 @@
     },
     {
       "id": "kptools-ascend-profiling-stream",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-stream/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-stream/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5599,7 +5599,7 @@
     },
     {
       "id": "kptools-ascend-profiling-timeline-align",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-timeline-align/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-timeline-align/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5617,7 +5617,7 @@
     },
     {
       "id": "kptools-ascend-smi",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-smi/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-smi/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5635,7 +5635,7 @@
     },
     {
       "id": "kptools-bios-collector",
-      "source": "Plugins/tools/kptools-bios-collector/",
+      "source": "skills/tools/kptools-bios-collector/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -5653,7 +5653,7 @@
     },
     {
       "id": "kptools-cannlab-env",
-      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-cannlab-env/",
+      "source": "skills/domains/ai-runtime/ascend-training/kptools-cannlab-env/",
       "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
@@ -5678,7 +5678,7 @@
     },
     {
       "id": "kptools-clickhouse-benchmark",
-      "source": "Plugins/domains/database-storage/olap/kptools-clickhouse-benchmark/",
+      "source": "skills/domains/database-storage/olap/kptools-clickhouse-benchmark/",
       "package": "kpbot-db-olap",
       "platforms": [
         "claude",
@@ -5697,7 +5697,7 @@
     },
     {
       "id": "kptools-clickhouse-environment-check",
-      "source": "Plugins/domains/database-storage/olap/kptools-clickhouse-environment-check/",
+      "source": "skills/domains/database-storage/olap/kptools-clickhouse-environment-check/",
       "package": "kpbot-db-olap",
       "platforms": [
         "claude",
@@ -5716,7 +5716,7 @@
     },
     {
       "id": "kptools-cpuoffload-analyzer",
-      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-cpuoffload-analyzer/",
+      "source": "skills/domains/ai-runtime/ascend-training/kptools-cpuoffload-analyzer/",
       "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
@@ -5738,7 +5738,7 @@
     },
     {
       "id": "kptools-cpuoffload-collector",
-      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-cpuoffload-collector/",
+      "source": "skills/domains/ai-runtime/ascend-training/kptools-cpuoffload-collector/",
       "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
@@ -5761,7 +5761,7 @@
     },
     {
       "id": "kptools-devkit",
-      "source": "Plugins/tools/kptools-devkit/",
+      "source": "skills/tools/kptools-devkit/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -5779,7 +5779,7 @@
     },
     {
       "id": "kptools-doris-benchmark",
-      "source": "Plugins/domains/database-storage/olap/kptools-doris-benchmark/",
+      "source": "skills/domains/database-storage/olap/kptools-doris-benchmark/",
       "package": "kpbot-db-olap",
       "platforms": [
         "claude",
@@ -5798,7 +5798,7 @@
     },
     {
       "id": "kptools-doris-environment-check",
-      "source": "Plugins/domains/database-storage/olap/kptools-doris-environment-check/",
+      "source": "skills/domains/database-storage/olap/kptools-doris-environment-check/",
       "package": "kpbot-db-olap",
       "platforms": [
         "claude",
@@ -5817,7 +5817,7 @@
     },
     {
       "id": "kptools-dpdk-tuning",
-      "source": "Plugins/domains/os-system-tuning/kptools-dpdk-tuning/",
+      "source": "skills/domains/os-system-tuning/kptools-dpdk-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -5835,7 +5835,7 @@
     },
     {
       "id": "kptools-dplb-optimization",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-dplb-optimization/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/kptools-dplb-optimization/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -5854,7 +5854,7 @@
     },
     {
       "id": "kptools-dplb-optimization-install",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-dplb-optimization-install/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/kptools-dplb-optimization-install/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -5873,7 +5873,7 @@
     },
     {
       "id": "kptools-dplb-profiler",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-dplb-profiler/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/kptools-dplb-profiler/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -5892,7 +5892,7 @@
     },
     {
       "id": "kptools-dplb-report",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-dplb-report/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/kptools-dplb-report/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -5911,7 +5911,7 @@
     },
     {
       "id": "kptools-ebpf-biolatency",
-      "source": "Plugins/tools/kptools-ebpf-biolatency/",
+      "source": "skills/tools/kptools-ebpf-biolatency/",
       "package": "kpbot-tools-ebpf",
       "platforms": [
         "claude",
@@ -5929,7 +5929,7 @@
     },
     {
       "id": "kptools-ebpf-execsnoop",
-      "source": "Plugins/tools/kptools-ebpf-execsnoop/",
+      "source": "skills/tools/kptools-ebpf-execsnoop/",
       "package": "kpbot-tools-ebpf",
       "platforms": [
         "claude",
@@ -5947,7 +5947,7 @@
     },
     {
       "id": "kptools-ebpf-funclatency",
-      "source": "Plugins/tools/kptools-ebpf-funclatency/",
+      "source": "skills/tools/kptools-ebpf-funclatency/",
       "package": "kpbot-tools-ebpf",
       "platforms": [
         "claude",
@@ -5965,7 +5965,7 @@
     },
     {
       "id": "kptools-ebpf-memleak",
-      "source": "Plugins/tools/kptools-ebpf-memleak/",
+      "source": "skills/tools/kptools-ebpf-memleak/",
       "package": "kpbot-tools-ebpf",
       "platforms": [
         "claude",
@@ -5983,7 +5983,7 @@
     },
     {
       "id": "kptools-ebpf-offcpu",
-      "source": "Plugins/tools/kptools-ebpf-offcpu/",
+      "source": "skills/tools/kptools-ebpf-offcpu/",
       "package": "kpbot-tools-ebpf",
       "platforms": [
         "claude",
@@ -6001,7 +6001,7 @@
     },
     {
       "id": "kptools-ebpf-opensnoop",
-      "source": "Plugins/tools/kptools-ebpf-opensnoop/",
+      "source": "skills/tools/kptools-ebpf-opensnoop/",
       "package": "kpbot-tools-ebpf",
       "platforms": [
         "claude",
@@ -6019,7 +6019,7 @@
     },
     {
       "id": "kptools-ebpf-runqlat",
-      "source": "Plugins/tools/kptools-ebpf-runqlat/",
+      "source": "skills/tools/kptools-ebpf-runqlat/",
       "package": "kpbot-tools-ebpf",
       "platforms": [
         "claude",
@@ -6037,7 +6037,7 @@
     },
     {
       "id": "kptools-ebpf-syscount",
-      "source": "Plugins/tools/kptools-ebpf-syscount/",
+      "source": "skills/tools/kptools-ebpf-syscount/",
       "package": "kpbot-tools-ebpf",
       "platforms": [
         "claude",
@@ -6055,7 +6055,7 @@
     },
     {
       "id": "kptools-ebpf-tcplatecy",
-      "source": "Plugins/tools/kptools-ebpf-tcplatecy/",
+      "source": "skills/tools/kptools-ebpf-tcplatecy/",
       "package": "kpbot-tools-ebpf",
       "platforms": [
         "claude",
@@ -6073,7 +6073,7 @@
     },
     {
       "id": "kptools-env-collect",
-      "source": "Plugins/tools/kptools-env-collect/",
+      "source": "skills/tools/kptools-env-collect/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -6096,7 +6096,7 @@
     },
     {
       "id": "kptools-htop-all-cpu-meters",
-      "source": "Plugins/domains/profiling-observability/kptools-htop-all-cpu-meters/",
+      "source": "skills/domains/profiling-observability/kptools-htop-all-cpu-meters/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6115,7 +6115,7 @@
     },
     {
       "id": "kptools-jvmjit",
-      "source": "Plugins/tools/kptools-jvmjit/",
+      "source": "skills/tools/kptools-jvmjit/",
       "package": "kpbot-tools-runtime-profilers",
       "platforms": [
         "claude",
@@ -6133,7 +6133,7 @@
     },
     {
       "id": "kptools-kafka-benchmark",
-      "source": "Plugins/domains/bigdata-stream/kptools-kafka-benchmark/",
+      "source": "skills/domains/bigdata-stream/kptools-kafka-benchmark/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6151,7 +6151,7 @@
     },
     {
       "id": "kptools-kafka-environment-check",
-      "source": "Plugins/domains/bigdata-stream/kptools-kafka-environment-check/",
+      "source": "skills/domains/bigdata-stream/kptools-kafka-environment-check/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6169,7 +6169,7 @@
     },
     {
       "id": "kptools-kernel-switch",
-      "source": "Plugins/domains/agentic-infra/kptools-kernel-switch/",
+      "source": "skills/domains/agentic-infra/kptools-kernel-switch/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6188,7 +6188,7 @@
     },
     {
       "id": "kptools-kperf-topdown-capture",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-kperf-topdown-capture/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-kperf-topdown-capture/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -6207,7 +6207,7 @@
     },
     {
       "id": "kptools-kvc-bench-matrix",
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-bench-matrix/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-bench-matrix/",
       "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
@@ -6226,7 +6226,7 @@
     },
     {
       "id": "kptools-kvc-concurrency-analyzer",
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-concurrency-analyzer/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-concurrency-analyzer/",
       "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
@@ -6245,7 +6245,7 @@
     },
     {
       "id": "kptools-kvc-crosscheck-analyzer",
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-crosscheck-analyzer/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-crosscheck-analyzer/",
       "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
@@ -6264,7 +6264,7 @@
     },
     {
       "id": "kptools-kvc-engine-log-collect",
-      "source": "Plugins/domains/profiling-observability/kptools-kvc-engine-log-collect/",
+      "source": "skills/domains/profiling-observability/kptools-kvc-engine-log-collect/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6282,7 +6282,7 @@
     },
     {
       "id": "kptools-kvc-packet-size-analyzer",
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-packet-size-analyzer/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-packet-size-analyzer/",
       "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
@@ -6301,7 +6301,7 @@
     },
     {
       "id": "kptools-kvc-rate-profile-analyzer",
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-rate-profile-analyzer/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-rate-profile-analyzer/",
       "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
@@ -6320,7 +6320,7 @@
     },
     {
       "id": "kptools-kvc-report-builder",
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-report-builder/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-report-builder/",
       "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
@@ -6339,7 +6339,7 @@
     },
     {
       "id": "kptools-kvc-roce-counter-poll",
-      "source": "Plugins/domains/profiling-observability/kptools-kvc-roce-counter-poll/",
+      "source": "skills/domains/profiling-observability/kptools-kvc-roce-counter-poll/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6357,7 +6357,7 @@
     },
     {
       "id": "kptools-kvc-structure-analyzer",
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-structure-analyzer/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-structure-analyzer/",
       "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
@@ -6376,7 +6376,7 @@
     },
     {
       "id": "kptools-memory-dimm-inventory",
-      "source": "Plugins/tools/kptools-memory-dimm-inventory/",
+      "source": "skills/tools/kptools-memory-dimm-inventory/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6395,7 +6395,7 @@
     },
     {
       "id": "kptools-mooncake-instrumentation",
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-mooncake-instrumentation/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/kptools-mooncake-instrumentation/",
       "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
@@ -6418,7 +6418,7 @@
     },
     {
       "id": "kptools-mooncake-log-trace",
-      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-mooncake-log-trace/",
+      "source": "skills/domains/ai-runtime/kv-cache-transport/kptools-mooncake-log-trace/",
       "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
@@ -6441,7 +6441,7 @@
     },
     {
       "id": "kptools-network-collector",
-      "source": "Plugins/tools/kptools-network-collector/",
+      "source": "skills/tools/kptools-network-collector/",
       "package": "kpbot-tools-profiling",
       "platforms": [
         "claude",
@@ -6459,7 +6459,7 @@
     },
     {
       "id": "kptools-nmon",
-      "source": "Plugins/tools/kptools-nmon/",
+      "source": "skills/tools/kptools-nmon/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -6477,7 +6477,7 @@
     },
     {
       "id": "kptools-node-profiler",
-      "source": "Plugins/tools/kptools-node-profiler/",
+      "source": "skills/tools/kptools-node-profiler/",
       "package": "kpbot-tools-runtime-profilers",
       "platforms": [
         "claude",
@@ -6495,7 +6495,7 @@
     },
     {
       "id": "kptools-numa-lmbench-bandwidth",
-      "source": "Plugins/domains/profiling-observability/kptools-numa-lmbench-bandwidth/",
+      "source": "skills/domains/profiling-observability/kptools-numa-lmbench-bandwidth/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6514,7 +6514,7 @@
     },
     {
       "id": "kptools-openeuler-agentenv",
-      "source": "Plugins/domains/os-system-tuning/kptools-openeuler-agentenv/",
+      "source": "skills/domains/os-system-tuning/kptools-openeuler-agentenv/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6532,7 +6532,7 @@
     },
     {
       "id": "kptools-openeuler-swegym-image-rebuilding",
-      "source": "Plugins/domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/",
+      "source": "skills/domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6550,7 +6550,7 @@
     },
     {
       "id": "kptools-os-collector",
-      "source": "Plugins/tools/kptools-os-collector/",
+      "source": "skills/tools/kptools-os-collector/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -6568,7 +6568,7 @@
     },
     {
       "id": "kptools-perf-collect",
-      "source": "Plugins/tools/kptools-perf-collect/",
+      "source": "skills/tools/kptools-perf-collect/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -6595,7 +6595,7 @@
     },
     {
       "id": "kptools-perf-report",
-      "source": "Plugins/tools/kptools-perf-report/",
+      "source": "skills/tools/kptools-perf-report/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -6617,7 +6617,7 @@
     },
     {
       "id": "kptools-proc-collector",
-      "source": "Plugins/tools/kptools-proc-collector/",
+      "source": "skills/tools/kptools-proc-collector/",
       "package": "kpbot-tools-profiling",
       "platforms": [
         "claude",
@@ -6635,7 +6635,7 @@
     },
     {
       "id": "kptools-prompt-capture",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-prompt-capture/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-prompt-capture/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -6654,7 +6654,7 @@
     },
     {
       "id": "kptools-py-spy",
-      "source": "Plugins/tools/kptools-py-spy/",
+      "source": "skills/tools/kptools-py-spy/",
       "package": "kpbot-tools-runtime-profilers",
       "platforms": [
         "claude",
@@ -6672,7 +6672,7 @@
     },
     {
       "id": "kptools-pypto-deploy",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-pypto-deploy/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/kptools-pypto-deploy/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -6694,7 +6694,7 @@
     },
     {
       "id": "kptools-pypto-monitor",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-pypto-monitor/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/kptools-pypto-monitor/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -6713,7 +6713,7 @@
     },
     {
       "id": "kptools-pypto-monitor-viz",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-pypto-monitor-viz/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/kptools-pypto-monitor-viz/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -6732,7 +6732,7 @@
     },
     {
       "id": "kptools-pypto-sim-deploy",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-pypto-sim-deploy/",
+      "source": "skills/domains/ai-runtime/ascend-pd-serving/kptools-pypto-sim-deploy/",
       "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
@@ -6754,7 +6754,7 @@
     },
     {
       "id": "kptools-ray-data-benchmark",
-      "source": "Plugins/domains/ai-runtime/ray-data/kptools-ray-data-benchmark/",
+      "source": "skills/domains/ai-runtime/ray-data/kptools-ray-data-benchmark/",
       "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
@@ -6773,7 +6773,7 @@
     },
     {
       "id": "kptools-ray-data-environment-check",
-      "source": "Plugins/domains/ai-runtime/ray-data/kptools-ray-data-environment-check/",
+      "source": "skills/domains/ai-runtime/ray-data/kptools-ray-data-environment-check/",
       "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
@@ -6792,7 +6792,7 @@
     },
     {
       "id": "kptools-ray-imagenet-benchmark",
-      "source": "Plugins/domains/ai-runtime/ray-data/kptools-ray-imagenet-benchmark/",
+      "source": "skills/domains/ai-runtime/ray-data/kptools-ray-imagenet-benchmark/",
       "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
@@ -6811,7 +6811,7 @@
     },
     {
       "id": "kptools-ray-imagenet-environment-check",
-      "source": "Plugins/domains/ai-runtime/ray-data/kptools-ray-imagenet-environment-check/",
+      "source": "skills/domains/ai-runtime/ray-data/kptools-ray-imagenet-environment-check/",
       "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
@@ -6830,7 +6830,7 @@
     },
     {
       "id": "kptools-shell-format-quality-checker",
-      "source": "Plugins/tools/kptools-shell-format-quality-checker/",
+      "source": "skills/tools/kptools-shell-format-quality-checker/",
       "package": "kpbot-tools-opt-patterns",
       "platforms": [
         "claude",
@@ -6851,7 +6851,7 @@
     },
     {
       "id": "kptools-thread-affinity-analyzer",
-      "source": "Plugins/tools/kptools-thread-affinity-analyzer/",
+      "source": "skills/tools/kptools-thread-affinity-analyzer/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -6875,7 +6875,7 @@
     },
     {
       "id": "kptools-thread-affinity-collector",
-      "source": "Plugins/tools/kptools-thread-affinity-collector/",
+      "source": "skills/tools/kptools-thread-affinity-collector/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -6898,7 +6898,7 @@
     },
     {
       "id": "kptools-torchtitan-deploy",
-      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-torchtitan-deploy/",
+      "source": "skills/domains/ai-runtime/ascend-training/kptools-torchtitan-deploy/",
       "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
@@ -6920,7 +6920,7 @@
     },
     {
       "id": "kptools-tpsplit-check",
-      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-check/",
+      "source": "skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-check/",
       "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
@@ -6939,7 +6939,7 @@
     },
     {
       "id": "kptools-tpsplit-log-analysis",
-      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-log-analysis/",
+      "source": "skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-log-analysis/",
       "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
@@ -6958,7 +6958,7 @@
     },
     {
       "id": "kptools-tpsplit-log-collector",
-      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-log-collector/",
+      "source": "skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-log-collector/",
       "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
@@ -6977,7 +6977,7 @@
     },
     {
       "id": "kptools-tpsplit-log-trace",
-      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-log-trace/",
+      "source": "skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-log-trace/",
       "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
@@ -6996,7 +6996,7 @@
     },
     {
       "id": "kptools-tpsplit-optimization",
-      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization/",
+      "source": "skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization/",
       "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
@@ -7015,7 +7015,7 @@
     },
     {
       "id": "kptools-tpsplit-optimization-verify",
-      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization-verify/",
+      "source": "skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization-verify/",
       "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
@@ -7034,7 +7034,7 @@
     },
     {
       "id": "kptools-tpsplit-report",
-      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-report/",
+      "source": "skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-report/",
       "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
@@ -7053,7 +7053,7 @@
     },
     {
       "id": "kptools-train-mem-affinity",
-      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-train-mem-affinity/",
+      "source": "skills/domains/ai-runtime/ascend-training/kptools-train-mem-affinity/",
       "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
@@ -7080,7 +7080,7 @@
     },
     {
       "id": "kptools-vllm-ascend-ttft-instrumentation",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ascend-ttft-instrumentation/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-ascend-ttft-instrumentation/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7099,7 +7099,7 @@
     },
     {
       "id": "kptools-vllm-kernel-analysis",
-      "source": "Plugins/domains/profiling-observability/kptools-vllm-kernel-analysis/",
+      "source": "skills/domains/profiling-observability/kptools-vllm-kernel-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7117,7 +7117,7 @@
     },
     {
       "id": "kptools-vllm-offline-cann",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-offline-cann/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-offline-cann/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7136,7 +7136,7 @@
     },
     {
       "id": "kptools-vllm-offline-env-src",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-offline-env-src/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-offline-env-src/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7155,7 +7155,7 @@
     },
     {
       "id": "kptools-vllm-offline-pyvenv",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-offline-pyvenv/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-offline-pyvenv/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7174,7 +7174,7 @@
     },
     {
       "id": "kptools-vllm-src-analysis",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-src-analysis/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-src-analysis/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7200,7 +7200,7 @@
     },
     {
       "id": "kptools-vllm-step-insn-mix",
-      "source": "Plugins/domains/profiling-observability/kptools-vllm-step-insn-mix/",
+      "source": "skills/domains/profiling-observability/kptools-vllm-step-insn-mix/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7218,7 +7218,7 @@
     },
     {
       "id": "kptools-vllm-thread-hotspots",
-      "source": "Plugins/domains/profiling-observability/kptools-vllm-thread-hotspots/",
+      "source": "skills/domains/profiling-observability/kptools-vllm-thread-hotspots/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7236,7 +7236,7 @@
     },
     {
       "id": "kptools-vllm-ttft",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-ttft/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7258,7 +7258,7 @@
     },
     {
       "id": "kptools-vllm-ttft-collect",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-collect/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-collect/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7277,7 +7277,7 @@
     },
     {
       "id": "kptools-vllm-ttft-instrumentation",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-instrumentation/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-instrumentation/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7296,7 +7296,7 @@
     },
     {
       "id": "kptools-vllm-ttft-report",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-report/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-report/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7315,7 +7315,7 @@
     },
     {
       "id": "kptools-vllm-ttft-workflow",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-workflow/",
+      "source": "skills/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-workflow/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -7334,7 +7334,7 @@
     },
     {
       "id": "kunpeng-knowledge",
-      "source": "Plugins/public/kunpeng-knowledge/skills/kunpeng-knowledge/",
+      "source": "skills/public/kunpeng-knowledge/skills/kunpeng-knowledge/",
       "package": "kunpeng-knowledge",
       "platforms": [
         "opencode"
@@ -7348,7 +7348,7 @@
     },
     {
       "id": "kunpeng-llama-cpp-tuning",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/kunpeng-llama-cpp-tuning/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/kunpeng-llama-cpp-tuning/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -7368,7 +7368,7 @@
     },
     {
       "id": "kunpeng-microarch",
-      "source": "Plugins/domains/knowledge-meta/kunpeng-microarch/",
+      "source": "skills/domains/knowledge-meta/kunpeng-microarch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7387,7 +7387,7 @@
     },
     {
       "id": "kunpeng-pmu-event-remap",
-      "source": "Plugins/domains/knowledge-meta/kunpeng-pmu-event-remap/",
+      "source": "skills/domains/knowledge-meta/kunpeng-pmu-event-remap/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7406,7 +7406,7 @@
     },
     {
       "id": "kunpeng-precision-optimization",
-      "source": "Plugins/domains/benchmark-methodology/kunpeng-precision-optimization/",
+      "source": "skills/domains/benchmark-methodology/kunpeng-precision-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -7424,7 +7424,7 @@
     },
     {
       "id": "kv-service-architecture",
-      "source": "Plugins/domains/database-storage/redis/kv-service-architecture/",
+      "source": "skills/domains/database-storage/redis/kv-service-architecture/",
       "package": "kpbot-db-redis",
       "platforms": [
         "claude",
@@ -7443,7 +7443,7 @@
     },
     {
       "id": "kv-service-build-deployment",
-      "source": "Plugins/domains/database-storage/redis/kv-service-build-deployment/",
+      "source": "skills/domains/database-storage/redis/kv-service-build-deployment/",
       "package": "kpbot-db-redis",
       "platforms": [
         "claude",
@@ -7465,7 +7465,7 @@
     },
     {
       "id": "kv-service-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/redis/kv-service-hotspot-analysis/",
+      "source": "skills/domains/database-storage/redis/kv-service-hotspot-analysis/",
       "package": "kpbot-db-redis",
       "platforms": [
         "claude",
@@ -7491,7 +7491,7 @@
     },
     {
       "id": "kv-service-performance-optimization",
-      "source": "Plugins/domains/database-storage/redis/kv-service-performance-optimization/",
+      "source": "skills/domains/database-storage/redis/kv-service-performance-optimization/",
       "package": "kpbot-db-redis",
       "platforms": [
         "claude",
@@ -7517,7 +7517,7 @@
     },
     {
       "id": "kv-service-test-verification",
-      "source": "Plugins/domains/database-storage/redis/kv-service-test-verification/",
+      "source": "skills/domains/database-storage/redis/kv-service-test-verification/",
       "package": "kpbot-db-redis",
       "platforms": [
         "claude",
@@ -7540,7 +7540,7 @@
     },
     {
       "id": "lance-bp-neon-optimize",
-      "source": "Plugins/domains/simd-codegen/lance-bp-neon-optimize/",
+      "source": "skills/domains/simd-codegen/lance-bp-neon-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7559,7 +7559,7 @@
     },
     {
       "id": "lance-rle-sve-optimize",
-      "source": "Plugins/domains/simd-codegen/lance-rle-sve-optimize/",
+      "source": "skills/domains/simd-codegen/lance-rle-sve-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7578,7 +7578,7 @@
     },
     {
       "id": "libco-aarch64-context-switch",
-      "source": "Plugins/domains/concurrency-runtime/libco-aarch64-context-switch/",
+      "source": "skills/domains/concurrency-runtime/libco-aarch64-context-switch/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7597,7 +7597,7 @@
     },
     {
       "id": "libco-schedule-tier-optimization",
-      "source": "Plugins/domains/concurrency-runtime/libco-schedule-tier-optimization/",
+      "source": "skills/domains/concurrency-runtime/libco-schedule-tier-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7616,7 +7616,7 @@
     },
     {
       "id": "libco-stack-copy-align64",
-      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-align64/",
+      "source": "skills/domains/concurrency-runtime/libco-stack-copy-align64/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7636,7 +7636,7 @@
     },
     {
       "id": "libco-stack-copy-block-kernels",
-      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-block-kernels/",
+      "source": "skills/domains/concurrency-runtime/libco-stack-copy-block-kernels/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7656,7 +7656,7 @@
     },
     {
       "id": "libco-stack-copy-instruction-schedule",
-      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-instruction-schedule/",
+      "source": "skills/domains/concurrency-runtime/libco-stack-copy-instruction-schedule/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7676,7 +7676,7 @@
     },
     {
       "id": "libco-stack-copy-optimization",
-      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-optimization/",
+      "source": "skills/domains/concurrency-runtime/libco-stack-copy-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7695,7 +7695,7 @@
     },
     {
       "id": "libco-stack-copy-remainder",
-      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-remainder/",
+      "source": "skills/domains/concurrency-runtime/libco-stack-copy-remainder/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7715,7 +7715,7 @@
     },
     {
       "id": "libco-stack-copy-save-swap",
-      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-save-swap/",
+      "source": "skills/domains/concurrency-runtime/libco-stack-copy-save-swap/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7735,7 +7735,7 @@
     },
     {
       "id": "libco-stack-copy-tier-tuning",
-      "source": "Plugins/domains/concurrency-runtime/libco-stack-copy-tier-tuning/",
+      "source": "skills/domains/concurrency-runtime/libco-stack-copy-tier-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7755,7 +7755,7 @@
     },
     {
       "id": "link-mode-layout-sensitivity",
-      "source": "Plugins/tools/link-mode-layout-sensitivity/",
+      "source": "skills/tools/link-mode-layout-sensitivity/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -7778,7 +7778,7 @@
     },
     {
       "id": "llm-cache-canonicalization",
-      "source": "Plugins/tools/llm-cache-canonicalization/",
+      "source": "skills/tools/llm-cache-canonicalization/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -7800,7 +7800,7 @@
     },
     {
       "id": "llm-call-replay-cache",
-      "source": "Plugins/tools/llm-call-replay-cache/",
+      "source": "skills/tools/llm-call-replay-cache/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -7819,7 +7819,7 @@
     },
     {
       "id": "llvm-mca-analysis",
-      "source": "Plugins/tools/llvm-mca-analysis/",
+      "source": "skills/tools/llvm-mca-analysis/",
       "package": "kpbot-tools-microarch",
       "platforms": [
         "claude",
@@ -7838,7 +7838,7 @@
     },
     {
       "id": "llvm-mca-visualize",
-      "source": "Plugins/tools/llvm-mca-visualize/",
+      "source": "skills/tools/llvm-mca-visualize/",
       "package": "kpbot-tools-microarch",
       "platforms": [
         "claude",
@@ -7857,7 +7857,7 @@
     },
     {
       "id": "locomo-benchmark-replay",
-      "source": "Plugins/domains/agent-memory/locomo-benchmark-replay/",
+      "source": "skills/domains/agent-memory/locomo-benchmark-replay/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7876,7 +7876,7 @@
     },
     {
       "id": "loop-unrolling",
-      "source": "Plugins/domains/simd-codegen/loop-unrolling/",
+      "source": "skills/domains/simd-codegen/loop-unrolling/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7895,7 +7895,7 @@
     },
     {
       "id": "lustre-deployment",
-      "source": "Plugins/domains/database-storage/parallel-fs/lustre-deployment/",
+      "source": "skills/domains/database-storage/parallel-fs/lustre-deployment/",
       "package": "kpbot-storage-parallel-fs",
       "platforms": [
         "claude",
@@ -7920,7 +7920,7 @@
     },
     {
       "id": "lz4-hash-candidate-optimization",
-      "source": "Plugins/domains/compression-codec/lz4-hash-candidate-optimization/",
+      "source": "skills/domains/compression-codec/lz4-hash-candidate-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -7939,7 +7939,7 @@
     },
     {
       "id": "mariadb-architecture",
-      "source": "Plugins/domains/database-storage/mariadb/mariadb-architecture/",
+      "source": "skills/domains/database-storage/mariadb/mariadb-architecture/",
       "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
@@ -7961,7 +7961,7 @@
     },
     {
       "id": "mariadb-build-deployment",
-      "source": "Plugins/domains/database-storage/mariadb/mariadb-build-deployment/",
+      "source": "skills/domains/database-storage/mariadb/mariadb-build-deployment/",
       "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
@@ -7983,7 +7983,7 @@
     },
     {
       "id": "mariadb-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/mariadb/mariadb-hotspot-analysis/",
+      "source": "skills/domains/database-storage/mariadb/mariadb-hotspot-analysis/",
       "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
@@ -8005,7 +8005,7 @@
     },
     {
       "id": "mariadb-performance-optimization",
-      "source": "Plugins/domains/database-storage/mariadb/mariadb-performance-optimization/",
+      "source": "skills/domains/database-storage/mariadb/mariadb-performance-optimization/",
       "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
@@ -8034,7 +8034,7 @@
     },
     {
       "id": "mariadb-test-verification",
-      "source": "Plugins/domains/database-storage/mariadb/mariadb-test-verification/",
+      "source": "skills/domains/database-storage/mariadb/mariadb-test-verification/",
       "package": "kpbot-db-mariadb",
       "platforms": [
         "claude",
@@ -8053,7 +8053,7 @@
     },
     {
       "id": "mem0-flatidx-scalar-index",
-      "source": "Plugins/domains/agent-memory/mem0-flatidx-scalar-index/",
+      "source": "skills/domains/agent-memory/mem0-flatidx-scalar-index/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8072,7 +8072,7 @@
     },
     {
       "id": "mem0-schema-aware-seed-insert",
-      "source": "Plugins/domains/agent-memory/mem0-schema-aware-seed-insert/",
+      "source": "skills/domains/agent-memory/mem0-schema-aware-seed-insert/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8091,7 +8091,7 @@
     },
     {
       "id": "memory-access-optimization",
-      "source": "Plugins/domains/simd-codegen/memory-access-optimization/",
+      "source": "skills/domains/simd-codegen/memory-access-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8110,7 +8110,7 @@
     },
     {
       "id": "memoryhub",
-      "source": "Plugins/public/memoryhub/skills/memoryhub/",
+      "source": "skills/public/memoryhub/skills/memoryhub/",
       "package": "memoryhub",
       "platforms": [
         "claude",
@@ -8127,7 +8127,7 @@
     },
     {
       "id": "microservice-ab-testing",
-      "source": "Plugins/tools/microservice-ab-testing/",
+      "source": "skills/tools/microservice-ab-testing/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -8145,7 +8145,7 @@
     },
     {
       "id": "milvus-go-alloc-reduction",
-      "source": "Plugins/domains/vectordb-ann/milvus-go-alloc-reduction/",
+      "source": "skills/domains/vectordb-ann/milvus-go-alloc-reduction/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8164,7 +8164,7 @@
     },
     {
       "id": "milvus-offline-build-packaging",
-      "source": "Plugins/domains/vectordb-ann/milvus-offline-build-packaging/",
+      "source": "skills/domains/vectordb-ann/milvus-offline-build-packaging/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8183,7 +8183,7 @@
     },
     {
       "id": "milvus-sve-hnsw-kernel",
-      "source": "Plugins/domains/vectordb-ann/milvus-sve-hnsw-kernel/",
+      "source": "skills/domains/vectordb-ann/milvus-sve-hnsw-kernel/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8202,7 +8202,7 @@
     },
     {
       "id": "model-precision-analysis",
-      "source": "Plugins/domains/ai-runtime/ascend-training/model-precision-analysis/",
+      "source": "skills/domains/ai-runtime/ascend-training/model-precision-analysis/",
       "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
@@ -8226,7 +8226,7 @@
     },
     {
       "id": "multimedia-code-optimizer",
-      "source": "Plugins/domains/simd-codegen/multimedia-code-optimizer/",
+      "source": "skills/domains/simd-codegen/multimedia-code-optimizer/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8241,7 +8241,7 @@
     },
     {
       "id": "mysql-app-config-optimization",
-      "source": "Plugins/domains/database-storage/mysql/mysql-app-config-optimization/",
+      "source": "skills/domains/database-storage/mysql/mysql-app-config-optimization/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8260,7 +8260,7 @@
     },
     {
       "id": "mysql-architecture",
-      "source": "Plugins/domains/database-storage/mysql/mysql-architecture/",
+      "source": "skills/domains/database-storage/mysql/mysql-architecture/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8279,7 +8279,7 @@
     },
     {
       "id": "mysql-build-deployment",
-      "source": "Plugins/domains/database-storage/mysql/mysql-build-deployment/",
+      "source": "skills/domains/database-storage/mysql/mysql-build-deployment/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8301,7 +8301,7 @@
     },
     {
       "id": "mysql-container-deployment",
-      "source": "Plugins/domains/database-storage/mysql/mysql-container-deployment/",
+      "source": "skills/domains/database-storage/mysql/mysql-container-deployment/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8323,7 +8323,7 @@
     },
     {
       "id": "mysql-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/mysql/mysql-hotspot-analysis/",
+      "source": "skills/domains/database-storage/mysql/mysql-hotspot-analysis/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8345,7 +8345,7 @@
     },
     {
       "id": "mysql-os-optimization",
-      "source": "Plugins/domains/database-storage/mysql/mysql-os-optimization/",
+      "source": "skills/domains/database-storage/mysql/mysql-os-optimization/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8370,7 +8370,7 @@
     },
     {
       "id": "mysql-performance-optimization",
-      "source": "Plugins/domains/database-storage/mysql/mysql-performance-optimization/",
+      "source": "skills/domains/database-storage/mysql/mysql-performance-optimization/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8397,7 +8397,7 @@
     },
     {
       "id": "mysql-source-optimization",
-      "source": "Plugins/domains/database-storage/mysql/mysql-source-optimization/",
+      "source": "skills/domains/database-storage/mysql/mysql-source-optimization/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8419,7 +8419,7 @@
     },
     {
       "id": "mysql-test-verification",
-      "source": "Plugins/domains/database-storage/mysql/mysql-test-verification/",
+      "source": "skills/domains/database-storage/mysql/mysql-test-verification/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8438,7 +8438,7 @@
     },
     {
       "id": "mysql-vm-deployment",
-      "source": "Plugins/domains/database-storage/mysql/mysql-vm-deployment/",
+      "source": "skills/domains/database-storage/mysql/mysql-vm-deployment/",
       "package": "kpbot-db-mysql",
       "platforms": [
         "claude",
@@ -8460,7 +8460,7 @@
     },
     {
       "id": "nebula-architecture",
-      "source": "Plugins/domains/database-storage/nebula/nebula-architecture/",
+      "source": "skills/domains/database-storage/nebula/nebula-architecture/",
       "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
@@ -8479,7 +8479,7 @@
     },
     {
       "id": "nebula-build-deployment",
-      "source": "Plugins/domains/database-storage/nebula/nebula-build-deployment/",
+      "source": "skills/domains/database-storage/nebula/nebula-build-deployment/",
       "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
@@ -8498,7 +8498,7 @@
     },
     {
       "id": "nebula-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/nebula/nebula-hotspot-analysis/",
+      "source": "skills/domains/database-storage/nebula/nebula-hotspot-analysis/",
       "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
@@ -8520,7 +8520,7 @@
     },
     {
       "id": "nebula-performance-optimization",
-      "source": "Plugins/domains/database-storage/nebula/nebula-performance-optimization/",
+      "source": "skills/domains/database-storage/nebula/nebula-performance-optimization/",
       "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
@@ -8547,7 +8547,7 @@
     },
     {
       "id": "nebula-test-verification",
-      "source": "Plugins/domains/database-storage/nebula/nebula-test-verification/",
+      "source": "skills/domains/database-storage/nebula/nebula-test-verification/",
       "package": "kpbot-db-nebula",
       "platforms": [
         "claude",
@@ -8566,7 +8566,7 @@
     },
     {
       "id": "network-optimization",
-      "source": "Plugins/domains/os-system-tuning/network-optimization/",
+      "source": "skills/domains/os-system-tuning/network-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8585,7 +8585,7 @@
     },
     {
       "id": "nginx-baseline-setup",
-      "source": "Plugins/domains/microservice/nginx-baseline-setup/",
+      "source": "skills/domains/microservice/nginx-baseline-setup/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8603,7 +8603,7 @@
     },
     {
       "id": "nginx-bottleneck-analysis",
-      "source": "Plugins/domains/microservice/nginx-bottleneck-analysis/",
+      "source": "skills/domains/microservice/nginx-bottleneck-analysis/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8621,7 +8621,7 @@
     },
     {
       "id": "nginx-conf-tuning",
-      "source": "Plugins/domains/microservice/nginx-conf-tuning/",
+      "source": "skills/domains/microservice/nginx-conf-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8639,7 +8639,7 @@
     },
     {
       "id": "nginx-env-tuning",
-      "source": "Plugins/domains/microservice/nginx-env-tuning/",
+      "source": "skills/domains/microservice/nginx-env-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8657,7 +8657,7 @@
     },
     {
       "id": "nginx-kunpeng-tuning",
-      "source": "Plugins/domains/microservice/nginx-kunpeng-tuning/",
+      "source": "skills/domains/microservice/nginx-kunpeng-tuning/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8675,7 +8675,7 @@
     },
     {
       "id": "oceanbase-architecture",
-      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-architecture/",
+      "source": "skills/domains/database-storage/oceanbase/oceanbase-architecture/",
       "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
@@ -8694,7 +8694,7 @@
     },
     {
       "id": "oceanbase-build-deployment",
-      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-build-deployment/",
+      "source": "skills/domains/database-storage/oceanbase/oceanbase-build-deployment/",
       "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
@@ -8713,7 +8713,7 @@
     },
     {
       "id": "oceanbase-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-hotspot-analysis/",
+      "source": "skills/domains/database-storage/oceanbase/oceanbase-hotspot-analysis/",
       "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
@@ -8735,7 +8735,7 @@
     },
     {
       "id": "oceanbase-performance-optimization",
-      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-performance-optimization/",
+      "source": "skills/domains/database-storage/oceanbase/oceanbase-performance-optimization/",
       "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
@@ -8762,7 +8762,7 @@
     },
     {
       "id": "oceanbase-test-verification",
-      "source": "Plugins/domains/database-storage/oceanbase/oceanbase-test-verification/",
+      "source": "skills/domains/database-storage/oceanbase/oceanbase-test-verification/",
       "package": "kpbot-db-oceanbase",
       "platforms": [
         "claude",
@@ -8781,7 +8781,7 @@
     },
     {
       "id": "openviking-deploy",
-      "source": "Plugins/domains/vectordb-ann/openviking-deploy/",
+      "source": "skills/domains/vectordb-ann/openviking-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -8799,7 +8799,7 @@
     },
     {
       "id": "openviking-sve-optimization",
-      "source": "Plugins/domains/vectordb-ann/openviking-sve-optimization/",
+      "source": "skills/domains/vectordb-ann/openviking-sve-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8818,7 +8818,7 @@
     },
     {
       "id": "openwiki-sync",
-      "source": "Plugins/public/openwiki-sync/skills/openwiki-sync/",
+      "source": "skills/public/openwiki-sync/skills/openwiki-sync/",
       "package": "openwiki-sync",
       "platforms": [
         "claude",
@@ -8836,7 +8836,7 @@
     },
     {
       "id": "openzl-bench-protocol",
-      "source": "Plugins/domains/compression-codec/openzl-bench-protocol/",
+      "source": "skills/domains/compression-codec/openzl-bench-protocol/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8855,7 +8855,7 @@
     },
     {
       "id": "openzl-compression-tuning",
-      "source": "Plugins/domains/compression-codec/openzl-compression-tuning/",
+      "source": "skills/domains/compression-codec/openzl-compression-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8874,7 +8874,7 @@
     },
     {
       "id": "operation-fusion",
-      "source": "Plugins/domains/simd-codegen/operation-fusion/",
+      "source": "skills/domains/simd-codegen/operation-fusion/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -8893,7 +8893,7 @@
     },
     {
       "id": "operator-cache-prepack",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/operator-cache-prepack/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/operator-cache-prepack/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -8913,7 +8913,7 @@
     },
     {
       "id": "operator-stage-profiling",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/operator-stage-profiling/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/operator-stage-profiling/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -8933,7 +8933,7 @@
     },
     {
       "id": "opt-acceptance-gate",
-      "source": "Plugins/tools/opt-acceptance-gate/",
+      "source": "skills/tools/opt-acceptance-gate/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -8957,7 +8957,7 @@
     },
     {
       "id": "opt-anti-fake-speedup",
-      "source": "Plugins/tools/opt-anti-fake-speedup/",
+      "source": "skills/tools/opt-anti-fake-speedup/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -8976,7 +8976,7 @@
     },
     {
       "id": "opt-bottleneck-migration",
-      "source": "Plugins/tools/opt-bottleneck-migration/",
+      "source": "skills/tools/opt-bottleneck-migration/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -8995,7 +8995,7 @@
     },
     {
       "id": "opt-bottleneck-mining",
-      "source": "Plugins/tools/opt-bottleneck-mining/",
+      "source": "skills/tools/opt-bottleneck-mining/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9014,7 +9014,7 @@
     },
     {
       "id": "opt-candidate-falsification",
-      "source": "Plugins/tools/opt-candidate-falsification/",
+      "source": "skills/tools/opt-candidate-falsification/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9033,7 +9033,7 @@
     },
     {
       "id": "opt-clean-attribution",
-      "source": "Plugins/tools/opt-clean-attribution/",
+      "source": "skills/tools/opt-clean-attribution/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9052,7 +9052,7 @@
     },
     {
       "id": "opt-experiment-spec",
-      "source": "Plugins/tools/opt-experiment-spec/",
+      "source": "skills/tools/opt-experiment-spec/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9071,7 +9071,7 @@
     },
     {
       "id": "opt-instruction-attribution",
-      "source": "Plugins/tools/opt-instruction-attribution/",
+      "source": "skills/tools/opt-instruction-attribution/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9094,7 +9094,7 @@
     },
     {
       "id": "opt-measurement-infra",
-      "source": "Plugins/tools/opt-measurement-infra/",
+      "source": "skills/tools/opt-measurement-infra/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9113,7 +9113,7 @@
     },
     {
       "id": "opt-minimal-implementation",
-      "source": "Plugins/tools/opt-minimal-implementation/",
+      "source": "skills/tools/opt-minimal-implementation/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9135,7 +9135,7 @@
     },
     {
       "id": "opt-onboarding-and-baseline",
-      "source": "Plugins/tools/opt-onboarding-and-baseline/",
+      "source": "skills/tools/opt-onboarding-and-baseline/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9154,7 +9154,7 @@
     },
     {
       "id": "opt-quantify-and-decide",
-      "source": "Plugins/tools/opt-quantify-and-decide/",
+      "source": "skills/tools/opt-quantify-and-decide/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9173,7 +9173,7 @@
     },
     {
       "id": "opt-traceability-and-reverify",
-      "source": "Plugins/tools/opt-traceability-and-reverify/",
+      "source": "skills/tools/opt-traceability-and-reverify/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9192,7 +9192,7 @@
     },
     {
       "id": "ort-build-test",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/ort-build-test/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/ort-build-test/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -9212,7 +9212,7 @@
     },
     {
       "id": "ort-kdnn-attention-opt",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -9232,7 +9232,7 @@
     },
     {
       "id": "os-optimization",
-      "source": "Plugins/domains/os-system-tuning/os-optimization/",
+      "source": "skills/domains/os-system-tuning/os-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9251,7 +9251,7 @@
     },
     {
       "id": "other-optimization",
-      "source": "Plugins/workflows/other-optimization/",
+      "source": "skills/workflows/other-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9270,7 +9270,7 @@
     },
     {
       "id": "parallel-accumulator",
-      "source": "Plugins/domains/simd-codegen/parallel-accumulator/",
+      "source": "skills/domains/simd-codegen/parallel-accumulator/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9289,7 +9289,7 @@
     },
     {
       "id": "parallel-unique-pytorch",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/parallel-unique-pytorch/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/parallel-unique-pytorch/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -9309,7 +9309,7 @@
     },
     {
       "id": "parse-intent",
-      "source": "Plugins/workflows/parse-intent/",
+      "source": "skills/workflows/parse-intent/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9328,7 +9328,7 @@
     },
     {
       "id": "perf-attach-window-isolation",
-      "source": "Plugins/tools/perf-attach-window-isolation/",
+      "source": "skills/tools/perf-attach-window-isolation/",
       "package": "kpbot-tools-opt-discipline",
       "platforms": [
         "claude",
@@ -9347,7 +9347,7 @@
     },
     {
       "id": "perf-optimization-report",
-      "source": "Plugins/tools/perf-optimization-report/",
+      "source": "skills/tools/perf-optimization-report/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -9369,7 +9369,7 @@
     },
     {
       "id": "performance-library-selection",
-      "source": "Plugins/workflows/performance-library-selection/",
+      "source": "skills/workflows/performance-library-selection/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9388,7 +9388,7 @@
     },
     {
       "id": "pggraph-architecture",
-      "source": "Plugins/domains/database-storage/pggraph/pggraph-architecture/",
+      "source": "skills/domains/database-storage/pggraph/pggraph-architecture/",
       "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
@@ -9407,7 +9407,7 @@
     },
     {
       "id": "pggraph-build-deployment",
-      "source": "Plugins/domains/database-storage/pggraph/pggraph-build-deployment/",
+      "source": "skills/domains/database-storage/pggraph/pggraph-build-deployment/",
       "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
@@ -9431,7 +9431,7 @@
     },
     {
       "id": "pggraph-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/pggraph/pggraph-hotspot-analysis/",
+      "source": "skills/domains/database-storage/pggraph/pggraph-hotspot-analysis/",
       "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
@@ -9453,7 +9453,7 @@
     },
     {
       "id": "pggraph-performance-optimization",
-      "source": "Plugins/domains/database-storage/pggraph/pggraph-performance-optimization/",
+      "source": "skills/domains/database-storage/pggraph/pggraph-performance-optimization/",
       "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
@@ -9480,7 +9480,7 @@
     },
     {
       "id": "pggraph-test-verification",
-      "source": "Plugins/domains/database-storage/pggraph/pggraph-test-verification/",
+      "source": "skills/domains/database-storage/pggraph/pggraph-test-verification/",
       "package": "kpbot-db-pggraph",
       "platforms": [
         "claude",
@@ -9499,7 +9499,7 @@
     },
     {
       "id": "pgsql-architecture",
-      "source": "Plugins/domains/database-storage/postgresql/pgsql-architecture/",
+      "source": "skills/domains/database-storage/postgresql/pgsql-architecture/",
       "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
@@ -9518,7 +9518,7 @@
     },
     {
       "id": "pgsql-build-deployment",
-      "source": "Plugins/domains/database-storage/postgresql/pgsql-build-deployment/",
+      "source": "skills/domains/database-storage/postgresql/pgsql-build-deployment/",
       "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
@@ -9537,7 +9537,7 @@
     },
     {
       "id": "pgsql-hotspot-analysis",
-      "source": "Plugins/domains/database-storage/postgresql/pgsql-hotspot-analysis/",
+      "source": "skills/domains/database-storage/postgresql/pgsql-hotspot-analysis/",
       "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
@@ -9556,7 +9556,7 @@
     },
     {
       "id": "pgsql-performance-optimization",
-      "source": "Plugins/domains/database-storage/postgresql/pgsql-performance-optimization/",
+      "source": "skills/domains/database-storage/postgresql/pgsql-performance-optimization/",
       "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
@@ -9575,7 +9575,7 @@
     },
     {
       "id": "pgsql-test-verification",
-      "source": "Plugins/domains/database-storage/postgresql/pgsql-test-verification/",
+      "source": "skills/domains/database-storage/postgresql/pgsql-test-verification/",
       "package": "kpbot-db-postgresql",
       "platforms": [
         "claude",
@@ -9594,7 +9594,7 @@
     },
     {
       "id": "pgvector-deploy",
-      "source": "Plugins/domains/vectordb-ann/pgvector-deploy/",
+      "source": "skills/domains/vectordb-ann/pgvector-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -9612,7 +9612,7 @@
     },
     {
       "id": "pgvector-optimize",
-      "source": "Plugins/domains/vectordb-ann/pgvector-optimize/",
+      "source": "skills/domains/vectordb-ann/pgvector-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9631,7 +9631,7 @@
     },
     {
       "id": "precision-transform",
-      "source": "Plugins/domains/simd-codegen/precision-transform/",
+      "source": "skills/domains/simd-codegen/precision-transform/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9650,7 +9650,7 @@
     },
     {
       "id": "prefetch-optimization",
-      "source": "Plugins/domains/simd-codegen/prefetch-optimization/",
+      "source": "skills/domains/simd-codegen/prefetch-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9669,7 +9669,7 @@
     },
     {
       "id": "prepare-fastokens-candidate",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/prepare-fastokens-candidate/",
+      "source": "skills/domains/ai-runtime/vllm-serving/prepare-fastokens-candidate/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -9689,7 +9689,7 @@
     },
     {
       "id": "prepare-project",
-      "source": "Plugins/workflows/prepare-project/",
+      "source": "skills/workflows/prepare-project/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9708,7 +9708,7 @@
     },
     {
       "id": "protobuf-optimization",
-      "source": "Plugins/domains/simd-codegen/protobuf-optimization/",
+      "source": "skills/domains/simd-codegen/protobuf-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9730,7 +9730,7 @@
     },
     {
       "id": "pytorch-compile-analysis",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/pytorch-compile-analysis/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/pytorch-compile-analysis/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -9750,7 +9750,7 @@
     },
     {
       "id": "pytorch-kdnn-compile",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/pytorch-kdnn-compile/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/pytorch-kdnn-compile/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -9770,7 +9770,7 @@
     },
     {
       "id": "pytorch-kdnn-dispatch",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/pytorch-kdnn-dispatch/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/pytorch-kdnn-dispatch/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -9790,7 +9790,7 @@
     },
     {
       "id": "pytorch-operator-accuracy",
-      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/pytorch-operator-accuracy/",
+      "source": "skills/domains/ai-runtime/pytorch-ort-cpu/pytorch-operator-accuracy/",
       "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
@@ -9810,7 +9810,7 @@
     },
     {
       "id": "redis-deploy",
-      "source": "Plugins/domains/database-storage/redis/redis-deploy/",
+      "source": "skills/domains/database-storage/redis/redis-deploy/",
       "package": "kpbot-db-redis",
       "platforms": [
         "claude",
@@ -9829,7 +9829,7 @@
     },
     {
       "id": "redis-optimize",
-      "source": "Plugins/domains/database-storage/redis/redis-optimize/",
+      "source": "skills/domains/database-storage/redis/redis-optimize/",
       "package": "kpbot-db-redis",
       "platforms": [
         "claude",
@@ -9854,7 +9854,7 @@
     },
     {
       "id": "register-pressure-analysis",
-      "source": "Plugins/tools/register-pressure-analysis/",
+      "source": "skills/tools/register-pressure-analysis/",
       "package": "kpbot-tools-microarch",
       "platforms": [
         "claude",
@@ -9877,7 +9877,7 @@
     },
     {
       "id": "remote-runner",
-      "source": "Plugins/tools/remote-runner/",
+      "source": "skills/tools/remote-runner/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -9896,7 +9896,7 @@
     },
     {
       "id": "repo-analysis-arch",
-      "source": "Plugins/tools/repo-analysis-arch/",
+      "source": "skills/tools/repo-analysis-arch/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -9914,7 +9914,7 @@
     },
     {
       "id": "repo-analysis-class",
-      "source": "Plugins/tools/repo-analysis-class/",
+      "source": "skills/tools/repo-analysis-class/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -9932,7 +9932,7 @@
     },
     {
       "id": "repo-analysis-dataflow",
-      "source": "Plugins/tools/repo-analysis-dataflow/",
+      "source": "skills/tools/repo-analysis-dataflow/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -9950,7 +9950,7 @@
     },
     {
       "id": "repo-analysis-process",
-      "source": "Plugins/tools/repo-analysis-process/",
+      "source": "skills/tools/repo-analysis-process/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -9968,7 +9968,7 @@
     },
     {
       "id": "repo-analysis-sequence",
-      "source": "Plugins/tools/repo-analysis-sequence/",
+      "source": "skills/tools/repo-analysis-sequence/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -9986,7 +9986,7 @@
     },
     {
       "id": "repo-analysis-tree",
-      "source": "Plugins/tools/repo-analysis-tree/",
+      "source": "skills/tools/repo-analysis-tree/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -10004,7 +10004,7 @@
     },
     {
       "id": "repo-view-engine",
-      "source": "Plugins/tools/repo-view-engine/",
+      "source": "skills/tools/repo-view-engine/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -10022,7 +10022,7 @@
     },
     {
       "id": "repo-view-render",
-      "source": "Plugins/tools/repo-view-render/",
+      "source": "skills/tools/repo-view-render/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -10040,7 +10040,7 @@
     },
     {
       "id": "repo-view-skills",
-      "source": "Plugins/tools/repo-view-skills/",
+      "source": "skills/tools/repo-view-skills/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -10058,7 +10058,7 @@
     },
     {
       "id": "repo-view-verify",
-      "source": "Plugins/tools/repo-view-verify/",
+      "source": "skills/tools/repo-view-verify/",
       "package": "kpbot-tools-repo-view",
       "platforms": [
         "claude",
@@ -10076,7 +10076,7 @@
     },
     {
       "id": "rocksdb-bottleneck-analysis",
-      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-bottleneck-analysis/",
+      "source": "skills/domains/database-storage/rocksdb/rocksdb-bottleneck-analysis/",
       "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
@@ -10098,7 +10098,7 @@
     },
     {
       "id": "rocksdb-crc-optimization",
-      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-crc-optimization/",
+      "source": "skills/domains/database-storage/rocksdb/rocksdb-crc-optimization/",
       "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
@@ -10117,7 +10117,7 @@
     },
     {
       "id": "rocksdb-deploy-baseline",
-      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-deploy-baseline/",
+      "source": "skills/domains/database-storage/rocksdb/rocksdb-deploy-baseline/",
       "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
@@ -10136,7 +10136,7 @@
     },
     {
       "id": "rocksdb-perf-diagnostics",
-      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/",
+      "source": "skills/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/",
       "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
@@ -10155,7 +10155,7 @@
     },
     {
       "id": "rocksdb-tcmalloc-optimization",
-      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-tcmalloc-optimization/",
+      "source": "skills/domains/database-storage/rocksdb/rocksdb-tcmalloc-optimization/",
       "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
@@ -10174,7 +10174,7 @@
     },
     {
       "id": "rocksdb-test-baseline",
-      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-test-baseline/",
+      "source": "skills/domains/database-storage/rocksdb/rocksdb-test-baseline/",
       "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
@@ -10193,7 +10193,7 @@
     },
     {
       "id": "rocksdb-workflow-baseline",
-      "source": "Plugins/domains/database-storage/rocksdb/rocksdb-workflow-baseline/",
+      "source": "skills/domains/database-storage/rocksdb/rocksdb-workflow-baseline/",
       "package": "kpbot-db-rocksdb",
       "platforms": [
         "claude",
@@ -10212,7 +10212,7 @@
     },
     {
       "id": "rpc-request-batching",
-      "source": "Plugins/tools/rpc-request-batching/",
+      "source": "skills/tools/rpc-request-batching/",
       "package": "kpbot-tools-async",
       "platforms": [
         "claude",
@@ -10235,7 +10235,7 @@
     },
     {
       "id": "rust-compiler-tuning",
-      "source": "Plugins/domains/compiler-toolchain/rust-compiler-tuning/",
+      "source": "skills/domains/compiler-toolchain/rust-compiler-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10254,7 +10254,7 @@
     },
     {
       "id": "sandbox-bench-flame",
-      "source": "Plugins/domains/agentic-infra/sandbox-bench-flame/",
+      "source": "skills/domains/agentic-infra/sandbox-bench-flame/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10272,7 +10272,7 @@
     },
     {
       "id": "sandbox-bench-topdown",
-      "source": "Plugins/domains/agentic-infra/sandbox-bench-topdown/",
+      "source": "skills/domains/agentic-infra/sandbox-bench-topdown/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10290,7 +10290,7 @@
     },
     {
       "id": "sandbox-dirty-page-timeline-profile",
-      "source": "Plugins/domains/agentic-infra/sandbox-dirty-page-timeline-profile/",
+      "source": "skills/domains/agentic-infra/sandbox-dirty-page-timeline-profile/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10308,7 +10308,7 @@
     },
     {
       "id": "sandbox-profile-evidence-collect",
-      "source": "Plugins/domains/agentic-infra/sandbox-profile-evidence-collect/",
+      "source": "skills/domains/agentic-infra/sandbox-profile-evidence-collect/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10326,7 +10326,7 @@
     },
     {
       "id": "sandbox-profile-report",
-      "source": "Plugins/domains/agentic-infra/sandbox-profile-report/",
+      "source": "skills/domains/agentic-infra/sandbox-profile-report/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10344,7 +10344,7 @@
     },
     {
       "id": "sandbox-rollback-timeline-profile",
-      "source": "Plugins/domains/agentic-infra/sandbox-rollback-timeline-profile/",
+      "source": "skills/domains/agentic-infra/sandbox-rollback-timeline-profile/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10362,7 +10362,7 @@
     },
     {
       "id": "sandbox-stage-latency-analyze",
-      "source": "Plugins/domains/agentic-infra/sandbox-stage-latency-analyze/",
+      "source": "skills/domains/agentic-infra/sandbox-stage-latency-analyze/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10380,7 +10380,7 @@
     },
     {
       "id": "sandbox-timeline-profile",
-      "source": "Plugins/domains/agentic-infra/sandbox-timeline-profile/",
+      "source": "skills/domains/agentic-infra/sandbox-timeline-profile/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10398,7 +10398,7 @@
     },
     {
       "id": "sandbox-timeline-svg-render",
-      "source": "Plugins/domains/agentic-infra/sandbox-timeline-svg-render/",
+      "source": "skills/domains/agentic-infra/sandbox-timeline-svg-render/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10416,7 +10416,7 @@
     },
     {
       "id": "scalar-vector-hybrid",
-      "source": "Plugins/domains/simd-codegen/scalar-vector-hybrid/",
+      "source": "skills/domains/simd-codegen/scalar-vector-hybrid/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10435,7 +10435,7 @@
     },
     {
       "id": "simdjson-optimization",
-      "source": "Plugins/domains/simd-codegen/simdjson-optimization/",
+      "source": "skills/domains/simd-codegen/simdjson-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10454,7 +10454,7 @@
     },
     {
       "id": "sme-small-m-fused-read",
-      "source": "Plugins/domains/simd-codegen/sme-small-m-fused-read/",
+      "source": "skills/domains/simd-codegen/sme-small-m-fused-read/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10473,7 +10473,7 @@
     },
     {
       "id": "snapshot-tokenizer-environment",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/snapshot-tokenizer-environment/",
+      "source": "skills/domains/ai-runtime/vllm-serving/snapshot-tokenizer-environment/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -10493,7 +10493,7 @@
     },
     {
       "id": "sonic-go-pool-optimization",
-      "source": "Plugins/domains/microservice/sonic-go-pool-optimization/",
+      "source": "skills/domains/microservice/sonic-go-pool-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -10511,7 +10511,7 @@
     },
     {
       "id": "source-transform-autovec",
-      "source": "Plugins/domains/simd-codegen/source-transform-autovec/",
+      "source": "skills/domains/simd-codegen/source-transform-autovec/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10530,7 +10530,7 @@
     },
     {
       "id": "spe-event-aggregation",
-      "source": "Plugins/tools/spe-event-aggregation/",
+      "source": "skills/tools/spe-event-aggregation/",
       "package": "kpbot-tools-microarch",
       "platforms": [
         "claude",
@@ -10554,7 +10554,7 @@
     },
     {
       "id": "special-case-optimization",
-      "source": "Plugins/domains/simd-codegen/special-case-optimization/",
+      "source": "skills/domains/simd-codegen/special-case-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10573,7 +10573,7 @@
     },
     {
       "id": "sql-hash-join-fast-path",
-      "source": "Plugins/domains/bigdata-stream/sql-hash-join-fast-path/",
+      "source": "skills/domains/bigdata-stream/sql-hash-join-fast-path/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10592,7 +10592,7 @@
     },
     {
       "id": "sql-join-string-materialization",
-      "source": "Plugins/domains/bigdata-stream/sql-join-string-materialization/",
+      "source": "skills/domains/bigdata-stream/sql-join-string-materialization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10611,7 +10611,7 @@
     },
     {
       "id": "sql-q51-cumulative-window",
-      "source": "Plugins/domains/bigdata-stream/sql-q51-cumulative-window/",
+      "source": "skills/domains/bigdata-stream/sql-q51-cumulative-window/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10630,7 +10630,7 @@
     },
     {
       "id": "sql-q51-daily-preaggregation",
-      "source": "Plugins/domains/bigdata-stream/sql-q51-daily-preaggregation/",
+      "source": "skills/domains/bigdata-stream/sql-q51-daily-preaggregation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10649,7 +10649,7 @@
     },
     {
       "id": "sql-q51-final-topn",
-      "source": "Plugins/domains/bigdata-stream/sql-q51-final-topn/",
+      "source": "skills/domains/bigdata-stream/sql-q51-final-topn/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10668,7 +10668,7 @@
     },
     {
       "id": "sql-q51-full-outer-alignment",
-      "source": "Plugins/domains/bigdata-stream/sql-q51-full-outer-alignment/",
+      "source": "skills/domains/bigdata-stream/sql-q51-full-outer-alignment/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10687,7 +10687,7 @@
     },
     {
       "id": "sql-q72-bloom-partition-binding",
-      "source": "Plugins/domains/bigdata-stream/sql-q72-bloom-partition-binding/",
+      "source": "skills/domains/bigdata-stream/sql-q72-bloom-partition-binding/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10706,7 +10706,7 @@
     },
     {
       "id": "sql-q72-join-filter-bitmask",
-      "source": "Plugins/domains/bigdata-stream/sql-q72-join-filter-bitmask/",
+      "source": "skills/domains/bigdata-stream/sql-q72-join-filter-bitmask/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10725,7 +10725,7 @@
     },
     {
       "id": "sql-q72-join-quantity-pruning",
-      "source": "Plugins/domains/bigdata-stream/sql-q72-join-quantity-pruning/",
+      "source": "skills/domains/bigdata-stream/sql-q72-join-quantity-pruning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10744,7 +10744,7 @@
     },
     {
       "id": "sql-q72-parquet-split-pruning",
-      "source": "Plugins/domains/bigdata-stream/sql-q72-parquet-split-pruning/",
+      "source": "skills/domains/bigdata-stream/sql-q72-parquet-split-pruning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10763,7 +10763,7 @@
     },
     {
       "id": "sql-rollup-reuse",
-      "source": "Plugins/domains/bigdata-stream/sql-rollup-reuse/",
+      "source": "skills/domains/bigdata-stream/sql-rollup-reuse/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10782,7 +10782,7 @@
     },
     {
       "id": "sql-runtime-filter-pushdown",
-      "source": "Plugins/domains/bigdata-stream/sql-runtime-filter-pushdown/",
+      "source": "skills/domains/bigdata-stream/sql-runtime-filter-pushdown/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10801,7 +10801,7 @@
     },
     {
       "id": "sql-shuffle-fixed-width-copy",
-      "source": "Plugins/domains/bigdata-stream/sql-shuffle-fixed-width-copy/",
+      "source": "skills/domains/bigdata-stream/sql-shuffle-fixed-width-copy/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10820,7 +10820,7 @@
     },
     {
       "id": "sql-shuffle-string-codec",
-      "source": "Plugins/domains/bigdata-stream/sql-shuffle-string-codec/",
+      "source": "skills/domains/bigdata-stream/sql-shuffle-string-codec/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10839,7 +10839,7 @@
     },
     {
       "id": "sql-shuffle-string-reconstruction",
-      "source": "Plugins/domains/bigdata-stream/sql-shuffle-string-reconstruction/",
+      "source": "skills/domains/bigdata-stream/sql-shuffle-string-reconstruction/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10858,7 +10858,7 @@
     },
     {
       "id": "sra-dag-tuning",
-      "source": "Plugins/domains/bigdata-stream/sra-dag-tuning/",
+      "source": "skills/domains/bigdata-stream/sra-dag-tuning/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10877,7 +10877,7 @@
     },
     {
       "id": "sra-scenario-analysis",
-      "source": "Plugins/domains/bigdata-stream/sra-scenario-analysis/",
+      "source": "skills/domains/bigdata-stream/sra-scenario-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10896,7 +10896,7 @@
     },
     {
       "id": "summarize-capture-findings",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/summarize-capture-findings/",
+      "source": "skills/domains/ai-runtime/vllm-serving/summarize-capture-findings/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -10916,7 +10916,7 @@
     },
     {
       "id": "summarize-environment-findings",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/summarize-environment-findings/",
+      "source": "skills/domains/ai-runtime/vllm-serving/summarize-environment-findings/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -10936,7 +10936,7 @@
     },
     {
       "id": "summarize-fastokens-migration",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/summarize-fastokens-migration/",
+      "source": "skills/domains/ai-runtime/vllm-serving/summarize-fastokens-migration/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -10956,7 +10956,7 @@
     },
     {
       "id": "temporal-hydration-offload",
-      "source": "Plugins/domains/agent-memory/temporal-hydration-offload/",
+      "source": "skills/domains/agent-memory/temporal-hydration-offload/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -10975,7 +10975,7 @@
     },
     {
       "id": "tf-benchmark",
-      "source": "Plugins/domains/ai-runtime/tensorflow/tf-benchmark/",
+      "source": "skills/domains/ai-runtime/tensorflow/tf-benchmark/",
       "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
@@ -10993,7 +10993,7 @@
     },
     {
       "id": "tf-env-verify",
-      "source": "Plugins/domains/ai-runtime/tensorflow/tf-env-verify/",
+      "source": "skills/domains/ai-runtime/tensorflow/tf-env-verify/",
       "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
@@ -11011,7 +11011,7 @@
     },
     {
       "id": "tf-graph-optimize",
-      "source": "Plugins/domains/ai-runtime/tensorflow/tf-graph-optimize/",
+      "source": "skills/domains/ai-runtime/tensorflow/tf-graph-optimize/",
       "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
@@ -11029,7 +11029,7 @@
     },
     {
       "id": "tf-inference-opt",
-      "source": "Plugins/domains/ai-runtime/tensorflow/tf-inference-opt/",
+      "source": "skills/domains/ai-runtime/tensorflow/tf-inference-opt/",
       "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
@@ -11049,7 +11049,7 @@
     },
     {
       "id": "tf-inference-optimizer",
-      "source": "Plugins/domains/ai-runtime/tensorflow/tf-inference-optimizer/",
+      "source": "skills/domains/ai-runtime/tensorflow/tf-inference-optimizer/",
       "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
@@ -11067,7 +11067,7 @@
     },
     {
       "id": "tf-kernel-optimize",
-      "source": "Plugins/domains/ai-runtime/tensorflow/tf-kernel-optimize/",
+      "source": "skills/domains/ai-runtime/tensorflow/tf-kernel-optimize/",
       "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
@@ -11085,7 +11085,7 @@
     },
     {
       "id": "tf-profile-collector",
-      "source": "Plugins/domains/ai-runtime/tensorflow/tf-profile-collector/",
+      "source": "skills/domains/ai-runtime/tensorflow/tf-profile-collector/",
       "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
@@ -11103,7 +11103,7 @@
     },
     {
       "id": "tf-result-verify",
-      "source": "Plugins/domains/ai-runtime/tensorflow/tf-result-verify/",
+      "source": "skills/domains/ai-runtime/tensorflow/tf-result-verify/",
       "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
@@ -11121,7 +11121,7 @@
     },
     {
       "id": "topdown-analysis-advisor",
-      "source": "Plugins/tools/topdown-analysis-advisor/",
+      "source": "skills/tools/topdown-analysis-advisor/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -11139,7 +11139,7 @@
     },
     {
       "id": "topdown-quality-diagnosis",
-      "source": "Plugins/tools/topdown-quality-diagnosis/",
+      "source": "skills/tools/topdown-quality-diagnosis/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -11160,7 +11160,7 @@
     },
     {
       "id": "tuner-degenerate-axis",
-      "source": "Plugins/domains/benchmark-methodology/tuner-degenerate-axis/",
+      "source": "skills/domains/benchmark-methodology/tuner-degenerate-axis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -11179,7 +11179,7 @@
     },
     {
       "id": "uadk-accelerator-optimization",
-      "source": "Plugins/domains/compression-codec/uadk-accelerator-optimization/",
+      "source": "skills/domains/compression-codec/uadk-accelerator-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -11198,7 +11198,7 @@
     },
     {
       "id": "unix-domain-socket-migration",
-      "source": "Plugins/tools/unix-domain-socket-migration/",
+      "source": "skills/tools/unix-domain-socket-migration/",
       "package": "kpbot-tools-opt-patterns",
       "platforms": [
         "claude",
@@ -11217,7 +11217,7 @@
     },
     {
       "id": "use-analysis",
-      "source": "Plugins/tools/use-analysis/",
+      "source": "skills/tools/use-analysis/",
       "package": "kpbot-tools-sysperf",
       "platforms": [
         "claude",
@@ -11236,7 +11236,7 @@
     },
     {
       "id": "utf8-validation-neon",
-      "source": "Plugins/domains/simd-codegen/utf8-validation-neon/",
+      "source": "skills/domains/simd-codegen/utf8-validation-neon/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -11255,7 +11255,7 @@
     },
     {
       "id": "validate-prompt-tokenization",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/validate-prompt-tokenization/",
+      "source": "skills/domains/ai-runtime/vllm-serving/validate-prompt-tokenization/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -11275,7 +11275,7 @@
     },
     {
       "id": "variant-build-safety",
-      "source": "Plugins/tools/variant-build-safety/",
+      "source": "skills/tools/variant-build-safety/",
       "package": "kpbot-tools-ab-bench",
       "platforms": [
         "claude",
@@ -11294,7 +11294,7 @@
     },
     {
       "id": "vector-db-optimization-migration",
-      "source": "Plugins/domains/vectordb-ann/vector-db-optimization-migration/",
+      "source": "skills/domains/vectordb-ann/vector-db-optimization-migration/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -11313,7 +11313,7 @@
     },
     {
       "id": "vector-experiment-methodology",
-      "source": "Plugins/domains/vectordb-ann/vector-experiment-methodology/",
+      "source": "skills/domains/vectordb-ann/vector-experiment-methodology/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -11332,7 +11332,7 @@
     },
     {
       "id": "vector-search-optimize",
-      "source": "Plugins/domains/vectordb-ann/vector-search-optimize/",
+      "source": "skills/domains/vectordb-ann/vector-search-optimize/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -11351,7 +11351,7 @@
     },
     {
       "id": "vector-ut-st-validation",
-      "source": "Plugins/domains/vectordb-ann/vector-ut-st-validation/",
+      "source": "skills/domains/vectordb-ann/vector-ut-st-validation/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -11370,7 +11370,7 @@
     },
     {
       "id": "vectordbbench-deploy",
-      "source": "Plugins/domains/vectordb-ann/vectordbbench-deploy/",
+      "source": "skills/domains/vectordb-ann/vectordbbench-deploy/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -11388,7 +11388,7 @@
     },
     {
       "id": "verify-optimization",
-      "source": "Plugins/workflows/verify-optimization/",
+      "source": "skills/workflows/verify-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -11410,7 +11410,7 @@
     },
     {
       "id": "verify-tokenizer-replay",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/verify-tokenizer-replay/",
+      "source": "skills/domains/ai-runtime/vllm-serving/verify-tokenizer-replay/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -11430,7 +11430,7 @@
     },
     {
       "id": "vllm-ascend-profiling",
-      "source": "Plugins/domains/profiling-observability/vllm-ascend-profiling/",
+      "source": "skills/domains/profiling-observability/vllm-ascend-profiling/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -11449,7 +11449,7 @@
     },
     {
       "id": "vllm-eplb-analysis",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-analysis/",
+      "source": "skills/domains/ai-runtime/vllm-serving/vllm-eplb-analysis/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -11468,7 +11468,7 @@
     },
     {
       "id": "vllm-eplb-benefit-analysis",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-benefit-analysis/",
+      "source": "skills/domains/ai-runtime/vllm-serving/vllm-eplb-benefit-analysis/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -11487,7 +11487,7 @@
     },
     {
       "id": "vllm-eplb-deploy-validate",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-deploy-validate/",
+      "source": "skills/domains/ai-runtime/vllm-serving/vllm-eplb-deploy-validate/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -11506,7 +11506,7 @@
     },
     {
       "id": "vllm-eplb-optimization",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-optimization/",
+      "source": "skills/domains/ai-runtime/vllm-serving/vllm-eplb-optimization/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -11525,7 +11525,7 @@
     },
     {
       "id": "vllm-eplb-parameter-analysis",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-parameter-analysis/",
+      "source": "skills/domains/ai-runtime/vllm-serving/vllm-eplb-parameter-analysis/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -11544,7 +11544,7 @@
     },
     {
       "id": "vllm-fastokens-segment-cache-migration",
-      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-fastokens-segment-cache-migration/",
+      "source": "skills/domains/ai-runtime/vllm-serving/vllm-fastokens-segment-cache-migration/",
       "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
@@ -11563,7 +11563,7 @@
     },
     {
       "id": "vsag-rabitq-optimization",
-      "source": "Plugins/domains/vectordb-ann/vsag-rabitq-optimization/",
+      "source": "skills/domains/vectordb-ann/vsag-rabitq-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -11582,7 +11582,7 @@
     },
     {
       "id": "zipnn-bench-protocol",
-      "source": "Plugins/domains/compression-codec/zipnn-bench-protocol/",
+      "source": "skills/domains/compression-codec/zipnn-bench-protocol/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -11601,7 +11601,7 @@
     },
     {
       "id": "zipnn-compression-optimization",
-      "source": "Plugins/domains/compression-codec/zipnn-compression-optimization/",
+      "source": "skills/domains/compression-codec/zipnn-compression-optimization/",
       "package": "code-optimizer",
       "platforms": [
         "claude",

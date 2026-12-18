@@ -2,7 +2,7 @@
 """CI governance utilities for subdomain and shared-tool plugins.
 
 Provides three read-only / deterministic helpers built on domain.yaml,
-Plugins/tools/tools.yaml and catalog/*.json:
+skills/tools/tools.yaml and catalog/*.json:
 
   1. Token-budget report:
        python3 tools/plugin_governance.py --budget [--strict-budget]
@@ -15,7 +15,7 @@ Plugins/tools/tools.yaml and catalog/*.json:
   3. Path-based impact analysis (affected plugins, required owners and skill
      `cases/` directories for incremental CI execution):
        python3 tools/plugin_governance.py --affected --base origin/master
-       python3 tools/plugin_governance.py --affected --files Plugins/domains/database-storage/rocksdb/DOMAIN.md
+       python3 tools/plugin_governance.py --affected --files skills/domains/database-storage/rocksdb/DOMAIN.md
 """
 
 import argparse
@@ -79,7 +79,7 @@ def render_codeowners(repo=REPO):
         _tools_dir, data = reg
         default_owners = _norm_owners(data.get("owners"))
         if default_owners:
-            rules.append(("/Plugins/tools/", default_owners))
+            rules.append(("/skills/tools/", default_owners))
         by_pkg = {}
         for s in skills:
             by_pkg.setdefault(s.get("package"), []).append(s)
@@ -87,7 +87,7 @@ def render_codeowners(repo=REPO):
             p_owners = _norm_owners((meta or {}).get("owners"))
             if not p_owners:
                 continue
-            rules.append((f"/Plugins/packages/{plugin}/", p_owners))
+            rules.append((f"/skills/packages/{plugin}/", p_owners))
             for s in sorted(by_pkg.get(plugin, []), key=lambda item: item["source"]):
                 rules.append(("/" + s["source"], p_owners))
 
@@ -159,12 +159,12 @@ def analyze_affected(changed_files, repo=REPO):
         _tools_dir, data = reg
         default_owners = _norm_owners(data.get("owners"))
         if default_owners:
-            owner_prefixes.append(("Plugins/tools/", default_owners))
+            owner_prefixes.append(("skills/tools/", default_owners))
         for plugin, meta in (data.get("plugins") or {}).items():
             p_owners = _norm_owners((meta or {}).get("owners"))
             if p_owners:
                 tool_plugin_owners[plugin] = p_owners
-                owner_prefixes.append((f"Plugins/packages/{plugin}/", p_owners))
+                owner_prefixes.append((f"skills/packages/{plugin}/", p_owners))
     owner_prefixes.sort(key=lambda item: len(item[0]), reverse=True)
 
     # Sort package sources by specificity so a subdomain plugin wins over its parent domain bundle
@@ -181,7 +181,7 @@ def analyze_affected(changed_files, repo=REPO):
     global_infra = False
 
     for rel in norm_files:
-        if rel.startswith(("tools/", "install.sh", "install.ps1", "adapters/", "Plugins/platform/")):
+        if rel.startswith(("tools/", "install.sh", "install.ps1", "adapters/", "skills/platform/")):
             global_infra = True
         matched_skill = False
         for s in skills:

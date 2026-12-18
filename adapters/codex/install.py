@@ -171,7 +171,7 @@ def discover_skills(repository, plugins=None):
     """Select the Codex skills through catalog/*.json (tools/catalog_select.py).
 
     catalog/*.json are the only source of the install set: the skills live in two
-    layouts (package skills/ trees and Plugins/domains, workflows, tools) and only
+    layouts (package skills/ trees and skills/domains, workflows, tools) and only
     the catalog describes both, so a missing, unreadable or stale catalog raises
     ValueError instead of falling back to a directory walk. Returns
     {frontmatter name: (skill_dir, package_dir, plugin_dir)}. plugins limits the
@@ -199,12 +199,12 @@ def discover_skills(repository, plugins=None):
         # a valid empty install set: that would uninstall every existing skill.
         raise ValueError("Codex catalog selects no skill; run tools/build_catalog.py "
                          "and tools/validate_catalog.py")
-    # The catalog names what to copy. Keep the no-link rule on Plugins/ itself, on
+    # The catalog names what to copy. Keep the no-link rule on skills/ itself, on
     # the shared scripts prepare_skill copies, on every ancestor of a selected
-    # skill (including Plugins/domains/<domain>/, workflows/, tools/) and on the
-    # package metadata that filters it, so a link swapped in below Plugins/ cannot
+    # skill (including skills/domains/<domain>/, workflows/, tools/) and on the
+    # package metadata that filters it, so a link swapped in below skills/ cannot
     # redirect the copy.
-    plugins_root = repository / "Plugins"
+    plugins_root = repository / "skills"
     check_ancestors(plugins_root, plugins_root / "shared" / "core")
     result = {}
     for _, source, package_dir, _, plugin_dir in rows:
@@ -256,7 +256,7 @@ def prepare_skill(repository, destination, source, package, plugin):
             body = body.replace(old, new)
         document.write_text(text[:body_start] + COMPATIBILITY + body, encoding="utf-8")
     text = (destination / "SKILL.md").read_text(encoding="utf-8")
-    for shared in (repository / "Plugins/shared/core").glob("*.sh"):
+    for shared in (repository / "skills/shared/core").glob("*.sh"):
         target = destination / "scripts" / shared.name
         if shared.name in text and not target.exists():
             check_directory(shared.parent)
@@ -278,7 +278,7 @@ def install(repository, root, level, plugins=None):
     destination = root.resolve()
     resource_roots = {plugin / name for _, _, plugin in catalog.values() for name in ("skills", "codex")}
     # Shared scripts and undeclared plugins are also source resources.
-    resource_roots.add(repository / "Plugins")
+    resource_roots.add(repository / "skills")
     for resource in resource_roots:
         source_root = resource.resolve()
         if destination == source_root or source_root in destination.parents or destination in source_root.parents:

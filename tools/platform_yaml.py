@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A small YAML subset parser for Plugins/platform/*.yaml.
+"""A small YAML subset parser for skills/platform/*.yaml.
 
 Standard library only (the test suite does not depend on PyYAML). Supports the
 forms the platform adapter files use:

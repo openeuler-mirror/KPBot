@@ -13,7 +13,7 @@
 
 ## 资源与路径
 
-以 `skill` 返回的资源根（resource base）解析 `scripts/`、`prompts/`、`references/`、`agents/` 等资源，不能猜测工作目录、领域包名或用户配置目录。原生 bundle 的技能资源根与指令路径可能不同，以资源根为准。跨技能优先按 frontmatter 名称加载，并使用该技能的资源根；同级目录路径只可在已确认安装布局时使用。不要把 `Plugins/code-optimizer`、`.claude/skills`、`.opencode/skills` 写死为运行时路径。
+以 `skill` 返回的资源根（resource base）解析 `scripts/`、`prompts/`、`references/`、`agents/` 等资源，不能猜测工作目录、领域包名或用户配置目录。原生 bundle 的技能资源根与指令路径可能不同，以资源根为准。跨技能优先按 frontmatter 名称加载，并使用该技能的资源根；同级目录路径只可在已确认安装布局时使用。不要把 `skills/code-optimizer`、`.claude/skills`、`.opencode/skills` 写死为运行时路径。
 
 启动 banner 只在资源中存在相应脚本时运行，缺失不阻塞业务流程。共享模板中出现旧平台 banner、权限预检或工具调用代码时同样遵循本协议，不启动另一个 agent CLI。
 

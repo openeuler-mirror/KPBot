@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = (
     ROOT
-    / "Plugins/domains/profiling-observability/kptools-ascend-profiling-step-split/scripts/split_steps.py"
+    / "skills/domains/profiling-observability/kptools-ascend-profiling-step-split/scripts/split_steps.py"
 )
 SPEC = importlib.util.spec_from_file_location("step_split", SCRIPT)
 mod = importlib.util.module_from_spec(SPEC)

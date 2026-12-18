@@ -1,8 +1,8 @@
-"""Plugins/domains/ai-runtime/ ships as eight subdomain plugins + bundle kpbot-ai-runtime.
+"""skills/domains/ai-runtime/ ships as eight subdomain plugins + bundle kpbot-ai-runtime.
 
 Pins the ai-runtime subdomain split (docs/repo-structure.md section 1.2):
 
-- every child of Plugins/domains/ai-runtime/ is domain.yaml, DOMAIN.md or one of
+- every child of skills/domains/ai-runtime/ is domain.yaml, DOMAIN.md or one of
   the eight registered subdomain directories;
 - none of the eight kpbot-ai-* subdomain plugins depends on the app-tuner or
   code-optimizer monoliths;
@@ -29,7 +29,7 @@ import catalog_select  # noqa: E402
 import platform_yaml  # noqa: E402
 import validate_catalog  # noqa: E402
 
-AI_DIR = REPO / "Plugins" / "domains" / "ai-runtime"
+AI_DIR = REPO / "skills" / "domains" / "ai-runtime"
 EXPECTED_SUBDOMAINS = {
     "vllm-serving": ("kpbot-ai-vllm-serving", 39),     # 19 public + 20 internal children (+ ascend-vllm-src in app-tuner)
     "vllm-tpsplit": ("kpbot-ai-vllm-tpsplit", 7),

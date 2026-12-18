@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-db-mariadb",
+  "version": "1.0.0",
+  "description": "MariaDB — MariaDB 10.11（兼容 10.3）的架构、构建部署、热点分析、性能优化与验证（KPBot database-storage 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/database-storage/mariadb",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "mariadb",
+    "innodb",
+    "oltp",
+    "tpcc",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

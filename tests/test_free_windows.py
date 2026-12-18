@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-windows"
+SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-free-windows"
 SCRIPT = SKILL / "scripts/free_windows.py"
 
 SPEC = importlib.util.spec_from_file_location("free_windows_mod", SCRIPT)

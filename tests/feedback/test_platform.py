@@ -94,7 +94,7 @@ class PlatformTests(unittest.TestCase):
                 report = json.loads((case / 'results/result.json').read_text(encoding='utf-8'))
                 self.assertTrue(report['success'])
                 # The main source is wherever the catalog says: prepare-project,
-                # verify-optimization and kpbot-code-optimizer live under Plugins/workflows/.
+                # verify-optimization and kpbot-code-optimizer live under skills/workflows/.
                 # OpenCode overlays were converged into install-time rendering (tools/render_skills.py).
                 catalog = json.loads((REPO / 'catalog' / 'skills.json').read_text(encoding='utf-8'))['skills']
                 main_source = {s['id']: REPO / s['source'] / 'SKILL.md' for s in catalog}

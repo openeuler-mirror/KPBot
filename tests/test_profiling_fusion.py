@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-compare-fusion"
+SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-compare-fusion"
 SCRIPT = SKILL / "scripts/fusion_diff.py"
 
 SPEC = importlib.util.spec_from_file_location("fusion_mod", SCRIPT)

@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-timeline-align"
+SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-timeline-align"
 SCRIPT = SKILL / "scripts/timeline_align.py"
 
 SPEC = importlib.util.spec_from_file_location("timeline_align_mod", SCRIPT)

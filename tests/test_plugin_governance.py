@@ -27,7 +27,7 @@ class TokenBudgetRuleTests(unittest.TestCase):
     def test_oversized_plugin_emits_isolated_r15_warnings_and_honours_size_exception(self):
         tmp = Path(tempfile.mkdtemp())
         try:
-            dom_dir = tmp / "Plugins" / "domains" / "database-storage"
+            dom_dir = tmp / "skills" / "domains" / "database-storage"
             skill_dir = dom_dir / "mysql" / "huge-skill"
             skill_dir.mkdir(parents=True)
             (dom_dir / "domain.yaml").write_text(
@@ -38,7 +38,7 @@ class TokenBudgetRuleTests(unittest.TestCase):
             (skill_dir / "SKILL.md").write_text(f"---\nname: huge-skill\ndescription: {huge_desc}\n---\n", encoding="utf-8")
             fake_skills = [{
                 "id": "huge-skill",
-                "source": "Plugins/domains/database-storage/mysql/huge-skill/",
+                "source": "skills/domains/database-storage/mysql/huge-skill/",
                 "package": "kpbot-db-mysql",
                 "domain": "database-storage",
                 "subdomain": "mysql",
@@ -82,20 +82,20 @@ class PluginGovernanceToolTests(unittest.TestCase):
             (tmp / "catalog" / "skills.json").write_text(
                 json.dumps({"skills": [{
                     "id": "huge-tool",
-                    "source": "Plugins/tools/huge-tool/",
+                    "source": "skills/tools/huge-tool/",
                     "package": "kpbot-tools-huge",
                     "visibility": "public",
                 }]}),
                 encoding="utf-8",
             )
             (tmp / "catalog" / "packages.json").write_text(json.dumps({"packages": {}}), encoding="utf-8")
-            tdir = tmp / "Plugins" / "tools" / "huge-tool"
+            tdir = tmp / "skills" / "tools" / "huge-tool"
             tdir.mkdir(parents=True)
             (tdir / "SKILL.md").write_text(
                 f"---\nname: huge-tool\ndescription: {'y' * (validate_catalog.PLUGIN_BUDGET_CHARS + 100)}\n---\n",
                 encoding="utf-8",
             )
-            (tmp / "Plugins" / "tools" / "tools.yaml").write_text(
+            (tmp / "skills" / "tools" / "tools.yaml").write_text(
                 "location: tools\nplugins:\n  kpbot-tools-huge:\n    title: Huge\n",
                 encoding="utf-8",
             )
@@ -107,26 +107,26 @@ class PluginGovernanceToolTests(unittest.TestCase):
 
     def test_affected_analysis_maps_skill_subdomain_and_leading_dot_files(self):
         report = plugin_governance.analyze_affected(
-            ["Plugins/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/SKILL.md"],
+            ["skills/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/SKILL.md"],
             REPO,
         )
         self.assertFalse(report["global_infrastructure_changed"])
         self.assertEqual(report["affected_plugins"], ["kpbot-db-rocksdb"])
         self.assertEqual(report["affected_skills"], ["rocksdb-perf-diagnostics"])
         self.assertIn(
-            "Plugins/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/cases",
+            "skills/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/cases",
             report["case_directories"],
         )
 
         # Subdomain-level DOMAIN.md and ./-prefixed .claude-plugin/plugin.json expand all cases/ in that subdomain
         for sub_path in (
-            "Plugins/domains/database-storage/rocksdb/DOMAIN.md",
-            "./Plugins/domains/database-storage/rocksdb/.claude-plugin/plugin.json",
+            "skills/domains/database-storage/rocksdb/DOMAIN.md",
+            "./skills/domains/database-storage/rocksdb/.claude-plugin/plugin.json",
         ):
             sub_report = plugin_governance.analyze_affected([sub_path], REPO)
             self.assertEqual(sub_report["affected_plugins"], ["kpbot-db-rocksdb"], sub_path)
             self.assertIn(
-                "Plugins/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/cases",
+                "skills/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/cases",
                 sub_report["case_directories"],
                 sub_path,
             )
@@ -146,27 +146,27 @@ class PluginGovernanceToolTests(unittest.TestCase):
         try:
             (tmp / "catalog").mkdir()
             (tmp / "catalog" / "skills.json").write_text(
-                json.dumps({"skills": [{"id": "t1", "source": "Plugins/tools/t1/", "package": "kpbot-tools-demo"}]}),
+                json.dumps({"skills": [{"id": "t1", "source": "skills/tools/t1/", "package": "kpbot-tools-demo"}]}),
                 encoding="utf-8",
             )
             (tmp / "catalog" / "packages.json").write_text(json.dumps({"packages": {}}), encoding="utf-8")
-            dom = tmp / "Plugins" / "domains" / "database-storage"
+            dom = tmp / "skills" / "domains" / "database-storage"
             dom.mkdir(parents=True)
             (dom / "domain.yaml").write_text(
                 "domain: database-storage\nowners: [alice]\nsubdomains:\n  mysql:\n    plugin: kpbot-db-mysql\n    owners: [bob]\n",
                 encoding="utf-8",
             )
-            tools = tmp / "Plugins" / "tools"
+            tools = tmp / "skills" / "tools"
             tools.mkdir(parents=True)
             (tools / "tools.yaml").write_text(
                 "location: tools\nplugins:\n  kpbot-tools-demo:\n    owners: [carol]\n",
                 encoding="utf-8",
             )
             rendered = plugin_governance.render_codeowners(tmp)
-            self.assertIn("/Plugins/domains/database-storage/ @alice", rendered)
-            self.assertIn("/Plugins/domains/database-storage/mysql/ @bob", rendered)
-            self.assertIn("/Plugins/packages/kpbot-tools-demo/ @carol", rendered)
-            self.assertIn("/Plugins/tools/t1/ @carol", rendered)
+            self.assertIn("/skills/domains/database-storage/ @alice", rendered)
+            self.assertIn("/skills/domains/database-storage/mysql/ @bob", rendered)
+            self.assertIn("/skills/packages/kpbot-tools-demo/ @carol", rendered)
+            self.assertIn("/skills/tools/t1/ @carol", rendered)
 
             out_file = tmp / ".gitcode" / "CODEOWNERS"
             with redirect_stdout(io.StringIO()):

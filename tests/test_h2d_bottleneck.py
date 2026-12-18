@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "Plugins/domains/profiling-observability/kptools-ascend-profiling-h2d-bottleneck"
+SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-h2d-bottleneck"
 SCRIPT = SKILL / "scripts/h2d_bottleneck.py"
 
 SPEC = importlib.util.spec_from_file_location("h2d_mod", SCRIPT)

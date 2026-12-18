@@ -73,11 +73,11 @@ function Install-Config($Source, $Target, $Level, $ProjectRoot) {
 
     $content = [IO.File]::ReadAllText($Source)
     if ($Level -eq 'global' -or $ProjectRoot -ne $PSScriptRoot) {
-        $prefix = $PSScriptRoot.Replace('\', '/') + '/Plugins/'
-        $content = [regex]::Replace($content, '\]\(Plugins/([^)\r\n]+)\)', {
+        $prefix = $PSScriptRoot.Replace('\', '/') + '/skills/'
+        $content = [regex]::Replace($content, '\]\(skills/([^)\r\n]+)\)', {
             param($link)
             '](<' + $prefix + $link.Groups[1].Value + '>)'
-        }).Replace('`Plugins/', '`' + $prefix)
+        }).Replace('`skills/', '`' + $prefix)
     }
     if ([IO.File]::Exists($Target)) {
         $existing = [IO.File]::ReadAllText($Target)
@@ -223,7 +223,7 @@ try {
         $configTarget = Join-Path $configRoot $configName
     }
 
-    $pluginsRoot = Join-Path $PSScriptRoot 'Plugins'
+    $pluginsRoot = Join-Path $PSScriptRoot 'skills'
     $skills = [ordered]@{}
 
     # --- Catalog selection (docs/repo-structure.md section 1.1) ---
@@ -231,7 +231,7 @@ try {
     # skill is not in the package's <tool>.exclude, and the skill's platforms
     # include the tool. catalog/skills.json + catalog/packages.json are the only
     # source of the install set: the skills live in two layouts (package skills/
-    # trees and Plugins/domains, workflows, tools) and only the catalog describes
+    # trees and skills/domains, workflows, tools) and only the catalog describes
     # both, so a missing or unreadable catalog stops the install before anything
     # is touched.
     $catalogSkills = Join-Path $PSScriptRoot 'catalog/skills.json'

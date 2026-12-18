@@ -54,7 +54,7 @@ class ClaudeMarketplaceTests(unittest.TestCase):
         self.assertIn("app-tuner", seen_names)
 
     def test_plugin_json_does_not_reference_missing_skills_dirs(self):
-        for pjson in (REPO / "Plugins").rglob(".claude-plugin/plugin.json"):
+        for pjson in (REPO / "skills").rglob(".claude-plugin/plugin.json"):
             data = json.loads(pjson.read_text(encoding="utf-8"))
             plugin_root = pjson.parent.parent
             for rel in data.get("skills") or []:

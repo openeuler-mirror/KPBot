@@ -42,7 +42,7 @@ async function shellFixture(t) {
   const result = await fixture(t);
   // install.sh renders the opencode install with tools/render_skills.py; a fixture that runs it needs the renderer.
   for (const relative of ['adapters/dsh/catalog.mjs', 'adapters/dsh/install.mjs', 'install.sh', 'bin/kpbot', 'bin/_uninstall.sh',
-    'tools/render_skills.py', 'tools/platform_yaml.py', 'tools/catalog_select.py', 'Plugins/platform/opencode.yaml']) {
+    'tools/render_skills.py', 'tools/platform_yaml.py', 'tools/catalog_select.py', 'skills/platform/opencode.yaml']) {
     await fs.mkdir(path.dirname(path.join(result.root, relative)), { recursive: true });
     await fs.copyFile(path.join(repository, relative), path.join(result.root, relative));
   }
@@ -51,7 +51,7 @@ async function shellFixture(t) {
   return result;
 }
 async function plugin(root, relative = 'arbitrary/deep/package', metadata = { platforms: ['dsh'] }) {
-  const directory = path.join(root, 'Plugins', relative);
+  const directory = path.join(root, 'skills', relative);
   await json(path.join(directory, '.claude-plugin/plugin.json'), metadata);
   await buildCatalog(root);
   return directory;
@@ -100,7 +100,7 @@ async function buildCatalog(root) {
       if (await exists(path.join(target, 'skills'))) await walk(path.join(target, 'skills'), name, packages[name].platforms);
     }
   }
-  if (await exists(path.join(root, 'Plugins'))) await visit(path.join(root, 'Plugins'));
+  if (await exists(path.join(root, 'skills'))) await visit(path.join(root, 'skills'));
   skills.sort((a, b) => a.id.localeCompare(b.id));
   await writeCatalog(root, skills, Object.fromEntries(Object.entries(packages).sort(([a], [b]) => a.localeCompare(b))));
 }
@@ -126,13 +126,13 @@ test('catalog selects skills and honours package platform and exclude rules', as
   await skill(pkg, 'skip-me', 'skip-me');
   await skill(pkg, 'not-for-dsh', 'not-for-dsh');
   await writeCatalog(root, [
-    { id: 'keep', source: 'Plugins/domain/package/skills/keep/', package: 'p', platforms: ['dsh'] },
-    { id: 'skip-me', source: 'Plugins/domain/package/skills/skip-me/', package: 'p', platforms: ['dsh'] },
-    { id: 'not-for-dsh', source: 'Plugins/domain/package/skills/not-for-dsh/', package: 'p', platforms: ['claude'] },
-    { id: 'other-pkg', source: 'Plugins/domain/package/skills/keep/', package: 'q', platforms: ['dsh'] },
+    { id: 'keep', source: 'skills/domain/package/skills/keep/', package: 'p', platforms: ['dsh'] },
+    { id: 'skip-me', source: 'skills/domain/package/skills/skip-me/', package: 'p', platforms: ['dsh'] },
+    { id: 'not-for-dsh', source: 'skills/domain/package/skills/not-for-dsh/', package: 'p', platforms: ['claude'] },
+    { id: 'other-pkg', source: 'skills/domain/package/skills/keep/', package: 'q', platforms: ['dsh'] },
   ], {
-    p: { source: 'Plugins/domain/package/', platforms: ['dsh'], skills: { exclude: { dsh: ['skip-me'] } } },
-    q: { source: 'Plugins/elsewhere/', platforms: ['claude'], skills: { exclude: {} } },
+    p: { source: 'skills/domain/package/', platforms: ['dsh'], skills: { exclude: { dsh: ['skip-me'] } } },
+    q: { source: 'skills/elsewhere/', platforms: ['claude'], skills: { exclude: {} } },
   });
 
   const entries = await discoverSkills(root);
@@ -149,8 +149,8 @@ test('catalog path still applies a dsh overlay to the selected skill', async t =
   const base = await skill(pkg, 'kunpeng_microarch', 'kunpeng-microarch');
   await put(path.join(pkg, 'dsh/kunpeng_microarch/SKILL.md'), markdown('kunpeng-microarch', '', 'Overlay body.'));
   await writeCatalog(root,
-    [{ id: 'kunpeng-microarch', source: 'Plugins/domain/package/skills/kunpeng_microarch/', package: 'p', platforms: ['dsh'] }],
-    { p: { source: 'Plugins/domain/package/', platforms: ['dsh'], skills: { exclude: {} } } });
+    [{ id: 'kunpeng-microarch', source: 'skills/domain/package/skills/kunpeng_microarch/', package: 'p', platforms: ['dsh'] }],
+    { p: { source: 'skills/domain/package/', platforms: ['dsh'], skills: { exclude: {} } } });
 
   const [entry] = await discoverSkills(root);
   assert.equal(entry.path, path.join(pkg, 'dsh/kunpeng_microarch/SKILL.md'));
@@ -204,11 +204,11 @@ test('catalog path rejects a duplicate skill name', async t => {
   await skill(a, 'one', 'same-name');
   await skill(b, 'two', 'same-name');
   await writeCatalog(root, [
-    { id: 'one', source: 'Plugins/a/skills/one/', package: 'a', platforms: ['dsh'] },
-    { id: 'two', source: 'Plugins/b/skills/two/', package: 'b', platforms: ['dsh'] },
+    { id: 'one', source: 'skills/a/skills/one/', package: 'a', platforms: ['dsh'] },
+    { id: 'two', source: 'skills/b/skills/two/', package: 'b', platforms: ['dsh'] },
   ], {
-    a: { source: 'Plugins/a/', platforms: ['dsh'], skills: { exclude: {} } },
-    b: { source: 'Plugins/b/', platforms: ['dsh'], skills: { exclude: {} } },
+    a: { source: 'skills/a/', platforms: ['dsh'], skills: { exclude: {} } },
+    b: { source: 'skills/b/', platforms: ['dsh'], skills: { exclude: {} } },
   });
   await assert.rejects(discoverSkills(root), /Duplicate skill name: same-name/);
 });
@@ -225,7 +225,7 @@ test('finds opted-in packages at any depth and survives moves and splits', async
   assert.equal(entries[0].resourceDir, path.join(first, 'skills/kunpeng_microarch'));
 
   // A moved directory and a package split must not need adapter changes.
-  const moved = path.join(root, 'Plugins/another/a/b/c/moved');
+  const moved = path.join(root, 'skills/another/a/b/c/moved');
   await fs.mkdir(path.dirname(moved), { recursive: true });
   await fs.rename(first, moved);
   const split = await plugin(root, 'new/domain/split');
@@ -611,7 +611,7 @@ for (const reason of ['missing-plugins', 'unsupported-platform', 'all-excluded']
       const before = previouslyInstalled ? await snapshot(config) : null;
       if (reason === 'missing-plugins') {
         // The sources are gone but catalog/*.json still list them: stale, not an empty set.
-        await fs.rm(path.join(root, 'Plugins'), { recursive: true });
+        await fs.rm(path.join(root, 'skills'), { recursive: true });
         await assert.rejects(discoverSkills(root), /Catalog is stale/);
         await assert.rejects(installSkills(options), /Catalog is stale/);
       } else {
@@ -635,7 +635,7 @@ for (const location of ['skill', 'skills-parent', 'overlay', 'shared/core', 'uns
     const overlay = path.join(directory, 'dsh/example');
     await put(path.join(overlay, 'SKILL.md'), markdown());
     const installPath = location === 'skill' ? source : location === 'skills-parent' ? path.dirname(source)
-      : location === 'overlay' ? overlay : path.join(root, 'Plugins', location);
+      : location === 'overlay' ? overlay : path.join(root, 'skills', location);
     if (location !== 'overlay') await put(path.join(installPath, 'preserve.txt'), 'Source resource');
     const options = { repositoryRoot: root, installPath };
     const before = await snapshot(root);
@@ -652,8 +652,8 @@ for (const location of ['skill', 'skills-parent', 'overlay', 'shared/core', 'uns
 test('global DSH home inside common scripts is rejected before any copy', async context => {
   const { root } = await fixture(context);
   await skill(await plugin(root));
-  const installPath = path.join(root, 'Plugins/shared/core/new-dsh-home');
-  await put(path.join(root, 'Plugins/shared/core/preserve.sh'), 'Shared source');
+  const installPath = path.join(root, 'skills/shared/core/new-dsh-home');
+  await put(path.join(root, 'skills/shared/core/preserve.sh'), 'Shared source');
   const before = await snapshot(root);
   const injected = context.mock.method(fs, 'cp', async () => { throw new Error('Unexpected recursive copy'); });
   try {
@@ -711,7 +711,7 @@ test('unsafe names, links and metadata abort before any write', async t => {
   const excluded = await fixture(t);
   await skill(await plugin(excluded.root, 'a', { platforms: ['dsh'] }));
   const packages = path.join(excluded.root, 'catalog/packages.json');
-  await json(packages, { schema_version: 1, packages: { a: { source: 'Plugins/a/', platforms: ['dsh'], skills: { exclude: { dsh: '../user' } } } } });
+  await json(packages, { schema_version: 1, packages: { a: { source: 'skills/a/', platforms: ['dsh'], skills: { exclude: { dsh: '../user' } } } } });
   await assert.rejects(installSkills(excluded.options), /Invalid catalog/);
   assert.equal(await exists(excluded.config), false);
 
@@ -814,8 +814,8 @@ test('adapter-level DSH overlays replace only SKILL.md and are protected from ov
   const overlayDir = path.join(root, 'adapters/dsh/overlays/entry-skill');
   await put(path.join(overlayDir, 'SKILL.md'), markdown('entry-skill', '', 'Adapter overlay body.'));
   await writeCatalog(root,
-    [{ id: 'entry-skill', source: 'Plugins/packages/demo/skills/entry-skill/', package: 'demo', platforms: ['dsh'] }],
-    { demo: { source: 'Plugins/packages/demo/', platforms: ['dsh'], skills: { exclude: {} } } });
+    [{ id: 'entry-skill', source: 'skills/packages/demo/skills/entry-skill/', package: 'demo', platforms: ['dsh'] }],
+    { demo: { source: 'skills/packages/demo/', platforms: ['dsh'], skills: { exclude: {} } } });
 
   const [entry] = await discoverSkills(root);
   assert.equal(entry.path, path.join(overlayDir, 'SKILL.md'));
@@ -835,21 +835,21 @@ test('adapter-level DSH overlays replace only SKILL.md and are protected from ov
 
 test('DSH --plugins resolves transitive dependencies and bundles and rejects unknown/empty plugins', async t => {
   const { root, options, config } = await shellFixture(t);
-  await put(path.join(root, 'Plugins/tools/leaf/SKILL.md'), markdown('leaf'));
-  await put(path.join(root, 'Plugins/tools/mid/SKILL.md'), markdown('mid'));
-  await put(path.join(root, 'Plugins/tools/other/SKILL.md'), markdown('other'));
+  await put(path.join(root, 'skills/tools/leaf/SKILL.md'), markdown('leaf'));
+  await put(path.join(root, 'skills/tools/mid/SKILL.md'), markdown('mid'));
+  await put(path.join(root, 'skills/tools/other/SKILL.md'), markdown('other'));
   await writeCatalog(
     root,
     [
-      { id: 'leaf', source: 'Plugins/tools/leaf/', package: 'pkg-leaf', platforms: ['dsh'] },
-      { id: 'mid', source: 'Plugins/tools/mid/', package: 'pkg-mid', platforms: ['dsh'], requires: ['leaf'] },
-      { id: 'other', source: 'Plugins/tools/other/', package: 'pkg-other', platforms: ['dsh'] },
+      { id: 'leaf', source: 'skills/tools/leaf/', package: 'pkg-leaf', platforms: ['dsh'] },
+      { id: 'mid', source: 'skills/tools/mid/', package: 'pkg-mid', platforms: ['dsh'], requires: ['leaf'] },
+      { id: 'other', source: 'skills/tools/other/', package: 'pkg-other', platforms: ['dsh'] },
     ],
     {
-      'pkg-leaf': { source: 'Plugins/packages/pkg-leaf/', platforms: ['dsh'], skills: { exclude: {} } },
-      'pkg-mid': { source: 'Plugins/packages/pkg-mid/', platforms: ['dsh'], skills: { exclude: {} }, dependencies: ['pkg-leaf'] },
-      'pkg-other': { source: 'Plugins/packages/pkg-other/', platforms: ['dsh'], skills: { exclude: {} } },
-      'pkg-bundle': { kind: 'bundle', source: 'Plugins/tools/', platforms: ['dsh'], skills: { exclude: {} }, dependencies: ['pkg-mid', 'pkg-other'] },
+      'pkg-leaf': { source: 'skills/packages/pkg-leaf/', platforms: ['dsh'], skills: { exclude: {} } },
+      'pkg-mid': { source: 'skills/packages/pkg-mid/', platforms: ['dsh'], skills: { exclude: {} }, dependencies: ['pkg-leaf'] },
+      'pkg-other': { source: 'skills/packages/pkg-other/', platforms: ['dsh'], skills: { exclude: {} } },
+      'pkg-bundle': { kind: 'bundle', source: 'skills/tools/', platforms: ['dsh'], skills: { exclude: {} }, dependencies: ['pkg-mid', 'pkg-other'] },
     },
   );
 
