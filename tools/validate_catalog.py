@@ -346,9 +346,10 @@ def check_plugin_token_budgets(rep, skills, repo=REPO):
             key = (s.get("domain"), s.get("subdomain"))
             subdomain_counts[key] = subdomain_counts.get(key, 0) + 1
 
-    for domain_dir, data in domain_registries():
+    repo = Path(repo)
+    for domain_dir, data in domain_registries(repo):
         domain = domain_dir.name
-        reg_rel = (domain_dir / "domain.yaml").relative_to(REPO).as_posix()
+        reg_rel = (domain_dir / "domain.yaml").relative_to(repo).as_posix()
         for sub, meta in (data.get("subdomains") or {}).items():
             meta = meta or {}
             if meta.get("size_exception"):
@@ -362,10 +363,10 @@ def check_plugin_token_budgets(rep, skills, repo=REPO):
             if count <= 1:
                 rep.warn("R15", f"{plugin}: subdomain {domain}/{sub} holds {count} skill(s) without size_exception in {reg_rel}")
 
-    reg = tools_registry()
+    reg = tools_registry(repo)
     if reg is not None:
         tools_dir, data = reg
-        reg_rel = (tools_dir / "tools.yaml").relative_to(REPO).as_posix()
+        reg_rel = (tools_dir / "tools.yaml").relative_to(repo).as_posix()
         for plugin, meta in (data.get("plugins") or {}).items():
             meta = meta or {}
             if meta.get("size_exception"):

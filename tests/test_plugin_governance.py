@@ -1,9 +1,11 @@
 """Tests for R15 token-budget warnings and tools/plugin_governance.py."""
 
+import io
 import json
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -22,11 +24,16 @@ class TokenBudgetRuleTests(unittest.TestCase):
         self.assertEqual(rep.errors, [])
         self.assertEqual(rep.warnings, [])
 
-    def test_oversized_plugin_emits_advisory_r15_warning_never_error(self):
+    def test_oversized_plugin_emits_isolated_r15_warnings_and_honours_size_exception(self):
         tmp = Path(tempfile.mkdtemp())
         try:
-            skill_dir = tmp / "Plugins" / "domains" / "database-storage" / "mysql" / "huge-skill"
+            dom_dir = tmp / "Plugins" / "domains" / "database-storage"
+            skill_dir = dom_dir / "mysql" / "huge-skill"
             skill_dir.mkdir(parents=True)
+            (dom_dir / "domain.yaml").write_text(
+                "domain: database-storage\nsubdomains:\n  mysql:\n    plugin: kpbot-db-mysql\n",
+                encoding="utf-8",
+            )
             huge_desc = "x" * (validate_catalog.PLUGIN_BUDGET_CHARS + 500)
             (skill_dir / "SKILL.md").write_text(f"---\nname: huge-skill\ndescription: {huge_desc}\n---\n", encoding="utf-8")
             fake_skills = [{
@@ -40,23 +47,65 @@ class TokenBudgetRuleTests(unittest.TestCase):
             rep = validate_catalog.Report()
             validate_catalog.check_plugin_token_budgets(rep, fake_skills, tmp)
             self.assertEqual(rep.errors, [])
+            # Must stay isolated to tmp registries (exactly 2 warnings: over-budget + 1-skill subdomain)
+            self.assertEqual(len(rep.warnings), 2, rep.warnings)
             self.assertTrue(any(w.startswith("[R15] kpbot-db-mysql") and "4k-token budget" in w for w in rep.warnings),
                             rep.warnings)
-            # Single-skill subdomain without size_exception also triggers R15 advisory warning
             self.assertTrue(any("holds 1 skill(s)" in w for w in rep.warnings), rep.warnings)
+
+            # Documenting size_exception suppresses R15 warnings
+            (dom_dir / "domain.yaml").write_text(
+                "domain: database-storage\nsubdomains:\n  mysql:\n    plugin: kpbot-db-mysql\n    size_exception: justified\n",
+                encoding="utf-8",
+            )
+            rep_exc = validate_catalog.Report()
+            validate_catalog.check_plugin_token_budgets(rep_exc, fake_skills, tmp)
+            self.assertEqual(rep_exc.warnings, [])
         finally:
             shutil.rmtree(tmp)
 
 
 class PluginGovernanceToolTests(unittest.TestCase):
-    def test_budget_report_covers_all_split_and_tool_plugins(self):
+    def test_budget_report_and_strict_budget_cli(self):
         rows = plugin_governance.budget_rows(REPO)
         by_name = {r[0]: r for r in rows}
         self.assertIn("kpbot-db-mysql", by_name)
         self.assertIn("kpbot-tools-ebpf", by_name)
         self.assertTrue(all(not r[5] for r in rows), rows)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(plugin_governance.main(["--budget", "--strict-budget"], repo=REPO), 0)
 
-    def test_affected_analysis_maps_subdomain_and_tool_files_to_plugins_and_cases(self):
+        # Over-budget fixture returns exit code 1 under --strict-budget and 0 without it
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "catalog").mkdir()
+            (tmp / "catalog" / "skills.json").write_text(
+                json.dumps({"skills": [{
+                    "id": "huge-tool",
+                    "source": "Plugins/tools/huge-tool/",
+                    "package": "kpbot-tools-huge",
+                    "visibility": "public",
+                }]}),
+                encoding="utf-8",
+            )
+            (tmp / "catalog" / "packages.json").write_text(json.dumps({"packages": {}}), encoding="utf-8")
+            tdir = tmp / "Plugins" / "tools" / "huge-tool"
+            tdir.mkdir(parents=True)
+            (tdir / "SKILL.md").write_text(
+                f"---\nname: huge-tool\ndescription: {'y' * (validate_catalog.PLUGIN_BUDGET_CHARS + 100)}\n---\n",
+                encoding="utf-8",
+            )
+            (tmp / "Plugins" / "tools" / "tools.yaml").write_text(
+                "location: tools\nplugins:\n  kpbot-tools-huge:\n    title: Huge\n",
+                encoding="utf-8",
+            )
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(plugin_governance.main(["--budget"], repo=tmp), 0)
+                self.assertEqual(plugin_governance.main(["--budget", "--strict-budget"], repo=tmp), 1)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_affected_analysis_maps_skill_subdomain_and_leading_dot_files(self):
         report = plugin_governance.analyze_affected(
             ["Plugins/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/SKILL.md"],
             REPO,
@@ -68,6 +117,24 @@ class PluginGovernanceToolTests(unittest.TestCase):
             "Plugins/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/cases",
             report["case_directories"],
         )
+
+        # Subdomain-level DOMAIN.md and ./-prefixed .claude-plugin/plugin.json expand all cases/ in that subdomain
+        for sub_path in (
+            "Plugins/domains/database-storage/rocksdb/DOMAIN.md",
+            "./Plugins/domains/database-storage/rocksdb/.claude-plugin/plugin.json",
+        ):
+            sub_report = plugin_governance.analyze_affected([sub_path], REPO)
+            self.assertEqual(sub_report["affected_plugins"], ["kpbot-db-rocksdb"], sub_path)
+            self.assertIn(
+                "Plugins/domains/database-storage/rocksdb/rocksdb-perf-diagnostics/cases",
+                sub_report["case_directories"],
+                sub_path,
+            )
+
+        # Leading-dot hidden paths like .gitcode/CODEOWNERS are not corrupted by ./ stripping
+        dot_report = plugin_governance.analyze_affected(["./.gitcode/CODEOWNERS"], REPO)
+        self.assertFalse(dot_report["global_infrastructure_changed"])
+        self.assertEqual(dot_report["affected_plugins"], [])
 
     def test_global_infra_change_flags_global_infrastructure(self):
         report = plugin_governance.analyze_affected(["tools/catalog_select.py"], REPO)
@@ -102,7 +169,9 @@ class PluginGovernanceToolTests(unittest.TestCase):
             self.assertIn("/Plugins/tools/t1/ @carol", rendered)
 
             out_file = tmp / ".gitcode" / "CODEOWNERS"
-            self.assertEqual(plugin_governance.main(["--codeowners", "--output", str(out_file)]), 0)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(plugin_governance.main(["--codeowners", "--output", str(out_file)], repo=tmp), 0)
+            self.assertEqual(out_file.read_text(encoding="utf-8"), rendered)
         finally:
             shutil.rmtree(tmp)
 
