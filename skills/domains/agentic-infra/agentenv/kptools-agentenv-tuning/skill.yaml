@@ -1,0 +1,16 @@
+id: kptools-agentenv-tuning
+type: workflow
+visibility: public
+domain: agentic-infra
+subdomain: agentenv
+layer: tune
+suggests:
+  - cpu-affinity-optimization
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-agentic-agentenv
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

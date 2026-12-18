@@ -126,8 +126,8 @@
     },
     {
       "id": "agent-benchmark",
-      "source": "skills/domains/agentic-infra/agent-benchmark/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/agent-benchmark/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -137,6 +137,7 @@
       ],
       "type": "workflow",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -411,8 +412,8 @@
     },
     {
       "id": "agentenv-chrome-trace",
-      "source": "skills/domains/agentic-infra/agentenv-chrome-trace/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/agentenv-chrome-trace/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -422,6 +423,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -430,8 +432,8 @@
     },
     {
       "id": "agentenv-cluster-tlbi",
-      "source": "skills/domains/agentic-infra/agentenv-cluster-tlbi/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/agentenv-cluster-tlbi/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -441,16 +443,20 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
       "requires": [],
+      "suggests": [
+        "cpu-affinity-optimization"
+      ],
       "frontmatter_name": "agentenv-cluster-tlbi"
     },
     {
       "id": "agentenv-dtlbi-pr30652",
-      "source": "skills/domains/agentic-infra/agentenv-dtlbi-pr30652/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/agentenv-dtlbi-pr30652/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -460,6 +466,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -467,8 +474,8 @@
     },
     {
       "id": "agentenv-kernel-hz",
-      "source": "skills/domains/agentic-infra/agentenv-kernel-hz/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/agentenv-kernel-hz/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -478,6 +485,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -486,8 +494,8 @@
     },
     {
       "id": "agentenv-pvspinlock",
-      "source": "skills/domains/agentic-infra/agentenv-pvspinlock/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/agentenv-pvspinlock/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -497,6 +505,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -505,8 +514,8 @@
     },
     {
       "id": "agentenv-snapshot-create-optimize",
-      "source": "skills/domains/agentic-infra/agentenv-snapshot-create-optimize/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/agentenv-snapshot-create-optimize/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -516,6 +525,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -524,8 +534,8 @@
     },
     {
       "id": "agentenv-snapshot-fs",
-      "source": "skills/domains/agentic-infra/agentenv-snapshot-fs/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/agentenv-snapshot-fs/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -535,6 +545,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -1051,8 +1062,8 @@
     },
     {
       "id": "benchmark-codeclash-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-codeclash-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-codeclash-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1062,6 +1073,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1087,8 +1099,8 @@
     },
     {
       "id": "benchmark-gaia-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-gaia-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-gaia-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1098,6 +1110,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1105,8 +1118,8 @@
     },
     {
       "id": "benchmark-genartist-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-genartist-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-genartist-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1116,6 +1129,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1161,8 +1175,8 @@
     },
     {
       "id": "benchmark-paperqa-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-paperqa-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-paperqa-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1172,6 +1186,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1198,8 +1213,8 @@
     },
     {
       "id": "benchmark-pinchbench-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-pinchbench-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-pinchbench-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1209,6 +1224,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1254,8 +1270,8 @@
     },
     {
       "id": "benchmark-swebench-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-swebench-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-swebench-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1265,6 +1281,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1272,8 +1289,8 @@
     },
     {
       "id": "benchmark-terminalbench-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-terminalbench-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-terminalbench-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1283,6 +1300,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1290,8 +1308,8 @@
     },
     {
       "id": "benchmark-toolbench-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-toolbench-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-toolbench-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1301,6 +1319,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1308,8 +1327,8 @@
     },
     {
       "id": "benchmark-univa-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-univa-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-univa-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1319,6 +1338,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1345,8 +1365,8 @@
     },
     {
       "id": "benchmark-vitabench-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-vitabench-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-vitabench-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1356,6 +1376,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -1381,8 +1402,8 @@
     },
     {
       "id": "benchmark-webarena-protocol",
-      "source": "skills/domains/agentic-infra/benchmark-webarena-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agbench/benchmark-webarena-protocol/",
+      "package": "kpbot-agentic-agbench",
       "platforms": [
         "claude",
         "opencode",
@@ -1392,6 +1413,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agbench",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -2129,8 +2151,8 @@
     },
     {
       "id": "cubesandbox-agent-preconnect",
-      "source": "skills/domains/agentic-infra/cubesandbox-agent-preconnect/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-agent-preconnect/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2141,6 +2163,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2148,8 +2171,8 @@
     },
     {
       "id": "cubesandbox-async-spec-write",
-      "source": "skills/domains/agentic-infra/cubesandbox-async-spec-write/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-async-spec-write/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2160,6 +2183,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2167,8 +2191,8 @@
     },
     {
       "id": "cubesandbox-bench-preflight",
-      "source": "skills/domains/agentic-infra/cubesandbox-bench-preflight/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-bench-preflight/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2178,6 +2202,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2187,8 +2212,8 @@
     },
     {
       "id": "cubesandbox-bench-prepare",
-      "source": "skills/domains/agentic-infra/cubesandbox-bench-prepare/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-bench-prepare/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2198,6 +2223,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2207,8 +2233,8 @@
     },
     {
       "id": "cubesandbox-bench-protocol",
-      "source": "skills/domains/agentic-infra/cubesandbox-bench-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-bench-protocol/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2218,6 +2244,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -2225,8 +2252,8 @@
     },
     {
       "id": "cubesandbox-clone-bench",
-      "source": "skills/domains/agentic-infra/cubesandbox-clone-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-clone-bench/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2236,6 +2263,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2245,8 +2273,8 @@
     },
     {
       "id": "cubesandbox-create-optimize",
-      "source": "skills/domains/agentic-infra/cubesandbox-create-optimize/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-create-optimize/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2257,6 +2285,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2264,8 +2293,8 @@
     },
     {
       "id": "cubesandbox-density-bench",
-      "source": "skills/domains/agentic-infra/cubesandbox-density-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-density-bench/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2275,6 +2304,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2284,8 +2314,8 @@
     },
     {
       "id": "cubesandbox-deployment",
-      "source": "skills/domains/agentic-infra/cubesandbox-deployment/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-deployment/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2295,6 +2325,7 @@
       ],
       "type": "workflow",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -2302,8 +2333,8 @@
     },
     {
       "id": "cubesandbox-deployment-preflight",
-      "source": "skills/domains/agentic-infra/cubesandbox-deployment-preflight/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-deployment-preflight/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2313,6 +2344,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2322,8 +2354,8 @@
     },
     {
       "id": "cubesandbox-deployment-verify",
-      "source": "skills/domains/agentic-infra/cubesandbox-deployment-verify/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-deployment-verify/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2333,6 +2365,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2342,8 +2375,8 @@
     },
     {
       "id": "cubesandbox-dirty-page-bench",
-      "source": "skills/domains/agentic-infra/cubesandbox-dirty-page-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-dirty-page-bench/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2353,6 +2386,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2362,8 +2396,8 @@
     },
     {
       "id": "cubesandbox-guest-rpc-overlap",
-      "source": "skills/domains/agentic-infra/cubesandbox-guest-rpc-overlap/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-guest-rpc-overlap/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2374,6 +2408,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2381,8 +2416,8 @@
     },
     {
       "id": "cubesandbox-lifecycle-bench",
-      "source": "skills/domains/agentic-infra/cubesandbox-lifecycle-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-lifecycle-bench/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2392,6 +2427,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2401,8 +2437,8 @@
     },
     {
       "id": "cubesandbox-master-create-path",
-      "source": "skills/domains/agentic-infra/cubesandbox-master-create-path/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-master-create-path/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2413,6 +2449,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2420,8 +2457,8 @@
     },
     {
       "id": "cubesandbox-monitor-connection-reuse",
-      "source": "skills/domains/agentic-infra/cubesandbox-monitor-connection-reuse/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-monitor-connection-reuse/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2432,6 +2469,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2439,8 +2477,8 @@
     },
     {
       "id": "cubesandbox-origin-fsync-group-commit",
-      "source": "skills/domains/agentic-infra/cubesandbox-origin-fsync-group-commit/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-origin-fsync-group-commit/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2451,6 +2489,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2458,8 +2497,8 @@
     },
     {
       "id": "cubesandbox-pause-resume-bench",
-      "source": "skills/domains/agentic-infra/cubesandbox-pause-resume-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-pause-resume-bench/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2469,6 +2508,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2478,8 +2518,8 @@
     },
     {
       "id": "cubesandbox-replica-metadata-ttl",
-      "source": "skills/domains/agentic-infra/cubesandbox-replica-metadata-ttl/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-replica-metadata-ttl/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2490,6 +2530,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2497,8 +2538,8 @@
     },
     {
       "id": "cubesandbox-replica-query-singleflight",
-      "source": "skills/domains/agentic-infra/cubesandbox-replica-query-singleflight/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-replica-query-singleflight/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2509,6 +2550,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2516,8 +2558,8 @@
     },
     {
       "id": "cubesandbox-restore-runtime-reuse",
-      "source": "skills/domains/agentic-infra/cubesandbox-restore-runtime-reuse/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-restore-runtime-reuse/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2528,6 +2570,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2535,8 +2578,8 @@
     },
     {
       "id": "cubesandbox-restore-source-negative-cache",
-      "source": "skills/domains/agentic-infra/cubesandbox-restore-source-negative-cache/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-restore-source-negative-cache/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2547,6 +2590,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2554,8 +2598,8 @@
     },
     {
       "id": "cubesandbox-rollback-bench",
-      "source": "skills/domains/agentic-infra/cubesandbox-rollback-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-rollback-bench/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2565,6 +2609,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2574,8 +2619,8 @@
     },
     {
       "id": "cubesandbox-rootfs-origin-lookup",
-      "source": "skills/domains/agentic-infra/cubesandbox-rootfs-origin-lookup/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-rootfs-origin-lookup/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2586,6 +2631,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2593,8 +2639,8 @@
     },
     {
       "id": "cubesandbox-rootfs-refill-budget",
-      "source": "skills/domains/agentic-infra/cubesandbox-rootfs-refill-budget/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-rootfs-refill-budget/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2605,6 +2651,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2612,8 +2659,8 @@
     },
     {
       "id": "cubesandbox-rootfs-shadow-pool",
-      "source": "skills/domains/agentic-infra/cubesandbox-rootfs-shadow-pool/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-rootfs-shadow-pool/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2624,6 +2671,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2631,8 +2679,8 @@
     },
     {
       "id": "cubesandbox-single-node-install",
-      "source": "skills/domains/agentic-infra/cubesandbox-single-node-install/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-single-node-install/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2642,6 +2690,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2651,8 +2700,8 @@
     },
     {
       "id": "cubesandbox-snapshot-bench",
-      "source": "skills/domains/agentic-infra/cubesandbox-snapshot-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-snapshot-bench/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2662,6 +2711,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2671,8 +2721,8 @@
     },
     {
       "id": "cubesandbox-snapshot-binding-read",
-      "source": "skills/domains/agentic-infra/cubesandbox-snapshot-binding-read/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-snapshot-binding-read/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2683,6 +2733,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2690,8 +2741,8 @@
     },
     {
       "id": "cubesandbox-snapshot-create-bench",
-      "source": "skills/domains/agentic-infra/cubesandbox-snapshot-create-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-snapshot-create-bench/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2701,6 +2752,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -2710,8 +2762,8 @@
     },
     {
       "id": "cubesandbox-spec-final-encoding",
-      "source": "skills/domains/agentic-infra/cubesandbox-spec-final-encoding/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-spec-final-encoding/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2722,6 +2774,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2729,8 +2782,8 @@
     },
     {
       "id": "cubesandbox-template-cache-encoding",
-      "source": "skills/domains/agentic-infra/cubesandbox-template-cache-encoding/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-template-cache-encoding/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2741,6 +2794,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -2748,8 +2802,8 @@
     },
     {
       "id": "cubesandbox-template-create-bench",
-      "source": "skills/domains/agentic-infra/cubesandbox-template-create-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/cubesandbox-template-create-bench/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -2759,6 +2813,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [
@@ -4856,7 +4911,7 @@
     },
     {
       "id": "kpbot-eat-task-prepare",
-      "source": "skills/domains/agentic-infra/kpbot-eat-task-prepare/",
+      "source": "skills/domains/benchmark-methodology/kpbot-eat-task-prepare/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -4867,7 +4922,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "agentic-infra",
+      "domain": "benchmark-methodology",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -5055,8 +5110,8 @@
     },
     {
       "id": "kptools-agentenv-tuning",
-      "source": "skills/domains/agentic-infra/kptools-agentenv-tuning/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/kptools-agentenv-tuning/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -5066,9 +5121,13 @@
       ],
       "type": "workflow",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "cpu-affinity-optimization"
+      ],
       "frontmatter_name": "kptools-agentenv-tuning"
     },
     {
@@ -6360,8 +6419,8 @@
     },
     {
       "id": "kptools-kernel-switch",
-      "source": "skills/domains/agentic-infra/kptools-kernel-switch/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/kptools-kernel-switch/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -6371,6 +6430,7 @@
       ],
       "type": "workflow",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-agentenv-tuning",
@@ -10462,8 +10522,8 @@
     },
     {
       "id": "sandbox-bench-flame",
-      "source": "skills/domains/agentic-infra/sandbox-bench-flame/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/sandbox-bench-flame/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -10473,6 +10533,7 @@
       ],
       "type": "method",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10480,8 +10541,8 @@
     },
     {
       "id": "sandbox-bench-topdown",
-      "source": "skills/domains/agentic-infra/sandbox-bench-topdown/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/agentenv/sandbox-bench-topdown/",
+      "package": "kpbot-agentic-agentenv",
       "platforms": [
         "claude",
         "opencode",
@@ -10491,6 +10552,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "agentenv",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10498,8 +10560,8 @@
     },
     {
       "id": "sandbox-dirty-page-timeline-profile",
-      "source": "skills/domains/agentic-infra/sandbox-dirty-page-timeline-profile/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/sandbox-dirty-page-timeline-profile/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -10509,6 +10571,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10516,8 +10579,8 @@
     },
     {
       "id": "sandbox-profile-evidence-collect",
-      "source": "skills/domains/agentic-infra/sandbox-profile-evidence-collect/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/sandbox-profile-evidence-collect/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -10527,6 +10590,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10534,8 +10598,8 @@
     },
     {
       "id": "sandbox-profile-report",
-      "source": "skills/domains/agentic-infra/sandbox-profile-report/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/sandbox-profile-report/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -10545,6 +10609,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10552,8 +10617,8 @@
     },
     {
       "id": "sandbox-rollback-timeline-profile",
-      "source": "skills/domains/agentic-infra/sandbox-rollback-timeline-profile/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/sandbox-rollback-timeline-profile/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -10563,6 +10628,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10570,8 +10636,8 @@
     },
     {
       "id": "sandbox-stage-latency-analyze",
-      "source": "skills/domains/agentic-infra/sandbox-stage-latency-analyze/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/sandbox-stage-latency-analyze/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -10581,6 +10647,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10588,8 +10655,8 @@
     },
     {
       "id": "sandbox-timeline-profile",
-      "source": "skills/domains/agentic-infra/sandbox-timeline-profile/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/sandbox-timeline-profile/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -10599,6 +10666,7 @@
       ],
       "type": "workflow",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10606,8 +10674,8 @@
     },
     {
       "id": "sandbox-timeline-svg-render",
-      "source": "skills/domains/agentic-infra/sandbox-timeline-svg-render/",
-      "package": "app-tuner",
+      "source": "skills/domains/agentic-infra/cubesandbox/sandbox-timeline-svg-render/",
+      "package": "kpbot-agentic-cubesandbox",
       "platforms": [
         "claude",
         "opencode",
@@ -10617,6 +10685,7 @@
       ],
       "type": "tool",
       "domain": "agentic-infra",
+      "subdomain": "cubesandbox",
       "layer": "tune",
       "visibility": "public",
       "requires": [],

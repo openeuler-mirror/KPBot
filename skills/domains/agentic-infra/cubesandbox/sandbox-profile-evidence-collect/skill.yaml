@@ -1,0 +1,12 @@
+id: sandbox-profile-evidence-collect
+type: tool
+visibility: public
+domain: agentic-infra
+subdomain: cubesandbox
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-agentic-cubesandbox
+resources:
+  - SKILL.md
+  - scripts
+  - cases

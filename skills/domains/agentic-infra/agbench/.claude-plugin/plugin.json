@@ -1,0 +1,26 @@
+{
+  "name": "kpbot-agentic-agbench",
+  "version": "1.0.0",
+  "description": "Agent 负载会话轨迹回放压测协议（agbench） — CodeClash、GAIA、GenArtist、PaperQA、PinchBench、SWE-bench、TerminalBench、ToolBench、UniVA、VitaBench 与 WebArena 共 11 套 Agent 会话轨迹在 AgentENV / E2B / Docker 三后端上的 continuous 与 pause-resume 回放及内存超分压测协议（KPBot agentic-infra 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/agentic-infra/agbench",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "agbench",
+    "agent",
+    "benchmark",
+    "swebench",
+    "webarena",
+    "sandbox",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

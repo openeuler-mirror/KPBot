@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-agentic-cubesandbox",
+  "version": "1.0.0",
+  "description": "CubeSandbox 微虚拟机沙箱部署、压测、时序剖析与源码优化 — CubeSandbox（类 Firecracker microVM 沙箱）单机在线部署预检/安装/验收、29 档生命周期基准总入口与 10 个单项压测、创建/回滚/脏页快照阶段时序剖析与 Gantt/Excel 报表，以及 CubeMaster / Cubelet / VMM 创建与快照恢复关键路径源码优化（KPBot agentic-infra 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/agentic-infra/cubesandbox",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "cubesandbox",
+    "microvm",
+    "sandbox",
+    "snapshot",
+    "rootfs",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

@@ -1,0 +1,14 @@
+id: agent-benchmark
+type: workflow
+domain: agentic-infra
+subdomain: agentenv
+layer: tune
+visibility: internal
+parent: kptools-agentenv-tuning
+package: kpbot-agentic-agentenv
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

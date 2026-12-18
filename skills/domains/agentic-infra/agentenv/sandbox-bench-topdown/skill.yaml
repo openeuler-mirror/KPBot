@@ -1,0 +1,13 @@
+id: sandbox-bench-topdown
+type: tool
+visibility: public
+domain: agentic-infra
+subdomain: agentenv
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-agentic-agentenv
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals
