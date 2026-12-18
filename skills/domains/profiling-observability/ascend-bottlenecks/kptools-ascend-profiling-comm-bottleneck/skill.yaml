@@ -1,0 +1,14 @@
+id: kptools-ascend-profiling-comm-bottleneck
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: ascend-bottlenecks
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-ascend-bottleneck
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals
+  - assets

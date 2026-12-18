@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-prof-host-observability",
+  "version": "1.0.0",
+  "description": "宿主机线程热点、指令构成与集群遥测采集 — vLLM 宿主机关键线程 perf 用户态热点与内核态高占比归因、DynamoRIO 单 step 指令类型构成采集、KVC 引擎/存储日志与 RoCE 网卡驱动计数器远程采集，以及全核 htop 与 NUMA lmbench 带宽子技能（KPBot profiling-observability 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/profiling-observability/host-observability",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "host",
+    "perf",
+    "vllm",
+    "roce",
+    "numa",
+    "observability",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

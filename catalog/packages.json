@@ -594,6 +594,115 @@
         "exclude": {}
       }
     },
+    "kpbot-prof-ascend-bottleneck": {
+      "source": "skills/domains/profiling-observability/ascend-bottlenecks/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-prof-ascend-bottleneck"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-prof-ascend-compare": {
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-prof-ascend-compare"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-prof-ascend-core"
+      ]
+    },
+    "kpbot-prof-ascend-core": {
+      "source": "skills/domains/profiling-observability/ascend-trace-core/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-prof-ascend-core"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-prof-ascend-free": {
+      "source": "skills/domains/profiling-observability/ascend-free-window/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-prof-ascend-free"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-prof-ascend-core"
+      ]
+    },
+    "kpbot-prof-host-observability": {
+      "source": "skills/domains/profiling-observability/host-observability/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-prof-host-observability"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-profiling-observability": {
+      "kind": "bundle",
+      "source": "skills/domains/profiling-observability/",
+      "description": "Profiling 采集与分析域全部子领域插件：昇腾 NPU 采集与基础 trace 解析、前后对比与专项 diff、设备空闲（Free）窗口归因、五类专项瓶颈定位，以及宿主机线程热点/指令混合与集群遥测采集",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-prof-ascend-bottleneck",
+        "kpbot-prof-ascend-compare",
+        "kpbot-prof-ascend-core",
+        "kpbot-prof-ascend-free",
+        "kpbot-prof-host-observability"
+      ]
+    },
     "kpbot-skill-quality-review": {
       "source": "skills/public/kpbot-skill-quality-review/",
       "platforms": [

@@ -373,7 +373,7 @@
     },
     {
       "id": "agent-memory-topdown-analysis",
-      "source": "skills/domains/profiling-observability/agent-memory-topdown-analysis/",
+      "source": "skills/domains/agent-memory/agent-memory-topdown-analysis/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -384,7 +384,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "profiling-observability",
+      "domain": "agent-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -998,7 +998,7 @@
     {
       "id": "ascend-vllm-src",
       "source": "skills/domains/ai-runtime/vllm-serving/ascend-vllm-src/",
-      "package": "app-tuner",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5135,8 +5135,8 @@
     },
     {
       "id": "kptools-ascend-profiling",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling/",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5146,6 +5146,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5153,8 +5154,8 @@
     },
     {
       "id": "kptools-ascend-profiling-aicpu-bottleneck",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-aicpu-bottleneck/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-aicpu-bottleneck/",
+      "package": "kpbot-prof-ascend-bottleneck",
       "platforms": [
         "claude",
         "opencode",
@@ -5164,6 +5165,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-bottlenecks",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5171,8 +5173,8 @@
     },
     {
       "id": "kptools-ascend-profiling-analysis",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-analysis/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-analysis/",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5182,6 +5184,7 @@
       ],
       "type": "workflow",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5189,8 +5192,8 @@
     },
     {
       "id": "kptools-ascend-profiling-analysis-nostack",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-analysis-nostack/",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5200,6 +5203,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5207,8 +5211,8 @@
     },
     {
       "id": "kptools-ascend-profiling-blank-free",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-blank-free/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-blank-free/",
+      "package": "kpbot-prof-ascend-bottleneck",
       "platforms": [
         "claude",
         "opencode",
@@ -5218,6 +5222,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-bottlenecks",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5225,8 +5230,8 @@
     },
     {
       "id": "kptools-ascend-profiling-comm-bottleneck",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-comm-bottleneck/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-comm-bottleneck/",
+      "package": "kpbot-prof-ascend-bottleneck",
       "platforms": [
         "claude",
         "opencode",
@@ -5236,6 +5241,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-bottlenecks",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5243,8 +5249,8 @@
     },
     {
       "id": "kptools-ascend-profiling-compare",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5254,15 +5260,19 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "kptools-ascend-profiling-analysis",
+        "kptools-ascend-profiling-analysis-nostack"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-compare"
     },
     {
       "id": "kptools-ascend-profiling-compare-bubble",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-bubble/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-bubble/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5272,15 +5282,20 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-host-dispatch",
+        "kptools-ascend-profiling-stream"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-compare-bubble"
     },
     {
       "id": "kptools-ascend-profiling-compare-dequeue",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-dequeue/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-dequeue/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5290,15 +5305,19 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-stream"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-compare-dequeue"
     },
     {
       "id": "kptools-ascend-profiling-compare-enqueue",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-enqueue/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-enqueue/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5308,15 +5327,19 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-host-dispatch"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-compare-enqueue"
     },
     {
       "id": "kptools-ascend-profiling-compare-free",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-free/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-free/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5326,6 +5349,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5333,8 +5357,8 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-fusion",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-fusion/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-fusion/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5344,6 +5368,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5351,8 +5376,8 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-h2d-d2h",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-h2d-d2h/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-h2d-d2h/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5362,6 +5387,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5369,8 +5395,8 @@
     },
     {
       "id": "kptools-ascend-profiling-compare-hub",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-hub/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-hub/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5380,15 +5406,24 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "kptools-ascend-profiling-stream"
+      ],
+      "suggests": [
+        "kpbot-app-tuner",
+        "kptools-ascend-profiling",
+        "kptools-ascend-profiling-analysis",
+        "kptools-ascend-profiling-analysis-nostack"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-compare-hub"
     },
     {
       "id": "kptools-ascend-profiling-compare-opstats",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-opstats/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-opstats/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5398,15 +5433,19 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-stream"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-compare-opstats"
     },
     {
       "id": "kptools-ascend-profiling-compare-stack",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-stack/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-stack/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5416,15 +5455,18 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "kptools-ascend-profiling-analysis"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-compare-stack"
     },
     {
       "id": "kptools-ascend-profiling-compare-steps",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-compare-steps/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-steps/",
+      "package": "kpbot-prof-ascend-compare",
       "platforms": [
         "claude",
         "opencode",
@@ -5434,15 +5476,19 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-compare",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-step-split"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-compare-steps"
     },
     {
       "id": "kptools-ascend-profiling-dispatch-bottleneck",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-dispatch-bottleneck/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-dispatch-bottleneck/",
+      "package": "kpbot-prof-ascend-bottleneck",
       "platforms": [
         "claude",
         "opencode",
@@ -5452,15 +5498,19 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-bottlenecks",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-host-dispatch"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-dispatch-bottleneck"
     },
     {
       "id": "kptools-ascend-profiling-free-breakdown",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-breakdown/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-breakdown/",
+      "package": "kpbot-prof-ascend-free",
       "platforms": [
         "claude",
         "opencode",
@@ -5470,15 +5520,24 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-free-window",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "kptools-ascend-profiling-analysis-nostack"
+      ],
+      "suggests": [
+        "kptools-ascend-profiling-analysis",
+        "kptools-ascend-profiling-compare-bubble",
+        "kptools-ascend-profiling-compare-free",
+        "kptools-ascend-profiling-host-dispatch"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-free-breakdown"
     },
     {
       "id": "kptools-ascend-profiling-free-classify",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-classify/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-classify/",
+      "package": "kpbot-prof-ascend-free",
       "platforms": [
         "claude",
         "opencode",
@@ -5488,6 +5547,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-free-window",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5495,8 +5555,8 @@
     },
     {
       "id": "kptools-ascend-profiling-free-function-behavior",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-function-behavior/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-function-behavior/",
+      "package": "kpbot-prof-ascend-free",
       "platforms": [
         "claude",
         "opencode",
@@ -5506,15 +5566,20 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-free-window",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-analysis",
+        "kptools-vllm-src-analysis"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-free-function-behavior"
     },
     {
       "id": "kptools-ascend-profiling-free-host-stack",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-host-stack/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-host-stack/",
+      "package": "kpbot-prof-ascend-free",
       "platforms": [
         "claude",
         "opencode",
@@ -5524,6 +5589,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-free-window",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5531,8 +5597,8 @@
     },
     {
       "id": "kptools-ascend-profiling-free-next-op",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-next-op/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-next-op/",
+      "package": "kpbot-prof-ascend-free",
       "platforms": [
         "claude",
         "opencode",
@@ -5542,6 +5608,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-free-window",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5549,8 +5616,8 @@
     },
     {
       "id": "kptools-ascend-profiling-free-prev-op",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-prev-op/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-prev-op/",
+      "package": "kpbot-prof-ascend-free",
       "platforms": [
         "claude",
         "opencode",
@@ -5560,6 +5627,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-free-window",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5567,8 +5635,8 @@
     },
     {
       "id": "kptools-ascend-profiling-free-window-stats",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-window-stats/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-window-stats/",
+      "package": "kpbot-prof-ascend-free",
       "platforms": [
         "claude",
         "opencode",
@@ -5578,6 +5646,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-free-window",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5585,8 +5654,8 @@
     },
     {
       "id": "kptools-ascend-profiling-free-windows",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-windows/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-windows/",
+      "package": "kpbot-prof-ascend-free",
       "platforms": [
         "claude",
         "opencode",
@@ -5596,6 +5665,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-free-window",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5603,8 +5673,8 @@
     },
     {
       "id": "kptools-ascend-profiling-h2d-bottleneck",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-h2d-bottleneck/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-h2d-bottleneck/",
+      "package": "kpbot-prof-ascend-bottleneck",
       "platforms": [
         "claude",
         "opencode",
@@ -5614,6 +5684,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-bottlenecks",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5621,8 +5692,8 @@
     },
     {
       "id": "kptools-ascend-profiling-host-dispatch",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-host-dispatch/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-host-dispatch/",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5632,15 +5703,21 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-compare",
+        "kptools-ascend-profiling-compare-enqueue",
+        "kptools-ascend-profiling-free-breakdown"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-host-dispatch"
     },
     {
       "id": "kptools-ascend-profiling-prefill-decode",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-prefill-decode/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-prefill-decode/",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5650,15 +5727,19 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-compare-hub"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-prefill-decode"
     },
     {
       "id": "kptools-ascend-profiling-step-split",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-step-split/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-step-split/",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5668,15 +5749,19 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-compare-hub"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-step-split"
     },
     {
       "id": "kptools-ascend-profiling-stream",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-stream/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-stream/",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5686,15 +5771,22 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-compare",
+        "kptools-ascend-profiling-compare-bubble",
+        "kptools-ascend-profiling-compare-h2d-d2h",
+        "kptools-ascend-profiling-compare-hub"
+      ],
       "frontmatter_name": "kptools-ascend-profiling-stream"
     },
     {
       "id": "kptools-ascend-profiling-timeline-align",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-timeline-align/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-timeline-align/",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5704,6 +5796,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5711,8 +5804,8 @@
     },
     {
       "id": "kptools-ascend-smi",
-      "source": "skills/domains/profiling-observability/kptools-ascend-smi/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-smi/",
+      "package": "kpbot-prof-ascend-core",
       "platforms": [
         "claude",
         "opencode",
@@ -5722,6 +5815,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6190,7 +6284,7 @@
     },
     {
       "id": "kptools-htop-all-cpu-meters",
-      "source": "skills/domains/profiling-observability/kptools-htop-all-cpu-meters/",
+      "source": "skills/domains/profiling-observability/host-observability/kptools-htop-all-cpu-meters/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6201,6 +6295,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "host-observability",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -6360,8 +6455,8 @@
     },
     {
       "id": "kptools-kvc-engine-log-collect",
-      "source": "skills/domains/profiling-observability/kptools-kvc-engine-log-collect/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/host-observability/kptools-kvc-engine-log-collect/",
+      "package": "kpbot-prof-host-observability",
       "platforms": [
         "claude",
         "opencode",
@@ -6371,6 +6466,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "host-observability",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6435,8 +6531,8 @@
     },
     {
       "id": "kptools-kvc-roce-counter-poll",
-      "source": "skills/domains/profiling-observability/kptools-kvc-roce-counter-poll/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/host-observability/kptools-kvc-roce-counter-poll/",
+      "package": "kpbot-prof-host-observability",
       "platforms": [
         "claude",
         "opencode",
@@ -6446,6 +6542,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "host-observability",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6591,7 +6688,7 @@
     },
     {
       "id": "kptools-numa-lmbench-bandwidth",
-      "source": "skills/domains/profiling-observability/kptools-numa-lmbench-bandwidth/",
+      "source": "skills/domains/profiling-observability/host-observability/kptools-numa-lmbench-bandwidth/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -6602,6 +6699,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "host-observability",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -7195,8 +7293,8 @@
     },
     {
       "id": "kptools-vllm-kernel-analysis",
-      "source": "skills/domains/profiling-observability/kptools-vllm-kernel-analysis/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/host-observability/kptools-vllm-kernel-analysis/",
+      "package": "kpbot-prof-host-observability",
       "platforms": [
         "claude",
         "opencode",
@@ -7206,9 +7304,15 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "host-observability",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-devkit",
+        "kptools-proc-collector",
+        "kptools-vllm-src-analysis"
+      ],
       "frontmatter_name": "kptools-vllm-kernel-analysis"
     },
     {
@@ -7296,8 +7400,8 @@
     },
     {
       "id": "kptools-vllm-step-insn-mix",
-      "source": "skills/domains/profiling-observability/kptools-vllm-step-insn-mix/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/host-observability/kptools-vllm-step-insn-mix/",
+      "package": "kpbot-prof-host-observability",
       "platforms": [
         "claude",
         "opencode",
@@ -7307,6 +7411,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "host-observability",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7314,8 +7419,8 @@
     },
     {
       "id": "kptools-vllm-thread-hotspots",
-      "source": "skills/domains/profiling-observability/kptools-vllm-thread-hotspots/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/host-observability/kptools-vllm-thread-hotspots/",
+      "package": "kpbot-prof-host-observability",
       "platforms": [
         "claude",
         "opencode",
@@ -7325,9 +7430,16 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "host-observability",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-devkit",
+        "kptools-perf-collect",
+        "kptools-proc-collector",
+        "kptools-vllm-src-analysis"
+      ],
       "frontmatter_name": "kptools-vllm-thread-hotspots"
     },
     {
@@ -11549,7 +11661,7 @@
     },
     {
       "id": "vllm-ascend-profiling",
-      "source": "skills/domains/profiling-observability/vllm-ascend-profiling/",
+      "source": "skills/domains/profiling-observability/ascend-trace-core/vllm-ascend-profiling/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -11560,6 +11672,7 @@
       ],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-trace-core",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",

@@ -1,0 +1,21 @@
+id: kptools-ascend-profiling-free-breakdown
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: ascend-free-window
+layer: tune
+requires:
+  - kptools-ascend-profiling-analysis-nostack
+suggests:
+  - kptools-ascend-profiling-analysis
+  - kptools-ascend-profiling-compare-bubble
+  - kptools-ascend-profiling-compare-free
+  - kptools-ascend-profiling-host-dispatch
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-ascend-free
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals
+  - assets

@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = (
     ROOT
-    / "skills/domains/profiling-observability/kptools-ascend-profiling-prefill-decode/scripts/prefill_decode.py"
+    / "skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-prefill-decode/scripts/prefill_decode.py"
 )
 SPEC = importlib.util.spec_from_file_location("prefill_decode", SCRIPT)
 mod = importlib.util.module_from_spec(SPEC)

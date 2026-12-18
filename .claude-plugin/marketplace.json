@@ -161,7 +161,6 @@
         "./skills/domains/agentic-infra/agentenv-snapshot-create-optimize",
         "./skills/domains/agentic-infra/agentenv-snapshot-fs",
         "./skills/domains/os-system-tuning/application-config-optimization",
-        "./skills/domains/ai-runtime/vllm-serving/ascend-vllm-src",
         "./skills/domains/agentic-infra/benchmark-codeclash-protocol",
         "./skills/domains/benchmark-methodology/benchmark-cpu-efficiency-variance",
         "./skills/domains/agentic-infra/benchmark-gaia-protocol",
@@ -215,51 +214,13 @@
         "./skills/domains/knowledge-meta/kpbot-training-inference-host-insights",
         "./skills/domains/agentic-infra/kptools-agentenv-tuning",
         "./skills/domains/os-system-tuning/kptools-ascend-hccn",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-aicpu-bottleneck",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-analysis",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-analysis-nostack",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-blank-free",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-comm-bottleneck",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-bubble",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-dequeue",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-enqueue",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-free",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-fusion",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-h2d-d2h",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-hub",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-opstats",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-stack",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-compare-steps",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-dispatch-bottleneck",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-free-breakdown",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-free-classify",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-free-function-behavior",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-free-host-stack",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-free-next-op",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-free-prev-op",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-free-window-stats",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-free-windows",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-h2d-bottleneck",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-host-dispatch",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-prefill-decode",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-step-split",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-stream",
-        "./skills/domains/profiling-observability/kptools-ascend-profiling-timeline-align",
-        "./skills/domains/profiling-observability/kptools-ascend-smi",
         "./skills/domains/os-system-tuning/kptools-dpdk-tuning",
-        "./skills/domains/profiling-observability/kptools-htop-all-cpu-meters",
+        "./skills/domains/profiling-observability/host-observability/kptools-htop-all-cpu-meters",
         "./skills/domains/agentic-infra/kptools-kernel-switch",
-        "./skills/domains/profiling-observability/kptools-kvc-engine-log-collect",
-        "./skills/domains/profiling-observability/kptools-kvc-roce-counter-poll",
         "./skills/tools/kptools-memory-dimm-inventory",
-        "./skills/domains/profiling-observability/kptools-numa-lmbench-bandwidth",
+        "./skills/domains/profiling-observability/host-observability/kptools-numa-lmbench-bandwidth",
         "./skills/domains/os-system-tuning/kptools-openeuler-agentenv",
         "./skills/domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding",
-        "./skills/domains/profiling-observability/kptools-vllm-kernel-analysis",
-        "./skills/domains/profiling-observability/kptools-vllm-step-insn-mix",
-        "./skills/domains/profiling-observability/kptools-vllm-thread-hotspots",
         "./skills/domains/benchmark-methodology/kunpeng-precision-optimization",
         "./skills/domains/os-system-tuning/network-optimization",
         "./skills/domains/microservice/nginx-baseline-setup",
@@ -284,7 +245,7 @@
         "./skills/domains/microservice/sonic-go-pool-optimization",
         "./skills/domains/compression-codec/uadk-accelerator-optimization",
         "./skills/domains/vectordb-ann/vectordbbench-deploy",
-        "./skills/domains/profiling-observability/vllm-ascend-profiling"
+        "./skills/domains/profiling-observability/ascend-trace-core/vllm-ascend-profiling"
       ],
       "agents": [
         "./skills/workflows/kpbot-app-tuner/agents/analyzer.md",
@@ -422,7 +383,7 @@
         "./skills/domains/agent-memory/agent-memory-read-scaling",
         "./skills/domains/agent-memory/agent-memory-retrieval-recipe",
         "./skills/domains/os-system-tuning/agent-memory-runtime-config",
-        "./skills/domains/profiling-observability/agent-memory-topdown-analysis",
+        "./skills/domains/agent-memory/agent-memory-topdown-analysis",
         "./skills/domains/agent-memory/agent-memory-workload-freeze",
         "./skills/tools/analyze-architecture",
         "./skills/workflows/analyze-caller-context",
@@ -1616,6 +1577,227 @@
         "./skills/domains/database-storage/rocksdb/rocksdb-tcmalloc-optimization",
         "./skills/domains/database-storage/rocksdb/rocksdb-test-baseline",
         "./skills/domains/database-storage/rocksdb/rocksdb-workflow-baseline"
+      ]
+    },
+    {
+      "name": "kpbot-prof-ascend-bottleneck",
+      "description": "昇腾 Profiling 专项瓶颈窗口定位 — 昇腾 NPU profiling 在 Free 窗口与 step 内的五类专项瓶颈深挖：空白 Free 窗口真伪判定、HCCL 通信等待/传输/失衡定位、H2D/D2H 同步拷贝与引擎争用、Host 下发阻塞以及 AICPU 算子回退与排队定位（KPBot profiling-observability 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "ascend",
+        "npu",
+        "profiling",
+        "bottleneck",
+        "hccl",
+        "aicpu",
+        "h2d",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-aicpu-bottleneck",
+        "./skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-blank-free",
+        "./skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-comm-bottleneck",
+        "./skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-dispatch-bottleneck",
+        "./skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-h2d-bottleneck"
+      ]
+    },
+    {
+      "name": "kpbot-prof-ascend-compare",
+      "description": "昇腾 Profiling 前后对比与专项 Diff — 两份或多步昇腾 NPU profiling 的统一对比编排入口（compare-hub）、步耗时与四分类总览对比，以及算子统计、enqueue/dequeue 下发排队、设备气泡、Free 子类、算子融合、H2D/D2H 拷贝、Python 调用栈与单采集内 step 组专项对比（KPBot profiling-observability 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "ascend",
+        "npu",
+        "profiling",
+        "compare",
+        "diff",
+        "callstack",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-bubble",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-dequeue",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-enqueue",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-free",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-fusion",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-h2d-d2h",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-hub",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-opstats",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-stack",
+        "./skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-steps"
+      ],
+      "dependencies": [
+        "kpbot-prof-ascend-core"
+      ]
+    },
+    {
+      "name": "kpbot-prof-ascend-core",
+      "description": "昇腾 Profiling 采集与基础 Trace 分析 — 昇腾 NPU 与服务框架级 profiling/npu-smi 采集、有栈/无栈 trace 解析、step 自动切分、stream 并发与跨流依赖、Host 下发耗时统计、vLLM prefill/decode 阶段打标与 host/device 时间轴对齐（KPBot profiling-observability 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "ascend",
+        "npu",
+        "profiling",
+        "trace",
+        "msprof",
+        "stream",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/ai-runtime/vllm-serving/ascend-vllm-src",
+        "./skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling",
+        "./skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-analysis",
+        "./skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-analysis-nostack",
+        "./skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-host-dispatch",
+        "./skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-prefill-decode",
+        "./skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-step-split",
+        "./skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-stream",
+        "./skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-profiling-timeline-align",
+        "./skills/domains/profiling-observability/ascend-trace-core/kptools-ascend-smi"
+      ]
+    },
+    {
+      "name": "kpbot-prof-ascend-free",
+      "description": "昇腾 Profiling 设备空闲（Free）窗口归因 — 单份昇腾 NPU profiling 的 Free 空闲窗口统一推导、窗口前后相邻算子定位、重叠 Host 调用栈与函数行为分析、五分类与可行动六子类拆解，以及窗口集合统计画像（分位数、周期性、Pareto）（KPBot profiling-observability 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "ascend",
+        "npu",
+        "profiling",
+        "free-window",
+        "idle",
+        "attribution",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-breakdown",
+        "./skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-classify",
+        "./skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-function-behavior",
+        "./skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-host-stack",
+        "./skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-next-op",
+        "./skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-prev-op",
+        "./skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-window-stats",
+        "./skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-windows"
+      ],
+      "dependencies": [
+        "kpbot-prof-ascend-core"
+      ]
+    },
+    {
+      "name": "kpbot-prof-host-observability",
+      "description": "宿主机线程热点、指令构成与集群遥测采集 — vLLM 宿主机关键线程 perf 用户态热点与内核态高占比归因、DynamoRIO 单 step 指令类型构成采集、KVC 引擎/存储日志与 RoCE 网卡驱动计数器远程采集，以及全核 htop 与 NUMA lmbench 带宽子技能（KPBot profiling-observability 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "host",
+        "perf",
+        "vllm",
+        "roce",
+        "numa",
+        "observability",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/profiling-observability/host-observability/kptools-kvc-engine-log-collect",
+        "./skills/domains/profiling-observability/host-observability/kptools-kvc-roce-counter-poll",
+        "./skills/domains/profiling-observability/host-observability/kptools-vllm-kernel-analysis",
+        "./skills/domains/profiling-observability/host-observability/kptools-vllm-step-insn-mix",
+        "./skills/domains/profiling-observability/host-observability/kptools-vllm-thread-hotspots"
+      ]
+    },
+    {
+      "name": "kpbot-profiling-observability",
+      "description": "Profiling 采集与分析域全部子领域插件：昇腾 NPU 采集与基础 trace 解析、前后对比与专项 diff、设备空闲（Free）窗口归因、五类专项瓶颈定位，以及宿主机线程热点/指令混合与集群遥测采集",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-prof-ascend-bottleneck",
+        "kpbot-prof-ascend-compare",
+        "kpbot-prof-ascend-core",
+        "kpbot-prof-ascend-free",
+        "kpbot-prof-host-observability"
       ]
     },
     {

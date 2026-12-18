@@ -15,7 +15,7 @@ vLLM 与 vLLM-Ascend 首 token 延迟（TTFT）打点与诊断、源码版本锚
 | [`analyze-environment`](analyze-environment/SKILL.md) | `kpbot-ai-vllm-serving` | internal（随父技能 `kptools-ascend-pd-env` 所在的 `kpbot-ai-vllm-serving` 发布） | 离线分析一份 vLLM-Ascend P 或 D 容器快照，检查采集完整性并按角色解读 资源、软件栈和启动配置 |
 | [`analyze-request-distribution`](analyze-request-distribution/SKILL.md) | `kpbot-ai-vllm-serving` | internal（随父技能 `kptools-prompt-capture` 所在的 `kpbot-ai-vllm-serving` 发布） | 对已有 prompt 采集分段做宏观分析，交付请求结构、会话规模、缓存与可用时延指标的分布 |
 | [`analyze-session-prompts`](analyze-session-prompts/SKILL.md) | `kpbot-ai-vllm-serving` | internal（随父技能 `kptools-prompt-capture` 所在的 `kpbot-ai-vllm-serving` 发布） | 从已有 prompt 采集分段分析指定或抽样会话的轮次、内容结构和前缀复用，交付逐轮报告 |
-| [`ascend-vllm-src`](ascend-vllm-src/SKILL.md) | `app-tuner` | internal（随父技能 `kptools-ascend-profiling-analysis` 所在的 `app-tuner` 发布） | vllm / vllm-ascend 源码解读子 skill（kptools-ascend-profiling-analysis 的配套） |
+| [`ascend-vllm-src`](ascend-vllm-src/SKILL.md) | `kpbot-prof-ascend-core` | internal（随父技能 `kptools-ascend-profiling-analysis` 所在的 `kpbot-prof-ascend-core` 发布） | vllm / vllm-ascend 源码解读子 skill（kptools-ascend-profiling-analysis 的配套） |
 | [`capture-prompts`](capture-prompts/SKILL.md) | `kpbot-ai-vllm-serving` | internal（随父技能 `kptools-prompt-capture` 所在的 `kpbot-ai-vllm-serving` 发布） | 在已接入采集的 proxy 上按授权和时限采集 prompt，确认 worker 开关及写盘状态，交付采集分段 |
 | [`collect-environment`](collect-environment/SKILL.md) | `kpbot-ai-vllm-serving` | internal（随父技能 `kptools-ascend-pd-env` 所在的 `kpbot-ai-vllm-serving` 发布） | 只读采集用户指定的 vLLM-Ascend 容器，按 P、D 分别保存环境快照 |
 | [`compare-d-over-time`](compare-d-over-time/SKILL.md) | `kpbot-ai-vllm-serving` | internal（随父技能 `kptools-ascend-pd-env` 所在的 `kpbot-ai-vllm-serving` 发布） | 离线对比旧 D 与新 D 的 vLLM-Ascend 容器快照，以旧 D 为基线定位环境漂移 |
@@ -70,7 +70,7 @@ vLLM 与 vLLM-Ascend 首 token 延迟（TTFT）打点与诊断、源码版本锚
 |---|---|
 | [`kptools-ascend-pd-env`](kptools-ascend-pd-env/SKILL.md) | 采集并对比 vLLM-Ascend P/D 容器环境：内核、cgroup 配额、CPU/NUMA 拓扑、CANN 与驱动版本、npu-smi 快照、进程命令行与环境变量、Python 包清单。单容器出单环境报告，多容器或搭配已有采集包则自动对比并标差异 |
 | [`kptools-shell-format-quality-checker`](../../../tools/kptools-shell-format-quality-checker/SKILL.md)（已迁入 `skills/tools/`） | 只读检查 Linux 部署 Shell 脚本的 CRLF/BOM、续行、解释器语法和 ShellCheck 告警；不执行脚本或验证 P/D 拓扑 |
-| [`kptools-ascend-profiling-analysis`](../../profiling-observability/kptools-ascend-profiling-analysis/SKILL.md)（已迁入 [profiling-observability 域](../../profiling-observability/DOMAIN.md)） | 昇腾 NPU profiling trace 的深度分析：`build_index` / `query` 工作流解析 chrome trace，拆 step、算子级耗时、AI Core / AICPU / HCCL 占比与空泡，配合 `calltree` 与 HTML 报告定位 P/D 两侧的算子与通信瓶颈 |
+| [`kptools-ascend-profiling-analysis`](../../profiling-observability/ascend-trace-core/kptools-ascend-profiling-analysis/SKILL.md)（已迁入 [profiling-observability 域](../../profiling-observability/DOMAIN.md)） | 昇腾 NPU profiling trace 的深度分析：`build_index` / `query` 工作流解析 chrome trace，拆 step、算子级耗时、AI Core / AICPU / HCCL 占比与空泡，配合 `calltree` 与 HTML 报告定位 P/D 两侧的算子与通信瓶颈 |
 
 ### 域内路由
 

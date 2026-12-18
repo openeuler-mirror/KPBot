@@ -1,0 +1,12 @@
+id: kptools-vllm-step-insn-mix
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: host-observability
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-host-observability
+resources:
+  - SKILL.md
+  - references
+  - scripts

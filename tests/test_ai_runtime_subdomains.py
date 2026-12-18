@@ -31,7 +31,7 @@ import validate_catalog  # noqa: E402
 
 AI_DIR = REPO / "skills" / "domains" / "ai-runtime"
 EXPECTED_SUBDOMAINS = {
-    "vllm-serving": ("kpbot-ai-vllm-serving", 39),     # 19 public + 20 internal children (+ ascend-vllm-src in app-tuner)
+    "vllm-serving": ("kpbot-ai-vllm-serving", 39),     # 19 public + 20 internal children (+ ascend-vllm-src in kpbot-prof-ascend-core)
     "vllm-tpsplit": ("kpbot-ai-vllm-tpsplit", 7),
     "ascend-pd-serving": ("kpbot-ai-ascend-pd", 13),
     "kv-cache-transport": ("kpbot-ai-kv-cache", 9),
@@ -82,9 +82,9 @@ class AiRuntimeSubdomainSplit(unittest.TestCase):
             self.assertEqual(self.registry["subdomains"][sub]["plugin"], plugin)
             members = [s for s in self.skills if s.get("package") == plugin]
             self.assertEqual(len(members), expected_pkg_count, plugin)
-        # External-parent internal sub-skills stay in app-tuner while living in their subdomain dir
+        # External-parent internal sub-skills follow their parent's package while living in their subdomain dir
         self.assertEqual(by_id["ascend-vllm-src"]["subdomain"], "vllm-serving")
-        self.assertEqual(by_id["ascend-vllm-src"]["package"], "app-tuner")
+        self.assertEqual(by_id["ascend-vllm-src"]["package"], "kpbot-prof-ascend-core")
         self.assertEqual(by_id["accelerator-optimization"]["subdomain"], "ascend-training")
         self.assertEqual(by_id["accelerator-optimization"]["package"], "app-tuner")
         # Reunited internal summary sub-skills ship with their vllm-serving parent

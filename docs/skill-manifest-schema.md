@@ -16,14 +16,14 @@
 id: kptools-ascend-profiling-free-windows   # = 目录名 = frontmatter name
 type: tool                                   # tool | workflow | knowledge | method
 domain: profiling-observability              # repo-structure.md §4 的 15 个领域之一，或 workflows / tools
-subdomain: null                              # 仅已拆分的领域（有 domain.yaml）填写，见 repo-structure.md §1.2
+subdomain: ascend-free-window                # 仅已拆分的领域（有 domain.yaml）填写，见 repo-structure.md §1.2
 layer: tune                                  # tune | optimize | both
 visibility: public                           # public | internal
 parent: null                                 # internal 时指回父技能
 requires: []                                 # 硬依赖：依赖的其他技能 ID（跨包时安装器一并安装其所在插件）
 suggests: []                                 # 软依赖：按名提到、但不随本技能安装的其他技能 ID
 platforms: [claude, opencode, codex, trae, workbuddy]
-package: app-tuner                           # 所属发布包（packages.json 的键）
+package: kpbot-prof-ascend-free              # 所属发布包（packages.json 的键）
 # version: 1.0.0                             # 可选试点字段
 # entrypoint: scripts/free_windows.py        # 可选试点字段（相对技能目录）
 resources:                                   # 随包分发的资源
@@ -74,11 +74,12 @@ resources:                                   # 随包分发的资源
   "skills": [
     {
       "id": "kptools-ascend-profiling-free-windows",
-      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-windows/",
-      "package": "app-tuner",
+      "source": "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-windows/",
+      "package": "kpbot-prof-ascend-free",
       "platforms": ["claude", "opencode", "codex", "trae", "workbuddy"],
       "type": "tool",
       "domain": "profiling-observability",
+      "subdomain": "ascend-free-window",
       "layer": "tune",
       "visibility": "public",
       "requires": [],

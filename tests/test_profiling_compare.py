@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COMPARE = (
     ROOT
-    / "skills/domains/profiling-observability/kptools-ascend-profiling-compare/scripts/compare.py"
+    / "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare/scripts/compare.py"
 )
 SPEC = importlib.util.spec_from_file_location("kpc_compare", COMPARE)
 cmp = importlib.util.module_from_spec(SPEC)
@@ -591,7 +591,7 @@ class SkillIntegrityTests(unittest.TestCase):
     def test_frontmatter_and_reference_links(self):
         import re
 
-        skill_dir = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-compare"
+        skill_dir = ROOT / "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare"
         text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
         fm = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
         self.assertIsNotNone(fm, "SKILL.md 缺少 frontmatter")

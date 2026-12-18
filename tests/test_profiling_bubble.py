@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUBBLE = (
     ROOT
-    / "skills/domains/profiling-observability/kptools-ascend-profiling-compare-bubble/scripts/bubble.py"
+    / "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-bubble/scripts/bubble.py"
 )
 SPEC = importlib.util.spec_from_file_location("kpc_bubble", BUBBLE)
 bub = importlib.util.module_from_spec(SPEC)
@@ -660,7 +660,7 @@ class SkillIntegrityTests(unittest.TestCase):
 
         skill_dir = (
             ROOT
-            / "skills/domains/profiling-observability/kptools-ascend-profiling-compare-bubble"
+            / "skills/domains/profiling-observability/ascend-trace-compare/kptools-ascend-profiling-compare-bubble"
         )
         text = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
         fm = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)

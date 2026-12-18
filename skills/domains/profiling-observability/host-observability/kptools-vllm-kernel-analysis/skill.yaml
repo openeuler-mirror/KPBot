@@ -1,0 +1,18 @@
+id: kptools-vllm-kernel-analysis
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: host-observability
+layer: tune
+suggests:
+  - kptools-devkit
+  - kptools-proc-collector
+  - kptools-vllm-src-analysis
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-host-observability
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals
+  - assets

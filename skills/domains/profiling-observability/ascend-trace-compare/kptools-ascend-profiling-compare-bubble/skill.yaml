@@ -1,0 +1,17 @@
+id: kptools-ascend-profiling-compare-bubble
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: ascend-trace-compare
+layer: tune
+suggests:
+  - kptools-ascend-profiling-host-dispatch
+  - kptools-ascend-profiling-stream
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-ascend-compare
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals
+  - assets
