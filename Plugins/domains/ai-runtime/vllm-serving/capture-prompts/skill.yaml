@@ -1,0 +1,11 @@
+id: capture-prompts
+type: method
+domain: ai-runtime
+subdomain: vllm-serving
+layer: tune
+visibility: internal
+parent: kptools-prompt-capture
+package: kpbot-ai-vllm-serving
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md

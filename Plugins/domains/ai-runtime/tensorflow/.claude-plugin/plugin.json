@@ -1,0 +1,50 @@
+{
+  "name": "kpbot-ai-tensorflow",
+  "version": "1.0.0",
+  "description": "TensorFlow CPU 推理优化 — 鲲鹏/ARM CPU 上 TensorFlow 推理与 Serving 的端到端优化工作流：环境核验、多维 profiling、Grappler 图重写融合、自定义 fused kernel（含 KDNN 接入）、正确性/收益三重验证与容量压测（KPBot ai-runtime 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/domains/ai-runtime/tensorflow",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "tensorflow",
+    "cpu-inference",
+    "grappler",
+    "fused-kernel",
+    "kdnn",
+    "kunpeng",
+    "arm",
+    "aarch64"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ],
+  "codex": {
+    "exclude": [
+      "tf-inference-optimizer",
+      "tf-env-verify",
+      "tf-profile-collector",
+      "tf-graph-optimize",
+      "tf-kernel-optimize",
+      "tf-result-verify",
+      "tf-benchmark"
+    ]
+  },
+  "dsh": {
+    "exclude": [
+      "tf-inference-optimizer",
+      "tf-env-verify",
+      "tf-profile-collector",
+      "tf-graph-optimize",
+      "tf-kernel-optimize",
+      "tf-result-verify",
+      "tf-benchmark"
+    ]
+  }
+}

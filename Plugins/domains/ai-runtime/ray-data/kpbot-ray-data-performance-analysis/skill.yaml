@@ -1,0 +1,16 @@
+id: kpbot-ray-data-performance-analysis
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ray-data
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ray-data
+suggests:
+  - kpbot-app-tuner
+  - kpbot-code-optimizer
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

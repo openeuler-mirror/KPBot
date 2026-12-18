@@ -1,0 +1,11 @@
+id: prepare-fastokens-candidate
+type: method
+domain: ai-runtime
+subdomain: vllm-serving
+layer: tune
+visibility: internal
+parent: vllm-fastokens-segment-cache-migration
+package: kpbot-ai-vllm-serving
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md

@@ -1,0 +1,19 @@
+id: kptools-ascend-pd-env
+type: workflow
+visibility: public
+domain: ai-runtime
+subdomain: vllm-serving
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-vllm-serving
+suggests:
+  - kpbot-app-tuner
+  - kptools-ascend-hccn
+  - kptools-ascend-profiling-analysis
+  - kptools-ascend-smi
+  - kptools-proc-collector
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

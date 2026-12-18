@@ -1,0 +1,17 @@
+id: model-precision-analysis
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ascend-training
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ascend-training
+suggests:
+  - application-config-optimization
+  - compiler-optimization
+  - vllm-ascend-profiling
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals

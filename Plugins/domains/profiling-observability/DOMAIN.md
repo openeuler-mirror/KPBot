@@ -40,7 +40,6 @@ profiling 采集与分析、eBPF、环境信息收集、topdown（领域范围�
 | [`kptools-ascend-profiling-stream`](kptools-ascend-profiling-stream/SKILL.md) | app-tuner | NPU stream 维度画像：每条 stream 的忙碌占比、流间并发度时间线与逐 step 并发度、 Event Record→Wait 跨流依赖配对 |
 | [`kptools-ascend-profiling-timeline-align`](kptools-ascend-profiling-timeline-align/SKILL.md) | app-tuner | T5-7：估计 Ascend/torch_npu profiling 的 host/device 时钟 offset、drift 与残差， 输出逐 rank 对齐结果和对齐前后的 Free 覆盖变化，供其他 T5 skill 复用统一时间轴 |
 | [`kptools-ascend-smi`](kptools-ascend-smi/SKILL.md) | app-tuner | 使用 npu-smi 采集昇腾 NPU 设备状态：健康状态、功耗、温度、HBM/AICore 利用率、内存带宽、轮询监测、芯片映射、拓扑结构和 HCCS 链路信息 |
-| [`kptools-dplb-profiler`](kptools-dplb-profiler/SKILL.md) | app-tuner | 采集 vLLM DP 节点负载指标，产出统一的 dp_load_metrics CSV（v2 口径 30 数据列） |
 | [`kptools-htop-all-cpu-meters`](kptools-htop-all-cpu-meters/SKILL.md) | app-tuner | 当需要用 htop 查看所有逻辑 CPU 的实时使用率，并要把用户 htoprc 的左右 CPU 仪表改为 LeftCPUs4/RightCPUs4 时使用（内部子技能，父技能 `kpbot-app-tuner`） |
 | [`kptools-kvc-engine-log-collect`](kptools-kvc-engine-log-collect/SKILL.md) | app-tuner | KVC 测试的引擎与存储层日志定向收集与打包（SSH 远程驱动：本机起命令，收远端 P/D 宿主机，tar.gz 回传本地） |
 | [`kptools-kvc-roce-counter-poll`](kptools-kvc-roce-counter-poll/SKILL.md) | app-tuner | 在 P/D 机器上按芯片轮询 RoCE 驱动级计数器（tx/rx octets、packets、PFC、错包），产出差分就绪的 chip CSV |
@@ -48,7 +47,6 @@ profiling 采集与分析、eBPF、环境信息收集、topdown（领域范围�
 | [`kptools-vllm-kernel-analysis`](kptools-vllm-kernel-analysis/SKILL.md) | app-tuner | 分析 vLLM 场景下指定线程的内核态占比为什么高：从带调用栈的 perf.data 中按 TID 过滤目标线程（acl_thread、VLLM::EngineCor、DPCoordinator、Worker、release_thread、 RT_RECYCLE 等），解析内核叶子函数与调用链，归因到来源（mmap/内存池、syscall、 eventfd、调度、fd、锁、驱动等），并给出功能说明、高占比原因与下一步 |
 | [`kptools-vllm-step-insn-mix`](kptools-vllm-step-insn-mix/SKILL.md) | app-tuner | 采集 vLLM / vLLM-Ascend 单个 engine step 的宿主机（host CPU）指令类型构成（五类 dp-gpr / ld-st / br / asimd / scalar-fp），基于 DynamoRIO app 模式（dr_app_setup 休眠装载 → 第 N 步 dr_app_start 协作接管 → orr marker 开窗逐 bb 计数 → 下一入口写盘并 dr_app_stop_and_cleanup 脱离） |
 | [`kptools-vllm-thread-hotspots`](kptools-vllm-thread-hotspots/SKILL.md) | app-tuner | 从带调用栈的 perf.data 中提取 vLLM 关键线程的热点，输出两份扁平 txt 报告： 热点函数（--sort symbol）和热点库（--sort dso），均使用 -g none --no-children， 并按目标线程过滤、重新计算占比 |
-| [`kptools-vllm-ttft-collect`](kptools-vllm-ttft-collect/SKILL.md) | app-tuner | 为已经运行的 vLLM P/D 服务采集一次可关联的 TTFT 请求证据并生成 JSON 交接 |
 | [`vllm-ascend-profiling`](vllm-ascend-profiling/SKILL.md) | app-tuner | 用于自动化 vllm-ascend / vLLM Ascend NPU 的 profiling 数据采集与报告生成（内部子技能，父技能 `kpbot-app-tuner`） |
 
 ## 目录约定

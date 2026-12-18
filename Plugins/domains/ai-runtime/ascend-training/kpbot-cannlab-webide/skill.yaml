@@ -1,0 +1,12 @@
+id: kpbot-cannlab-webide
+type: method
+visibility: public
+domain: ai-runtime
+subdomain: ascend-training
+layer: both
+platforms: [codex]
+package: kpbot-ai-ascend-training
+resources:
+  - SKILL.md
+  - references
+  - agents

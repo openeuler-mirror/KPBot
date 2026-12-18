@@ -1,0 +1,12 @@
+id: ascend-vllm-src
+type: knowledge
+domain: ai-runtime
+subdomain: vllm-serving
+layer: tune
+visibility: internal
+parent: kptools-ascend-profiling-analysis
+package: app-tuner
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - knowledge

@@ -1,0 +1,51 @@
+# AI 运行时域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: ai-runtime
+title: AI 运行时域
+owners: []
+bundle:
+  plugin: kpbot-ai-runtime
+  description: "AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data"
+subdomains:
+  vllm-serving:
+    plugin: kpbot-ai-vllm-serving
+    title: "vLLM 推理与服务"
+    scope: "vLLM 与 vLLM-Ascend 首 token 延迟（TTFT）打点与诊断、源码版本锚点、CANN/Python 离线包裁剪、libkperf TopDown 采集、MoE 专家负载均衡（EPLB）、fastokens 段缓存迁移、Proxy Prompt 采集分析与 P/D 容器环境对比"
+    owners: []
+  vllm-tpsplit:
+    plugin: kpbot-ai-vllm-tpsplit
+    title: "vLLM TP 拆分与拓扑迁移"
+    scope: "vLLM-Ascend 张量并行（TP）切分可行性测算、跨机到单机 TP+DP 拓扑迁移与去 Ray 化部署、TTFT 打点日志采集解析与 L4-L6 收益验证"
+    owners: []
+  ascend-pd-serving:
+    plugin: kpbot-ai-ascend-pd
+    title: "昇腾 PD 分离、Layerwise 与 PyPTO Serving"
+    scope: "vLLM-Ascend PD 分离 P2P Layerwise 准入/配置/验证/排障、MindIE Motor（DPLB）编译安装与负载均衡部署，以及 PyPTO Serving 真机/模拟器部署与 PD_DIAG 监控"
+    owners: []
+  kv-cache-transport:
+    plugin: kpbot-ai-kv-cache
+    title: "KV Cache 传输与 Mooncake 分析"
+    scope: "Mooncake KV 传输层 C++ 源码打点编译与容器部署，以及 KV Cache 传输压测矩阵、RoCE 报文特征、速率剖面、并发弹性、应用层结构、四源总量对账与 HTML 报告构建"
+    owners: []
+  ascend-training:
+    plugin: kpbot-ai-ascend-training
+    title: "昇腾训练、亲和性与开发云环境"
+    scope: "torchtitan-npu 部署与排障、CPU offload 内存采集与分析、分布式训练 rank NUMA 内存亲和性、模型优化前后精度回归判定，以及 CANNLab 分设容器/WebIDE 远程调试与硬件加速子技能"
+    owners: []
+  pytorch-ort-cpu:
+    plugin: kpbot-ai-pytorch-ort
+    title: "PyTorch、ONNX Runtime、llama.cpp 与 KML CPU 推理"
+    scope: "鲲鹏/ARM CPU 上的 PyTorch 算子 KDNN 接入与 torch.compile 分析、并行 unique 自定义算子、ONNX Runtime 构建测试与 KDNN Attention 融合、推理算子实例缓存/阶段归因、llama.cpp Embedding 调优与 KML_FFT 数学库调优"
+    owners: []
+  tensorflow:
+    plugin: kpbot-ai-tensorflow
+    title: "TensorFlow CPU 推理优化"
+    scope: "鲲鹏/ARM CPU 上 TensorFlow 推理与 Serving 的端到端优化工作流：环境核验、多维 profiling、Grappler 图重写融合、自定义 fused kernel（含 KDNN 接入）、正确性/收益三重验证与容量压测"
+    owners: []
+  ray-data:
+    plugin: kpbot-ai-ray-data
+    title: "Ray Data 预处理与性能分析"
+    scope: "Ray Data 数据集代码与运行 profile 性能分析、环境只读体检，以及 CPU 模式 Ray ImageNet 图像预处理基准环境搭建与前置检查"
+    owners: []

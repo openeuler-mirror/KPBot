@@ -1,0 +1,19 @@
+id: kml-fft-tuning
+type: knowledge
+visibility: public
+domain: ai-runtime
+subdomain: pytorch-ort-cpu
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-pytorch-ort
+suggests:
+  - kpbot-app-tuner
+  - kptools-devkit
+  - kptools-thread-affinity-analyzer
+  - model-precision-analysis
+  - topdown-analysis-advisor
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

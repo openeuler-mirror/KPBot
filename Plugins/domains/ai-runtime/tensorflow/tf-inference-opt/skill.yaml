@@ -1,0 +1,12 @@
+id: tf-inference-opt
+type: method
+visibility: public
+domain: ai-runtime
+subdomain: tensorflow
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-ai-tensorflow
+resources:
+  - SKILL.md
+  - references
+  - evals

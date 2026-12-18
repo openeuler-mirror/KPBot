@@ -67,7 +67,7 @@
     },
     {
       "id": "accelerator-optimization",
-      "source": "Plugins/domains/ai-runtime/accelerator-optimization/",
+      "source": "Plugins/domains/ai-runtime/ascend-training/accelerator-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -78,6 +78,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-training",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -86,8 +87,8 @@
     },
     {
       "id": "adapt-proxy-capture",
-      "source": "Plugins/domains/ai-runtime/adapt-proxy-capture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/adapt-proxy-capture/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -97,6 +98,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -643,8 +645,8 @@
     },
     {
       "id": "analyze-environment",
-      "source": "Plugins/domains/ai-runtime/analyze-environment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/analyze-environment/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -654,6 +656,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -700,8 +703,8 @@
     },
     {
       "id": "analyze-request-distribution",
-      "source": "Plugins/domains/ai-runtime/analyze-request-distribution/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/analyze-request-distribution/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -711,6 +714,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -719,8 +723,8 @@
     },
     {
       "id": "analyze-session-prompts",
-      "source": "Plugins/domains/ai-runtime/analyze-session-prompts/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/analyze-session-prompts/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -730,6 +734,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -890,8 +895,8 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-admission",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-admission/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-admission/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -901,15 +906,20 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-pd-env",
+        "kptools-ascend-profiling-analysis"
+      ],
       "frontmatter_name": "ascend-pd-p2p-layerwise-admission"
     },
     {
       "id": "ascend-pd-p2p-layerwise-config",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-config/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-config/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -919,6 +929,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -926,8 +937,8 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-troubleshooting",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-troubleshooting/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-troubleshooting/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -937,6 +948,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -944,8 +956,8 @@
     },
     {
       "id": "ascend-pd-p2p-layerwise-verification",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-verification/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-verification/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -955,15 +967,19 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-analysis"
+      ],
       "frontmatter_name": "ascend-pd-p2p-layerwise-verification"
     },
     {
       "id": "ascend-pd-p2p-layerwise-workflow",
-      "source": "Plugins/domains/ai-runtime/ascend-pd-p2p-layerwise-workflow/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/ascend-pd-p2p-layerwise-workflow/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -973,6 +989,7 @@
       ],
       "type": "workflow",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -980,7 +997,7 @@
     },
     {
       "id": "ascend-vllm-src",
-      "source": "Plugins/domains/ai-runtime/ascend-vllm-src/",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/ascend-vllm-src/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -991,6 +1008,7 @@
       ],
       "type": "knowledge",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-profiling-analysis",
@@ -1521,8 +1539,8 @@
     },
     {
       "id": "capture-prompts",
-      "source": "Plugins/domains/ai-runtime/capture-prompts/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/capture-prompts/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -1532,6 +1550,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -1851,8 +1870,8 @@
     },
     {
       "id": "collect-environment",
-      "source": "Plugins/domains/ai-runtime/collect-environment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/collect-environment/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -1862,6 +1881,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -1870,8 +1890,8 @@
     },
     {
       "id": "compare-d-over-time",
-      "source": "Plugins/domains/ai-runtime/compare-d-over-time/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/compare-d-over-time/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -1881,6 +1901,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -1889,8 +1910,8 @@
     },
     {
       "id": "compare-p-and-d",
-      "source": "Plugins/domains/ai-runtime/compare-p-and-d/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/compare-p-and-d/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -1900,6 +1921,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -1908,8 +1930,8 @@
     },
     {
       "id": "compare-p-over-time",
-      "source": "Plugins/domains/ai-runtime/compare-p-over-time/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/compare-p-over-time/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -1919,6 +1941,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-ascend-pd-env",
@@ -1965,8 +1988,8 @@
     },
     {
       "id": "correlate-vllm-logs",
-      "source": "Plugins/domains/ai-runtime/correlate-vllm-logs/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/correlate-vllm-logs/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -1976,6 +1999,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -3961,8 +3985,8 @@
     },
     {
       "id": "generate-replay-sessions",
-      "source": "Plugins/domains/ai-runtime/generate-replay-sessions/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/generate-replay-sessions/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -3972,6 +3996,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -4313,8 +4338,8 @@
     },
     {
       "id": "inspect-proxy-capture",
-      "source": "Plugins/domains/ai-runtime/inspect-proxy-capture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/inspect-proxy-capture/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -4324,6 +4349,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -4332,8 +4358,8 @@
     },
     {
       "id": "inspect-tokenizer-backend",
-      "source": "Plugins/domains/ai-runtime/inspect-tokenizer-backend/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/inspect-tokenizer-backend/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -4343,6 +4369,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -4612,8 +4639,8 @@
     },
     {
       "id": "kml-fft-tuning",
-      "source": "Plugins/domains/ai-runtime/kml-fft-tuning/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/kml-fft-tuning/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -4623,9 +4650,17 @@
       ],
       "type": "knowledge",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-app-tuner",
+        "kptools-devkit",
+        "kptools-thread-affinity-analyzer",
+        "model-precision-analysis",
+        "topdown-analysis-advisor"
+      ],
       "frontmatter_name": "kml-fft-tuning"
     },
     {
@@ -4676,13 +4711,14 @@
     },
     {
       "id": "kpbot-cannlab-webide",
-      "source": "Plugins/domains/ai-runtime/kpbot-cannlab-webide/",
-      "package": "common",
+      "source": "Plugins/domains/ai-runtime/ascend-training/kpbot-cannlab-webide/",
+      "package": "kpbot-ai-ascend-training",
       "platforms": [
         "codex"
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "ascend-training",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -4848,8 +4884,8 @@
     },
     {
       "id": "kpbot-ray-data-performance-analysis",
-      "source": "Plugins/domains/ai-runtime/kpbot-ray-data-performance-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ray-data/kpbot-ray-data-performance-analysis/",
+      "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
         "opencode",
@@ -4859,15 +4895,20 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ray-data",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-app-tuner",
+        "kpbot-code-optimizer"
+      ],
       "frontmatter_name": "kpbot-ray-data-performance-analysis"
     },
     {
       "id": "kpbot-ray-imagenet-setup",
-      "source": "Plugins/domains/ai-runtime/kpbot-ray-imagenet-setup/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ray-data/kpbot-ray-imagenet-setup/",
+      "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
         "opencode",
@@ -4877,6 +4918,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ray-data",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -4973,8 +5015,8 @@
     },
     {
       "id": "kptools-ascend-pd-env",
-      "source": "Plugins/domains/ai-runtime/kptools-ascend-pd-env/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-ascend-pd-env/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -4984,9 +5026,17 @@
       ],
       "type": "workflow",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-app-tuner",
+        "kptools-ascend-hccn",
+        "kptools-ascend-profiling-analysis",
+        "kptools-ascend-smi",
+        "kptools-proc-collector"
+      ],
       "frontmatter_name": "kptools-ascend-pd-env"
     },
     {
@@ -5603,8 +5653,8 @@
     },
     {
       "id": "kptools-cannlab-env",
-      "source": "Plugins/domains/ai-runtime/kptools-cannlab-env/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-cannlab-env/",
+      "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
         "opencode",
@@ -5614,9 +5664,16 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-training",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-analysis",
+        "kptools-ascend-smi",
+        "kptools-openeuler-agentenv",
+        "kptools-os-collector"
+      ],
       "frontmatter_name": "kptools-cannlab-env"
     },
     {
@@ -5659,8 +5716,8 @@
     },
     {
       "id": "kptools-cpuoffload-analyzer",
-      "source": "Plugins/domains/ai-runtime/kptools-cpuoffload-analyzer/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-cpuoffload-analyzer/",
+      "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
         "opencode",
@@ -5670,15 +5727,19 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-training",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-thread-affinity-analyzer"
+      ],
       "frontmatter_name": "kptools-cpuoffload-analyzer"
     },
     {
       "id": "kptools-cpuoffload-collector",
-      "source": "Plugins/domains/ai-runtime/kptools-cpuoffload-collector/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-cpuoffload-collector/",
+      "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
         "opencode",
@@ -5688,9 +5749,14 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-training",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-proc-collector",
+        "kptools-thread-affinity-collector"
+      ],
       "frontmatter_name": "kptools-cpuoffload-collector"
     },
     {
@@ -5769,8 +5835,8 @@
     },
     {
       "id": "kptools-dplb-optimization",
-      "source": "Plugins/domains/ai-runtime/kptools-dplb-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-dplb-optimization/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -5780,6 +5846,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5787,8 +5854,8 @@
     },
     {
       "id": "kptools-dplb-optimization-install",
-      "source": "Plugins/domains/ai-runtime/kptools-dplb-optimization-install/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-dplb-optimization-install/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -5798,6 +5865,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5805,8 +5873,8 @@
     },
     {
       "id": "kptools-dplb-profiler",
-      "source": "Plugins/domains/profiling-observability/kptools-dplb-profiler/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-dplb-profiler/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -5815,7 +5883,8 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "profiling-observability",
+      "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -5823,8 +5892,8 @@
     },
     {
       "id": "kptools-dplb-report",
-      "source": "Plugins/domains/benchmark-methodology/kptools-dplb-report/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-dplb-report/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -5833,7 +5902,8 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "benchmark-methodology",
+      "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -6118,8 +6188,8 @@
     },
     {
       "id": "kptools-kperf-topdown-capture",
-      "source": "Plugins/domains/ai-runtime/kptools-kperf-topdown-capture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-kperf-topdown-capture/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -6129,6 +6199,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6136,8 +6207,8 @@
     },
     {
       "id": "kptools-kvc-bench-matrix",
-      "source": "Plugins/domains/ai-runtime/kptools-kvc-bench-matrix/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-bench-matrix/",
+      "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
         "opencode",
@@ -6147,6 +6218,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "kv-cache-transport",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6154,8 +6226,8 @@
     },
     {
       "id": "kptools-kvc-concurrency-analyzer",
-      "source": "Plugins/domains/ai-runtime/kptools-kvc-concurrency-analyzer/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-concurrency-analyzer/",
+      "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
         "opencode",
@@ -6165,6 +6237,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "kv-cache-transport",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6172,8 +6245,8 @@
     },
     {
       "id": "kptools-kvc-crosscheck-analyzer",
-      "source": "Plugins/domains/ai-runtime/kptools-kvc-crosscheck-analyzer/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-crosscheck-analyzer/",
+      "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
         "opencode",
@@ -6183,6 +6256,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "kv-cache-transport",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6208,8 +6282,8 @@
     },
     {
       "id": "kptools-kvc-packet-size-analyzer",
-      "source": "Plugins/domains/ai-runtime/kptools-kvc-packet-size-analyzer/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-packet-size-analyzer/",
+      "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
         "opencode",
@@ -6219,6 +6293,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "kv-cache-transport",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6226,8 +6301,8 @@
     },
     {
       "id": "kptools-kvc-rate-profile-analyzer",
-      "source": "Plugins/domains/ai-runtime/kptools-kvc-rate-profile-analyzer/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-rate-profile-analyzer/",
+      "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
         "opencode",
@@ -6237,6 +6312,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "kv-cache-transport",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6244,8 +6320,8 @@
     },
     {
       "id": "kptools-kvc-report-builder",
-      "source": "Plugins/domains/ai-runtime/kptools-kvc-report-builder/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-report-builder/",
+      "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
         "opencode",
@@ -6255,6 +6331,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "kv-cache-transport",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6280,8 +6357,8 @@
     },
     {
       "id": "kptools-kvc-structure-analyzer",
-      "source": "Plugins/domains/ai-runtime/kptools-kvc-structure-analyzer/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-kvc-structure-analyzer/",
+      "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
         "opencode",
@@ -6291,6 +6368,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "kv-cache-transport",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6317,8 +6395,8 @@
     },
     {
       "id": "kptools-mooncake-instrumentation",
-      "source": "Plugins/domains/ai-runtime/kptools-mooncake-instrumentation/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-mooncake-instrumentation/",
+      "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
         "opencode",
@@ -6328,15 +6406,20 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "kv-cache-transport",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-tpsplit-log-analysis",
+        "kptools-tpsplit-log-trace"
+      ],
       "frontmatter_name": "kptools-mooncake-instrumentation"
     },
     {
       "id": "kptools-mooncake-log-trace",
-      "source": "Plugins/domains/ai-runtime/kptools-mooncake-log-trace/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/kv-cache-transport/kptools-mooncake-log-trace/",
+      "package": "kpbot-ai-kv-cache",
       "platforms": [
         "claude",
         "opencode",
@@ -6346,9 +6429,14 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "kv-cache-transport",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-tpsplit-log-analysis",
+        "kptools-tpsplit-log-trace"
+      ],
       "frontmatter_name": "kptools-mooncake-log-trace"
     },
     {
@@ -6547,8 +6635,8 @@
     },
     {
       "id": "kptools-prompt-capture",
-      "source": "Plugins/domains/ai-runtime/kptools-prompt-capture/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-prompt-capture/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -6558,6 +6646,7 @@
       ],
       "type": "workflow",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6583,8 +6672,8 @@
     },
     {
       "id": "kptools-pypto-deploy",
-      "source": "Plugins/domains/ai-runtime/kptools-pypto-deploy/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-pypto-deploy/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -6594,15 +6683,19 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-cannlab-env"
+      ],
       "frontmatter_name": "kptools-pypto-deploy"
     },
     {
       "id": "kptools-pypto-monitor",
-      "source": "Plugins/domains/ai-runtime/kptools-pypto-monitor/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-pypto-monitor/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -6612,6 +6705,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6619,8 +6713,8 @@
     },
     {
       "id": "kptools-pypto-monitor-viz",
-      "source": "Plugins/domains/ai-runtime/kptools-pypto-monitor-viz/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-pypto-monitor-viz/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -6630,6 +6724,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6637,8 +6732,8 @@
     },
     {
       "id": "kptools-pypto-sim-deploy",
-      "source": "Plugins/domains/ai-runtime/kptools-pypto-sim-deploy/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-pd-serving/kptools-pypto-sim-deploy/",
+      "package": "kpbot-ai-ascend-pd",
       "platforms": [
         "claude",
         "opencode",
@@ -6648,15 +6743,19 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-pd-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-cannlab-env"
+      ],
       "frontmatter_name": "kptools-pypto-sim-deploy"
     },
     {
       "id": "kptools-ray-data-benchmark",
-      "source": "Plugins/domains/benchmark-methodology/kptools-ray-data-benchmark/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ray-data/kptools-ray-data-benchmark/",
+      "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
         "opencode",
@@ -6665,7 +6764,8 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "benchmark-methodology",
+      "domain": "ai-runtime",
+      "subdomain": "ray-data",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -6673,8 +6773,8 @@
     },
     {
       "id": "kptools-ray-data-environment-check",
-      "source": "Plugins/domains/ai-runtime/kptools-ray-data-environment-check/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ray-data/kptools-ray-data-environment-check/",
+      "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
         "opencode",
@@ -6684,6 +6784,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ray-data",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6691,26 +6792,8 @@
     },
     {
       "id": "kptools-ray-imagenet-benchmark",
-      "source": "Plugins/domains/benchmark-methodology/kptools-ray-imagenet-benchmark/",
-      "package": "app-tuner",
-      "platforms": [
-        "claude",
-        "opencode",
-        "codex",
-        "trae",
-        "workbuddy"
-      ],
-      "type": "tool",
-      "domain": "benchmark-methodology",
-      "layer": "both",
-      "visibility": "public",
-      "requires": [],
-      "frontmatter_name": "kptools-ray-imagenet-benchmark"
-    },
-    {
-      "id": "kptools-ray-imagenet-environment-check",
-      "source": "Plugins/domains/ai-runtime/kptools-ray-imagenet-environment-check/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ray-data/kptools-ray-imagenet-benchmark/",
+      "package": "kpbot-ai-ray-data",
       "platforms": [
         "claude",
         "opencode",
@@ -6720,6 +6803,26 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ray-data",
+      "layer": "both",
+      "visibility": "public",
+      "requires": [],
+      "frontmatter_name": "kptools-ray-imagenet-benchmark"
+    },
+    {
+      "id": "kptools-ray-imagenet-environment-check",
+      "source": "Plugins/domains/ai-runtime/ray-data/kptools-ray-imagenet-environment-check/",
+      "package": "kpbot-ai-ray-data",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "tool",
+      "domain": "ai-runtime",
+      "subdomain": "ray-data",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6795,8 +6898,8 @@
     },
     {
       "id": "kptools-torchtitan-deploy",
-      "source": "Plugins/domains/ai-runtime/kptools-torchtitan-deploy/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-torchtitan-deploy/",
+      "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
         "opencode",
@@ -6806,15 +6909,19 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-training",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling-analysis"
+      ],
       "frontmatter_name": "kptools-torchtitan-deploy"
     },
     {
       "id": "kptools-tpsplit-check",
-      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-check/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-check/",
+      "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
         "opencode",
@@ -6824,6 +6931,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-tpsplit",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6831,8 +6939,8 @@
     },
     {
       "id": "kptools-tpsplit-log-analysis",
-      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-log-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-log-analysis/",
+      "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
         "opencode",
@@ -6842,6 +6950,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-tpsplit",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6849,8 +6958,8 @@
     },
     {
       "id": "kptools-tpsplit-log-collector",
-      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-log-collector/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-log-collector/",
+      "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
         "opencode",
@@ -6860,6 +6969,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-tpsplit",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6867,8 +6977,8 @@
     },
     {
       "id": "kptools-tpsplit-log-trace",
-      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-log-trace/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-log-trace/",
+      "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
         "opencode",
@@ -6878,6 +6988,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-tpsplit",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6885,8 +6996,8 @@
     },
     {
       "id": "kptools-tpsplit-optimization",
-      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization/",
+      "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
         "opencode",
@@ -6896,6 +7007,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-tpsplit",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6903,8 +7015,8 @@
     },
     {
       "id": "kptools-tpsplit-optimization-verify",
-      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-optimization-verify/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization-verify/",
+      "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
         "opencode",
@@ -6914,6 +7026,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-tpsplit",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6921,8 +7034,8 @@
     },
     {
       "id": "kptools-tpsplit-report",
-      "source": "Plugins/domains/ai-runtime/kptools-tpsplit-report/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-report/",
+      "package": "kpbot-ai-vllm-tpsplit",
       "platforms": [
         "claude",
         "opencode",
@@ -6932,6 +7045,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-tpsplit",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6939,8 +7053,8 @@
     },
     {
       "id": "kptools-train-mem-affinity",
-      "source": "Plugins/domains/ai-runtime/kptools-train-mem-affinity/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-training/kptools-train-mem-affinity/",
+      "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
         "opencode",
@@ -6950,15 +7064,24 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-training",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "cpu-affinity-optimization",
+        "hardware-upgrade-analysis",
+        "kptools-ascend-hccn",
+        "kptools-ascend-profiling-analysis",
+        "kptools-thread-affinity-collector",
+        "os-optimization"
+      ],
       "frontmatter_name": "kptools-train-mem-affinity"
     },
     {
       "id": "kptools-vllm-ascend-ttft-instrumentation",
-      "source": "Plugins/domains/ai-runtime/kptools-vllm-ascend-ttft-instrumentation/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ascend-ttft-instrumentation/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -6968,6 +7091,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6993,8 +7117,8 @@
     },
     {
       "id": "kptools-vllm-offline-cann",
-      "source": "Plugins/domains/ai-runtime/kptools-vllm-offline-cann/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-offline-cann/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -7004,6 +7128,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7011,8 +7136,8 @@
     },
     {
       "id": "kptools-vllm-offline-env-src",
-      "source": "Plugins/domains/ai-runtime/kptools-vllm-offline-env-src/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-offline-env-src/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -7022,6 +7147,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7029,8 +7155,8 @@
     },
     {
       "id": "kptools-vllm-offline-pyvenv",
-      "source": "Plugins/domains/ai-runtime/kptools-vllm-offline-pyvenv/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-offline-pyvenv/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -7040,6 +7166,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7047,8 +7174,8 @@
     },
     {
       "id": "kptools-vllm-src-analysis",
-      "source": "Plugins/domains/ai-runtime/kptools-vllm-src-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-src-analysis/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -7058,9 +7185,17 @@
       ],
       "type": "knowledge",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "ascend-vllm-src",
+        "kptools-ascend-profiling-analysis",
+        "kptools-ascend-profiling-compare-hub",
+        "kptools-proc-collector",
+        "kptools-py-spy"
+      ],
       "frontmatter_name": "kptools-vllm-src-analysis"
     },
     {
@@ -7101,8 +7236,8 @@
     },
     {
       "id": "kptools-vllm-ttft",
-      "source": "Plugins/domains/ai-runtime/kptools-vllm-ttft/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -7112,15 +7247,19 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-ascend-profiling"
+      ],
       "frontmatter_name": "kptools-vllm-ttft"
     },
     {
       "id": "kptools-vllm-ttft-collect",
-      "source": "Plugins/domains/profiling-observability/kptools-vllm-ttft-collect/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-collect/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -7129,7 +7268,8 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "profiling-observability",
+      "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7137,8 +7277,8 @@
     },
     {
       "id": "kptools-vllm-ttft-instrumentation",
-      "source": "Plugins/domains/ai-runtime/kptools-vllm-ttft-instrumentation/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-instrumentation/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -7148,6 +7288,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7155,8 +7296,8 @@
     },
     {
       "id": "kptools-vllm-ttft-report",
-      "source": "Plugins/domains/benchmark-methodology/kptools-vllm-ttft-report/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-report/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -7165,7 +7306,8 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "benchmark-methodology",
+      "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -7173,8 +7315,8 @@
     },
     {
       "id": "kptools-vllm-ttft-workflow",
-      "source": "Plugins/domains/ai-runtime/kptools-vllm-ttft-workflow/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft-workflow/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -7184,6 +7326,7 @@
       ],
       "type": "workflow",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -7205,8 +7348,8 @@
     },
     {
       "id": "kunpeng-llama-cpp-tuning",
-      "source": "Plugins/domains/ai-runtime/kunpeng-llama-cpp-tuning/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/kunpeng-llama-cpp-tuning/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -7217,6 +7360,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -8058,8 +8202,8 @@
     },
     {
       "id": "model-precision-analysis",
-      "source": "Plugins/domains/ai-runtime/model-precision-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/ascend-training/model-precision-analysis/",
+      "package": "kpbot-ai-ascend-training",
       "platforms": [
         "claude",
         "opencode",
@@ -8069,9 +8213,15 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "ascend-training",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "application-config-optimization",
+        "compiler-optimization",
+        "vllm-ascend-profiling"
+      ],
       "frontmatter_name": "model-precision-analysis"
     },
     {
@@ -8743,8 +8893,8 @@
     },
     {
       "id": "operator-cache-prepack",
-      "source": "Plugins/domains/ai-runtime/operator-cache-prepack/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/operator-cache-prepack/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -8755,6 +8905,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -8762,8 +8913,8 @@
     },
     {
       "id": "operator-stage-profiling",
-      "source": "Plugins/domains/ai-runtime/operator-stage-profiling/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/operator-stage-profiling/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -8774,6 +8925,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -9040,8 +9192,8 @@
     },
     {
       "id": "ort-build-test",
-      "source": "Plugins/domains/ai-runtime/ort-build-test/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/ort-build-test/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -9052,6 +9204,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -9059,8 +9212,8 @@
     },
     {
       "id": "ort-kdnn-attention-opt",
-      "source": "Plugins/domains/ai-runtime/ort-kdnn-attention-opt/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -9071,6 +9224,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -9135,8 +9289,8 @@
     },
     {
       "id": "parallel-unique-pytorch",
-      "source": "Plugins/domains/ai-runtime/parallel-unique-pytorch/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/parallel-unique-pytorch/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -9147,6 +9301,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -9514,8 +9669,8 @@
     },
     {
       "id": "prepare-fastokens-candidate",
-      "source": "Plugins/domains/ai-runtime/prepare-fastokens-candidate/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/prepare-fastokens-candidate/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -9525,6 +9680,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -9574,8 +9730,8 @@
     },
     {
       "id": "pytorch-compile-analysis",
-      "source": "Plugins/domains/ai-runtime/pytorch-compile-analysis/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/pytorch-compile-analysis/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -9586,6 +9742,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -9593,8 +9750,8 @@
     },
     {
       "id": "pytorch-kdnn-compile",
-      "source": "Plugins/domains/ai-runtime/pytorch-kdnn-compile/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/pytorch-kdnn-compile/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -9605,6 +9762,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -9612,8 +9770,8 @@
     },
     {
       "id": "pytorch-kdnn-dispatch",
-      "source": "Plugins/domains/ai-runtime/pytorch-kdnn-dispatch/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/pytorch-kdnn-dispatch/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -9624,6 +9782,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -9631,8 +9790,8 @@
     },
     {
       "id": "pytorch-operator-accuracy",
-      "source": "Plugins/domains/ai-runtime/pytorch-operator-accuracy/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/pytorch-ort-cpu/pytorch-operator-accuracy/",
+      "package": "kpbot-ai-pytorch-ort",
       "platforms": [
         "claude",
         "opencode",
@@ -9643,6 +9802,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "pytorch-ort-cpu",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10313,8 +10473,8 @@
     },
     {
       "id": "snapshot-tokenizer-environment",
-      "source": "Plugins/domains/ai-runtime/snapshot-tokenizer-environment/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/snapshot-tokenizer-environment/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -10324,6 +10484,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -10735,27 +10896,8 @@
     },
     {
       "id": "summarize-capture-findings",
-      "source": "Plugins/domains/benchmark-methodology/summarize-capture-findings/",
-      "package": "app-tuner",
-      "platforms": [
-        "claude",
-        "opencode",
-        "codex",
-        "trae",
-        "workbuddy"
-      ],
-      "type": "method",
-      "domain": "benchmark-methodology",
-      "layer": "tune",
-      "visibility": "internal",
-      "parent": "kptools-prompt-capture",
-      "requires": [],
-      "frontmatter_name": "summarize-capture-findings"
-    },
-    {
-      "id": "summarize-environment-findings",
-      "source": "Plugins/domains/ai-runtime/summarize-environment-findings/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/summarize-capture-findings/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -10765,16 +10907,17 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
-      "parent": "kptools-ascend-pd-env",
+      "parent": "kptools-prompt-capture",
       "requires": [],
-      "frontmatter_name": "summarize-environment-findings"
+      "frontmatter_name": "summarize-capture-findings"
     },
     {
-      "id": "summarize-fastokens-migration",
-      "source": "Plugins/domains/benchmark-methodology/summarize-fastokens-migration/",
-      "package": "app-tuner",
+      "id": "summarize-environment-findings",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/summarize-environment-findings/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -10783,7 +10926,28 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "benchmark-methodology",
+      "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
+      "layer": "tune",
+      "visibility": "internal",
+      "parent": "kptools-ascend-pd-env",
+      "requires": [],
+      "frontmatter_name": "summarize-environment-findings"
+    },
+    {
+      "id": "summarize-fastokens-migration",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/summarize-fastokens-migration/",
+      "package": "kpbot-ai-vllm-serving",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "method",
+      "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -10811,8 +10975,8 @@
     },
     {
       "id": "tf-benchmark",
-      "source": "Plugins/domains/ai-runtime/tf-benchmark/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/tensorflow/tf-benchmark/",
+      "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
         "opencode",
@@ -10821,6 +10985,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "tensorflow",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10828,8 +10993,8 @@
     },
     {
       "id": "tf-env-verify",
-      "source": "Plugins/domains/ai-runtime/tf-env-verify/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/tensorflow/tf-env-verify/",
+      "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
         "opencode",
@@ -10838,6 +11003,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "tensorflow",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10845,8 +11011,8 @@
     },
     {
       "id": "tf-graph-optimize",
-      "source": "Plugins/domains/ai-runtime/tf-graph-optimize/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/tensorflow/tf-graph-optimize/",
+      "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
         "opencode",
@@ -10855,6 +11021,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "tensorflow",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10862,8 +11029,8 @@
     },
     {
       "id": "tf-inference-opt",
-      "source": "Plugins/domains/ai-runtime/tf-inference-opt/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/tensorflow/tf-inference-opt/",
+      "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
         "opencode",
@@ -10874,6 +11041,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "tensorflow",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10881,8 +11049,8 @@
     },
     {
       "id": "tf-inference-optimizer",
-      "source": "Plugins/domains/ai-runtime/tf-inference-optimizer/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/tensorflow/tf-inference-optimizer/",
+      "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
         "opencode",
@@ -10891,6 +11059,7 @@
       ],
       "type": "workflow",
       "domain": "ai-runtime",
+      "subdomain": "tensorflow",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10898,8 +11067,8 @@
     },
     {
       "id": "tf-kernel-optimize",
-      "source": "Plugins/domains/ai-runtime/tf-kernel-optimize/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/tensorflow/tf-kernel-optimize/",
+      "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
         "opencode",
@@ -10908,6 +11077,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "tensorflow",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10915,8 +11085,8 @@
     },
     {
       "id": "tf-profile-collector",
-      "source": "Plugins/domains/ai-runtime/tf-profile-collector/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/tensorflow/tf-profile-collector/",
+      "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
         "opencode",
@@ -10925,6 +11095,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "tensorflow",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10932,8 +11103,8 @@
     },
     {
       "id": "tf-result-verify",
-      "source": "Plugins/domains/ai-runtime/tf-result-verify/",
-      "package": "code-optimizer",
+      "source": "Plugins/domains/ai-runtime/tensorflow/tf-result-verify/",
+      "package": "kpbot-ai-tensorflow",
       "platforms": [
         "claude",
         "opencode",
@@ -10942,6 +11113,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "tensorflow",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -11083,8 +11255,8 @@
     },
     {
       "id": "validate-prompt-tokenization",
-      "source": "Plugins/domains/ai-runtime/validate-prompt-tokenization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/validate-prompt-tokenization/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -11094,6 +11266,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kptools-prompt-capture",
@@ -11237,8 +11410,8 @@
     },
     {
       "id": "verify-tokenizer-replay",
-      "source": "Plugins/domains/ai-runtime/verify-tokenizer-replay/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/verify-tokenizer-replay/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -11248,6 +11421,7 @@
       ],
       "type": "method",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "internal",
       "parent": "vllm-fastokens-segment-cache-migration",
@@ -11275,8 +11449,8 @@
     },
     {
       "id": "vllm-eplb-analysis",
-      "source": "Plugins/domains/ai-runtime/vllm-eplb-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-analysis/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -11286,6 +11460,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -11293,8 +11468,8 @@
     },
     {
       "id": "vllm-eplb-benefit-analysis",
-      "source": "Plugins/domains/ai-runtime/vllm-eplb-benefit-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-benefit-analysis/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -11304,6 +11479,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -11311,8 +11487,8 @@
     },
     {
       "id": "vllm-eplb-deploy-validate",
-      "source": "Plugins/domains/ai-runtime/vllm-eplb-deploy-validate/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-deploy-validate/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -11322,6 +11498,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -11329,8 +11506,8 @@
     },
     {
       "id": "vllm-eplb-optimization",
-      "source": "Plugins/domains/ai-runtime/vllm-eplb-optimization/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-optimization/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -11340,6 +11517,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -11347,8 +11525,8 @@
     },
     {
       "id": "vllm-eplb-parameter-analysis",
-      "source": "Plugins/domains/ai-runtime/vllm-eplb-parameter-analysis/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-eplb-parameter-analysis/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -11358,6 +11536,7 @@
       ],
       "type": "tool",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -11365,8 +11544,8 @@
     },
     {
       "id": "vllm-fastokens-segment-cache-migration",
-      "source": "Plugins/domains/ai-runtime/vllm-fastokens-segment-cache-migration/",
-      "package": "app-tuner",
+      "source": "Plugins/domains/ai-runtime/vllm-serving/vllm-fastokens-segment-cache-migration/",
+      "package": "kpbot-ai-vllm-serving",
       "platforms": [
         "claude",
         "opencode",
@@ -11376,6 +11555,7 @@
       ],
       "type": "workflow",
       "domain": "ai-runtime",
+      "subdomain": "vllm-serving",
       "layer": "tune",
       "visibility": "public",
       "requires": [],

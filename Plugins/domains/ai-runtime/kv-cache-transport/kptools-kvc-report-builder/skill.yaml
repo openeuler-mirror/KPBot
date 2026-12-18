@@ -1,0 +1,14 @@
+id: kptools-kvc-report-builder
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: kv-cache-transport
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-kv-cache
+resources:
+  - SKILL.md
+  - scripts
+  - cases
+  - evals
+  - assets

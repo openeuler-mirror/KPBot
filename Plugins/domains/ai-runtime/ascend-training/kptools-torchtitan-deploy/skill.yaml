@@ -1,0 +1,15 @@
+id: kptools-torchtitan-deploy
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ascend-training
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ascend-training
+suggests:
+  - kptools-ascend-profiling-analysis
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

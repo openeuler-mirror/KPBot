@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-ai-ascend-pd",
+  "version": "1.0.0",
+  "description": "昇腾 PD 分离、Layerwise 与 PyPTO Serving — vLLM-Ascend PD 分离 P2P Layerwise 准入/配置/验证/排障、MindIE Motor（DPLB）编译安装与负载均衡部署，以及 PyPTO Serving 真机/模拟器部署与 PD_DIAG 监控（KPBot ai-runtime 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/Plugins/domains/ai-runtime/ascend-pd-serving",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "vllm-ascend",
+    "pd-disaggregation",
+    "layerwise",
+    "mooncake",
+    "mindie",
+    "dplb",
+    "pypto",
+    "ascend"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

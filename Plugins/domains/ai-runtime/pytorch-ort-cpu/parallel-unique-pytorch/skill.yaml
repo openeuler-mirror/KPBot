@@ -1,0 +1,10 @@
+id: parallel-unique-pytorch
+type: method
+visibility: public
+domain: ai-runtime
+subdomain: pytorch-ort-cpu
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-ai-pytorch-ort
+resources:
+  - SKILL.md

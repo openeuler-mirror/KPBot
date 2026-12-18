@@ -1,0 +1,13 @@
+id: kpbot-ray-imagenet-setup
+type: tool
+visibility: public
+domain: ai-runtime
+subdomain: ray-data
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ray-data
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

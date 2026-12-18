@@ -1,0 +1,19 @@
+id: kptools-vllm-src-analysis
+type: knowledge
+visibility: public
+domain: ai-runtime
+subdomain: vllm-serving
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-vllm-serving
+suggests:
+  - ascend-vllm-src
+  - kptools-ascend-profiling-analysis
+  - kptools-ascend-profiling-compare-hub
+  - kptools-proc-collector
+  - kptools-py-spy
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

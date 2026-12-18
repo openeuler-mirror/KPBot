@@ -1,0 +1,15 @@
+id: ascend-pd-p2p-layerwise-admission
+type: method
+visibility: public
+domain: ai-runtime
+subdomain: ascend-pd-serving
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ai-ascend-pd
+suggests:
+  - kptools-ascend-pd-env
+  - kptools-ascend-profiling-analysis
+resources:
+  - SKILL.md
+  - references
+  - evals
