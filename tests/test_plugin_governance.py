@@ -70,10 +70,20 @@ class PluginGovernanceToolTests(unittest.TestCase):
         rows = plugin_governance.budget_rows(REPO)
         by_name = {r[0]: r for r in rows}
         self.assertIn("kpbot-db-mysql", by_name)
+        self.assertIn("kpbot-db-redis", by_name)
         self.assertIn("kpbot-tools-ebpf", by_name)
         self.assertTrue(all(not r[5] for r in rows), rows)
-        with redirect_stdout(io.StringIO()):
-            self.assertEqual(plugin_governance.main(["--budget", "--strict-budget"], repo=REPO), 0)
+        # kpbot-db-redis requires kpbot-tools-profiling + kpbot-tools-async, so its closure > own skill count,
+        # yet remains lightweight (no core monolith pulled into closure).
+        redis_row = by_name["kpbot-db-redis"]
+        self.assertGreater(redis_row[6], redis_row[2])
+        self.assertLess(redis_row[7], 6000)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(plugin_governance.main(["--budget", "--strict-budget", "--json"], repo=REPO), 0)
+        parsed = json.loads(buf.getvalue())
+        self.assertTrue(any(item["plugin"] == "kpbot-db-redis" and item["closure_public_skills"] > item["public_skills"]
+                            for item in parsed))
 
         # Over-budget fixture returns exit code 1 under --strict-budget and 0 without it
         tmp = Path(tempfile.mkdtemp())
@@ -135,6 +145,37 @@ class PluginGovernanceToolTests(unittest.TestCase):
         dot_report = plugin_governance.analyze_affected(["./.gitcode/CODEOWNERS"], REPO)
         self.assertFalse(dot_report["global_infrastructure_changed"])
         self.assertEqual(dot_report["affected_plugins"], [])
+        self.assertEqual(dot_report["dependent_plugins"], [])
+
+    def test_reverse_dependents_reported_for_shared_tool_plugin_changes(self):
+        tool_file = "skills/tools/arm-spe-analysis/SKILL.md"
+        direct_only = plugin_governance.analyze_affected([tool_file], REPO, include_dependents=False)
+        self.assertEqual(direct_only["affected_plugins"], ["kpbot-tools-profiling"])
+        self.assertIn("kpbot-db-redis", direct_only["dependent_plugins"])
+        self.assertIn("kpbot-database-storage", direct_only["dependent_plugins"])
+        self.assertIn("kpbot-tools", direct_only["dependent_plugins"])
+
+        # With include_dependents=True, non-bundle consumer plugins' cases/ are expanded too
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "catalog").mkdir()
+            (tmp / "catalog" / "skills.json").write_text(json.dumps({"skills": [
+                {"id": "base-tool", "source": "skills/tools/base-tool/", "package": "pkg-tool"},
+                {"id": "consumer-skill", "source": "skills/domains/d/sub/consumer-skill/", "package": "pkg-consumer"},
+            ]}), encoding="utf-8")
+            (tmp / "catalog" / "packages.json").write_text(json.dumps({"packages": {
+                "pkg-tool": {"source": "skills/packages/pkg-tool/"},
+                "pkg-consumer": {"source": "skills/domains/d/sub/", "dependencies": ["pkg-tool"]},
+                "pkg-bundle": {"kind": "bundle", "source": "skills/domains/d/", "dependencies": ["pkg-consumer"]},
+            }}), encoding="utf-8")
+            (tmp / "skills/domains/d/sub/consumer-skill/cases").mkdir(parents=True)
+            no_dep = plugin_governance.analyze_affected(["skills/tools/base-tool/SKILL.md"], tmp, include_dependents=False)
+            self.assertEqual(no_dep["dependent_plugins"], ["pkg-bundle", "pkg-consumer"])
+            self.assertEqual(no_dep["case_directories"], [])
+            with_dep = plugin_governance.analyze_affected(["skills/tools/base-tool/SKILL.md"], tmp, include_dependents=True)
+            self.assertEqual(with_dep["case_directories"], ["skills/domains/d/sub/consumer-skill/cases"])
+        finally:
+            shutil.rmtree(tmp)
 
     def test_global_infra_change_flags_global_infrastructure(self):
         report = plugin_governance.analyze_affected(["tools/catalog_select.py"], REPO)
