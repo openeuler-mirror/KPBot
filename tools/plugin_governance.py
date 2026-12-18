@@ -4,7 +4,7 @@
 Provides three read-only / deterministic helpers built on domain.yaml,
 skills/tools/tools.yaml and catalog/*.json:
 
-  1. Token-budget report:
+  1. Token-budget report (including transitive dependency-closure size):
        python3 tools/plugin_governance.py --budget [--strict-budget]
 
   2. CODEOWNERS generation / drift check from registry `owners` fields:
@@ -12,10 +12,10 @@ skills/tools/tools.yaml and catalog/*.json:
        python3 tools/plugin_governance.py --codeowners --output .gitcode/CODEOWNERS
        python3 tools/plugin_governance.py --codeowners --check .gitcode/CODEOWNERS
 
-  3. Path-based impact analysis (affected plugins, required owners and skill
-     `cases/` directories for incremental CI execution):
-       python3 tools/plugin_governance.py --affected --base origin/master
-       python3 tools/plugin_governance.py --affected --files skills/domains/database-storage/rocksdb/DOMAIN.md
+  3. Path-based impact analysis (affected plugins, reverse-dependent plugins,
+     required owners and skill `cases/` directories for incremental CI):
+       python3 tools/plugin_governance.py --affected --base origin/master [--include-dependents]
+       python3 tools/plugin_governance.py --affected --files skills/tools/arm-spe-analysis/SKILL.md
 """
 
 import argparse
@@ -52,6 +52,39 @@ def _norm_rel_path(raw):
     while path.startswith("./"):
         path = path[2:]
     return path
+
+
+def _dependency_closure(packages, start_names):
+    """Forward transitive closure over packages[name]['dependencies']."""
+    closure = set()
+    stack = [n for n in start_names if n]
+    while stack:
+        name = stack.pop()
+        if name in closure:
+            continue
+        closure.add(name)
+        pkg = packages.get(name) or {}
+        for dep in pkg.get("dependencies") or []:
+            if dep not in closure:
+                stack.append(dep)
+    return closure
+
+
+def _reverse_dependents(packages, seed_plugins):
+    """Reverse transitive closure: plugins that transitively depend on seed_plugins."""
+    rev_adj = {}
+    for pkg_name, pkg in packages.items():
+        for dep in (pkg or {}).get("dependencies") or []:
+            rev_adj.setdefault(dep, set()).add(pkg_name)
+    visited = set()
+    stack = list(seed_plugins)
+    while stack:
+        cur = stack.pop()
+        for consumer in rev_adj.get(cur, ()):
+            if consumer not in visited and consumer not in seed_plugins:
+                visited.add(consumer)
+                stack.append(consumer)
+    return visited
 
 
 def render_codeowners(repo=REPO):
@@ -99,9 +132,9 @@ def render_codeowners(repo=REPO):
 
 
 def budget_rows(repo=REPO):
-    """Return [(plugin, kind_scope, public_count, chars, approx_tokens, over_budget)]."""
+    """Return [(plugin, scope, pub_count, chars, approx_tok, over_budget, closure_pub_count, closure_approx_tok)]."""
     repo = Path(repo)
-    skills, _ = load_catalog(repo)
+    skills, packages = load_catalog(repo)
     managed = {}
     for domain_dir, data in domain_registries(repo):
         for sub, meta in (data.get("subdomains") or {}).items():
@@ -114,25 +147,40 @@ def budget_rows(repo=REPO):
         for plugin, meta in (data.get("plugins") or {}).items():
             managed[plugin] = ("tools", bool((meta or {}).get("size_exception")))
 
-    counts = {p: 0 for p in managed}
-    chars = {p: 0 for p in managed}
+    # Compute per-package public skill counts & description chars across ALL packages
+    # so transitive closure totals accurately reflect any dependency (even core packages).
+    pkg_counts = {}
+    pkg_chars = {}
     for s in skills:
         pkg = s.get("package")
-        if pkg not in managed or s.get("visibility") == "internal":
+        if not pkg or s.get("visibility") == "internal":
             continue
-        counts[pkg] += 1
-        chars[pkg] += frontmatter_description_chars(repo / s["source"] / "SKILL.md")
+        pkg_counts[pkg] = pkg_counts.get(pkg, 0) + 1
+        pkg_chars[pkg] = pkg_chars.get(pkg, 0) + frontmatter_description_chars(repo / s["source"] / "SKILL.md")
 
     rows = []
     for plugin in sorted(managed):
         scope, has_exc = managed[plugin]
-        ch = chars[plugin]
-        rows.append((plugin, scope, counts[plugin], ch, ch * 2 // 3, ch > PLUGIN_BUDGET_CHARS and not has_exc))
+        own_cnt = pkg_counts.get(plugin, 0)
+        own_ch = pkg_chars.get(plugin, 0)
+        closure = _dependency_closure(packages, [plugin])
+        cl_cnt = sum(pkg_counts.get(p, 0) for p in closure)
+        cl_ch = sum(pkg_chars.get(p, 0) for p in closure)
+        rows.append((
+            plugin,
+            scope,
+            own_cnt,
+            own_ch,
+            own_ch * 2 // 3,
+            own_ch > PLUGIN_BUDGET_CHARS and not has_exc,
+            cl_cnt,
+            cl_ch * 2 // 3,
+        ))
     return rows
 
 
-def analyze_affected(changed_files, repo=REPO):
-    """Map repo-relative changed paths to affected plugins, skills, owners and case dirs."""
+def analyze_affected(changed_files, repo=REPO, include_dependents=False):
+    """Map repo-relative changed paths to affected plugins, reverse dependents, owners and case dirs."""
     repo = Path(repo)
     skills, packages = load_catalog(repo)
     norm_files = []
@@ -206,10 +254,18 @@ def analyze_affected(changed_files, repo=REPO):
                 required_owners.update(owners)
                 break
 
+    dependent_plugins = _reverse_dependents(packages, affected_plugins)
+    case_target_plugins = set(affected_plugins)
+    if include_dependents:
+        # Expand cases across non-bundle reverse dependents (e.g. domain plugins consuming a changed tool plugin)
+        for dep_pkg in dependent_plugins:
+            if (packages.get(dep_pkg) or {}).get("kind") != "bundle":
+                case_target_plugins.add(dep_pkg)
+
     case_skill_ids = set(affected_skills)
     if not global_infra:
         for s in skills:
-            if s.get("package") in affected_plugins or any(s["source"].startswith(src) for src in matched_pkg_sources):
+            if s.get("package") in case_target_plugins or any(s["source"].startswith(src) for src in matched_pkg_sources):
                 case_skill_ids.add(s["id"])
     else:
         case_skill_ids = {s["id"] for s in skills}
@@ -224,6 +280,7 @@ def analyze_affected(changed_files, repo=REPO):
     return {
         "global_infrastructure_changed": global_infra,
         "affected_plugins": sorted(affected_plugins),
+        "dependent_plugins": sorted(dependent_plugins),
         "affected_skills": sorted(affected_skills),
         "required_owners": sorted(required_owners),
         "case_directories": sorted(case_dirs),
@@ -246,6 +303,8 @@ def main(argv=None, repo=REPO):
     mode.add_argument("--codeowners", action="store_true", help="render or check CODEOWNERS from domain.yaml/tools.yaml")
     mode.add_argument("--affected", action="store_true", help="compute affected plugins, owners and cases for changed paths")
     parser.add_argument("--strict-budget", action="store_true", help="with --budget, exit 1 if any plugin exceeds budget")
+    parser.add_argument("--include-dependents", action="store_true",
+                        help="with --affected, also include case_directories of reverse-dependent plugins")
     parser.add_argument("--output", metavar="PATH", help="write --codeowners output to PATH")
     parser.add_argument("--check", metavar="PATH", help="exit 1 if PATH differs from rendered --codeowners")
     parser.add_argument("--base", metavar="REF", help="git base ref for --affected (uses git diff REF...HEAD)")
@@ -257,14 +316,23 @@ def main(argv=None, repo=REPO):
         rows = budget_rows(repo)
         if args.json:
             print(json.dumps([
-                {"plugin": p, "scope": sc, "public_skills": n, "chars": ch, "approx_tokens": tok, "over_budget": over}
-                for p, sc, n, ch, tok, over in rows
+                {
+                    "plugin": p,
+                    "scope": sc,
+                    "public_skills": n,
+                    "chars": ch,
+                    "approx_tokens": tok,
+                    "over_budget": over,
+                    "closure_public_skills": cl_n,
+                    "closure_approx_tokens": cl_tok,
+                }
+                for p, sc, n, ch, tok, over, cl_n, cl_tok in rows
             ], ensure_ascii=False, indent=2))
         else:
-            print("plugin\tscope\tpublic_skills\tdesc_chars\tapprox_tokens\tstatus")
-            for p, sc, n, ch, tok, over in rows:
-                print(f"{p}\t{sc}\t{n}\t{ch}\t{tok}\t{'WARN>4k' if over else 'ok'}")
-        if args.strict_budget and any(over for *_, over in rows):
+            print("plugin\tscope\tpublic_skills\tdesc_chars\tapprox_tokens\tclosure_skills\tclosure_tokens\tstatus")
+            for p, sc, n, ch, tok, over, cl_n, cl_tok in rows:
+                print(f"{p}\t{sc}\t{n}\t{ch}\t{tok}\t{cl_n}\t{cl_tok}\t{'WARN>4k' if over else 'ok'}")
+        if args.strict_budget and any(over for *_, over, _, _ in rows):
             return 1
         return 0
 
@@ -291,11 +359,12 @@ def main(argv=None, repo=REPO):
     changed = list(args.files or [])
     if args.base:
         changed.extend(git_changed_files(args.base, repo))
-    report = analyze_affected(changed, repo)
+    report = analyze_affected(changed, repo, include_dependents=args.include_dependents)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print("affected_plugins:", ", ".join(report["affected_plugins"]) or "-")
+        print("dependent_plugins:", ", ".join(report["dependent_plugins"]) or "-")
         print("affected_skills:", ", ".join(report["affected_skills"]) or "-")
         print("required_owners:", ", ".join(report["required_owners"]) or "-")
         print("case_directories:", ", ".join(report["case_directories"]) or "-")
