@@ -78,6 +78,77 @@
         "exclude": {}
       }
     },
+    "kpbot-agentic-agbench": {
+      "source": "skills/domains/agentic-infra/agbench/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-agentic-agbench"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-agentic-agentenv": {
+      "source": "skills/domains/agentic-infra/agentenv/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-agentic-agentenv"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-agentic-cubesandbox": {
+      "source": "skills/domains/agentic-infra/cubesandbox/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-agentic-cubesandbox"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-agentic-infra": {
+      "kind": "bundle",
+      "source": "skills/domains/agentic-infra/",
+      "description": "Agentic Infra 域全部子领域插件：AgentENV 沙箱内核调优与基准观测、agbench 11 套 Agent 轨迹回放压测协议，以及 CubeSandbox 微虚拟机沙箱部署、生命周期压测、阶段时序剖析与源码优化",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-agentic-agbench",
+        "kpbot-agentic-agentenv",
+        "kpbot-agentic-cubesandbox"
+      ]
+    },
     "kpbot-ai-ascend-pd": {
       "source": "skills/domains/ai-runtime/ascend-pd-serving/",
       "platforms": [

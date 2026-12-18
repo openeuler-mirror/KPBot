@@ -1,0 +1,15 @@
+id: cubesandbox-lifecycle-bench
+type: tool
+visibility: public
+domain: agentic-infra
+subdomain: cubesandbox
+layer: tune
+requires: [cubesandbox-bench-protocol]
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-agentic-cubesandbox
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - assets

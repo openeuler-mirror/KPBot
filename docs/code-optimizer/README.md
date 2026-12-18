@@ -97,9 +97,9 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 |---|---|---|---|
 | 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../../skills/domains/bigdata-stream/DOMAIN.md) | Spark / Flink、SQL 执行算子、搜推 DAG | 46 个技能（拆为 7 个子领域插件），成员表见该领域文档 |
 | 向量数据库 / 检索 | [`domains/vectordb-ann/`](../../skills/domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking，技能平铺） | 37 个技能，成员表见该领域文档 |
-| Agentic Infra | [`domains/agentic-infra/`](../../skills/domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 64 个技能，成员表见该领域文档 |
-| 微服务 | [`domains/microservice/`](../../skills/domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程性能 | 22 个技能，成员表见该领域文档 |
-| 存储与数据库 | [`domains/database-storage/`](../../skills/domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等 | 76 个技能，成员表见该领域文档 |
+| Agentic Infra | [`domains/agentic-infra/`](../../skills/domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 63 个技能（拆为 3 个子领域插件），成员表见该领域文档 |
+| 微服务 | [`domains/microservice/`](../../skills/domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程性能 | 23 个技能，成员表见该领域文档 |
+| 存储与数据库 | [`domains/database-storage/`](../../skills/domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等 | 72 个技能（拆为 11 个子领域插件），成员表见该领域文档 |
 
 新增 skill 请登记在所属域的 `DOMAIN.md`，不要改本文件的技能总表，也不要改 `skills/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表——共享行会让并行 PR 必然冲突。
 
@@ -118,10 +118,10 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 ### 优化类 (Optimization)
 | 技能 | 描述 |
 |------|------|
-| [cubesandbox-agent-preconnect](../../skills/domains/agentic-infra/cubesandbox-agent-preconnect/SKILL.md) | CubeSandbox Guest 预连接与连接/runtime 复用；自带实施、回退、验证协议和工具，不依赖其他 skill |
+| [cubesandbox-agent-preconnect](../../skills/domains/agentic-infra/cubesandbox/cubesandbox-agent-preconnect/SKILL.md) | CubeSandbox Guest 预连接与连接/runtime 复用；自带实施、回退、验证协议和工具，不依赖其他 skill |
 | `apply-optimization` | 应用优化方案 |
 | `apply-generic-optimization` | 通用优化应用 |
-| [cubesandbox-master-create-path](../../skills/domains/agentic-infra/cubesandbox-master-create-path/SKILL.md) | 模板解析 TTL 缓存、同键查询合并与 best-effort spec 异步落库，附一致性、构建部署和独立复现工具；不依赖其他 skill |
+| [cubesandbox-master-create-path](../../skills/domains/agentic-infra/cubesandbox/cubesandbox-master-create-path/SKILL.md) | 模板解析 TTL 缓存、同键查询合并与 best-effort spec 异步落库，附一致性、构建部署和独立复现工具；不依赖其他 skill |
 | `apply-vectorization` | 向量化优化（NEON/SVE） |
 | `asm-optimization` | 汇编级优化 |
 | `branch-elimination` | 分支消除 |
@@ -129,7 +129,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 | `operation-fusion` | 操作融合 |
 | `prefetch-optimization` | 预取优化 |
 | `memory-access-optimization` | 访存优化 |
-| [cubesandbox-rootfs-shadow-pool](../../skills/domains/agentic-infra/cubesandbox-rootfs-shadow-pool/SKILL.md) | rootfs 后台预派生、rename 领养与目录合并持久化，附混合构建、生命周期、容量和独立复现工具；不依赖其他 skill |
+| [cubesandbox-rootfs-shadow-pool](../../skills/domains/agentic-infra/cubesandbox/cubesandbox-rootfs-shadow-pool/SKILL.md) | rootfs 后台预派生、rename 领养与目录合并持久化，附混合构建、生命周期、容量和独立复现工具；不依赖其他 skill |
 | `scalar-vector-hybrid` | 标量-向量混合优化 |
 | `source-transform-autovec` | 源码变换辅助自动向量化 |
 | `precision-transform` | 精度变换优化 |

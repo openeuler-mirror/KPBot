@@ -1,0 +1,11 @@
+id: cubesandbox-snapshot-binding-read
+type: method
+visibility: public
+domain: agentic-infra
+subdomain: cubesandbox
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-agentic-cubesandbox
+resources:
+  - SKILL.md
+  - cases

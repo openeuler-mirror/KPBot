@@ -15,6 +15,9 @@
 
 | 插件 | 领域 / 子领域 | 适用场景 | 依赖插件 |
 |---|---|---|---|
+| `kpbot-agentic-agentenv` | agentic-infra / agentenv | AgentENV 沙箱的内核适配与性能调优入口（含 TLBI/DVMBM、内核 HZ、PV spinlock、快照文件系统与写粒度、内核切换、Chrome Trace 导出与 BoostKit 轨迹回放 8 个子技能）、KVM 定向 stage-2 TLBI（PR #30652）以及短时基准火焰图与 Top-Down 采集 | — |
+| `kpbot-agentic-agbench` | agentic-infra / agbench | CodeClash、GAIA、GenArtist、PaperQA、PinchBench、SWE-bench、TerminalBench、ToolBench、UniVA、VitaBench 与 WebArena 共 11 套 Agent 会话轨迹在 AgentENV / E2B / Docker 三后端上的 continuous 与 pause-resume 回放及内存超分压测协议 | — |
+| `kpbot-agentic-cubesandbox` | agentic-infra / cubesandbox | CubeSandbox（类 Firecracker microVM 沙箱）单机在线部署预检/安装/验收、29 档生命周期基准总入口与 10 个单项压测、创建/回滚/脏页快照阶段时序剖析与 Gantt/Excel 报表，以及 CubeMaster / Cubelet / VMM 创建与快照恢复关键路径源码优化 | — |
 | `kpbot-ai-vllm-serving` | ai-runtime / vllm-serving | vLLM 与 vLLM-Ascend 首 token 延迟（TTFT）打点与诊断、源码版本锚点、CANN/Python 离线包裁剪、libkperf TopDown 采集、MoE 专家负载均衡（EPLB）、fastokens 段缓存迁移、Proxy Prompt 采集分析与 P/D 容器环境对比 | — |
 | `kpbot-ai-vllm-tpsplit` | ai-runtime / vllm-tpsplit | vLLM-Ascend 张量并行（TP）切分可行性测算、跨机到单机 TP+DP 拓扑迁移与去 Ray 化部署、TTFT 打点日志采集解析与 L4-L6 收益验证 | — |
 | `kpbot-ai-ascend-pd` | ai-runtime / ascend-pd-serving | vLLM-Ascend PD 分离 P2P Layerwise 准入/配置/验证/排障、MindIE Motor（DPLB）编译安装与负载均衡部署，以及 PyPTO Serving 真机/模拟器部署与 PD_DIAG 监控 | — |
@@ -66,6 +69,7 @@
 
 | 插件 | 范围 | 说明 |
 |---|---|---|
+| `kpbot-agentic-infra` | agentic-infra | Agentic Infra 域全部子领域插件：AgentENV 沙箱内核调优与基准观测、agbench 11 套 Agent 轨迹回放压测协议，以及 CubeSandbox 微虚拟机沙箱部署、生命周期压测、阶段时序剖析与源码优化 |
 | `kpbot-ai-runtime` | ai-runtime | AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data |
 | `kpbot-bigdata-stream` | bigdata-stream | 大数据与流处理域全部子领域插件：Flink+GlutenFlink 环境检查、安装构建与切栈、Nexmark 吞吐基准、Flink Native 向量化算子与语义校验、Spark/Gluten/Velox 列式 SQL 算子与 Shuffle、Kafka、搜推 SRA DAG |
 | `kpbot-database-storage` | database-storage | 数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris |

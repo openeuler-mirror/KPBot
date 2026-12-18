@@ -1,0 +1,27 @@
+# Agentic Infra 域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: agentic-infra
+title: Agentic Infra 域
+owners: []
+bundle:
+  plugin: kpbot-agentic-infra
+  description: "Agentic Infra 域全部子领域插件：AgentENV 沙箱内核调优与基准观测、agbench 11 套 Agent 轨迹回放压测协议，以及 CubeSandbox 微虚拟机沙箱部署、生命周期压测、阶段时序剖析与源码优化"
+subdomains:
+  agentenv:
+    plugin: kpbot-agentic-agentenv
+    title: "AgentENV 沙箱内核调优与基准观测"
+    scope: "AgentENV 沙箱的内核适配与性能调优入口（含 TLBI/DVMBM、内核 HZ、PV spinlock、快照文件系统与写粒度、内核切换、Chrome Trace 导出与 BoostKit 轨迹回放 8 个子技能）、KVM 定向 stage-2 TLBI（PR #30652）以及短时基准火焰图与 Top-Down 采集"
+    owners: []
+  agbench:
+    plugin: kpbot-agentic-agbench
+    title: "Agent 负载会话轨迹回放压测协议（agbench）"
+    scope: "CodeClash、GAIA、GenArtist、PaperQA、PinchBench、SWE-bench、TerminalBench、ToolBench、UniVA、VitaBench 与 WebArena 共 11 套 Agent 会话轨迹在 AgentENV / E2B / Docker 三后端上的 continuous 与 pause-resume 回放及内存超分压测协议"
+    owners: []
+  cubesandbox:
+    plugin: kpbot-agentic-cubesandbox
+    title: "CubeSandbox 微虚拟机沙箱部署、压测、时序剖析与源码优化"
+    scope: "CubeSandbox（类 Firecracker microVM 沙箱）单机在线部署预检/安装/验收、29 档生命周期基准总入口与 10 个单项压测、创建/回滚/脏页快照阶段时序剖析与 Gantt/Excel 报表，以及 CubeMaster / Cubelet / VMM 创建与快照恢复关键路径源码优化"
+    owners: []
+    size_exception: "CubeSandbox 单产品全栈（部署 4 个、生命周期压测 12 个、阶段时序剖析 7 个与创建/恢复源码优化 17 个，共 40 个强关联技能）由同一团队统一维护且存在多组共享执行脚本，合并为单一产品插件（约 4.9k tokens）避免拆散共享脚本族"

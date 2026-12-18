@@ -1,0 +1,13 @@
+id: cubesandbox-dirty-page-bench
+type: tool
+visibility: public
+domain: agentic-infra
+subdomain: cubesandbox
+layer: tune
+requires: [cubesandbox-lifecycle-bench]
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-agentic-cubesandbox
+resources:
+  - SKILL.md
+  - scripts
+  - cases

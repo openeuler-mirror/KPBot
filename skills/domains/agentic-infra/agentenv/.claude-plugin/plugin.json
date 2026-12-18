@@ -1,0 +1,26 @@
+{
+  "name": "kpbot-agentic-agentenv",
+  "version": "1.0.0",
+  "description": "AgentENV 沙箱内核调优与基准观测 — AgentENV 沙箱的内核适配与性能调优入口（含 TLBI/DVMBM、内核 HZ、PV spinlock、快照文件系统与写粒度、内核切换、Chrome Trace 导出与 BoostKit 轨迹回放 8 个子技能）、KVM 定向 stage-2 TLBI（PR #30652）以及短时基准火焰图与 Top-Down 采集（KPBot agentic-infra 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/agentic-infra/agentenv",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "agentenv",
+    "sandbox",
+    "kvm",
+    "tlbi",
+    "microvm",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

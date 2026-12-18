@@ -14,7 +14,7 @@ description: 使用该 skill 构建和执行服务器应用优化 Agent 的自�
 当用户明确要求 AgentENV 沙箱的 ublk、Pvspinlock、内核 HZ 或 cluster TLBI
 专项适配/调优时，转交独立的 `kptools-agentenv-tuning` 入口。安装后的同级路径为
 `skill://kptools-agentenv-tuning`；源码路径为
-`agentic-infra/kptools-agentenv-tuning/SKILL.md`。携带已有环境证据、测试命令和授权范围，
+`skills/domains/agentic-infra/agentenv/kptools-agentenv-tuning/SKILL.md`。携带已有环境证据、测试命令和授权范围，
 由该技能包完成后续流程。普通应用的 OS/亲和性调优仍使用下述通用流程。
 
 ## Startup Banner

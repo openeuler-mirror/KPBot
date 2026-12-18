@@ -1,0 +1,12 @@
+id: benchmark-genartist-protocol
+type: method
+visibility: public
+domain: agentic-infra
+subdomain: agbench
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-agentic-agbench
+resources:
+  - SKILL.md
+  - references
+  - cases

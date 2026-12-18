@@ -18,6 +18,7 @@
 | [`benchmark-workload-variance`](benchmark-workload-variance/SKILL.md) | 当 Linux benchmark 的快慢样本已有同口径工作量和耗时记录，需要判断波动是否由实际工作量、输入混合、重试或执行路径变化引起时使用 |
 | [`gemm-abi-std-testing`](gemm-abi-std-testing/SKILL.md) | 标准符合性测试框架搭建方法论：官方标准条款驱动判定 + 双槽对照（slotA 参照库 / DUT 被测库）+ 确定性 seed 派生 + 多通道判定 + 变异测试度量套件完整性 + 多平台一键 CI 与基线 CSV 回归判定 |
 | [`kernel-business-performance-validation`](kernel-business-performance-validation/SKILL.md) | 在数据库查询或服务请求中，验证编解码等计算算子（kernel）优化的实际业务性能收益 |
+| [`kpbot-eat-task-prepare`](kpbot-eat-task-prepare/SKILL.md) | 当用户已有 benchmark，想让 EAT 围绕它做多轮性能优化时使用：把现有评测接成任务说明（`eat/task.md`）和评分入口（`eat/eval.sh`），并用已知候选核对得分与失败行为（原属 agentic-infra 域） |
 | [`kunpeng-precision-optimization`](kunpeng-precision-optimization/SKILL.md) | 跨架构（x86 ↔ ARM/鲲鹏）计算结果不一致的定位与精度调优（只读知识库）： 四层误差栈（应用代码未定义行为 / 编译器变换 / 数学库实现 / 并行归约顺序）的判定与排查顺序， 精度优先编译选项集与 -ffp-compatibility=18/21 的等价展开，ICC 循环重结合缺陷与单文件降级， 归约算法统一（UCX_BUILTIN_ALLREDUCE_ALGORITHM / I_MPI_ADJUST_ALLREDUCE）与排序后归约， O0/O1 对照、编译选项逐项加回、插桩与数学库接口扫描等定位手法， 以及 RMSE / ME / MAE / 相关系数的验收口径与 L0–L3 一致性等级 |
 | [`tuner-degenerate-axis`](tuner-degenerate-axis/SKILL.md) | 工作场景：参数化自动调优器的某个搜索维度在特定形状上退化时，识别退化形态、 判断是否有害，并通过补最小台阶恢复可达搜索空间 |
 
