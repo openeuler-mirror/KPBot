@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-prof-ascend-bottleneck",
+  "version": "1.0.0",
+  "description": "昇腾 Profiling 专项瓶颈窗口定位 — 昇腾 NPU profiling 在 Free 窗口与 step 内的五类专项瓶颈深挖：空白 Free 窗口真伪判定、HCCL 通信等待/传输/失衡定位、H2D/D2H 同步拷贝与引擎争用、Host 下发阻塞以及 AICPU 算子回退与排队定位（KPBot profiling-observability 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/profiling-observability/ascend-bottlenecks",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "ascend",
+    "npu",
+    "profiling",
+    "bottleneck",
+    "hccl",
+    "aicpu",
+    "h2d",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

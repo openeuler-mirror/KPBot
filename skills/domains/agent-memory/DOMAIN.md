@@ -22,6 +22,7 @@ LLM Agent 记忆框架（mem0、Zep、Letta/MemGPT、MemoRAG、Cognee 及自研 
 | [`agent-memory-read-scale-curve`](agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
 | [`agent-memory-read-scaling`](agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
 | [`agent-memory-retrieval-recipe`](agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
+| [`agent-memory-topdown-analysis`](agent-memory-topdown-analysis/SKILL.md) | 对记忆框架客户端做 top-down 微架构分析（L1/L2/L3），判断瓶颈在 Retiring / Core / Memory / Frontend 哪一侧，并据此决定继续做算法优化还是转向载荷与解码（原属 profiling-observability 域） |
 | [`agent-memory-workload-freeze`](agent-memory-workload-freeze/SKILL.md) | 负载口径固化（写入/查询集、绑核、清库、预热、波动门限） |
 | [`bolt-decode-offload`](bolt-decode-offload/SKILL.md) | L2 解码下沉：官方原生扩展替换驱动层纯 Python 协议反序列化（原属 database-storage 域） |
 | [`graph-server-flamegraph`](graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与解码/相似度/查询执行三类热点占比，为 L5 读路径补丁提供依据（原属 database-storage 域） |

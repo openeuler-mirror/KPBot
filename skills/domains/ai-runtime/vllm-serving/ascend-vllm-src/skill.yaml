@@ -5,7 +5,7 @@ subdomain: vllm-serving
 layer: tune
 visibility: internal
 parent: kptools-ascend-profiling-analysis
-package: app-tuner
+package: kpbot-prof-ascend-core
 platforms: [claude, opencode, codex, trae, workbuddy]
 resources:
   - SKILL.md

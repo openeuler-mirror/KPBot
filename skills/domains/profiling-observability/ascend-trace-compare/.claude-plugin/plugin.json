@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-prof-ascend-compare",
+  "version": "1.0.0",
+  "description": "昇腾 Profiling 前后对比与专项 Diff — 两份或多步昇腾 NPU profiling 的统一对比编排入口（compare-hub）、步耗时与四分类总览对比，以及算子统计、enqueue/dequeue 下发排队、设备气泡、Free 子类、算子融合、H2D/D2H 拷贝、Python 调用栈与单采集内 step 组专项对比（KPBot profiling-observability 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/profiling-observability/ascend-trace-compare",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "ascend",
+    "npu",
+    "profiling",
+    "compare",
+    "diff",
+    "callstack",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

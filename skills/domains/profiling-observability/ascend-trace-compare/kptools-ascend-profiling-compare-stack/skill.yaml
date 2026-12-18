@@ -1,0 +1,16 @@
+id: kptools-ascend-profiling-compare-stack
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: ascend-trace-compare
+layer: tune
+requires:
+  - kptools-ascend-profiling-analysis
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-ascend-compare
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals
+  - assets

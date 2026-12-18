@@ -1,0 +1,18 @@
+id: kptools-ascend-profiling-host-dispatch
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: ascend-trace-core
+layer: tune
+suggests:
+  - kptools-ascend-profiling-compare
+  - kptools-ascend-profiling-compare-enqueue
+  - kptools-ascend-profiling-free-breakdown
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-ascend-core
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals
+  - assets

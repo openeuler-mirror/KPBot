@@ -1,0 +1,18 @@
+id: kptools-vllm-thread-hotspots
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: host-observability
+layer: tune
+suggests:
+  - kptools-devkit
+  - kptools-perf-collect
+  - kptools-proc-collector
+  - kptools-vllm-src-analysis
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-host-observability
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals

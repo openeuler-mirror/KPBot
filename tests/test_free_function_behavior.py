@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-free-function-behavior"
+SKILL = ROOT / "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-function-behavior"
 SCRIPT = SKILL / "scripts/function_behavior.py"
 
 SPEC = importlib.util.spec_from_file_location("function_behavior_mod", SCRIPT)

@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-free-classify"
+SKILL = ROOT / "skills/domains/profiling-observability/ascend-free-window/kptools-ascend-profiling-free-classify"
 SCRIPT = SKILL / "scripts/free_classify.py"
 
 SPEC = importlib.util.spec_from_file_location("free_classify_mod", SCRIPT)

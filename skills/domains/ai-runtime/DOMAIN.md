@@ -26,7 +26,7 @@ vLLM、vLLM-Ascend、PyPTO Serving、Mooncake KV Cache、torchtitan-npu、PyTorc
 - 单个子领域：Claude Code 用 `/plugin install <插件>@kpbot-marketplace`；install.sh 用 `bash install.sh project <claude|opencode|codex> --plugins <插件>[,<插件>...]`。插件声明的依赖会一并安装。
 - 整个领域：安装 bundle 插件 `kpbot-ai-runtime`。
 - 不带 `--plugins` 时，安装器仍安装全部插件（含本域全部子领域），行为与拆分前一致。
-- 内部子技能遵循父技能随包规则（`tools/validate_catalog.py` R11）：父技能在本域内的 20 个内部子技能（`kptools-prompt-capture`、`kptools-ascend-pd-env`、`vllm-fastokens-segment-cache-migration` 的子技能，含原误归于基准方法论域的 `summarize-capture-findings` 与 `summarize-fastokens-migration`）均随 `kpbot-ai-vllm-serving` 发布；父技能在外部包的 `accelerator-optimization`（父技能 `kpbot-app-tuner`）与 `ascend-vllm-src`（父技能 `kptools-ascend-profiling-analysis`）目录分别由 `ascend-training/`、`vllm-serving/` 维护，随父技能所在的 `app-tuner` 包发布。
+- 内部子技能遵循父技能随包规则（`tools/validate_catalog.py` R11）：父技能在本域内的 20 个内部子技能（`kptools-prompt-capture`、`kptools-ascend-pd-env`、`vllm-fastokens-segment-cache-migration` 的子技能，含原误归于基准方法论域的 `summarize-capture-findings` 与 `summarize-fastokens-migration`）均随 `kpbot-ai-vllm-serving` 发布；父技能在外部包的 `accelerator-optimization`（父技能 `kpbot-app-tuner`）与 `ascend-vllm-src`（父技能 `kptools-ascend-profiling-analysis`）目录分别由 `ascend-training/`、`vllm-serving/` 维护，分别随父技能所在的 `app-tuner` 与 [profiling-observability 域](../profiling-observability/DOMAIN.md) 子领域插件发布。
 
 ## 目录约定
 
@@ -57,7 +57,7 @@ vLLM、vLLM-Ascend、PyPTO Serving、Mooncake KV Cache、torchtitan-npu、PyTorc
 | [`ascend-pd-p2p-layerwise-troubleshooting`](ascend-pd-serving/ascend-pd-p2p-layerwise-troubleshooting/SKILL.md) | 昇腾 PD 分离、Layerwise 与 PyPTO Serving | `kpbot-ai-ascend-pd` | 排查公开版昇腾 vLLM-Ascend PD 分离 P2P Layerwise Mode A 的启动失败、传输超时、block 映射异常、FirstWin 冲突和精度问题 |
 | [`ascend-pd-p2p-layerwise-verification`](ascend-pd-serving/ascend-pd-p2p-layerwise-verification/SKILL.md) | 昇腾 PD 分离、Layerwise 与 PyPTO Serving | `kpbot-ai-ascend-pd` | 验证昇腾 vLLM-Ascend PD 分离 P2P Layerwise 是否真正生效且结果正确 |
 | [`ascend-pd-p2p-layerwise-workflow`](ascend-pd-serving/ascend-pd-p2p-layerwise-workflow/SKILL.md) | 昇腾 PD 分离、Layerwise 与 PyPTO Serving | `kpbot-ai-ascend-pd` | 编排昇腾 vLLM-Ascend PD 分离 P2P Layerwise 的一键适配流程，把准入、配置、验证和排障串成有停止条件的阶段 |
-| [`ascend-vllm-src`](vllm-serving/ascend-vllm-src/SKILL.md) | vLLM 推理与服务 | `app-tuner` | vllm / vllm-ascend 源码解读子 skill（kptools-ascend-profiling-analysis 的配套） |
+| [`ascend-vllm-src`](vllm-serving/ascend-vllm-src/SKILL.md) | vLLM 推理与服务 | `kpbot-prof-ascend-core` | vllm / vllm-ascend 源码解读子 skill（kptools-ascend-profiling-analysis 的配套） |
 | [`capture-prompts`](vllm-serving/capture-prompts/SKILL.md) | vLLM 推理与服务 | `kpbot-ai-vllm-serving` | 在已接入采集的 proxy 上按授权和时限采集 prompt，确认 worker 开关及写盘状态，交付采集分段 |
 | [`collect-environment`](vllm-serving/collect-environment/SKILL.md) | vLLM 推理与服务 | `kpbot-ai-vllm-serving` | 只读采集用户指定的 vLLM-Ascend 容器，按 P、D 分别保存环境快照 |
 | [`compare-d-over-time`](vllm-serving/compare-d-over-time/SKILL.md) | vLLM 推理与服务 | `kpbot-ai-vllm-serving` | 离线对比旧 D 与新 D 的 vLLM-Ascend 容器快照，以旧 D 为基线定位环境漂移 |

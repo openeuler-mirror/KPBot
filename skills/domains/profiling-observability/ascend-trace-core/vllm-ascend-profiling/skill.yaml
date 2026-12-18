@@ -1,0 +1,15 @@
+id: vllm-ascend-profiling
+type: tool
+domain: profiling-observability
+subdomain: ascend-trace-core
+layer: tune
+visibility: internal
+parent: kpbot-app-tuner
+package: app-tuner
+platforms: [claude, opencode, codex, trae, workbuddy]
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - templates

@@ -1,0 +1,21 @@
+id: kptools-ascend-profiling-compare-hub
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: ascend-trace-compare
+layer: tune
+requires:
+  - kptools-ascend-profiling-stream
+suggests:
+  - kpbot-app-tuner
+  - kptools-ascend-profiling
+  - kptools-ascend-profiling-analysis
+  - kptools-ascend-profiling-analysis-nostack
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-ascend-compare
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - evals
+  - assets

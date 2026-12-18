@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-prof-ascend-core",
+  "version": "1.0.0",
+  "description": "昇腾 Profiling 采集与基础 Trace 分析 — 昇腾 NPU 与服务框架级 profiling/npu-smi 采集、有栈/无栈 trace 解析、step 自动切分、stream 并发与跨流依赖、Host 下发耗时统计、vLLM prefill/decode 阶段打标与 host/device 时间轴对齐（KPBot profiling-observability 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/profiling-observability/ascend-trace-core",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "ascend",
+    "npu",
+    "profiling",
+    "trace",
+    "msprof",
+    "stream",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

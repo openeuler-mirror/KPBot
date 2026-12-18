@@ -1,0 +1,14 @@
+id: kptools-ascend-profiling
+type: tool
+visibility: public
+domain: profiling-observability
+subdomain: ascend-trace-core
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-prof-ascend-core
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

@@ -14,7 +14,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/domains/profiling-observability/kptools-vllm-thread-hotspots"
+SKILL = ROOT / "skills/domains/profiling-observability/host-observability/kptools-vllm-thread-hotspots"
 ANALYZE = SKILL / "scripts/thread_hotspots.py"
 COLLECT = SKILL / "scripts/collect.sh"
 

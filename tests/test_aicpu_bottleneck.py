@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/domains/profiling-observability/kptools-ascend-profiling-aicpu-bottleneck"
+SKILL = ROOT / "skills/domains/profiling-observability/ascend-bottlenecks/kptools-ascend-profiling-aicpu-bottleneck"
 SCRIPT = SKILL / "scripts/aicpu_bottleneck.py"
 
 SPEC = importlib.util.spec_from_file_location("aicpu_mod", SCRIPT)

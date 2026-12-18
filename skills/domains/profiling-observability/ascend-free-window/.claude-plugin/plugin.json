@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-prof-ascend-free",
+  "version": "1.0.0",
+  "description": "昇腾 Profiling 设备空闲（Free）窗口归因 — 单份昇腾 NPU profiling 的 Free 空闲窗口统一推导、窗口前后相邻算子定位、重叠 Host 调用栈与函数行为分析、五分类与可行动六子类拆解，以及窗口集合统计画像（分位数、周期性、Pareto）（KPBot profiling-observability 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/profiling-observability/ascend-free-window",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "ascend",
+    "npu",
+    "profiling",
+    "free-window",
+    "idle",
+    "attribution",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}
