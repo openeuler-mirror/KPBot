@@ -1,0 +1,20 @@
+id: flink-velox-build-env-prepare
+type: tool
+visibility: public
+domain: bigdata-stream
+subdomain: flink-velox-install
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-bigdata-flink-velox-install
+requires:
+  - flink-velox-build-tools-check
+  - flink-velox-cpp-deps-check
+  - flink-velox-jdk-check
+  - flink-velox-source-repos-check
+  - flink-velox-toolchain-check
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

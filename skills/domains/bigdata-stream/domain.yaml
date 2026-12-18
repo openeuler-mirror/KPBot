@@ -1,0 +1,46 @@
+# 大数据与流处理域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: bigdata-stream
+title: 大数据与流处理域
+owners: []
+bundle:
+  plugin: kpbot-bigdata-stream
+  description: "大数据与流处理域全部子领域插件：Flink+GlutenFlink 环境检查、安装构建与切栈、Nexmark 吞吐基准、Flink Native 向量化算子与语义校验、Spark/Gluten/Velox 列式 SQL 算子与 Shuffle、Kafka、搜推 SRA DAG"
+subdomains:
+  flink-velox-env:
+    plugin: kpbot-bigdata-flink-velox-env
+    title: "Flink + GlutenFlink 环境只读检查"
+    scope: "Flink + GlutenFlink（velox 向量化执行栈）开发与运行环境的只读检查：统筹诊断与工具链、构建工具、C++ 依赖、JDK、Flink 发行版、源码仓、lib 部署状态、集群状态与 Nexmark 准备度检查"
+    owners: []
+  flink-velox-install:
+    plugin: kpbot-bigdata-flink-velox-install
+    title: "Flink + GlutenFlink 安装构建与集群切栈"
+    scope: "Flink + GlutenFlink（velox 向量化执行栈）全链调度、构建环境准备、Flink 运行时与 Nexmark 安装、源码编译部署以及原生 Flink 与 GlutenFlink 双栈切换"
+    owners: []
+  flink-nexmark:
+    plugin: kpbot-bigdata-flink-nexmark
+    title: "Flink + GlutenFlink Nexmark 吞吐基准"
+    scope: "Flink 与 GlutenFlink（velox 向量化栈）Nexmark 固定口径基准引擎、原生侧吞吐基线核验，以及窗口聚合、表达式/UDF、双流 Join 与 Top-N/排名四类语义查询专项吞吐基准"
+    owners: []
+  flink-native:
+    plugin: kpbot-bigdata-flink-native
+    title: "Flink Native 向量化算子优化与语义校验"
+    scope: "Flink SQL 在 Velox C++ 向量化栈上的有状态流算子优化、JVM↔native JNI 传输税消除、双端对比基准协议，以及双栈端到端与单侧快速 changelog 语义等价校验"
+    owners: []
+  columnar-sql:
+    plugin: kpbot-bigdata-columnar-sql
+    title: "列式 SQL 引擎算子与 Shuffle 优化"
+    scope: "Spark / Gluten / Velox 列式 SQL 引擎的哈希连接快路径、字符串物化、运行时过滤下推、ROLLUP 聚合复用、TPC-DS Q51/Q72 专项算子剪枝与原生 Shuffle 字符串序列化优化"
+    owners: []
+  kafka:
+    plugin: kpbot-bigdata-kafka
+    title: "Apache Kafka 部署检查与性能基准"
+    scope: "Apache Kafka 集群只读环境探针、部署与健康校验，以及可复现的多轮合成负载吞吐与延迟基准测试"
+    owners: []
+  sra-dag:
+    plugin: kpbot-bigdata-sra
+    title: "搜推业务链路与 DAG 全栈优化"
+    scope: "搜索、推荐与广告（SRA）业务链路的场景架构梳理报告与鲲鹏全栈 DAG 优化使能方法总表"
+    owners: []

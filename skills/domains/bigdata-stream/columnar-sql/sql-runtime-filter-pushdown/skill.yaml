@@ -1,0 +1,13 @@
+id: sql-runtime-filter-pushdown
+type: method
+visibility: public
+domain: bigdata-stream
+subdomain: columnar-sql
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-bigdata-columnar-sql
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

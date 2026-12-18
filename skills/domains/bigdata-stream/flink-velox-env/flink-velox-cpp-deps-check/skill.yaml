@@ -1,0 +1,14 @@
+id: flink-velox-cpp-deps-check
+type: tool
+visibility: public
+domain: bigdata-stream
+subdomain: flink-velox-env
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-bigdata-flink-velox-env
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

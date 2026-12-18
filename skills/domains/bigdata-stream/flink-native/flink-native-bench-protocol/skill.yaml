@@ -1,0 +1,11 @@
+id: flink-native-bench-protocol
+type: method
+visibility: public
+domain: bigdata-stream
+subdomain: flink-native
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-bigdata-flink-native
+resources:
+  - SKILL.md
+  - evals

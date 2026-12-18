@@ -197,36 +197,11 @@
         "./skills/domains/agentic-infra/cubesandbox-snapshot-create-bench",
         "./skills/domains/agentic-infra/cubesandbox-template-create-bench",
         "./skills/domains/database-storage/mysql/database-workload-analysis",
-        "./skills/domains/bigdata-stream/flink-native-bench-protocol",
-        "./skills/domains/bigdata-stream/flink-nexmark-bench",
-        "./skills/domains/bigdata-stream/flink-velox-build-env-prepare",
-        "./skills/domains/bigdata-stream/flink-velox-build-tools-check",
-        "./skills/domains/bigdata-stream/flink-velox-cluster-check",
-        "./skills/domains/bigdata-stream/flink-velox-cluster-switch",
-        "./skills/domains/bigdata-stream/flink-velox-cpp-deps-check",
-        "./skills/domains/bigdata-stream/flink-velox-e2e-verify",
-        "./skills/domains/bigdata-stream/flink-velox-env-check",
-        "./skills/domains/bigdata-stream/flink-velox-flink-dist-check",
-        "./skills/domains/bigdata-stream/flink-velox-jdk-check",
-        "./skills/domains/bigdata-stream/flink-velox-lib-state-check",
-        "./skills/domains/bigdata-stream/flink-velox-nexmark-agg",
-        "./skills/domains/bigdata-stream/flink-velox-nexmark-check",
-        "./skills/domains/bigdata-stream/flink-velox-nexmark-expr",
-        "./skills/domains/bigdata-stream/flink-velox-nexmark-join",
-        "./skills/domains/bigdata-stream/flink-velox-nexmark-rank",
-        "./skills/domains/bigdata-stream/flink-velox-performance-verify",
-        "./skills/domains/bigdata-stream/flink-velox-quick-verify",
-        "./skills/domains/bigdata-stream/flink-velox-runtime-install",
-        "./skills/domains/bigdata-stream/flink-velox-setup",
-        "./skills/domains/bigdata-stream/flink-velox-source-repos-check",
-        "./skills/domains/bigdata-stream/flink-velox-stack-build",
-        "./skills/domains/bigdata-stream/flink-velox-toolchain-check",
         "./skills/domains/microservice/go-runtime-patch-build",
         "./skills/domains/microservice/go-runtime-tuning",
         "./skills/domains/microservice/go-syncpool-optimization",
         "./skills/tools/hardware-upgrade-analysis",
         "./skills/domains/os-system-tuning/io-optimization",
-        "./skills/domains/bigdata-stream/kafka-deployment-benchmark",
         "./skills/domains/microservice/kitex-allocation-hotspot-tuning",
         "./skills/domains/microservice/kitex-hot-path-analysis",
         "./skills/domains/microservice/kitex-profiling",
@@ -275,8 +250,6 @@
         "./skills/domains/profiling-observability/kptools-ascend-smi",
         "./skills/domains/os-system-tuning/kptools-dpdk-tuning",
         "./skills/domains/profiling-observability/kptools-htop-all-cpu-meters",
-        "./skills/domains/bigdata-stream/kptools-kafka-benchmark",
-        "./skills/domains/bigdata-stream/kptools-kafka-environment-check",
         "./skills/domains/agentic-infra/kptools-kernel-switch",
         "./skills/domains/profiling-observability/kptools-kvc-engine-log-collect",
         "./skills/domains/profiling-observability/kptools-kvc-roce-counter-poll",
@@ -471,9 +444,9 @@
         "./skills/domains/agent-memory/bolt-decode-offload",
         "./skills/domains/simd-codegen/branch-elimination",
         "./skills/domains/simd-codegen/brgemm-optimization",
-        "./skills/domains/bigdata-stream/codegen-interface-threading",
-        "./skills/domains/bigdata-stream/codegen-openmp-integration",
-        "./skills/domains/bigdata-stream/codegen-semantic-path-split",
+        "./skills/domains/simd-codegen/codegen-interface-threading",
+        "./skills/domains/simd-codegen/codegen-openmp-integration",
+        "./skills/domains/simd-codegen/codegen-semantic-path-split",
         "./skills/domains/compiler-toolchain/compiler-flag-tuning",
         "./skills/domains/agentic-infra/cubesandbox-agent-preconnect",
         "./skills/domains/agentic-infra/cubesandbox-async-spec-write",
@@ -522,8 +495,6 @@
         "./skills/domains/vectordb-ann/faiss-sra-test",
         "./skills/domains/vectordb-ann/faiss-turboquant-optimization",
         "./skills/workflows/fix-code",
-        "./skills/domains/bigdata-stream/flink-native-jni-transport-tax",
-        "./skills/domains/bigdata-stream/flink-native-stateful-operator-tuning",
         "./skills/domains/concurrency-runtime/folly-future-optimization",
         "./skills/domains/compression-codec/fp8-lossless-compression-selection",
         "./skills/workflows/gather-context",
@@ -586,23 +557,6 @@
         "./skills/domains/simd-codegen/sme-small-m-fused-read",
         "./skills/domains/simd-codegen/source-transform-autovec",
         "./skills/domains/simd-codegen/special-case-optimization",
-        "./skills/domains/bigdata-stream/sql-hash-join-fast-path",
-        "./skills/domains/bigdata-stream/sql-join-string-materialization",
-        "./skills/domains/bigdata-stream/sql-q51-cumulative-window",
-        "./skills/domains/bigdata-stream/sql-q51-daily-preaggregation",
-        "./skills/domains/bigdata-stream/sql-q51-final-topn",
-        "./skills/domains/bigdata-stream/sql-q51-full-outer-alignment",
-        "./skills/domains/bigdata-stream/sql-q72-bloom-partition-binding",
-        "./skills/domains/bigdata-stream/sql-q72-join-filter-bitmask",
-        "./skills/domains/bigdata-stream/sql-q72-join-quantity-pruning",
-        "./skills/domains/bigdata-stream/sql-q72-parquet-split-pruning",
-        "./skills/domains/bigdata-stream/sql-rollup-reuse",
-        "./skills/domains/bigdata-stream/sql-runtime-filter-pushdown",
-        "./skills/domains/bigdata-stream/sql-shuffle-fixed-width-copy",
-        "./skills/domains/bigdata-stream/sql-shuffle-string-codec",
-        "./skills/domains/bigdata-stream/sql-shuffle-string-reconstruction",
-        "./skills/domains/bigdata-stream/sra-dag-tuning",
-        "./skills/domains/bigdata-stream/sra-scenario-analysis",
         "./skills/domains/agent-memory/temporal-hydration-offload",
         "./skills/domains/benchmark-methodology/tuner-degenerate-axis",
         "./skills/domains/simd-codegen/utf8-validation-neon",
@@ -1012,6 +966,290 @@
         "./skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization",
         "./skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization-verify",
         "./skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-report"
+      ]
+    },
+    {
+      "name": "kpbot-bigdata-columnar-sql",
+      "description": "列式 SQL 引擎算子与 Shuffle 优化 — Spark / Gluten / Velox 列式 SQL 引擎的哈希连接快路径、字符串物化、运行时过滤下推、ROLLUP 聚合复用、TPC-DS Q51/Q72 专项算子剪枝与原生 Shuffle 字符串序列化优化（KPBot bigdata-stream 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "spark",
+        "gluten",
+        "velox",
+        "columnar-sql",
+        "hash-join",
+        "shuffle",
+        "tpcds",
+        "kunpeng"
+      ],
+      "skills": [
+        "./skills/domains/bigdata-stream/columnar-sql/sql-hash-join-fast-path",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-join-string-materialization",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-q51-cumulative-window",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-q51-daily-preaggregation",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-q51-final-topn",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-q51-full-outer-alignment",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-q72-bloom-partition-binding",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-q72-join-filter-bitmask",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-q72-join-quantity-pruning",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-q72-parquet-split-pruning",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-rollup-reuse",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-runtime-filter-pushdown",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-shuffle-fixed-width-copy",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-shuffle-string-codec",
+        "./skills/domains/bigdata-stream/columnar-sql/sql-shuffle-string-reconstruction"
+      ]
+    },
+    {
+      "name": "kpbot-bigdata-flink-native",
+      "description": "Flink Native 向量化算子优化与语义校验 — Flink SQL 在 Velox C++ 向量化栈上的有状态流算子优化、JVM↔native JNI 传输税消除、双端对比基准协议，以及双栈端到端与单侧快速 changelog 语义等价校验（KPBot bigdata-stream 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "flink",
+        "velox",
+        "jni",
+        "stateful-operator",
+        "vectorized-execution",
+        "kunpeng",
+        "arm"
+      ],
+      "skills": [
+        "./skills/domains/bigdata-stream/flink-native/flink-native-bench-protocol",
+        "./skills/domains/bigdata-stream/flink-native/flink-native-jni-transport-tax",
+        "./skills/domains/bigdata-stream/flink-native/flink-native-stateful-operator-tuning",
+        "./skills/domains/bigdata-stream/flink-native/flink-velox-e2e-verify",
+        "./skills/domains/bigdata-stream/flink-native/flink-velox-quick-verify"
+      ]
+    },
+    {
+      "name": "kpbot-bigdata-flink-nexmark",
+      "description": "Flink + GlutenFlink Nexmark 吞吐基准 — Flink 与 GlutenFlink（velox 向量化栈）Nexmark 固定口径基准引擎、原生侧吞吐基线核验，以及窗口聚合、表达式/UDF、双流 Join 与 Top-N/排名四类语义查询专项吞吐基准（KPBot bigdata-stream 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "flink",
+        "velox",
+        "gluten",
+        "nexmark",
+        "benchmark",
+        "streaming",
+        "kunpeng"
+      ],
+      "skills": [
+        "./skills/domains/bigdata-stream/flink-nexmark/flink-nexmark-bench",
+        "./skills/domains/bigdata-stream/flink-nexmark/flink-velox-nexmark-agg",
+        "./skills/domains/bigdata-stream/flink-nexmark/flink-velox-nexmark-expr",
+        "./skills/domains/bigdata-stream/flink-nexmark/flink-velox-nexmark-join",
+        "./skills/domains/bigdata-stream/flink-nexmark/flink-velox-nexmark-rank",
+        "./skills/domains/bigdata-stream/flink-nexmark/flink-velox-performance-verify"
+      ]
+    },
+    {
+      "name": "kpbot-bigdata-flink-velox-env",
+      "description": "Flink + GlutenFlink 环境只读检查 — Flink + GlutenFlink（velox 向量化执行栈）开发与运行环境的只读检查：统筹诊断与工具链、构建工具、C++ 依赖、JDK、Flink 发行版、源码仓、lib 部署状态、集群状态与 Nexmark 准备度检查（KPBot bigdata-stream 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "flink",
+        "velox",
+        "gluten",
+        "environment-check",
+        "nexmark",
+        "kunpeng",
+        "bigdata"
+      ],
+      "skills": [
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-build-tools-check",
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-cluster-check",
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-cpp-deps-check",
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-env-check",
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-flink-dist-check",
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-jdk-check",
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-lib-state-check",
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-nexmark-check",
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-source-repos-check",
+        "./skills/domains/bigdata-stream/flink-velox-env/flink-velox-toolchain-check"
+      ]
+    },
+    {
+      "name": "kpbot-bigdata-flink-velox-install",
+      "description": "Flink + GlutenFlink 安装构建与集群切栈 — Flink + GlutenFlink（velox 向量化执行栈）全链调度、构建环境准备、Flink 运行时与 Nexmark 安装、源码编译部署以及原生 Flink 与 GlutenFlink 双栈切换（KPBot bigdata-stream 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "flink",
+        "velox",
+        "gluten",
+        "deployment",
+        "build",
+        "kunpeng",
+        "bigdata"
+      ],
+      "skills": [
+        "./skills/domains/bigdata-stream/flink-velox-install/flink-velox-build-env-prepare",
+        "./skills/domains/bigdata-stream/flink-velox-install/flink-velox-cluster-switch",
+        "./skills/domains/bigdata-stream/flink-velox-install/flink-velox-runtime-install",
+        "./skills/domains/bigdata-stream/flink-velox-install/flink-velox-setup",
+        "./skills/domains/bigdata-stream/flink-velox-install/flink-velox-stack-build"
+      ],
+      "dependencies": [
+        "kpbot-bigdata-flink-velox-env"
+      ]
+    },
+    {
+      "name": "kpbot-bigdata-kafka",
+      "description": "Apache Kafka 部署检查与性能基准 — Apache Kafka 集群只读环境探针、部署与健康校验，以及可复现的多轮合成负载吞吐与延迟基准测试（KPBot bigdata-stream 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "kafka",
+        "streaming",
+        "messaging",
+        "benchmark",
+        "kunpeng",
+        "bigdata"
+      ],
+      "skills": [
+        "./skills/domains/bigdata-stream/kafka/kafka-deployment-benchmark",
+        "./skills/domains/bigdata-stream/kafka/kptools-kafka-benchmark",
+        "./skills/domains/bigdata-stream/kafka/kptools-kafka-environment-check"
+      ]
+    },
+    {
+      "name": "kpbot-bigdata-sra",
+      "description": "搜推业务链路与 DAG 全栈优化 — 搜索、推荐与广告（SRA）业务链路的场景架构梳理报告与鲲鹏全栈 DAG 优化使能方法总表（KPBot bigdata-stream 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "search",
+        "recommendation",
+        "advertising",
+        "sra",
+        "dag",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/bigdata-stream/sra-dag/sra-dag-tuning",
+        "./skills/domains/bigdata-stream/sra-dag/sra-scenario-analysis"
+      ]
+    },
+    {
+      "name": "kpbot-bigdata-stream",
+      "description": "大数据与流处理域全部子领域插件：Flink+GlutenFlink 环境检查、安装构建与切栈、Nexmark 吞吐基准、Flink Native 向量化算子与语义校验、Spark/Gluten/Velox 列式 SQL 算子与 Shuffle、Kafka、搜推 SRA DAG",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-bigdata-columnar-sql",
+        "kpbot-bigdata-flink-native",
+        "kpbot-bigdata-flink-nexmark",
+        "kpbot-bigdata-flink-velox-env",
+        "kpbot-bigdata-flink-velox-install",
+        "kpbot-bigdata-kafka",
+        "kpbot-bigdata-sra"
       ]
     },
     {

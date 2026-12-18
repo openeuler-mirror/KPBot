@@ -1813,7 +1813,7 @@
     },
     {
       "id": "codegen-interface-threading",
-      "source": "skills/domains/bigdata-stream/codegen-interface-threading/",
+      "source": "skills/domains/simd-codegen/codegen-interface-threading/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1824,7 +1824,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "bigdata-stream",
+      "domain": "simd-codegen",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -1832,7 +1832,7 @@
     },
     {
       "id": "codegen-openmp-integration",
-      "source": "skills/domains/bigdata-stream/codegen-openmp-integration/",
+      "source": "skills/domains/simd-codegen/codegen-openmp-integration/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1843,7 +1843,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "bigdata-stream",
+      "domain": "simd-codegen",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -1851,7 +1851,7 @@
     },
     {
       "id": "codegen-semantic-path-split",
-      "source": "skills/domains/bigdata-stream/codegen-semantic-path-split/",
+      "source": "skills/domains/simd-codegen/codegen-semantic-path-split/",
       "package": "code-optimizer",
       "platforms": [
         "claude",
@@ -1862,7 +1862,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "bigdata-stream",
+      "domain": "simd-codegen",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -3418,8 +3418,8 @@
     },
     {
       "id": "flink-native-bench-protocol",
-      "source": "skills/domains/bigdata-stream/flink-native-bench-protocol/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-native/flink-native-bench-protocol/",
+      "package": "kpbot-bigdata-flink-native",
       "platforms": [
         "claude",
         "opencode",
@@ -3429,6 +3429,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "flink-native",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -3436,8 +3437,8 @@
     },
     {
       "id": "flink-native-jni-transport-tax",
-      "source": "skills/domains/bigdata-stream/flink-native-jni-transport-tax/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/flink-native/flink-native-jni-transport-tax/",
+      "package": "kpbot-bigdata-flink-native",
       "platforms": [
         "claude",
         "opencode",
@@ -3448,6 +3449,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "flink-native",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -3455,8 +3457,8 @@
     },
     {
       "id": "flink-native-stateful-operator-tuning",
-      "source": "skills/domains/bigdata-stream/flink-native-stateful-operator-tuning/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/flink-native/flink-native-stateful-operator-tuning/",
+      "package": "kpbot-bigdata-flink-native",
       "platforms": [
         "claude",
         "opencode",
@@ -3467,6 +3469,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "flink-native",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -3474,8 +3477,8 @@
     },
     {
       "id": "flink-nexmark-bench",
-      "source": "skills/domains/bigdata-stream/flink-nexmark-bench/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-nexmark/flink-nexmark-bench/",
+      "package": "kpbot-bigdata-flink-nexmark",
       "platforms": [
         "claude",
         "opencode",
@@ -3485,15 +3488,22 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-nexmark",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "flink-velox-cluster-switch",
+        "flink-velox-e2e-verify",
+        "flink-velox-env-check",
+        "flink-velox-runtime-install"
+      ],
       "frontmatter_name": "flink-nexmark-bench"
     },
     {
       "id": "flink-velox-build-env-prepare",
-      "source": "skills/domains/bigdata-stream/flink-velox-build-env-prepare/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-install/flink-velox-build-env-prepare/",
+      "package": "kpbot-bigdata-flink-velox-install",
       "platforms": [
         "claude",
         "opencode",
@@ -3503,15 +3513,22 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-install",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "flink-velox-build-tools-check",
+        "flink-velox-cpp-deps-check",
+        "flink-velox-jdk-check",
+        "flink-velox-source-repos-check",
+        "flink-velox-toolchain-check"
+      ],
       "frontmatter_name": "flink-velox-build-env-prepare"
     },
     {
       "id": "flink-velox-build-tools-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-build-tools-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-build-tools-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3521,6 +3538,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -3528,8 +3546,8 @@
     },
     {
       "id": "flink-velox-cluster-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-cluster-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-cluster-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3539,6 +3557,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -3546,8 +3565,8 @@
     },
     {
       "id": "flink-velox-cluster-switch",
-      "source": "skills/domains/bigdata-stream/flink-velox-cluster-switch/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-install/flink-velox-cluster-switch/",
+      "package": "kpbot-bigdata-flink-velox-install",
       "platforms": [
         "claude",
         "opencode",
@@ -3557,15 +3576,22 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-install",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "flink-velox-cluster-check",
+        "flink-velox-lib-state-check"
+      ],
+      "suggests": [
+        "flink-velox-e2e-verify"
+      ],
       "frontmatter_name": "flink-velox-cluster-switch"
     },
     {
       "id": "flink-velox-cpp-deps-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-cpp-deps-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-cpp-deps-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3575,6 +3601,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -3582,8 +3609,8 @@
     },
     {
       "id": "flink-velox-e2e-verify",
-      "source": "skills/domains/bigdata-stream/flink-velox-e2e-verify/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-native/flink-velox-e2e-verify/",
+      "package": "kpbot-bigdata-flink-native",
       "platforms": [
         "claude",
         "opencode",
@@ -3593,6 +3620,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-native",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -3600,8 +3628,8 @@
     },
     {
       "id": "flink-velox-env-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-env-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-env-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3611,15 +3639,24 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "flink-velox-build-env-prepare",
+        "flink-velox-cluster-switch",
+        "flink-velox-e2e-verify",
+        "flink-velox-performance-verify",
+        "flink-velox-runtime-install",
+        "flink-velox-stack-build"
+      ],
       "frontmatter_name": "flink-velox-env-check"
     },
     {
       "id": "flink-velox-flink-dist-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-flink-dist-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-flink-dist-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3629,15 +3666,19 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "flink-velox-stack-build"
+      ],
       "frontmatter_name": "flink-velox-flink-dist-check"
     },
     {
       "id": "flink-velox-jdk-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-jdk-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-jdk-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3647,6 +3688,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -3654,8 +3696,8 @@
     },
     {
       "id": "flink-velox-lib-state-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-lib-state-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-lib-state-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3665,15 +3707,19 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "flink-velox-e2e-verify"
+      ],
       "frontmatter_name": "flink-velox-lib-state-check"
     },
     {
       "id": "flink-velox-nexmark-agg",
-      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-agg/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-nexmark/flink-velox-nexmark-agg/",
+      "package": "kpbot-bigdata-flink-nexmark",
       "platforms": [
         "claude",
         "opencode",
@@ -3683,15 +3729,21 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-nexmark",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "flink-velox-cluster-switch",
+        "flink-velox-e2e-verify",
+        "flink-velox-runtime-install"
+      ],
       "frontmatter_name": "flink-velox-nexmark-agg"
     },
     {
       "id": "flink-velox-nexmark-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-nexmark-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3701,6 +3753,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -3708,8 +3761,8 @@
     },
     {
       "id": "flink-velox-nexmark-expr",
-      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-expr/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-nexmark/flink-velox-nexmark-expr/",
+      "package": "kpbot-bigdata-flink-nexmark",
       "platforms": [
         "claude",
         "opencode",
@@ -3719,15 +3772,21 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-nexmark",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "flink-velox-cluster-switch",
+        "flink-velox-e2e-verify",
+        "flink-velox-runtime-install"
+      ],
       "frontmatter_name": "flink-velox-nexmark-expr"
     },
     {
       "id": "flink-velox-nexmark-join",
-      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-join/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-nexmark/flink-velox-nexmark-join/",
+      "package": "kpbot-bigdata-flink-nexmark",
       "platforms": [
         "claude",
         "opencode",
@@ -3737,15 +3796,21 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-nexmark",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "flink-velox-cluster-switch",
+        "flink-velox-e2e-verify",
+        "flink-velox-runtime-install"
+      ],
       "frontmatter_name": "flink-velox-nexmark-join"
     },
     {
       "id": "flink-velox-nexmark-rank",
-      "source": "skills/domains/bigdata-stream/flink-velox-nexmark-rank/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-nexmark/flink-velox-nexmark-rank/",
+      "package": "kpbot-bigdata-flink-nexmark",
       "platforms": [
         "claude",
         "opencode",
@@ -3755,15 +3820,21 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-nexmark",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "flink-velox-cluster-switch",
+        "flink-velox-e2e-verify",
+        "flink-velox-runtime-install"
+      ],
       "frontmatter_name": "flink-velox-nexmark-rank"
     },
     {
       "id": "flink-velox-performance-verify",
-      "source": "skills/domains/bigdata-stream/flink-velox-performance-verify/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-nexmark/flink-velox-performance-verify/",
+      "package": "kpbot-bigdata-flink-nexmark",
       "platforms": [
         "claude",
         "opencode",
@@ -3773,15 +3844,20 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-nexmark",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "flink-velox-cluster-switch",
+        "flink-velox-runtime-install"
+      ],
       "frontmatter_name": "flink-velox-performance-verify"
     },
     {
       "id": "flink-velox-quick-verify",
-      "source": "skills/domains/bigdata-stream/flink-velox-quick-verify/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-native/flink-velox-quick-verify/",
+      "package": "kpbot-bigdata-flink-native",
       "platforms": [
         "claude",
         "opencode",
@@ -3791,6 +3867,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-native",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -3798,8 +3875,8 @@
     },
     {
       "id": "flink-velox-runtime-install",
-      "source": "skills/domains/bigdata-stream/flink-velox-runtime-install/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-install/flink-velox-runtime-install/",
+      "package": "kpbot-bigdata-flink-velox-install",
       "platforms": [
         "claude",
         "opencode",
@@ -3809,15 +3886,19 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-install",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "flink-velox-flink-dist-check",
+        "flink-velox-nexmark-check"
+      ],
       "frontmatter_name": "flink-velox-runtime-install"
     },
     {
       "id": "flink-velox-setup",
-      "source": "skills/domains/bigdata-stream/flink-velox-setup/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-install/flink-velox-setup/",
+      "package": "kpbot-bigdata-flink-velox-install",
       "platforms": [
         "claude",
         "opencode",
@@ -3827,15 +3908,22 @@
       ],
       "type": "workflow",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-install",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "flink-velox-env-check"
+      ],
+      "suggests": [
+        "flink-velox-e2e-verify",
+        "flink-velox-performance-verify"
+      ],
       "frontmatter_name": "flink-velox-setup"
     },
     {
       "id": "flink-velox-source-repos-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-source-repos-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-source-repos-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3845,6 +3933,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -3852,8 +3941,8 @@
     },
     {
       "id": "flink-velox-stack-build",
-      "source": "skills/domains/bigdata-stream/flink-velox-stack-build/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-install/flink-velox-stack-build/",
+      "package": "kpbot-bigdata-flink-velox-install",
       "platforms": [
         "claude",
         "opencode",
@@ -3863,15 +3952,18 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-install",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "flink-velox-lib-state-check"
+      ],
       "frontmatter_name": "flink-velox-stack-build"
     },
     {
       "id": "flink-velox-toolchain-check",
-      "source": "skills/domains/bigdata-stream/flink-velox-toolchain-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/flink-velox-env/flink-velox-toolchain-check/",
+      "package": "kpbot-bigdata-flink-velox-env",
       "platforms": [
         "claude",
         "opencode",
@@ -3881,6 +3973,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "flink-velox-env",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -4439,8 +4532,8 @@
     },
     {
       "id": "kafka-deployment-benchmark",
-      "source": "skills/domains/bigdata-stream/kafka-deployment-benchmark/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/kafka/kafka-deployment-benchmark/",
+      "package": "kpbot-bigdata-kafka",
       "platforms": [
         "claude",
         "opencode",
@@ -4450,6 +4543,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "kafka",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6133,8 +6227,8 @@
     },
     {
       "id": "kptools-kafka-benchmark",
-      "source": "skills/domains/bigdata-stream/kptools-kafka-benchmark/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/kafka/kptools-kafka-benchmark/",
+      "package": "kpbot-bigdata-kafka",
       "platforms": [
         "claude",
         "opencode",
@@ -6144,6 +6238,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "kafka",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -6151,8 +6246,8 @@
     },
     {
       "id": "kptools-kafka-environment-check",
-      "source": "skills/domains/bigdata-stream/kptools-kafka-environment-check/",
-      "package": "app-tuner",
+      "source": "skills/domains/bigdata-stream/kafka/kptools-kafka-environment-check/",
+      "package": "kpbot-bigdata-kafka",
       "platforms": [
         "claude",
         "opencode",
@@ -6162,6 +6257,7 @@
       ],
       "type": "tool",
       "domain": "bigdata-stream",
+      "subdomain": "kafka",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -10573,8 +10669,8 @@
     },
     {
       "id": "sql-hash-join-fast-path",
-      "source": "skills/domains/bigdata-stream/sql-hash-join-fast-path/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-hash-join-fast-path/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10585,6 +10681,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10592,8 +10689,8 @@
     },
     {
       "id": "sql-join-string-materialization",
-      "source": "skills/domains/bigdata-stream/sql-join-string-materialization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-join-string-materialization/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10604,6 +10701,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10611,8 +10709,8 @@
     },
     {
       "id": "sql-q51-cumulative-window",
-      "source": "skills/domains/bigdata-stream/sql-q51-cumulative-window/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-q51-cumulative-window/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10623,6 +10721,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10630,8 +10729,8 @@
     },
     {
       "id": "sql-q51-daily-preaggregation",
-      "source": "skills/domains/bigdata-stream/sql-q51-daily-preaggregation/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-q51-daily-preaggregation/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10642,6 +10741,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10649,8 +10749,8 @@
     },
     {
       "id": "sql-q51-final-topn",
-      "source": "skills/domains/bigdata-stream/sql-q51-final-topn/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-q51-final-topn/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10661,6 +10761,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10668,8 +10769,8 @@
     },
     {
       "id": "sql-q51-full-outer-alignment",
-      "source": "skills/domains/bigdata-stream/sql-q51-full-outer-alignment/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-q51-full-outer-alignment/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10680,6 +10781,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10687,8 +10789,8 @@
     },
     {
       "id": "sql-q72-bloom-partition-binding",
-      "source": "skills/domains/bigdata-stream/sql-q72-bloom-partition-binding/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-q72-bloom-partition-binding/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10699,6 +10801,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10706,8 +10809,8 @@
     },
     {
       "id": "sql-q72-join-filter-bitmask",
-      "source": "skills/domains/bigdata-stream/sql-q72-join-filter-bitmask/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-q72-join-filter-bitmask/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10718,6 +10821,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10725,8 +10829,8 @@
     },
     {
       "id": "sql-q72-join-quantity-pruning",
-      "source": "skills/domains/bigdata-stream/sql-q72-join-quantity-pruning/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-q72-join-quantity-pruning/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10737,6 +10841,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10744,8 +10849,8 @@
     },
     {
       "id": "sql-q72-parquet-split-pruning",
-      "source": "skills/domains/bigdata-stream/sql-q72-parquet-split-pruning/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-q72-parquet-split-pruning/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10756,6 +10861,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10763,8 +10869,8 @@
     },
     {
       "id": "sql-rollup-reuse",
-      "source": "skills/domains/bigdata-stream/sql-rollup-reuse/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-rollup-reuse/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10775,6 +10881,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10782,8 +10889,8 @@
     },
     {
       "id": "sql-runtime-filter-pushdown",
-      "source": "skills/domains/bigdata-stream/sql-runtime-filter-pushdown/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-runtime-filter-pushdown/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10794,6 +10901,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10801,8 +10909,8 @@
     },
     {
       "id": "sql-shuffle-fixed-width-copy",
-      "source": "skills/domains/bigdata-stream/sql-shuffle-fixed-width-copy/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-shuffle-fixed-width-copy/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10813,6 +10921,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10820,8 +10929,8 @@
     },
     {
       "id": "sql-shuffle-string-codec",
-      "source": "skills/domains/bigdata-stream/sql-shuffle-string-codec/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-shuffle-string-codec/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10832,15 +10941,19 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "lz4-hash-candidate-optimization"
+      ],
       "frontmatter_name": "sql-shuffle-string-codec"
     },
     {
       "id": "sql-shuffle-string-reconstruction",
-      "source": "skills/domains/bigdata-stream/sql-shuffle-string-reconstruction/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/columnar-sql/sql-shuffle-string-reconstruction/",
+      "package": "kpbot-bigdata-columnar-sql",
       "platforms": [
         "claude",
         "opencode",
@@ -10851,15 +10964,19 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "columnar-sql",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "lz4-hash-candidate-optimization"
+      ],
       "frontmatter_name": "sql-shuffle-string-reconstruction"
     },
     {
       "id": "sra-dag-tuning",
-      "source": "skills/domains/bigdata-stream/sra-dag-tuning/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/sra-dag/sra-dag-tuning/",
+      "package": "kpbot-bigdata-sra",
       "platforms": [
         "claude",
         "opencode",
@@ -10870,6 +10987,7 @@
       ],
       "type": "knowledge",
       "domain": "bigdata-stream",
+      "subdomain": "sra-dag",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -10877,8 +10995,8 @@
     },
     {
       "id": "sra-scenario-analysis",
-      "source": "skills/domains/bigdata-stream/sra-scenario-analysis/",
-      "package": "code-optimizer",
+      "source": "skills/domains/bigdata-stream/sra-dag/sra-scenario-analysis/",
+      "package": "kpbot-bigdata-sra",
       "platforms": [
         "claude",
         "opencode",
@@ -10889,6 +11007,7 @@
       ],
       "type": "method",
       "domain": "bigdata-stream",
+      "subdomain": "sra-dag",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],

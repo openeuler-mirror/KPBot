@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-bigdata-flink-native",
+  "version": "1.0.0",
+  "description": "Flink Native 向量化算子优化与语义校验 — Flink SQL 在 Velox C++ 向量化栈上的有状态流算子优化、JVM↔native JNI 传输税消除、双端对比基准协议，以及双栈端到端与单侧快速 changelog 语义等价校验（KPBot bigdata-stream 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/bigdata-stream/flink-native",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "flink",
+    "velox",
+    "jni",
+    "stateful-operator",
+    "vectorized-execution",
+    "kunpeng",
+    "arm"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

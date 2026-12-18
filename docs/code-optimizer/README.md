@@ -95,7 +95,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 
 | 领域 | 目录 | 范围 | 当前成员 |
 |---|---|---|---|
-| 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../../skills/domains/bigdata-stream/DOMAIN.md) | Spark / Flink、SQL 执行算子、搜推 DAG | 49 个技能，成员表见该领域文档 |
+| 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../../skills/domains/bigdata-stream/DOMAIN.md) | Spark / Flink、SQL 执行算子、搜推 DAG | 46 个技能（拆为 7 个子领域插件），成员表见该领域文档 |
 | 向量数据库 / 检索 | [`domains/vectordb-ann/`](../../skills/domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking，技能平铺） | 37 个技能，成员表见该领域文档 |
 | Agentic Infra | [`domains/agentic-infra/`](../../skills/domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 64 个技能，成员表见该领域文档 |
 | 微服务 | [`domains/microservice/`](../../skills/domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程性能 | 22 个技能，成员表见该领域文档 |

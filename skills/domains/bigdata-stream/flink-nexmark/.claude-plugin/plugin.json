@@ -1,0 +1,26 @@
+{
+  "name": "kpbot-bigdata-flink-nexmark",
+  "version": "1.0.0",
+  "description": "Flink + GlutenFlink Nexmark 吞吐基准 — Flink 与 GlutenFlink（velox 向量化栈）Nexmark 固定口径基准引擎、原生侧吞吐基线核验，以及窗口聚合、表达式/UDF、双流 Join 与 Top-N/排名四类语义查询专项吞吐基准（KPBot bigdata-stream 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/bigdata-stream/flink-nexmark",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "flink",
+    "velox",
+    "gluten",
+    "nexmark",
+    "benchmark",
+    "streaming",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}
