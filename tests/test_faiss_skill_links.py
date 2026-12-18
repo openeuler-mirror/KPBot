@@ -2,7 +2,7 @@
 
 Skills are installed flat at ``<tool>/skills/<skill-name>/`` (see
 ``docs/STANDARDS.md`` and ``install.sh``), while the source tree keeps them under
-``Plugins/domains/vectordb-ann/``. A relative link that escapes its own skill
+``skills/domains/vectordb-ann/``. A relative link that escapes its own skill
 directory therefore resolves differently in the two layouts -- or breaks after
 installation. Cross-skill references must use the skill name instead of a
 file path.
@@ -18,11 +18,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SKILLS = Path(__file__).resolve().parents[1] / "Plugins/code-optimizer/skills"
+REPO = Path(__file__).resolve().parents[1]
+SKILLS_TREE = REPO / "skills"
 # The Faiss skills moved from the vectordb/faiss group to the vectordb-ann domain
 # directory, where every skill of the domain lies flat; the checks themselves do
 # not depend on the layout.
-FAISS_SUBDOMAIN = Path(__file__).resolve().parents[1] / "Plugins/domains/vectordb-ann"
+FAISS_SUBDOMAIN = SKILLS_TREE / "domains/vectordb-ann"
 
 # [text](<dest with space> "title") / [text](dest 'title') / [text](dest (title))
 INLINE_LINK_RE = re.compile(
@@ -117,10 +118,22 @@ class FaissSkillLinkTests(unittest.TestCase):
         self.assertEqual([], problems)
 
     def test_legacy_flat_faiss_dirs_are_removed(self):
+        self.assertFalse(
+            (REPO / "Plugins").exists(),
+            "retired top-level Plugins/ tree must not reappear",
+        )
+        self.assertTrue(SKILLS_TREE.is_dir(), f"missing skills tree: {SKILLS_TREE}")
+        all_faiss_skills = sorted(
+            doc.parent
+            for doc in SKILLS_TREE.rglob("SKILL.md")
+            if doc.parent.name.startswith("faiss-")
+        )
+        self.assertEqual(skill_dirs(), all_faiss_skills)
+        outside = [d for d in all_faiss_skills if d.parent != FAISS_SUBDOMAIN]
         self.assertEqual(
             [],
-            sorted(SKILLS.glob("faiss-*")),
-            "old flat Faiss skill paths must not reappear",
+            outside,
+            "old flat or misplaced Faiss skill paths must not reappear outside skills/domains/vectordb-ann/",
         )
 
 
