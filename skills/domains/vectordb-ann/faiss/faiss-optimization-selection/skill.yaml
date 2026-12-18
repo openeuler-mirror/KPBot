@@ -1,0 +1,14 @@
+id: faiss-optimization-selection
+type: method
+visibility: public
+domain: vectordb-ann
+subdomain: faiss
+layer: optimize
+requires:
+  - vector-experiment-methodology
+  - vector-ut-st-validation
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-vectordb-faiss
+resources:
+  - SKILL.md
+  - references

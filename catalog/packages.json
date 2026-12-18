@@ -1024,6 +1024,124 @@
         "exclude": {}
       }
     },
+    "kpbot-vectordb-ann": {
+      "kind": "bundle",
+      "source": "skills/domains/vectordb-ann/",
+      "description": "向量数据库与向量检索域全部子领域插件：通用 CP0–CP7 编排与实验/UT-ST 方法、Faiss、DiskANN、Milvus 以及 pgvector / OpenViking / VSAG 引擎部署与优化",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-vectordb-common",
+        "kpbot-vectordb-diskann",
+        "kpbot-vectordb-engines",
+        "kpbot-vectordb-faiss",
+        "kpbot-vectordb-milvus"
+      ]
+    },
+    "kpbot-vectordb-common": {
+      "source": "skills/domains/vectordb-ann/common/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-vectordb-common"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-vectordb-diskann": {
+      "source": "skills/domains/vectordb-ann/diskann/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-vectordb-diskann"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-vectordb-common"
+      ]
+    },
+    "kpbot-vectordb-engines": {
+      "source": "skills/domains/vectordb-ann/engines/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-vectordb-engines"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-vectordb-common"
+      ]
+    },
+    "kpbot-vectordb-faiss": {
+      "source": "skills/domains/vectordb-ann/faiss/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-vectordb-faiss"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-vectordb-common"
+      ]
+    },
+    "kpbot-vectordb-milvus": {
+      "source": "skills/domains/vectordb-ann/milvus/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-vectordb-milvus"
+        ],
+        "exclude": {}
+      }
+    },
     "kunpeng-knowledge": {
       "source": "skills/public/kunpeng-knowledge/",
       "platforms": [

@@ -1,0 +1,36 @@
+# 向量数据库与向量检索域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: vectordb-ann
+title: 向量数据库与向量检索域
+owners: []
+bundle:
+  plugin: kpbot-vectordb-ann
+  description: "向量数据库与向量检索域全部子领域插件：通用 CP0–CP7 编排与实验/UT-ST 方法、Faiss、DiskANN、Milvus 以及 pgvector / OpenViking / VSAG 引擎部署与优化"
+subdomains:
+  common:
+    plugin: kpbot-vectordb-common
+    title: "向量检索通用编排、实验方法与基准部署"
+    scope: "向量数据库与向量检索的 CP0–CP7 通用优化编排入口、交错 A/B 实验对照方法、单元/系统测试与 Recall 门禁契约、跨版本优化分层迁移，以及 VectorDBBench 基准环境部署"
+    owners: []
+  faiss:
+    plugin: kpbot-vectordb-faiss
+    title: "Faiss 向量检索索引、扫描核与 SIMD 优化"
+    scope: "Faiss 查询与构建路径的完整性能优化技能族：CP0–CP7 编排、源码调查、构建与采样、冻结基线、sra_test 适配、IVFPQ/FastScan/HNSW/RaBitQ/TurboQuant 算法优化，以及 PQ 查表累加核、分组扫描、LUT 布局、访存延迟、提前退出与 AArch64 NEON/SVE 定宽层移植"
+    owners: []
+  diskann:
+    plugin: kpbot-vectordb-diskann
+    title: "DiskANN 图向量索引分析与性能优化"
+    scope: "DiskANN（Rust/C++）源码与运行环境调用链诊断、冻结基线与原生 CPU/I/O 证据采集，以及 CP0–CP7 端到端性能优化编排"
+    owners: []
+  milvus:
+    plugin: kpbot-vectordb-milvus
+    title: "Milvus 向量数据库内核、分配削减与离线构建"
+    scope: "Milvus 在鲲鹏/ARM 平台上的 256-bit SVE HNSW 距离内核验证与带宽判据、Go 侧检索结果合并内存预分配削减，以及离线全量重编与复用既有 runtime 基座镜像打包"
+    owners: []
+  engines:
+    plugin: kpbot-vectordb-engines
+    title: "pgvector、OpenViking 与 VSAG 向量引擎部署与优化"
+    scope: "PostgreSQL pgvector 扩展可复现部署与索引/距离内核优化、OpenViking 服务端部署与 ARM SVE 距离计算优化，以及 VSAG HGraph RaBitQ 并发查询批处理迁移与优化"
+    owners: []

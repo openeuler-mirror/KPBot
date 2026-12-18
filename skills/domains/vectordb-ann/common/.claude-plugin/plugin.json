@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-vectordb-common",
+  "version": "1.0.0",
+  "description": "向量检索通用编排、实验方法与基准部署 — 向量数据库与向量检索的 CP0–CP7 通用优化编排入口、交错 A/B 实验对照方法、单元/系统测试与 Recall 门禁契约、跨版本优化分层迁移，以及 VectorDBBench 基准环境部署（KPBot vectordb-ann 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/vectordb-ann/common",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "vectordb",
+    "ann",
+    "vector-search",
+    "benchmark",
+    "migration",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

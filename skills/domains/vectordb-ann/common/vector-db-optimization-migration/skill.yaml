@@ -1,0 +1,28 @@
+id: vector-db-optimization-migration
+type: tool
+visibility: public
+domain: vectordb-ann
+subdomain: common
+layer: optimize
+suggests:
+  - diskann-benchmark-baseline
+  - diskann-optimize
+  - diskann-source-analysis
+  - faiss-algorithm-optimization
+  - faiss-benchmark-baseline
+  - faiss-hnsw-optimization
+  - faiss-ivfpq-optimization
+  - faiss-ivfpqfs-optimization
+  - faiss-perf-profile
+  - faiss-rabitq-optimization
+  - faiss-simd-optimization
+  - faiss-source-analysis
+  - faiss-sra-test
+  - faiss-turboquant-optimization
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-vectordb-common
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

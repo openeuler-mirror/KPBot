@@ -191,14 +191,11 @@
         "./skills/domains/microservice/nginx-conf-tuning",
         "./skills/domains/microservice/nginx-env-tuning",
         "./skills/domains/microservice/nginx-kunpeng-tuning",
-        "./skills/domains/vectordb-ann/openviking-deploy",
         "./skills/domains/os-system-tuning/os-optimization",
         "./skills/workflows/other-optimization",
         "./skills/workflows/performance-library-selection",
-        "./skills/domains/vectordb-ann/pgvector-deploy",
         "./skills/domains/microservice/sonic-go-pool-optimization",
         "./skills/domains/compression-codec/uadk-accelerator-optimization",
-        "./skills/domains/vectordb-ann/vectordbbench-deploy",
         "./skills/domains/profiling-observability/ascend-trace-core/vllm-ascend-profiling"
       ],
       "agents": [
@@ -365,33 +362,9 @@
         "./skills/domains/compiler-toolchain/compiler-flag-tuning",
         "./skills/workflows/decide-optimization",
         "./skills/workflows/decompose-tasks",
-        "./skills/domains/vectordb-ann/diskann-benchmark-baseline",
-        "./skills/domains/vectordb-ann/diskann-optimize",
-        "./skills/domains/vectordb-ann/diskann-source-analysis",
         "./skills/domains/microservice/dpdk-optimization",
         "./skills/workflows/drive-claude-optimize-pipeline",
         "./skills/tools/evolve-skill",
-        "./skills/domains/vectordb-ann/faiss-algorithm-optimization",
-        "./skills/domains/vectordb-ann/faiss-benchmark-baseline",
-        "./skills/domains/vectordb-ann/faiss-build",
-        "./skills/domains/vectordb-ann/faiss-early-exit",
-        "./skills/domains/vectordb-ann/faiss-hnsw-optimization",
-        "./skills/domains/vectordb-ann/faiss-ivfpq-optimization",
-        "./skills/domains/vectordb-ann/faiss-ivfpqfs-optimization",
-        "./skills/domains/vectordb-ann/faiss-lut-layout",
-        "./skills/domains/vectordb-ann/faiss-memory-latency",
-        "./skills/domains/vectordb-ann/faiss-optimization-selection",
-        "./skills/domains/vectordb-ann/faiss-optimize",
-        "./skills/domains/vectordb-ann/faiss-perf-profile",
-        "./skills/domains/vectordb-ann/faiss-pq-accumulate-kernel",
-        "./skills/domains/vectordb-ann/faiss-pq-group-scan",
-        "./skills/domains/vectordb-ann/faiss-rabitq-optimization",
-        "./skills/domains/vectordb-ann/faiss-scan-loop-overhead",
-        "./skills/domains/vectordb-ann/faiss-simd-layer-port",
-        "./skills/domains/vectordb-ann/faiss-simd-optimization",
-        "./skills/domains/vectordb-ann/faiss-source-analysis",
-        "./skills/domains/vectordb-ann/faiss-sra-test",
-        "./skills/domains/vectordb-ann/faiss-turboquant-optimization",
         "./skills/workflows/fix-code",
         "./skills/domains/concurrency-runtime/folly-future-optimization",
         "./skills/domains/compression-codec/fp8-lossless-compression-selection",
@@ -433,17 +406,12 @@
         "./skills/domains/agent-memory/mem0-flatidx-scalar-index",
         "./skills/domains/agent-memory/mem0-schema-aware-seed-insert",
         "./skills/domains/simd-codegen/memory-access-optimization",
-        "./skills/domains/vectordb-ann/milvus-go-alloc-reduction",
-        "./skills/domains/vectordb-ann/milvus-offline-build-packaging",
-        "./skills/domains/vectordb-ann/milvus-sve-hnsw-kernel",
         "./skills/domains/simd-codegen/multimedia-code-optimizer",
-        "./skills/domains/vectordb-ann/openviking-sve-optimization",
         "./skills/domains/compression-codec/openzl-bench-protocol",
         "./skills/domains/compression-codec/openzl-compression-tuning",
         "./skills/domains/simd-codegen/operation-fusion",
         "./skills/domains/simd-codegen/parallel-accumulator",
         "./skills/workflows/parse-intent",
-        "./skills/domains/vectordb-ann/pgvector-optimize",
         "./skills/domains/simd-codegen/precision-transform",
         "./skills/domains/simd-codegen/prefetch-optimization",
         "./skills/workflows/prepare-project",
@@ -458,33 +426,13 @@
         "./skills/domains/agent-memory/temporal-hydration-offload",
         "./skills/domains/benchmark-methodology/tuner-degenerate-axis",
         "./skills/domains/simd-codegen/utf8-validation-neon",
-        "./skills/domains/vectordb-ann/vector-db-optimization-migration",
-        "./skills/domains/vectordb-ann/vector-experiment-methodology",
-        "./skills/domains/vectordb-ann/vector-search-optimize",
-        "./skills/domains/vectordb-ann/vector-ut-st-validation",
         "./skills/workflows/verify-optimization",
-        "./skills/domains/vectordb-ann/vsag-rabitq-optimization",
         "./skills/domains/compression-codec/zipnn-bench-protocol",
         "./skills/domains/compression-codec/zipnn-compression-optimization"
       ],
       "agents": [
-        "./skills/domains/vectordb-ann/diskann-optimize/agents/diskann-analyzer.md",
-        "./skills/domains/vectordb-ann/diskann-optimize/agents/diskann-candidate-planner.md",
-        "./skills/domains/vectordb-ann/diskann-optimize/agents/diskann-implementer.md",
-        "./skills/domains/vectordb-ann/diskann-optimize/agents/diskann-profiler.md",
-        "./skills/domains/vectordb-ann/diskann-optimize/agents/diskann-reviewer.md",
-        "./skills/domains/vectordb-ann/faiss-optimize/agents/faiss-analyzer.md",
-        "./skills/domains/vectordb-ann/faiss-optimize/agents/faiss-candidate-planner.md",
-        "./skills/domains/vectordb-ann/faiss-optimize/agents/faiss-implementer.md",
-        "./skills/domains/vectordb-ann/faiss-optimize/agents/faiss-profiler.md",
-        "./skills/domains/vectordb-ann/faiss-optimize/agents/faiss-reviewer.md",
         "./skills/domains/simd-codegen/multimedia-code-optimizer/agents/multimedia-build-requirements.md",
-        "./skills/domains/simd-codegen/multimedia-code-optimizer/agents/multimedia-knowledge.md",
-        "./skills/domains/vectordb-ann/pgvector-optimize/agents/pgvector-analyzer.md",
-        "./skills/domains/vectordb-ann/pgvector-optimize/agents/pgvector-candidate-planner.md",
-        "./skills/domains/vectordb-ann/pgvector-optimize/agents/pgvector-implementer.md",
-        "./skills/domains/vectordb-ann/pgvector-optimize/agents/pgvector-profiler.md",
-        "./skills/domains/vectordb-ann/pgvector-optimize/agents/pgvector-reviewer.md"
+        "./skills/domains/simd-codegen/multimedia-code-optimizer/agents/multimedia-knowledge.md"
       ],
       "dependencies": [
         "kpbot-tools-ab-bench",
@@ -2437,6 +2385,251 @@
         "./skills/tools/topdown-analysis-advisor",
         "./skills/tools/topdown-quality-diagnosis",
         "./skills/tools/use-analysis"
+      ]
+    },
+    {
+      "name": "kpbot-vectordb-ann",
+      "description": "向量数据库与向量检索域全部子领域插件：通用 CP0–CP7 编排与实验/UT-ST 方法、Faiss、DiskANN、Milvus 以及 pgvector / OpenViking / VSAG 引擎部署与优化",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-vectordb-common",
+        "kpbot-vectordb-diskann",
+        "kpbot-vectordb-engines",
+        "kpbot-vectordb-faiss",
+        "kpbot-vectordb-milvus"
+      ]
+    },
+    {
+      "name": "kpbot-vectordb-common",
+      "description": "向量检索通用编排、实验方法与基准部署 — 向量数据库与向量检索的 CP0–CP7 通用优化编排入口、交错 A/B 实验对照方法、单元/系统测试与 Recall 门禁契约、跨版本优化分层迁移，以及 VectorDBBench 基准环境部署（KPBot vectordb-ann 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "vectordb",
+        "ann",
+        "vector-search",
+        "benchmark",
+        "migration",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/vectordb-ann/common/vector-db-optimization-migration",
+        "./skills/domains/vectordb-ann/common/vector-experiment-methodology",
+        "./skills/domains/vectordb-ann/common/vector-search-optimize",
+        "./skills/domains/vectordb-ann/common/vector-ut-st-validation",
+        "./skills/domains/vectordb-ann/common/vectordbbench-deploy"
+      ]
+    },
+    {
+      "name": "kpbot-vectordb-diskann",
+      "description": "DiskANN 图向量索引分析与性能优化 — DiskANN（Rust/C++）源码与运行环境调用链诊断、冻结基线与原生 CPU/I/O 证据采集，以及 CP0–CP7 端到端性能优化编排（KPBot vectordb-ann 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "diskann",
+        "ann",
+        "vector-search",
+        "ssd",
+        "rust",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/vectordb-ann/diskann/diskann-benchmark-baseline",
+        "./skills/domains/vectordb-ann/diskann/diskann-optimize",
+        "./skills/domains/vectordb-ann/diskann/diskann-source-analysis"
+      ],
+      "agents": [
+        "./skills/domains/vectordb-ann/diskann/diskann-optimize/agents/diskann-analyzer.md",
+        "./skills/domains/vectordb-ann/diskann/diskann-optimize/agents/diskann-candidate-planner.md",
+        "./skills/domains/vectordb-ann/diskann/diskann-optimize/agents/diskann-implementer.md",
+        "./skills/domains/vectordb-ann/diskann/diskann-optimize/agents/diskann-profiler.md",
+        "./skills/domains/vectordb-ann/diskann/diskann-optimize/agents/diskann-reviewer.md"
+      ],
+      "dependencies": [
+        "kpbot-vectordb-common"
+      ]
+    },
+    {
+      "name": "kpbot-vectordb-engines",
+      "description": "pgvector、OpenViking 与 VSAG 向量引擎部署与优化 — PostgreSQL pgvector 扩展可复现部署与索引/距离内核优化、OpenViking 服务端部署与 ARM SVE 距离计算优化，以及 VSAG HGraph RaBitQ 并发查询批处理迁移与优化（KPBot vectordb-ann 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "pgvector",
+        "openviking",
+        "vsag",
+        "rabitq",
+        "sve",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/vectordb-ann/engines/openviking-deploy",
+        "./skills/domains/vectordb-ann/engines/openviking-sve-optimization",
+        "./skills/domains/vectordb-ann/engines/pgvector-deploy",
+        "./skills/domains/vectordb-ann/engines/pgvector-optimize",
+        "./skills/domains/vectordb-ann/engines/vsag-rabitq-optimization"
+      ],
+      "agents": [
+        "./skills/domains/vectordb-ann/engines/pgvector-optimize/agents/pgvector-analyzer.md",
+        "./skills/domains/vectordb-ann/engines/pgvector-optimize/agents/pgvector-candidate-planner.md",
+        "./skills/domains/vectordb-ann/engines/pgvector-optimize/agents/pgvector-implementer.md",
+        "./skills/domains/vectordb-ann/engines/pgvector-optimize/agents/pgvector-profiler.md",
+        "./skills/domains/vectordb-ann/engines/pgvector-optimize/agents/pgvector-reviewer.md"
+      ],
+      "dependencies": [
+        "kpbot-vectordb-common"
+      ]
+    },
+    {
+      "name": "kpbot-vectordb-faiss",
+      "description": "Faiss 向量检索索引、扫描核与 SIMD 优化 — Faiss 查询与构建路径的完整性能优化技能族：CP0–CP7 编排、源码调查、构建与采样、冻结基线、sra_test 适配、IVFPQ/FastScan/HNSW/RaBitQ/TurboQuant 算法优化，以及 PQ 查表累加核、分组扫描、LUT 布局、访存延迟、提前退出与 AArch64 NEON/SVE 定宽层移植（KPBot vectordb-ann 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "faiss",
+        "ann",
+        "ivfpq",
+        "hnsw",
+        "rabitq",
+        "sve",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/vectordb-ann/faiss/faiss-algorithm-optimization",
+        "./skills/domains/vectordb-ann/faiss/faiss-benchmark-baseline",
+        "./skills/domains/vectordb-ann/faiss/faiss-build",
+        "./skills/domains/vectordb-ann/faiss/faiss-early-exit",
+        "./skills/domains/vectordb-ann/faiss/faiss-hnsw-optimization",
+        "./skills/domains/vectordb-ann/faiss/faiss-ivfpq-optimization",
+        "./skills/domains/vectordb-ann/faiss/faiss-ivfpqfs-optimization",
+        "./skills/domains/vectordb-ann/faiss/faiss-lut-layout",
+        "./skills/domains/vectordb-ann/faiss/faiss-memory-latency",
+        "./skills/domains/vectordb-ann/faiss/faiss-optimization-selection",
+        "./skills/domains/vectordb-ann/faiss/faiss-optimize",
+        "./skills/domains/vectordb-ann/faiss/faiss-perf-profile",
+        "./skills/domains/vectordb-ann/faiss/faiss-pq-accumulate-kernel",
+        "./skills/domains/vectordb-ann/faiss/faiss-pq-group-scan",
+        "./skills/domains/vectordb-ann/faiss/faiss-rabitq-optimization",
+        "./skills/domains/vectordb-ann/faiss/faiss-scan-loop-overhead",
+        "./skills/domains/vectordb-ann/faiss/faiss-simd-layer-port",
+        "./skills/domains/vectordb-ann/faiss/faiss-simd-optimization",
+        "./skills/domains/vectordb-ann/faiss/faiss-source-analysis",
+        "./skills/domains/vectordb-ann/faiss/faiss-sra-test",
+        "./skills/domains/vectordb-ann/faiss/faiss-turboquant-optimization"
+      ],
+      "agents": [
+        "./skills/domains/vectordb-ann/faiss/faiss-optimize/agents/faiss-analyzer.md",
+        "./skills/domains/vectordb-ann/faiss/faiss-optimize/agents/faiss-candidate-planner.md",
+        "./skills/domains/vectordb-ann/faiss/faiss-optimize/agents/faiss-implementer.md",
+        "./skills/domains/vectordb-ann/faiss/faiss-optimize/agents/faiss-profiler.md",
+        "./skills/domains/vectordb-ann/faiss/faiss-optimize/agents/faiss-reviewer.md"
+      ],
+      "dependencies": [
+        "kpbot-vectordb-common"
+      ]
+    },
+    {
+      "name": "kpbot-vectordb-milvus",
+      "description": "Milvus 向量数据库内核、分配削减与离线构建 — Milvus 在鲲鹏/ARM 平台上的 256-bit SVE HNSW 距离内核验证与带宽判据、Go 侧检索结果合并内存预分配削减，以及离线全量重编与复用既有 runtime 基座镜像打包（KPBot vectordb-ann 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "milvus",
+        "vectordb",
+        "hnsw",
+        "sve",
+        "golang",
+        "kunpeng",
+        "performance"
+      ],
+      "skills": [
+        "./skills/domains/vectordb-ann/milvus/milvus-go-alloc-reduction",
+        "./skills/domains/vectordb-ann/milvus/milvus-offline-build-packaging",
+        "./skills/domains/vectordb-ann/milvus/milvus-sve-hnsw-kernel"
       ]
     }
   ]

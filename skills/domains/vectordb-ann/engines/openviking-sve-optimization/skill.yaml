@@ -1,0 +1,15 @@
+id: openviking-sve-optimization
+type: method
+visibility: public
+domain: vectordb-ann
+subdomain: engines
+layer: optimize
+suggests:
+  - arm-instructions-query
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-vectordb-engines
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals
