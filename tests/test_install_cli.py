@@ -35,7 +35,7 @@ class LegacyInstallTests(unittest.TestCase):
         self.repository = self.directory / "package's \u4e2d\u6587"
         self.project = self.directory / "project's \u4e2d\u6587 \U0001f680"
         # install.sh renders the opencode install with tools/render_skills.py; the fixture package needs it.
-        for relative in ("install.sh", "bin/_uninstall.sh",
+        for relative in ("install.sh", "bin/kpbot", "bin/_uninstall.sh",
                         "tools/render_skills.py", "tools/platform_yaml.py", "tools/catalog_select.py",
                         "tools/build_catalog.py", "skills/platform/opencode.yaml"):
             target = self.repository / relative
@@ -275,6 +275,41 @@ class LegacyInstallTests(unittest.TestCase):
                 self.assertFalse((config / "skills/example").exists())
                 self.assertEqual((config / "skills/user/SKILL.md").read_text(), "User content")
                 self.assertEqual((self.project / "AGENTS.md").read_bytes(), guidance)
+
+    def test_kpbot_cli_supports_help_list_plugins_and_selective_install(self):
+        second = self.repository / "skills/second"
+        write(second / ".claude-plugin/plugin.json", json.dumps({
+            "name": "second-plugin", "description": "Second fixture", "platforms": ["claude", "opencode"],
+        }))
+        self.add_skill(second, "second-skill")
+        self.build_catalog()
+
+        kpbot_bin = shell_path(self.repository / "bin/kpbot")
+        help_res = subprocess.run([str(BASH), kpbot_bin, "--help"], cwd=self.directory,
+                                  capture_output=True, text=True, encoding="utf-8", timeout=30)
+        self.assert_success(help_res)
+        self.assertIn("--plugins", help_res.stdout)
+        self.assertIn("list-plugins", help_res.stdout)
+        if shutil.which("node"):
+            self.assertIn("KPBot vtest", help_res.stdout)
+
+        list_res = subprocess.run([str(BASH), kpbot_bin, "list-plugins", "opencode"], cwd=self.directory,
+                                  capture_output=True, text=True, encoding="utf-8", timeout=30)
+        self.assert_success(list_res)
+        self.assertIn("fixture\tplugin\t1", list_res.stdout)
+        self.assertIn("second-plugin\tplugin\t1", list_res.stdout)
+
+        bad_tool = subprocess.run([str(BASH), kpbot_bin, "list-plugins", "invalid-tool"], cwd=self.directory,
+                                  capture_output=True, text=True, encoding="utf-8", timeout=30)
+        self.assertNotEqual(bad_tool.returncode, 0)
+
+        sel_res = subprocess.run(
+            [str(BASH), kpbot_bin, "install", "project", "opencode", shell_path(self.project), "--plugins", "second-plugin"],
+            cwd=self.directory, capture_output=True, text=True, encoding="utf-8", timeout=30,
+        )
+        self.assert_success(sel_res)
+        self.assertTrue((self.project / ".opencode/skills/second-skill/SKILL.md").is_file())
+        self.assertFalse((self.project / ".opencode/skills/example").exists())
 
 
 if __name__ == "__main__":

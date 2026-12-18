@@ -23,6 +23,18 @@ python adapters/codex/install.py install project codex "C:\my project"
 python adapters/codex/install.py uninstall project codex "C:\my project"
 ```
 
+也可以通过 `--plugins` 按需只安装指定子领域或共享工具插件及其传递依赖闭包（通过 `--list-plugins` 查看可用插件、技能数与依赖关系）：
+
+```bash
+kpbot list-plugins codex
+kpbot install project codex "/path/to/project" --plugins kpbot-db-redis
+bash install.sh project codex "/path/to/project" --plugins kpbot-ai-vllm-serving,kpbot-tools-sysperf
+python adapters/codex/install.py install project codex "/path/to/project" --plugins kpbot-db-redis
+python adapters/codex/install.py install project codex --list-plugins
+```
+
+`--plugins` 列表作为完整目标安装集替换当前 KPBot 托管的 Codex 安装集：未列出的已托管插件技能会被移除，非 KPBot 托管的用户自定义技能仍保留。不传 `--plugins` 时默认安装全部支持 Codex 的插件。
+
 安装后启动或重新打开 Codex 会话，查看技能列表，并通过 `$kpbot-code-optimizer` 或自然语言启动优化流程。技能脚本各自需要的 Bash、编译器、性能分析工具和目标机器环境仍需按场景准备。
 
 ## 适配范围
