@@ -1,0 +1,26 @@
+{
+  "name": "kpbot-ms-dpdk",
+  "version": "1.0.0",
+  "description": "DPDK 数据面调优与转发热路径优化 — DPDK 应用的双模式配置诊断与分层调优（BIOS/内核/EAL/mbuf/PMD 网卡/低时延功耗）以及数据面转发热路径代码的五阶段 PMU 瓶颈建模与代码杠杆优化（KPBot microservice 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/microservice/dpdk",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "dpdk",
+    "dataplane",
+    "network",
+    "pmd",
+    "neon",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

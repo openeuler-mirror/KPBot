@@ -1,9 +1,0 @@
-id: kitex-troubleshooting
-type: method
-visibility: public
-domain: microservice
-layer: tune
-platforms: [claude, opencode, codex, trae, workbuddy]
-package: app-tuner
-resources:
-  - SKILL.md

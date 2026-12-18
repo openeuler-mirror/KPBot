@@ -1,0 +1,12 @@
+id: go-protobuf-fixed-slice-bulk-copy
+type: method
+visibility: public
+domain: microservice
+subdomain: golang
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-ms-golang
+resources:
+  - SKILL.md
+  - references
+  - cases

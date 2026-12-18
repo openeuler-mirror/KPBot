@@ -44,6 +44,10 @@
 | `kpbot-storage-ceph` | database-storage / ceph | Ceph 块/文件/对象存储的源码编译、安装、部署、扩容与参数调优 | — |
 | `kpbot-storage-parallel-fs` | database-storage / parallel-fs | DeepSeek 3FS 与 Lustre 并行文件系统的部署、参数调优与热点代码优化 | — |
 | `kpbot-db-olap` | database-storage / olap | ClickHouse 与 Apache Doris 的部署、环境检查与有界只读基准 | — |
+| `kpbot-ms-kitex` | microservice / kitex | CloudWeGo/Kitex Go RPC 框架的证据采集、症状分诊、传输与连接形态调优、Thrift 编解码与传输协议选型、请求路径高频分配削减、版本升级审计与框架热路径静态分析 | `kpbot-tools-ab-bench` |
+| `kpbot-ms-nginx` | microservice / nginx | Nginx 服务从部署基线建立、7 类瓶颈判定树与 PMU/火焰图归因，到环境级（网卡多队列/RSS/IRQ 绑核）、配置级（四场景 nginx.conf 与 TLS 模板）与鲲鹏加速级（KAL/KAE/tcmalloc/xcall）的闭环调优链 | — |
+| `kpbot-ms-golang` | microservice / golang | Go 服务的 pprof 五类画像、gctrace+GOMEMLIMIT GC 瓶颈诊断、容器配额与运行时参数调优、sync.Pool 与 Sonic JSON 编解码池复用、编译器级内联/逃逸/BCE/PGO 优化、Protobuf 定长切片批量拷贝与私有 runtime 补丁构建 | `kpbot-tools-ab-bench` |
+| `kpbot-ms-dpdk` | microservice / dpdk | DPDK 应用的双模式配置诊断与分层调优（BIOS/内核/EAL/mbuf/PMD 网卡/低时延功耗）以及数据面转发热路径代码的五阶段 PMU 瓶颈建模与代码杠杆优化 | — |
 | `kpbot-prof-ascend-core` | profiling-observability / ascend-trace-core | 昇腾 NPU 与服务框架级 profiling/npu-smi 采集、有栈/无栈 trace 解析、step 自动切分、stream 并发与跨流依赖、Host 下发耗时统计、vLLM prefill/decode 阶段打标与 host/device 时间轴对齐 | — |
 | `kpbot-prof-ascend-compare` | profiling-observability / ascend-trace-compare | 两份或多步昇腾 NPU profiling 的统一对比编排入口（compare-hub）、步耗时与四分类总览对比，以及算子统计、enqueue/dequeue 下发排队、设备气泡、Free 子类、算子融合、H2D/D2H 拷贝、Python 调用栈与单采集内 step 组专项对比 | `kpbot-prof-ascend-core` |
 | `kpbot-prof-ascend-free` | profiling-observability / ascend-free-window | 单份昇腾 NPU profiling 的 Free 空闲窗口统一推导、窗口前后相邻算子定位、重叠 Host 调用栈与函数行为分析、五分类与可行动六子类拆解，以及窗口集合统计画像（分位数、周期性、Pareto） | `kpbot-prof-ascend-core` |
@@ -78,6 +82,7 @@
 | `kpbot-ai-runtime` | ai-runtime | AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data |
 | `kpbot-bigdata-stream` | bigdata-stream | 大数据与流处理域全部子领域插件：Flink+GlutenFlink 环境检查、安装构建与切栈、Nexmark 吞吐基准、Flink Native 向量化算子与语义校验、Spark/Gluten/Velox 列式 SQL 算子与 Shuffle、Kafka、搜推 SRA DAG |
 | `kpbot-database-storage` | database-storage | 数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris |
+| `kpbot-microservice` | microservice | 微服务与数据面域全部子领域插件：CloudWeGo Kitex RPC 框架调优、Nginx 分级性能调优与鲲鹏加速、Go 运行时/编译器与 Sonic 序列化优化、DPDK 数据面调优与转发热路径代码优化 |
 | `kpbot-profiling-observability` | profiling-observability | Profiling 采集与分析域全部子领域插件：昇腾 NPU 采集与基础 trace 解析、前后对比与专项 diff、设备空闲（Free）窗口归因、五类专项瓶颈定位，以及宿主机线程热点/指令混合与集群遥测采集 |
 | `kpbot-vectordb-ann` | vectordb-ann | 向量数据库与向量检索域全部子领域插件：通用 CP0–CP7 编排与实验/UT-ST 方法、Faiss、DiskANN、Milvus 以及 pgvector / OpenViking / VSAG 引擎部署与优化 |
 | `kpbot-tools` | tools | KPBot 跨领域通用工具全部插件：采样/eBPF/语言剖析/系统画像/代码仓视图/实验纪律/A-B 基准与取证/ARM64 微架构/通用优化模式 |

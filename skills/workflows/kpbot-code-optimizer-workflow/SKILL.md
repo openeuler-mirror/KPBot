@@ -28,12 +28,12 @@ description: 鲲鹏性能优化流水线（Workflow 版）— 与 kpbot-code-opt
 | 7 | 哈希表优化 | `hashmap-optimization` | hashmap、哈希表、hash table、bucket、开放寻址 | 自研哈希表实现；robin_hood / absl::flat_hash_map 封装热点 |
 | 8 | embedding lookup 去重优化 | `parallel-unique-pytorch` | unique、去重、embedding lookup、torch unique | `np.unique` / `torch.unique` 热点；`TORCH_LIBRARY` 扩展 |
 | 9 | OpenZL 压缩内核优化 | `openzl-compression-tuning` | openzl、压缩、huffman、fse、熵编码、熵解码、codec 内核、压缩内核 | `src/openzl/` 源码树；`ZS_Huf*` / `openzl` 符号；`unitBench` 目录；`addBits` / `lookBits` 位流函数 |
-| 10 | DPDK 数据面代码优化 | `dpdk-optimization` | dpdk 代码、数据面、转发性能、收发包、热路径、PPS 低、l3fwd、rte_ring、mbuf | `rte_eth_rx_burst`/`rte_` 符号、`RTE_PKTMBUF_HEADROOM`；Makefile/meson 依赖 libdpdk |
+| 10 | DPDK 数据面代码优化 | `dpdk-optimization`（需安装 kpbot-ms-dpdk） | dpdk 代码、数据面、转发性能、收发包、热路径、PPS 低、l3fwd、rte_ring、mbuf | `rte_eth_rx_burst`/`rte_` 符号、`RTE_PKTMBUF_HEADROOM`；Makefile/meson 依赖 libdpdk |
 | 11 | folly 异步链路优化 | `folly-future-optimization` | folly、future、promise、then 回调、SharedPromise、FunctionTraits、Core 构造 | `folly/futures/` 源码树；`folly::` 命名空间；`FOLLY_FUTURE` 宏；链接 libfolly |
 | 12 | protobuf 序列化库优化 | `protobuf-optimization` | protobuf、proto 反序列化、消息合并、MapMergeFrom、MiniParse、arena 分配 | `src/google/protobuf/` 源码树；`libprotobuf`；`TcParser`/`MapMergeFrom` 符号 |
 | 13 | Agent 记忆系统优化（技能族入口） | `agent-memory-optimize` | Agent 记忆、长期记忆、记忆后端、记忆系统、记忆检索、memory agent、memory backend、知识图谱数据库、图数据库、Graphiti、Zep、Mem0、Letta/MemGPT、MemoRAG、Cognee、Neo4j、Bolt、Cypher、pgvector、Qdrant、Chroma、LanceDB | `graphiti_core/` 或 `graphiti/` 源码树；memory service 入口（add_episode/retrieve_memory 类）；`neo4j`/Bolt 驱动依赖；`pgvector`/`qdrant`/`chroma`/`lancedb` 后端依赖；Cypher 查询模板 |
 | 14 | UTF-8 校验优化 | `utf8-validation-neon` | utf8 校验、utf8_range、UTF-8 validation、字符串校验热点、SSE4.1 门控 | `third_party/utf8_range/` 源码树；`utf8_range.c` 与 `range-neon.c` 共存；`__SSE4_1__` 独占 SIMD 门控 |
-| 15 | Go protobuf 定长切片批量编解码优化 | `go-protobuf-fixed-slice-bulk-copy` | go protobuf 优化、repeated float 优化、packed 解码慢、AppendFixed32 热点、ConsumeFixed32 热点、codec_gen、Float32bits、小端批量拷贝、Go 序列化热点 | Go 服务（尤其 protobuf-go / `google.golang.org/protobuf`）中 repeated float/double/fixed32/sfixed32/fixed64/sfixed64 的序列化或反序列化热点：生成式 codec（`codec_gen.go`）或手写 wire 编解码对 4/8 字节定长切片逐元素转换；小端平台 |
+| 15 | Go protobuf 定长切片批量编解码优化 | `go-protobuf-fixed-slice-bulk-copy`（需安装 kpbot-ms-golang） | go protobuf 优化、repeated float 优化、packed 解码慢、AppendFixed32 热点、ConsumeFixed32 热点、codec_gen、Float32bits、小端批量拷贝、Go 序列化热点 | Go 服务（尤其 protobuf-go / `google.golang.org/protobuf`）中 repeated float/double/fixed32/sfixed32/fixed64/sfixed64 的序列化或反序列化热点：生成式 codec（`codec_gen.go`）或手写 wire 编解码对 4/8 字节定长切片逐元素转换；小端平台 |
 | 16 | 性能库开发（默认主流水线） | 本流水线（不外派） | —（始终可选） | — |
 
 ### 路由流程
@@ -64,8 +64,10 @@ rg -i -l --max-depth 2 -g '*.h' -g '*.hpp' -g '*.c' -g '*.cc' -g '*.cpp' -g '*.p
 ```
 1. 平台检查：tf-inference-optimizer 及 tf-* 系列 workflow 仅 OpenCode 可用；
    在 Claude Code 下命中 TF 场景时，提示"该 workflow 目前仅在 OpenCode 下可用"并回到路由
-2. 调用 load_skill("<路由目标>")
-3. 当前 orchestrator 终止，后续流程完全由目标 workflow 编排
+2. 可用性检查：若目标 skill 属已拆分的子领域插件（如 kpbot-ms-dpdk、kpbot-ms-golang）且当前未安装，
+   提示用户安装对应子领域插件（完整清单见 kpbot-code-optimizer 的 references/domain-plugins.md），不得静默降级
+3. 调用 load_skill("<路由目标>")
+4. 当前 orchestrator 终止，后续流程完全由目标 workflow 编排
 ```
 
 用户选择「性能库开发（默认主流水线）」→ 继续本流水线（Phase 0 模式选择 → GatherContext → ...）。

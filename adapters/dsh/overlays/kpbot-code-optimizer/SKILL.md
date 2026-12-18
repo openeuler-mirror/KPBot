@@ -49,9 +49,9 @@ DesignExperiment / ValidateExperiment 直接执行共享模板，没有同名叶
 - hashmap、哈希表、hash table、bucket、开放寻址 → `hashmap-optimization`。
 - unique、去重、embedding lookup、torch unique → `parallel-unique-pytorch`。
 - OpenZL、压缩内核、Huffman、FSE、熵编码、熵解码、codec 内核 → `openzl-compression-tuning`。
-- DPDK、数据面、转发性能、收发包、PPS、l3fwd、rte_ring、mbuf → `dpdk-optimization`。
+- DPDK、数据面、转发性能、收发包、PPS、l3fwd、rte_ring、mbuf → `dpdk-optimization`（随 kpbot-ms-dpdk 插件发布，仅在已安装该插件时可用）。
 
-以上映射不保证安装或运行支持：不存在或其必需工具/角色/执行环境无法解析时不展示为可用；用户已明确请求该专项时保存缺依赖/未支持原因并停止接管，再由用户决定是否改走主流水线。不承诺所有路由支持 DSH。
+以上映射不保证安装或运行支持：不存在或其必需工具/角色/执行环境无法解析时不展示为可用；用户已明确请求该专项时保存缺依赖/未支持原因（若目标属已拆分的独立子领域插件且未安装，可查阅 `references/domain-plugins.md` 提示安装对应插件）并停止接管，再由用户决定是否改走主流水线。不承诺所有路由支持 DSH。
 
 首版排除 `drive-claude-optimize-pipeline`、`batch-drive-optimize-pipeline`、`kpbot-code-optimizer-workflow`、依赖旧 `scriptPath` Workflow 接口的 `multimedia-code-optimizer`，以及依赖 OpenCode 专属执行器的 TF 推理系列。用户直接请求这些场景时说明边界，请其选择已验证主路径或保留为待适配；不能静默宣称已接管。不要调用 `workflow` 工具，除非人明确要求 workflow；专项文档使用该词不构成工具授权。
 

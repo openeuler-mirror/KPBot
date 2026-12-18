@@ -3,7 +3,7 @@
 Pins the cross-domain tool split (docs/repo-structure.md section 1.2):
 
 - skills/tools/ stays physically flat (only tools.yaml, README.md and skill
-  directories) while 83 of its 93 skills (+ go-cacheline-optimization) ship in
+  directories) while 84 of its 94 skills ship in
   ten cohesive kpbot-tools-* plugins and 10 explicitly exempted skills stay in
   common / app-tuner / code-optimizer;
 - NO kpbot-tools-* plugin depends back on app-tuner or code-optimizer, so any
@@ -34,7 +34,7 @@ import validate_catalog  # noqa: E402
 
 TOOLS_DIR = REPO / "skills" / "tools"
 EXPECTED_PLUGINS = {
-    "kpbot-tools-profiling": 4,          # 3 in skills/tools/ + go-cacheline-optimization
+    "kpbot-tools-profiling": 4,
     "kpbot-tools-async": 2,
     "kpbot-tools-ebpf": 9,
     "kpbot-tools-runtime-profilers": 4,

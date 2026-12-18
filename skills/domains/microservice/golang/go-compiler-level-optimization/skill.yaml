@@ -1,0 +1,15 @@
+id: go-compiler-level-optimization
+type: method
+domain: microservice
+subdomain: golang
+layer: optimize
+visibility: public
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-ms-golang
+resources:
+  - SKILL.md
+  - evals
+  - references
+suggests:
+  - analyze-hotspot
+  - apply-optimization

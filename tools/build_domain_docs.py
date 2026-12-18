@@ -10,9 +10,10 @@ directory, skill.yaml and the documentation cannot drift apart:
   and the matching END markers;
 * skills/domains/<domain>/<subdomain>/DOMAIN.md: that subdomain's member table,
   between the members markers;
-* skills/workflows/kpbot-app-tuner/references/domain-plugins.md: the index the
-  app-tuner workflow reads when the target system's plugin is not installed, so
-  it can tell the user which plugin to add instead of silently skipping it.
+* skills/workflows/{kpbot-app-tuner,kpbot-code-optimizer}/references/domain-plugins.md:
+  the index the orchestrator workflows read when the target system's plugin is
+  not installed, so they can tell the user which plugin to add instead of
+  silently skipping or degrading it.
 
 Everything outside the markers is hand-written and left untouched.
 
@@ -32,6 +33,10 @@ from build_catalog import domain_registries, tools_registry  # noqa: E402  (same
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "catalog"
 PLUGIN_INDEX = REPO / "skills" / "workflows" / "kpbot-app-tuner" / "references" / "domain-plugins.md"
+PLUGIN_INDEXES = (
+    PLUGIN_INDEX,
+    REPO / "skills" / "workflows" / "kpbot-code-optimizer" / "references" / "domain-plugins.md",
+)
 MAX_SUMMARY = 120
 BLOCK = re.compile(r"(<!-- BEGIN GENERATED:(?P<name>[a-z-]+)[^>]*-->\n)(?P<body>.*?)(<!-- END GENERATED:(?P=name) -->)", re.S)
 
@@ -240,7 +245,9 @@ def render():
             outputs[readme] = replace_blocks(readme.read_text(encoding="utf-8"),
                                              tools_blocks(tools_dir, data, skills, packages), where, problems)
     if registries or tools_reg is not None:
-        outputs[PLUGIN_INDEX] = plugin_index(registries, tools_reg, packages)
+        idx_doc = plugin_index(registries, tools_reg, packages)
+        for idx_path in PLUGIN_INDEXES:
+            outputs[idx_path] = idx_doc
     return outputs, problems
 
 

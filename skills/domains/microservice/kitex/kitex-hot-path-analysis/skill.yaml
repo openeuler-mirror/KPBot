@@ -1,0 +1,13 @@
+id: kitex-hot-path-analysis
+type: method
+visibility: public
+domain: microservice
+subdomain: kitex
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ms-kitex
+resources:
+  - SKILL.md
+  - references
+suggests:
+  - microservice-ab-testing

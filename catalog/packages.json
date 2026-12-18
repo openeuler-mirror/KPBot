@@ -648,6 +648,101 @@
         "exclude": {}
       }
     },
+    "kpbot-microservice": {
+      "kind": "bundle",
+      "source": "skills/domains/microservice/",
+      "description": "微服务与数据面域全部子领域插件：CloudWeGo Kitex RPC 框架调优、Nginx 分级性能调优与鲲鹏加速、Go 运行时/编译器与 Sonic 序列化优化、DPDK 数据面调优与转发热路径代码优化",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-ms-dpdk",
+        "kpbot-ms-golang",
+        "kpbot-ms-kitex",
+        "kpbot-ms-nginx"
+      ]
+    },
+    "kpbot-ms-dpdk": {
+      "source": "skills/domains/microservice/dpdk/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ms-dpdk"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-ms-golang": {
+      "source": "skills/domains/microservice/golang/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ms-golang"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    "kpbot-ms-kitex": {
+      "source": "skills/domains/microservice/kitex/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ms-kitex"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    "kpbot-ms-nginx": {
+      "source": "skills/domains/microservice/nginx/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-ms-nginx"
+        ],
+        "exclude": {}
+      }
+    },
     "kpbot-pr-maintainer": {
       "source": "skills/public/kpbot-pr-maintainer/",
       "platforms": [

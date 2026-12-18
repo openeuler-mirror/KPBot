@@ -1,0 +1,31 @@
+# 微服务与数据面域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: microservice
+title: 微服务与数据面域
+owners: []
+bundle:
+  plugin: kpbot-microservice
+  description: "微服务与数据面域全部子领域插件：CloudWeGo Kitex RPC 框架调优、Nginx 分级性能调优与鲲鹏加速、Go 运行时/编译器与 Sonic 序列化优化、DPDK 数据面调优与转发热路径代码优化"
+subdomains:
+  kitex:
+    plugin: kpbot-ms-kitex
+    title: "CloudWeGo Kitex RPC 框架调优与诊断"
+    scope: "CloudWeGo/Kitex Go RPC 框架的证据采集、症状分诊、传输与连接形态调优、Thrift 编解码与传输协议选型、请求路径高频分配削减、版本升级审计与框架热路径静态分析"
+    owners: []
+  nginx:
+    plugin: kpbot-ms-nginx
+    title: "Nginx 分级性能调优与鲲鹏加速"
+    scope: "Nginx 服务从部署基线建立、7 类瓶颈判定树与 PMU/火焰图归因，到环境级（网卡多队列/RSS/IRQ 绑核）、配置级（四场景 nginx.conf 与 TLS 模板）与鲲鹏加速级（KAL/KAE/tcmalloc/xcall）的闭环调优链"
+    owners: []
+  golang:
+    plugin: kpbot-ms-golang
+    title: "Go 运行时、编译器与 Sonic 序列化优化"
+    scope: "Go 服务的 pprof 五类画像、gctrace+GOMEMLIMIT GC 瓶颈诊断、容器配额与运行时参数调优、sync.Pool 与 Sonic JSON 编解码池复用、编译器级内联/逃逸/BCE/PGO 优化、Protobuf 定长切片批量拷贝与私有 runtime 补丁构建"
+    owners: []
+  dpdk:
+    plugin: kpbot-ms-dpdk
+    title: "DPDK 数据面调优与转发热路径优化"
+    scope: "DPDK 应用的双模式配置诊断与分层调优（BIOS/内核/EAL/mbuf/PMD 网卡/低时延功耗）以及数据面转发热路径代码的五阶段 PMU 瓶颈建模与代码杠杆优化"
+    owners: []
