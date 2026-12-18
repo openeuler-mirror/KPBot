@@ -1,0 +1,21 @@
+id: flink-velox-env-check
+type: tool
+visibility: public
+domain: bigdata-stream
+subdomain: flink-velox-env
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-bigdata-flink-velox-env
+suggests:
+  - flink-velox-build-env-prepare
+  - flink-velox-cluster-switch
+  - flink-velox-e2e-verify
+  - flink-velox-performance-verify
+  - flink-velox-runtime-install
+  - flink-velox-stack-build
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

@@ -1,0 +1,26 @@
+{
+  "name": "kpbot-bigdata-flink-velox-install",
+  "version": "1.0.0",
+  "description": "Flink + GlutenFlink 安装构建与集群切栈 — Flink + GlutenFlink（velox 向量化执行栈）全链调度、构建环境准备、Flink 运行时与 Nexmark 安装、源码编译部署以及原生 Flink 与 GlutenFlink 双栈切换（KPBot bigdata-stream 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/bigdata-stream/flink-velox-install",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "flink",
+    "velox",
+    "gluten",
+    "deployment",
+    "build",
+    "kunpeng",
+    "bigdata"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

@@ -1,0 +1,16 @@
+id: flink-velox-stack-build
+type: tool
+visibility: public
+domain: bigdata-stream
+subdomain: flink-velox-install
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-bigdata-flink-velox-install
+requires:
+  - flink-velox-lib-state-check
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

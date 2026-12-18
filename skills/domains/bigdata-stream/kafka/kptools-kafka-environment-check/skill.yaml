@@ -1,0 +1,14 @@
+id: kptools-kafka-environment-check
+type: tool
+visibility: public
+domain: bigdata-stream
+subdomain: kafka
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-bigdata-kafka
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

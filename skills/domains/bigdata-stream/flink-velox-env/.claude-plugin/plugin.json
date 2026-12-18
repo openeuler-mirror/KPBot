@@ -1,0 +1,26 @@
+{
+  "name": "kpbot-bigdata-flink-velox-env",
+  "version": "1.0.0",
+  "description": "Flink + GlutenFlink 环境只读检查 — Flink + GlutenFlink（velox 向量化执行栈）开发与运行环境的只读检查：统筹诊断与工具链、构建工具、C++ 依赖、JDK、Flink 发行版、源码仓、lib 部署状态、集群状态与 Nexmark 准备度检查（KPBot bigdata-stream 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/bigdata-stream/flink-velox-env",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "flink",
+    "velox",
+    "gluten",
+    "environment-check",
+    "nexmark",
+    "kunpeng",
+    "bigdata"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

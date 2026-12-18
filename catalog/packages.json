@@ -254,6 +254,150 @@
         "exclude": {}
       }
     },
+    "kpbot-bigdata-columnar-sql": {
+      "source": "skills/domains/bigdata-stream/columnar-sql/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bigdata-columnar-sql"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-bigdata-flink-native": {
+      "source": "skills/domains/bigdata-stream/flink-native/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bigdata-flink-native"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-bigdata-flink-nexmark": {
+      "source": "skills/domains/bigdata-stream/flink-nexmark/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bigdata-flink-nexmark"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-bigdata-flink-velox-env": {
+      "source": "skills/domains/bigdata-stream/flink-velox-env/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bigdata-flink-velox-env"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-bigdata-flink-velox-install": {
+      "source": "skills/domains/bigdata-stream/flink-velox-install/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bigdata-flink-velox-install"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-bigdata-flink-velox-env"
+      ]
+    },
+    "kpbot-bigdata-kafka": {
+      "source": "skills/domains/bigdata-stream/kafka/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bigdata-kafka"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-bigdata-sra": {
+      "source": "skills/domains/bigdata-stream/sra-dag/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bigdata-sra"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-bigdata-stream": {
+      "kind": "bundle",
+      "source": "skills/domains/bigdata-stream/",
+      "description": "大数据与流处理域全部子领域插件：Flink+GlutenFlink 环境检查、安装构建与切栈、Nexmark 吞吐基准、Flink Native 向量化算子与语义校验、Spark/Gluten/Velox 列式 SQL 算子与 Shuffle、Kafka、搜推 SRA DAG",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-bigdata-columnar-sql",
+        "kpbot-bigdata-flink-native",
+        "kpbot-bigdata-flink-nexmark",
+        "kpbot-bigdata-flink-velox-env",
+        "kpbot-bigdata-flink-velox-install",
+        "kpbot-bigdata-kafka",
+        "kpbot-bigdata-sra"
+      ]
+    },
     "kpbot-database-storage": {
       "kind": "bundle",
       "source": "skills/domains/database-storage/",

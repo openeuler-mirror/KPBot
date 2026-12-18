@@ -1,0 +1,25 @@
+{
+  "name": "kpbot-bigdata-kafka",
+  "version": "1.0.0",
+  "description": "Apache Kafka 部署检查与性能基准 — Apache Kafka 集群只读环境探针、部署与健康校验，以及可复现的多轮合成负载吞吐与延迟基准测试（KPBot bigdata-stream 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/bigdata-stream/kafka",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "kafka",
+    "streaming",
+    "messaging",
+    "benchmark",
+    "kunpeng",
+    "bigdata"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

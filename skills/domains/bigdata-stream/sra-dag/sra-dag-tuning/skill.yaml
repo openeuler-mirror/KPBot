@@ -1,0 +1,11 @@
+id: sra-dag-tuning
+type: knowledge
+visibility: public
+domain: bigdata-stream
+subdomain: sra-dag
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-bigdata-sra
+resources:
+  - SKILL.md
+  - cases

@@ -1,0 +1,11 @@
+id: flink-native-stateful-operator-tuning
+type: method
+visibility: public
+domain: bigdata-stream
+subdomain: flink-native
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-bigdata-flink-native
+resources:
+  - SKILL.md
+  - references

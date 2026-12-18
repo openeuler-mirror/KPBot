@@ -10,6 +10,9 @@
 | [`asm-optimization`](asm-optimization/SKILL.md) | ARM 汇编指令级优化，支持 LDP/STP 合并、后索引寻址、冗余 mov 消除、循环展开、流式成对加载展开、预取增强、循环计数器优化、指令惯用法优化、多向量合并测零和宏融合适配 |
 | [`branch-elimination`](branch-elimination/SKILL.md) | 将循环体内不可预测分支改写为 ARM 条件选择指令，消除分支预测失败开销 |
 | [`brgemm-optimization`](brgemm-optimization/SKILL.md) | 工作场景：鲲鹏/ARM 上 BRGEMM MatMul/Gemm 的性能调查、PackB/PrePack 与 blocked layout、 scratch、parallel-K、blocking、JIT 缓存和推理框架集成优化 |
+| [`codegen-interface-threading`](codegen-interface-threading/SKILL.md) | 工作场景：为配置驱动的代码生成器新增一个算子语义参数，或把已有语义从编译期 固定改为运行期可传入 |
+| [`codegen-openmp-integration`](codegen-openmp-integration/SKILL.md) | 工作场景：为已调优的单线程内核接入多线程运行时，或排查多线程版本的性能与 正确性异常 |
+| [`codegen-semantic-path-split`](codegen-semantic-path-split/SKILL.md) | 工作场景：配置驱动的代码生成器需要决定某个语义分支落在生成期还是运行期， 典型情形是纯 GEMM 与累加 GEMM 的区分 |
 | [`generic-timer-optimization`](generic-timer-optimization/SKILL.md) | 在 aarch64 热路径（自旋等待、轮询、超时判定循环）中用 ARM 通用定时器寄存器（mrs cntvct_el0 + cntfrq_el0）直接读取时间，替换循环内每轮迭代的 Clock::now()/clock_gettime vDSO 调用，消除时间检查开销 |
 | [`hashmap-optimization`](hashmap-optimization/SKILL.md) | 哈希表性能优化标准流程 — 按"识别调用链路 → 瓶颈建模 → 仿真测试 → 杠杆实施"四阶段优化 hashmap，基于 PMU/top-down/SPE 数据判定访存延迟、计算、带宽三类瓶颈，查杠杆知识库 （预取流水线/锁行写意图预取/SoA 布局/SeqLock 无锁读/owner 分片/NEON SIMD/value 压缩） 实施并 A/B 交错验证，负结果回滚记账 |
 | [`lance-bp-neon-optimize`](lance-bp-neon-optimize/SKILL.md) | 在 AArch64 平台上分析并优化 Lance 的 BP 解码，通过 NEON 加速位打包数据还原 |

@@ -1,0 +1,19 @@
+id: flink-velox-setup
+type: workflow
+visibility: public
+domain: bigdata-stream
+subdomain: flink-velox-install
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-bigdata-flink-velox-install
+requires:
+  - flink-velox-env-check
+suggests:
+  - flink-velox-e2e-verify
+  - flink-velox-performance-verify
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

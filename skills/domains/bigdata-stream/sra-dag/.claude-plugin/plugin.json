@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-bigdata-sra",
+  "version": "1.0.0",
+  "description": "搜推业务链路与 DAG 全栈优化 — 搜索、推荐与广告（SRA）业务链路的场景架构梳理报告与鲲鹏全栈 DAG 优化使能方法总表（KPBot bigdata-stream 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/bigdata-stream/sra-dag",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "search",
+    "recommendation",
+    "advertising",
+    "sra",
+    "dag",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

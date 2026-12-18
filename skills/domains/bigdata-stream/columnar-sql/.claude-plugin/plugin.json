@@ -1,0 +1,28 @@
+{
+  "name": "kpbot-bigdata-columnar-sql",
+  "version": "1.0.0",
+  "description": "列式 SQL 引擎算子与 Shuffle 优化 — Spark / Gluten / Velox 列式 SQL 引擎的哈希连接快路径、字符串物化、运行时过滤下推、ROLLUP 聚合复用、TPC-DS Q51/Q72 专项算子剪枝与原生 Shuffle 字符串序列化优化（KPBot bigdata-stream 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/bigdata-stream/columnar-sql",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "spark",
+    "gluten",
+    "velox",
+    "columnar-sql",
+    "hash-join",
+    "shuffle",
+    "tpcds",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

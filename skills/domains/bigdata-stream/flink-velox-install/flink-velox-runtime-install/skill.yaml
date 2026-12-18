@@ -1,0 +1,17 @@
+id: flink-velox-runtime-install
+type: tool
+visibility: public
+domain: bigdata-stream
+subdomain: flink-velox-install
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-bigdata-flink-velox-install
+requires:
+  - flink-velox-flink-dist-check
+  - flink-velox-nexmark-check
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals

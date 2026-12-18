@@ -1,0 +1,18 @@
+id: flink-velox-nexmark-agg
+type: tool
+visibility: public
+domain: bigdata-stream
+subdomain: flink-nexmark
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-bigdata-flink-nexmark
+suggests:
+  - flink-velox-cluster-switch
+  - flink-velox-e2e-verify
+  - flink-velox-runtime-install
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals
