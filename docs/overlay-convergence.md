@@ -1,6 +1,6 @@
 # 覆盖层收敛清单
 
-> 记录 `Plugins/<插件>/opencode/` 与 `Plugins/<插件>/dsh/` 下原有整文件 SKILL.md 覆盖层的收敛结果与处理方式。
+> 记录 `skills/<插件>/opencode/` 与 `skills/<插件>/dsh/` 下原有整文件 SKILL.md 覆盖层的收敛结果与处理方式。
 >
 > 📖 配套：[平台适配表](platform-adapters.md) · [仓库结构与技能规范](repo-structure.md)
 
@@ -8,7 +8,7 @@
 
 ## 1. 结果
 
-OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/opencode/` 目录。平台差异由 `tools/render_skills.py` 在安装期渲染（规则见 [平台适配表 §3](platform-adapters.md)）。
+OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `skills/<插件>/opencode/` 目录。平台差异由 `tools/render_skills.py` 在安装期渲染（规则见 [平台适配表 §3](platform-adapters.md)）。
 
 仍保留的唯一覆盖层是 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`：它是 DSH 的原生执行协议（`resourceBase` 解析、`subagent` 异步返回启动名称、`ask_user_question` 无自动同意计时器），不是工具名改写，见 §4。
 
@@ -48,9 +48,9 @@ OpenCode 覆盖层 27 个已全部删除，仓库内不再有 `Plugins/<插件>/
 
 ## 3. 收敛后的规则
 
-1. `Plugins/<插件>/opencode/` 目录不再存在；`tests/test_overlays_converged.py` 断言这一点，`tools/validate_catalog.py` 的 R7 规则（`--strict` 下阻断）也只检查 `opencode/`。保留的 DSH 覆盖层（§4）显式豁免于 R7，见 [技能清单 schema §4](skill-manifest-schema.md) 第 7 条。
+1. `skills/<插件>/opencode/` 目录不再存在；`tests/test_overlays_converged.py` 断言这一点，`tools/validate_catalog.py` 的 R7 规则（`--strict` 下阻断）也只检查 `opencode/`。保留的 DSH 覆盖层（§4）显式豁免于 R7，见 [技能清单 schema §4](skill-manifest-schema.md) 第 7 条。
 2. 平台差异只能通过以下方式表达：
-   - `Plugins/platform/<平台>.yaml` 中的映射声明；
+   - `skills/platform/<平台>.yaml` 中的映射声明；
    - `skill.yaml` 的 `platforms` 与 `visibility`；
    - `catalog/packages.json` 的按平台排除项。
 3. 主源正文中不出现平台专有写法（见 [平台适配表 §4](platform-adapters.md)）。`render_skills.py --audit` 仍会报出主源里的普通英文词（如 `*read*` 通配、`shell CFLAGS`、ask_user 的 `question=` 参数键），这些不是平台工具调用。

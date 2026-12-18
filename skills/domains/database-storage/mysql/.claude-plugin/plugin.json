@@ -1,0 +1,28 @@
+{
+  "name": "kpbot-db-mysql",
+  "version": "1.0.0",
+  "description": "MySQL — MySQL 8.0（兼容 Percona Server）的架构、物理机/容器/虚机部署、热点分析、配置/OS/源码优化与验证（KPBot database-storage 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/database-storage/mysql",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "mysql",
+    "innodb",
+    "percona",
+    "oltp",
+    "sysbench",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

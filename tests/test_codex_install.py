@@ -83,7 +83,7 @@ class CodexInstallTests(unittest.TestCase):
         module.main([])
 
     def add_plugin(self, name, platforms=None, exclude=None):
-        plugin = self.repository / "Plugins" / name
+        plugin = self.repository / "skills" / name
         write_json(plugin / ".claude-plugin/plugin.json", {
             "platforms": ["codex"] if platforms is None else platforms,
             "codex": {"exclude": exclude or []},
@@ -123,7 +123,7 @@ class CodexInstallTests(unittest.TestCase):
         self.assertFalse(target.exists())
 
     def test_destinations_inside_any_plugin_resources_are_rejected_before_copying(self):
-        for relative in ("Plugins/shared/core", "Plugins/unsupported/resources", "Plugins/new-resource"):
+        for relative in ("skills/shared/core", "skills/unsupported/resources", "skills/new-resource"):
             with self.subTest(relative=relative):
                 source = self.repository / relative
                 write(source / "preserve.txt", "Source resource")
@@ -132,7 +132,7 @@ class CodexInstallTests(unittest.TestCase):
                 self.assertFalse(target.exists())
 
     def test_global_destination_inside_shared_scripts_is_rejected_before_copying(self):
-        source = self.repository / "Plugins/shared/core"
+        source = self.repository / "skills/shared/core"
         write(source / "preserve.txt", "Shared script resource")
         target = codex.config_root("global", source)
         self.assert_overlap_rejected(target)
@@ -213,7 +213,7 @@ class CodexInstallTests(unittest.TestCase):
         plugin = self.add_plugin("domains/deep/package")
         self.add_skill(plugin, "deep-skill")
         self.assertEqual(self.install(), 2)
-        moved = self.repository / "Plugins/another/deeper/domain/moved"
+        moved = self.repository / "skills/another/deeper/domain/moved"
         moved.parent.mkdir(parents=True)
         plugin.rename(moved)
         self.assertEqual(self.install(), 2)
@@ -225,7 +225,7 @@ class CodexInstallTests(unittest.TestCase):
                     for path in self.root.rglob("*") if path.is_file()}
         for index, relative in enumerate(("optimizer/.claude-plugin", "optimizer/skills", "optimizer", ".")):
             with self.subTest(relative=relative):
-                source = self.repository / "Plugins" / relative
+                source = self.repository / "skills" / relative
                 outside = self.directory / ("outside-source-" + str(index))
                 source.rename(outside)
                 try:
@@ -239,14 +239,14 @@ class CodexInstallTests(unittest.TestCase):
                 self.assertEqual(current, original)
 
     def test_linked_domain_root_ancestor_cannot_replace_an_existing_installation(self):
-        domain_skill = self.repository / "Plugins/domains/demo/domain-example"
-        write(self.repository / "Plugins/domains/demo/DOMAIN.md", "# Demo domain\n")
+        domain_skill = self.repository / "skills/domains/demo/domain-example"
+        write(self.repository / "skills/domains/demo/DOMAIN.md", "# Demo domain\n")
         write(domain_skill / "SKILL.md", "---\nname: domain-example\ndescription: Domain skill\n---\nBody\n")
         write(domain_skill / "skill.yaml", "id: domain-example\npackage: optimizer\nplatforms: [codex]\ndomain: demo\n")
         self.assertEqual(self.install(), 2)
         original = {path.relative_to(self.root): path.read_bytes()
                     for path in self.root.rglob("*") if path.is_file()}
-        domains_dir = self.repository / "Plugins/domains"
+        domains_dir = self.repository / "skills/domains"
         outside = self.directory / "outside-domains"
         domains_dir.rename(outside)
         try:
@@ -285,7 +285,7 @@ class CodexInstallTests(unittest.TestCase):
         self.add_skill(self.plugin, "example", body="bash scripts/print_logo.sh")
         external = self.directory / "outside-shared"
         write(external / "core/print_logo.sh", "#!/bin/sh\necho external\n")
-        with directory_link(external, self.repository / "Plugins/shared"):
+        with directory_link(external, self.repository / "skills/shared"):
             with self.assertRaisesRegex(ValueError, "links|regular files"):
                 self.install()
         self.assertFalse(self.installed().exists())
@@ -298,7 +298,7 @@ class CodexInstallTests(unittest.TestCase):
                        'bash "$HOME/.config/opencode/skills/example/scripts/print_logo.sh"')
         original = (source / "SKILL.md").read_text(encoding="utf-8")
         write(source / "references/data.json", '{"fixture": true}')
-        write(self.repository / "Plugins/shared/core/print_logo.sh", "#!/usr/bin/env bash\necho KPBot\n")
+        write(self.repository / "skills/shared/core/print_logo.sh", "#!/usr/bin/env bash\necho KPBot\n")
         self.install()
         installed = self.installed()
         text = (installed / "SKILL.md").read_text(encoding="utf-8")
@@ -406,7 +406,7 @@ class CodexInstallTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate Codex skill"):
             self.install()
         self.assertFalse(self.root.exists())
-        shutil.rmtree(self.repository / "Plugins/duplicate")
+        shutil.rmtree(self.repository / "skills/duplicate")
         write(self.plugin / "skills/example/SKILL.md", "No frontmatter")
         with self.assertRaisesRegex(ValueError, "frontmatter"):
             self.install()
@@ -753,7 +753,7 @@ class CodexInstallTests(unittest.TestCase):
 
     def test_linked_shared_script_is_rejected_before_publication(self):
         self.add_skill(self.plugin, "example", body="bash scripts/print_logo.sh")
-        shared = self.repository / "Plugins/shared/core/print_logo.sh"
+        shared = self.repository / "skills/shared/core/print_logo.sh"
         write(shared, "#!/bin/sh\necho fixture\n")
         is_link = codex.is_link
         with mock.patch.object(codex, "is_link", side_effect=lambda path: path == shared or is_link(path)):
@@ -931,7 +931,7 @@ class CodexInstallTests(unittest.TestCase):
         self.assertEqual((outside / "SKILL.md").read_text(encoding="utf-8"), "preserve")
 
     def test_installs_public_pr_maintainer_plugin(self):
-        plugin = Path("Plugins/public/kpbot-pr-maintainer")
+        plugin = Path("skills/public/kpbot-pr-maintainer")
         shutil.copytree(REPOSITORY / plugin, self.repository / plugin)
         self.install()
         installed = self.installed("kpbot-pr-maintainer")
@@ -952,7 +952,7 @@ class CodexInstallTests(unittest.TestCase):
         spec.loader.exec_module(build_catalog)
         roots = [plugin / "skills" for plugin in build_catalog.plugin_manifests()
                  if "codex" in build_catalog.read_plugin_json(plugin)[1]]
-        roots += [REPOSITORY / "Plugins" / name for name in build_catalog.LAYOUT_ROOTS]
+        roots += [REPOSITORY / "skills" / name for name in build_catalog.LAYOUT_ROOTS]
         source_count = sum(1 for root in roots
                            for path in codex.skill_resources(root) if path.name == "SKILL.md")
         measured = {
@@ -976,7 +976,7 @@ class CodexInstallTests(unittest.TestCase):
             self.assertFalse(self.installed(name).exists(), name)
         self.assertTrue((self.installed("kpbot-code-optimizer") / "scripts/print_logo.sh").is_file())
         # AgentENV subskills were flattened to top-level skills and moved to
-        # Plugins/domains/agentic-infra/, while nested helper resources survive install.
+        # skills/domains/agentic-infra/, while nested helper resources survive install.
         self.assertTrue((self.installed("agentenv-cluster-tlbi") / "SKILL.md").is_file())
         self.assertFalse((self.installed("kptools-agentenv-tuning") / "skills/agentenv-cluster-tlbi").exists())
         self.assertTrue((self.installed("kptools-agentenv-tuning") / "scripts/collect_environment.sh").is_file())

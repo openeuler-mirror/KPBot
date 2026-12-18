@@ -24,7 +24,7 @@ import catalog_select  # noqa: E402
 import platform_yaml  # noqa: E402
 import validate_catalog  # noqa: E402
 
-DOMAIN_DIR = REPO / "Plugins" / "domains" / "database-storage"
+DOMAIN_DIR = REPO / "skills" / "domains" / "database-storage"
 EXPECTED = {
     "mysql": "kpbot-db-mysql", "mariadb": "kpbot-db-mariadb", "oceanbase": "kpbot-db-oceanbase",
     "postgresql": "kpbot-db-postgresql", "pggraph": "kpbot-db-pggraph", "nebula": "kpbot-db-nebula",
@@ -57,7 +57,7 @@ class Layout(unittest.TestCase):
         self.assertEqual(len(self.skills), 72)
         for s in self.skills:
             self.assertIn(s.get("subdomain"), EXPECTED, s["id"])
-            self.assertEqual(s["source"], f"Plugins/domains/database-storage/{s['subdomain']}/{s['id']}/", s["id"])
+            self.assertEqual(s["source"], f"skills/domains/database-storage/{s['subdomain']}/{s['id']}/", s["id"])
 
     def test_skills_ship_in_their_subdomain_plugin_except_internal_ones(self):
         for s in self.skills:
@@ -71,7 +71,7 @@ class Layout(unittest.TestCase):
         by_id = {s["id"]: s for s in catalog("skills")["skills"]}
         for sid in MOVED_TO_AGENT_MEMORY:
             self.assertEqual(by_id[sid]["domain"], "agent-memory", sid)
-            self.assertEqual(by_id[sid]["source"], f"Plugins/domains/agent-memory/{sid}/", sid)
+            self.assertEqual(by_id[sid]["source"], f"skills/domains/agent-memory/{sid}/", sid)
             self.assertNotIn("subdomain", by_id[sid], sid)
 
     def test_domain_root_holds_only_registry_docs_and_subdomains(self):
@@ -90,7 +90,7 @@ class Packaging(unittest.TestCase):
 
     def test_plugins_and_bundle_are_packages(self):
         for sub, plugin in EXPECTED.items():
-            self.assertEqual(self.packages[plugin]["source"], f"Plugins/domains/database-storage/{sub}/", plugin)
+            self.assertEqual(self.packages[plugin]["source"], f"skills/domains/database-storage/{sub}/", plugin)
         bundle = self.packages[BUNDLE]
         self.assertEqual(bundle["kind"], "bundle")
         self.assertEqual(sorted(bundle["dependencies"]), sorted(EXPECTED.values()))
@@ -126,7 +126,7 @@ class Packaging(unittest.TestCase):
         self.assertEqual(self.marketplace[BUNDLE]["skills"], [])
         mysql = self.marketplace["kpbot-db-mysql"]["skills"]
         self.assertEqual(len(mysql), 10)
-        self.assertTrue(all(p.startswith("./Plugins/domains/database-storage/mysql/") for p in mysql))
+        self.assertTrue(all(p.startswith("./skills/domains/database-storage/mysql/") for p in mysql))
 
     def test_selector_closure_for_a_subdomain_and_the_bundle(self):
         mysql = {row[0] for row in catalog_select.load("claude", plugins=["kpbot-db-mysql"])}

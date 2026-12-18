@@ -234,8 +234,8 @@ TOOL="claude"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_ROOT="$SCRIPT_DIR"
 VERSION=$("${PYTHON_BIN}" -c 'import json,sys; sys.stdout.buffer.write(str(json.load(open(sys.argv[1], encoding="utf-8"))["version"]).encode("utf-8"))' "$(python_path "$PLUGIN_ROOT/package.json")" 2>/dev/null || echo "unknown")
-# Plugins root (used for shared scripts under Plugins/shared/core/)
-PLUGINS_DIR="$PLUGIN_ROOT/Plugins"
+# Plugins root (used for shared scripts under skills/shared/core/)
+PLUGINS_DIR="$PLUGIN_ROOT/skills"
 
 # --- No arguments: show error + usage ---
 if [ $# -eq 0 ] && [ -z "$KPBOT_PLUGINS" ] && [ "$KPBOT_LIST_PLUGINS" -eq 0 ]; then
@@ -281,7 +281,7 @@ SKILLS_TO_INSTALL=""
 # catalog/skills.json + catalog/packages.json are the single source of truth for
 # which skills exist and which platforms they support; the install set always
 # comes from tools/catalog_select.py. There is no directory walk to fall back
-# to: the skills live in two layouts (package skills/ trees and Plugins/domains,
+# to: the skills live in two layouts (package skills/ trees and skills/domains,
 # workflows, tools), and only the catalog describes both. A missing, unreadable
 # or stale catalog, or one that selects nothing for the tool, stops the install:
 # an empty set would otherwise retire every previously installed skill.
@@ -583,8 +583,8 @@ elif [ "$LEVEL" = "global" ] || { [ "$LEVEL" = "project" ] && [ "$INSTALL_BASE" 
     ESCAPED_ROOT="$(echo "$PLUGIN_ROOT_ABS" | sed 's/#/\\#/g')"
     tmpfile=$(mktemp)
     sed \
-      -e "s#](Plugins/#](${ESCAPED_ROOT}/Plugins/#g" \
-      -e "s#\`Plugins/#\`${ESCAPED_ROOT}/Plugins/#g" \
+      -e "s#](skills/#](${ESCAPED_ROOT}/skills/#g" \
+      -e "s#\`skills/#\`${ESCAPED_ROOT}/skills/#g" \
       "$config_src" > "$tmpfile"
     safe_install_file "$tmpfile" "$config_target" "$config_name" "$LEVEL"
 else

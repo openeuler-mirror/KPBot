@@ -70,11 +70,11 @@ resources:                                   # 随包分发的资源
 ```json
 {
   "schema_version": 1,
-  "generated_from": "Plugins/",
+  "generated_from": "skills/",
   "skills": [
     {
       "id": "kptools-ascend-profiling-free-windows",
-      "source": "Plugins/domains/profiling-observability/kptools-ascend-profiling-free-windows/",
+      "source": "skills/domains/profiling-observability/kptools-ascend-profiling-free-windows/",
       "package": "app-tuner",
       "platforms": ["claude", "opencode", "codex", "trae", "workbuddy"],
       "type": "tool",
@@ -138,14 +138,14 @@ resources:                                   # 随包分发的资源
 
 ```json
 "kpbot-db-redis": {
-  "source": "Plugins/domains/database-storage/redis/",
+  "source": "skills/domains/database-storage/redis/",
   "platforms": ["claude", "opencode", "codex", "dsh", "trae", "workbuddy"],
   "skills": {"include": ["package:kpbot-db-redis"], "exclude": {}},
   "dependencies": ["kpbot-tools-async", "kpbot-tools-profiling"]
 },
 "kpbot-database-storage": {
   "kind": "bundle",
-  "source": "Plugins/domains/database-storage/",
+  "source": "skills/domains/database-storage/",
   "description": "…",
   "platforms": ["claude", "opencode", "codex", "dsh", "trae", "workbuddy"],
   "skills": {"include": [], "exclude": {}},
@@ -167,17 +167,17 @@ resources:                                   # 随包分发的资源
 | 4 | 技能目录内（不含自身）没有第二个 `SKILL.md` | 报告 → 阻断 |
 | 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` / `layer` / `visibility` 取值合法 | 阻断（`--strict` 已可全量通过） |
 | 6 | `catalog/skills.json` 的条目与 `skill.yaml` 一致；`source` 指向的目录存在 | 报告 → 阻断 |
-| 7 | `Plugins/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；保留的 DSH 原生执行协议覆盖层已迁至 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，不在此规则内 | 报告 → 阻断 |
+| 7 | `skills/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；保留的 DSH 原生执行协议覆盖层已迁至 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，不在此规则内 | 报告 → 阻断 |
 | 8 | `requires`、`suggests` 与 `parent` 引用的技能 ID 存在；同一 ID 不同时出现在 `requires` 与 `suggests` | 报告 → 阻断 |
 | 9 | 生成器重跑后 `catalog/*.json` 无差异（幂等） | 阻断 |
 | 10 | 已拆分领域：`domain.yaml`、子领域目录、`skill.yaml` 的 `subdomain` 三者一致；领域根目录只有 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录带 `DOMAIN.md` 与同名 `.claude-plugin/plugin.json`，不放共享资源目录 | 阻断 |
 | 11 | 子领域技能的 `package` 等于子领域插件；有 `parent` 的内部技能随父技能的包发布 | 阻断 |
 | 12 | 子领域技能与 `tools.yaml` 登记的工具插件技能在运行时文档中按名提到的其他插件的技能，必须出现在 `requires` 或 `suggests` 中 | 阻断 |
 | 13 | 插件 `dependencies` 指向已定义的包且无环 | 阻断 |
-| 14 | `Plugins/tools/tools.yaml`：保持平铺布局（只含 `tools.yaml`、`README.md` 与含 `SKILL.md` 的技能目录）；登记的每个工具插件在 `Plugins/packages/<插件>/.claude-plugin/plugin.json` 有同名清单；`Plugins/tools/` 下所有技能归入已登记工具插件或在 `exempt` 中显式豁免（有 `parent` 的内部技能随父技能的包发布） | 阻断 |
+| 14 | `skills/tools/tools.yaml`：保持平铺布局（只含 `tools.yaml`、`README.md` 与含 `SKILL.md` 的技能目录）；登记的每个工具插件在 `skills/packages/<插件>/.claude-plugin/plugin.json` 有同名清单；`skills/tools/` 下所有技能归入已登记工具插件或在 `exempt` 中显式豁免（有 `parent` 的内部技能随父技能的包发布） | 阻断 |
 | 15 | 子领域插件与 `tools.yaml` 工具插件的公开技能 description 总量建议不超过约 4k tokens（6,000 字符），且子领域技能数不少于 2 个；超出且未在注册表登记 `size_exception` 时输出提示告警（`--strict` 下仍为告警不阻断） | 告警 |
 
-R10–R14 只作用于已拆分的领域与 `Plugins/tools/`，从引入起即为阻断；R15 为规模提示告警。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致；CODEOWNERS 与按变更路径识别受影响插件/用例由 `tools/plugin_governance.py` 提供。
+R10–R14 只作用于已拆分的领域与 `skills/tools/`，从引入起即为阻断；R15 为规模提示告警。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致；CODEOWNERS 与按变更路径识别受影响插件/用例由 `tools/plugin_governance.py` 提供。
 
 ---
 

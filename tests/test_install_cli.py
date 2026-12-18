@@ -37,19 +37,19 @@ class LegacyInstallTests(unittest.TestCase):
         # install.sh renders the opencode install with tools/render_skills.py; the fixture package needs it.
         for relative in ("install.sh", "bin/_uninstall.sh",
                         "tools/render_skills.py", "tools/platform_yaml.py", "tools/catalog_select.py",
-                        "tools/build_catalog.py", "Plugins/platform/opencode.yaml"):
+                        "tools/build_catalog.py", "skills/platform/opencode.yaml"):
             target = self.repository / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPOSITORY / relative, target)
         write(self.repository / "package.json", '{"version":"test"}')
         write(self.repository / "CLAUDE.md", "Fixture instructions")
-        self.plugin = self.repository / "Plugins/fixture"
+        self.plugin = self.repository / "skills/fixture"
         metadata = {"description": "\u4e2d\u6587\u63d2\u4ef6", "platforms": ["claude", "opencode"],
                     "opencode": {"exclude": ["drive-only", "batch-only"]}}
         write(self.plugin / ".claude-plugin/plugin.json", json.dumps(metadata, ensure_ascii=False))
         for name in ("example", "drive-only", "batch-only"):
             self.add_skill(self.plugin, name)
-        unsupported = self.repository / "Plugins/unsupported"
+        unsupported = self.repository / "skills/unsupported"
         write(unsupported / ".claude-plugin/plugin.json", json.dumps({
             "description": "\u4e2d\u6587\u4e0d\u652f\u6301\u7684\u63d2\u4ef6", "platforms": ["other"],
         }, ensure_ascii=False))
@@ -146,7 +146,7 @@ class LegacyInstallTests(unittest.TestCase):
         # no longer names it, so the regenerated catalog drops every entry.
         metadata = json.loads((self.plugin / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
         write(self.plugin / ".claude-plugin/plugin.json", json.dumps(dict(metadata, platforms=["claude"])))
-        write(self.repository / "Plugins/unsupported/.claude-plugin/plugin.json", json.dumps({"platforms": ["claude"]}))
+        write(self.repository / "skills/unsupported/.claude-plugin/plugin.json", json.dumps({"platforms": ["claude"]}))
         self.build_catalog()
         result = self.run_cli("install")
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)

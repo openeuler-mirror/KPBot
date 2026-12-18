@@ -66,7 +66,7 @@ async function managedState(root) {
 
 async function copySharedScript(repositoryRoot, destination, content) {
   if (!content.includes('print_logo.sh')) return;
-  const source = path.join(repositoryRoot, 'Plugins', 'shared', 'core', 'print_logo.sh');
+  const source = path.join(repositoryRoot, 'skills', 'shared', 'core', 'print_logo.sh');
   if (!(await lstatOptional(source))) throw new Error(`Missing shared script: ${source}`);
   // Check all source ancestors as well as the file itself.
   await checkAncestors(path.dirname(source));
@@ -95,8 +95,8 @@ export async function installSkills({ repositoryRoot = repository, plugins = nul
     ...(entry.overlayDir ? [entry.overlayDir] : []),
   ]));
   // Include common scripts, adapter overlays and other plugin resources, not only opted-in skills.
-  resourceRoots.add(path.join(realRepositoryRoot, 'Plugins'));
-  resourceRoots.add(path.resolve(repositoryRoot, 'Plugins'));
+  resourceRoots.add(path.join(realRepositoryRoot, 'skills'));
+  resourceRoots.add(path.resolve(repositoryRoot, 'skills'));
   resourceRoots.add(path.join(realRepositoryRoot, 'adapters', 'dsh', 'overlays'));
   resourceRoots.add(path.resolve(repositoryRoot, 'adapters', 'dsh', 'overlays'));
   for (const source of resourceRoots) {

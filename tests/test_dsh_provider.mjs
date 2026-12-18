@@ -100,8 +100,8 @@ test('DSH entry retains shared experiment gates and uses native async delegation
     'parent_state', 'stop_budget', 'batch_result.json']) assert.ok(entry.includes(required), required);
   assert.doesNotMatch(entry, /(?:Agent|Task|Workflow|task)\s*\(\s*\{/);
   assert.doesNotMatch(entry, /subagent_type\s*:/);
-  assert.doesNotMatch(entry, /(?:\.claude|\.opencode|\.dsh)\/skills|Plugins\/code-optimizer/);
-  const base = path.join(root, 'Plugins/workflows/kpbot-code-optimizer');
+  assert.doesNotMatch(entry, /(?:\.claude|\.opencode|\.dsh)\/skills|(?:Plugins|skills)\/code-optimizer/);
+  const base = path.join(root, 'skills/workflows/kpbot-code-optimizer');
   for (const stage of ['gather-context', 'parse-intent', 'prepare-project', 'decompose-tasks', 'analyze-testcase',
     'analyze-hotspot', 'analyze-caller-context', 'design-experiment', 'validate-experiment',
     'decide-optimization', 'adversarial-review', 'apply-optimization', 'verify-optimization', 'fix-code']) {

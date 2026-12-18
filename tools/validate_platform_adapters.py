@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Plugins/platform/*.yaml against the shape in docs/platform-adapters.md.
+"""Validate skills/platform/*.yaml against the shape in docs/platform-adapters.md.
 
     python3 tools/validate_platform_adapters.py
 
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-PLATFORM_DIR = REPO / "Plugins" / "platform"
+PLATFORM_DIR = REPO / "skills" / "platform"
 sys.path.insert(0, str(REPO / "tools"))
 from platform_yaml import load as load_yaml  # noqa: E402
 
@@ -44,7 +44,7 @@ def main():
     rep = Report()
     files = sorted(PLATFORM_DIR.glob("*.yaml")) if PLATFORM_DIR.is_dir() else []
     if not files:
-        print("no platform files under Plugins/platform/")
+        print("no platform files under skills/platform/")
         return 1
     seen_ids = set()
     for path in files:

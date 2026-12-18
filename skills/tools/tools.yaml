@@ -1,0 +1,55 @@
+# 跨领域通用工具（skills/tools/）的插件注册表（docs/repo-structure.md §1.2）。
+# skills/tools/ 保持平铺（不建子目录），成员通过 skill.yaml 的 package 归入各共享小插件，
+# 插件元数据位于 skills/packages/<plugin>/.claude-plugin/plugin.json。
+# 领域插件按需依赖具体的 kpbot-tools-* 小插件，避免回拉 app-tuner / code-optimizer 大包。
+location: tools
+title: 跨领域通用工具
+owners: []
+bundle:
+  plugin: kpbot-tools
+  description: "KPBot 跨领域通用工具全部插件：采样/eBPF/语言剖析/系统画像/代码仓视图/实验纪律/A-B 基准与取证/ARM64 微架构/通用优化模式"
+plugins:
+  kpbot-tools-profiling:
+    title: "核心硬件与主机采样"
+    scope: "ARM SPE 采样与分级、perf c2c cacheline 争用采样、进程/绑核与网络队列/IRQ/NUMA 只读采集"
+    owners: []
+  kpbot-tools-async:
+    title: "异步派发与批处理实现"
+    scope: "RPC 请求批处理与批大小调参、回调线程到事件循环的跨线程完成队列交接（eventfd 契约、MPSC 取舍）"
+    owners: []
+  kpbot-tools-ebpf:
+    title: "eBPF 内核追踪套件"
+    scope: "基于 bcc/eBPF 的块 IO 延迟、短命进程风暴、内核函数耗时、内存泄漏、off-CPU 睡眠栈、文件打开风暴、调度队列延迟、系统调用频次与 TCP 建连/重传采集"
+    owners: []
+  kpbot-tools-runtime-profilers:
+    title: "语言运行时剖析器"
+    scope: "Java（Arthas 在线诊断、perf + JVMTI JIT 符号化采样）、Node.js（V8 CPU 火焰图）与 Python（py-spy 火焰图与 GIL 分析）运行时性能采集"
+    owners: []
+  kpbot-tools-sysperf:
+    title: "系统画像与 Topdown 诊断"
+    scope: "服务器静态环境、BIOS/OS 配置、nmon 系统资源、鲲鹏 DevKit Topdown 微架构采集与质量诊断、运行期线程绑核采样分析、一键特征采集与画像报告及 USE 排查法"
+    owners: []
+  kpbot-tools-repo-view:
+    title: "代码仓多维架构视图"
+    scope: "代码仓架构图、类型/类图、数据流视图、进程/线程并发视图、调用时序图与模块结构树的源码考古、IR 渲染与证据核验"
+    owners: []
+  kpbot-tools-opt-discipline:
+    title: "性能优化实验纪律"
+    scope: "优化实验全流程方法论：陌生环境接手与基线锁定、阶段门控采集基建、分层瓶颈下钻、候选可证伪排序、实验前 spec/plan、最小变量面实现、指令级归因、防假提速、干净归因、量化决策、接受门禁、六列溯源复验与热点迁移认知"
+    owners: []
+  kpbot-tools-ab-bench:
+    title: "A/B 对照基准与产物取证"
+    scope: "单变量交替 A/B 测量协议、分配器对照、同进程短内核配对基准、逐项叠加验证、微服务 A/B 验证、性能数据可视化、火焰图解析与三方库优化、变体构建安全、二进制编译参数与链接布局取证、LLM 调用录制回放缓存与优化报告撰写"
+    owners: []
+  kpbot-tools-microarch:
+    title: "ARM64 微架构与指令级分析"
+    scope: "LLVM MCA 流水线仿真与时序可视化、AArch64 寄存器压力与 spill 分析、ARM SPE 离线事件聚合、CPU 型号白名单缺口排查、跨架构移植退化审计、跨代 CPU 机制敏感度对比与代码生成硬件能力守卫"
+    owners: []
+  kpbot-tools-opt-patterns:
+    title: "通用优化模式与工程工具"
+    scope: "分配路径开销优化、热点路径机制性开销消除、系统热点库版本差距核对、同步 RPC 改原生异步派发、同机 loopback TCP 迁 UDS、跨版本语义补丁移植与部署 Shell 脚本只读质检"
+    owners: []
+exempt:
+  common: [kpbot-4plus1-architecture, kpbot-excalidraw-diagrams, kpbot-milestone-gantt]
+  app-tuner: [hardware-upgrade-analysis, kptools-memory-dimm-inventory, kpbot-profiling-advisor]
+  code-optimizer: [analyze-architecture, evolve-skill, git-track-changes, remote-runner]

@@ -73,7 +73,7 @@ check_agentenv_package() {
         'grep -qx "name: kptools-agentenv-tuning" "$skills/kptools-agentenv-tuning/SKILL.md"'
     check "app-tuner handoff resolves" \
         '[ -r "$skills/kpbot-app-tuner/../kptools-agentenv-tuning/SKILL.md" ]'
-    for source_skill in "$ROOT"/Plugins/domains/agentic-infra/agentenv-*/SKILL.md; do
+    for source_skill in "$ROOT"/skills/domains/agentic-infra/agentenv-*/SKILL.md; do
         [ -f "$source_skill" ] || continue
         name="$(basename "$(dirname "$source_skill")")"
         found=$((found + 1))
@@ -107,7 +107,7 @@ check_agentenv_package() {
 check_pdenv_package() {
     local skills="$1"
     local tool="${2:-claude}"
-    local source="$ROOT/Plugins/domains/ai-runtime/vllm-serving/kptools-ascend-pd-env"
+    local source="$ROOT/skills/domains/ai-runtime/vllm-serving/kptools-ascend-pd-env"
     local parent="$skills/kptools-ascend-pd-env"
     local source_skill name
     check "installs P/D environment entry at skill root" '[ -f "$parent/SKILL.md" ]'
@@ -117,7 +117,7 @@ check_pdenv_package() {
     check "parent skill no longer embeds subskills" '[ ! -e "$parent/subskills" ]'
     check "installs P/D summary subskill at top level" \
         '[ -r "$skills/summarize-environment-findings/SKILL.md" ]'
-    for source_skill in "$ROOT/Plugins/domains/ai-runtime/vllm-serving"/*/SKILL.md; do
+    for source_skill in "$ROOT/skills/domains/ai-runtime/vllm-serving"/*/SKILL.md; do
         [ -f "$source_skill" ] || continue
         name="$(basename "$(dirname "$source_skill")")"
         case "$name" in collect-environment|analyze-environment|compare-p-over-time|compare-d-over-time|compare-p-and-d|summarize-environment-findings) ;; *) continue ;; esac
@@ -273,7 +273,7 @@ check "opencode install keeps base prompts"    '[ -f "$OPENCODE_SKILLS/kpbot-cod
 check "opencode install keeps app-tuner parts" '[ -f "$OPENCODE_SKILLS/kpbot-app-tuner/SKILL.md" ] && [ -d "$OPENCODE_SKILLS/accelerator-optimization" ]'
 # The opencode overlays are gone (the main sources are neutral): prompts/ is installed from the
 # main source untouched, since the renderer only rewrites SKILL.md and agents/*.md.
-check "installs neutral stage prompt from main source" 'cmp -s "$OPENCODE_SKILLS/kpbot-code-optimizer/prompts/stage.parse-intent.md" "$ROOT/Plugins/workflows/kpbot-code-optimizer/prompts/stage.parse-intent.md"'
+check "installs neutral stage prompt from main source" 'cmp -s "$OPENCODE_SKILLS/kpbot-code-optimizer/prompts/stage.parse-intent.md" "$ROOT/skills/workflows/kpbot-code-optimizer/prompts/stage.parse-intent.md"'
 for role in analyzer profiler candidate-planner implementer reviewer; do
     check "registers Faiss $role agent" '[ -f "$TMPROOT/opencode/.opencode/agents/faiss-'"$role"'.md" ]'
 done
@@ -296,21 +296,21 @@ check "preview lists nested package skills"    'grep -q "agentenv-kernel-hz" "$T
 
 echo "== domain group gate (fixture: DOMAIN.md marks a group) =="
 FIX="$TMPROOT/fixture"
-mkdir -p "$FIX/Plugins/demo/.claude-plugin" \
-         "$FIX/Plugins/demo/skills/alpha" \
-         "$FIX/Plugins/demo/skills/dom/beta" \
-         "$FIX/Plugins/demo/skills/nodom/gamma" \
+mkdir -p "$FIX/skills/demo/.claude-plugin" \
+         "$FIX/skills/demo/skills/alpha" \
+         "$FIX/skills/demo/skills/dom/beta" \
+         "$FIX/skills/demo/skills/nodom/gamma" \
          "$FIX/proj"
 cp "$INSTALLER" "$FIX/install.sh"
 # install.sh reads only catalog/*.json: generate the fixture catalog with the real generator.
 mkdir -p "$FIX/tools"
 cp "$ROOT/tools/build_catalog.py" "$ROOT/tools/catalog_select.py" "$FIX/tools/"
-printf '{"name":"demo","platforms":["claude","opencode"]}\n' > "$FIX/Plugins/demo/.claude-plugin/plugin.json"
+printf '{"name":"demo","platforms":["claude","opencode"]}\n' > "$FIX/skills/demo/.claude-plugin/plugin.json"
 printf '{"version":"test"}\n' > "$FIX/package.json"
-printf -- '---\nname: alpha\ndescription: flat skill\n---\n' > "$FIX/Plugins/demo/skills/alpha/SKILL.md"
-printf '# dom domain\n' > "$FIX/Plugins/demo/skills/dom/DOMAIN.md"
-printf -- '---\nname: beta\ndescription: grouped skill\n---\n' > "$FIX/Plugins/demo/skills/dom/beta/SKILL.md"
-printf -- '---\nname: gamma\ndescription: orphan skill\n---\n' > "$FIX/Plugins/demo/skills/nodom/gamma/SKILL.md"
+printf -- '---\nname: alpha\ndescription: flat skill\n---\n' > "$FIX/skills/demo/skills/alpha/SKILL.md"
+printf '# dom domain\n' > "$FIX/skills/demo/skills/dom/DOMAIN.md"
+printf -- '---\nname: beta\ndescription: grouped skill\n---\n' > "$FIX/skills/demo/skills/dom/beta/SKILL.md"
+printf -- '---\nname: gamma\ndescription: orphan skill\n---\n' > "$FIX/skills/demo/skills/nodom/gamma/SKILL.md"
 "$PY3" "$FIX/tools/build_catalog.py" >/dev/null 2>&1
 bash "$FIX/install.sh" project claude "$FIX/proj" > "$TMPROOT/fixture.log" 2>&1
 FIX_SKILLS="$FIX/proj/.claude/skills"

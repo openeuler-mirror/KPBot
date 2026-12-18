@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL_DIR = ROOT / "Plugins/workflows/kpbot-app-tuner"
+SKILL_DIR = ROOT / "skills/workflows/kpbot-app-tuner"
 
 # These subskills are intentionally not part of the coverage pass:
 # - io-optimization is a pre-screen

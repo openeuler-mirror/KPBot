@@ -29,7 +29,7 @@ python adapters/codex/install.py uninstall project codex "C:\my project"
 
 - 安装器读取插件的 `.claude-plugin/plugin.json`。其中 `platforms` 包含 `codex` 的插件会参与技能发现，例如 `kpbot-pr-maintainer` 和 `common`。安装后可通过 `$kpbot-cannlab-webide` 操作已授权的 CANNLab WebIDE。
 - common 中新增的绘图与 Host 验证技能目前仅随 Codex 适配器发布，本次验证覆盖该适配器的安装与更新。使用 `$kpbot-excalidraw-diagrams` 绘图。定期跟踪训推社区变化时使用 `$kpbot-training-inference-host-insights`。要验证一项具体的 CPU 推理或 Host 开销变化时使用 `$kpbot-ai-host-insight`。
-- 从 `Plugins/` 的分组目录递归发现插件，遇到 `.claude-plugin/plugin.json` 即停止扫描包内资源；嵌入的插件清单作为资源保留，不会产生第二份安装。未声明 Codex 的插件也遵守该包边界，领域拆分时不要在分组目录保留旧聚合清单。
+- 从 `skills/` 的分组目录递归发现插件，遇到 `.claude-plugin/plugin.json` 即停止扫描包内资源；嵌入的插件清单作为资源保留，不会产生第二份安装。未声明 Codex 的插件也遵守该包边界，领域拆分时不要在分组目录保留旧聚合清单。
 - 按插件的 `codex.exclude` 跳过依赖其他工具专用工作流的技能。kunpeng-knowledge 的 OpenCode 账户授权流程尚未适配，不在 Codex 中安装。
 - 在安装副本中加入 Codex 工具映射说明，将 Claude/OpenCode 的技能目录改为 `.agents/skills/`；源技能保持原样。
 - 工作流默认在当前会话执行。`agents/*.md` 保留为角色参考，不自动注册为 Codex 子代理；只有授权且当前环境提供子代理能力时才使用。
@@ -53,7 +53,7 @@ kpbot uninstall global codex
 
 未排除的技能目录必须包含 `SKILL.md` 或受支持的分组子技能入口；入口文件意外缺失时会报错，保留现有安装。停用技能应通过 `codex.exclude` 排除，或从发布包中完整移除该技能目录。
 
-安装目录不能位于仓库 `Plugins/` 内部，也不能包含 `Plugins/`。保护范围包括公共脚本 `Plugins/shared/core/`、未声明 Codex 的插件及未来新增资源目录。安装器会在创建目录和复制资源前拒绝此类重叠，防止递归复制或修改来源；正常在工程根目录安装到 `.agents/` 不受影响。
+安装目录不能位于仓库 `skills/` 内部，也不能包含 `skills/`。保护范围包括公共脚本 `skills/shared/core/`、未声明 Codex 的插件及未来新增资源目录。安装器会在创建目录和复制资源前拒绝此类重叠，防止递归复制或修改来源；正常在工程根目录安装到 `.agents/` 不受影响。
 
 更新失败时，安装器会恢复原有技能和清单。如果恢复过程中也遇到文件系统错误，会保留 `.agents/.kpbot-codex-*/` 中的恢复文件，并在错误信息中给出路径；其中 `old/` 保存尚未恢复的原有技能。处理错误后应先恢复备份，再重新安装。
 
@@ -81,6 +81,8 @@ kptools-memory-dimm-inventory PR 在 !601 合入后的上游 `fcde85df699c933a66
 `kptools-htop-all-cpu-meters` PR 在 !590 合入后的上游 `d3c041320076b367df8372c97edc8894b43c2f67` 上做真实项目级安装：基线为 `586` / `586` / `597`，加入该平铺技能后为 `manifest_skills=587` / `installed_skill_documents=587` / `source_skill_documents_before_exclusions=598`；计数快照已按候选 `Plugins` 树 `b788f07a3bc0ccfa0f5fdda81af75b0e03c5527e` 同步，安装副本的 43 项离线契约全部通过。
 
 `go-compiler-level-optimization` 从 `Plugins/skill-rsi/staging/` 正式迁入 `Plugins/domains/microservice/`（`code-optimizer` 包）后，在上游 `f09f5c388dc11dceeea355d7058d225157d8a8fd` 基线上做真实项目级 Codex 安装核对：基线为 `587` / `587` / `598`，加入该平铺技能后为 `manifest_skills=588` / `installed_skill_documents=588` / `source_skill_documents_before_exclusions=599`；快照绑定的候选 `Plugins` 树为 `ad0e0e8396cc7d772bf7240f5971398e7f43c1ef`，`tests/test_codex_install.py` 与 `tests/test_codex_catalog_counts.py` 全部通过。
+
+顶层目录 `Plugins/` 更名为 `skills/` 后，在上游 `06b450c56e69145394a19238775d2671de40a171`（含 `!673`–`!677`）基线上重新执行真实项目级 Codex 安装核对：技能集合未增减，实测保持 `manifest_skills=588` / `installed_skill_documents=588` / `source_skill_documents_before_exclusions=599`；快照绑定的候选 `skills` 树为 `9f872e21af4c5c9dfcc9648766461fac0a959eca`，`tests/test_codex_install.py` 与 `tests/test_codex_catalog_counts.py` 全部通过。
 
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”

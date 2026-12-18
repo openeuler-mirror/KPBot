@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_catalog import as_list, domain_registries, tools_registry, top_level_yaml  # noqa: E402  (same tools/ directory)
 
 REPO = Path(__file__).resolve().parents[1]
-PLUGINS = REPO / "Plugins"
+PLUGINS = REPO / "skills"
 CATALOG = REPO / "catalog"
 PLATFORM_IDS = {"claude", "opencode", "codex", "dsh", "trae", "workbuddy"}
 SKILL_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -98,7 +98,7 @@ def referenced_skills(src, known):
 
 
 def check_split_domains(rep, skills, packages):
-    """R10-R12: domains split into subdomain plugins (Plugins/domains/<d>/domain.yaml).
+    """R10-R12: domains split into subdomain plugins (skills/domains/<d>/domain.yaml).
 
     R10 layout: the registry, the directories and the skill.yaml `subdomain`
         field agree; a split domain's root holds only domain.yaml, DOMAIN.md and
@@ -172,16 +172,16 @@ def check_split_domains(rep, skills, packages):
         source = s.get("source", "")
         if domain not in registries:
             if sub is not None:
-                rep.error("R10", f"{sid}: subdomain {sub!r} declared but Plugins/domains/{domain}/domain.yaml does not exist")
+                rep.error("R10", f"{sid}: subdomain {sub!r} declared but skills/domains/{domain}/domain.yaml does not exist")
             continue
         subdomains = registries[domain]
         if sub is None:
             rep.error("R10", f"{sid}: domain {domain} is split into subdomains; skill.yaml must declare subdomain")
             continue
         if sub not in subdomains:
-            rep.error("R10", f"{sid}: subdomain {sub!r} is not registered in Plugins/domains/{domain}/domain.yaml")
+            rep.error("R10", f"{sid}: subdomain {sub!r} is not registered in skills/domains/{domain}/domain.yaml")
             continue
-        expected = f"Plugins/domains/{domain}/{sub}/{sid}/"
+        expected = f"skills/domains/{domain}/{sub}/{sid}/"
         if source != expected:
             rep.error("R10", f"{sid}: subdomain {sub!r} means the skill lives at {expected}, found {source}")
         # R11 package ownership
@@ -203,15 +203,15 @@ def check_split_domains(rep, skills, packages):
                              "requires (installed with it) nor suggests (runtime hint)")
 
 
-# Files allowed directly in Plugins/tools/ besides flat skill directories.
+# Files allowed directly in skills/tools/ besides flat skill directories.
 TOOLS_ROOT_FILES = {"tools.yaml", "README.md"}
 
 
 def check_tools_registry(rep, skills, packages):
-    """R14 (+ R12): cross-domain tool plugins registered in Plugins/tools/tools.yaml.
+    """R14 (+ R12): cross-domain tool plugins registered in skills/tools/tools.yaml.
 
-    Plugins/tools/ stays flat (each child directory is a skill with SKILL.md),
-    while its skills ship in small shared plugins under Plugins/packages/<plugin>/
+    skills/tools/ stays flat (each child directory is a skill with SKILL.md),
+    while its skills ship in small shared plugins under skills/packages/<plugin>/
     so domain plugins can require individual tool families without pulling core
     monoliths. Skills kept in common or core workflow packages must be listed
     explicitly under `exempt` in tools.yaml.
@@ -236,7 +236,7 @@ def check_tools_registry(rep, skills, packages):
         except (OSError, ValueError):
             name = None
         if name != plugin:
-            rep.error("R14", f"{rel_dir}/tools.yaml: Plugins/packages/{plugin}/.claude-plugin/plugin.json must exist and be named {plugin!r}")
+            rep.error("R14", f"{rel_dir}/tools.yaml: skills/packages/{plugin}/.claude-plugin/plugin.json must exist and be named {plugin!r}")
         elif plugin not in packages:
             rep.error("R14", f"{rel_dir}/tools.yaml: plugin {plugin!r} is missing from catalog/packages.json; rerun tools/build_catalog.py")
     bundle = (data.get("bundle") or {}).get("plugin")
@@ -250,7 +250,7 @@ def check_tools_registry(rep, skills, packages):
             continue
         if child.is_file() and child.name in TOOLS_ROOT_FILES:
             continue
-        rep.error("R14", f"{rel_dir}/{child.name}: Plugins/tools/ stays flat and holds only tools.yaml, README.md "
+        rep.error("R14", f"{rel_dir}/{child.name}: skills/tools/ stays flat and holds only tools.yaml, README.md "
                          "and skill directories containing SKILL.md")
 
     exempt_cfg = data.get("exempt") or {}
@@ -268,12 +268,12 @@ def check_tools_registry(rep, skills, packages):
         sid = s.get("id", "?")
         source = s.get("source", "")
         pkg = s.get("package")
-        if source.startswith("Plugins/tools/"):
+        if source.startswith("skills/tools/"):
             seen_under_tools.add(sid)
             if s.get("domain") != "tools":
-                rep.error("R14", f"{sid}: skill under Plugins/tools/ must declare domain: tools, found {s.get('domain')!r}")
+                rep.error("R14", f"{sid}: skill under skills/tools/ must declare domain: tools, found {s.get('domain')!r}")
             if s.get("subdomain") is not None:
-                rep.error("R14", f"{sid}: Plugins/tools/ is flat and does not use subdomain (found {s.get('subdomain')!r})")
+                rep.error("R14", f"{sid}: skills/tools/ is flat and does not use subdomain (found {s.get('subdomain')!r})")
             parent = s.get("parent")
             if s.get("visibility") == "internal" and parent:
                 parent_pkg = (by_id.get(parent) or {}).get("package")
@@ -294,7 +294,7 @@ def check_tools_registry(rep, skills, packages):
                                  "requires (installed with it) nor suggests (runtime hint)")
 
     for sid in sorted(set(exempt_owner) - seen_under_tools):
-        rep.error("R14", f"{rel_dir}/tools.yaml: exempt skill {sid!r} does not live under Plugins/tools/")
+        rep.error("R14", f"{rel_dir}/tools.yaml: exempt skill {sid!r} does not live under skills/tools/")
 
 
 # Advisory description budget for split-domain and shared-tool plugins:

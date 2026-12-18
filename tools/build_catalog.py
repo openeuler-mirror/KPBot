@@ -3,24 +3,24 @@
 
 The catalog is the single source of truth for which skills exist, where their
 main source lives and which package/platform they belong to (see
-docs/skill-manifest-schema.md). It is GENERATED from Plugins/ and must not be
+docs/skill-manifest-schema.md). It is GENERATED from skills/ and must not be
 hand-edited: rerun this script after adding, moving or removing a skill.
 
     python3 tools/build_catalog.py            # rewrite catalog/*.json
     python3 tools/build_catalog.py --check    # exit 1 if the files are stale
 
 Discovery is the only enumeration of the tree: the installers read
-catalog/*.json and never walk Plugins/ themselves. A directory holding SKILL.md
+catalog/*.json and never walk skills/ themselves. A directory holding SKILL.md
 is a skill; a directory holding DOMAIN.md is a group that is searched
 recursively (<= 4 levels); anything else is internal to a skill and is not a
 catalog entry (a half-written skill without SKILL.md is therefore not installed;
 the installer stops when a listed entry's directory is gone, i.e. when this
 generator has not been rerun after a move).
-Overlays under Plugins/*/opencode and Plugins/*/dsh are platform copies and
+Overlays under skills/*/opencode and skills/*/dsh are platform copies and
 are not catalog entries either.
 
-The same rules also cover the layout of docs/repo-structure.md §1: Plugins/domains
-(holding DOMAIN.md groups), Plugins/workflows and Plugins/tools are scanned for
+The same rules also cover the layout of docs/repo-structure.md §1: skills/domains
+(holding DOMAIN.md groups), skills/workflows and skills/tools are scanned for
 skills. A skill there is not inside a package directory, so no plugin.json is
 available to fall back on: its skill.yaml must declare package and platforms, and
 the generator stops when either is missing rather than guessing.
@@ -34,7 +34,7 @@ a skills/ or layout root.
 A domain split into subdomains (docs/repo-structure.md section 1.2) keeps its
 subdomain directories one level below the domain, each with a DOMAIN.md (so the
 walk descends into it) and a .claude-plugin/plugin.json (so it is a package of
-its own); Plugins/domains/<domain>/domain.yaml registers them and may define a
+its own); skills/domains/<domain>/domain.yaml registers them and may define a
 skill-less bundle package that depends on all of them. Package "dependencies"
 are derived from skill.yaml `requires` across packages, never hand-written.
 
@@ -54,7 +54,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-PLUGINS = REPO / "Plugins"
+PLUGINS = REPO / "skills"
 CATALOG = REPO / "catalog"
 
 PLATFORM_IDS = ("claude", "opencode", "codex", "dsh", "trae", "workbuddy")
@@ -223,7 +223,7 @@ def build():
     add_plugin_dependencies(skills, packages)
     add_domain_bundles(packages)
     return {
-        "skills": {"schema_version": 1, "generated_from": "Plugins/", "skills": skills},
+        "skills": {"schema_version": 1, "generated_from": "skills/", "skills": skills},
         "packages": {"schema_version": 1, "packages": dict(sorted(packages.items()))},
     }
 
@@ -268,13 +268,13 @@ def add_plugin_dependencies(skills, packages):
 
 
 def domain_registries(repo=REPO):
-    """Return [(domain_dir, data)] for every Plugins/domains/<domain>/domain.yaml.
+    """Return [(domain_dir, data)] for every skills/domains/<domain>/domain.yaml.
 
     domain.yaml registers the subdomains of a domain that is split into
     plugin-sized subdomain directories (docs/repo-structure.md section 1.2).
     """
     found = []
-    root = Path(repo) / "Plugins" / "domains"
+    root = Path(repo) / "skills" / "domains"
     paths = sorted(root.glob("*/domain.yaml")) if root.is_dir() else []
     if not paths:
         # keep the generator self-contained (no sibling import) for trees without split domains
@@ -288,13 +288,13 @@ def domain_registries(repo=REPO):
 
 
 def tools_registry(repo=REPO):
-    """Return (tools_dir, data) when Plugins/tools/tools.yaml exists, else None.
+    """Return (tools_dir, data) when skills/tools/tools.yaml exists, else None.
 
-    Plugins/tools/ stays flat (no subdirectories, docs/repo-structure.md section 1),
-    so its skills ship in packaging-only plugins under Plugins/packages/<plugin>/
-    registered in Plugins/tools/tools.yaml.
+    skills/tools/ stays flat (no subdirectories, docs/repo-structure.md section 1),
+    so its skills ship in packaging-only plugins under skills/packages/<plugin>/
+    registered in skills/tools/tools.yaml.
     """
-    path = Path(repo) / "Plugins" / "tools" / "tools.yaml"
+    path = Path(repo) / "skills" / "tools" / "tools.yaml"
     if not path.is_file():
         return None
     import platform_yaml

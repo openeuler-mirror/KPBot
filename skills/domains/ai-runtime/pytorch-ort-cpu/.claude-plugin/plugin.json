@@ -1,0 +1,30 @@
+{
+  "name": "kpbot-ai-pytorch-ort",
+  "version": "1.0.0",
+  "description": "PyTorch、ONNX Runtime、llama.cpp 与 KML CPU 推理 — 鲲鹏/ARM CPU 上的 PyTorch 算子 KDNN 接入与 torch.compile 分析、并行 unique 自定义算子、ONNX Runtime 构建测试与 KDNN Attention 融合、推理算子实例缓存/阶段归因、llama.cpp Embedding 调优与 KML_FFT 数学库调优（KPBot ai-runtime 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/ai-runtime/pytorch-ort-cpu",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "pytorch",
+    "onnxruntime",
+    "llama-cpp",
+    "kdnn",
+    "kml",
+    "fft",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "cpu-inference"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

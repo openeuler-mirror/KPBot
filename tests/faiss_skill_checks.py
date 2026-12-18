@@ -7,7 +7,7 @@ from pathlib import Path
 # The Faiss skills moved from the vectordb/faiss group to the vectordb-ann domain
 # directory, where they lie flat next to the other skills of that domain; the
 # Faiss sub-domain's text is a section of the domain document.
-FAISS = Path(__file__).resolve().parents[1] / "Plugins/domains/vectordb-ann"
+FAISS = Path(__file__).resolve().parents[1] / "skills/domains/vectordb-ann"
 SKILLS = FAISS
 DOMAIN = FAISS / "DOMAIN.md"
 

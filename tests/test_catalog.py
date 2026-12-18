@@ -6,7 +6,7 @@ restructuring depends on:
 
 1. idempotence: regenerating produces byte-identical files;
 2. agreement: the catalog's skill set equals an independent enumeration of
-   Plugins/ (a directory holding SKILL.md, or a DOMAIN.md group searched
+   skills/ (a directory holding SKILL.md, or a DOMAIN.md group searched
    recursively); the installers read only catalog/*.json, so a skill missing
    from the catalog is never installed;
 3. integrity: every entry points at a real directory whose frontmatter name
@@ -23,7 +23,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-PLUGINS = REPO / "Plugins"
+PLUGINS = REPO / "skills"
 CATALOG = REPO / "catalog"
 
 
@@ -38,9 +38,9 @@ build_catalog = load_module("build_catalog", REPO / "tools" / "build_catalog.py"
 
 
 def installer_enumeration():
-    """Enumerate Plugins/ independently of tools/build_catalog.py: the package
+    """Enumerate skills/ independently of tools/build_catalog.py: the package
     skills/ trees (SKILL.md, or a DOMAIN.md group searched recursively) plus the
-    roots of the new layout (Plugins/domains, workflows, tools). The installers
+    roots of the new layout (skills/domains, workflows, tools). The installers
     no longer walk the tree themselves; this cross-checks that the catalog still
     lists every skill the tree holds."""
     names = set()
@@ -170,12 +170,12 @@ class CatalogTests(unittest.TestCase):
         sample.unlink()
 
     def test_new_layout_skills_are_catalogued_from_their_own_manifest(self):
-        """Plugins/domains, workflows and tools have no plugin.json to fall back
-        on. The three skills moved to Plugins/tools/ carry package and platforms
+        """skills/domains, workflows and tools have no plugin.json to fall back
+        on. The three skills moved to skills/tools/ carry package and platforms
         from their skill.yaml and keep shipping in the common package."""
         entries = {s["id"]: s for s in read("skills")["skills"]}
         for sid in ("kpbot-4plus1-architecture", "kpbot-excalidraw-diagrams", "kpbot-milestone-gantt"):
-            self.assertEqual(entries[sid]["source"], f"Plugins/tools/{sid}/", sid)
+            self.assertEqual(entries[sid]["source"], f"skills/tools/{sid}/", sid)
             self.assertEqual(entries[sid]["package"], "common", sid)
             self.assertEqual(entries[sid]["platforms"], ["codex"], sid)
 

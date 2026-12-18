@@ -5,7 +5,7 @@ agent frontmatter, but opencode rejects it at config load time ("Expected
 object | undefined") and the whole session fails to start. The repo-wide
 policy is therefore: agents may carry a claude-side ``tools`` whitelist only
 because the install-time renderer drops the keys listed in
-``Plugins/platform/opencode.yaml`` (``agents.strip_frontmatter``) from every
+``skills/platform/opencode.yaml`` (``agents.strip_frontmatter``) from every
 installed agent definition. The former alternative, an opencode overlay with its
 own copy of the agent file, no longer exists: every overlay was removed and the
 sources are neutral.
@@ -43,7 +43,7 @@ def surface_agents():
 def opencode_agent_strip():
     sys.path.insert(0, str(REPO / "tools"))
     import platform_yaml
-    data = platform_yaml.load(REPO / "Plugins" / "platform" / "opencode.yaml")
+    data = platform_yaml.load(REPO / "skills" / "platform" / "opencode.yaml")
     return (data.get("agents") or {}).get("strip_frontmatter") or []
 
 

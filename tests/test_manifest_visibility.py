@@ -24,7 +24,7 @@ VISIBILITIES = {"public", "internal"}
 
 
 def manifests():
-    return sorted(p for p in REPO.glob("Plugins/**/skill.yaml") if "node_modules" not in p.parts)
+    return sorted(p for p in REPO.glob("skills/**/skill.yaml") if "node_modules" not in p.parts)
 
 
 class ManifestVisibility(unittest.TestCase):

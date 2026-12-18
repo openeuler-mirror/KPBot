@@ -11,7 +11,7 @@ try:
 except ImportError:
     jsonschema = None
 
-SKILL = Path(__file__).resolve().parents[1] / "Plugins/domains/vectordb-ann/vector-ut-st-validation"
+SKILL = Path(__file__).resolve().parents[1] / "skills/domains/vectordb-ann/vector-ut-st-validation"
 SPEC = importlib.util.spec_from_file_location("vector_report_validator", SKILL / "scripts/validate_test_report.py")
 VALIDATOR = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(VALIDATOR)

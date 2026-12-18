@@ -1,0 +1,29 @@
+{
+  "name": "kpbot-storage-parallel-fs",
+  "version": "1.0.0",
+  "description": "并行文件系统（3FS / Lustre） — DeepSeek 3FS 与 Lustre 并行文件系统的部署、参数调优与热点代码优化（KPBot database-storage 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/database-storage/parallel-fs",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "3fs",
+    "hf3fs",
+    "lustre",
+    "parallel-filesystem",
+    "hpc",
+    "kunpeng",
+    "arm",
+    "aarch64",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

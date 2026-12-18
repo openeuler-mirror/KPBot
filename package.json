@@ -22,7 +22,7 @@
     "adapters/dsh/",
     "adapters/codex/install.py",
     "adapters/windows/InstallTree.cs",
-    "Plugins/",
+    "skills/",
     ".claude-plugin/",
     "catalog/",
     "tools/catalog_select.py",

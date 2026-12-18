@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = (
     ROOT
-    / "Plugins/domains/profiling-observability/kptools-ascend-profiling-host-dispatch/scripts/host_dispatch.py"
+    / "skills/domains/profiling-observability/kptools-ascend-profiling-host-dispatch/scripts/host_dispatch.py"
 )
 SPEC = importlib.util.spec_from_file_location("host_dispatch", SCRIPT)
 mod = importlib.util.module_from_spec(SPEC)

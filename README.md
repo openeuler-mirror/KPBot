@@ -19,29 +19,29 @@
 
 | 优化场景 | 场景优化简介 |
 |----------|--------------|
-| [Qwen2.5-1.5B 模型 @ 鲲鹏 + 昇腾 vLLM 推理](Plugins/domains/os-system-tuning/application-config-optimization/references/ascend-vllm-config.md) | **app-tuner**：围绕 vLLM-Ascend 推理吞吐与首 Token 延迟，调整 Host 线程、CPU/NUMA 亲和性、任务队列、内存分配及 KV cache/batch 配置。 |
-| [DeepSeek-V4 debug 模型 @ ARM Host + 昇腾 torchtitan-npu 训练](Plugins/domains/os-system-tuning/application-config-optimization/references/ascend-torchtitan-training-config.md) | **app-tuner**：面向训练 Host 瓶颈，结合绑核、分配器选型、编译与 wheel 打包，调优 optimizer swap、activation checkpoint 和 FSDP 配置；已有案例为 307M 参数 debug 模型。 |
-| [TensorFlow CPU 推理 / Serving @ 鲲鹏](Plugins/domains/ai-runtime/tensorflow/tf-inference-optimizer/SKILL.md) | **code-optimizer**：通过图与运行时 profiling 定位瓶颈，进行图重写、算子融合、自定义 fused kernel 和性能库接入，并验证端到端吞吐与延迟。 |
-| [ONNX Runtime Attention / MHA @ 鲲鹏 + KDNN](Plugins/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/SKILL.md) | **code-optimizer**：识别 Attention/MHA 子图，实施融合内核与 ORT 框架接入，配套模型扫描、正确性验证和 A/B 基准。 |
-| [llama.cpp Embedding 推理 @ 鲲鹏 CPU](Plugins/domains/ai-runtime/pytorch-ort-cpu/kunpeng-llama-cpp-tuning/SKILL.md) | **code-optimizer**：优化 llama.cpp/ggml 的 CPU 后端路由、权重转换缓存和点积实现，按短、中、长输入验证 Embedding 精度与延迟。 |
-| [GEMM / BRGEMM 框架集成 @ 鲲鹏](Plugins/domains/simd-codegen/brgemm-optimization/SKILL.md) | **code-optimizer**：面向 oneDNN adapter、ONNX Runtime EP 与自研 runtime，优化 PackB/PrePack、blocked layout、scratch、parallel-K、分块和 primitive cache。 |
-| [PyTorch Embedding lookup @ ARM CPU](Plugins/domains/ai-runtime/pytorch-ort-cpu/parallel-unique-pytorch/SKILL.md) | **code-optimizer**：针对 raw_id → unique → hashmap → gather 链路，使用并行排序与 OpenMP 优化 Host 侧去重，并注册兼容 `torch.compile` 的自定义算子。 |
-| [向量数据库与向量检索](Plugins/domains/vectordb-ann/vector-search-optimize/SKILL.md) | **code-optimizer**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
-| [Agent 记忆系统 / 图数据库后端 @ 鲲鹏 / x86_64](Plugins/domains/agent-memory/agent-memory-optimize/SKILL.md) | **code-optimizer**：以 LLM 缓存回放冻结确定性负载，把 ingest/search 耗时拆成客户端、驱动、服务端三段，再按 top-down 与缓存缺失率建模，分层实施载荷瘦身、解码下沉、读路径多副本扩展与服务端解码快路径；要求缓存 0 未命中 + 图规模校验和 + 结果等价，负结果入台账。 |
-| [哈希表与特征 / KV 查表 @ 鲲鹏](Plugins/domains/simd-codegen/hashmap-optimization/SKILL.md) | **code-optimizer**：从查询链路与负载特征出发，区分计算、带宽和延迟瓶颈，通过数据布局与查询实现等改动优化查表热点。 |
-| [MySQL / InnoDB OLTP @ 鲲鹏](Plugins/domains/database-storage/mysql/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
-| [Spark / Flink 大数据处理 @ ARM](Plugins/domains/os-system-tuning/application-config-optimization/references/bigdata-playbook.md) | **app-tuner**：根据物理机或容器的 CPU、内存配额，调整 executor、TaskManager、并行度、内存与框架参数，并结合性能库选型优化运行环境。 |
-| [DPDK 应用 @ 鲲鹏 / ARM](Plugins/domains/os-system-tuning/kptools-dpdk-tuning/SKILL.md) | **app-tuner**：DPDK 应用性能调优双模式 — 现象驱动的分层诊断（PPS/时延/丢包/启动内存排查树）与硬件+场景驱动的分层配置建议（BIOS/内核/EAL/mbuf 内存池/PMD 网卡/功耗低时延）；不修改业务源码，改码需求移交 code-optimizer。 |
-| [DPDK 数据面转发代码 @ 鲲鹏 / ARM](Plugins/domains/microservice/dpdk-optimization/SKILL.md) | **code-optimizer**：DPDK 业务热路径代码五阶段优化 — 线速预算与基线冻结、worker 核 PMU 瓶颈建模（compute/访存延迟/带宽/同步四类）、分层代码杠杆（双循环预取、per-lcore 布局、查表解析、无锁统计、mbuf 复用）与交错 A/B 验证；配置层联动 app-tuner。 |
+| [Qwen2.5-1.5B 模型 @ 鲲鹏 + 昇腾 vLLM 推理](skills/domains/os-system-tuning/application-config-optimization/references/ascend-vllm-config.md) | **app-tuner**：围绕 vLLM-Ascend 推理吞吐与首 Token 延迟，调整 Host 线程、CPU/NUMA 亲和性、任务队列、内存分配及 KV cache/batch 配置。 |
+| [DeepSeek-V4 debug 模型 @ ARM Host + 昇腾 torchtitan-npu 训练](skills/domains/os-system-tuning/application-config-optimization/references/ascend-torchtitan-training-config.md) | **app-tuner**：面向训练 Host 瓶颈，结合绑核、分配器选型、编译与 wheel 打包，调优 optimizer swap、activation checkpoint 和 FSDP 配置；已有案例为 307M 参数 debug 模型。 |
+| [TensorFlow CPU 推理 / Serving @ 鲲鹏](skills/domains/ai-runtime/tensorflow/tf-inference-optimizer/SKILL.md) | **code-optimizer**：通过图与运行时 profiling 定位瓶颈，进行图重写、算子融合、自定义 fused kernel 和性能库接入，并验证端到端吞吐与延迟。 |
+| [ONNX Runtime Attention / MHA @ 鲲鹏 + KDNN](skills/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/SKILL.md) | **code-optimizer**：识别 Attention/MHA 子图，实施融合内核与 ORT 框架接入，配套模型扫描、正确性验证和 A/B 基准。 |
+| [llama.cpp Embedding 推理 @ 鲲鹏 CPU](skills/domains/ai-runtime/pytorch-ort-cpu/kunpeng-llama-cpp-tuning/SKILL.md) | **code-optimizer**：优化 llama.cpp/ggml 的 CPU 后端路由、权重转换缓存和点积实现，按短、中、长输入验证 Embedding 精度与延迟。 |
+| [GEMM / BRGEMM 框架集成 @ 鲲鹏](skills/domains/simd-codegen/brgemm-optimization/SKILL.md) | **code-optimizer**：面向 oneDNN adapter、ONNX Runtime EP 与自研 runtime，优化 PackB/PrePack、blocked layout、scratch、parallel-K、分块和 primitive cache。 |
+| [PyTorch Embedding lookup @ ARM CPU](skills/domains/ai-runtime/pytorch-ort-cpu/parallel-unique-pytorch/SKILL.md) | **code-optimizer**：针对 raw_id → unique → hashmap → gather 链路，使用并行排序与 OpenMP 优化 Host 侧去重，并注册兼容 `torch.compile` 的自定义算子。 |
+| [向量数据库与向量检索](skills/domains/vectordb-ann/vector-search-optimize/SKILL.md) | **code-optimizer**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
+| [Agent 记忆系统 / 图数据库后端 @ 鲲鹏 / x86_64](skills/domains/agent-memory/agent-memory-optimize/SKILL.md) | **code-optimizer**：以 LLM 缓存回放冻结确定性负载，把 ingest/search 耗时拆成客户端、驱动、服务端三段，再按 top-down 与缓存缺失率建模，分层实施载荷瘦身、解码下沉、读路径多副本扩展与服务端解码快路径；要求缓存 0 未命中 + 图规模校验和 + 结果等价，负结果入台账。 |
+| [哈希表与特征 / KV 查表 @ 鲲鹏](skills/domains/simd-codegen/hashmap-optimization/SKILL.md) | **code-optimizer**：从查询链路与负载特征出发，区分计算、带宽和延迟瓶颈，通过数据布局与查询实现等改动优化查表热点。 |
+| [MySQL / InnoDB OLTP @ 鲲鹏](skills/domains/database-storage/mysql/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
+| [Spark / Flink 大数据处理 @ ARM](skills/domains/os-system-tuning/application-config-optimization/references/bigdata-playbook.md) | **app-tuner**：根据物理机或容器的 CPU、内存配额，调整 executor、TaskManager、并行度、内存与框架参数，并结合性能库选型优化运行环境。 |
+| [DPDK 应用 @ 鲲鹏 / ARM](skills/domains/os-system-tuning/kptools-dpdk-tuning/SKILL.md) | **app-tuner**：DPDK 应用性能调优双模式 — 现象驱动的分层诊断（PPS/时延/丢包/启动内存排查树）与硬件+场景驱动的分层配置建议（BIOS/内核/EAL/mbuf 内存池/PMD 网卡/功耗低时延）；不修改业务源码，改码需求移交 code-optimizer。 |
+| [DPDK 数据面转发代码 @ 鲲鹏 / ARM](skills/domains/microservice/dpdk-optimization/SKILL.md) | **code-optimizer**：DPDK 业务热路径代码五阶段优化 — 线速预算与基线冻结、worker 核 PMU 瓶颈建模（compute/访存延迟/带宽/同步四类）、分层代码杠杆（双循环预取、per-lcore 布局、查表解析、无锁统计、mbuf 复用）与交错 A/B 验证；配置层联动 app-tuner。 |
 | [通用服务器应用与 Java 服务 @ 鲲鹏](docs/app-tuner/README.md) | **app-tuner**：使用 DevKit、nmon、进程与网络采集定位 CPU、内存、I/O 和网络瓶颈，调优 BIOS、OS、NUMA、网卡队列、编译参数与性能库。 |
-| [分配路径 @ 鲲鹏 / ARM](Plugins/tools/allocation-path-optimization/SKILL.md) | **code-optimizer**：针对"每操作都在申请/释放"的热点，用每操作申请字节、峰值活字节与分配器对照实验定位成本，把仅元数据对象的分配下限改为精确申请，并识别抖动、成对释放与内核回收（brk/trim/页回收）成本；配分配计数探针做确定性核对。 |
-| [热点路径机制开销 @ 鲲鹏 / ARM](Plugins/tools/hot-path-overhead-elimination/SKILL.md) | **code-optimizer**：针对"函数算法已足够短、成本来自调用与分派机制"的热点，用实测分布与反汇编证据消除调用边界开销、叶子入口栈帧、通用例程调用与无消费者的记账，并以 guard 完备性对照表约束 fallback。 |
-| [C/C++ 性能库与热点代码 @ 鲲鹏 / ARM](Plugins/workflows/kpbot-code-optimizer/SKILL.md) | **code-optimizer**：覆盖 NEON/SVE/SME 向量化、循环展开、分支消除、操作融合、预取、访存布局、精度变换与汇编优化；部分知识型 SKILL 已扩展 Rust 支持。 |
+| [分配路径 @ 鲲鹏 / ARM](skills/tools/allocation-path-optimization/SKILL.md) | **code-optimizer**：针对"每操作都在申请/释放"的热点，用每操作申请字节、峰值活字节与分配器对照实验定位成本，把仅元数据对象的分配下限改为精确申请，并识别抖动、成对释放与内核回收（brk/trim/页回收）成本；配分配计数探针做确定性核对。 |
+| [热点路径机制开销 @ 鲲鹏 / ARM](skills/tools/hot-path-overhead-elimination/SKILL.md) | **code-optimizer**：针对"函数算法已足够短、成本来自调用与分派机制"的热点，用实测分布与反汇编证据消除调用边界开销、叶子入口栈帧、通用例程调用与无消费者的记账，并以 guard 完备性对照表约束 fallback。 |
+| [C/C++ 性能库与热点代码 @ 鲲鹏 / ARM](skills/workflows/kpbot-code-optimizer/SKILL.md) | **code-optimizer**：覆盖 NEON/SVE/SME 向量化、循环展开、分支消除、操作融合、预取、访存布局、精度变换与汇编优化；部分知识型 SKILL 已扩展 Rust 支持。 |
 
 > 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
-> [sra](Plugins/domains/bigdata-stream/DOMAIN.md) · [vectordb](Plugins/domains/vectordb-ann/DOMAIN.md) · [libco](Plugins/domains/concurrency-runtime/DOMAIN.md) ·
-> [agentic-infra](Plugins/domains/agentic-infra/DOMAIN.md) · [microservice](Plugins/domains/microservice/DOMAIN.md) ·
-> [database-storage](Plugins/domains/database-storage/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
+> [sra](skills/domains/bigdata-stream/DOMAIN.md) · [vectordb](skills/domains/vectordb-ann/DOMAIN.md) · [libco](skills/domains/concurrency-runtime/DOMAIN.md) ·
+> [agentic-infra](skills/domains/agentic-infra/DOMAIN.md) · [microservice](skills/domains/microservice/DOMAIN.md) ·
+> [database-storage](skills/domains/database-storage/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
 
 ## 🧩 插件列表
 
@@ -49,8 +49,8 @@
 |------|------|------|
 | **[code-optimizer](docs/code-optimizer/README.md)** | performance | 鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，含 TF 与 ORT/KDNN 推理优化、向量检索优化、OpenZL 压缩内核与基准调优、DPDK 数据面热路径代码优化（完整技能清单见 [`catalog/skills.json`](catalog/skills.json)） |
 | **[app-tuner](docs/app-tuner/README.md)** | performance | 应用级调优 — 针对具体应用场景的深度性能调优 |
-| **[openwiki-sync](Plugins/public/openwiki-sync/)** | documentation | OpenWiki 代码仓文档生成与同步 — 独立 wiki 仓托管 + commit 级联动更新 + 关联恢复，支持 GitCode/Gitee/GitHub |
-| **[kunpeng-knowledge](Plugins/public/kunpeng-knowledge/skills/kunpeng-knowledge/SKILL.md)** | documentation | 鲲鹏知识库只读查询 — 搜索 Wiki、读取页面并返回来源；在 OpenCode 中通过 WeKnora 账号授权 |
+| **[openwiki-sync](skills/public/openwiki-sync/)** | documentation | OpenWiki 代码仓文档生成与同步 — 独立 wiki 仓托管 + commit 级联动更新 + 关联恢复，支持 GitCode/Gitee/GitHub |
+| **[kunpeng-knowledge](skills/public/kunpeng-knowledge/skills/kunpeng-knowledge/SKILL.md)** | documentation | 鲲鹏知识库只读查询 — 搜索 Wiki、读取页面并返回来源；在 OpenCode 中通过 WeKnora 账号授权 |
 
 ### 即将推出
 
@@ -378,8 +378,8 @@ marketplace.json          ← 顶层 marketplace 索引（Claude Code）
 ```
 
 - **Marketplace**（`.claude-plugin/marketplace.json`）：顶层插件索引，声明所有可用插件及其元信息
-- **Plugin**（`Plugins/<name>/.claude-plugin/plugin.json`）：单个插件的清单文件，定义名称、版本、描述、关键词等
-- **Skills**（`Plugins/<name>/skills/`）：插件的技能目录，每个技能包含一个 `SKILL.md`
+- **Plugin**（`skills/<name>/.claude-plugin/plugin.json`）：单个插件的清单文件，定义名称、版本、描述、关键词等
+- **Skills**（`skills/<name>/skills/`）：插件的技能目录，每个技能包含一个 `SKILL.md`
 
 ### Claude Code Marketplace
 
@@ -461,11 +461,11 @@ cd /path/to/KPBot && git pull
 KPBot/
 ├── .claude-plugin/
 │   └── marketplace.json           # Claude Code Marketplace 索引
-├── Plugins/
+├── skills/
 │   ├── code-optimizer/            # 代码优化插件 (104 skills)
 │   │   ├── .claude-plugin/
 │   │   │   └── plugin.json        #   插件清单
-│   │   └── skills/                #   技能源目录（平台中立，单一源；平台差异由 Plugins/platform/*.yaml 声明、安装期渲染）
+│   │   └── skills/                #   技能源目录（平台中立，单一源；平台差异由 skills/platform/*.yaml 声明、安装期渲染）
 │   └── app-tuner/                 # 应用级调优插件
 │       ├── .claude-plugin/
 │       │   └── plugin.json
@@ -478,7 +478,7 @@ KPBot/
 
 ## 🛠️ 添加新插件
 
-1. 在 `Plugins/` 下创建新目录
+1. 在 `skills/` 下创建新目录
 2. 添加 `.claude-plugin/plugin.json`（插件清单，含 name、version、description、author 等）
 3. 在 `skills/` 下创建技能目录（每个技能一个 `SKILL.md`）
 4. 在 `.claude-plugin/marketplace.json` 的 `plugins` 数组中添加条目

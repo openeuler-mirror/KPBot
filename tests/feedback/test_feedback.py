@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 _THIS_DIR = str(Path(__file__).resolve().parent)
-_DEFAULT_SCRIPTS = str(Path(__file__).resolve().parents[2] / "Plugins/workflows/kpbot-code-optimizer/scripts")
+_DEFAULT_SCRIPTS = str(Path(__file__).resolve().parents[2] / "skills/workflows/kpbot-code-optimizer/scripts")
 for _p in (_THIS_DIR, _DEFAULT_SCRIPTS):
     if _p not in sys.path:
         sys.path.append(_p)

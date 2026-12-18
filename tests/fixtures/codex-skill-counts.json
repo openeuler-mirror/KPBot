@@ -1,8 +1,8 @@
 {
-  "measured_source_commit": "Plugins tree ad0e0e8396cc7d772bf7240f5971398e7f43c1ef",
-  "upstream_commit": "f09f5c388dc11dceeea355d7058d225157d8a8fd",
+  "measured_source_commit": "skills tree 9f872e21af4c5c9dfcc9648766461fac0a959eca",
+  "upstream_commit": "06b450c56e69145394a19238775d2671de40a171",
   "manifest_skills": 588,
   "installed_skill_documents": 588,
   "source_skill_documents_before_exclusions": 599,
-  "note": "Measured with a real project-level Codex installation on Linux (openEuler 24.03 SP3 aarch64) after moving go-compiler-level-optimization from Plugins/skill-rsi/staging/ into Plugins/domains/microservice/ (code-optimizer package) on the f09f5c388dc11dceeea355d7058d225157d8a8fd baseline. Baseline was 587/587/598; promoting one flat skill with one SKILL.md increases all three counts by one. Rerun test_codex_install.py after any skill-inventory change."
+  "note": "Measured with a real project-level Codex installation on Linux (openEuler 24.03 SP3 aarch64) after renaming top-level Plugins/ to skills/ on the 06b450c56e69145394a19238775d2671de40a171 baseline (includes !673-!677; zero skill inventory change; counts stay 588/588/599). Rerun test_codex_install.py after any skill-inventory change."
 }

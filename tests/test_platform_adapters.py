@@ -1,4 +1,4 @@
-"""Plugins/platform/*.yaml must describe the installers as they behave today.
+"""skills/platform/*.yaml must describe the installers as they behave today.
 
 The adapter files are data for the future renderer, but their install paths
 must already agree with install.sh, install.ps1, adapters/codex and adapters/dsh
@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-PLATFORM_DIR = REPO / "Plugins" / "platform"
+PLATFORM_DIR = REPO / "skills" / "platform"
 sys.path.insert(0, str(REPO / "tools"))
 from platform_yaml import load as load_yaml  # noqa: E402
 

@@ -275,6 +275,6 @@ B 需要重启窗口做 A/B？    → 与业务方确认窗口；B 的阶段 0-2
 
 ## 参考
 
-- 完整方法论：`Plugins/domains/os-system-tuning/kptools-dpdk-tuning/`（M1-M10 + 诊断/顾问工作流）
-- 代码杠杆库与瓶颈建模：`Plugins/domains/microservice/dpdk-optimization/references/`
+- 完整方法论：`skills/domains/os-system-tuning/kptools-dpdk-tuning/`（M1-M10 + 诊断/顾问工作流）
+- 代码杠杆库与瓶颈建模：`skills/domains/microservice/dpdk-optimization/references/`
 - 官方文档：doc.dpdk.org/guides（版本溯源见 app-tuner skill 的 UPSTREAM.md）

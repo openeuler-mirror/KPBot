@@ -35,7 +35,7 @@ See the Mulan PSL v2 for more details.
 Third Party Open Source Software
 
 Bundled component: environment collection scripts (kptools-env-collect) adapted from env-check-tool
-Location: Plugins/tools/kptools-env-collect/scripts/
+Location: skills/tools/kptools-env-collect/scripts/
 Source: https://gitee.com/cirtus260/env-check-tool (main.sh, lib/common.sh, modules/*.sh)
 License: The upstream repository is authored by this PR's contributor (the
          copyright holder) and does not declare a separate LICENSE file. The
@@ -43,7 +43,7 @@ License: The upstream repository is authored by this PR's contributor (the
          repository's license (Mulan PSL v2).
 
 Bundled component: prompt capture collection and analysis implementation
-Location: Plugins/domains/ai-runtime/vllm-serving/kptools-prompt-capture/
+Location: skills/domains/ai-runtime/vllm-serving/kptools-prompt-capture/
 Source: prompt_capture collection code, offline analysis tools and report assets;
         import checksums and adaptation details are recorded in references/.
 License: MulanPSL-2.0 (see the repository LICENSE).
@@ -52,8 +52,8 @@ imported collection code, analysis tools, CSS and JavaScript under MulanPSL-2.0.
 The vllm-ascend business proxy itself is not bundled by this skill.
 
 Bundled components: vLLM and vLLM-Ascend source and TTFT modifications
-Location: Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft/payload/
-          Plugins/domains/ai-runtime/vllm-serving/kptools-vllm-ttft/scripts/gen_ttft_report.py
+Location: skills/domains/ai-runtime/vllm-serving/kptools-vllm-ttft/payload/
+          skills/domains/ai-runtime/vllm-serving/kptools-vllm-ttft/scripts/gen_ttft_report.py
 License: Apache-2.0. See the skill's references/provenance.md and
          references/LICENSE-Apache-2.0.txt for sources and license text.
 Original copyright notices are preserved in the bundled source.
@@ -81,7 +81,7 @@ TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
 
 Bundled component: performance collection scripts (kptools-perf-collect) adapted from env-check-tool
-Location: Plugins/tools/kptools-perf-collect/scripts/
+Location: skills/tools/kptools-perf-collect/scripts/
 Source: https://gitee.com/cirtus260/env-check-tool (lib/common.sh, profiling/*.sh)
 License: The upstream repository is authored by this PR's contributor (the
          copyright holder) and does not declare a separate LICENSE file. The

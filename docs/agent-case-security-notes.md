@@ -4,7 +4,7 @@
 >
 > 一句话定位：agent A/B 用例把「能读文件、能调工具、可被 prompt 注入的 LLM agent」与「LLM API 凭证、宿主路径、容器特权」放进同一个环境——任何把后一类要素暴露给前一类的用例设计，都构成一条完整攻击链。
 >
-> 供后续为 KPBot 编写 agent A/B 用例（`Plugins/domains/<domain>/<skill>/cases/<case>/`，或 `Plugins/workflows/<skill>/cases/<case>/`、`Plugins/tools/<skill>/cases/<case>/`）的工程师参照。
+> 供后续为 KPBot 编写 agent A/B 用例（`skills/domains/<domain>/<skill>/cases/<case>/`，或 `skills/workflows/<skill>/cases/<case>/`、`skills/tools/<skill>/cases/<case>/`）的工程师参照。
 
 ---
 

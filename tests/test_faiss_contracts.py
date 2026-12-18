@@ -13,7 +13,7 @@ try:
 except ImportError:
     jsonschema = None
 
-SKILLS = Path(__file__).resolve().parents[1] / "Plugins/domains/vectordb-ann"
+SKILLS = Path(__file__).resolve().parents[1] / "skills/domains/vectordb-ann"
 WORKFLOW = SKILLS / "faiss-optimize/workflows"
 
 
