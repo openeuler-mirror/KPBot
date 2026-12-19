@@ -25,8 +25,7 @@
 KPBot/
 ├─ catalog/                # 清单层（唯一事实源）
 │  ├─ skills.json          # 全部技能的注册表
-│  ├─ packages.json        # 发布包 → 技能集合 + 平台可用性
-│  └─ capabilities.json    # 构建产物：能力索引（生成，不手改）
+│  └─ packages.json        # 发布包 → 技能集合 + 平台可用性 + 依赖图（capabilities.json 为规划预留，当前未生成）
 ├─ skills/                # 主源根
 │  ├─ workflows/           # 优化工作流：入口与其内部阶段（本身也是技能）
 │  │  ├─ kpbot-app-tuner/

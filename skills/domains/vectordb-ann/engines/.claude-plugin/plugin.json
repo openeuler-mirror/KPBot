@@ -5,7 +5,7 @@
   "author": {
     "name": "Kunpeng Acceleration Team"
   },
-  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/vectordb-ann/engines",
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/vectordb-ann/engines",
   "license": "MulanPSL-2.0",
   "keywords": [
     "pgvector",

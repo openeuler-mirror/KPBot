@@ -5,7 +5,7 @@
   "author": {
     "name": "Kunpeng Acceleration Team"
   },
-  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/packages/kpbot-tools-sysperf",
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/packages/kpbot-tools-sysperf",
   "license": "MulanPSL-2.0",
   "keywords": [
     "sysperf",

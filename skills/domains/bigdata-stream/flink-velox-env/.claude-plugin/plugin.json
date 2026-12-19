@@ -5,7 +5,7 @@
   "author": {
     "name": "Kunpeng Acceleration Team"
   },
-  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/bigdata-stream/flink-velox-env",
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/bigdata-stream/flink-velox-env",
   "license": "MulanPSL-2.0",
   "keywords": [
     "flink",

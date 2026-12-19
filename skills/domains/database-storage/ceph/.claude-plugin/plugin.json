@@ -5,7 +5,7 @@
   "author": {
     "name": "Kunpeng Acceleration Team"
   },
-  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/database-storage/ceph",
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/database-storage/ceph",
   "license": "MulanPSL-2.0",
   "keywords": [
     "ceph",

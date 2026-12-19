@@ -95,37 +95,38 @@ resources:                                   # 随包分发的资源
 
 ## 3. `catalog/packages.json`
 
-发布包定义。保留 marketplace 现有的 7 个插件名，并登记 `kunpeng-knowledge`（当前 `.claude-plugin/marketplace.json` 漏登记）。
+发布包定义（由 `tools/build_catalog.py` 从各包的 `.claude-plugin/plugin.json`、`skills/domains/<domain>/domain.yaml` 与 `skills/tools/tools.yaml` 自动生成，当前共 87 个包：8 个核心/独立单技能包、10 个共享工具插件 + `kpbot-tools` bundle、56 个子领域插件 + 12 个整域 bundle；其中 `.claude-plugin/marketplace.json` 由 `tools/build_claude_plugins.py` 过滤生成全部 85 个支持 `claude` 平台的包，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）。
 
 ```json
 {
   "schema_version": 1,
   "packages": {
     "app-tuner": {
-      "platforms": ["claude", "opencode", "codex"],
-      "skills": {"include": ["package:app-tuner"], "exclude": {}}
+      "source": "skills/packages/app-tuner/",
+      "platforms": ["claude", "opencode", "codex", "trae", "workbuddy"],
+      "skills": {"include": ["package:app-tuner"], "exclude": {}},
+      "dependencies": ["kpbot-tools-profiling"]
     },
     "code-optimizer": {
-      "platforms": ["claude", "opencode", "codex", "dsh"],
+      "source": "skills/packages/code-optimizer/",
+      "platforms": ["claude", "opencode", "codex", "dsh", "trae", "workbuddy"],
       "skills": {
         "include": ["package:code-optimizer"],
         "exclude": {
-          "codex": ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline", "kpbot-code-optimizer-workflow",
-                    "multimedia-code-optimizer", "tf-inference-optimizer", "tf-env-verify", "tf-profile-collector",
-                    "tf-graph-optimize", "tf-kernel-optimize", "tf-result-verify", "tf-benchmark"],
-          "dsh":   ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline", "kpbot-code-optimizer-workflow",
-                    "multimedia-code-optimizer", "tf-inference-optimizer", "tf-env-verify", "tf-profile-collector",
-                    "tf-graph-optimize", "tf-kernel-optimize", "tf-result-verify", "tf-benchmark"],
-          "opencode": ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline", "multimedia-code-optimizer"]
+          "codex": ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline", "kpbot-code-optimizer-workflow"],
+          "dsh":   ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline", "kpbot-code-optimizer-workflow"],
+          "opencode": ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline"],
+          "trae": ["drive-claude-optimize-pipeline", "batch-drive-optimize-pipeline"]
         }
-      }
+      },
+      "dependencies": ["kpbot-simd-loop-vec", "kpbot-tools-async", "kpbot-tools-microarch", "kpbot-tools-profiling"]
     },
-    "common": {"platforms": ["codex"], "skills": {"include": ["package:common"]}},
-    "kunpeng-knowledge": {"platforms": ["opencode"], "skills": {"include": ["package:kunpeng-knowledge"]}},
-    "openwiki-sync": {"platforms": ["claude", "opencode", "codex"], "skills": {"include": ["package:openwiki-sync"]}},
-    "memoryhub": {"platforms": ["claude", "opencode"], "skills": {"include": ["package:memoryhub"]}},
-    "kpbot-skill-quality-review": {"platforms": ["claude", "opencode"], "skills": {"include": ["package:kpbot-skill-quality-review"]}},
-    "kpbot-pr-maintainer": {"platforms": ["claude", "opencode", "codex", "dsh"], "skills": {"include": ["package:kpbot-pr-maintainer"]}}
+    "common": {"source": "skills/packages/common/", "platforms": ["codex"], "skills": {"include": ["package:common"], "exclude": {}}},
+    "kunpeng-knowledge": {"source": "skills/public/kunpeng-knowledge/", "platforms": ["opencode"], "skills": {"include": ["package:kunpeng-knowledge"], "exclude": {}}},
+    "openwiki-sync": {"source": "skills/public/openwiki-sync/", "platforms": ["claude", "opencode", "codex"], "skills": {"include": ["package:openwiki-sync"], "exclude": {}}},
+    "memoryhub": {"source": "skills/public/memoryhub/", "platforms": ["claude", "opencode"], "skills": {"include": ["package:memoryhub"], "exclude": {}}},
+    "kpbot-skill-quality-review": {"source": "skills/public/kpbot-skill-quality-review/", "platforms": ["claude", "opencode"], "skills": {"include": ["package:kpbot-skill-quality-review"], "exclude": {}}},
+    "kpbot-pr-maintainer": {"source": "skills/public/kpbot-pr-maintainer/", "platforms": ["claude", "opencode", "codex", "dsh"], "skills": {"include": ["package:kpbot-pr-maintainer"], "exclude": {}}}
   }
 }
 ```
@@ -158,18 +159,18 @@ resources:                                   # 随包分发的资源
 
 ## 4. 校验规则
 
-校验脚本（随 catalog 生成器一同落地）在 CI 中执行。迁移期先以**报告模式**运行，不阻断合入；每个包完成迁移后切换为**阻断模式**。
+校验脚本 `tools/validate_catalog.py --strict` 在 CI 与本地开发门禁中以**阻断模式**执行（R1–R14 违规均阻断，R15 为描述预算告警并可配合 `tools/plugin_governance.py --budget --strict-budget` 阻断）。
 
 | # | 规则 | 级别 |
 | --- | --- | --- |
 | 1 | 技能 ID 唯一 | 阻断 |
 | 2 | ID = 目录名 = frontmatter `name`，且符合 `^[a-z0-9]+(-[a-z0-9]+)*$` | 阻断 |
 | 3 | frontmatter 至少含 `name` 与 `description` | 阻断 |
-| 4 | 技能目录内（不含自身）没有第二个 `SKILL.md` | 报告 → 阻断 |
-| 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` / `layer` / `visibility` 取值合法 | 阻断（`--strict` 已可全量通过） |
-| 6 | `catalog/skills.json` 的条目与 `skill.yaml` 一致；`source` 指向的目录存在 | 报告 → 阻断 |
-| 7 | `skills/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；保留的 DSH 原生执行协议覆盖层已迁至 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，不在此规则内 | 报告 → 阻断 |
-| 8 | `requires`、`suggests` 与 `parent` 引用的技能 ID 存在；同一 ID 不同时出现在 `requires` 与 `suggests` | 报告 → 阻断 |
+| 4 | 技能目录内（不含自身）没有第二个 `SKILL.md` | 阻断 |
+| 5 | `skill.yaml` 的必填字段齐全，`domain` / `package` / `platforms` / `layer` / `visibility` 取值合法 | 阻断 |
+| 6 | `catalog/skills.json` 的条目与 `skill.yaml` 一致；`source` 指向的目录存在 | 阻断 |
+| 7 | `skills/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；保留的 DSH 原生执行协议覆盖层已迁至 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，不在此规则内 | 阻断 |
+| 8 | `requires`、`suggests` 与 `parent` 引用的技能 ID 存在；同一 ID 不同时出现在 `requires` 与 `suggests` | 阻断 |
 | 9 | 生成器重跑后 `catalog/*.json` 无差异（幂等） | 阻断 |
 | 10 | 已拆分领域：`domain.yaml`、子领域目录、`skill.yaml` 的 `subdomain` 三者一致；领域根目录只有 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录带 `DOMAIN.md` 与同名 `.claude-plugin/plugin.json`，不放共享资源目录 | 阻断 |
 | 11 | 子领域技能的 `package` 等于子领域插件；有 `parent` 的内部技能随父技能的包发布 | 阻断 |
@@ -182,6 +183,6 @@ R10–R11 与 R14 作用于已拆分的领域与 `skills/tools/`，R12–R13 作
 
 ---
 
-## 5. `catalog/capabilities.json`
+## 5. `catalog/capabilities.json`（规划中，当前未生成）
 
-构建产物，由生成器从各 `skill.yaml` 的 `capabilities` 字段汇总，不手改。键为能力 ID（如 `rocksdb.baseline.deploy`），值为提供该能力的技能与契约版本。
+预留能力索引设计（当前 `tools/build_catalog.py` 仅生成 `catalog/skills.json` 与 `catalog/packages.json`，尚未生成本文件）。规划用途为从各 `skill.yaml` 的可选 `capabilities` 字段自动汇总能力 ID（如 `rocksdb.baseline.deploy`）到提供该能力的技能与契约版本映射。
