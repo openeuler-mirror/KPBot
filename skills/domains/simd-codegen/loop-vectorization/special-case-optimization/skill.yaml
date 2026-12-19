@@ -1,0 +1,14 @@
+id: special-case-optimization
+type: method
+visibility: public
+domain: simd-codegen
+subdomain: loop-vectorization
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-simd-loop-vec
+suggests:
+  - apply-optimization
+  - kpbot-code-optimizer
+resources:
+  - SKILL.md
+  - cases

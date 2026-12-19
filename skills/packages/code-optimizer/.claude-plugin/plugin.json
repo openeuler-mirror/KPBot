@@ -1,7 +1,7 @@
 {
   "name": "code-optimizer",
   "version": "1.0.0",
-  "description": "鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，支持向量化、汇编优化、预取、分支消除、循环展开、访存优化、编译选项调优，以及 TensorFlow 纯 CPU 推理优化（图优化 + 自定义 fused kernel）、VSAG HGraph RaBitQ 并发查询批处理优化、PyTorch embedding lookup 流水线的并行 unique 自定义算子优化（__gnu_parallel::sort + OpenMP、TORCH_LIBRARY）和向量数据库与向量检索的通用 CP0–CP7 工作流（含 Faiss、DiskANN、pgvector 专项），覆盖 Kunpeng-0xd01/0xd03/0xd06 微架构，以及分配路径优化（分配下限、仅元数据精确申请、分配抖动与内核回收成本）、热点路径机制开销消除（调用边界/分派/无消费者记账）、算子微内核、调优器与代码生成（SME 小 M GEMM 读取融合、退化轴诊断、生成期语义分支、多线程接入、语义参数贯通、硬件能力守卫），以及向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA）",
+  "description": "鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，支持向量化、汇编优化、预取、分支消除、循环展开、访存优化、编译选项调优，以及 TensorFlow 纯 CPU 推理优化（图优化 + 自定义 fused kernel）、VSAG HGraph RaBitQ 并发查询批处理优化、PyTorch embedding lookup 流水线的并行 unique 自定义算子优化（__gnu_parallel::sort + OpenMP、TORCH_LIBRARY）和向量数据库与向量检索的通用 CP0–CP7 工作流（含 Faiss、DiskANN、pgvector 专项），覆盖 Kunpeng-0xd01/0xd03/0xd06 微架构，以及分配路径优化（分配下限、仅元数据精确申请、分配抖动与内核回收成本）、热点路径机制开销消除（调用边界/分派/无消费者记账），以及向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA）",
   "author": {
     "name": "Kunpeng Acceleration Team"
   },
@@ -34,12 +34,6 @@
     "turboquant",
     "batch-search",
     "openblas",
-    "brgemm",
-    "matmul",
-    "gemm",
-    "packb",
-    "prepack",
-    "blocked-layout",
     "onnxruntime",
     "onednn",
     "benchmark",
@@ -47,11 +41,7 @@
     "malloc",
     "size-class",
     "memory-allocator",
-    "sme",
-    "microkernel",
     "autotuner",
-    "codegen",
-    "code-generation",
     "openmp",
     "hardware-detection",
     "call-overhead",
@@ -71,6 +61,7 @@
     "changelog"
   ],
   "dependencies": [
+    "kpbot-simd-loop-vec",
     "kpbot-tools-async",
     "kpbot-tools-profiling"
   ],
@@ -86,30 +77,26 @@
     "exclude": [
       "drive-claude-optimize-pipeline",
       "batch-drive-optimize-pipeline",
-      "kpbot-code-optimizer-workflow",
-      "multimedia-code-optimizer"
+      "kpbot-code-optimizer-workflow"
     ]
   },
   "dsh": {
     "exclude": [
       "drive-claude-optimize-pipeline",
       "batch-drive-optimize-pipeline",
-      "kpbot-code-optimizer-workflow",
-      "multimedia-code-optimizer"
+      "kpbot-code-optimizer-workflow"
     ]
   },
   "opencode": {
     "exclude": [
       "drive-claude-optimize-pipeline",
-      "batch-drive-optimize-pipeline",
-      "multimedia-code-optimizer"
+      "batch-drive-optimize-pipeline"
     ]
   },
   "trae": {
     "exclude": [
       "drive-claude-optimize-pipeline",
-      "batch-drive-optimize-pipeline",
-      "multimedia-code-optimizer"
+      "batch-drive-optimize-pipeline"
     ]
   }
 }

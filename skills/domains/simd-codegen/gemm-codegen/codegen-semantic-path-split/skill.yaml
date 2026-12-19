@@ -1,0 +1,12 @@
+id: codegen-semantic-path-split
+type: method
+visibility: public
+domain: simd-codegen
+subdomain: gemm-codegen
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-simd-gemm-codegen
+resources:
+  - SKILL.md
+  - references
+  - evals

@@ -1,0 +1,13 @@
+id: utf8-validation-neon
+type: method
+visibility: public
+domain: simd-codegen
+subdomain: data-formats
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-simd-data-formats
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

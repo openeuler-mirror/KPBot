@@ -1,0 +1,52 @@
+{
+  "name": "kpbot-simd-media-containers",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM 媒体算子、哈希表与通用定时器热路径优化 — 覆盖 Linux AArch64 媒体计算密集型代码三模式优化工作流、哈希表四阶段瓶颈建模与杠杆实施，以及自旋/轮询循环 cntvct_el0 通用定时器读取优化。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/simd-codegen/media-containers",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "multimedia",
+    "video-codec",
+    "hashmap",
+    "hash-table",
+    "timer",
+    "cntvct",
+    "spinlock",
+    "neon",
+    "sve2",
+    "kunpeng",
+    "aarch64"
+  ],
+  "dependencies": [],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ],
+  "codex": {
+    "exclude": [
+      "multimedia-code-optimizer"
+    ]
+  },
+  "dsh": {
+    "exclude": [
+      "multimedia-code-optimizer"
+    ]
+  },
+  "opencode": {
+    "exclude": [
+      "multimedia-code-optimizer"
+    ]
+  },
+  "trae": {
+    "exclude": [
+      "multimedia-code-optimizer"
+    ]
+  }
+}

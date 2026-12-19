@@ -7,11 +7,11 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# apply-vectorization 在安装布局下与本技能同级；在源码树中位于 skills/domains/simd-codegen/。
+# apply-vectorization 在安装布局下与本技能同级；在源码树中位于 skills/domains/simd-codegen/loop-vectorization/。
 DETECT=""
 for candidate in \
   "$SCRIPT_DIR/../../apply-vectorization/scripts/detect_isa_features.sh" \
-  "$SCRIPT_DIR/../../../../domains/simd-codegen/apply-vectorization/scripts/detect_isa_features.sh"; do
+  "$SCRIPT_DIR/../../../../domains/simd-codegen/loop-vectorization/apply-vectorization/scripts/detect_isa_features.sh"; do
   if [ -f "$candidate" ]; then
     DETECT="$candidate"
     break

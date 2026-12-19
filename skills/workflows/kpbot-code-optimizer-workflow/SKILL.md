@@ -24,15 +24,15 @@ description: 鲲鹏性能优化流水线（Workflow 版）— 与 kpbot-code-opt
 | 3 | llama.cpp Embedding 优化 | `kunpeng-llama-cpp-tuning` | llama.cpp、ggml、llm、embedding 推理 | `ggml*.c/.h`、`llama.h`；CMakeLists 含 GGML/LLAMA |
 | 4 | 搜推 DAG 全栈优化 | `sra-dag-tuning` | 搜推、搜索推荐、召回、排序、特征工程、dag | feature/recall/rank 模块、DAG 调度器、sparse 特征处理 |
 | 5 | VSAG 向量检索优化 | `vsag-rabitq-optimization` | vsag、rabitq、hgraph、ann、向量检索 | `vsag/` 源码树；RaBitQ/HGraph 符号；`vsag::` 命名空间 |
-| 6 | BRGEMM/GEMM 优化 | `brgemm-optimization` | brgemm、gemm、matmul、onednn、packb、prepack | oneDNN/`dnnl`；BRGEMM kernel；PackB/PrePack/blocked layout 代码 |
-| 7 | 哈希表优化 | `hashmap-optimization` | hashmap、哈希表、hash table、bucket、开放寻址 | 自研哈希表实现；robin_hood / absl::flat_hash_map 封装热点 |
+| 6 | BRGEMM/GEMM 优化 | `brgemm-optimization`（需安装 kpbot-simd-gemm-codegen） | brgemm、gemm、matmul、onednn、packb、prepack | oneDNN/`dnnl`；BRGEMM kernel；PackB/PrePack/blocked layout 代码 |
+| 7 | 哈希表优化 | `hashmap-optimization`（需安装 kpbot-simd-media-containers） | hashmap、哈希表、hash table、bucket、开放寻址 | 自研哈希表实现；robin_hood / absl::flat_hash_map 封装热点 |
 | 8 | embedding lookup 去重优化 | `parallel-unique-pytorch` | unique、去重、embedding lookup、torch unique | `np.unique` / `torch.unique` 热点；`TORCH_LIBRARY` 扩展 |
 | 9 | OpenZL 压缩内核优化 | `openzl-compression-tuning`（需安装 kpbot-codec-model-entropy） | openzl、压缩、huffman、fse、熵编码、熵解码、codec 内核、压缩内核 | `src/openzl/` 源码树；`ZS_Huf*` / `openzl` 符号；`unitBench` 目录；`addBits` / `lookBits` 位流函数 |
 | 10 | DPDK 数据面代码优化 | `dpdk-optimization`（需安装 kpbot-ms-dpdk） | dpdk 代码、数据面、转发性能、收发包、热路径、PPS 低、l3fwd、rte_ring、mbuf | `rte_eth_rx_burst`/`rte_` 符号、`RTE_PKTMBUF_HEADROOM`；Makefile/meson 依赖 libdpdk |
 | 11 | folly 异步链路优化 | `folly-future-optimization`（需安装 kpbot-concurrency-folly） | folly、future、promise、then 回调、SharedPromise、FunctionTraits、Core 构造 | `folly/futures/` 源码树；`folly::` 命名空间；`FOLLY_FUTURE` 宏；链接 libfolly |
-| 12 | protobuf 序列化库优化 | `protobuf-optimization` | protobuf、proto 反序列化、消息合并、MapMergeFrom、MiniParse、arena 分配 | `src/google/protobuf/` 源码树；`libprotobuf`；`TcParser`/`MapMergeFrom` 符号 |
+| 12 | protobuf 序列化库优化 | `protobuf-optimization`（需安装 kpbot-simd-data-formats） | protobuf、proto 反序列化、消息合并、MapMergeFrom、MiniParse、arena 分配 | `src/google/protobuf/` 源码树；`libprotobuf`；`TcParser`/`MapMergeFrom` 符号 |
 | 13 | Agent 记忆系统优化（技能族入口） | `agent-memory-optimize`（需安装 kpbot-memory-graph） | Agent 记忆、长期记忆、记忆后端、记忆系统、记忆检索、memory agent、memory backend、知识图谱数据库、图数据库、Graphiti、Zep、Mem0、Letta/MemGPT、MemoRAG、Cognee、Neo4j、Bolt、Cypher、pgvector、Qdrant、Chroma、LanceDB | `graphiti_core/` 或 `graphiti/` 源码树；memory service 入口（add_episode/retrieve_memory 类）；`neo4j`/Bolt 驱动依赖；`pgvector`/`qdrant`/`chroma`/`lancedb` 后端依赖；Cypher 查询模板 |
-| 14 | UTF-8 校验优化 | `utf8-validation-neon` | utf8 校验、utf8_range、UTF-8 validation、字符串校验热点、SSE4.1 门控 | `third_party/utf8_range/` 源码树；`utf8_range.c` 与 `range-neon.c` 共存；`__SSE4_1__` 独占 SIMD 门控 |
+| 14 | UTF-8 校验优化 | `utf8-validation-neon`（需安装 kpbot-simd-data-formats） | utf8 校验、utf8_range、UTF-8 validation、字符串校验热点、SSE4.1 门控 | `third_party/utf8_range/` 源码树；`utf8_range.c` 与 `range-neon.c` 共存；`__SSE4_1__` 独占 SIMD 门控 |
 | 15 | Go protobuf 定长切片批量编解码优化 | `go-protobuf-fixed-slice-bulk-copy`（需安装 kpbot-ms-golang） | go protobuf 优化、repeated float 优化、packed 解码慢、AppendFixed32 热点、ConsumeFixed32 热点、codec_gen、Float32bits、小端批量拷贝、Go 序列化热点 | Go 服务（尤其 protobuf-go / `google.golang.org/protobuf`）中 repeated float/double/fixed32/sfixed32/fixed64/sfixed64 的序列化或反序列化热点：生成式 codec（`codec_gen.go`）或手写 wire 编解码对 4/8 字节定长切片逐元素转换；小端平台 |
 | 16 | 性能库开发（默认主流水线） | 本流水线（不外派） | —（始终可选） | — |
 

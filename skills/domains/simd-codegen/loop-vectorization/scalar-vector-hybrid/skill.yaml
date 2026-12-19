@@ -1,0 +1,16 @@
+id: scalar-vector-hybrid
+type: method
+visibility: public
+domain: simd-codegen
+subdomain: loop-vectorization
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-simd-loop-vec
+suggests:
+  - analyze-hotspot
+  - apply-optimization
+  - decide-optimization
+  - kunpeng-microarch
+  - prepare-project
+resources:
+  - SKILL.md

@@ -59,6 +59,10 @@
 | `kpbot-prof-ascend-free` | profiling-observability / ascend-free-window | 单份昇腾 NPU profiling 的 Free 空闲窗口统一推导、窗口前后相邻算子定位、重叠 Host 调用栈与函数行为分析、五分类与可行动六子类拆解，以及窗口集合统计画像（分位数、周期性、Pareto） | `kpbot-prof-ascend-core` |
 | `kpbot-prof-ascend-bottleneck` | profiling-observability / ascend-bottlenecks | 昇腾 NPU profiling 在 Free 窗口与 step 内的五类专项瓶颈深挖：空白 Free 窗口真伪判定、HCCL 通信等待/传输/失衡定位、H2D/D2H 同步拷贝与引擎争用、Host 下发阻塞以及 AICPU 算子回退与排队定位 | — |
 | `kpbot-prof-host-observability` | profiling-observability / host-observability | vLLM 宿主机关键线程 perf 用户态热点与内核态高占比归因、DynamoRIO 单 step 指令类型构成采集、KVC 引擎/存储日志与 RoCE 网卡驱动计数器远程采集，以及全核 htop 与 NUMA lmbench 带宽子技能 | — |
+| `kpbot-simd-loop-vec` | simd-codegen / loop-vectorization | C/C++/Rust 通用热点循环的 NEON/SVE/SME 向量化、源码变形辅助自动向量化、标矢量混合、多累加器并行归约、循环展开、分支消除、操作融合、软件预取、访存布局（AoS→SoA/分块）、受控精度变换、特例快路径与 AArch64 汇编级优化 | — |
+| `kpbot-simd-gemm-codegen` | simd-codegen / gemm-codegen | 鲲鹏/ARM 上 BRGEMM/MatMul（PackB/PrePack/blocked layout/parallel-K/框架集成）与 SME 小 M GEMM ZA 整窗融合读取优化，以及配置驱动代码生成器的生成期/运行期语义分支、语义参数贯通与 OpenMP 多线程接入 | — |
+| `kpbot-simd-data-formats` | simd-codegen / data-formats | Lance 列存 Bit-Packing（NEON）与 RLE（SVE）解码优化、Protobuf 解析与 MapMerge 六步优化、simdjson stage1 结构索引加速，以及 utf8_range 平台分发复用 NEON UTF-8 校验 | `kpbot-tools-ab-bench`, `kpbot-tools-microarch` |
+| `kpbot-simd-media-containers` | simd-codegen / media-containers | Linux AArch64 媒体与计算密集型代码三模式优化工作流、哈希表四阶段瓶颈建模与杠杆实施（预取流水线/SoA/SeqLock/NEON/压缩），以及自旋/轮询热路径 cntvct_el0 通用定时器替换 | — |
 | `kpbot-vectordb-common` | vectordb-ann / common | 向量数据库与向量检索的 CP0–CP7 通用优化编排入口、交错 A/B 实验对照方法、单元/系统测试与 Recall 门禁契约、跨版本优化分层迁移，以及 VectorDBBench 基准环境部署 | — |
 | `kpbot-vectordb-faiss` | vectordb-ann / faiss | Faiss 查询与构建路径的完整性能优化技能族：CP0–CP7 编排、源码调查、构建与采样、冻结基线、sra_test 适配、IVFPQ/FastScan/HNSW/RaBitQ/TurboQuant 算法优化，以及 PQ 查表累加核、分组扫描、LUT 布局、访存延迟、提前退出与 AArch64 NEON/SVE 定宽层移植 | `kpbot-vectordb-common` |
 | `kpbot-vectordb-diskann` | vectordb-ann / diskann | DiskANN（Rust/C++）源码与运行环境调用链诊断、冻结基线与原生 CPU/I/O 证据采集，以及 CP0–CP7 端到端性能优化编排 | `kpbot-vectordb-common` |
@@ -93,5 +97,6 @@
 | `kpbot-database-storage` | database-storage | 数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris |
 | `kpbot-microservice` | microservice | 微服务与数据面域全部子领域插件：CloudWeGo Kitex RPC 框架调优、Nginx 分级性能调优与鲲鹏加速、Go 运行时/编译器与 Sonic 序列化优化、DPDK 数据面调优与转发热路径代码优化 |
 | `kpbot-profiling-observability` | profiling-observability | Profiling 采集与分析域全部子领域插件：昇腾 NPU 采集与基础 trace 解析、前后对比与专项 diff、设备空闲（Free）窗口归因、五类专项瓶颈定位，以及宿主机线程热点/指令混合与集群遥测采集 |
+| `kpbot-simd-codegen` | simd-codegen | 向量化与代码生成域全部子领域插件：通用循环与 SIMD/汇编优化、GEMM/SME 微内核与算子代码生成、列存/序列化与字符串格式 SIMD 加速、媒体算子/哈希表与定时器热路径优化 |
 | `kpbot-vectordb-ann` | vectordb-ann | 向量数据库与向量检索域全部子领域插件：通用 CP0–CP7 编排与实验/UT-ST 方法、Faiss、DiskANN、Milvus 以及 pgvector / OpenViking / VSAG 引擎部署与优化 |
 | `kpbot-tools` | tools | KPBot 跨领域通用工具全部插件：采样/eBPF/语言剖析/系统画像/代码仓视图/实验纪律/A-B 基准与取证/ARM64 微架构/通用优化模式 |

@@ -1,0 +1,31 @@
+# 向量化与代码生成域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: simd-codegen
+title: 向量化与代码生成域
+owners: []
+bundle:
+  plugin: kpbot-simd-codegen
+  description: "向量化与代码生成域全部子领域插件：通用循环与 SIMD/汇编优化、GEMM/SME 微内核与算子代码生成、列存/序列化与字符串格式 SIMD 加速、媒体算子/哈希表与定时器热路径优化"
+subdomains:
+  loop-vectorization:
+    plugin: kpbot-simd-loop-vec
+    title: "通用循环、访存与 SIMD/汇编优化"
+    scope: "C/C++/Rust 通用热点循环的 NEON/SVE/SME 向量化、源码变形辅助自动向量化、标矢量混合、多累加器并行归约、循环展开、分支消除、操作融合、软件预取、访存布局（AoS→SoA/分块）、受控精度变换、特例快路径与 AArch64 汇编级优化"
+    owners: []
+  gemm-codegen:
+    plugin: kpbot-simd-gemm-codegen
+    title: "GEMM/SME 微内核与配置驱动算子代码生成"
+    scope: "鲲鹏/ARM 上 BRGEMM/MatMul（PackB/PrePack/blocked layout/parallel-K/框架集成）与 SME 小 M GEMM ZA 整窗融合读取优化，以及配置驱动代码生成器的生成期/运行期语义分支、语义参数贯通与 OpenMP 多线程接入"
+    owners: []
+  data-formats:
+    plugin: kpbot-simd-data-formats
+    title: "列存、序列化与文本格式 SIMD 加速"
+    scope: "Lance 列存 Bit-Packing（NEON）与 RLE（SVE）解码优化、Protobuf 解析与 MapMerge 六步优化、simdjson stage1 结构索引加速，以及 utf8_range 平台分发复用 NEON UTF-8 校验"
+    owners: []
+  media-containers:
+    plugin: kpbot-simd-media-containers
+    title: "媒体算子、哈希表与通用定时器热路径优化"
+    scope: "Linux AArch64 媒体与计算密集型代码三模式优化工作流、哈希表四阶段瓶颈建模与杠杆实施（预取流水线/SoA/SeqLock/NEON/压缩），以及自旋/轮询热路径 cntvct_el0 通用定时器替换"
+    owners: []

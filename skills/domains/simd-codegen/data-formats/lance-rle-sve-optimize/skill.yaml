@@ -1,0 +1,17 @@
+id: lance-rle-sve-optimize
+type: method
+visibility: public
+domain: simd-codegen
+subdomain: data-formats
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-simd-data-formats
+suggests:
+  - apply-vectorization
+  - kernel-business-performance-validation
+  - kernel-paired-benchmark
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

@@ -1,0 +1,17 @@
+id: multimedia-code-optimizer
+type: workflow
+visibility: public
+domain: simd-codegen
+subdomain: media-containers
+layer: optimize
+platforms: [claude, workbuddy]
+package: kpbot-simd-media-containers
+suggests:
+  - llvm-mca-analysis
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - agents
+  - assets
