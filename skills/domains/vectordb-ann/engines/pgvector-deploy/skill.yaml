@@ -1,0 +1,15 @@
+id: pgvector-deploy
+type: tool
+visibility: public
+domain: vectordb-ann
+subdomain: engines
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-vectordb-engines
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals
+  - assets

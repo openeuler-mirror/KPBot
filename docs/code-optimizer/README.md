@@ -96,7 +96,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 | 领域 | 目录 | 范围 | 当前成员 |
 |---|---|---|---|
 | 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../../skills/domains/bigdata-stream/DOMAIN.md) | Spark / Flink、SQL 执行算子、搜推 DAG | 46 个技能（拆为 7 个子领域插件），成员表见该领域文档 |
-| 向量数据库 / 检索 | [`domains/vectordb-ann/`](../../skills/domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking，技能平铺） | 37 个技能，成员表见该领域文档 |
+| 向量数据库 / 检索 | [`domains/vectordb-ann/`](../../skills/domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking） | 37 个技能（拆为 5 个子领域插件），成员表见该领域文档 |
 | Agentic Infra | [`domains/agentic-infra/`](../../skills/domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 63 个技能（拆为 3 个子领域插件），成员表见该领域文档 |
 | 微服务 | [`domains/microservice/`](../../skills/domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程性能 | 23 个技能，成员表见该领域文档 |
 | 存储与数据库 | [`domains/database-storage/`](../../skills/domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等 | 72 个技能（拆为 11 个子领域插件），成员表见该领域文档 |
@@ -151,11 +151,11 @@ TF 历史报告中的绝对路径仅用于追溯原实验，不是 KPBot 的运�
 
 ### 向量数据库与向量检索
 
-`kpbot-code-optimizer` 将检索优化任务交给 [`vector-search-optimize`](../../skills/domains/vectordb-ann/vector-search-optimize/SKILL.md)。该入口定义一套 [通用 CP0–CP7](../../skills/domains/vectordb-ann/vector-search-optimize/references/cp0-cp7.md)，按实际库和执行层级路由。Faiss、DiskANN、pgvector 复用各自的角色、构建入口和实验状态。其他引擎和数据库服务层可直接使用通用流程。
+`kpbot-code-optimizer` 将检索优化任务交给 [`vector-search-optimize`](../../skills/domains/vectordb-ann/common/vector-search-optimize/SKILL.md)。该入口定义一套 [通用 CP0–CP7](../../skills/domains/vectordb-ann/common/vector-search-optimize/references/cp0-cp7.md)，按实际库和执行层级路由。Faiss、DiskANN、pgvector 复用各自的角色、构建入口和实验状态。其他引擎和数据库服务层可直接使用通用流程。
 
 #### Faiss
 
-Faiss 专项由 [`faiss-optimize`](../../skills/domains/vectordb-ann/faiss-optimize/SKILL.md) 编排。
+Faiss 专项由 [`faiss-optimize`](../../skills/domains/vectordb-ann/faiss/faiss-optimize/SKILL.md) 编排。
 
 | 技能 | 职责 |
 |------|------|
@@ -170,31 +170,31 @@ Faiss 专项由 [`faiss-optimize`](../../skills/domains/vectordb-ann/faiss-optim
 
 安装沿用现有 `install.sh`，同时注册五个 Faiss 角色。运行产物保存在独立目录；算法、版本、数据和资源限制由当前任务决定。
 
-Faiss 技能族收在 [`vectordb-ann`](../../skills/domains/vectordb-ann/DOMAIN.md) 域下（“子域：Faiss 性能优化”一节）；完整成员清单与路由见该 `DOMAIN.md`，此处不逐项重复。
+Faiss 技能族收在 [`vectordb-ann/faiss`](../../skills/domains/vectordb-ann/faiss/DOMAIN.md) 子领域下（“子域：Faiss 性能优化”一节）；完整成员清单与路由见该 `DOMAIN.md`，此处不逐项重复。
 
 #### DiskANN
 
-DiskANN 专项由 [`diskann-optimize`](../../skills/domains/vectordb-ann/diskann-optimize/SKILL.md) 编排基线、候选实现和复验。安装器同时注册五个专业子 Agent。
+DiskANN 专项由 [`diskann-optimize`](../../skills/domains/vectordb-ann/diskann/diskann-optimize/SKILL.md) 编排基线、候选实现和复验。安装器同时注册五个专业子 Agent。
 
 | 技能 | 职责 |
 |------|------|
-| [`diskann-optimize`](../../skills/domains/vectordb-ann/diskann-optimize/SKILL.md) | CP0–CP7 编排和实验状态管理 |
-| [`diskann-source-analysis`](../../skills/domains/vectordb-ann/diskann-source-analysis/SKILL.md) | 确认版本、索引后端、调用链和瓶颈 |
-| [`diskann-benchmark-baseline`](../../skills/domains/vectordb-ann/diskann-benchmark-baseline/SKILL.md) | 冻结基线、运行原生基准和采样 |
+| [`diskann-optimize`](../../skills/domains/vectordb-ann/diskann/diskann-optimize/SKILL.md) | CP0–CP7 编排和实验状态管理 |
+| [`diskann-source-analysis`](../../skills/domains/vectordb-ann/diskann/diskann-source-analysis/SKILL.md) | 确认版本、索引后端、调用链和瓶颈 |
+| [`diskann-benchmark-baseline`](../../skills/domains/vectordb-ann/diskann/diskann-benchmark-baseline/SKILL.md) | 冻结基线、运行原生基准和采样 |
 
-三个技能复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`。安装和运行方式见 [DiskANN 快速入门](../../skills/domains/vectordb-ann/diskann-optimize/quickstart.md)。
+三个技能复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`。安装和运行方式见 [DiskANN 快速入门](../../skills/domains/vectordb-ann/diskann/diskann-optimize/quickstart.md)。
 
 #### pgvector
 
-pgvector 专项由 [`pgvector-optimize`](../../skills/domains/vectordb-ann/pgvector-optimize/SKILL.md) 编排，覆盖 HNSW/IVFFlat 索引、vector / halfvec / bit / sparsevec 距离内核与精确最近邻。安装器同时注册五个专业子 Agent。
+pgvector 专项由 [`pgvector-optimize`](../../skills/domains/vectordb-ann/engines/pgvector-optimize/SKILL.md) 编排，覆盖 HNSW/IVFFlat 索引、vector / halfvec / bit / sparsevec 距离内核与精确最近邻。安装器同时注册五个专业子 Agent。
 
 | 技能 | 职责 |
 |------|------|
-| [`pgvector-optimize`](../../skills/domains/vectordb-ann/pgvector-optimize/SKILL.md) | CP0–CP7 编排、五角色交接与实验状态管理 |
+| [`pgvector-optimize`](../../skills/domains/vectordb-ann/engines/pgvector-optimize/SKILL.md) | CP0–CP7 编排、五角色交接与实验状态管理 |
 | `pgvector-analyzer` / `pgvector-profiler` | 源码取证、性能采样与基线与复验证据 |
 | `pgvector-candidate-planner` / `pgvector-implementer` / `pgvector-reviewer` | 候选计划、实现、构建测试与独立验收 |
 
-状态契约 `kpbot-pgvector-opt-run.v1` 由 `init_run` / `validate_state` / `validate_handoff` 校验。复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`，初始化与运行方式见 [pgvector 快速入门](../../skills/domains/vectordb-ann/pgvector-optimize/references/quickstart.md)。
+状态契约 `kpbot-pgvector-opt-run.v1` 由 `init_run` / `validate_state` / `validate_handoff` 校验。复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`，初始化与运行方式见 [pgvector 快速入门](../../skills/domains/vectordb-ann/engines/pgvector-optimize/references/quickstart.md)。
 
 ### 向量数据库 (Vector DB)
 | 技能 | 描述 |

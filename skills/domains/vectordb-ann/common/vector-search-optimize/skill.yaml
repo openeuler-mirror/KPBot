@@ -1,0 +1,17 @@
+id: vector-search-optimize
+type: workflow
+visibility: public
+domain: vectordb-ann
+subdomain: common
+layer: optimize
+suggests:
+  - diskann-optimize
+  - faiss-optimize
+  - openviking-sve-optimization
+  - pgvector-optimize
+  - vsag-rabitq-optimization
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-vectordb-common
+resources:
+  - SKILL.md
+  - references

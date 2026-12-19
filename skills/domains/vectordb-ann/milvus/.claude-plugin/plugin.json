@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-vectordb-milvus",
+  "version": "1.0.0",
+  "description": "Milvus 向量数据库内核、分配削减与离线构建 — Milvus 在鲲鹏/ARM 平台上的 256-bit SVE HNSW 距离内核验证与带宽判据、Go 侧检索结果合并内存预分配削减，以及离线全量重编与复用既有 runtime 基座镜像打包（KPBot vectordb-ann 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/vectordb-ann/milvus",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "milvus",
+    "vectordb",
+    "hnsw",
+    "sve",
+    "golang",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

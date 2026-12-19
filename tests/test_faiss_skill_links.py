@@ -2,7 +2,7 @@
 
 Skills are installed flat at ``<tool>/skills/<skill-name>/`` (see
 ``docs/STANDARDS.md`` and ``install.sh``), while the source tree keeps them under
-``skills/domains/vectordb-ann/``. A relative link that escapes its own skill
+``skills/domains/vectordb-ann/faiss/``. A relative link that escapes its own skill
 directory therefore resolves differently in the two layouts -- or breaks after
 installation. Cross-skill references must use the skill name instead of a
 file path.
@@ -23,7 +23,7 @@ SKILLS_TREE = REPO / "skills"
 # The Faiss skills moved from the vectordb/faiss group to the vectordb-ann domain
 # directory, where every skill of the domain lies flat; the checks themselves do
 # not depend on the layout.
-FAISS_SUBDOMAIN = SKILLS_TREE / "domains/vectordb-ann"
+FAISS_SUBDOMAIN = SKILLS_TREE / "domains/vectordb-ann/faiss"
 
 # [text](<dest with space> "title") / [text](dest 'title') / [text](dest (title))
 INLINE_LINK_RE = re.compile(
@@ -133,7 +133,7 @@ class FaissSkillLinkTests(unittest.TestCase):
         self.assertEqual(
             [],
             outside,
-            "old flat or misplaced Faiss skill paths must not reappear outside skills/domains/vectordb-ann/",
+            "old flat or misplaced Faiss skill paths must not reappear outside skills/domains/vectordb-ann/faiss/",
         )
 
 

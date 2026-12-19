@@ -1,0 +1,24 @@
+id: pgvector-optimize
+type: workflow
+visibility: public
+domain: vectordb-ann
+subdomain: engines
+layer: optimize
+requires:
+  - vector-experiment-methodology
+  - vector-ut-st-validation
+suggests:
+  - apply-vectorization
+  - compiler-flag-tuning
+  - memory-access-optimization
+  - operation-fusion
+  - prefetch-optimization
+  - special-case-optimization
+  - vector-search-optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-vectordb-engines
+resources:
+  - SKILL.md
+  - references
+  - evals
+  - agents

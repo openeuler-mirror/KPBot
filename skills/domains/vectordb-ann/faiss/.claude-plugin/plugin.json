@@ -1,0 +1,28 @@
+{
+  "name": "kpbot-vectordb-faiss",
+  "version": "1.0.0",
+  "description": "Faiss 向量检索索引、扫描核与 SIMD 优化 — Faiss 查询与构建路径的完整性能优化技能族：CP0–CP7 编排、源码调查、构建与采样、冻结基线、sra_test 适配、IVFPQ/FastScan/HNSW/RaBitQ/TurboQuant 算法优化，以及 PQ 查表累加核、分组扫描、LUT 布局、访存延迟、提前退出与 AArch64 NEON/SVE 定宽层移植（KPBot vectordb-ann 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/vectordb-ann/faiss",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "faiss",
+    "ann",
+    "ivfpq",
+    "hnsw",
+    "rabitq",
+    "sve",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

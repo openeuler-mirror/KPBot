@@ -1,0 +1,13 @@
+id: diskann-source-analysis
+type: tool
+visibility: public
+domain: vectordb-ann
+subdomain: diskann
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-vectordb-diskann
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - agents

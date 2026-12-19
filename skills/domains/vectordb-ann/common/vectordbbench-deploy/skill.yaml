@@ -1,0 +1,15 @@
+id: vectordbbench-deploy
+type: tool
+visibility: public
+domain: vectordb-ann
+subdomain: common
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-vectordb-common
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - evals
+  - assets

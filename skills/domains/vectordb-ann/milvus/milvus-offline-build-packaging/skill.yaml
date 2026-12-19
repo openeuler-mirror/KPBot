@@ -1,0 +1,12 @@
+id: milvus-offline-build-packaging
+type: method
+visibility: public
+domain: vectordb-ann
+subdomain: milvus
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-vectordb-milvus
+resources:
+  - SKILL.md
+  - references
+  - cases

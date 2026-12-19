@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-vectordb-engines",
+  "version": "1.0.0",
+  "description": "pgvector、OpenViking 与 VSAG 向量引擎部署与优化 — PostgreSQL pgvector 扩展可复现部署与索引/距离内核优化、OpenViking 服务端部署与 ARM SVE 距离计算优化，以及 VSAG HGraph RaBitQ 并发查询批处理迁移与优化（KPBot vectordb-ann 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/vectordb-ann/engines",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "pgvector",
+    "openviking",
+    "vsag",
+    "rabitq",
+    "sve",
+    "kunpeng",
+    "performance"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}
