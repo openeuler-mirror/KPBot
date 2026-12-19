@@ -1,0 +1,15 @@
+id: generic-timer-optimization
+type: method
+visibility: public
+domain: simd-codegen
+subdomain: media-containers
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-simd-media-containers
+suggests:
+  - analyze-hotspot
+  - apply-optimization
+  - prepare-project
+resources:
+  - SKILL.md
+  - cases

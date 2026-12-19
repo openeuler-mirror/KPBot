@@ -78,8 +78,8 @@ class BigdataStreamSubdomainSplit(unittest.TestCase):
             self.assertEqual(len(members), expected_count, plugin)
         for sid in ("codegen-interface-threading", "codegen-openmp-integration", "codegen-semantic-path-split"):
             self.assertEqual(by_id[sid]["domain"], "simd-codegen")
-            self.assertIsNone(by_id[sid].get("subdomain"))
-            self.assertEqual(by_id[sid]["package"], "code-optimizer")
+            self.assertEqual(by_id[sid].get("subdomain"), "gemm-codegen")
+            self.assertEqual(by_id[sid]["package"], "kpbot-simd-gemm-codegen")
 
     def test_dependency_graph_pulls_env_into_install_without_monoliths(self):
         install_closure = catalog_select.resolve_plugins(self.packages, ["kpbot-bigdata-flink-velox-install"])

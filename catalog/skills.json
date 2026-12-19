@@ -879,8 +879,8 @@
     },
     {
       "id": "apply-vectorization",
-      "source": "skills/domains/simd-codegen/apply-vectorization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/apply-vectorization/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -891,9 +891,15 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-optimization",
+        "arm-instructions-query",
+        "kunpeng-microarch"
+      ],
       "frontmatter_name": "apply-vectorization"
     },
     {
@@ -1077,8 +1083,8 @@
     },
     {
       "id": "asm-optimization",
-      "source": "skills/domains/simd-codegen/asm-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/asm-optimization/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -1089,9 +1095,18 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-hotspot",
+        "apply-optimization",
+        "arm-instructions-query",
+        "kunpeng-microarch",
+        "prepare-project",
+        "register-pressure-analysis"
+      ],
       "frontmatter_name": "asm-optimization"
     },
     {
@@ -1573,8 +1588,8 @@
     },
     {
       "id": "branch-elimination",
-      "source": "skills/domains/simd-codegen/branch-elimination/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/branch-elimination/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -1585,15 +1600,22 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-hotspot",
+        "apply-optimization",
+        "arm-instructions-query",
+        "prepare-project"
+      ],
       "frontmatter_name": "branch-elimination"
     },
     {
       "id": "brgemm-optimization",
-      "source": "skills/domains/simd-codegen/brgemm-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/gemm-codegen/brgemm-optimization/",
+      "package": "kpbot-simd-gemm-codegen",
       "platforms": [
         "claude",
         "opencode",
@@ -1604,6 +1626,7 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "gemm-codegen",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -1885,8 +1908,8 @@
     },
     {
       "id": "codegen-interface-threading",
-      "source": "skills/domains/simd-codegen/codegen-interface-threading/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/gemm-codegen/codegen-interface-threading/",
+      "package": "kpbot-simd-gemm-codegen",
       "platforms": [
         "claude",
         "opencode",
@@ -1897,6 +1920,7 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "gemm-codegen",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -1904,8 +1928,8 @@
     },
     {
       "id": "codegen-openmp-integration",
-      "source": "skills/domains/simd-codegen/codegen-openmp-integration/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/gemm-codegen/codegen-openmp-integration/",
+      "package": "kpbot-simd-gemm-codegen",
       "platforms": [
         "claude",
         "opencode",
@@ -1916,6 +1940,7 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "gemm-codegen",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -1923,8 +1948,8 @@
     },
     {
       "id": "codegen-semantic-path-split",
-      "source": "skills/domains/simd-codegen/codegen-semantic-path-split/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/gemm-codegen/codegen-semantic-path-split/",
+      "package": "kpbot-simd-gemm-codegen",
       "platforms": [
         "claude",
         "opencode",
@@ -1935,6 +1960,7 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "gemm-codegen",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -4279,8 +4305,8 @@
     },
     {
       "id": "generic-timer-optimization",
-      "source": "skills/domains/simd-codegen/generic-timer-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/media-containers/generic-timer-optimization/",
+      "package": "kpbot-simd-media-containers",
       "platforms": [
         "claude",
         "opencode",
@@ -4291,9 +4317,15 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "media-containers",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-hotspot",
+        "apply-optimization",
+        "prepare-project"
+      ],
       "frontmatter_name": "generic-timer-optimization"
     },
     {
@@ -4561,8 +4593,8 @@
     },
     {
       "id": "hashmap-optimization",
-      "source": "skills/domains/simd-codegen/hashmap-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/media-containers/hashmap-optimization/",
+      "package": "kpbot-simd-media-containers",
       "platforms": [
         "claude",
         "opencode",
@@ -4573,9 +4605,15 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "media-containers",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "arm-spe-analysis",
+        "kunpeng-microarch",
+        "llvm-mca-analysis"
+      ],
       "frontmatter_name": "hashmap-optimization"
     },
     {
@@ -8026,8 +8064,8 @@
     },
     {
       "id": "lance-bp-neon-optimize",
-      "source": "skills/domains/simd-codegen/lance-bp-neon-optimize/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/data-formats/lance-bp-neon-optimize/",
+      "package": "kpbot-simd-data-formats",
       "platforms": [
         "claude",
         "opencode",
@@ -8038,15 +8076,21 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "data-formats",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-vectorization",
+        "kernel-business-performance-validation",
+        "kernel-paired-benchmark"
+      ],
       "frontmatter_name": "lance-bp-neon-optimize"
     },
     {
       "id": "lance-rle-sve-optimize",
-      "source": "skills/domains/simd-codegen/lance-rle-sve-optimize/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/data-formats/lance-rle-sve-optimize/",
+      "package": "kpbot-simd-data-formats",
       "platforms": [
         "claude",
         "opencode",
@@ -8057,9 +8101,15 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "data-formats",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-vectorization",
+        "kernel-business-performance-validation",
+        "kernel-paired-benchmark"
+      ],
       "frontmatter_name": "lance-rle-sve-optimize"
     },
     {
@@ -8375,8 +8425,8 @@
     },
     {
       "id": "loop-unrolling",
-      "source": "skills/domains/simd-codegen/loop-unrolling/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/loop-unrolling/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -8387,9 +8437,16 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-optimization",
+        "arm-instructions-query",
+        "kunpeng-microarch",
+        "prepare-project"
+      ],
       "frontmatter_name": "loop-unrolling"
     },
     {
@@ -8602,8 +8659,8 @@
     },
     {
       "id": "memory-access-optimization",
-      "source": "skills/domains/simd-codegen/memory-access-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/memory-access-optimization/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -8614,9 +8671,16 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-hotspot",
+        "apply-optimization",
+        "arm-instructions-query",
+        "prepare-project"
+      ],
       "frontmatter_name": "memory-access-optimization"
     },
     {
@@ -8740,17 +8804,21 @@
     },
     {
       "id": "multimedia-code-optimizer",
-      "source": "skills/domains/simd-codegen/multimedia-code-optimizer/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/media-containers/multimedia-code-optimizer/",
+      "package": "kpbot-simd-media-containers",
       "platforms": [
         "claude",
         "workbuddy"
       ],
       "type": "workflow",
       "domain": "simd-codegen",
+      "subdomain": "media-containers",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "llvm-mca-analysis"
+      ],
       "frontmatter_name": "multimedia-code-optimizer"
     },
     {
@@ -9412,8 +9480,8 @@
     },
     {
       "id": "operation-fusion",
-      "source": "skills/domains/simd-codegen/operation-fusion/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/operation-fusion/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -9424,9 +9492,13 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-optimization"
+      ],
       "frontmatter_name": "operation-fusion"
     },
     {
@@ -9808,8 +9880,8 @@
     },
     {
       "id": "parallel-accumulator",
-      "source": "skills/domains/simd-codegen/parallel-accumulator/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/parallel-accumulator/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -9820,9 +9892,16 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-hotspot",
+        "apply-optimization",
+        "kunpeng-microarch",
+        "prepare-project"
+      ],
       "frontmatter_name": "parallel-accumulator"
     },
     {
@@ -10183,8 +10262,8 @@
     },
     {
       "id": "precision-transform",
-      "source": "skills/domains/simd-codegen/precision-transform/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/precision-transform/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -10195,15 +10274,19 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-optimization"
+      ],
       "frontmatter_name": "precision-transform"
     },
     {
       "id": "prefetch-optimization",
-      "source": "skills/domains/simd-codegen/prefetch-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/prefetch-optimization/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -10214,9 +10297,20 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-hotspot",
+        "analyze-prefetch-policy",
+        "apply-optimization",
+        "arm-instructions-query",
+        "decide-optimization",
+        "prepare-project",
+        "register-pressure-analysis",
+        "verify-optimization"
+      ],
       "frontmatter_name": "prefetch-optimization"
     },
     {
@@ -10260,8 +10354,8 @@
     },
     {
       "id": "protobuf-optimization",
-      "source": "skills/domains/simd-codegen/protobuf-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/data-formats/protobuf-optimization/",
+      "package": "kpbot-simd-data-formats",
       "platforms": [
         "claude",
         "opencode",
@@ -10272,11 +10366,15 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "subdomain": "data-formats",
       "layer": "optimize",
       "visibility": "public",
       "requires": [
         "alternating-ab-protocol",
         "spe-event-aggregation"
+      ],
+      "suggests": [
+        "arm-spe-analysis"
       ],
       "frontmatter_name": "protobuf-optimization"
     },
@@ -10977,8 +11075,8 @@
     },
     {
       "id": "scalar-vector-hybrid",
-      "source": "skills/domains/simd-codegen/scalar-vector-hybrid/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/scalar-vector-hybrid/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -10989,15 +11087,23 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-hotspot",
+        "apply-optimization",
+        "decide-optimization",
+        "kunpeng-microarch",
+        "prepare-project"
+      ],
       "frontmatter_name": "scalar-vector-hybrid"
     },
     {
       "id": "simdjson-optimization",
-      "source": "skills/domains/simd-codegen/simdjson-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/data-formats/simdjson-optimization/",
+      "package": "kpbot-simd-data-formats",
       "platforms": [
         "claude",
         "opencode",
@@ -11008,15 +11114,23 @@
       ],
       "type": "tool",
       "domain": "simd-codegen",
+      "subdomain": "data-formats",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-vectorization",
+        "arm-spe-analysis",
+        "compiler-flag-tuning",
+        "kunpeng-microarch",
+        "verify-optimization"
+      ],
       "frontmatter_name": "simdjson-optimization"
     },
     {
       "id": "sme-small-m-fused-read",
-      "source": "skills/domains/simd-codegen/sme-small-m-fused-read/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/gemm-codegen/sme-small-m-fused-read/",
+      "package": "kpbot-simd-gemm-codegen",
       "platforms": [
         "claude",
         "opencode",
@@ -11027,6 +11141,7 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "gemm-codegen",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -11075,8 +11190,8 @@
     },
     {
       "id": "source-transform-autovec",
-      "source": "skills/domains/simd-codegen/source-transform-autovec/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/source-transform-autovec/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -11087,9 +11202,13 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-optimization"
+      ],
       "frontmatter_name": "source-transform-autovec"
     },
     {
@@ -11118,8 +11237,8 @@
     },
     {
       "id": "special-case-optimization",
-      "source": "skills/domains/simd-codegen/special-case-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/loop-vectorization/special-case-optimization/",
+      "package": "kpbot-simd-loop-vec",
       "platforms": [
         "claude",
         "opencode",
@@ -11130,9 +11249,14 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "loop-vectorization",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-optimization",
+        "kpbot-code-optimizer"
+      ],
       "frontmatter_name": "special-case-optimization"
     },
     {
@@ -11825,8 +11949,8 @@
     },
     {
       "id": "utf8-validation-neon",
-      "source": "skills/domains/simd-codegen/utf8-validation-neon/",
-      "package": "code-optimizer",
+      "source": "skills/domains/simd-codegen/data-formats/utf8-validation-neon/",
+      "package": "kpbot-simd-data-formats",
       "platforms": [
         "claude",
         "opencode",
@@ -11837,6 +11961,7 @@
       ],
       "type": "method",
       "domain": "simd-codegen",
+      "subdomain": "data-formats",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],

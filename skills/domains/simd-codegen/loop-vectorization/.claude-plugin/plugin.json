@@ -1,0 +1,33 @@
+{
+  "name": "kpbot-simd-loop-vec",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM 通用循环、访存与 SIMD/汇编优化 — 覆盖 NEON/SVE/SME 向量化、辅助自动向量化、标矢量混合、多累加器归约、循环展开、分支消除、操作融合、软件预取、访存布局优化、精度变换、特例快路径与 AArch64 汇编优化。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/simd-codegen/loop-vectorization",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "simd",
+    "vectorization",
+    "neon",
+    "sve",
+    "sme",
+    "assembly",
+    "loop-unrolling",
+    "prefetch",
+    "memory-layout",
+    "autovec",
+    "kunpeng",
+    "aarch64"
+  ],
+  "dependencies": [],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

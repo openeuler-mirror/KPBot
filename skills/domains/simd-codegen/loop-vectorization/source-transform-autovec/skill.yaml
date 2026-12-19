@@ -1,0 +1,12 @@
+id: source-transform-autovec
+type: method
+visibility: public
+domain: simd-codegen
+subdomain: loop-vectorization
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-simd-loop-vec
+suggests:
+  - apply-optimization
+resources:
+  - SKILL.md

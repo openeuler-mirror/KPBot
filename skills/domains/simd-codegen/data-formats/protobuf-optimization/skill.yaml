@@ -1,0 +1,18 @@
+id: protobuf-optimization
+type: tool
+visibility: public
+domain: simd-codegen
+subdomain: data-formats
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-simd-data-formats
+requires:
+  - alternating-ab-protocol
+  - spe-event-aggregation
+suggests:
+  - arm-spe-analysis
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

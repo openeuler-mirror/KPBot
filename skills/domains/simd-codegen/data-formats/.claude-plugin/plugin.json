@@ -1,0 +1,36 @@
+{
+  "name": "kpbot-simd-data-formats",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM 列存、序列化与文本格式 SIMD 加速 — 覆盖 Lance Bit-Packing（NEON）与 RLE（SVE）解码、Protobuf 解析与 MapMerge 六步优化、simdjson stage1 结构索引优化及 utf8_range NEON UTF-8 校验路由。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/simd-codegen/data-formats",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "simd",
+    "protobuf",
+    "simdjson",
+    "json",
+    "utf8",
+    "lance",
+    "bit-packing",
+    "rle",
+    "neon",
+    "sve",
+    "kunpeng",
+    "aarch64"
+  ],
+  "dependencies": [
+    "kpbot-tools-ab-bench",
+    "kpbot-tools-microarch"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

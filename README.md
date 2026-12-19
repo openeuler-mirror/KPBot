@@ -24,11 +24,11 @@
 | [TensorFlow CPU 推理 / Serving @ 鲲鹏](skills/domains/ai-runtime/tensorflow/tf-inference-optimizer/SKILL.md) | **code-optimizer**：通过图与运行时 profiling 定位瓶颈，进行图重写、算子融合、自定义 fused kernel 和性能库接入，并验证端到端吞吐与延迟。 |
 | [ONNX Runtime Attention / MHA @ 鲲鹏 + KDNN](skills/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/SKILL.md) | **code-optimizer**：识别 Attention/MHA 子图，实施融合内核与 ORT 框架接入，配套模型扫描、正确性验证和 A/B 基准。 |
 | [llama.cpp Embedding 推理 @ 鲲鹏 CPU](skills/domains/ai-runtime/pytorch-ort-cpu/kunpeng-llama-cpp-tuning/SKILL.md) | **code-optimizer**：优化 llama.cpp/ggml 的 CPU 后端路由、权重转换缓存和点积实现，按短、中、长输入验证 Embedding 精度与延迟。 |
-| [GEMM / BRGEMM 框架集成 @ 鲲鹏](skills/domains/simd-codegen/brgemm-optimization/SKILL.md) | **code-optimizer**：面向 oneDNN adapter、ONNX Runtime EP 与自研 runtime，优化 PackB/PrePack、blocked layout、scratch、parallel-K、分块和 primitive cache。 |
+| [GEMM / BRGEMM 框架集成 @ 鲲鹏](skills/domains/simd-codegen/gemm-codegen/brgemm-optimization/SKILL.md) | **kpbot-simd-gemm-codegen**：面向 oneDNN adapter、ONNX Runtime EP 与自研 runtime，优化 PackB/PrePack、blocked layout、scratch、parallel-K、分块和 primitive cache。 |
 | [PyTorch Embedding lookup @ ARM CPU](skills/domains/ai-runtime/pytorch-ort-cpu/parallel-unique-pytorch/SKILL.md) | **code-optimizer**：针对 raw_id → unique → hashmap → gather 链路，使用并行排序与 OpenMP 优化 Host 侧去重，并注册兼容 `torch.compile` 的自定义算子。 |
 | [向量数据库与向量检索](skills/domains/vectordb-ann/common/vector-search-optimize/SKILL.md) | **code-optimizer**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
 | [Agent 记忆系统 / 图数据库后端 @ 鲲鹏 / x86_64](skills/domains/agent-memory/graph-memory/agent-memory-optimize/SKILL.md) | **kpbot-memory-graph**：以 LLM 缓存回放冻结确定性负载，把 ingest/search 耗时拆成客户端、驱动、服务端三段，再按 top-down 与缓存缺失率建模，分层实施载荷瘦身、解码下沉、读路径多副本扩展与服务端解码快路径；要求缓存 0 未命中 + 图规模校验和 + 结果等价，负结果入台账。 |
-| [哈希表与特征 / KV 查表 @ 鲲鹏](skills/domains/simd-codegen/hashmap-optimization/SKILL.md) | **code-optimizer**：从查询链路与负载特征出发，区分计算、带宽和延迟瓶颈，通过数据布局与查询实现等改动优化查表热点。 |
+| [哈希表与特征 / KV 查表 @ 鲲鹏](skills/domains/simd-codegen/media-containers/hashmap-optimization/SKILL.md) | **kpbot-simd-media-containers**：从查询链路与负载特征出发，区分计算、带宽和延迟瓶颈，通过数据布局与查询实现等改动优化查表热点。 |
 | [MySQL / InnoDB OLTP @ 鲲鹏](skills/domains/database-storage/mysql/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
 | [Spark / Flink 大数据处理 @ ARM](skills/domains/os-system-tuning/application-config-optimization/references/bigdata-playbook.md) | **app-tuner**：根据物理机或容器的 CPU、内存配额，调整 executor、TaskManager、并行度、内存与框架参数，并结合性能库选型优化运行环境。 |
 | [DPDK 应用 @ 鲲鹏 / ARM](skills/domains/microservice/dpdk/kptools-dpdk-tuning/SKILL.md) | **kpbot-ms-dpdk**（调优层）：DPDK 应用性能调优双模式 — 现象驱动的分层诊断（PPS/时延/丢包/启动内存排查树）与硬件+场景驱动的分层配置建议（BIOS/内核/EAL/mbuf 内存池/PMD 网卡/功耗低时延）；不修改业务源码，改码需求移交同插件 dpdk-optimization。 |
@@ -41,7 +41,7 @@
 > 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
 > [sra](skills/domains/bigdata-stream/DOMAIN.md) · [vectordb](skills/domains/vectordb-ann/DOMAIN.md) · [libco](skills/domains/concurrency-runtime/DOMAIN.md) ·
 > [agent-memory](skills/domains/agent-memory/DOMAIN.md) · [agentic-infra](skills/domains/agentic-infra/DOMAIN.md) · [microservice](skills/domains/microservice/DOMAIN.md) ·
-> [database-storage](skills/domains/database-storage/DOMAIN.md) · [compression-codec](skills/domains/compression-codec/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
+> [database-storage](skills/domains/database-storage/DOMAIN.md) · [compression-codec](skills/domains/compression-codec/DOMAIN.md) · [simd-codegen](skills/domains/simd-codegen/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
 
 ## 🧩 插件列表
 
@@ -303,12 +303,10 @@ code-optimizer 在 Claude Code 中安装其全部 skill，在 OpenCode 中跳过
 - `precision-transform` — 精度变换
 - `special-case-optimization` — 特例快路径
 - `compiler-flag-tuning` — 编译选项调优
-- `hashmap-optimization` — 哈希表四阶段优化流程（链路识别→瓶颈建模→仿真测试→杠杆实施）
 - `agent-memory-optimize` — Agent 记忆系统/图数据库后端优化技能族入口（20 个可独立使用的 skill：负载冻结、三段归因、瓶颈建模、7 个分层杠杆、矩阵复测、负结果）
 - `allocation-path-optimization` — 分配路径优化（分配下限/尺寸类审计、精确申请、抖动合并、分配器与内核成本归因）
 - `hot-path-overhead-elimination` — 热点路径机制开销消除（主导结果内联、叶子入口、值频率分派、无消费者记账跳过）
 - `parallel-accumulator` — 串行累加器并行化（多累加器展开、NEON 向量累加器，重叠依赖链隐藏浮点延迟）
-- `generic-timer-optimization` — 通用定时器时钟读取优化（cntvct_el0/cntfrq_el0 替换自旋循环内 Clock::now()/clock_gettime，锚点保域、tick 域比较、防溢出换算，含 tier-A 契约用例）
 
 **Pipeline/编排类**
 - `kpbot-code-optimizer` — 完整优化 Pipeline（Subagent 编排）

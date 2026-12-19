@@ -1,0 +1,21 @@
+id: prefetch-optimization
+type: tool
+visibility: public
+domain: simd-codegen
+subdomain: loop-vectorization
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-simd-loop-vec
+suggests:
+  - analyze-hotspot
+  - analyze-prefetch-policy
+  - apply-optimization
+  - arm-instructions-query
+  - decide-optimization
+  - prepare-project
+  - register-pressure-analysis
+  - verify-optimization
+resources:
+  - SKILL.md
+  - references
+  - scripts

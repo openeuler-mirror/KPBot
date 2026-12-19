@@ -45,8 +45,8 @@ DesignExperiment / ValidateExperiment 直接执行共享模板，没有同名叶
 - ONNX Runtime、onnxruntime、ORT、attention、KDNN、子图融合 → `ort-kdnn-attention-opt`；仅通用 attention 词需源码或用户目标确认 ORT 后端。
 - llama.cpp、GGML、LLM、embedding 推理 → `kunpeng-llama-cpp-tuning`。
 - 搜推、搜索推荐、召回、排序、特征工程、DAG → `sra-dag-tuning`。
-- BRGEMM、GEMM、matmul、oneDNN、PackB、PrePack → `brgemm-optimization`。
-- hashmap、哈希表、hash table、bucket、开放寻址 → `hashmap-optimization`。
+- BRGEMM、GEMM、matmul、oneDNN、PackB、PrePack → `brgemm-optimization`（随 kpbot-simd-gemm-codegen 插件发布，仅在已安装该插件时可用）。
+- hashmap、哈希表、hash table、bucket、开放寻址 → `hashmap-optimization`（随 kpbot-simd-media-containers 插件发布，仅在已安装该插件时可用）。
 - unique、去重、embedding lookup、torch unique → `parallel-unique-pytorch`。
 - OpenZL、压缩内核、Huffman、FSE、熵编码、熵解码、codec 内核 → `openzl-compression-tuning`（随 kpbot-codec-model-entropy 插件发布，仅在已安装该插件时可用）。
 - DPDK、数据面、转发性能、收发包、PPS、l3fwd、rte_ring、mbuf → `dpdk-optimization`（随 kpbot-ms-dpdk 插件发布，仅在已安装该插件时可用）。
