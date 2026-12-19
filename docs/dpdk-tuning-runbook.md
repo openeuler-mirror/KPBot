@@ -1,7 +1,7 @@
 # DPDK 调优双 Skill 手工实操手册
 
-对应两个 skill 的目标环境手工执行手册：**`kptools-dpdk-tuning`**（app-tuner，应用/配置层调优）与
-**`dpdk-optimization`**（code-optimizer，数据面业务代码调优）。顺序固定：**先 A 后 B**——
+对应两个 skill 的目标环境手工执行手册：**`kptools-dpdk-tuning`**（kpbot-ms-dpdk，应用/配置层调优）与
+**`dpdk-optimization`**（kpbot-ms-dpdk，数据面业务代码调优）。顺序固定：**先 A 后 B**——
 配置层没对齐就做代码优化，收益会被环境问题吃掉。
 
 > 本手册所有"实测"标注均来自 Kunpeng 920 5258F（aarch64，80 vCPU，单 NUMA）+
@@ -13,8 +13,8 @@
 ## 安装与触发
 
 ```bash
-# 把两个 skill 装进目标项目的 AI 工具（OpenCode 示例）
-bash /path/to/KPBot/install.sh project opencode /path/to/your-dpdk-app
+# 把两个 skill 装进目标项目的 AI 工具（OpenCode 按需安装 kpbot-ms-dpdk 示例）
+bash /path/to/KPBot/install.sh project opencode /path/to/your-dpdk-app --plugins kpbot-ms-dpdk
 opencode debug skill | grep -E "kptools-dpdk|dpdk-optimization"   # 确认注册
 ```
 
@@ -275,6 +275,6 @@ B 需要重启窗口做 A/B？    → 与业务方确认窗口；B 的阶段 0-2
 
 ## 参考
 
-- 完整方法论：`skills/domains/os-system-tuning/kptools-dpdk-tuning/`（M1-M10 + 诊断/顾问工作流）
-- 代码杠杆库与瓶颈建模：`skills/domains/microservice/dpdk-optimization/references/`
-- 官方文档：doc.dpdk.org/guides（版本溯源见 app-tuner skill 的 UPSTREAM.md）
+- 完整方法论：`skills/domains/microservice/dpdk/kptools-dpdk-tuning/`（M1-M10 + 诊断/顾问工作流）
+- 代码杠杆库与瓶颈建模：`skills/domains/microservice/dpdk/dpdk-optimization/references/`
+- 官方文档：doc.dpdk.org/guides（版本溯源见 `skills/domains/microservice/dpdk/kptools-dpdk-tuning/references/UPSTREAM.md`）

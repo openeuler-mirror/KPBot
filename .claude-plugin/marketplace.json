@@ -127,10 +127,7 @@
         "arm",
         "kunpeng",
         "aarch64",
-        "dpdk",
         "network",
-        "pps",
-        "forwarding",
         "vllm",
         "load-balancing",
         "dp",
@@ -161,24 +158,12 @@
         "./skills/domains/compiler-toolchain/compiler-optimization",
         "./skills/domains/os-system-tuning/cpu-affinity-optimization",
         "./skills/domains/database-storage/mysql/database-workload-analysis",
-        "./skills/domains/microservice/go-runtime-patch-build",
-        "./skills/domains/microservice/go-runtime-tuning",
-        "./skills/domains/microservice/go-syncpool-optimization",
         "./skills/tools/hardware-upgrade-analysis",
         "./skills/domains/os-system-tuning/io-optimization",
-        "./skills/domains/microservice/kitex-allocation-hotspot-tuning",
-        "./skills/domains/microservice/kitex-hot-path-analysis",
-        "./skills/domains/microservice/kitex-profiling",
-        "./skills/domains/microservice/kitex-thrift-codec-selection",
-        "./skills/domains/microservice/kitex-transport-protocol-selection",
-        "./skills/domains/microservice/kitex-transport-tuning",
-        "./skills/domains/microservice/kitex-troubleshooting",
-        "./skills/domains/microservice/kitex-version-upgrade-audit",
         "./skills/workflows/kpbot-app-tuner",
         "./skills/tools/kpbot-profiling-advisor",
         "./skills/domains/knowledge-meta/kpbot-training-inference-host-insights",
         "./skills/domains/os-system-tuning/kptools-ascend-hccn",
-        "./skills/domains/os-system-tuning/kptools-dpdk-tuning",
         "./skills/domains/profiling-observability/host-observability/kptools-htop-all-cpu-meters",
         "./skills/tools/kptools-memory-dimm-inventory",
         "./skills/domains/profiling-observability/host-observability/kptools-numa-lmbench-bandwidth",
@@ -186,15 +171,9 @@
         "./skills/domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding",
         "./skills/domains/benchmark-methodology/kunpeng-precision-optimization",
         "./skills/domains/os-system-tuning/network-optimization",
-        "./skills/domains/microservice/nginx-baseline-setup",
-        "./skills/domains/microservice/nginx-bottleneck-analysis",
-        "./skills/domains/microservice/nginx-conf-tuning",
-        "./skills/domains/microservice/nginx-env-tuning",
-        "./skills/domains/microservice/nginx-kunpeng-tuning",
         "./skills/domains/os-system-tuning/os-optimization",
         "./skills/workflows/other-optimization",
         "./skills/workflows/performance-library-selection",
-        "./skills/domains/microservice/sonic-go-pool-optimization",
         "./skills/domains/compression-codec/uadk-accelerator-optimization",
         "./skills/domains/profiling-observability/ascend-trace-core/vllm-ascend-profiling"
       ],
@@ -208,7 +187,7 @@
     },
     {
       "name": "code-optimizer",
-      "description": "鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，支持向量化、汇编优化、预取、分支消除、循环展开、访存优化、编译选项调优，以及 TensorFlow 纯 CPU 推理优化（图优化 + 自定义 fused kernel）、VSAG HGraph RaBitQ 并发查询批处理优化、PyTorch embedding lookup 流水线的并行 unique 自定义算子优化（__gnu_parallel::sort + OpenMP、TORCH_LIBRARY）、OpenZL 压缩框架调优（熵 codec 根表/位流优化、熵选型、无损逐字节验证 + unitBench 基准协议）和向量数据库与向量检索的通用 CP0–CP7 工作流（含 Faiss、DiskANN、pgvector 专项），以及 DPDK 数据面热路径代码优化（瓶颈建模 + 批处理预取/数据布局/查表解析/同步统计/mbuf 复用杠杆库），覆盖 Kunpeng-0xd01/0xd03/0xd06 微架构，以及分配路径优化（分配下限、仅元数据精确申请、分配抖动与内核回收成本）、热点路径机制开销消除（调用边界/分派/无消费者记账）、算子微内核、调优器与代码生成（SME 小 M GEMM 读取融合、退化轴诊断、生成期语义分支、多线程接入、语义参数贯通、硬件能力守卫），以及向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA）、Agent 记忆系统与图数据库后端优化技能族（20 个可独立使用的 skill：负载冻结与缓存回放、三段归因、top-down/缺失率/服务端火焰图、7 个分层杠杆、矩阵复测与负结果台账；以 Graphiti + Neo4j 为标定案例，按客户端运行时分档，可迁移到 Zep/Mem0/Letta 等框架与 pgvector/Qdrant/Chroma/LanceDB 等后端）",
+      "description": "鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，支持向量化、汇编优化、预取、分支消除、循环展开、访存优化、编译选项调优，以及 TensorFlow 纯 CPU 推理优化（图优化 + 自定义 fused kernel）、VSAG HGraph RaBitQ 并发查询批处理优化、PyTorch embedding lookup 流水线的并行 unique 自定义算子优化（__gnu_parallel::sort + OpenMP、TORCH_LIBRARY）、OpenZL 压缩框架调优（熵 codec 根表/位流优化、熵选型、无损逐字节验证 + unitBench 基准协议）和向量数据库与向量检索的通用 CP0–CP7 工作流（含 Faiss、DiskANN、pgvector 专项），覆盖 Kunpeng-0xd01/0xd03/0xd06 微架构，以及分配路径优化（分配下限、仅元数据精确申请、分配抖动与内核回收成本）、热点路径机制开销消除（调用边界/分派/无消费者记账）、算子微内核、调优器与代码生成（SME 小 M GEMM 读取融合、退化轴诊断、生成期语义分支、多线程接入、语义参数贯通、硬件能力守卫），以及向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA）、Agent 记忆系统与图数据库后端优化技能族（20 个可独立使用的 skill：负载冻结与缓存回放、三段归因、top-down/缺失率/服务端火焰图、7 个分层杠杆、矩阵复测与负结果台账；以 Graphiti + Neo4j 为标定案例，按客户端运行时分档，可迁移到 Zep/Mem0/Letta 等框架与 pgvector/Qdrant/Chroma/LanceDB 等后端）",
       "author": {
         "name": "Kunpeng Acceleration Team"
       },
@@ -271,10 +250,6 @@
         "malloc",
         "size-class",
         "memory-allocator",
-        "dpdk",
-        "pps",
-        "forwarding",
-        "data-plane",
         "sme",
         "microkernel",
         "autotuner",
@@ -362,7 +337,6 @@
         "./skills/domains/compiler-toolchain/compiler-flag-tuning",
         "./skills/workflows/decide-optimization",
         "./skills/workflows/decompose-tasks",
-        "./skills/domains/microservice/dpdk-optimization",
         "./skills/workflows/drive-claude-optimize-pipeline",
         "./skills/tools/evolve-skill",
         "./skills/workflows/fix-code",
@@ -373,10 +347,6 @@
         "./skills/domains/benchmark-methodology/gemm-abi-std-testing",
         "./skills/domains/simd-codegen/generic-timer-optimization",
         "./skills/tools/git-track-changes",
-        "./skills/domains/microservice/go-compiler-level-optimization",
-        "./skills/domains/microservice/go-gc-bottleneck-diagnosis",
-        "./skills/domains/microservice/go-pprof-analysis",
-        "./skills/domains/microservice/go-protobuf-fixed-slice-bulk-copy",
         "./skills/domains/agent-memory/graph-server-flamegraph",
         "./skills/domains/agent-memory/graph-store-readpath-patch",
         "./skills/domains/simd-codegen/hashmap-optimization",
@@ -1641,6 +1611,175 @@
       ]
     },
     {
+      "name": "kpbot-microservice",
+      "description": "微服务与数据面域全部子领域插件：CloudWeGo Kitex RPC 框架调优、Nginx 分级性能调优与鲲鹏加速、Go 运行时/编译器与 Sonic 序列化优化、DPDK 数据面调优与转发热路径代码优化",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-ms-dpdk",
+        "kpbot-ms-golang",
+        "kpbot-ms-kitex",
+        "kpbot-ms-nginx"
+      ]
+    },
+    {
+      "name": "kpbot-ms-dpdk",
+      "description": "DPDK 数据面调优与转发热路径优化 — DPDK 应用的双模式配置诊断与分层调优（BIOS/内核/EAL/mbuf/PMD 网卡/低时延功耗）以及数据面转发热路径代码的五阶段 PMU 瓶颈建模与代码杠杆优化（KPBot microservice 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "dpdk",
+        "dataplane",
+        "network",
+        "pmd",
+        "neon",
+        "kunpeng"
+      ],
+      "skills": [
+        "./skills/domains/microservice/dpdk/dpdk-optimization",
+        "./skills/domains/microservice/dpdk/kptools-dpdk-tuning"
+      ]
+    },
+    {
+      "name": "kpbot-ms-golang",
+      "description": "Go 运行时、编译器与 Sonic 序列化优化 — Go 服务的 pprof 五类画像、gctrace+GOMEMLIMIT GC 瓶颈诊断、容器配额与运行时参数调优、sync.Pool 与 Sonic JSON 编解码池复用、编译器级内联/逃逸/BCE/PGO 优化、Protobuf 定长切片批量拷贝与私有 runtime 补丁构建（KPBot microservice 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "golang",
+        "pprof",
+        "gc",
+        "sonic",
+        "protobuf",
+        "kunpeng"
+      ],
+      "skills": [
+        "./skills/domains/microservice/golang/go-compiler-level-optimization",
+        "./skills/domains/microservice/golang/go-gc-bottleneck-diagnosis",
+        "./skills/domains/microservice/golang/go-pprof-analysis",
+        "./skills/domains/microservice/golang/go-protobuf-fixed-slice-bulk-copy",
+        "./skills/domains/microservice/golang/go-runtime-patch-build",
+        "./skills/domains/microservice/golang/go-runtime-tuning",
+        "./skills/domains/microservice/golang/go-syncpool-optimization",
+        "./skills/domains/microservice/golang/sonic-go-pool-optimization"
+      ],
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    {
+      "name": "kpbot-ms-kitex",
+      "description": "CloudWeGo Kitex RPC 框架调优与诊断 — CloudWeGo/Kitex Go RPC 框架的证据采集、症状分诊、传输与连接形态调优、Thrift 编解码与传输协议选型、请求路径高频分配削减、版本升级审计与框架热路径静态分析（KPBot microservice 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "kitex",
+        "rpc",
+        "thrift",
+        "microservice",
+        "golang",
+        "kunpeng"
+      ],
+      "skills": [
+        "./skills/domains/microservice/kitex/kitex-allocation-hotspot-tuning",
+        "./skills/domains/microservice/kitex/kitex-hot-path-analysis",
+        "./skills/domains/microservice/kitex/kitex-profiling",
+        "./skills/domains/microservice/kitex/kitex-thrift-codec-selection",
+        "./skills/domains/microservice/kitex/kitex-transport-protocol-selection",
+        "./skills/domains/microservice/kitex/kitex-transport-tuning",
+        "./skills/domains/microservice/kitex/kitex-troubleshooting",
+        "./skills/domains/microservice/kitex/kitex-version-upgrade-audit"
+      ],
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    {
+      "name": "kpbot-ms-nginx",
+      "description": "Nginx 分级性能调优与鲲鹏加速 — Nginx 服务从部署基线建立、7 类瓶颈判定树与 PMU/火焰图归因，到环境级（网卡多队列/RSS/IRQ 绑核）、配置级（四场景 nginx.conf 与 TLS 模板）与鲲鹏加速级（KAL/KAE/tcmalloc/xcall）的闭环调优链（KPBot microservice 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "nginx",
+        "http",
+        "tls",
+        "kae",
+        "microservice",
+        "kunpeng"
+      ],
+      "skills": [
+        "./skills/domains/microservice/nginx/nginx-baseline-setup",
+        "./skills/domains/microservice/nginx/nginx-bottleneck-analysis",
+        "./skills/domains/microservice/nginx/nginx-conf-tuning",
+        "./skills/domains/microservice/nginx/nginx-env-tuning",
+        "./skills/domains/microservice/nginx/nginx-kunpeng-tuning"
+      ]
+    },
+    {
       "name": "kpbot-prof-ascend-bottleneck",
       "description": "昇腾 Profiling 专项瓶颈窗口定位 — 昇腾 NPU profiling 在 Free 窗口与 step 内的五类专项瓶颈深挖：空白 Free 窗口真伪判定、HCCL 通信等待/传输/失衡定位、H2D/D2H 同步拷贝与引擎争用、Host 下发阻塞以及 AICPU 算子回退与排队定位（KPBot profiling-observability 子领域插件）",
       "author": {
@@ -2258,7 +2397,7 @@
       ],
       "skills": [
         "./skills/tools/arm-spe-analysis",
-        "./skills/domains/microservice/go-cacheline-optimization",
+        "./skills/tools/go-cacheline-optimization",
         "./skills/tools/kptools-network-collector",
         "./skills/tools/kptools-proc-collector"
       ]

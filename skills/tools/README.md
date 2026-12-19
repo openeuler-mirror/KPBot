@@ -59,7 +59,7 @@
 | [`flamegraph-libopt`](flamegraph-libopt/SKILL.md) | A/B 对照基准与产物取证 | `kpbot-tools-ab-bench` | 生产火焰图驱动的第三方库优化通用工作流（库无关层） |
 | [`flamegraph-parsing`](flamegraph-parsing/SKILL.md) | A/B 对照基准与产物取证 | `kpbot-tools-ab-bench` | 工作场景：解析 flamegraph.pl 生成的 SVG 火焰图——帧树构建、结构门禁、 去嵌户口径、库帧定位与占比 |
 | [`git-track-changes`](git-track-changes/SKILL.md) | 豁免（code-optimizer） | `code-optimizer` | Git 变更记录纪律 — 环境缺 git 时按发行版安装，会话内所有代码改动都通过 git add/commit 记录，每轮问答结束前统一提交本轮全部文件变动，每个新增文件逐一判断是否适合纳入版本控制，不适合的（构建产物、缓存、日志、临时文… |
-| [`go-cacheline-optimization`](../domains/microservice/go-cacheline-optimization/SKILL.md) | 核心硬件与主机采样 | `kpbot-tools-profiling` | 当 Go 服务出现 cache miss、跨核缓存行迁移或怀疑伪共享/真共享时使用 |
+| [`go-cacheline-optimization`](go-cacheline-optimization/SKILL.md) | 核心硬件与主机采样 | `kpbot-tools-profiling` | 当 Go 服务出现 cache miss、跨核缓存行迁移或怀疑伪共享/真共享时使用 |
 | [`hardware-upgrade-analysis`](hardware-upgrade-analysis/SKILL.md) | 豁免（app-tuner） | `app-tuner` | 当瓶颈证据显示当前 CPU 核数、内存容量、内存带宽、磁盘 IOPS、网卡带宽、GPU/NPU 规格或其他硬件能力不足时，输出更换高规格硬件或资源规格调整建议，作为服务器应用优化 Agent 候选优化 skill 列表中的硬件规格分析 sk… |
 | [`hot-library-version-gap`](hot-library-version-gap/SKILL.md) | 通用优化模式与工程工具 | `kpbot-tools-opt-patterns` | 工作场景：perf 热点落在系统库（libcrypto/libz 等）函数里时，先核对进程实际加载的库 与版本是否落后于已知包含优化的版本，排除"优化已存在、只是没用上"，再决定动手优化 还是升级验证 |
 | [`hot-path-overhead-elimination`](hot-path-overhead-elimination/SKILL.md) | 通用优化模式与工程工具 | `kpbot-tools-opt-patterns` | 消除热点路径上与算法无关的机制性开销——主导结果位于廉价早退时的调用边界开销、叶子入口拆分、按实测值分布的特化分派、观察者缺失时被丢弃的记账，以及拷贝后的别名重载 |

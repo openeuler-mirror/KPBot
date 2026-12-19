@@ -1,0 +1,13 @@
+id: sonic-go-pool-optimization
+type: method
+visibility: public
+domain: microservice
+subdomain: golang
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ms-golang
+resources:
+  - SKILL.md
+  - references
+requires:
+  - microservice-ab-testing

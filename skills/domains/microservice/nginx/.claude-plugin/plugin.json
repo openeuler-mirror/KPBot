@@ -1,0 +1,25 @@
+{
+  "name": "kpbot-ms-nginx",
+  "version": "1.0.0",
+  "description": "Nginx 分级性能调优与鲲鹏加速 — Nginx 服务从部署基线建立、7 类瓶颈判定树与 PMU/火焰图归因，到环境级（网卡多队列/RSS/IRQ 绑核）、配置级（四场景 nginx.conf 与 TLS 模板）与鲲鹏加速级（KAL/KAE/tcmalloc/xcall）的闭环调优链（KPBot microservice 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/microservice/nginx",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "nginx",
+    "http",
+    "tls",
+    "kae",
+    "microservice",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

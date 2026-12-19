@@ -1,0 +1,26 @@
+{
+  "name": "kpbot-ms-golang",
+  "version": "1.0.0",
+  "description": "Go 运行时、编译器与 Sonic 序列化优化 — Go 服务的 pprof 五类画像、gctrace+GOMEMLIMIT GC 瓶颈诊断、容器配额与运行时参数调优、sync.Pool 与 Sonic JSON 编解码池复用、编译器级内联/逃逸/BCE/PGO 优化、Protobuf 定长切片批量拷贝与私有 runtime 补丁构建（KPBot microservice 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/microservice/golang",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "golang",
+    "pprof",
+    "gc",
+    "sonic",
+    "protobuf",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

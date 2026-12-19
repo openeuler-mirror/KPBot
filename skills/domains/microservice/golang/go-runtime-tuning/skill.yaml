@@ -1,0 +1,17 @@
+id: go-runtime-tuning
+type: method
+visibility: public
+domain: microservice
+subdomain: golang
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ms-golang
+resources:
+  - SKILL.md
+  - references
+  - evals
+requires:
+  - microservice-ab-testing
+suggests:
+  - go-cacheline-optimization
+  - kitex-allocation-hotspot-tuning

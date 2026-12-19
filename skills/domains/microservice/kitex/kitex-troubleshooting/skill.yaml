@@ -1,0 +1,16 @@
+id: kitex-troubleshooting
+type: method
+visibility: public
+domain: microservice
+subdomain: kitex
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ms-kitex
+resources:
+  - SKILL.md
+requires:
+  - microservice-ab-testing
+suggests:
+  - go-cacheline-optimization
+  - go-runtime-tuning
+  - remote-runner

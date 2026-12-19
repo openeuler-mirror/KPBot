@@ -2963,8 +2963,8 @@
     },
     {
       "id": "dpdk-optimization",
-      "source": "skills/domains/microservice/dpdk-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/microservice/dpdk/dpdk-optimization/",
+      "package": "kpbot-ms-dpdk",
       "platforms": [
         "claude",
         "opencode",
@@ -2975,9 +2975,21 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "dpdk",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-vectorization",
+        "arm-spe-analysis",
+        "branch-elimination",
+        "hashmap-optimization",
+        "kunpeng-microarch",
+        "llvm-mca-analysis",
+        "loop-unrolling",
+        "memory-access-optimization",
+        "prefetch-optimization"
+      ],
       "frontmatter_name": "dpdk-optimization"
     },
     {
@@ -4240,7 +4252,7 @@
     },
     {
       "id": "go-cacheline-optimization",
-      "source": "skills/domains/microservice/go-cacheline-optimization/",
+      "source": "skills/tools/go-cacheline-optimization/",
       "package": "kpbot-tools-profiling",
       "platforms": [
         "claude",
@@ -4250,7 +4262,7 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "microservice",
+      "domain": "tools",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -4265,8 +4277,8 @@
     },
     {
       "id": "go-compiler-level-optimization",
-      "source": "skills/domains/microservice/go-compiler-level-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/microservice/golang/go-compiler-level-optimization/",
+      "package": "kpbot-ms-golang",
       "platforms": [
         "claude",
         "opencode",
@@ -4277,15 +4289,20 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "golang",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-hotspot",
+        "apply-optimization"
+      ],
       "frontmatter_name": "go-compiler-level-optimization"
     },
     {
       "id": "go-gc-bottleneck-diagnosis",
-      "source": "skills/domains/microservice/go-gc-bottleneck-diagnosis/",
-      "package": "code-optimizer",
+      "source": "skills/domains/microservice/golang/go-gc-bottleneck-diagnosis/",
+      "package": "kpbot-ms-golang",
       "platforms": [
         "claude",
         "opencode",
@@ -4296,6 +4313,7 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "golang",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -4303,8 +4321,8 @@
     },
     {
       "id": "go-pprof-analysis",
-      "source": "skills/domains/microservice/go-pprof-analysis/",
-      "package": "code-optimizer",
+      "source": "skills/domains/microservice/golang/go-pprof-analysis/",
+      "package": "kpbot-ms-golang",
       "platforms": [
         "claude",
         "opencode",
@@ -4315,15 +4333,20 @@
       ],
       "type": "tool",
       "domain": "microservice",
+      "subdomain": "golang",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "apply-vectorization",
+        "asm-optimization"
+      ],
       "frontmatter_name": "go-pprof-analysis"
     },
     {
       "id": "go-protobuf-fixed-slice-bulk-copy",
-      "source": "skills/domains/microservice/go-protobuf-fixed-slice-bulk-copy/",
-      "package": "code-optimizer",
+      "source": "skills/domains/microservice/golang/go-protobuf-fixed-slice-bulk-copy/",
+      "package": "kpbot-ms-golang",
       "platforms": [
         "claude",
         "opencode",
@@ -4334,6 +4357,7 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "golang",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -4341,8 +4365,8 @@
     },
     {
       "id": "go-runtime-patch-build",
-      "source": "skills/domains/microservice/go-runtime-patch-build/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/golang/go-runtime-patch-build/",
+      "package": "kpbot-ms-golang",
       "platforms": [
         "claude",
         "opencode",
@@ -4352,15 +4376,19 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "golang",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "compiler-optimization"
+      ],
       "frontmatter_name": "go-runtime-patch-build"
     },
     {
       "id": "go-runtime-tuning",
-      "source": "skills/domains/microservice/go-runtime-tuning/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/golang/go-runtime-tuning/",
+      "package": "kpbot-ms-golang",
       "platforms": [
         "claude",
         "opencode",
@@ -4370,15 +4398,22 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "golang",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "microservice-ab-testing"
+      ],
+      "suggests": [
+        "go-cacheline-optimization",
+        "kitex-allocation-hotspot-tuning"
+      ],
       "frontmatter_name": "go-runtime-tuning"
     },
     {
       "id": "go-syncpool-optimization",
-      "source": "skills/domains/microservice/go-syncpool-optimization/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/golang/go-syncpool-optimization/",
+      "package": "kpbot-ms-golang",
       "platforms": [
         "claude",
         "opencode",
@@ -4388,9 +4423,16 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "golang",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "microservice-ab-testing"
+      ],
+      "suggests": [
+        "application-config-optimization",
+        "go-cacheline-optimization"
+      ],
       "frontmatter_name": "go-syncpool-optimization"
     },
     {
@@ -4693,8 +4735,8 @@
     },
     {
       "id": "kitex-allocation-hotspot-tuning",
-      "source": "skills/domains/microservice/kitex-allocation-hotspot-tuning/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/kitex/kitex-allocation-hotspot-tuning/",
+      "package": "kpbot-ms-kitex",
       "platforms": [
         "claude",
         "opencode",
@@ -4704,15 +4746,22 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "kitex",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "microservice-ab-testing"
+      ],
+      "suggests": [
+        "go-runtime-tuning",
+        "remote-runner"
+      ],
       "frontmatter_name": "kitex-allocation-hotspot-tuning"
     },
     {
       "id": "kitex-hot-path-analysis",
-      "source": "skills/domains/microservice/kitex-hot-path-analysis/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/kitex/kitex-hot-path-analysis/",
+      "package": "kpbot-ms-kitex",
       "platforms": [
         "claude",
         "opencode",
@@ -4722,15 +4771,19 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "kitex",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "microservice-ab-testing"
+      ],
       "frontmatter_name": "kitex-hot-path-analysis"
     },
     {
       "id": "kitex-profiling",
-      "source": "skills/domains/microservice/kitex-profiling/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/kitex/kitex-profiling/",
+      "package": "kpbot-ms-kitex",
       "platforms": [
         "claude",
         "opencode",
@@ -4740,15 +4793,22 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "kitex",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "microservice-ab-testing"
+      ],
+      "suggests": [
+        "go-pprof-analysis",
+        "go-runtime-tuning"
+      ],
       "frontmatter_name": "kitex-profiling"
     },
     {
       "id": "kitex-thrift-codec-selection",
-      "source": "skills/domains/microservice/kitex-thrift-codec-selection/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/kitex/kitex-thrift-codec-selection/",
+      "package": "kpbot-ms-kitex",
       "platforms": [
         "claude",
         "opencode",
@@ -4758,15 +4818,22 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "kitex",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "microservice-ab-testing"
+      ],
+      "suggests": [
+        "go-runtime-tuning",
+        "remote-runner"
+      ],
       "frontmatter_name": "kitex-thrift-codec-selection"
     },
     {
       "id": "kitex-transport-protocol-selection",
-      "source": "skills/domains/microservice/kitex-transport-protocol-selection/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/kitex/kitex-transport-protocol-selection/",
+      "package": "kpbot-ms-kitex",
       "platforms": [
         "claude",
         "opencode",
@@ -4776,6 +4843,7 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "kitex",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -4783,8 +4851,8 @@
     },
     {
       "id": "kitex-transport-tuning",
-      "source": "skills/domains/microservice/kitex-transport-tuning/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/kitex/kitex-transport-tuning/",
+      "package": "kpbot-ms-kitex",
       "platforms": [
         "claude",
         "opencode",
@@ -4794,15 +4862,23 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "kitex",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "microservice-ab-testing"
+      ],
+      "suggests": [
+        "cpu-affinity-optimization",
+        "go-runtime-tuning",
+        "network-optimization"
+      ],
       "frontmatter_name": "kitex-transport-tuning"
     },
     {
       "id": "kitex-troubleshooting",
-      "source": "skills/domains/microservice/kitex-troubleshooting/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/kitex/kitex-troubleshooting/",
+      "package": "kpbot-ms-kitex",
       "platforms": [
         "claude",
         "opencode",
@@ -4812,15 +4888,23 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "kitex",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "microservice-ab-testing"
+      ],
+      "suggests": [
+        "go-cacheline-optimization",
+        "go-runtime-tuning",
+        "remote-runner"
+      ],
       "frontmatter_name": "kitex-troubleshooting"
     },
     {
       "id": "kitex-version-upgrade-audit",
-      "source": "skills/domains/microservice/kitex-version-upgrade-audit/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/kitex/kitex-version-upgrade-audit/",
+      "package": "kpbot-ms-kitex",
       "platforms": [
         "claude",
         "opencode",
@@ -4830,9 +4914,16 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "kitex",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "microservice-ab-testing"
+      ],
+      "suggests": [
+        "go-runtime-tuning",
+        "remote-runner"
+      ],
       "frontmatter_name": "kitex-version-upgrade-audit"
     },
     {
@@ -6113,8 +6204,8 @@
     },
     {
       "id": "kptools-dpdk-tuning",
-      "source": "skills/domains/os-system-tuning/kptools-dpdk-tuning/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/dpdk/kptools-dpdk-tuning/",
+      "package": "kpbot-ms-dpdk",
       "platforms": [
         "claude",
         "opencode",
@@ -6123,10 +6214,19 @@
         "workbuddy"
       ],
       "type": "tool",
-      "domain": "os-system-tuning",
+      "domain": "microservice",
+      "subdomain": "dpdk",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "cpu-affinity-optimization",
+        "kptools-network-collector",
+        "kptools-nmon",
+        "kptools-proc-collector",
+        "network-optimization",
+        "os-optimization"
+      ],
       "frontmatter_name": "kptools-dpdk-tuning"
     },
     {
@@ -8905,8 +9005,8 @@
     },
     {
       "id": "nginx-baseline-setup",
-      "source": "skills/domains/microservice/nginx-baseline-setup/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/nginx/nginx-baseline-setup/",
+      "package": "kpbot-ms-nginx",
       "platforms": [
         "claude",
         "opencode",
@@ -8916,6 +9016,7 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "nginx",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8923,8 +9024,8 @@
     },
     {
       "id": "nginx-bottleneck-analysis",
-      "source": "skills/domains/microservice/nginx-bottleneck-analysis/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/nginx/nginx-bottleneck-analysis/",
+      "package": "kpbot-ms-nginx",
       "platforms": [
         "claude",
         "opencode",
@@ -8934,6 +9035,7 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "nginx",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8941,8 +9043,8 @@
     },
     {
       "id": "nginx-conf-tuning",
-      "source": "skills/domains/microservice/nginx-conf-tuning/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/nginx/nginx-conf-tuning/",
+      "package": "kpbot-ms-nginx",
       "platforms": [
         "claude",
         "opencode",
@@ -8952,6 +9054,7 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "nginx",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8959,8 +9062,8 @@
     },
     {
       "id": "nginx-env-tuning",
-      "source": "skills/domains/microservice/nginx-env-tuning/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/nginx/nginx-env-tuning/",
+      "package": "kpbot-ms-nginx",
       "platforms": [
         "claude",
         "opencode",
@@ -8970,6 +9073,7 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "nginx",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -8977,8 +9081,8 @@
     },
     {
       "id": "nginx-kunpeng-tuning",
-      "source": "skills/domains/microservice/nginx-kunpeng-tuning/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/nginx/nginx-kunpeng-tuning/",
+      "package": "kpbot-ms-nginx",
       "platforms": [
         "claude",
         "opencode",
@@ -8988,9 +9092,14 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "nginx",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "accelerator-optimization",
+        "kpbot-app-tuner"
+      ],
       "frontmatter_name": "nginx-kunpeng-tuning"
     },
     {
@@ -10841,8 +10950,8 @@
     },
     {
       "id": "sonic-go-pool-optimization",
-      "source": "skills/domains/microservice/sonic-go-pool-optimization/",
-      "package": "app-tuner",
+      "source": "skills/domains/microservice/golang/sonic-go-pool-optimization/",
+      "package": "kpbot-ms-golang",
       "platforms": [
         "claude",
         "opencode",
@@ -10852,9 +10961,12 @@
       ],
       "type": "method",
       "domain": "microservice",
+      "subdomain": "golang",
       "layer": "tune",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "microservice-ab-testing"
+      ],
       "frontmatter_name": "sonic-go-pool-optimization"
     },
     {

@@ -1,0 +1,25 @@
+{
+  "name": "kpbot-ms-kitex",
+  "version": "1.0.0",
+  "description": "CloudWeGo Kitex RPC 框架调优与诊断 — CloudWeGo/Kitex Go RPC 框架的证据采集、症状分诊、传输与连接形态调优、Thrift 编解码与传输协议选型、请求路径高频分配削减、版本升级审计与框架热路径静态分析（KPBot microservice 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/microservice/kitex",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "kitex",
+    "rpc",
+    "thrift",
+    "microservice",
+    "golang",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

@@ -1,0 +1,16 @@
+id: go-pprof-analysis
+type: tool
+visibility: public
+domain: microservice
+subdomain: golang
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-ms-golang
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+suggests:
+  - apply-vectorization
+  - asm-optimization

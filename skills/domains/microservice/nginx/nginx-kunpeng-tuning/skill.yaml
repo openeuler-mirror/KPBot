@@ -1,0 +1,15 @@
+id: nginx-kunpeng-tuning
+type: method
+visibility: public
+domain: microservice
+subdomain: nginx
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ms-nginx
+resources:
+  - SKILL.md
+  - references
+  - evals
+suggests:
+  - accelerator-optimization
+  - kpbot-app-tuner

@@ -1,0 +1,21 @@
+id: dpdk-optimization
+type: method
+visibility: public
+domain: microservice
+subdomain: dpdk
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-ms-dpdk
+resources:
+  - SKILL.md
+  - references
+suggests:
+  - apply-vectorization
+  - arm-spe-analysis
+  - branch-elimination
+  - hashmap-optimization
+  - kunpeng-microarch
+  - llvm-mca-analysis
+  - loop-unrolling
+  - memory-access-optimization
+  - prefetch-optimization

@@ -1,0 +1,18 @@
+id: kptools-dpdk-tuning
+type: tool
+visibility: public
+domain: microservice
+subdomain: dpdk
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: kpbot-ms-dpdk
+resources:
+  - SKILL.md
+  - references
+suggests:
+  - cpu-affinity-optimization
+  - kptools-network-collector
+  - kptools-nmon
+  - kptools-proc-collector
+  - network-optimization
+  - os-optimization
