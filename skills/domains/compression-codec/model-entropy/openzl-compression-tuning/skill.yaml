@@ -1,0 +1,19 @@
+id: openzl-compression-tuning
+type: method
+visibility: public
+domain: compression-codec
+subdomain: model-entropy
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-codec-model-entropy
+suggests:
+  - asm-optimization
+  - kpbot-code-optimizer
+  - kpbot-code-optimizer-workflow
+  - memory-access-optimization
+  - special-case-optimization
+  - verify-optimization
+resources:
+  - SKILL.md
+  - references
+  - cases

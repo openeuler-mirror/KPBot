@@ -1,0 +1,33 @@
+{
+  "name": "kpbot-codec-general",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM 通用压缩与校验优化 — 覆盖 ISA-L CRC32/CRC32C 多流折叠内核优化、ISA-L igzip inflate 解压状态机与汇编热路径优化，以及 LZ4 压缩候选哈希定位与四向兼容验证。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/compression-codec/general-codec",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "compression",
+    "isa-l",
+    "crc32",
+    "crc32c",
+    "gzip",
+    "inflate",
+    "deflate",
+    "lz4",
+    "pmull",
+    "sve2",
+    "kunpeng",
+    "arm64"
+  ],
+  "dependencies": [],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

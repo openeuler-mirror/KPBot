@@ -101,6 +101,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 | Agentic Infra | [`domains/agentic-infra/`](../../skills/domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 63 个技能（拆为 3 个子领域插件），成员表见该领域文档 |
 | 微服务与数据面 | [`domains/microservice/`](../../skills/domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程与数据面性能 | 23 个技能（拆为 4 个子领域插件），成员表见该领域文档 |
 | 存储与数据库 | [`domains/database-storage/`](../../skills/domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等 | 72 个技能（拆为 11 个子领域插件），成员表见该领域文档 |
+| 压缩与编解码 | [`domains/compression-codec/`](../../skills/domains/compression-codec/DOMAIN.md) | OpenZL / ZipNN / FP8 模型与熵编码压缩、ISA-L CRC32/igzip 与 LZ4 通用编解码（另含 1 个 `app-tuner` 内部 UADK 卸载评估子技能） | 9 个技能（8 个公开技能拆为 2 个子领域插件，另 1 个随 `app-tuner` 发布），成员表见该领域文档 |
 
 新增 skill 请登记在所属域的 `DOMAIN.md`，不要改本文件的技能总表，也不要改 `skills/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表——共享行会让并行 PR 必然冲突。
 

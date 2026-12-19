@@ -1,0 +1,14 @@
+id: uadk-accelerator-optimization
+type: method
+visibility: internal
+parent: kpbot-app-tuner
+domain: compression-codec
+subdomain: general-codec
+layer: tune
+platforms: [claude, opencode, codex, trae, workbuddy]
+package: app-tuner
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

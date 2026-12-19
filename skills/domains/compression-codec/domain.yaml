@@ -1,0 +1,21 @@
+# 压缩编解码域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: compression-codec
+title: 压缩编解码域
+owners: []
+bundle:
+  plugin: kpbot-compression-codec
+  description: "压缩编解码域全部子领域插件：模型张量与熵编码压缩（OpenZL / ZipNN / FP8）、通用压缩与校验（ISA-L CRC32/igzip、LZ4）"
+subdomains:
+  model-entropy:
+    plugin: kpbot-codec-model-entropy
+    title: "模型张量与熵编码压缩（OpenZL / ZipNN / FP8）"
+    scope: "OpenZL 熵编解码内核调优与 unitBench 基准协议、ZipNN 浮点张量无损压缩热路径优化与多机 ABBA 基准协议、FP8/BF16 无损压缩字节流分解选型"
+    owners: []
+  general-codec:
+    plugin: kpbot-codec-general
+    title: "通用压缩、校验与硬件卸载（ISA-L / LZ4 / UADK）"
+    scope: "ISA-L CRC32/CRC32C 多流折叠内核优化、ISA-L igzip inflate 解压状态机与汇编优化、LZ4 压缩候选哈希定位与四向兼容验证，以及随 app-tuner 发布的 UADK 压缩/密码卸载评估内部子技能"
+    owners: []

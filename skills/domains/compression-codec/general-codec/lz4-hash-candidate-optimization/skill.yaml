@@ -1,0 +1,17 @@
+id: lz4-hash-candidate-optimization
+type: method
+visibility: public
+domain: compression-codec
+subdomain: general-codec
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-codec-general
+suggests:
+  - sql-shuffle-fixed-width-copy
+  - sql-shuffle-string-codec
+  - sql-shuffle-string-reconstruction
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

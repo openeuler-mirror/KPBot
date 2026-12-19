@@ -1,0 +1,18 @@
+id: fp8-lossless-compression-selection
+type: knowledge
+visibility: public
+domain: compression-codec
+subdomain: model-entropy
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-codec-model-entropy
+suggests:
+  - kpbot-code-optimizer
+  - kpbot-code-optimizer-workflow
+  - vector-ut-st-validation
+  - verify-optimization
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

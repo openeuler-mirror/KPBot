@@ -490,6 +490,61 @@
         "kpbot-bigdata-sra"
       ]
     },
+    "kpbot-codec-general": {
+      "source": "skills/domains/compression-codec/general-codec/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-codec-general"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-codec-model-entropy": {
+      "source": "skills/domains/compression-codec/model-entropy/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-codec-model-entropy"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-compression-codec": {
+      "kind": "bundle",
+      "source": "skills/domains/compression-codec/",
+      "description": "压缩编解码域全部子领域插件：模型张量与熵编码压缩（OpenZL / ZipNN / FP8）、通用压缩与校验（ISA-L CRC32/igzip、LZ4）",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-codec-general",
+        "kpbot-codec-model-entropy"
+      ]
+    },
     "kpbot-database-storage": {
       "kind": "bundle",
       "source": "skills/domains/database-storage/",

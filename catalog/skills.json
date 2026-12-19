@@ -4168,8 +4168,8 @@
     },
     {
       "id": "fp8-lossless-compression-selection",
-      "source": "skills/domains/compression-codec/fp8-lossless-compression-selection/",
-      "package": "code-optimizer",
+      "source": "skills/domains/compression-codec/model-entropy/fp8-lossless-compression-selection/",
+      "package": "kpbot-codec-model-entropy",
       "platforms": [
         "claude",
         "opencode",
@@ -4180,9 +4180,16 @@
       ],
       "type": "knowledge",
       "domain": "compression-codec",
+      "subdomain": "model-entropy",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-code-optimizer",
+        "kpbot-code-optimizer-workflow",
+        "vector-ut-st-validation",
+        "verify-optimization"
+      ],
       "frontmatter_name": "fp8-lossless-compression-selection"
     },
     {
@@ -5136,8 +5143,8 @@
     },
     {
       "id": "kpbot-isa-l-crc32-optimization",
-      "source": "skills/domains/compression-codec/kpbot-isa-l-crc32-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/compression-codec/general-codec/kpbot-isa-l-crc32-optimization/",
+      "package": "kpbot-codec-general",
       "platforms": [
         "claude",
         "opencode",
@@ -5148,6 +5155,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "subdomain": "general-codec",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -5155,8 +5163,8 @@
     },
     {
       "id": "kpbot-isa-l-gzip-inflate-optimization",
-      "source": "skills/domains/compression-codec/kpbot-isa-l-gzip-inflate-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/compression-codec/general-codec/kpbot-isa-l-gzip-inflate-optimization/",
+      "package": "kpbot-codec-general",
       "platforms": [
         "claude",
         "opencode",
@@ -5167,6 +5175,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "subdomain": "general-codec",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -8393,8 +8402,8 @@
     },
     {
       "id": "lz4-hash-candidate-optimization",
-      "source": "skills/domains/compression-codec/lz4-hash-candidate-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/compression-codec/general-codec/lz4-hash-candidate-optimization/",
+      "package": "kpbot-codec-general",
       "platforms": [
         "claude",
         "opencode",
@@ -8405,9 +8414,15 @@
       ],
       "type": "method",
       "domain": "compression-codec",
+      "subdomain": "general-codec",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "sql-shuffle-fixed-width-copy",
+        "sql-shuffle-string-codec",
+        "sql-shuffle-string-reconstruction"
+      ],
       "frontmatter_name": "lz4-hash-candidate-optimization"
     },
     {
@@ -9332,8 +9347,8 @@
     },
     {
       "id": "openzl-bench-protocol",
-      "source": "skills/domains/compression-codec/openzl-bench-protocol/",
-      "package": "code-optimizer",
+      "source": "skills/domains/compression-codec/model-entropy/openzl-bench-protocol/",
+      "package": "kpbot-codec-model-entropy",
       "platforms": [
         "claude",
         "opencode",
@@ -9344,6 +9359,7 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "subdomain": "model-entropy",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -9351,8 +9367,8 @@
     },
     {
       "id": "openzl-compression-tuning",
-      "source": "skills/domains/compression-codec/openzl-compression-tuning/",
-      "package": "code-optimizer",
+      "source": "skills/domains/compression-codec/model-entropy/openzl-compression-tuning/",
+      "package": "kpbot-codec-model-entropy",
       "platforms": [
         "claude",
         "opencode",
@@ -9363,9 +9379,18 @@
       ],
       "type": "method",
       "domain": "compression-codec",
+      "subdomain": "model-entropy",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "asm-optimization",
+        "kpbot-code-optimizer",
+        "kpbot-code-optimizer-workflow",
+        "memory-access-optimization",
+        "special-case-optimization",
+        "verify-optimization"
+      ],
       "frontmatter_name": "openzl-compression-tuning"
     },
     {
@@ -11725,7 +11750,7 @@
     },
     {
       "id": "uadk-accelerator-optimization",
-      "source": "skills/domains/compression-codec/uadk-accelerator-optimization/",
+      "source": "skills/domains/compression-codec/general-codec/uadk-accelerator-optimization/",
       "package": "app-tuner",
       "platforms": [
         "claude",
@@ -11736,6 +11761,7 @@
       ],
       "type": "method",
       "domain": "compression-codec",
+      "subdomain": "general-codec",
       "layer": "tune",
       "visibility": "internal",
       "parent": "kpbot-app-tuner",
@@ -12158,8 +12184,8 @@
     },
     {
       "id": "zipnn-bench-protocol",
-      "source": "skills/domains/compression-codec/zipnn-bench-protocol/",
-      "package": "code-optimizer",
+      "source": "skills/domains/compression-codec/model-entropy/zipnn-bench-protocol/",
+      "package": "kpbot-codec-model-entropy",
       "platforms": [
         "claude",
         "opencode",
@@ -12170,15 +12196,19 @@
       ],
       "type": "tool",
       "domain": "compression-codec",
+      "subdomain": "model-entropy",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kpbot-code-optimizer"
+      ],
       "frontmatter_name": "zipnn-bench-protocol"
     },
     {
       "id": "zipnn-compression-optimization",
-      "source": "skills/domains/compression-codec/zipnn-compression-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/compression-codec/model-entropy/zipnn-compression-optimization/",
+      "package": "kpbot-codec-model-entropy",
       "platforms": [
         "claude",
         "opencode",
@@ -12189,9 +12219,23 @@
       ],
       "type": "method",
       "domain": "compression-codec",
+      "subdomain": "model-entropy",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "adversarial-review",
+        "allocation-path-optimization",
+        "arm-spe-analysis",
+        "hot-path-overhead-elimination",
+        "kpbot-code-optimizer",
+        "kpbot-code-optimizer-workflow",
+        "memory-access-optimization",
+        "operation-fusion",
+        "special-case-optimization",
+        "topdown-analysis-advisor",
+        "verify-optimization"
+      ],
       "frontmatter_name": "zipnn-compression-optimization"
     }
   ]
