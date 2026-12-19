@@ -9,7 +9,7 @@ description: 在 AArch64 平台上分析并优化 Lance 的 BP 解码，通过 N
 
 ## 与现有技能配合
 
-本技能负责 BP 布局和 NEON 适用条件。向量实现可参考同领域的 `apply-vectorization`（`kpbot-simd-loop-vec` 插件，需另行安装）；Rust/C 接入的内存、编译和分派要求见本文第 4、5 步及[内核边界补充](references/native-contract.md)。短内核配对测量可参考 `kernel-paired-benchmark`，查询归因可参考 `kernel-business-performance-validation`。这些是可选辅助。
+本技能负责 BP 布局和 NEON 适用条件。向量实现可参考同领域的 `apply-vectorization`（`kpbot-simd-loop-vec` 插件，需另行安装）；Rust/C 接入的内存、编译和分派要求见本文第 4、5 步及[内核边界补充](references/native-contract.md)。短内核配对测量可参考 `kernel-paired-benchmark`，查询归因可参考 `kernel-business-performance-validation`（需安装 `kpbot-bench-kernel-precision`）。这些是可选辅助。
 
 移植前读取[接入检查](references/integration-checklist.md)，补齐本次版本的位宽分派表、物理读写范围和逐层验证状态。本文中的历史路径及 benchmark 名称均需在目标提交重新核对。
 

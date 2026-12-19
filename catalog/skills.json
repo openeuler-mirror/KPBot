@@ -744,8 +744,8 @@
     },
     {
       "id": "analyze-prefetch-policy",
-      "source": "skills/domains/benchmark-methodology/analyze-prefetch-policy/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/kernel-precision/analyze-prefetch-policy/",
+      "package": "kpbot-bench-kernel-precision",
       "platforms": [
         "claude",
         "opencode",
@@ -756,9 +756,15 @@
       ],
       "type": "method",
       "domain": "benchmark-methodology",
+      "subdomain": "kernel-precision",
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "arm-instructions-query",
+        "decide-optimization",
+        "prefetch-optimization"
+      ],
       "frontmatter_name": "analyze-prefetch-policy"
     },
     {
@@ -919,6 +925,9 @@
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-prefetch-policy"
+      ],
       "frontmatter_name": "arm-instructions-query"
     },
     {
@@ -1145,8 +1154,8 @@
     },
     {
       "id": "benchmark-cpu-efficiency-variance",
-      "source": "skills/domains/benchmark-methodology/benchmark-cpu-efficiency-variance/",
-      "package": "app-tuner",
+      "source": "skills/domains/benchmark-methodology/variance-attribution/benchmark-cpu-efficiency-variance/",
+      "package": "kpbot-bench-variance-attribution",
       "platforms": [
         "claude",
         "opencode",
@@ -1156,6 +1165,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "subdomain": "variance-attribution",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -1201,8 +1211,8 @@
     },
     {
       "id": "benchmark-golden-volume-replay",
-      "source": "skills/domains/benchmark-methodology/benchmark-golden-volume-replay/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/replay-harness/benchmark-golden-volume-replay/",
+      "package": "kpbot-bench-replay-harness",
       "platforms": [
         "claude",
         "opencode",
@@ -1213,6 +1223,7 @@
       ],
       "type": "method",
       "domain": "benchmark-methodology",
+      "subdomain": "replay-harness",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -1220,8 +1231,8 @@
     },
     {
       "id": "benchmark-multirunner-topology",
-      "source": "skills/domains/benchmark-methodology/benchmark-multirunner-topology/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/replay-harness/benchmark-multirunner-topology/",
+      "package": "kpbot-bench-replay-harness",
       "platforms": [
         "claude",
         "opencode",
@@ -1232,6 +1243,7 @@
       ],
       "type": "method",
       "domain": "benchmark-methodology",
+      "subdomain": "replay-harness",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -1258,8 +1270,8 @@
     },
     {
       "id": "benchmark-phase-isolation",
-      "source": "skills/domains/benchmark-methodology/benchmark-phase-isolation/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/replay-harness/benchmark-phase-isolation/",
+      "package": "kpbot-bench-replay-harness",
       "platforms": [
         "claude",
         "opencode",
@@ -1270,9 +1282,14 @@
       ],
       "type": "method",
       "domain": "benchmark-methodology",
+      "subdomain": "replay-harness",
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "opt-measurement-infra",
+        "opt-onboarding-and-baseline"
+      ],
       "frontmatter_name": "benchmark-phase-isolation"
     },
     {
@@ -1296,8 +1313,8 @@
     },
     {
       "id": "benchmark-seed-stability",
-      "source": "skills/domains/benchmark-methodology/benchmark-seed-stability/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/replay-harness/benchmark-seed-stability/",
+      "package": "kpbot-bench-replay-harness",
       "platforms": [
         "claude",
         "opencode",
@@ -1308,6 +1325,7 @@
       ],
       "type": "method",
       "domain": "benchmark-methodology",
+      "subdomain": "replay-harness",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -1315,8 +1333,8 @@
     },
     {
       "id": "benchmark-statistical-design",
-      "source": "skills/domains/benchmark-methodology/benchmark-statistical-design/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/replay-harness/benchmark-statistical-design/",
+      "package": "kpbot-bench-replay-harness",
       "platforms": [
         "claude",
         "opencode",
@@ -1327,9 +1345,14 @@
       ],
       "type": "method",
       "domain": "benchmark-methodology",
+      "subdomain": "replay-harness",
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "benchmark-visualization",
+        "verify-optimization"
+      ],
       "frontmatter_name": "benchmark-statistical-design"
     },
     {
@@ -1448,8 +1471,8 @@
     },
     {
       "id": "benchmark-wait-variance",
-      "source": "skills/domains/benchmark-methodology/benchmark-wait-variance/",
-      "package": "app-tuner",
+      "source": "skills/domains/benchmark-methodology/variance-attribution/benchmark-wait-variance/",
+      "package": "kpbot-bench-variance-attribution",
       "platforms": [
         "claude",
         "opencode",
@@ -1459,6 +1482,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "subdomain": "variance-attribution",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -1485,8 +1509,8 @@
     },
     {
       "id": "benchmark-workload-variance",
-      "source": "skills/domains/benchmark-methodology/benchmark-workload-variance/",
-      "package": "app-tuner",
+      "source": "skills/domains/benchmark-methodology/variance-attribution/benchmark-workload-variance/",
+      "package": "kpbot-bench-variance-attribution",
       "platforms": [
         "claude",
         "opencode",
@@ -1496,6 +1520,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "subdomain": "variance-attribution",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -2934,6 +2959,9 @@
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "analyze-prefetch-policy"
+      ],
       "frontmatter_name": "decide-optimization"
     },
     {
@@ -4266,8 +4294,8 @@
     },
     {
       "id": "gemm-abi-std-testing",
-      "source": "skills/domains/benchmark-methodology/gemm-abi-std-testing/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/kernel-precision/gemm-abi-std-testing/",
+      "package": "kpbot-bench-kernel-precision",
       "platforms": [
         "claude",
         "opencode",
@@ -4278,6 +4306,7 @@
       ],
       "type": "method",
       "domain": "benchmark-methodology",
+      "subdomain": "kernel-precision",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -4802,8 +4831,8 @@
     },
     {
       "id": "kernel-business-performance-validation",
-      "source": "skills/domains/benchmark-methodology/kernel-business-performance-validation/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/kernel-precision/kernel-business-performance-validation/",
+      "package": "kpbot-bench-kernel-precision",
       "platforms": [
         "claude",
         "opencode",
@@ -4814,6 +4843,7 @@
       ],
       "type": "tool",
       "domain": "benchmark-methodology",
+      "subdomain": "kernel-precision",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -5156,8 +5186,8 @@
     },
     {
       "id": "kpbot-eat-task-prepare",
-      "source": "skills/domains/benchmark-methodology/kpbot-eat-task-prepare/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/replay-harness/kpbot-eat-task-prepare/",
+      "package": "kpbot-bench-replay-harness",
       "platforms": [
         "claude",
         "opencode",
@@ -5168,6 +5198,7 @@
       ],
       "type": "method",
       "domain": "benchmark-methodology",
+      "subdomain": "replay-harness",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -7930,8 +7961,8 @@
     },
     {
       "id": "kunpeng-precision-optimization",
-      "source": "skills/domains/benchmark-methodology/kunpeng-precision-optimization/",
-      "package": "app-tuner",
+      "source": "skills/domains/benchmark-methodology/kernel-precision/kunpeng-precision-optimization/",
+      "package": "kpbot-bench-kernel-precision",
       "platforms": [
         "claude",
         "opencode",
@@ -7941,9 +7972,13 @@
       ],
       "type": "knowledge",
       "domain": "benchmark-methodology",
+      "subdomain": "kernel-precision",
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "model-precision-analysis"
+      ],
       "frontmatter_name": "kunpeng-precision-optimization"
     },
     {
@@ -11872,8 +11907,8 @@
     },
     {
       "id": "tuner-degenerate-axis",
-      "source": "skills/domains/benchmark-methodology/tuner-degenerate-axis/",
-      "package": "code-optimizer",
+      "source": "skills/domains/benchmark-methodology/kernel-precision/tuner-degenerate-axis/",
+      "package": "kpbot-bench-kernel-precision",
       "platforms": [
         "claude",
         "opencode",
@@ -11884,6 +11919,7 @@
       ],
       "type": "method",
       "domain": "benchmark-methodology",
+      "subdomain": "kernel-precision",
       "layer": "both",
       "visibility": "public",
       "requires": [],

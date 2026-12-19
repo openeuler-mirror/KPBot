@@ -41,7 +41,7 @@
 > 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
 > [sra](skills/domains/bigdata-stream/DOMAIN.md) · [vectordb](skills/domains/vectordb-ann/DOMAIN.md) · [libco](skills/domains/concurrency-runtime/DOMAIN.md) ·
 > [agent-memory](skills/domains/agent-memory/DOMAIN.md) · [agentic-infra](skills/domains/agentic-infra/DOMAIN.md) · [microservice](skills/domains/microservice/DOMAIN.md) ·
-> [database-storage](skills/domains/database-storage/DOMAIN.md) · [compression-codec](skills/domains/compression-codec/DOMAIN.md) · [simd-codegen](skills/domains/simd-codegen/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
+> [database-storage](skills/domains/database-storage/DOMAIN.md) · [compression-codec](skills/domains/compression-codec/DOMAIN.md) · [simd-codegen](skills/domains/simd-codegen/DOMAIN.md) · [benchmark-methodology](skills/domains/benchmark-methodology/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
 
 ## 🧩 插件列表
 

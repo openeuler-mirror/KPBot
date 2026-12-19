@@ -41,7 +41,6 @@
     "malloc",
     "size-class",
     "memory-allocator",
-    "autotuner",
     "openmp",
     "hardware-detection",
     "call-overhead",

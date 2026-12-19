@@ -150,9 +150,6 @@
       "skills": [
         "./skills/domains/ai-runtime/ascend-training/accelerator-optimization",
         "./skills/domains/os-system-tuning/application-config-optimization",
-        "./skills/domains/benchmark-methodology/benchmark-cpu-efficiency-variance",
-        "./skills/domains/benchmark-methodology/benchmark-wait-variance",
-        "./skills/domains/benchmark-methodology/benchmark-workload-variance",
         "./skills/domains/os-system-tuning/bios-optimization",
         "./skills/domains/database-storage/ceph/ceph-optimization",
         "./skills/domains/compiler-toolchain/compiler-optimization",
@@ -169,7 +166,6 @@
         "./skills/domains/profiling-observability/host-observability/kptools-numa-lmbench-bandwidth",
         "./skills/domains/os-system-tuning/kptools-openeuler-agentenv",
         "./skills/domains/os-system-tuning/kptools-openeuler-swegym-image-rebuilding",
-        "./skills/domains/benchmark-methodology/kunpeng-precision-optimization",
         "./skills/domains/os-system-tuning/network-optimization",
         "./skills/domains/os-system-tuning/os-optimization",
         "./skills/workflows/other-optimization",
@@ -237,7 +233,6 @@
         "malloc",
         "size-class",
         "memory-allocator",
-        "autotuner",
         "openmp",
         "hardware-detection",
         "call-overhead",
@@ -261,18 +256,12 @@
         "./skills/tools/analyze-architecture",
         "./skills/workflows/analyze-caller-context",
         "./skills/workflows/analyze-hotspot",
-        "./skills/domains/benchmark-methodology/analyze-prefetch-policy",
         "./skills/workflows/analyze-testcase",
         "./skills/workflows/apply-generic-optimization",
         "./skills/workflows/apply-optimization",
         "./skills/domains/knowledge-meta/arm-instructions-query",
         "./skills/domains/compiler-toolchain/arm64-gcc-pgo-tuning",
         "./skills/workflows/batch-drive-optimize-pipeline",
-        "./skills/domains/benchmark-methodology/benchmark-golden-volume-replay",
-        "./skills/domains/benchmark-methodology/benchmark-multirunner-topology",
-        "./skills/domains/benchmark-methodology/benchmark-phase-isolation",
-        "./skills/domains/benchmark-methodology/benchmark-seed-stability",
-        "./skills/domains/benchmark-methodology/benchmark-statistical-design",
         "./skills/domains/compiler-toolchain/compiler-flag-tuning",
         "./skills/workflows/decide-optimization",
         "./skills/workflows/decompose-tasks",
@@ -281,20 +270,16 @@
         "./skills/workflows/fix-code",
         "./skills/workflows/gather-context",
         "./skills/domains/compiler-toolchain/gcov-coverage-analysis",
-        "./skills/domains/benchmark-methodology/gemm-abi-std-testing",
         "./skills/tools/git-track-changes",
         "./skills/workflows/interactive-optimizer",
-        "./skills/domains/benchmark-methodology/kernel-business-performance-validation",
         "./skills/workflows/kpbot-code-optimizer",
         "./skills/workflows/kpbot-code-optimizer-workflow",
-        "./skills/domains/benchmark-methodology/kpbot-eat-task-prepare",
         "./skills/domains/knowledge-meta/kunpeng-microarch",
         "./skills/domains/knowledge-meta/kunpeng-pmu-event-remap",
         "./skills/workflows/parse-intent",
         "./skills/workflows/prepare-project",
         "./skills/tools/remote-runner",
         "./skills/domains/compiler-toolchain/rust-compiler-tuning",
-        "./skills/domains/benchmark-methodology/tuner-degenerate-axis",
         "./skills/workflows/verify-optimization"
       ],
       "dependencies": [
@@ -875,6 +860,143 @@
         "./skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization",
         "./skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-optimization-verify",
         "./skills/domains/ai-runtime/vllm-tpsplit/kptools-tpsplit-report"
+      ]
+    },
+    {
+      "name": "kpbot-bench-kernel-precision",
+      "description": "鲲鹏/ARM 算子业务收益验证、符合性测试与跨架构精度 — 覆盖算子优化端到端业务收益核验、标准条款驱动的双槽 ABI 符合性测试框架、x86↔鲲鹏四层浮点精度一致性调优、自动调优器退化轴识别及 L1/L2 预取策略只读分析。",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "benchmark",
+        "precision",
+        "floating-point",
+        "conformance-testing",
+        "abi-testing",
+        "kernel-validation",
+        "autotuner",
+        "prefetch-analysis",
+        "kunpeng",
+        "arm64"
+      ],
+      "skills": [
+        "./skills/domains/benchmark-methodology/kernel-precision/analyze-prefetch-policy",
+        "./skills/domains/benchmark-methodology/kernel-precision/gemm-abi-std-testing",
+        "./skills/domains/benchmark-methodology/kernel-precision/kernel-business-performance-validation",
+        "./skills/domains/benchmark-methodology/kernel-precision/kunpeng-precision-optimization",
+        "./skills/domains/benchmark-methodology/kernel-precision/tuner-degenerate-axis"
+      ]
+    },
+    {
+      "name": "kpbot-bench-replay-harness",
+      "description": "鲲鹏/ARM 重放压测、相位隔离与评测基建 — 覆盖 LOCOMO 基准 harness 的多 runner NUMA 拓扑分片、相位隔离、黄金卷 clone 复用、seed 稳定、组内/组间 CV 统计设计，以及 EAT 自动优化评测任务封装。",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "benchmark",
+        "replay",
+        "phase-isolation",
+        "golden-volume",
+        "numa-topology",
+        "statistical-design",
+        "cv",
+        "eat",
+        "locomo",
+        "kunpeng",
+        "arm64"
+      ],
+      "skills": [
+        "./skills/domains/benchmark-methodology/replay-harness/benchmark-golden-volume-replay",
+        "./skills/domains/benchmark-methodology/replay-harness/benchmark-multirunner-topology",
+        "./skills/domains/benchmark-methodology/replay-harness/benchmark-phase-isolation",
+        "./skills/domains/benchmark-methodology/replay-harness/benchmark-seed-stability",
+        "./skills/domains/benchmark-methodology/replay-harness/benchmark-statistical-design",
+        "./skills/domains/benchmark-methodology/replay-harness/kpbot-eat-task-prepare"
+      ]
+    },
+    {
+      "name": "kpbot-bench-variance-attribution",
+      "description": "鲲鹏/ARM Benchmark 多轮波动归因 — 基于 benchmark-comparison/v1 快慢样本只读区分工作量变化、CPU 执行效率（CPI/有效频率）波动与调度/节流/锁/I/O 等待增加。",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "benchmark",
+        "variance",
+        "jitter",
+        "workload-variance",
+        "cpu-efficiency",
+        "wait-variance",
+        "cpi",
+        "kunpeng",
+        "arm64"
+      ],
+      "skills": [
+        "./skills/domains/benchmark-methodology/variance-attribution/benchmark-cpu-efficiency-variance",
+        "./skills/domains/benchmark-methodology/variance-attribution/benchmark-wait-variance",
+        "./skills/domains/benchmark-methodology/variance-attribution/benchmark-workload-variance"
+      ]
+    },
+    {
+      "name": "kpbot-benchmark-methodology",
+      "description": "基准方法论域全部子领域插件：重放压测与相位隔离基建（LOCOMO 黄金卷/拓扑/seed/统计设计与 EAT 评测封装）、Benchmark 多轮波动归因、算子业务验证与跨架构精度一致性",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-bench-kernel-precision",
+        "kpbot-bench-replay-harness",
+        "kpbot-bench-variance-attribution"
       ]
     },
     {

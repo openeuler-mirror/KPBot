@@ -1,0 +1,32 @@
+{
+  "name": "kpbot-bench-replay-harness",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM 重放压测、相位隔离与评测基建 — 覆盖 LOCOMO 基准 harness 的多 runner NUMA 拓扑分片、相位隔离、黄金卷 clone 复用、seed 稳定、组内/组间 CV 统计设计，以及 EAT 自动优化评测任务封装。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/benchmark-methodology/replay-harness",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "benchmark",
+    "replay",
+    "phase-isolation",
+    "golden-volume",
+    "numa-topology",
+    "statistical-design",
+    "cv",
+    "eat",
+    "locomo",
+    "kunpeng",
+    "arm64"
+  ],
+  "dependencies": [],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

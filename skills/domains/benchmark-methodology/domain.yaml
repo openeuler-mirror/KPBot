@@ -1,0 +1,26 @@
+# 基准方法论域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: benchmark-methodology
+title: 基准方法论域
+owners: []
+bundle:
+  plugin: kpbot-benchmark-methodology
+  description: "基准方法论域全部子领域插件：重放压测与相位隔离基建（LOCOMO 黄金卷/拓扑/seed/统计设计与 EAT 评测封装）、Benchmark 多轮波动归因、算子业务验证与跨架构精度一致性"
+subdomains:
+  replay-harness:
+    plugin: kpbot-bench-replay-harness
+    title: "重放压测、相位隔离与评测任务基建"
+    scope: "mem0+Milvus LOCOMO 基准套件的多 runner NUMA 拓扑分片、ingestion/qa 相位隔离、Milvus 黄金卷 clone 复用、seed 期写放大与索引就绪稳定、组内/组间 CV 统计设计，以及现有评测接成 EAT 多轮优化任务入口"
+    owners: []
+  variance-attribution:
+    plugin: kpbot-bench-variance-attribution
+    title: "Benchmark 多轮波动归因"
+    scope: "基于 benchmark-comparison/v1 快慢样本只读归因工作量差异、CPU 执行效率（CPI/频率）变化与关键路径等待（调度/节流/锁/I/O）"
+    owners: []
+  kernel-precision:
+    plugin: kpbot-bench-kernel-precision
+    title: "算子业务收益验证、标准符合性测试与跨架构精度"
+    scope: "计算算子在真实查询/请求中的端到端业务收益验证、官方标准条款驱动的双槽 ABI/标准符合性测试框架、跨架构（x86↔ARM/鲲鹏）四层浮点误差定位与精度验收、自动调优器退化轴修复及软件预取策略只读调查"
+    owners: []

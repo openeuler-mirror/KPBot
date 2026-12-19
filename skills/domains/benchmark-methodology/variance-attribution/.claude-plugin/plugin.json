@@ -1,0 +1,29 @@
+{
+  "name": "kpbot-bench-variance-attribution",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM Benchmark 多轮波动归因 — 基于 benchmark-comparison/v1 快慢样本只读区分工作量变化、CPU 执行效率（CPI/有效频率）波动与调度/节流/锁/I/O 等待增加。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/benchmark-methodology/variance-attribution",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "benchmark",
+    "variance",
+    "jitter",
+    "workload-variance",
+    "cpu-efficiency",
+    "wait-variance",
+    "cpi",
+    "kunpeng",
+    "arm64"
+  ],
+  "dependencies": [],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "trae",
+    "workbuddy"
+  ]
+}

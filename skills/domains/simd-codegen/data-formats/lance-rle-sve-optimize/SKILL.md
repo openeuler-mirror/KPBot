@@ -9,7 +9,7 @@ description: 在 AArch64 平台上分析并优化 Lance 的 RLE 解码，通过 
 
 ## 与现有技能配合
 
-本技能负责 RLE 表示、SVE 展开和错误前缀协议。向量实现可参考同领域的 `apply-vectorization`（`kpbot-simd-loop-vec` 插件，需另行安装）；Rust/C 接入的初始化、错误和指令分派要求见本文第 5、6 步及[原生协议补充](references/native-contract.md)。配对实验可参考 `kernel-paired-benchmark`，完整查询归因可参考 `kernel-business-performance-validation`。这些是可选辅助。
+本技能负责 RLE 表示、SVE 展开和错误前缀协议。向量实现可参考同领域的 `apply-vectorization`（`kpbot-simd-loop-vec` 插件，需另行安装）；Rust/C 接入的初始化、错误和指令分派要求见本文第 5、6 步及[原生协议补充](references/native-contract.md)。配对实验可参考 `kernel-paired-benchmark`，完整查询归因可参考 `kernel-business-performance-validation`（需安装 `kpbot-bench-kernel-precision`）。这些是可选辅助。
 
 移植前读取[接入检查](references/integration-checklist.md)，分别记录入口模式、次数宽度、子缓冲布局、向量长度及实际验证状态。
 
