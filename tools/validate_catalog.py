@@ -10,9 +10,11 @@ warnings by default and errors under --strict, so the catalog can land before
 every skill has a skill.yaml while --strict remains the end-state gate.
 R9 (regeneration is byte-identical) is enforced by tools/build_catalog.py
 --check and by tests/test_catalog.py, not by this validator.
-R10-R14 cover domains split into subdomain plugins (domain.yaml present) and
-the cross-domain tool plugins (tools.yaml present), and block from the start:
-they only apply to locations that opted in.
+R10-R11 and R14 cover domains split into subdomain plugins (domain.yaml
+present) and cross-domain tool plugins (tools.yaml present); R12 enforces
+explicit cross-plugin skill declarations across all packages; R13 checks the
+acyclic plugin dependency graph; R15 warns when any non-bundle plugin exceeds
+the ~4k-token description budget.
 """
 
 import argparse
@@ -97,7 +99,7 @@ def referenced_skills(src, known):
     return found
 
 
-def check_split_domains(rep, skills, packages):
+def check_split_domains(rep, skills, packages, repo=REPO):
     """R10-R12: domains split into subdomain plugins (skills/domains/<d>/domain.yaml).
 
     R10 layout: the registry, the directories and the skill.yaml `subdomain`
@@ -114,9 +116,10 @@ def check_split_domains(rep, skills, packages):
     by_id = {s.get("id"): s for s in skills}
     registries = {}
     plugin_owner = {}
-    for domain_dir, data in domain_registries():
+    repo = Path(repo)
+    for domain_dir, data in domain_registries(repo):
         domain = domain_dir.name
-        rel_dir = domain_dir.relative_to(REPO).as_posix()
+        rel_dir = domain_dir.relative_to(repo).as_posix()
         if data.get("domain") != domain:
             rep.error("R10", f"{rel_dir}/domain.yaml: domain is {data.get('domain')!r}, directory is {domain!r}")
         subdomains = data.get("subdomains") or {}
@@ -194,10 +197,13 @@ def check_split_domains(rep, skills, packages):
                                  f"found {s.get('package')!r}")
         elif plugin and s.get("package") != plugin:
             rep.error("R11", f"{sid}: subdomain {sub!r} ships as plugin {plugin!r}; skill.yaml says package {s.get('package')!r}")
-        # R12 references to other plugins are declared
+        # R12 references to other plugins are declared (internal skills shipping in a
+        # core parent package honour that core package's plugin.json dependency closure).
+        pkg = s.get("package")
+        allowed_pkgs = {pkg} if pkg in plugin_owner else _package_dependency_closure(packages, pkg)
         declared = set(s.get("requires") or []) | set(s.get("suggests") or []) | ({parent} if parent else set())
-        for ref in sorted(referenced_skills(REPO / source, known) - {sid}):
-            if by_id[ref].get("package") == s.get("package") or ref in declared:
+        for ref in sorted(referenced_skills(repo / source, known) - {sid}):
+            if by_id[ref].get("package") in allowed_pkgs or ref in declared:
                 continue
             rep.error("R12", f"{sid}: names {ref} (plugin {by_id[ref].get('package')}) but declares it in neither "
                              "requires (installed with it) nor suggests (runtime hint)")
@@ -297,6 +303,60 @@ def check_tools_registry(rep, skills, packages):
         rep.error("R14", f"{rel_dir}/tools.yaml: exempt skill {sid!r} does not live under skills/tools/")
 
 
+def _package_dependency_closure(packages, start_pkg):
+    closure = set()
+    stack = [start_pkg] if start_pkg else []
+    while stack:
+        cur = stack.pop()
+        if cur in closure:
+            continue
+        closure.add(cur)
+        for dep in ((packages or {}).get(cur) or {}).get("dependencies") or []:
+            if dep not in closure:
+                stack.append(dep)
+    return closure
+
+
+def check_cross_plugin_references(rep, skills, packages, repo=REPO):
+    """R12 for core, exempt-tool, unsplit-domain and standalone public skills.
+
+    Split-domain skills and tools.yaml tool-plugin skills are checked directly
+    in check_split_domains and check_tools_registry. This function closes the
+    remaining packages (code-optimizer, app-tuner, common, public/*), honouring
+    package-level `dependencies` in plugin.json for default companion plugins
+    (e.g. kpbot-simd-loop-vec or kpbot-tools-profiling) while requiring explicit
+    `requires` or `suggests` for any referenced skill outside that closure.
+    """
+    repo = Path(repo)
+    by_id = {s.get("id"): s for s in skills}
+    known = set(by_id)
+
+    split_domains = {domain_dir.name for domain_dir, _data in domain_registries(repo)}
+    tool_plugins = set()
+    reg = tools_registry(repo)
+    if reg is not None:
+        _tools_dir, data = reg
+        tool_plugins.update((data.get("plugins") or {}).keys())
+
+    closures = {name: _package_dependency_closure(packages, name) for name in (packages or {})}
+
+    for s in skills:
+        sid = s.get("id", "?")
+        pkg = s.get("package")
+        if s.get("domain") in split_domains or pkg in tool_plugins:
+            continue
+        source = s.get("source", "")
+        parent = s.get("parent")
+        declared = set(s.get("requires") or []) | set(s.get("suggests") or []) | ({parent} if parent else set())
+        allowed_pkgs = closures.get(pkg, {pkg})
+        for ref in sorted(referenced_skills(repo / source, known) - {sid}):
+            ref_pkg = (by_id.get(ref) or {}).get("package")
+            if ref_pkg in allowed_pkgs or ref in declared:
+                continue
+            rep.error("R12", f"{sid}: names {ref} (plugin {ref_pkg}) but declares it in neither "
+                             "requires (installed with it) nor suggests (runtime hint)")
+
+
 # Advisory description budget for split-domain and shared-tool plugins:
 # ~4,000 tokens (~6,000 frontmatter description chars at ~1.5 chars/token).
 PLUGIN_BUDGET_CHARS = 6000
@@ -327,14 +387,24 @@ def frontmatter_description_chars(skill_md):
     return len(re.sub(r"\s+", " ", " ".join(parts)).strip())
 
 
-def check_plugin_token_budgets(rep, skills, repo=REPO):
-    """R15 (advisory warning): split-domain and shared-tool plugins stay within ~4k tokens.
+def check_plugin_token_budgets(rep, skills, repo=REPO, packages=None):
+    """R15 (advisory warning): all non-bundle plugins stay within ~4k tokens.
 
-    Warns (never blocks, even under --strict) when a subdomain or shared-tool
-    plugin's public descriptions exceed PLUGIN_BUDGET_CHARS (~4k tokens) or when
-    a split-domain subdomain holds <= 1 skill, unless `size_exception` is set in
-    its domain.yaml / tools.yaml entry.
+    Warns (never blocks, even under --strict) when any non-bundle plugin's
+    public descriptions exceed PLUGIN_BUDGET_CHARS (~4k tokens) or when a
+    split-domain subdomain holds <= 1 skill, unless `size_exception` is set in
+    centralized domain.yaml / tools.yaml registries (core and standalone
+    packages cannot self-exempt in plugin.json; oversized core packages must
+    extract subdomain plugins instead).
     """
+    repo = Path(repo)
+    if packages is None:
+        pkg_file = repo / "catalog" / "packages.json"
+        if pkg_file.is_file():
+            packages = json.loads(pkg_file.read_text(encoding="utf-8")).get("packages", {})
+        else:
+            packages = {}
+
     public_chars_by_pkg = {}
     subdomain_counts = {}
     for s in skills:
@@ -346,15 +416,17 @@ def check_plugin_token_budgets(rep, skills, repo=REPO):
             key = (s.get("domain"), s.get("subdomain"))
             subdomain_counts[key] = subdomain_counts.get(key, 0) + 1
 
-    repo = Path(repo)
+    checked_plugins = set()
     for domain_dir, data in domain_registries(repo):
         domain = domain_dir.name
         reg_rel = (domain_dir / "domain.yaml").relative_to(repo).as_posix()
         for sub, meta in (data.get("subdomains") or {}).items():
             meta = meta or {}
+            plugin = meta.get("plugin")
+            if plugin:
+                checked_plugins.add(plugin)
             if meta.get("size_exception"):
                 continue
-            plugin = meta.get("plugin")
             chars = public_chars_by_pkg.get(plugin, 0)
             if chars > PLUGIN_BUDGET_CHARS:
                 rep.warn("R15", f"{plugin}: public descriptions total {chars} chars (~{chars * 2 // 3} tokens), "
@@ -368,6 +440,7 @@ def check_plugin_token_budgets(rep, skills, repo=REPO):
         tools_dir, data = reg
         reg_rel = (tools_dir / "tools.yaml").relative_to(repo).as_posix()
         for plugin, meta in (data.get("plugins") or {}).items():
+            checked_plugins.add(plugin)
             meta = meta or {}
             if meta.get("size_exception"):
                 continue
@@ -375,6 +448,15 @@ def check_plugin_token_budgets(rep, skills, repo=REPO):
             if chars > PLUGIN_BUDGET_CHARS:
                 rep.warn("R15", f"{plugin}: public descriptions total {chars} chars (~{chars * 2 // 3} tokens), "
                                 f"exceeding ~4k-token budget; split further or document size_exception in {reg_rel}")
+
+    for pkg_name, pkg in sorted((packages or {}).items()):
+        pkg = pkg or {}
+        if pkg_name in checked_plugins or pkg.get("kind") == "bundle":
+            continue
+        chars = public_chars_by_pkg.get(pkg_name, 0)
+        if chars > PLUGIN_BUDGET_CHARS:
+            rep.warn("R15", f"{pkg_name}: public descriptions total {chars} chars (~{chars * 2 // 3} tokens), "
+                            "exceeding ~4k-token budget; extract domain skills into subdomain plugins")
 
 
 def check_plugin_dependencies(rep, packages):
@@ -542,8 +624,9 @@ def main(argv=None):
 
     check_split_domains(rep, skills, packages)
     check_tools_registry(rep, skills, packages)
+    check_cross_plugin_references(rep, skills, packages)
     check_plugin_dependencies(rep, packages)
-    check_plugin_token_budgets(rep, skills)
+    check_plugin_token_budgets(rep, skills, packages=packages)
 
     for line in rep.errors:
         print("ERROR " + line)

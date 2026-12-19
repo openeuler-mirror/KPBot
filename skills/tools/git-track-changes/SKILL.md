@@ -170,7 +170,7 @@ git rm --cached <file>   # 只移出暂存区，保留本地文件
 
 ## 6. 与其他 skill 的协作
 
-- 仓库已配置 openwiki（存在 `.openwiki-link.json` 或 AGENTS.md/CLAUDE.md 含同步契约区块）→ commit 后的 wiki 联动**先过授权门，再执行**：`openwiki-sync` 会向关联的 wiki 远端 执行 SYNC push，属于外部发布，受第 5 节"不 push（除非用户明确要求）"同级约束——仅授权本地 git 留痕的用户不得被隐式触发外部发布。
+- 仓库已配置 openwiki（存在 `.openwiki-link.json` 或 AGENTS.md/CLAUDE.md 含同步契约区块）→ commit 后的 wiki 联动**先过授权门，再执行**：`openwiki-sync`（独立插件 `openwiki-sync`，按需安装）会向关联的 wiki 远端 执行 SYNC push，属于外部发布，受第 5 节"不 push（除非用户明确要求）"同级约束——仅授权本地 git 留痕的用户不得被隐式触发外部发布。
   - 执行前核实用户授权是否覆盖**该 wiki 远端**与**本次发布**（用户明确同意向该远端发布，或其授权范围明确包含 wiki 同步）；
   - 已授权 → commit 后经 `openwiki-sync` 完成 wiki 联动，不得只提交代码仓；
   - 未授权或存疑 → 不触发 `openwiki-sync` 推送，交付本地提交结果，并在第 7 节输出中以 `wiki_pending_sync` 把该 wiki 标记为待同步，待用户授权后统一同步。

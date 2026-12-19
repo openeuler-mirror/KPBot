@@ -45,7 +45,7 @@ resources:                                   # 随包分发的资源
 | `visibility` | 是 | `public` / `internal` | `internal` 表示供工作流或其他技能调用、不直接面向用户；构建期注入各平台的隐藏字段（见 [平台适配表](platform-adapters.md)） |
 | `parent` | `visibility: internal` 时必填 | 技能 ID | 指回父技能或所属工作流 |
 | `requires` | 否 | 技能 ID 列表 | 硬依赖。被工作流用于生成候选列表；跨包时由 `tools/build_catalog.py` 汇总为插件级 `dependencies`，`--plugins` 安装与 Claude Code marketplace 据此一并安装依赖插件 |
-| `suggests` | 否 | 技能 ID 列表 | 软依赖：正文按名提到、但不随本技能安装的技能（移交、路由、出处）。不产生插件依赖；已拆分领域的技能提到其他插件的技能时，必须在 `requires` 或 `suggests` 中声明（R12） |
+| `suggests` | 否 | 技能 ID 列表 | 软依赖：正文按名提到、但不随本技能安装的技能（移交、路由、出处）。不产生插件依赖；技能在运行时文档中提到不属于当前包（或核心包默认依赖闭包）的其他插件技能时，必须在 `requires` 或 `suggests` 中声明（R12） |
 | `subdomain` | 已拆分领域必填 | `domain.yaml` 中登记的子领域 ID | 与技能所在的 `domains/<domain>/<subdomain>/` 一致，决定技能随哪个子领域插件发布（R10、R11） |
 | `platforms` | 是 | 平台 ID 列表 | 该技能支持的平台；是 `packages.json` 中平台过滤的输入 |
 | `package` | 是 | `packages.json` 的键 | 所属发布包 |
@@ -173,12 +173,12 @@ resources:                                   # 随包分发的资源
 | 9 | 生成器重跑后 `catalog/*.json` 无差异（幂等） | 阻断 |
 | 10 | 已拆分领域：`domain.yaml`、子领域目录、`skill.yaml` 的 `subdomain` 三者一致；领域根目录只有 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录带 `DOMAIN.md` 与同名 `.claude-plugin/plugin.json`，不放共享资源目录 | 阻断 |
 | 11 | 子领域技能的 `package` 等于子领域插件；有 `parent` 的内部技能随父技能的包发布 | 阻断 |
-| 12 | 子领域技能与 `tools.yaml` 登记的工具插件技能在运行时文档中按名提到的其他插件的技能，必须出现在 `requires` 或 `suggests` 中 | 阻断 |
+| 12 | 全仓技能在运行时文档（`SKILL.md`、`references/`、`agents/`）中按名提到的其他插件技能，必须出现在 `requires` 或 `suggests` 中（核心与独立发布包在 `plugin.json` `dependencies` 声明的随装插件闭包内成员除外） | 阻断 |
 | 13 | 插件 `dependencies` 指向已定义的包且无环 | 阻断 |
 | 14 | `skills/tools/tools.yaml`：保持平铺布局（只含 `tools.yaml`、`README.md` 与含 `SKILL.md` 的技能目录）；登记的每个工具插件在 `skills/packages/<插件>/.claude-plugin/plugin.json` 有同名清单；`skills/tools/` 下所有技能归入已登记工具插件或在 `exempt` 中显式豁免（有 `parent` 的内部技能随父技能的包发布） | 阻断 |
-| 15 | 子领域插件与 `tools.yaml` 工具插件的公开技能 description 总量建议不超过约 4k tokens（6,000 字符），且子领域技能数不少于 2 个；超出且未在注册表登记 `size_exception` 时输出提示告警（`--strict` 下仍为告警不阻断） | 告警 |
+| 15 | 全部非 bundle 发布包（含子领域插件、`tools.yaml` 工具插件、`code-optimizer` / `app-tuner` / `common` 核心包及 `public/*` 独立插件）的公开技能 description 总量建议不超过约 4k tokens（6,000 字符），且子领域技能数不少于 2 个；子领域与共享工具插件超出且未在集中注册表 `domain.yaml` / `tools.yaml` 登记 `size_exception` 时，或核心包 / `public/*` 独立插件超出 6,000 字符（核心包不设 `plugin.json` 自豁免，超限须拆分子领域插件）时输出提示告警（`--strict` 下仍为告警不阻断） | 告警 |
 
-R10–R14 只作用于已拆分的领域与 `skills/tools/`，从引入起即为阻断；R15 为规模提示告警。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致；CODEOWNERS 与按变更路径识别受影响插件/用例由 `tools/plugin_governance.py` 提供。
+R10–R11 与 R14 作用于已拆分的领域与 `skills/tools/`，R12–R13 作用于全仓技能与发布包，从引入起即为阻断；R15 为全仓非 bundle 发布包的规模提示告警。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致；CODEOWNERS、全仓预算报表与按变更路径识别受影响插件/用例由 `tools/plugin_governance.py` 提供。
 
 ---
 

@@ -4374,6 +4374,9 @@
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "openwiki-sync"
+      ],
       "frontmatter_name": "git-track-changes"
     },
     {
@@ -5131,6 +5134,10 @@
       "layer": "tune",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "kptools-agentenv-tuning",
+        "model-precision-analysis"
+      ],
       "frontmatter_name": "kpbot-app-tuner"
     },
     {
@@ -5165,6 +5172,26 @@
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "agent-memory-optimize",
+        "brgemm-optimization",
+        "dpdk-optimization",
+        "folly-future-optimization",
+        "go-protobuf-fixed-slice-bulk-copy",
+        "hashmap-optimization",
+        "kunpeng-llama-cpp-tuning",
+        "multimedia-code-optimizer",
+        "openzl-compression-tuning",
+        "ort-kdnn-attention-opt",
+        "parallel-unique-pytorch",
+        "protobuf-optimization",
+        "sra-dag-tuning",
+        "tf-inference-opt",
+        "tf-inference-optimizer",
+        "utf8-validation-neon",
+        "vector-search-optimize",
+        "vsag-rabitq-optimization"
+      ],
       "frontmatter_name": "kpbot-code-optimizer"
     },
     {
@@ -5182,6 +5209,24 @@
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "agent-memory-optimize",
+        "brgemm-optimization",
+        "dpdk-optimization",
+        "folly-future-optimization",
+        "go-protobuf-fixed-slice-bulk-copy",
+        "hashmap-optimization",
+        "kunpeng-llama-cpp-tuning",
+        "openzl-compression-tuning",
+        "ort-kdnn-attention-opt",
+        "parallel-unique-pytorch",
+        "protobuf-optimization",
+        "sra-dag-tuning",
+        "tf-inference-opt",
+        "tf-inference-optimizer",
+        "utf8-validation-neon",
+        "vsag-rabitq-optimization"
+      ],
       "frontmatter_name": "kpbot-code-optimizer-workflow"
     },
     {
@@ -5366,6 +5411,9 @@
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "evolve-skill"
+      ],
       "frontmatter_name": "kpbot-skill-quality-review"
     },
     {
@@ -7957,6 +8005,9 @@
       "layer": "both",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "topdown-quality-diagnosis"
+      ],
       "frontmatter_name": "kunpeng-pmu-event-remap"
     },
     {

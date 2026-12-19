@@ -4,6 +4,8 @@ visibility: public
 domain: tools
 layer: both
 package: kpbot-skill-quality-review
+suggests:
+  - evolve-skill
 platforms: [claude, opencode, trae, workbuddy]
 resources:
   - SKILL.md

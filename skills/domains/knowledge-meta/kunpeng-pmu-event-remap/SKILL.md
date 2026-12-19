@@ -34,7 +34,7 @@ metadata:
 | 需要修正后的 cache miss 率等指标计算公式 | 使用 |
 | 需要确认某型号某事件"是否有已收录的修正记录" | 使用（无记录时返回 `no_mapping`，不是编造映射） |
 | ARM SPE 采样路径（l1_miss/llc_miss 事件类型模型、指令级延迟） | 不用，转 `arm-spe-analysis` |
-| DevKit Top-down 报告的采集范围、时间窗口、异常数值审核 | 先走 `topdown-quality-diagnosis`；确认属于事件口径问题后再回本技能查表 |
+| DevKit Top-down 报告的采集范围、时间窗口、异常数值审核 | 先走 `topdown-quality-diagnosis`（需安装 `kpbot-tools-sysperf`）；确认属于事件口径问题后再回本技能查表 |
 | 鲲鹏微架构/ISA 能力查询 | 转 `kunpeng-microarch` |
 
 ## 工作流程

@@ -131,6 +131,25 @@ def render_codeowners(repo=REPO):
     return "\n".join(lines) + "\n"
 
 
+def _size_exceptions_by_plugin(repo=REPO):
+    """Return {plugin_name: raw_size_exception_value} from centralized domain.yaml / tools.yaml registries."""
+    repo = Path(repo)
+    exc = {}
+    for _domain_dir, data in domain_registries(repo):
+        for _sub, meta in (data.get("subdomains") or {}).items():
+            meta = meta or {}
+            if meta.get("plugin") and meta.get("size_exception") is not None:
+                exc[meta["plugin"]] = meta.get("size_exception")
+    reg = tools_registry(repo)
+    if reg is not None:
+        _tools_dir, data = reg
+        for plugin, meta in (data.get("plugins") or {}).items():
+            meta = meta or {}
+            if meta.get("size_exception") is not None:
+                exc[plugin] = meta.get("size_exception")
+    return exc
+
+
 def budget_rows(repo=REPO):
     """Return [(plugin, scope, pub_count, chars, approx_tok, over_budget, closure_pub_count, closure_approx_tok)]."""
     repo = Path(repo)
@@ -146,6 +165,14 @@ def budget_rows(repo=REPO):
         _tools_dir, data = reg
         for plugin, meta in (data.get("plugins") or {}).items():
             managed[plugin] = ("tools", bool((meta or {}).get("size_exception")))
+
+    for pkg_name, pkg in sorted((packages or {}).items()):
+        pkg = pkg or {}
+        if pkg_name in managed or pkg.get("kind") == "bundle":
+            continue
+        src_rel = (pkg.get("source") or f"skills/packages/{pkg_name}/").strip("/")
+        scope = "public" if src_rel.startswith("skills/public/") else "core"
+        managed[pkg_name] = (scope, False)
 
     # Compute per-package public skill counts & description chars across ALL packages
     # so transitive closure totals accurately reflect any dependency (even core packages).
@@ -314,7 +341,15 @@ def main(argv=None, repo=REPO):
 
     if args.budget:
         rows = budget_rows(repo)
+        def _row_status(ch, over):
+            if over:
+                return "WARN>4k"
+            if ch > PLUGIN_BUDGET_CHARS:
+                return "EXC>4k"
+            return "ok"
+
         if args.json:
+            exc_map = _size_exceptions_by_plugin(repo)
             print(json.dumps([
                 {
                     "plugin": p,
@@ -323,6 +358,9 @@ def main(argv=None, repo=REPO):
                     "chars": ch,
                     "approx_tokens": tok,
                     "over_budget": over,
+                    "exempt_over_budget": (ch > PLUGIN_BUDGET_CHARS and not over),
+                    "size_exception": exc_map.get(p),
+                    "status": _row_status(ch, over),
                     "closure_public_skills": cl_n,
                     "closure_approx_tokens": cl_tok,
                 }
@@ -331,7 +369,7 @@ def main(argv=None, repo=REPO):
         else:
             print("plugin\tscope\tpublic_skills\tdesc_chars\tapprox_tokens\tclosure_skills\tclosure_tokens\tstatus")
             for p, sc, n, ch, tok, over, cl_n, cl_tok in rows:
-                print(f"{p}\t{sc}\t{n}\t{ch}\t{tok}\t{cl_n}\t{cl_tok}\t{'WARN>4k' if over else 'ok'}")
+                print(f"{p}\t{sc}\t{n}\t{ch}\t{tok}\t{cl_n}\t{cl_tok}\t{_row_status(ch, over)}")
         if args.strict_budget and any(over for *_, over, _, _ in rows):
             return 1
         return 0

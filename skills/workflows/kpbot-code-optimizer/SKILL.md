@@ -25,16 +25,16 @@ SKILL_NAME=kpbot-code-optimizer; bash .opencode/skills/$SKILL_NAME/scripts/print
 
 | # | 场景 | 路由目标 skill | 输入关键词（不区分大小写） | 工作区源码指纹 |
 |---|------|----------------|---------------------------|----------------|
-| 1 | TF 推理优化 | `tf-inference-optimizer`（未安装时回退 `tf-inference-opt`） | tensorflow、tf 推理、tf serving、tf kernel、图优化、推理调优 | `tensorflow/` / `tensorflow_core/` 源码树；bazel 构建含 tf；`tf_session`、`tensorflow/cc` 引用 |
-| 2 | ORT attention 优化 | `ort-kdnn-attention-opt` | onnxruntime、ort、attention、kdnn、子图融合 | `onnxruntime/` 源码树；`onnxruntime_providers_*`；Attention 融合 kernel 源文件 |
-| 3 | llama.cpp Embedding 优化 | `kunpeng-llama-cpp-tuning` | llama.cpp、ggml、llm、embedding 推理 | `ggml*.c/.h`、`llama.h`；CMakeLists 含 GGML/LLAMA |
-| 4 | 搜推 DAG 全栈优化 | `sra-dag-tuning` | 搜推、搜索推荐、召回、排序、特征工程、dag | feature/recall/rank 模块、DAG 调度器、sparse 特征处理 |
-| 5 | VSAG 向量检索优化 | `vsag-rabitq-optimization` | VSAG、VSAG HGraph | `vsag/` 源码树和 `vsag::` 命名空间 |
+| 1 | TF 推理优化 | `tf-inference-optimizer`（未安装时回退 `tf-inference-opt`，需安装 kpbot-ai-tensorflow） | tensorflow、tf 推理、tf serving、tf kernel、图优化、推理调优 | `tensorflow/` / `tensorflow_core/` 源码树；bazel 构建含 tf；`tf_session`、`tensorflow/cc` 引用 |
+| 2 | ORT attention 优化 | `ort-kdnn-attention-opt`（需安装 kpbot-ai-pytorch-ort） | onnxruntime、ort、attention、kdnn、子图融合 | `onnxruntime/` 源码树；`onnxruntime_providers_*`；Attention 融合 kernel 源文件 |
+| 3 | llama.cpp Embedding 优化 | `kunpeng-llama-cpp-tuning`（需安装 kpbot-ai-pytorch-ort） | llama.cpp、ggml、llm、embedding 推理 | `ggml*.c/.h`、`llama.h`；CMakeLists 含 GGML/LLAMA |
+| 4 | 搜推 DAG 全栈优化 | `sra-dag-tuning`（需安装 kpbot-bigdata-sra） | 搜推、搜索推荐、召回、排序、特征工程、dag | feature/recall/rank 模块、DAG 调度器、sparse 特征处理 |
+| 5 | VSAG 向量检索优化 | `vsag-rabitq-optimization`（需安装 kpbot-vectordb-engines） | VSAG、VSAG HGraph | `vsag/` 源码树和 `vsag::` 命名空间 |
 | 6 | BRGEMM/GEMM 优化 | `brgemm-optimization`（需安装 kpbot-simd-gemm-codegen） | brgemm、gemm、matmul、onednn、packb、prepack | oneDNN/`dnnl`；BRGEMM kernel；PackB/PrePack/blocked layout 代码 |
 | 7 | 哈希表优化 | `hashmap-optimization`（需安装 kpbot-simd-media-containers） | hashmap、哈希表、hash table、bucket、开放寻址 | 自研哈希表实现；robin_hood / absl::flat_hash_map 封装热点 |
-| 8 | embedding lookup 去重优化 | `parallel-unique-pytorch` | unique、去重、embedding lookup、torch unique | `np.unique` / `torch.unique` 热点；`TORCH_LIBRARY` 扩展 |
+| 8 | embedding lookup 去重优化 | `parallel-unique-pytorch`（需安装 kpbot-ai-pytorch-ort） | unique、去重、embedding lookup、torch unique | `np.unique` / `torch.unique` 热点；`TORCH_LIBRARY` 扩展 |
 | 9 | OpenZL 压缩内核优化 | `openzl-compression-tuning`（需安装 kpbot-codec-model-entropy） | openzl、压缩、huffman、fse、熵编码、熵解码、codec 内核、压缩内核 | `src/openzl/` 源码树；`ZS_Huf*` / `openzl` 符号；`unitBench` 目录；`addBits` / `lookBits` 位流函数 |
-| 10 | 向量数据库与向量检索优化 | `vector-search-optimize` | 向量数据库、向量检索、pgvector、PostgreSQL 向量、ANN、Faiss、DiskANN、IVFPQ、FastScan、PQFS、HNSW、RaBitQ、TurboQuant、Vamana | 向量索引或检索服务入口；`faiss/`、`faiss::`、`diskann-disk` 或 `diskann-benchmark` 等库指纹 |
+| 10 | 向量数据库与向量检索优化 | `vector-search-optimize`（需安装 kpbot-vectordb-common） | 向量数据库、向量检索、pgvector、PostgreSQL 向量、ANN、Faiss、DiskANN、IVFPQ、FastScan、PQFS、HNSW、RaBitQ、TurboQuant、Vamana | 向量索引或检索服务入口；`faiss/`、`faiss::`、`diskann-disk` 或 `diskann-benchmark` 等库指纹 |
 | 11 | DPDK 数据面代码优化 | `dpdk-optimization`（需安装 kpbot-ms-dpdk） | dpdk 代码、数据面、转发性能、收发包、热路径、PPS 低、l3fwd、rte_ring、mbuf | `rte_eth_rx_burst`/`rte_` 符号、`RTE_PKTMBUF_HEADROOM`；Makefile/meson 依赖 libdpdk |
 | 12 | 媒体库优化 | `multimedia-code-optimizer`（需安装 kpbot-simd-media-containers） | 媒体库、图像视频算子、视频编解码、色彩转换、图像缩放、图像滤波 | 图像视频处理项目中的 YUV/RGB 转换、缩放、滤波或编解码算子 |
 | 13 | folly 异步链路优化 | `folly-future-optimization`（需安装 kpbot-concurrency-folly） | folly、future、promise、then 回调、SharedPromise、FunctionTraits、Core 构造 | `folly/futures/` 源码树；`folly::` 命名空间；`FOLLY_FUTURE` 宏；链接 libfolly |
