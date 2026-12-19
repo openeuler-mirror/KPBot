@@ -5,5 +5,7 @@ domain: workflows
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
+suggests:
+  - analyze-prefetch-policy
 resources:
   - SKILL.md

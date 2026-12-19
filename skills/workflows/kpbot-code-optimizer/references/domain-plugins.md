@@ -28,6 +28,9 @@
 | `kpbot-ai-pytorch-ort` | ai-runtime / pytorch-ort-cpu | 鲲鹏/ARM CPU 上的 PyTorch 算子 KDNN 接入与 torch.compile 分析、并行 unique 自定义算子、ONNX Runtime 构建测试与 KDNN Attention 融合、推理算子实例缓存/阶段归因、llama.cpp Embedding 调优与 KML_FFT 数学库调优 | — |
 | `kpbot-ai-tensorflow` | ai-runtime / tensorflow | 鲲鹏/ARM CPU 上 TensorFlow 推理与 Serving 的端到端优化工作流：环境核验、多维 profiling、Grappler 图重写融合、自定义 fused kernel（含 KDNN 接入）、正确性/收益三重验证与容量压测 | — |
 | `kpbot-ai-ray-data` | ai-runtime / ray-data | Ray Data 数据集代码与运行 profile 性能分析、环境只读体检，以及 CPU 模式 Ray ImageNet 图像预处理基准环境搭建与前置检查 | — |
+| `kpbot-bench-replay-harness` | benchmark-methodology / replay-harness | mem0+Milvus LOCOMO 基准套件的多 runner NUMA 拓扑分片、ingestion/qa 相位隔离、Milvus 黄金卷 clone 复用、seed 期写放大与索引就绪稳定、组内/组间 CV 统计设计，以及现有评测接成 EAT 多轮优化任务入口 | — |
+| `kpbot-bench-variance-attribution` | benchmark-methodology / variance-attribution | 基于 benchmark-comparison/v1 快慢样本只读归因工作量差异、CPU 执行效率（CPI/频率）变化与关键路径等待（调度/节流/锁/I/O） | — |
+| `kpbot-bench-kernel-precision` | benchmark-methodology / kernel-precision | 计算算子在真实查询/请求中的端到端业务收益验证、官方标准条款驱动的双槽 ABI/标准符合性测试框架、跨架构（x86↔ARM/鲲鹏）四层浮点误差定位与精度验收、自动调优器退化轴修复及软件预取策略只读调查 | — |
 | `kpbot-bigdata-flink-velox-env` | bigdata-stream / flink-velox-env | Flink + GlutenFlink（velox 向量化执行栈）开发与运行环境的只读检查：统筹诊断与工具链、构建工具、C++ 依赖、JDK、Flink 发行版、源码仓、lib 部署状态、集群状态与 Nexmark 准备度检查 | — |
 | `kpbot-bigdata-flink-velox-install` | bigdata-stream / flink-velox-install | Flink + GlutenFlink（velox 向量化执行栈）全链调度、构建环境准备、Flink 运行时与 Nexmark 安装、源码编译部署以及原生 Flink 与 GlutenFlink 双栈切换 | `kpbot-bigdata-flink-velox-env` |
 | `kpbot-bigdata-flink-nexmark` | bigdata-stream / flink-nexmark | Flink 与 GlutenFlink（velox 向量化栈）Nexmark 固定口径基准引擎、原生侧吞吐基线核验，以及窗口聚合、表达式/UDF、双流 Join 与 Top-N/排名四类语义查询专项吞吐基准 | — |
@@ -91,6 +94,7 @@
 | `kpbot-agent-memory` | agent-memory | Agent 记忆域全部子领域插件：Graphiti/图数据库后端五阶段与 L1–L7 分层优化技能族、mem0 标量过滤下推与 LOCOMO 记忆基准回放 |
 | `kpbot-agentic-infra` | agentic-infra | Agentic Infra 域全部子领域插件：AgentENV 沙箱内核调优与基准观测、agbench 11 套 Agent 轨迹回放压测协议，以及 CubeSandbox 微虚拟机沙箱部署、生命周期压测、阶段时序剖析与源码优化 |
 | `kpbot-ai-runtime` | ai-runtime | AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data |
+| `kpbot-benchmark-methodology` | benchmark-methodology | 基准方法论域全部子领域插件：重放压测与相位隔离基建（LOCOMO 黄金卷/拓扑/seed/统计设计与 EAT 评测封装）、Benchmark 多轮波动归因、算子业务验证与跨架构精度一致性 |
 | `kpbot-bigdata-stream` | bigdata-stream | 大数据与流处理域全部子领域插件：Flink+GlutenFlink 环境检查、安装构建与切栈、Nexmark 吞吐基准、Flink Native 向量化算子与语义校验、Spark/Gluten/Velox 列式 SQL 算子与 Shuffle、Kafka、搜推 SRA DAG |
 | `kpbot-compression-codec` | compression-codec | 压缩编解码域全部子领域插件：模型张量与熵编码压缩（OpenZL / ZipNN / FP8）、通用压缩与校验（ISA-L CRC32/igzip、LZ4） |
 | `kpbot-concurrency-runtime` | concurrency-runtime | 并发运行时域全部子领域插件：libco AArch64 协程上下文切换与共享栈拷贝优化、Meta Folly Future/Promise 异步链路性能优化 |

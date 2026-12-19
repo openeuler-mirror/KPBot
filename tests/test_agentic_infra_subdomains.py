@@ -4,7 +4,7 @@ Pins the agentic-infra subdomain split (docs/repo-structure.md section 1.2):
 
 - every child of skills/domains/agentic-infra/ is domain.yaml, DOMAIN.md or one
   of the three registered subdomain directories (agentenv, agbench, cubesandbox);
-- kpbot-eat-task-prepare is re-homed to skills/domains/benchmark-methodology/ in code-optimizer;
+- kpbot-eat-task-prepare is re-homed to skills/domains/benchmark-methodology/replay-harness/ and ships in kpbot-bench-replay-harness;
 - none of the three kpbot-agentic-* subdomain plugins depends on the app-tuner or
   code-optimizer monoliths;
 - agentenv and agbench stay within the ~4k token (~6000 char) budget, while cubesandbox
@@ -79,11 +79,11 @@ class AgenticInfraSubdomainSplit(unittest.TestCase):
             members = [s for s in self.skills if s.get("package") == plugin]
             self.assertEqual(len(members), expected_pkg_count, plugin)
 
-        # Re-homed kpbot-eat-task-prepare lives in benchmark-methodology / code-optimizer
+        # Re-homed kpbot-eat-task-prepare lives in benchmark-methodology/replay-harness
         eat = by_id["kpbot-eat-task-prepare"]
         self.assertEqual(eat["domain"], "benchmark-methodology")
-        self.assertIsNone(eat.get("subdomain"))
-        self.assertEqual(eat["package"], "code-optimizer")
+        self.assertEqual(eat.get("subdomain"), "replay-harness")
+        self.assertEqual(eat["package"], "kpbot-bench-replay-harness")
 
         # All 8 internal children of kptools-agentenv-tuning ship in kpbot-agentic-agentenv
         children = [s for s in self.skills if s.get("parent") == "kptools-agentenv-tuning"]

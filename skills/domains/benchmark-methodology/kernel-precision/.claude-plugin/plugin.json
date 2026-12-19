@@ -1,0 +1,31 @@
+{
+  "name": "kpbot-bench-kernel-precision",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM 算子业务收益验证、符合性测试与跨架构精度 — 覆盖算子优化端到端业务收益核验、标准条款驱动的双槽 ABI 符合性测试框架、x86↔鲲鹏四层浮点精度一致性调优、自动调优器退化轴识别及 L1/L2 预取策略只读分析。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/benchmark-methodology/kernel-precision",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "benchmark",
+    "precision",
+    "floating-point",
+    "conformance-testing",
+    "abi-testing",
+    "kernel-validation",
+    "autotuner",
+    "prefetch-analysis",
+    "kunpeng",
+    "arm64"
+  ],
+  "dependencies": [],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

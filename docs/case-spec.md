@@ -43,7 +43,7 @@ skills/<skill>/cases/<case>/
 └── opt/                 # 运行时 agent 产物（kernel_opt.c），不入库
 ```
 
-构建上下文统一为 `skills/` 根，`case.yaml` 按 `domains/<domain>/<skill>/...`（或 `workflows/<skill>/...`、`tools/<skill>/...`）相对路径指回。
+构建上下文统一为 `skills/` 根，`case.yaml` 按 `domains/<domain>/[<subdomain>/]<skill>/...`（已按 §1.2 拆分子领域的域带 `<subdomain>/` 段且 `build.context` 上溯六级；或 `workflows/<skill>/...`、`tools/<skill>/...`）相对路径指回。
 
 ---
 
@@ -64,8 +64,8 @@ ab:                                    # A/B 对照（消融）
   uplift: speedup_with / speedup_without
 
 build:
-  context: ../../../..                  # 指向插件根；技能位于 skills/tools|workflows|domains/ 时指向 skills/
-  dockerfile: skills/<skill>/cases/<case>/Dockerfile   # 相对 context；新布局下为 tools/<skill>/cases/<case>/Dockerfile
+  context: ../../../../..               # 指向 skills/（子领域布局下上溯六级 ../../../../../..）
+  dockerfile: domains/<domain>/[<subdomain>/]<skill>/cases/<case>/Dockerfile   # 相对 context（或 workflows|tools/<skill>/...）
 
 entrypoint: ["/workspace/entrypoint.sh"]
 

@@ -1,0 +1,15 @@
+id: benchmark-phase-isolation
+type: method
+visibility: public
+domain: benchmark-methodology
+subdomain: replay-harness
+layer: both
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-bench-replay-harness
+suggests:
+  - opt-measurement-infra
+  - opt-onboarding-and-baseline
+resources:
+  - SKILL.md
+  - references
+  - cases

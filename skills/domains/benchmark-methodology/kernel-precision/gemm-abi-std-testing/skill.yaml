@@ -1,0 +1,11 @@
+id: gemm-abi-std-testing
+type: method
+visibility: public
+domain: benchmark-methodology
+subdomain: kernel-precision
+layer: both
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-bench-kernel-precision
+resources:
+  - SKILL.md
+  - cases

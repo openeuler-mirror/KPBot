@@ -58,7 +58,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/app-tuner
 | 类别 | 查阅位置 | 说明 |
 |------|----------|------|
 | 主编排与子技能路由 | [`skills/workflows/kpbot-app-tuner/SKILL.md`](../../skills/workflows/kpbot-app-tuner/SKILL.md) 路由表 | 主编排器的瓶颈路由目标，含职责边界 |
-| 分域独立 skill | `skills/domains/<domain>/DOMAIN.md` | [ai-runtime](../../skills/domains/ai-runtime/DOMAIN.md)、[database-storage](../../skills/domains/database-storage/DOMAIN.md)、[bigdata-stream](../../skills/domains/bigdata-stream/DOMAIN.md)、[profiling-observability](../../skills/domains/profiling-observability/DOMAIN.md)、[agentic-infra](../../skills/domains/agentic-infra/DOMAIN.md)、[os-system-tuning](../../skills/domains/os-system-tuning/DOMAIN.md)、[microservice](../../skills/domains/microservice/DOMAIN.md) 等域的成员表 |
+| 分域独立 skill | `skills/domains/<domain>/DOMAIN.md` | [ai-runtime](../../skills/domains/ai-runtime/DOMAIN.md)、[database-storage](../../skills/domains/database-storage/DOMAIN.md)、[bigdata-stream](../../skills/domains/bigdata-stream/DOMAIN.md)、[profiling-observability](../../skills/domains/profiling-observability/DOMAIN.md)、[agentic-infra](../../skills/domains/agentic-infra/DOMAIN.md)、[os-system-tuning](../../skills/domains/os-system-tuning/DOMAIN.md)、[microservice](../../skills/domains/microservice/DOMAIN.md)、[benchmark-methodology](../../skills/domains/benchmark-methodology/DOMAIN.md) 等域的成员表 |
 | 跨领域通用工具 skill | `skills/tools/` | 采集器、分析器与实验纪律工具 |
 | 全部归属 `app-tuner` 的技能清单 | [`catalog/skills.json`](../../catalog/skills.json) | 唯一事实源，按 `package: "app-tuner"` 过滤 |
 

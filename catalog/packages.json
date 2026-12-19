@@ -342,6 +342,78 @@
         "exclude": {}
       }
     },
+    "kpbot-bench-kernel-precision": {
+      "source": "skills/domains/benchmark-methodology/kernel-precision/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bench-kernel-precision"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-bench-replay-harness": {
+      "source": "skills/domains/benchmark-methodology/replay-harness/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bench-replay-harness"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-bench-variance-attribution": {
+      "source": "skills/domains/benchmark-methodology/variance-attribution/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-bench-variance-attribution"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-benchmark-methodology": {
+      "kind": "bundle",
+      "source": "skills/domains/benchmark-methodology/",
+      "description": "基准方法论域全部子领域插件：重放压测与相位隔离基建（LOCOMO 黄金卷/拓扑/seed/统计设计与 EAT 评测封装）、Benchmark 多轮波动归因、算子业务验证与跨架构精度一致性",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-bench-kernel-precision",
+        "kpbot-bench-replay-harness",
+        "kpbot-bench-variance-attribution"
+      ]
+    },
     "kpbot-bigdata-columnar-sql": {
       "source": "skills/domains/bigdata-stream/columnar-sql/",
       "platforms": [

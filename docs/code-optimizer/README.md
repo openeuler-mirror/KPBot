@@ -104,6 +104,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 | 压缩与编解码 | [`domains/compression-codec/`](../../skills/domains/compression-codec/DOMAIN.md) | OpenZL / ZipNN / FP8 模型与熵编码压缩、ISA-L CRC32/igzip 与 LZ4 通用编解码（另含 1 个 `app-tuner` 内部 UADK 卸载评估子技能） | 9 个技能（8 个公开技能拆为 2 个子领域插件，另 1 个随 `app-tuner` 发布），成员表见该领域文档 |
 | 并发与异步运行时 | [`domains/concurrency-runtime/`](../../skills/domains/concurrency-runtime/DOMAIN.md) | libco AArch64 协程上下文切换与共享栈拷贝优化、Meta Folly Future/Promise 异步链路性能优化 | 10 个技能（4 个公开技能与 6 个内部子技能拆为 2 个子领域插件），成员表见该领域文档 |
 | 向量化与代码生成 | [`domains/simd-codegen/`](../../skills/domains/simd-codegen/DOMAIN.md) | 通用循环与 NEON/SVE/SME 向量化、GEMM/SME 微内核与算子代码生成、列存/序列化与字符串 SIMD 加速、媒体算子与哈希表/定时器热路径优化 | 25 个技能（拆为 4 个子领域插件，其中 kpbot-simd-loop-vec 作为 code-optimizer 默认依赖随装），成员表见该领域文档 |
+| 基准方法论与精度 | [`domains/benchmark-methodology/`](../../skills/domains/benchmark-methodology/DOMAIN.md) | 重放压测与相位隔离基建、Benchmark 多轮波动归因、算子业务收益验证与跨架构精度一致性 | 14 个技能（拆为 3 个子领域插件），成员表见该领域文档 |
 
 新增 skill 请登记在所属域的 `DOMAIN.md`，不要改本文件的技能总表，也不要改 `skills/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表——共享行会让并行 PR 必然冲突。
 

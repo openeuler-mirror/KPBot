@@ -5,6 +5,8 @@ domain: knowledge-meta
 layer: both
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
+suggests:
+  - analyze-prefetch-policy
 resources:
   - SKILL.md
   - references
