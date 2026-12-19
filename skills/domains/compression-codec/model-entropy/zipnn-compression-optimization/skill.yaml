@@ -1,0 +1,25 @@
+id: zipnn-compression-optimization
+type: method
+visibility: public
+domain: compression-codec
+subdomain: model-entropy
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-codec-model-entropy
+suggests:
+  - adversarial-review
+  - allocation-path-optimization
+  - arm-spe-analysis
+  - hot-path-overhead-elimination
+  - kpbot-code-optimizer
+  - kpbot-code-optimizer-workflow
+  - memory-access-optimization
+  - operation-fusion
+  - special-case-optimization
+  - topdown-analysis-advisor
+  - verify-optimization
+resources:
+  - SKILL.md
+  - references
+  - cases
+  - evals

@@ -1,0 +1,13 @@
+id: openzl-bench-protocol
+type: tool
+visibility: public
+domain: compression-codec
+subdomain: model-entropy
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-codec-model-entropy
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

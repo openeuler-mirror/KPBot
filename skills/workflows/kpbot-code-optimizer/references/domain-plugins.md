@@ -35,6 +35,8 @@
 | `kpbot-bigdata-columnar-sql` | bigdata-stream / columnar-sql | Spark / Gluten / Velox 列式 SQL 引擎的哈希连接快路径、字符串物化、运行时过滤下推、ROLLUP 聚合复用、TPC-DS Q51/Q72 专项算子剪枝与原生 Shuffle 字符串序列化优化 | — |
 | `kpbot-bigdata-kafka` | bigdata-stream / kafka | Apache Kafka 集群只读环境探针、部署与健康校验，以及可复现的多轮合成负载吞吐与延迟基准测试 | — |
 | `kpbot-bigdata-sra` | bigdata-stream / sra-dag | 搜索、推荐与广告（SRA）业务链路的场景架构梳理报告与鲲鹏全栈 DAG 优化使能方法总表 | — |
+| `kpbot-codec-model-entropy` | compression-codec / model-entropy | OpenZL 熵编解码内核调优与 unitBench 基准协议、ZipNN 浮点张量无损压缩热路径优化与多机 ABBA 基准协议、FP8/BF16 无损压缩字节流分解选型 | — |
+| `kpbot-codec-general` | compression-codec / general-codec | ISA-L CRC32/CRC32C 多流折叠内核优化、ISA-L igzip inflate 解压状态机与汇编优化、LZ4 压缩候选哈希定位与四向兼容验证，以及随 app-tuner 发布的 UADK 压缩/密码卸载评估内部子技能 | — |
 | `kpbot-db-mysql` | database-storage / mysql | MySQL 8.0（兼容 Percona Server）的架构、物理机/容器/虚机部署、热点分析、配置/OS/源码优化与验证 | — |
 | `kpbot-db-mariadb` | database-storage / mariadb | MariaDB 10.11（兼容 10.3）的架构、构建部署、热点分析、性能优化与验证 | — |
 | `kpbot-db-oceanbase` | database-storage / oceanbase | OceanBase CE 4.3 的架构、构建部署、热点分析、性能优化与验证 | — |
@@ -84,6 +86,7 @@
 | `kpbot-agentic-infra` | agentic-infra | Agentic Infra 域全部子领域插件：AgentENV 沙箱内核调优与基准观测、agbench 11 套 Agent 轨迹回放压测协议，以及 CubeSandbox 微虚拟机沙箱部署、生命周期压测、阶段时序剖析与源码优化 |
 | `kpbot-ai-runtime` | ai-runtime | AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data |
 | `kpbot-bigdata-stream` | bigdata-stream | 大数据与流处理域全部子领域插件：Flink+GlutenFlink 环境检查、安装构建与切栈、Nexmark 吞吐基准、Flink Native 向量化算子与语义校验、Spark/Gluten/Velox 列式 SQL 算子与 Shuffle、Kafka、搜推 SRA DAG |
+| `kpbot-compression-codec` | compression-codec | 压缩编解码域全部子领域插件：模型张量与熵编码压缩（OpenZL / ZipNN / FP8）、通用压缩与校验（ISA-L CRC32/igzip、LZ4） |
 | `kpbot-database-storage` | database-storage | 数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris |
 | `kpbot-microservice` | microservice | 微服务与数据面域全部子领域插件：CloudWeGo Kitex RPC 框架调优、Nginx 分级性能调优与鲲鹏加速、Go 运行时/编译器与 Sonic 序列化优化、DPDK 数据面调优与转发热路径代码优化 |
 | `kpbot-profiling-observability` | profiling-observability | Profiling 采集与分析域全部子领域插件：昇腾 NPU 采集与基础 trace 解析、前后对比与专项 diff、设备空闲（Free）窗口归因、五类专项瓶颈定位，以及宿主机线程热点/指令混合与集群遥测采集 |

@@ -33,7 +33,7 @@ SKILL_NAME=kpbot-code-optimizer; bash .opencode/skills/$SKILL_NAME/scripts/print
 | 6 | BRGEMM/GEMM 优化 | `brgemm-optimization` | brgemm、gemm、matmul、onednn、packb、prepack | oneDNN/`dnnl`；BRGEMM kernel；PackB/PrePack/blocked layout 代码 |
 | 7 | 哈希表优化 | `hashmap-optimization` | hashmap、哈希表、hash table、bucket、开放寻址 | 自研哈希表实现；robin_hood / absl::flat_hash_map 封装热点 |
 | 8 | embedding lookup 去重优化 | `parallel-unique-pytorch` | unique、去重、embedding lookup、torch unique | `np.unique` / `torch.unique` 热点；`TORCH_LIBRARY` 扩展 |
-| 9 | OpenZL 压缩内核优化 | `openzl-compression-tuning` | openzl、压缩、huffman、fse、熵编码、熵解码、codec 内核、压缩内核 | `src/openzl/` 源码树；`ZS_Huf*` / `openzl` 符号；`unitBench` 目录；`addBits` / `lookBits` 位流函数 |
+| 9 | OpenZL 压缩内核优化 | `openzl-compression-tuning`（需安装 kpbot-codec-model-entropy） | openzl、压缩、huffman、fse、熵编码、熵解码、codec 内核、压缩内核 | `src/openzl/` 源码树；`ZS_Huf*` / `openzl` 符号；`unitBench` 目录；`addBits` / `lookBits` 位流函数 |
 | 10 | 向量数据库与向量检索优化 | `vector-search-optimize` | 向量数据库、向量检索、pgvector、PostgreSQL 向量、ANN、Faiss、DiskANN、IVFPQ、FastScan、PQFS、HNSW、RaBitQ、TurboQuant、Vamana | 向量索引或检索服务入口；`faiss/`、`faiss::`、`diskann-disk` 或 `diskann-benchmark` 等库指纹 |
 | 11 | DPDK 数据面代码优化 | `dpdk-optimization`（需安装 kpbot-ms-dpdk） | dpdk 代码、数据面、转发性能、收发包、热路径、PPS 低、l3fwd、rte_ring、mbuf | `rte_eth_rx_burst`/`rte_` 符号、`RTE_PKTMBUF_HEADROOM`；Makefile/meson 依赖 libdpdk |
 | 12 | 媒体库优化 | `multimedia-code-optimizer` | 媒体库、图像视频算子、视频编解码、色彩转换、图像缩放、图像滤波 | 图像视频处理项目中的 YUV/RGB 转换、缩放、滤波或编解码算子 |

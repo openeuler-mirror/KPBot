@@ -1,0 +1,14 @@
+id: kpbot-isa-l-crc32-optimization
+type: tool
+visibility: public
+domain: compression-codec
+subdomain: general-codec
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-codec-general
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases
+  - agents

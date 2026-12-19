@@ -174,7 +174,7 @@
         "./skills/domains/os-system-tuning/os-optimization",
         "./skills/workflows/other-optimization",
         "./skills/workflows/performance-library-selection",
-        "./skills/domains/compression-codec/uadk-accelerator-optimization",
+        "./skills/domains/compression-codec/general-codec/uadk-accelerator-optimization",
         "./skills/domains/profiling-observability/ascend-trace-core/vllm-ascend-profiling"
       ],
       "agents": [
@@ -187,7 +187,7 @@
     },
     {
       "name": "code-optimizer",
-      "description": "鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，支持向量化、汇编优化、预取、分支消除、循环展开、访存优化、编译选项调优，以及 TensorFlow 纯 CPU 推理优化（图优化 + 自定义 fused kernel）、VSAG HGraph RaBitQ 并发查询批处理优化、PyTorch embedding lookup 流水线的并行 unique 自定义算子优化（__gnu_parallel::sort + OpenMP、TORCH_LIBRARY）、OpenZL 压缩框架调优（熵 codec 根表/位流优化、熵选型、无损逐字节验证 + unitBench 基准协议）和向量数据库与向量检索的通用 CP0–CP7 工作流（含 Faiss、DiskANN、pgvector 专项），覆盖 Kunpeng-0xd01/0xd03/0xd06 微架构，以及分配路径优化（分配下限、仅元数据精确申请、分配抖动与内核回收成本）、热点路径机制开销消除（调用边界/分派/无消费者记账）、算子微内核、调优器与代码生成（SME 小 M GEMM 读取融合、退化轴诊断、生成期语义分支、多线程接入、语义参数贯通、硬件能力守卫），以及向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA）",
+      "description": "鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，支持向量化、汇编优化、预取、分支消除、循环展开、访存优化、编译选项调优，以及 TensorFlow 纯 CPU 推理优化（图优化 + 自定义 fused kernel）、VSAG HGraph RaBitQ 并发查询批处理优化、PyTorch embedding lookup 流水线的并行 unique 自定义算子优化（__gnu_parallel::sort + OpenMP、TORCH_LIBRARY）和向量数据库与向量检索的通用 CP0–CP7 工作流（含 Faiss、DiskANN、pgvector 专项），覆盖 Kunpeng-0xd01/0xd03/0xd06 微架构，以及分配路径优化（分配下限、仅元数据精确申请、分配抖动与内核回收成本）、热点路径机制开销消除（调用边界/分派/无消费者记账）、算子微内核、调优器与代码生成（SME 小 M GEMM 读取融合、退化轴诊断、生成期语义分支、多线程接入、语义参数贯通、硬件能力守卫），以及向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA）",
       "author": {
         "name": "Kunpeng Acceleration Team"
       },
@@ -238,13 +238,6 @@
         "blocked-layout",
         "onnxruntime",
         "onednn",
-        "openzl",
-        "compression",
-        "entropy",
-        "entropy-coding",
-        "huffman",
-        "fse",
-        "lossless",
         "benchmark",
         "allocation",
         "malloc",
@@ -304,7 +297,6 @@
         "./skills/tools/evolve-skill",
         "./skills/workflows/fix-code",
         "./skills/domains/concurrency-runtime/folly-future-optimization",
-        "./skills/domains/compression-codec/fp8-lossless-compression-selection",
         "./skills/workflows/gather-context",
         "./skills/domains/compiler-toolchain/gcov-coverage-analysis",
         "./skills/domains/benchmark-methodology/gemm-abi-std-testing",
@@ -316,8 +308,6 @@
         "./skills/workflows/kpbot-code-optimizer",
         "./skills/workflows/kpbot-code-optimizer-workflow",
         "./skills/domains/benchmark-methodology/kpbot-eat-task-prepare",
-        "./skills/domains/compression-codec/kpbot-isa-l-crc32-optimization",
-        "./skills/domains/compression-codec/kpbot-isa-l-gzip-inflate-optimization",
         "./skills/domains/knowledge-meta/kunpeng-microarch",
         "./skills/domains/knowledge-meta/kunpeng-pmu-event-remap",
         "./skills/domains/simd-codegen/lance-bp-neon-optimize",
@@ -332,11 +322,8 @@
         "./skills/domains/concurrency-runtime/libco-stack-copy-save-swap",
         "./skills/domains/concurrency-runtime/libco-stack-copy-tier-tuning",
         "./skills/domains/simd-codegen/loop-unrolling",
-        "./skills/domains/compression-codec/lz4-hash-candidate-optimization",
         "./skills/domains/simd-codegen/memory-access-optimization",
         "./skills/domains/simd-codegen/multimedia-code-optimizer",
-        "./skills/domains/compression-codec/openzl-bench-protocol",
-        "./skills/domains/compression-codec/openzl-compression-tuning",
         "./skills/domains/simd-codegen/operation-fusion",
         "./skills/domains/simd-codegen/parallel-accumulator",
         "./skills/workflows/parse-intent",
@@ -353,9 +340,7 @@
         "./skills/domains/simd-codegen/special-case-optimization",
         "./skills/domains/benchmark-methodology/tuner-degenerate-axis",
         "./skills/domains/simd-codegen/utf8-validation-neon",
-        "./skills/workflows/verify-optimization",
-        "./skills/domains/compression-codec/zipnn-bench-protocol",
-        "./skills/domains/compression-codec/zipnn-compression-optimization"
+        "./skills/workflows/verify-optimization"
       ],
       "agents": [
         "./skills/domains/simd-codegen/multimedia-code-optimizer/agents/multimedia-build-requirements.md",
@@ -1223,6 +1208,108 @@
         "kpbot-bigdata-flink-velox-install",
         "kpbot-bigdata-kafka",
         "kpbot-bigdata-sra"
+      ]
+    },
+    {
+      "name": "kpbot-codec-general",
+      "description": "鲲鹏/ARM 通用压缩与校验优化 — 覆盖 ISA-L CRC32/CRC32C 多流折叠内核优化、ISA-L igzip inflate 解压状态机与汇编热路径优化，以及 LZ4 压缩候选哈希定位与四向兼容验证。",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "compression",
+        "isa-l",
+        "crc32",
+        "crc32c",
+        "gzip",
+        "inflate",
+        "deflate",
+        "lz4",
+        "pmull",
+        "sve2",
+        "kunpeng",
+        "arm64"
+      ],
+      "skills": [
+        "./skills/domains/compression-codec/general-codec/kpbot-isa-l-crc32-optimization",
+        "./skills/domains/compression-codec/general-codec/kpbot-isa-l-gzip-inflate-optimization",
+        "./skills/domains/compression-codec/general-codec/lz4-hash-candidate-optimization"
+      ]
+    },
+    {
+      "name": "kpbot-codec-model-entropy",
+      "description": "鲲鹏/ARM 模型张量与熵编码压缩优化 — 覆盖 OpenZL 熵编解码内核调优与 unitBench 基准协议、ZipNN 浮点张量无损压缩热路径优化与多机复测协议、FP8/BF16 无损压缩字节流分解选型。",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "compression",
+        "openzl",
+        "zipnn",
+        "fp8",
+        "bf16",
+        "entropy-coding",
+        "huffman",
+        "fse",
+        "lossless",
+        "kv-cache",
+        "kunpeng",
+        "arm64"
+      ],
+      "skills": [
+        "./skills/domains/compression-codec/model-entropy/fp8-lossless-compression-selection",
+        "./skills/domains/compression-codec/model-entropy/openzl-bench-protocol",
+        "./skills/domains/compression-codec/model-entropy/openzl-compression-tuning",
+        "./skills/domains/compression-codec/model-entropy/zipnn-bench-protocol",
+        "./skills/domains/compression-codec/model-entropy/zipnn-compression-optimization"
+      ]
+    },
+    {
+      "name": "kpbot-compression-codec",
+      "description": "压缩编解码域全部子领域插件：模型张量与熵编码压缩（OpenZL / ZipNN / FP8）、通用压缩与校验（ISA-L CRC32/igzip、LZ4）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-codec-general",
+        "kpbot-codec-model-entropy"
       ]
     },
     {

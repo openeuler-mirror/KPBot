@@ -48,7 +48,7 @@ DesignExperiment / ValidateExperiment 直接执行共享模板，没有同名叶
 - BRGEMM、GEMM、matmul、oneDNN、PackB、PrePack → `brgemm-optimization`。
 - hashmap、哈希表、hash table、bucket、开放寻址 → `hashmap-optimization`。
 - unique、去重、embedding lookup、torch unique → `parallel-unique-pytorch`。
-- OpenZL、压缩内核、Huffman、FSE、熵编码、熵解码、codec 内核 → `openzl-compression-tuning`。
+- OpenZL、压缩内核、Huffman、FSE、熵编码、熵解码、codec 内核 → `openzl-compression-tuning`（随 kpbot-codec-model-entropy 插件发布，仅在已安装该插件时可用）。
 - DPDK、数据面、转发性能、收发包、PPS、l3fwd、rte_ring、mbuf → `dpdk-optimization`（随 kpbot-ms-dpdk 插件发布，仅在已安装该插件时可用）。
 
 以上映射不保证安装或运行支持：不存在或其必需工具/角色/执行环境无法解析时不展示为可用；用户已明确请求该专项时保存缺依赖/未支持原因（若目标属已拆分的独立子领域插件且未安装，可查阅 `references/domain-plugins.md` 提示安装对应插件）并停止接管，再由用户决定是否改走主流水线。不承诺所有路由支持 DSH。

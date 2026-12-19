@@ -1,0 +1,33 @@
+{
+  "name": "kpbot-codec-model-entropy",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM 模型张量与熵编码压缩优化 — 覆盖 OpenZL 熵编解码内核调优与 unitBench 基准协议、ZipNN 浮点张量无损压缩热路径优化与多机复测协议、FP8/BF16 无损压缩字节流分解选型。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/compression-codec/model-entropy",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "compression",
+    "openzl",
+    "zipnn",
+    "fp8",
+    "bf16",
+    "entropy-coding",
+    "huffman",
+    "fse",
+    "lossless",
+    "kv-cache",
+    "kunpeng",
+    "arm64"
+  ],
+  "dependencies": [],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

@@ -41,13 +41,13 @@
 > 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
 > [sra](skills/domains/bigdata-stream/DOMAIN.md) · [vectordb](skills/domains/vectordb-ann/DOMAIN.md) · [libco](skills/domains/concurrency-runtime/DOMAIN.md) ·
 > [agent-memory](skills/domains/agent-memory/DOMAIN.md) · [agentic-infra](skills/domains/agentic-infra/DOMAIN.md) · [microservice](skills/domains/microservice/DOMAIN.md) ·
-> [database-storage](skills/domains/database-storage/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
+> [database-storage](skills/domains/database-storage/DOMAIN.md) · [compression-codec](skills/domains/compression-codec/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
 
 ## 🧩 插件列表
 
 | 插件 | 类别 | 描述 |
 |------|------|------|
-| **[code-optimizer](docs/code-optimizer/README.md)** | performance | 鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，含 TF 与 ORT/KDNN 推理优化、向量检索优化、OpenZL 压缩内核与基准调优（完整技能清单见 [`catalog/skills.json`](catalog/skills.json)） |
+| **[code-optimizer](docs/code-optimizer/README.md)** | performance | 鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，含 TF 与 ORT/KDNN 推理优化、向量检索优化等（完整技能清单见 [`catalog/skills.json`](catalog/skills.json)） |
 | **[app-tuner](docs/app-tuner/README.md)** | performance | 应用级调优 — 针对具体应用场景的深度性能调优 |
 | **[openwiki-sync](skills/public/openwiki-sync/)** | documentation | OpenWiki 代码仓文档生成与同步 — 独立 wiki 仓托管 + commit 级联动更新 + 关联恢复，支持 GitCode/Gitee/GitHub |
 | **[kunpeng-knowledge](skills/public/kunpeng-knowledge/skills/kunpeng-knowledge/SKILL.md)** | documentation | 鲲鹏知识库只读查询 — 搜索 Wiki、读取页面并返回来源；在 OpenCode 中通过 WeKnora 账号授权 |
@@ -305,8 +305,6 @@ code-optimizer 在 Claude Code 中安装其全部 skill，在 OpenCode 中跳过
 - `compiler-flag-tuning` — 编译选项调优
 - `hashmap-optimization` — 哈希表四阶段优化流程（链路识别→瓶颈建模→仿真测试→杠杆实施）
 - `agent-memory-optimize` — Agent 记忆系统/图数据库后端优化技能族入口（20 个可独立使用的 skill：负载冻结、三段归因、瓶颈建模、7 个分层杠杆、矩阵复测、负结果）
-- `openzl-compression-tuning` — OpenZL 压缩内核调优（熵 codec 根表/位流优化、熵选型、无损逐字节门禁、归因方法论与负结果档案）
-- `openzl-bench-protocol` — OpenZL unitBench 基准协议（场景注册、KV 数据准备、多机部署复测、topdown 采集，含 3 个脚本）
 - `allocation-path-optimization` — 分配路径优化（分配下限/尺寸类审计、精确申请、抖动合并、分配器与内核成本归因）
 - `hot-path-overhead-elimination` — 热点路径机制开销消除（主导结果内联、叶子入口、值频率分派、无消费者记账跳过）
 - `parallel-accumulator` — 串行累加器并行化（多累加器展开、NEON 向量累加器，重叠依赖链隐藏浮点延迟）
