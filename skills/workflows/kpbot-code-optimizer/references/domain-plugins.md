@@ -15,6 +15,8 @@
 
 | 插件 | 领域 / 子领域 | 适用场景 | 依赖插件 |
 |---|---|---|---|
+| `kpbot-memory-graph` | agent-memory / graph-memory | 面向 Graphiti / Zep / Letta / MemoRAG / Cognee 等 Agent 记忆系统与图/向量数据库后端的五阶段优化链路：确定性负载冻结、客户端/驱动/服务端三段成本归因、top-down 与缓存缺失及服务端火焰图瓶颈定位、L1–L7 分层杠杆（载荷瘦身、解码/水合下沉、读路径多副本扩展、图服务端读路径补丁、运行配置与检索配方）及二维矩阵复测与负结果台账 | `kpbot-tools-ab-bench` |
+| `kpbot-memory-mem0` | agent-memory / mem0-locomo | 面向 mem0 + 向量数据库后端的高频 metadata 标量字段与倒排索引过滤下推（L8）、collection schema 变更后的旁路写入对齐，以及 LOCOMO 四角色容器记忆基准回放与四相位结果分析 | — |
 | `kpbot-agentic-agentenv` | agentic-infra / agentenv | AgentENV 沙箱的内核适配与性能调优入口（含 TLBI/DVMBM、内核 HZ、PV spinlock、快照文件系统与写粒度、内核切换、Chrome Trace 导出与 BoostKit 轨迹回放 8 个子技能）、KVM 定向 stage-2 TLBI（PR #30652）以及短时基准火焰图与 Top-Down 采集 | — |
 | `kpbot-agentic-agbench` | agentic-infra / agbench | CodeClash、GAIA、GenArtist、PaperQA、PinchBench、SWE-bench、TerminalBench、ToolBench、UniVA、VitaBench 与 WebArena 共 11 套 Agent 会话轨迹在 AgentENV / E2B / Docker 三后端上的 continuous 与 pause-resume 回放及内存超分压测协议 | — |
 | `kpbot-agentic-cubesandbox` | agentic-infra / cubesandbox | CubeSandbox（类 Firecracker microVM 沙箱）单机在线部署预检/安装/验收、29 档生命周期基准总入口与 10 个单项压测、创建/回滚/脏页快照阶段时序剖析与 Gantt/Excel 报表，以及 CubeMaster / Cubelet / VMM 创建与快照恢复关键路径源码优化 | — |
@@ -78,6 +80,7 @@
 
 | 插件 | 范围 | 说明 |
 |---|---|---|
+| `kpbot-agent-memory` | agent-memory | Agent 记忆域全部子领域插件：Graphiti/图数据库后端五阶段与 L1–L7 分层优化技能族、mem0 标量过滤下推与 LOCOMO 记忆基准回放 |
 | `kpbot-agentic-infra` | agentic-infra | Agentic Infra 域全部子领域插件：AgentENV 沙箱内核调优与基准观测、agbench 11 套 Agent 轨迹回放压测协议，以及 CubeSandbox 微虚拟机沙箱部署、生命周期压测、阶段时序剖析与源码优化 |
 | `kpbot-ai-runtime` | ai-runtime | AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data |
 | `kpbot-bigdata-stream` | bigdata-stream | 大数据与流处理域全部子领域插件：Flink+GlutenFlink 环境检查、安装构建与切栈、Nexmark 吞吐基准、Flink Native 向量化算子与语义校验、Spark/Gluten/Velox 列式 SQL 算子与 Shuffle、Kafka、搜推 SRA DAG |

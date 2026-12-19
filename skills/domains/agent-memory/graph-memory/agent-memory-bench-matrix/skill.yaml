@@ -1,0 +1,10 @@
+id: agent-memory-bench-matrix
+type: method
+visibility: public
+domain: agent-memory
+subdomain: graph-memory
+layer: both
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-memory-graph
+resources:
+  - SKILL.md

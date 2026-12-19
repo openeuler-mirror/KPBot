@@ -1,0 +1,36 @@
+id: agent-memory-optimize
+type: workflow
+visibility: public
+domain: agent-memory
+subdomain: graph-memory
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-memory-graph
+resources:
+  - SKILL.md
+  - references
+  - cases
+requires:
+  - llm-cache-canonicalization
+  - llm-call-replay-cache
+suggests:
+  - allocation-path-optimization
+  - arm-spe-analysis
+  - database-workload-analysis
+  - faiss-optimize
+  - go-pprof-analysis
+  - hot-library-version-gap
+  - hot-path-overhead-elimination
+  - kpbot-app-tuner
+  - kunpeng-llama-cpp-tuning
+  - kunpeng-microarch
+  - locomo-benchmark-replay
+  - mem0-flatidx-scalar-index
+  - mem0-schema-aware-seed-insert
+  - memory-access-optimization
+  - milvus-go-alloc-reduction
+  - milvus-sve-hnsw-kernel
+  - ort-kdnn-attention-opt
+  - tf-inference-optimizer
+  - vector-db-optimization-migration
+  - vector-search-optimize

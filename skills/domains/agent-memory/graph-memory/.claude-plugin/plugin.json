@@ -1,0 +1,28 @@
+{
+  "name": "kpbot-memory-graph",
+  "version": "1.0.0",
+  "description": "Agent 记忆系统与图数据库后端分层优化 — 面向 Graphiti / Zep / Letta / MemoRAG / Cognee 等 Agent 记忆系统与图/向量数据库后端的五阶段优化链路：确定性负载冻结、客户端/驱动/服务端三段成本归因、top-down 与缓存缺失及服务端火焰图瓶颈定位、L1–L7 分层杠杆（载荷瘦身、解码/水合下沉、读路径多副本扩展、图服务端读路径补丁、运行配置与检索配方）及二维矩阵复测与负结果台账（KPBot agent-memory 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/agent-memory/graph-memory",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "agent-memory",
+    "knowledge-graph",
+    "graph-database",
+    "graphiti",
+    "neo4j",
+    "bolt",
+    "cypher",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

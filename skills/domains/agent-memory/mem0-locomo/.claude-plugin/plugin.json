@@ -1,0 +1,27 @@
+{
+  "name": "kpbot-memory-mem0",
+  "version": "1.0.0",
+  "description": "mem0 过滤索引下推与 LOCOMO 记忆基准回放 — 面向 mem0 + 向量数据库后端的高频 metadata 标量字段与倒排索引过滤下推（L8）、collection schema 变更后的旁路写入对齐，以及 LOCOMO 四角色容器记忆基准回放与四相位结果分析（KPBot agent-memory 子领域插件）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/agent-memory/mem0-locomo",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "mem0",
+    "locomo",
+    "agent-memory",
+    "milvus",
+    "scalar-index",
+    "benchmark",
+    "kunpeng"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

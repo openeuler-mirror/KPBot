@@ -1,0 +1,15 @@
+id: mem0-flatidx-scalar-index
+type: method
+visibility: public
+domain: agent-memory
+subdomain: mem0-locomo
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-memory-mem0
+resources:
+  - SKILL.md
+  - references
+  - cases
+suggests:
+  - milvus-go-alloc-reduction
+  - opt-traceability-and-reverify
