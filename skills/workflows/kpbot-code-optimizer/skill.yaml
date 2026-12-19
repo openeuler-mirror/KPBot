@@ -5,6 +5,25 @@ domain: workflows
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
 package: code-optimizer
+suggests:
+  - agent-memory-optimize
+  - brgemm-optimization
+  - dpdk-optimization
+  - folly-future-optimization
+  - go-protobuf-fixed-slice-bulk-copy
+  - hashmap-optimization
+  - kunpeng-llama-cpp-tuning
+  - multimedia-code-optimizer
+  - openzl-compression-tuning
+  - ort-kdnn-attention-opt
+  - parallel-unique-pytorch
+  - protobuf-optimization
+  - sra-dag-tuning
+  - tf-inference-opt
+  - tf-inference-optimizer
+  - utf8-validation-neon
+  - vector-search-optimize
+  - vsag-rabitq-optimization
 resources:
   - SKILL.md
   - references

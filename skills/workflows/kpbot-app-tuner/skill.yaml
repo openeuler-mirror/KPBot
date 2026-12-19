@@ -5,6 +5,9 @@ domain: workflows
 layer: tune
 platforms: [claude, opencode, codex, trae, workbuddy]
 package: app-tuner
+suggests:
+  - kptools-agentenv-tuning
+  - model-precision-analysis
 resources:
   - SKILL.md
   - references
