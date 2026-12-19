@@ -1,9 +1,0 @@
-id: agent-memory-runtime-config
-type: method
-visibility: public
-domain: os-system-tuning
-layer: tune
-platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
-resources:
-  - SKILL.md

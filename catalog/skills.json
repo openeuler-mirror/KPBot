@@ -146,8 +146,8 @@
     },
     {
       "id": "agent-memory-bench-gate",
-      "source": "skills/domains/agent-memory/agent-memory-bench-gate/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-bench-gate/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -158,15 +158,19 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "llm-cache-canonicalization",
+        "llm-call-replay-cache"
+      ],
       "frontmatter_name": "agent-memory-bench-gate"
     },
     {
       "id": "agent-memory-bench-matrix",
-      "source": "skills/domains/benchmark-methodology/agent-memory-bench-matrix/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-bench-matrix/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -176,7 +180,8 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "benchmark-methodology",
+      "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "both",
       "visibility": "public",
       "requires": [],
@@ -184,8 +189,8 @@
     },
     {
       "id": "agent-memory-bottleneck-classification",
-      "source": "skills/domains/agent-memory/agent-memory-bottleneck-classification/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-bottleneck-classification/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -196,6 +201,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -203,8 +209,8 @@
     },
     {
       "id": "agent-memory-cache-miss-analysis",
-      "source": "skills/domains/agent-memory/agent-memory-cache-miss-analysis/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-cache-miss-analysis/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -215,6 +221,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -222,8 +229,8 @@
     },
     {
       "id": "agent-memory-cost-attribution",
-      "source": "skills/domains/agent-memory/agent-memory-cost-attribution/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-cost-attribution/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -234,6 +241,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -241,8 +249,8 @@
     },
     {
       "id": "agent-memory-negative-results",
-      "source": "skills/domains/agent-memory/agent-memory-negative-results/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-negative-results/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -253,6 +261,7 @@
       ],
       "type": "knowledge",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -260,8 +269,8 @@
     },
     {
       "id": "agent-memory-optimize",
-      "source": "skills/domains/agent-memory/agent-memory-optimize/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-optimize/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -272,15 +281,41 @@
       ],
       "type": "workflow",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "llm-cache-canonicalization",
+        "llm-call-replay-cache"
+      ],
+      "suggests": [
+        "allocation-path-optimization",
+        "arm-spe-analysis",
+        "database-workload-analysis",
+        "faiss-optimize",
+        "go-pprof-analysis",
+        "hot-library-version-gap",
+        "hot-path-overhead-elimination",
+        "kpbot-app-tuner",
+        "kunpeng-llama-cpp-tuning",
+        "kunpeng-microarch",
+        "locomo-benchmark-replay",
+        "mem0-flatidx-scalar-index",
+        "mem0-schema-aware-seed-insert",
+        "memory-access-optimization",
+        "milvus-go-alloc-reduction",
+        "milvus-sve-hnsw-kernel",
+        "ort-kdnn-attention-opt",
+        "tf-inference-optimizer",
+        "vector-db-optimization-migration",
+        "vector-search-optimize"
+      ],
       "frontmatter_name": "agent-memory-optimize"
     },
     {
       "id": "agent-memory-payload-slimming",
-      "source": "skills/domains/agent-memory/agent-memory-payload-slimming/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-payload-slimming/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -291,6 +326,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -298,8 +334,8 @@
     },
     {
       "id": "agent-memory-read-scale-curve",
-      "source": "skills/domains/agent-memory/agent-memory-read-scale-curve/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-read-scale-curve/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -310,6 +346,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -317,8 +354,8 @@
     },
     {
       "id": "agent-memory-read-scaling",
-      "source": "skills/domains/agent-memory/agent-memory-read-scaling/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-read-scaling/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -329,6 +366,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -336,8 +374,8 @@
     },
     {
       "id": "agent-memory-retrieval-recipe",
-      "source": "skills/domains/agent-memory/agent-memory-retrieval-recipe/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-retrieval-recipe/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -348,6 +386,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -355,8 +394,8 @@
     },
     {
       "id": "agent-memory-runtime-config",
-      "source": "skills/domains/os-system-tuning/agent-memory-runtime-config/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-runtime-config/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -366,7 +405,8 @@
         "workbuddy"
       ],
       "type": "method",
-      "domain": "os-system-tuning",
+      "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "tune",
       "visibility": "public",
       "requires": [],
@@ -374,8 +414,8 @@
     },
     {
       "id": "agent-memory-topdown-analysis",
-      "source": "skills/domains/agent-memory/agent-memory-topdown-analysis/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-topdown-analysis/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -386,15 +426,21 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "arm-spe-analysis",
+        "kunpeng-microarch",
+        "memory-access-optimization"
+      ],
       "frontmatter_name": "agent-memory-topdown-analysis"
     },
     {
       "id": "agent-memory-workload-freeze",
-      "source": "skills/domains/agent-memory/agent-memory-workload-freeze/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/agent-memory-workload-freeze/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -405,9 +451,12 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
-      "requires": [],
+      "requires": [
+        "llm-cache-canonicalization"
+      ],
       "frontmatter_name": "agent-memory-workload-freeze"
     },
     {
@@ -1504,8 +1553,8 @@
     },
     {
       "id": "bolt-decode-offload",
-      "source": "skills/domains/agent-memory/bolt-decode-offload/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/bolt-decode-offload/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -1516,6 +1565,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -4437,8 +4487,8 @@
     },
     {
       "id": "graph-server-flamegraph",
-      "source": "skills/domains/agent-memory/graph-server-flamegraph/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/graph-server-flamegraph/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -4449,6 +4499,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -4456,8 +4507,8 @@
     },
     {
       "id": "graph-store-readpath-patch",
-      "source": "skills/domains/agent-memory/graph-store-readpath-patch/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/graph-store-readpath-patch/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -4468,6 +4519,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -8274,8 +8326,8 @@
     },
     {
       "id": "locomo-benchmark-replay",
-      "source": "skills/domains/agent-memory/locomo-benchmark-replay/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/mem0-locomo/locomo-benchmark-replay/",
+      "package": "kpbot-memory-mem0",
       "platforms": [
         "claude",
         "opencode",
@@ -8286,9 +8338,13 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "mem0-locomo",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "benchmark-phase-isolation"
+      ],
       "frontmatter_name": "locomo-benchmark-replay"
     },
     {
@@ -8470,8 +8526,8 @@
     },
     {
       "id": "mem0-flatidx-scalar-index",
-      "source": "skills/domains/agent-memory/mem0-flatidx-scalar-index/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/mem0-locomo/mem0-flatidx-scalar-index/",
+      "package": "kpbot-memory-mem0",
       "platforms": [
         "claude",
         "opencode",
@@ -8482,15 +8538,20 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "mem0-locomo",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
+      "suggests": [
+        "milvus-go-alloc-reduction",
+        "opt-traceability-and-reverify"
+      ],
       "frontmatter_name": "mem0-flatidx-scalar-index"
     },
     {
       "id": "mem0-schema-aware-seed-insert",
-      "source": "skills/domains/agent-memory/mem0-schema-aware-seed-insert/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/mem0-locomo/mem0-schema-aware-seed-insert/",
+      "package": "kpbot-memory-mem0",
       "platforms": [
         "claude",
         "opencode",
@@ -8501,6 +8562,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "mem0-locomo",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -11439,8 +11501,8 @@
     },
     {
       "id": "temporal-hydration-offload",
-      "source": "skills/domains/agent-memory/temporal-hydration-offload/",
-      "package": "code-optimizer",
+      "source": "skills/domains/agent-memory/graph-memory/temporal-hydration-offload/",
+      "package": "kpbot-memory-graph",
       "platforms": [
         "claude",
         "opencode",
@@ -11451,6 +11513,7 @@
       ],
       "type": "method",
       "domain": "agent-memory",
+      "subdomain": "graph-memory",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],

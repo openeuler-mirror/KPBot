@@ -78,6 +78,27 @@
         "exclude": {}
       }
     },
+    "kpbot-agent-memory": {
+      "kind": "bundle",
+      "source": "skills/domains/agent-memory/",
+      "description": "Agent 记忆域全部子领域插件：Graphiti/图数据库后端五阶段与 L1–L7 分层优化技能族、mem0 标量过滤下推与 LOCOMO 记忆基准回放",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-memory-graph",
+        "kpbot-memory-mem0"
+      ]
+    },
     "kpbot-agentic-agbench": {
       "source": "skills/domains/agentic-infra/agbench/",
       "platforms": [
@@ -644,6 +665,43 @@
       "skills": {
         "include": [
           "package:kpbot-db-rocksdb"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-memory-graph": {
+      "source": "skills/domains/agent-memory/graph-memory/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-memory-graph"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    "kpbot-memory-mem0": {
+      "source": "skills/domains/agent-memory/mem0-locomo/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-memory-mem0"
         ],
         "exclude": {}
       }

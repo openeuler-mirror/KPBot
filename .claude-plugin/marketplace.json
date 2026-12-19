@@ -187,7 +187,7 @@
     },
     {
       "name": "code-optimizer",
-      "description": "鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，支持向量化、汇编优化、预取、分支消除、循环展开、访存优化、编译选项调优，以及 TensorFlow 纯 CPU 推理优化（图优化 + 自定义 fused kernel）、VSAG HGraph RaBitQ 并发查询批处理优化、PyTorch embedding lookup 流水线的并行 unique 自定义算子优化（__gnu_parallel::sort + OpenMP、TORCH_LIBRARY）、OpenZL 压缩框架调优（熵 codec 根表/位流优化、熵选型、无损逐字节验证 + unitBench 基准协议）和向量数据库与向量检索的通用 CP0–CP7 工作流（含 Faiss、DiskANN、pgvector 专项），覆盖 Kunpeng-0xd01/0xd03/0xd06 微架构，以及分配路径优化（分配下限、仅元数据精确申请、分配抖动与内核回收成本）、热点路径机制开销消除（调用边界/分派/无消费者记账）、算子微内核、调优器与代码生成（SME 小 M GEMM 读取融合、退化轴诊断、生成期语义分支、多线程接入、语义参数贯通、硬件能力守卫），以及向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA）、Agent 记忆系统与图数据库后端优化技能族（20 个可独立使用的 skill：负载冻结与缓存回放、三段归因、top-down/缺失率/服务端火焰图、7 个分层杠杆、矩阵复测与负结果台账；以 Graphiti + Neo4j 为标定案例，按客户端运行时分档，可迁移到 Zep/Mem0/Letta 等框架与 pgvector/Qdrant/Chroma/LanceDB 等后端）",
+      "description": "鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，支持向量化、汇编优化、预取、分支消除、循环展开、访存优化、编译选项调优，以及 TensorFlow 纯 CPU 推理优化（图优化 + 自定义 fused kernel）、VSAG HGraph RaBitQ 并发查询批处理优化、PyTorch embedding lookup 流水线的并行 unique 自定义算子优化（__gnu_parallel::sort + OpenMP、TORCH_LIBRARY）、OpenZL 压缩框架调优（熵 codec 根表/位流优化、熵选型、无损逐字节验证 + unitBench 基准协议）和向量数据库与向量检索的通用 CP0–CP7 工作流（含 Faiss、DiskANN、pgvector 专项），覆盖 Kunpeng-0xd01/0xd03/0xd06 微架构，以及分配路径优化（分配下限、仅元数据精确申请、分配抖动与内核回收成本）、热点路径机制开销消除（调用边界/分派/无消费者记账）、算子微内核、调优器与代码生成（SME 小 M GEMM 读取融合、退化轴诊断、生成期语义分支、多线程接入、语义参数贯通、硬件能力守卫），以及向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA）",
       "author": {
         "name": "Kunpeng Acceleration Team"
       },
@@ -266,28 +266,6 @@
         "ssd",
         "vector-database",
         "migration",
-        "knowledge-graph",
-        "memory-backend",
-        "memory-agent",
-        "agent-memory",
-        "graph-database",
-        "memory-optimization",
-        "graphiti",
-        "neo4j",
-        "bolt",
-        "cypher",
-        "letta",
-        "memgpt",
-        "memorag",
-        "cognee",
-        "qdrant",
-        "chroma",
-        "lancedb",
-        "llm-replay-cache",
-        "memory-cost-attribution",
-        "memory-lever",
-        "hydration",
-        "read-scaling",
         "flink",
         "streaming",
         "velox",
@@ -297,20 +275,6 @@
       ],
       "skills": [
         "./skills/workflows/adversarial-review",
-        "./skills/domains/agent-memory/agent-memory-bench-gate",
-        "./skills/domains/benchmark-methodology/agent-memory-bench-matrix",
-        "./skills/domains/agent-memory/agent-memory-bottleneck-classification",
-        "./skills/domains/agent-memory/agent-memory-cache-miss-analysis",
-        "./skills/domains/agent-memory/agent-memory-cost-attribution",
-        "./skills/domains/agent-memory/agent-memory-negative-results",
-        "./skills/domains/agent-memory/agent-memory-optimize",
-        "./skills/domains/agent-memory/agent-memory-payload-slimming",
-        "./skills/domains/agent-memory/agent-memory-read-scale-curve",
-        "./skills/domains/agent-memory/agent-memory-read-scaling",
-        "./skills/domains/agent-memory/agent-memory-retrieval-recipe",
-        "./skills/domains/os-system-tuning/agent-memory-runtime-config",
-        "./skills/domains/agent-memory/agent-memory-topdown-analysis",
-        "./skills/domains/agent-memory/agent-memory-workload-freeze",
         "./skills/tools/analyze-architecture",
         "./skills/workflows/analyze-caller-context",
         "./skills/workflows/analyze-hotspot",
@@ -328,7 +292,6 @@
         "./skills/domains/benchmark-methodology/benchmark-phase-isolation",
         "./skills/domains/benchmark-methodology/benchmark-seed-stability",
         "./skills/domains/benchmark-methodology/benchmark-statistical-design",
-        "./skills/domains/agent-memory/bolt-decode-offload",
         "./skills/domains/simd-codegen/branch-elimination",
         "./skills/domains/simd-codegen/brgemm-optimization",
         "./skills/domains/simd-codegen/codegen-interface-threading",
@@ -347,8 +310,6 @@
         "./skills/domains/benchmark-methodology/gemm-abi-std-testing",
         "./skills/domains/simd-codegen/generic-timer-optimization",
         "./skills/tools/git-track-changes",
-        "./skills/domains/agent-memory/graph-server-flamegraph",
-        "./skills/domains/agent-memory/graph-store-readpath-patch",
         "./skills/domains/simd-codegen/hashmap-optimization",
         "./skills/workflows/interactive-optimizer",
         "./skills/domains/benchmark-methodology/kernel-business-performance-validation",
@@ -370,11 +331,8 @@
         "./skills/domains/concurrency-runtime/libco-stack-copy-remainder",
         "./skills/domains/concurrency-runtime/libco-stack-copy-save-swap",
         "./skills/domains/concurrency-runtime/libco-stack-copy-tier-tuning",
-        "./skills/domains/agent-memory/locomo-benchmark-replay",
         "./skills/domains/simd-codegen/loop-unrolling",
         "./skills/domains/compression-codec/lz4-hash-candidate-optimization",
-        "./skills/domains/agent-memory/mem0-flatidx-scalar-index",
-        "./skills/domains/agent-memory/mem0-schema-aware-seed-insert",
         "./skills/domains/simd-codegen/memory-access-optimization",
         "./skills/domains/simd-codegen/multimedia-code-optimizer",
         "./skills/domains/compression-codec/openzl-bench-protocol",
@@ -393,7 +351,6 @@
         "./skills/domains/simd-codegen/sme-small-m-fused-read",
         "./skills/domains/simd-codegen/source-transform-autovec",
         "./skills/domains/simd-codegen/special-case-optimization",
-        "./skills/domains/agent-memory/temporal-hydration-offload",
         "./skills/domains/benchmark-methodology/tuner-degenerate-axis",
         "./skills/domains/simd-codegen/utf8-validation-neon",
         "./skills/workflows/verify-optimization",
@@ -409,6 +366,30 @@
         "kpbot-tools-async",
         "kpbot-tools-microarch",
         "kpbot-tools-profiling"
+      ]
+    },
+    {
+      "name": "kpbot-agent-memory",
+      "description": "Agent 记忆域全部子领域插件：Graphiti/图数据库后端五阶段与 L1–L7 分层优化技能族、mem0 标量过滤下推与 LOCOMO 记忆基准回放",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-memory-graph",
+        "kpbot-memory-mem0"
       ]
     },
     {
@@ -1608,6 +1589,91 @@
         "./skills/domains/database-storage/rocksdb/rocksdb-tcmalloc-optimization",
         "./skills/domains/database-storage/rocksdb/rocksdb-test-baseline",
         "./skills/domains/database-storage/rocksdb/rocksdb-workflow-baseline"
+      ]
+    },
+    {
+      "name": "kpbot-memory-graph",
+      "description": "Agent 记忆系统与图数据库后端分层优化 — 面向 Graphiti / Zep / Letta / MemoRAG / Cognee 等 Agent 记忆系统与图/向量数据库后端的五阶段优化链路：确定性负载冻结、客户端/驱动/服务端三段成本归因、top-down 与缓存缺失及服务端火焰图瓶颈定位、L1–L7 分层杠杆（载荷瘦身、解码/水合下沉、读路径多副本扩展、图服务端读路径补丁、运行配置与检索配方）及二维矩阵复测与负结果台账（KPBot agent-memory 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "agent-memory",
+        "knowledge-graph",
+        "graph-database",
+        "graphiti",
+        "neo4j",
+        "bolt",
+        "cypher",
+        "kunpeng"
+      ],
+      "skills": [
+        "./skills/domains/agent-memory/graph-memory/agent-memory-bench-gate",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-bench-matrix",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-bottleneck-classification",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-cache-miss-analysis",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-cost-attribution",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-negative-results",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-optimize",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-payload-slimming",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-read-scale-curve",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-read-scaling",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-retrieval-recipe",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-runtime-config",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-topdown-analysis",
+        "./skills/domains/agent-memory/graph-memory/agent-memory-workload-freeze",
+        "./skills/domains/agent-memory/graph-memory/bolt-decode-offload",
+        "./skills/domains/agent-memory/graph-memory/graph-server-flamegraph",
+        "./skills/domains/agent-memory/graph-memory/graph-store-readpath-patch",
+        "./skills/domains/agent-memory/graph-memory/temporal-hydration-offload"
+      ],
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    {
+      "name": "kpbot-memory-mem0",
+      "description": "mem0 过滤索引下推与 LOCOMO 记忆基准回放 — 面向 mem0 + 向量数据库后端的高频 metadata 标量字段与倒排索引过滤下推（L8）、collection schema 变更后的旁路写入对齐，以及 LOCOMO 四角色容器记忆基准回放与四相位结果分析（KPBot agent-memory 子领域插件）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "mem0",
+        "locomo",
+        "agent-memory",
+        "milvus",
+        "scalar-index",
+        "benchmark",
+        "kunpeng"
+      ],
+      "skills": [
+        "./skills/domains/agent-memory/mem0-locomo/locomo-benchmark-replay",
+        "./skills/domains/agent-memory/mem0-locomo/mem0-flatidx-scalar-index",
+        "./skills/domains/agent-memory/mem0-locomo/mem0-schema-aware-seed-insert"
       ]
     },
     {

@@ -71,8 +71,9 @@ class Layout(unittest.TestCase):
         by_id = {s["id"]: s for s in catalog("skills")["skills"]}
         for sid in MOVED_TO_AGENT_MEMORY:
             self.assertEqual(by_id[sid]["domain"], "agent-memory", sid)
-            self.assertEqual(by_id[sid]["source"], f"skills/domains/agent-memory/{sid}/", sid)
-            self.assertNotIn("subdomain", by_id[sid], sid)
+            self.assertEqual(by_id[sid]["source"], f"skills/domains/agent-memory/graph-memory/{sid}/", sid)
+            self.assertEqual(by_id[sid]["subdomain"], "graph-memory", sid)
+            self.assertEqual(by_id[sid]["package"], "kpbot-memory-graph", sid)
 
     def test_domain_root_holds_only_registry_docs_and_subdomains(self):
         names = {p.name for p in DOMAIN_DIR.iterdir() if not p.name.startswith(".")}

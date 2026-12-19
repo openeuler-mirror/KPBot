@@ -97,6 +97,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 |---|---|---|---|
 | 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../../skills/domains/bigdata-stream/DOMAIN.md) | Spark / Flink、SQL 执行算子、搜推 DAG | 46 个技能（拆为 7 个子领域插件），成员表见该领域文档 |
 | 向量数据库 / 检索 | [`domains/vectordb-ann/`](../../skills/domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking） | 37 个技能（拆为 5 个子领域插件），成员表见该领域文档 |
+| Agent 记忆系统 | [`domains/agent-memory/`](../../skills/domains/agent-memory/DOMAIN.md) | Agent 记忆系统、图数据库读路径、mem0、LOCOMO 基准 | 21 个技能（拆为 2 个子领域插件），成员表见该领域文档 |
 | Agentic Infra | [`domains/agentic-infra/`](../../skills/domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 63 个技能（拆为 3 个子领域插件），成员表见该领域文档 |
 | 微服务与数据面 | [`domains/microservice/`](../../skills/domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程与数据面性能 | 23 个技能（拆为 4 个子领域插件），成员表见该领域文档 |
 | 存储与数据库 | [`domains/database-storage/`](../../skills/domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等 | 72 个技能（拆为 11 个子领域插件），成员表见该领域文档 |
@@ -202,28 +203,31 @@ pgvector 专项由 [`pgvector-optimize`](../../skills/domains/vectordb-ann/engin
 | `vector-db-optimization-migration` | 向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA） |
 
 ### Agent 记忆系统与图数据库 (Memory / Graph DB)
+
+> 以下 18 个领域技能已随 `kpbot-memory-graph` 子领域插件发布（2 个 LLM 调用录制回放缓存工具随其硬依赖 `kpbot-tools-ab-bench` 一并安装），完整领域说明见 [`skills/domains/agent-memory/DOMAIN.md`](../../skills/domains/agent-memory/DOMAIN.md)。
+
 | 技能 | 描述 |
 |------|------|
-| [`agent-memory-optimize`](../../skills/domains/agent-memory/agent-memory-optimize/SKILL.md) | 编排入口：五阶段流程、职责边界与客户端运行时适配 |
-| [`agent-memory-workload-freeze`](../../skills/domains/agent-memory/agent-memory-workload-freeze/SKILL.md) | 负载口径固化（写入/查询集、绑核、清库、预热、波动门限） |
+| [`agent-memory-optimize`](../../skills/domains/agent-memory/graph-memory/agent-memory-optimize/SKILL.md) | 编排入口：五阶段流程、职责边界与客户端运行时适配 |
+| [`agent-memory-workload-freeze`](../../skills/domains/agent-memory/graph-memory/agent-memory-workload-freeze/SKILL.md) | 负载口径固化（写入/查询集、绑核、清库、预热、波动门限） |
 | [`llm-call-replay-cache`](../../skills/tools/llm-call-replay-cache/SKILL.md) | 模型调用录制-回放缓存（record/replay/auto，含脚本与自测） |
 | [`llm-cache-canonicalization`](../../skills/tools/llm-cache-canonicalization/SKILL.md) | 缓存 md5 定版、合并、漂移判定与跨机一致性 |
-| [`agent-memory-bench-gate`](../../skills/domains/agent-memory/agent-memory-bench-gate/SKILL.md) | 门禁：0 miss + 图规模校验和 + 结果指纹等价 |
-| [`agent-memory-cost-attribution`](../../skills/domains/agent-memory/agent-memory-cost-attribution/SKILL.md) | 框架/驱动/服务端三段归因与封闭轴声明 |
-| [`agent-memory-read-scale-curve`](../../skills/domains/agent-memory/agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
-| [`agent-memory-topdown-analysis`](../../skills/domains/agent-memory/agent-memory-topdown-analysis/SKILL.md) | 客户端 top-down（L1/L2/L3）与四象限判读 |
-| [`agent-memory-cache-miss-analysis`](../../skills/domains/agent-memory/agent-memory-cache-miss-analysis/SKILL.md) | 跨级与指令侧缓存缺失率（含平台口径差异） |
-| [`graph-server-flamegraph`](../../skills/domains/agent-memory/graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与三类热点占比 |
-| [`agent-memory-bottleneck-classification`](../../skills/domains/agent-memory/agent-memory-bottleneck-classification/SKILL.md) | 瓶颈判定树、证据链与常见误判 |
-| [`agent-memory-payload-slimming`](../../skills/domains/agent-memory/agent-memory-payload-slimming/SKILL.md) | L1 载荷瘦身：查询投影去掉不回传的大字段 |
-| [`bolt-decode-offload`](../../skills/domains/agent-memory/bolt-decode-offload/SKILL.md) | L2 解码下沉：官方原生扩展替换纯 Python 反序列化 |
-| [`temporal-hydration-offload`](../../skills/domains/agent-memory/temporal-hydration-offload/SKILL.md) | L3 水合下沉：类型转换挪到原生扩展并可控开关 |
-| [`agent-memory-read-scaling`](../../skills/domains/agent-memory/agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
-| [`graph-store-readpath-patch`](../../skills/domains/agent-memory/graph-store-readpath-patch/SKILL.md) | L5 服务端读路径补丁（累积版本 + 产物 md5） |
-| [`agent-memory-runtime-config`](../../skills/domains/os-system-tuning/agent-memory-runtime-config/SKILL.md) | L6 运行配置：绑核、连接池、JDK、预热 |
-| [`agent-memory-retrieval-recipe`](../../skills/domains/agent-memory/agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
-| [`agent-memory-bench-matrix`](../../skills/domains/benchmark-methodology/agent-memory-bench-matrix/SKILL.md) | 8 组矩阵复测、phase 判据与有效批次规则 |
-| [`agent-memory-negative-results`](../../skills/domains/agent-memory/agent-memory-negative-results/SKILL.md) | 负结果台账：结构性无效、反转与测量陷阱 |
+| [`agent-memory-bench-gate`](../../skills/domains/agent-memory/graph-memory/agent-memory-bench-gate/SKILL.md) | 门禁：0 miss + 图规模校验和 + 结果指纹等价 |
+| [`agent-memory-cost-attribution`](../../skills/domains/agent-memory/graph-memory/agent-memory-cost-attribution/SKILL.md) | 框架/驱动/服务端三段归因与封闭轴声明 |
+| [`agent-memory-read-scale-curve`](../../skills/domains/agent-memory/graph-memory/agent-memory-read-scale-curve/SKILL.md) | 读路径扩展曲线与容量模型（副本数 ↔ 核预算） |
+| [`agent-memory-topdown-analysis`](../../skills/domains/agent-memory/graph-memory/agent-memory-topdown-analysis/SKILL.md) | 客户端 top-down（L1/L2/L3）与四象限判读 |
+| [`agent-memory-cache-miss-analysis`](../../skills/domains/agent-memory/graph-memory/agent-memory-cache-miss-analysis/SKILL.md) | 跨级与指令侧缓存缺失率（含平台口径差异） |
+| [`graph-server-flamegraph`](../../skills/domains/agent-memory/graph-memory/graph-server-flamegraph/SKILL.md) | 服务端火焰图（JVM/Go/C++/Python）与三类热点占比 |
+| [`agent-memory-bottleneck-classification`](../../skills/domains/agent-memory/graph-memory/agent-memory-bottleneck-classification/SKILL.md) | 瓶颈判定树、证据链与常见误判 |
+| [`agent-memory-payload-slimming`](../../skills/domains/agent-memory/graph-memory/agent-memory-payload-slimming/SKILL.md) | L1 载荷瘦身：查询投影去掉不回传的大字段 |
+| [`bolt-decode-offload`](../../skills/domains/agent-memory/graph-memory/bolt-decode-offload/SKILL.md) | L2 解码下沉：官方原生扩展替换纯 Python 反序列化 |
+| [`temporal-hydration-offload`](../../skills/domains/agent-memory/graph-memory/temporal-hydration-offload/SKILL.md) | L3 水合下沉：类型转换挪到原生扩展并可控开关 |
+| [`agent-memory-read-scaling`](../../skills/domains/agent-memory/graph-memory/agent-memory-read-scaling/SKILL.md) | L4 读路径多进程扩展与写入串行约束 |
+| [`graph-store-readpath-patch`](../../skills/domains/agent-memory/graph-memory/graph-store-readpath-patch/SKILL.md) | L5 服务端读路径补丁（累积版本 + 产物 md5） |
+| [`agent-memory-runtime-config`](../../skills/domains/agent-memory/graph-memory/agent-memory-runtime-config/SKILL.md) | L6 运行配置：绑核、连接池、JDK、预热 |
+| [`agent-memory-retrieval-recipe`](../../skills/domains/agent-memory/graph-memory/agent-memory-retrieval-recipe/SKILL.md) | L7 检索配方：候选倍数、多路召回、rerank |
+| [`agent-memory-bench-matrix`](../../skills/domains/agent-memory/graph-memory/agent-memory-bench-matrix/SKILL.md) | 8 组矩阵复测、phase 判据与有效批次规则 |
+| [`agent-memory-negative-results`](../../skills/domains/agent-memory/graph-memory/agent-memory-negative-results/SKILL.md) | 负结果台账：结构性无效、反转与测量陷阱 |
 
 服务端优化对象是 Neo4j 等图数据库的读路径与存储解码，不是向量索引库内部算法：索引库（Faiss/DiskANN/VSAG）内部优化仍走上面的向量检索入口。
 

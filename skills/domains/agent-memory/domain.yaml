@@ -1,0 +1,21 @@
+# Agent 记忆域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: agent-memory
+title: Agent 记忆域
+owners: []
+bundle:
+  plugin: kpbot-agent-memory
+  description: "Agent 记忆域全部子领域插件：Graphiti/图数据库后端五阶段与 L1–L7 分层优化技能族、mem0 标量过滤下推与 LOCOMO 记忆基准回放"
+subdomains:
+  graph-memory:
+    plugin: kpbot-memory-graph
+    title: "Agent 记忆系统与图数据库后端分层优化"
+    scope: "面向 Graphiti / Zep / Letta / MemoRAG / Cognee 等 Agent 记忆系统与图/向量数据库后端的五阶段优化链路：确定性负载冻结、客户端/驱动/服务端三段成本归因、top-down 与缓存缺失及服务端火焰图瓶颈定位、L1–L7 分层杠杆（载荷瘦身、解码/水合下沉、读路径多副本扩展、图服务端读路径补丁、运行配置与检索配方）及二维矩阵复测与负结果台账"
+    owners: []
+  mem0-locomo:
+    plugin: kpbot-memory-mem0
+    title: "mem0 过滤索引下推与 LOCOMO 记忆基准回放"
+    scope: "面向 mem0 + 向量数据库后端的高频 metadata 标量字段与倒排索引过滤下推（L8）、collection schema 变更后的旁路写入对齐，以及 LOCOMO 四角色容器记忆基准回放与四相位结果分析"
+    owners: []

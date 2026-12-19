@@ -1,12 +1,11 @@
 # 基准方法论域
 
-基准协议、统计设计、性能工程方法（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。本域目录由各包目录中 `domain: benchmark-methodology` 的技能迁入而成；原先的 `benchmark/`、`benchmark-update/`、`precision/`、`perf-engineering/` 四个分组各有领域文档，其正文作为子域说明按原文保留在文末（成员链接因成员平铺在本目录下而继续有效）。技能一律按名引用，安装后与其他技能平铺同级。
+基准协议、统计设计、性能工程方法（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。本域目录由各包目录中 `domain: benchmark-methodology` 的技能迁入而成（原在本域的 `agent-memory-bench-matrix` 已归位至 [agent-memory 域 graph-memory 子领域](../agent-memory/graph-memory/DOMAIN.md)）；原先的 `benchmark/`、`benchmark-update/`、`precision/`、`perf-engineering/` 四个分组各有领域文档，其正文作为子域说明按原文保留在文末（成员链接因成员平铺在本目录下而继续有效）。技能一律按名引用，安装后与其他技能平铺同级。
 
 ## 成员
 
 | Skill | 职责 | 取自技能 frontmatter 的 description 首句 |
 |---|---|---|
-| [`agent-memory-bench-matrix`](agent-memory-bench-matrix/SKILL.md) | 把客户端档位与服务端版本做成二维矩阵复测：8 组递进 × 每阶段 6 次（丢首轮）， 用 phase 而非 wall 作判据，跨架构只比趋势，并给出有效批次判定规则 |
 | [`analyze-prefetch-policy`](analyze-prefetch-policy/SKILL.md) | 当需要读取 C/C++、Rust 或汇编程序的 L1/L2 软件预取策略，或比较该预取策略的 x86-64 与 AArch64 实现时使用 |
 | [`benchmark-cpu-efficiency-variance`](benchmark-cpu-efficiency-variance/SKILL.md) | 当 Linux benchmark 的工作量和单位工作量指令数已可比，需要判断波动是否由同样工作在 CPU 上执行更久引起时使用 |
 | [`benchmark-golden-volume-replay`](benchmark-golden-volume-replay/SKILL.md) | mem0/milvus LOCOMO benchmark harness 的黄金卷 + clone 复用轮：build 轮把 Milvus 底库 finalize （flush + compaction）后 seal 成黄金卷，复用轮 probe 校验后 clone 卷并跳过 seed，保证多轮数据池逐字节一致 |
@@ -64,7 +63,7 @@ NUMA 拓扑、统计口径）都针对 mem0/milvus 的向量检索 + 索引构�
 
 > **与 agent-memory 的边界（同一 LOCOMO harness 的两个视角）**：本域管 harness **工程侧**——怎么把负载切成
 > 相位干净/数据池一致/拓扑可控/统计可信的多轮结果（phase-isolation / golden-volume / statistical-design
-> 等）；`agent-memory/locomo-benchmark-replay` 管 harness **运行侧**——怎么跑起来、怎么换镜像、怎么读结果文件
+> 等）；`locomo-benchmark-replay` 管 harness **运行侧**——怎么跑起来、怎么换镜像、怎么读结果文件
 > 与坑点。二者互补、不重复：一个"改 harness 让结果可信"，一个"用 harness 验证框架改动"。
 
 ### 成员

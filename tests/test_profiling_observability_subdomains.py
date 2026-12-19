@@ -81,11 +81,11 @@ class ProfilingObservabilitySubdomainSplit(unittest.TestCase):
             members = [s for s in self.skills if s.get("package") == plugin]
             self.assertEqual(len(members), expected_pkg_count, plugin)
 
-        # Re-homed agent-memory-topdown-analysis lives in agent-memory / code-optimizer
+        # Re-homed agent-memory-topdown-analysis lives in agent-memory/graph-memory
         am = by_id["agent-memory-topdown-analysis"]
         self.assertEqual(am["domain"], "agent-memory")
-        self.assertIsNone(am.get("subdomain"))
-        self.assertEqual(am["package"], "code-optimizer")
+        self.assertEqual(am.get("subdomain"), "graph-memory")
+        self.assertEqual(am["package"], "kpbot-memory-graph")
 
         # Internal children of kpbot-app-tuner stay in app-tuner while living in their subdomain dir
         for sid, sub in (
