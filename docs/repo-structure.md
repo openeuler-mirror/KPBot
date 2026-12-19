@@ -12,7 +12,7 @@
 | --- | --- |
 | 技能单元 | 一个技能 = 一个目录 + 一个 `SKILL.md`；目录内不得再出现 `SKILL.md` |
 | 技能 ID | 目录名 = frontmatter `name` = 技能 ID；kebab-case；全局唯一 |
-| 分组 | 分组成员由 `catalog/skills.json` 声明；生成器与选择器以父目录的 `DOMAIN.md` 识别分组并补齐包级资源（§6 规则 1），无 `DOMAIN.md` 的目录不被视为分组 |
+| 分组 | 分组成员由 `catalog/skills.json` 声明；生成器与选择器以父目录的 `DOMAIN.md` 识别分组并补齐包级资源（§6），无 `DOMAIN.md` 的目录不被视为分组 |
 | 归属 | 类型、领域、可见性、依赖只写在 `skill.yaml`，不写进 `SKILL.md` 正文，不靠目录位置表达 |
 | 平台差异 | 只出现在 `skills/platform/*.yaml` 与构建产物中；主源正文保持平台中立 |
 | 历史内容 | 已有的 `metadata`、`compatibility`、`license` 等字段原样保留（`metadata.domain` 除外，见硬规则 5），`evals/` 与 `cases/` 并存 |
@@ -40,12 +40,10 @@ KPBot/
 │  │  │  └─ <skill-id>/    # 未拆分领域：一个技能一个目录；与领域强绑定的工具也放在这里
 │  │  └─ ...
 │  ├─ tools/               # 跨领域通用工具（平铺，不建子目录；含 tools.yaml 插件注册表与生成的 README.md，见 §1.2）
-│  ├─ packages/            # 只有发布元数据的共享小插件（plugin.json），成员由 skill.yaml 的 package 归入（§1.2）
+│  ├─ packages/            # 只有发布元数据的共享插件与核心包（plugin.json），成员由 skill.yaml 的 package 归入（§1.2）
+│  ├─ public/              # 独立单技能发布插件（openwiki-sync、kunpeng-knowledge、memoryhub 等）
 │  ├─ shared/              # 跨领域公共资源
-│  │  ├─ core/             # 被多个技能引用的公共脚本（如 print_logo.sh）
-│  │  ├─ methods/          # 通用方法（如 USE 分析、A/B 协议）
-│  │  ├─ tools/            # 可单装的独立工具
-│  │  └─ templates/        # 报告、用例等模板
+│  │  └─ core/             # 被多个技能引用的公共脚本（如 print_logo.sh）
 │  └─ platform/            # 平台适配声明（不是 SKILL.md 副本）
 │     ├─ claude.yaml
 │     ├─ opencode.yaml
@@ -71,7 +69,7 @@ KPBot/
 
 ### 1.2 子领域插件与跨领域共享工具插件
 
-技能多、description 总量大的领域可以拆成若干**子领域**，每个子领域就是一个可单独安装的插件，同时也是一个负责人目录（便于定位归属、按路径做 CI 管控）。拆分是按领域选择加入的：领域根目录下有 `domain.yaml` 即表示已拆分，未拆分的领域不受影响。首个拆分的领域是 `database-storage`。
+技能多、description 总量大的领域拆成若干**子领域**，每个子领域就是一个可单独安装的插件，同时也是一个负责人目录（便于定位归属、按路径做 CI 管控）。拆分按领域通过 `domain.yaml` 声明：当前 15 个领域中，12 个业务与专项领域已拆分为 **56 个子领域插件**（配 12 个整域 bundle），其余 3 个体量精简的通用底座领域（`os-system-tuning`、`compiler-toolchain`、`knowledge-meta`）保持平铺留在核心包中（完整清单见 §6）。
 
 跨领域通用工具 `skills/tools/` 同样按职责拆为 10 个轻量共享插件（`kpbot-tools-profiling`、`kpbot-tools-ebpf`、`kpbot-tools-sysperf`、`kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-microarch`、`kpbot-tools-repo-view`、`kpbot-tools-opt-patterns`、`kpbot-tools-runtime-profilers`、`kpbot-tools-async`）及整套 bundle `kpbot-tools`，登记在 `skills/tools/tools.yaml` 中：与领域拆分不同，`skills/tools/` 保持**物理平铺**（不建子目录），成员通过 `skill.yaml` 的 `package` 归入 `skills/packages/<插件>/.claude-plugin/plugin.json`，使各领域插件只需依赖实际用到的那一个小工具插件，不回拉 `app-tuner` / `code-optimizer`。
 
@@ -92,8 +90,8 @@ skills/domains/<domain>/
 3. **依赖显式化**：子领域技能与 `tools.yaml` 中登记的 `kpbot-tools-*` 工具技能，在运行时文档（`SKILL.md`、`references/`、`agents/`）里按名提到的、属于其他插件的技能，必须写进 `requires`（硬依赖，安装时一并装上）或 `suggests`（软依赖，只在运行时提示）。默认用 `suggests`；只有"不装就无法完成本技能流程"的才用 `requires`。
 4. **插件依赖由生成器推导**：`tools/build_catalog.py` 把跨包的 `requires` 汇总成 `catalog/packages.json` 中各包的 `dependencies`，不手写；依赖图必须无环。`domain.yaml` 与 `tools.yaml` 的 `bundle` 各自生成一个不含技能、依赖其全部成员插件的包（如 `kpbot-database-storage`、`kpbot-tools`），用于整域或整套工具安装。依赖按插件整包安装（Claude Code 只支持插件级依赖），所以被硬依赖的技能应放在小的共享插件里，而不是大包里：这类只有发布元数据、不含技能目录的插件根放在 `skills/packages/<插件>/.claude-plugin/plugin.json`（如 `kpbot-tools-*`），成员仍留在原目录、用 `skill.yaml` 的 `package` 归入。`skills/tools/` 下的技能须全部归入 `tools.yaml` 登记的 `kpbot-tools-*` 插件，或在 `tools.yaml` 的 `exempt` 中显式豁免（仅限 `common` 包、编排器内部子技能及与编排器强耦合的配套技能，由 R14 阻断）。技能从大包迁入共享插件且大包内仍有技能通过相对路径依赖它时，在依赖方技能的 `skill.yaml` 写明 `requires`（或在原大包的 `plugin.json` 里用 `dependencies` 声明）；生成器把两者合并。
 5. **安装**：不带参数时安装器仍安装全部插件（行为不变）。`install.sh … --plugins <插件>[,<插件>…]`（Claude Code、OpenCode、Codex、DSH，其中 DSH 经 `adapters/dsh/install.mjs`）与 `install.ps1 … --plugins <插件>[,<插件>…]`（Claude Code、OpenCode、DSH）只安装所列插件及其依赖闭包（列表替换当前 KPBot 安装集，未列出的插件会被卸载），`--list-plugins` 列出可用插件；Claude Code marketplace 中各插件的 `dependencies` 由 `tools/build_claude_plugins.py` 生成，`/plugin install` 时自动安装依赖。
-6. **运行时兜底**：`skills/workflows/kpbot-app-tuner/references/domain-plugins.md` 列出全部子领域插件与跨领域工具插件（`tools/build_domain_docs.py` 生成）。工作流确定目标系统后，若对应插件未安装，应提示用户安装，而不是静默跳过。
-7. **规模**：按 token 而不是按技能个数衡量，单个插件的 description 总量建议不超过约 4k tokens；只要有独立的用户群和负责人，技能少的子领域也可以单独成插件。
+6. **运行时兜底**：`skills/workflows/kpbot-app-tuner/references/domain-plugins.md` 与 `skills/workflows/kpbot-code-optimizer/references/domain-plugins.md` 列出全部子领域插件与跨领域工具插件（由 `tools/build_domain_docs.py` 生成）。工作流确定目标系统后，若对应插件未安装，应提示用户安装，而不是静默跳过。
+7. **规模与治理**：按 token 而不是按技能个数衡量，所有非 bundle 发布包（含子领域插件、共享工具插件、核心包 `code-optimizer` / `app-tuner` / `common` 与 `public/*` 独立插件）的公开技能 description 总量建议不超过约 4k tokens（6,000 字符，由 R15 与 `tools/plugin_governance.py --budget [--strict-budget]` 看护；豁免仅在集中注册表 `domain.yaml` / `tools.yaml` 登记 `size_exception`）；只要有独立的用户群和负责人，技能少的子领域也可以单独成插件（1 个技能的子领域在 `domain.yaml` 登记 `size_exception` 说明理由）。`tools/plugin_governance.py` 同时提供从 `domain.yaml` / `tools.yaml` 导出 `CODEOWNERS`（`--codeowners`）及按变更路径识别受影响插件、反向依赖与 `cases/` 目录（`--affected`）的能力。
 
 生成物（成员表、插件索引、catalog、marketplace）都有 `--check`，改动技能后依次运行：
 
@@ -222,15 +220,43 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 ---
 
-## 6. 迁移期间的双轨规则
+## 6. 稳态布局总览与长期维护约束
 
-重构按 [渐进双轨] 进行；十五个领域、`workflows` 与 `tools` 的目录迁入已全部到位，以下规则在两种布局并存期间持续生效：
+顶层目录迁入、旧包壳退役、内部子技能拉平及子领域/工具插件化拆分已全部收口，仓库处于单一稳态布局（不再存在旧布局 `skills/<插件>/skills/<分组>/<技能>` 目录）：
 
-1. 目录按新旧两种布局并存：旧布局为 `skills/<插件>/skills/<分组>/<技能>`，新布局为 `skills/domains/<领域>/<技能>`、`skills/workflows/<技能>` 与 `skills/tools/<技能>`。`build_catalog.py` 同时扫描两种布局；`catalog_select.py` 以父目录是否有 `DOMAIN.md` 判定分组，不看路径里有没有 `skills` 段；四个安装器只通过 catalog 取技能源目录（`tools/catalog_select.py` 的三条规则），因此不受源位置影响；catalog 缺失、不可读或条目指向的目录已不存在时，安装器报错退出并提示重新运行 `tools/build_catalog.py`，不再回退到目录遍历——两种布局只有 catalog 能完整描述。新布局下没有插件目录可依据，技能的 `skill.yaml` 必须自行声明 `package` 与 `platforms`，缺失时生成器报错而不是猜测。已按新布局存放的是 `skills/tools/` 下的 94 个技能（含自 `microservice` 归位的 `go-cacheline-optimization`，按 `skills/tools/tools.yaml` 拆为 10 个共享工具插件共 84 个：`kpbot-tools-ab-bench` 14 个、`kpbot-tools-opt-discipline` 14 个、`kpbot-tools-sysperf` 12 个、`kpbot-tools-repo-view` 10 个、`kpbot-tools-ebpf` 9 个、`kpbot-tools-microarch` 8 个、`kpbot-tools-opt-patterns` 7 个、`kpbot-tools-runtime-profilers` 4 个、`kpbot-tools-profiling` 4 个、`kpbot-tools-async` 2 个；另有 10 个豁免留在原包：`common` 包 3 个、`app-tuner` 包 3 个、`code-optimizer` 包 4 个；另 2 个 `domain: tools` 技能位于 `skills/public/` 下，随所属独立插件存放）、`skills/workflows/` 下 `domain: workflows` 的全部 21 个技能：18 个属 `code-optimizer` 包（工作流入口 `kpbot-code-optimizer`、阶段技能与流水线技能，分三次迁入），3 个属 `app-tuner` 包（`kpbot-app-tuner`、`other-optimization`、`performance-library-selection`），以及 `skills/domains/` 下的十五个领域：`agent-memory`（连同自 `database-storage` 迁入的 4 个图读路径杠杆、自 `profiling-observability` 归位的 `agent-memory-topdown-analysis` 以及自 `os-system-tuning`、`benchmark-methodology` 归位的 `agent-memory-runtime-config`、`agent-memory-bench-matrix` 共 21 个技能，按 §1.2 拆为 2 个子领域插件：`kpbot-memory-graph`、`kpbot-memory-mem0` 及整域 bundle `kpbot-agent-memory`）、`compiler-toolchain`（全部 5 个技能，4 个属 `code-optimizer` 包、1 个属 `app-tuner` 包）、`compression-codec`（全部 9 个技能按 §1.2 拆为 2 个子领域插件：`kpbot-codec-model-entropy`、`kpbot-codec-general` 及整域 bundle `kpbot-compression-codec`；父技能为 `kpbot-app-tuner` 的内部子技能 `uadk-accelerator-optimization` 归入 `general-codec/` 并继续随 `app-tuner` 发布；原 `skills/isal/` 分组的边界说明并入 `general-codec/DOMAIN.md`）`concurrency-runtime`（全部 10 个技能按 §1.2 拆为 2 个子领域插件：`kpbot-concurrency-libco`、`kpbot-concurrency-folly` 及整域 bundle `kpbot-concurrency-runtime`；原 `skills/libco/` 分组的约定并入 `libco/DOMAIN.md`，其契约用例归入 `libco-aarch64-context-switch/cases/skill-contract/`）`os-system-tuning`（原 11 个技能中 `kptools-dpdk-tuning` 与 `agent-memory-runtime-config` 分别归位至 `microservice/dpdk/` 与 `agent-memory/graph-memory/`，其余 9 个技能均属 `app-tuner` 包，其中 6 个是 `kpbot-app-tuner` 的内部子技能）`simd-codegen`（连同自 `bigdata-stream` 归位的 3 个算子代码生成技能共 25 个技能，按 §1.2 拆为 4 个子领域插件：`kpbot-simd-loop-vec`、`kpbot-simd-gemm-codegen`、`kpbot-simd-data-formats`、`kpbot-simd-media-containers` 及整域 bundle `kpbot-simd-codegen`，其中 `kpbot-simd-loop-vec` 作为 `code-optimizer` 的默认插件依赖保持通用循环优化主流水线开箱可用）与 `benchmark-methodology`（连同自 `agentic-infra` 归位的 `kpbot-eat-task-prepare` 共 14 个技能，原在本域的 `agent-memory-bench-matrix` 已归位至 `agent-memory/graph-memory/`；全部 14 个技能按 §1.2 拆为 3 个子领域插件：`kpbot-bench-replay-harness`、`kpbot-bench-variance-attribution`、`kpbot-bench-kernel-precision` 及整域 bundle `kpbot-benchmark-methodology`；原 `benchmark/`、`benchmark-update/`、`precision/` 分组说明与 `benchmark/` 的 `evals/` 分别并入对应子领域目录）与 `microservice`（原 23 个技能中 `go-cacheline-optimization` 归位至 `skills/tools/`，并入自 `os-system-tuning` 归位的 `kptools-dpdk-tuning` 后共 23 个技能，按 §1.2 拆为 4 个子领域插件：`kpbot-ms-kitex`、`kpbot-ms-nginx`、`kpbot-ms-golang`、`kpbot-ms-dpdk` 及整域 bundle `kpbot-microservice`；原 `kitex/`、`nginx/`、`go/`、`sonic-go/` 分组文档并入各子领域的 `DOMAIN.md`，Kitex 专题的共享参考由四个成员各带一份副本，从未随包安装的 `WORKFLOW.md` 与 `assets/` 归位到根目录 `docs/kitex/`，安装产物不变）与 `knowledge-meta`（8 个技能：5 个在领域目录下，分属 `code-optimizer`、`common`、`app-tuner` 三个包；`kunpeng-knowledge`、`memoryhub`、`openwiki-sync` 各自是独立插件的唯一技能，位于 `skills/public/<插件>/skills/`，属于 §1.1 第 3 条所述 `public/*` 发布包）与 `vectordb-ann`（全部 37 个技能按 §1.2 拆为 5 个子领域插件：`kpbot-vectordb-common`、`kpbot-vectordb-faiss`、`kpbot-vectordb-diskann`、`kpbot-vectordb-milvus`、`kpbot-vectordb-engines` 及整域 bundle `kpbot-vectordb-ann`，原 `faiss/` 分组文档随之移入 `faiss/DOMAIN.md`）与 `profiling-observability`（原 42 个技能中 `agent-memory-topdown-analysis` 归位至 `agent-memory`，其余 41 个按 §1.2 拆为 5 个子领域插件：`kpbot-prof-ascend-core`、`kpbot-prof-ascend-compare`、`kpbot-prof-ascend-free`、`kpbot-prof-ascend-bottleneck`、`kpbot-prof-host-observability` 及整域 bundle `kpbot-profiling-observability`；父技能为 `kpbot-app-tuner` 的 3 个内部子技能仍随 `app-tuner` 发布）与 `bigdata-stream`（迁入时 49 个技能；其中 3 个算子代码生成技能迁回 `simd-codegen`，其余 46 个按 §1.2 拆为 7 个子领域插件：`kpbot-bigdata-flink-velox-env`、`kpbot-bigdata-flink-velox-install`、`kpbot-bigdata-flink-nexmark`、`kpbot-bigdata-flink-native`、`kpbot-bigdata-columnar-sql`、`kpbot-bigdata-kafka`、`kpbot-bigdata-sra` 及整域 bundle `kpbot-bigdata-stream`，原分组文档随之移入对应子领域的 `DOMAIN.md`）与 `agentic-infra`（原 64 个技能中 `kpbot-eat-task-prepare` 归位至 `benchmark-methodology`，其余 63 个按 §1.2 拆为 3 个子领域插件：`kpbot-agentic-agentenv`、`kpbot-agentic-agbench`、`kpbot-agentic-cubesandbox` 及整域 bundle `kpbot-agentic-infra`）与 `database-storage`（迁入时 76 个技能：`app-tuner` 包 70 个、`code-optimizer` 包 6 个；`storage/`、`mysql-optimize/` 等七个分组及 code-optimizer 侧占位的 `storage/` 文档作为子域或附录并入领域文档；之后 4 个图读路径杠杆迁往 `agent-memory`，其余 72 个按 §1.2 拆为 11 个子领域插件，分组文档随之移入各子领域的 `DOMAIN.md`）与 `ai-runtime`（连同自 `benchmark-methodology`、`profiling-observability` 归位的 8 个同族子技能/采集/报告/微基准技能共 102 个技能，按 §1.2 拆为 8 个子领域插件：`kpbot-ai-vllm-serving`、`kpbot-ai-vllm-tpsplit`、`kpbot-ai-ascend-pd`、`kpbot-ai-kv-cache`、`kpbot-ai-ascend-training`、`kpbot-ai-pytorch-ort`、`kpbot-ai-tensorflow`、`kpbot-ai-ray-data` 及整域 bundle `kpbot-ai-runtime`；父技能在外部包的 2 个内部子技能 `accelerator-optimization`、`ascend-vllm-src` 分别随父技能所在的 `app-tuner` 与 `kpbot-prof-ascend-core` 发布；原 `ascend_kunpeng/`、`ascend_kunpeng/layerwise/`、`mathlib/`、`pytorch-inference/`、`onnxruntime-e2e-build-test/` 五个分组的 `DOMAIN.md` 随之移入对应子领域的 `DOMAIN.md`）；`Plugins/app-tuner/` 与 `Plugins/code-optimizer/` 两个旧包壳目录也已整体退役：两者的发布包清单 `.claude-plugin/plugin.json` 迁入 `skills/packages/{app-tuner,code-optimizer}/`，DSH 原生入口覆盖层迁入 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，包级文档、样例与测试分别归位到根目录 `docs/{app-tuner,code-optimizer}/`、`examples/app-tuner/` 与 `tests/`（及 `tests/feedback/`）；这十五个领域的目录都随技能迁入新建，`DOMAIN.md` 的范围取自 §4、成员职责取自各技能的 description；仍在 `skills/<插件>/skills/` 下的技能，其领域归属同样由 `skill.yaml` 的 `domain` 声明（§4）。
-2. 新增技能一律按新规范编写（含 `skill.yaml`）；存量技能在搬迁到对应领域时补齐。
-3. 不再新增整文件覆盖层；需要平台差异时写入 `skills/platform/<平台>.yaml`。
-4. 不再新增内部嵌套技能；现有 50 个内部子技能已拉平为同级目录并标记 `visibility: internal`。
-5. 新增或修改技能正文时，引用另一个技能的 `SKILL.md` 一律使用 `skill://<id>`（§2.3，范围与硬规则 4a 相同：指向另一技能目录内脚本或参考资料的路径保持相对写法）；`tests/test_skill_references.py` 对此进行校验。
+- **唯一事实源**：所有安装器（`install.sh`、`install.ps1`、`adapters/codex/`、`adapters/dsh/`、`bin/kpbot`）均只通过 `catalog/*.json` 解析技能源路径与插件依赖闭包（其中 `install.sh`、`adapters/codex/` 与 `bin/kpbot` 复用 `tools/catalog_select.py`，`install.ps1` 与 `adapters/dsh/` 按同一组三条规则各自实现）；`catalog` 缺失或条目失效时直接报错退出，不回退到目录遍历。`catalog_select.py` 以父目录是否含 `DOMAIN.md` 识别分组并补齐包级共享资源。
+- **旧包壳退役**：原 `Plugins/app-tuner/` 与 `Plugins/code-optimizer/` 已整体退役，两者的 `.claude-plugin/plugin.json` 位于 `skills/packages/{app-tuner,code-optimizer}/`，DSH 原生执行协议覆盖层位于 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，包级文档、示例与测试分别位于 `docs/{app-tuner,code-optimizer}/`、`examples/app-tuner/` 与 `tests/`。两个核心包自身的公开技能 description 均已收敛至 4k tokens 预算以内（`code-optimizer` 约 3.7k tokens，`app-tuner` 约 1.2k tokens）。
+
+### 6.1 15 个领域、`workflows`、`tools` 与 `public` 稳态清单
+
+| 位置 | 组织形态 | 整域 / 整套 Bundle | 子领域 / 发布包构成 |
+| --- | --- | --- | --- |
+| `domains/ai-runtime/` | 8 个子领域插件 | `kpbot-ai-runtime` | `kpbot-ai-vllm-serving`、`kpbot-ai-vllm-tpsplit`、`kpbot-ai-ascend-pd`、`kpbot-ai-kv-cache`、`kpbot-ai-ascend-training`、`kpbot-ai-pytorch-ort`、`kpbot-ai-tensorflow`、`kpbot-ai-ray-data`（父技能在外部包的 2 个内部子技能按 §1.2 规则 2 随父包 `app-tuner` / `kpbot-prof-ascend-core` 发布） |
+| `domains/database-storage/` | 11 个子领域插件 | `kpbot-database-storage` | `kpbot-db-mysql`、`kpbot-db-mariadb`、`kpbot-db-oceanbase`、`kpbot-db-postgresql`、`kpbot-db-pggraph`、`kpbot-db-nebula`、`kpbot-db-rocksdb`、`kpbot-db-redis`、`kpbot-storage-ceph`、`kpbot-storage-parallel-fs`、`kpbot-db-olap`（2 个 `kpbot-app-tuner` 内部子技能随 `app-tuner` 发布） |
+| `domains/bigdata-stream/` | 7 个子领域插件 | `kpbot-bigdata-stream` | `kpbot-bigdata-flink-velox-env`、`kpbot-bigdata-flink-velox-install`、`kpbot-bigdata-flink-nexmark`、`kpbot-bigdata-flink-native`、`kpbot-bigdata-columnar-sql`、`kpbot-bigdata-kafka`、`kpbot-bigdata-sra` |
+| `domains/profiling-observability/` | 5 个子领域插件 | `kpbot-profiling-observability` | `kpbot-prof-ascend-core`、`kpbot-prof-ascend-compare`、`kpbot-prof-ascend-free`、`kpbot-prof-ascend-bottleneck`、`kpbot-prof-host-observability`（3 个 `kpbot-app-tuner` 内部子技能随 `app-tuner` 发布） |
+| `domains/vectordb-ann/` | 5 个子领域插件 | `kpbot-vectordb-ann` | `kpbot-vectordb-common`、`kpbot-vectordb-faiss`、`kpbot-vectordb-diskann`、`kpbot-vectordb-milvus`、`kpbot-vectordb-engines` |
+| `domains/microservice/` | 4 个子领域插件 | `kpbot-microservice` | `kpbot-ms-kitex`、`kpbot-ms-nginx`、`kpbot-ms-golang`、`kpbot-ms-dpdk` |
+| `domains/simd-codegen/` | 4 个子领域插件 | `kpbot-simd-codegen` | `kpbot-simd-loop-vec`（作为 `code-optimizer` 默认依赖随装）、`kpbot-simd-gemm-codegen`、`kpbot-simd-data-formats`、`kpbot-simd-media-containers` |
+| `domains/agentic-infra/` | 3 个子领域插件 | `kpbot-agentic-infra` | `kpbot-agentic-agentenv`、`kpbot-agentic-agbench`、`kpbot-agentic-cubesandbox` |
+| `domains/benchmark-methodology/` | 3 个子领域插件 | `kpbot-benchmark-methodology` | `kpbot-bench-replay-harness`、`kpbot-bench-variance-attribution`、`kpbot-bench-kernel-precision` |
+| `domains/agent-memory/` | 2 个子领域插件 | `kpbot-agent-memory` | `kpbot-memory-graph`、`kpbot-memory-mem0` |
+| `domains/compression-codec/` | 2 个子领域插件 | `kpbot-compression-codec` | `kpbot-codec-model-entropy`、`kpbot-codec-general`（内部子技能 `uadk-accelerator-optimization` 随 `app-tuner` 发布） |
+| `domains/concurrency-runtime/` | 2 个子领域插件 | `kpbot-concurrency-runtime` | `kpbot-concurrency-libco`、`kpbot-concurrency-folly` |
+| `domains/os-system-tuning/` | 平铺核心底座域 | — | 全部归属 `app-tuner`（含 `kpbot-app-tuner` 的内部子技能与公开系统调优技能） |
+| `domains/compiler-toolchain/` | 平铺核心底座域 | — | 归属 `code-optimizer` 与 `app-tuner`（编译选项、PGO、覆盖率、Rust 编译器调优） |
+| `domains/knowledge-meta/` | 平铺核心底座域 | — | 领域目录下 5 个通用知识底座归属 `code-optimizer`、`app-tuner`、`common`；独立单技能插件见 `skills/public/` |
+| `tools/` | 平铺 + `tools.yaml` 10 个共享插件 | `kpbot-tools` | `kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-sysperf`、`kpbot-tools-repo-view`、`kpbot-tools-ebpf`、`kpbot-tools-microarch`、`kpbot-tools-opt-patterns`、`kpbot-tools-runtime-profilers`、`kpbot-tools-profiling`、`kpbot-tools-async`（另 10 个编排强耦合或 `common` 技能在 `tools.yaml` `exempt` 中显式登记） |
+| `workflows/` | 平铺工作流入口与阶段 | — | 归属 `code-optimizer`（`kpbot-code-optimizer` 及阶段/流水线技能）与 `app-tuner`（`kpbot-app-tuner`、`other-optimization`、`performance-library-selection`） |
+| `public/*` | 独立单技能插件 | — | `openwiki-sync`、`kunpeng-knowledge`、`memoryhub`、`kpbot-pr-maintainer`、`kpbot-skill-quality-review` |
+
+### 6.2 长期维护硬约束
+
+1. 新增技能一律放入对应 `skills/domains/<领域>/<子领域>/`（未拆分核心底座域放入 `skills/domains/<领域>/`）、`skills/tools/`、`skills/workflows/` 或 `skills/public/`，并完整编写 `skill.yaml`（显式声明 `package`、`platforms`、`domain`、`subdomain`、`requires`/`suggests` 等字段），随后运行 §1.2 生成与 `--strict` 校验命令。
+2. 不再新增整文件覆盖层；平台差异统一写入 `skills/platform/<平台>.yaml` 并在安装/构建期渲染。
+3. 不再新增内部嵌套技能；所有内部子技能均为同级目录，以 `visibility: internal` + `parent` 关联父技能。
+4. 新增或修改技能正文时，引用另一个技能的 `SKILL.md` 一律使用 `skill://<id>`（§2.3，指向另一技能目录内脚本或参考资料的路径保持相对写法）；`tests/test_skill_references.py` 对此进行阻断校验。
+5. 单个非 bundle 发布包的公开技能 description 总量保持在约 4k tokens（6,000 字符）预算以内；若领域或子领域随演进超出预算，应按 §1.2 继续拆分为更细粒度的子领域插件。
 
 ---
 

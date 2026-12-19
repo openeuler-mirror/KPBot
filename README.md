@@ -21,12 +21,12 @@
 |----------|--------------|
 | [Qwen2.5-1.5B 模型 @ 鲲鹏 + 昇腾 vLLM 推理](skills/domains/os-system-tuning/application-config-optimization/references/ascend-vllm-config.md) | **app-tuner**：围绕 vLLM-Ascend 推理吞吐与首 Token 延迟，调整 Host 线程、CPU/NUMA 亲和性、任务队列、内存分配及 KV cache/batch 配置。 |
 | [DeepSeek-V4 debug 模型 @ ARM Host + 昇腾 torchtitan-npu 训练](skills/domains/os-system-tuning/application-config-optimization/references/ascend-torchtitan-training-config.md) | **app-tuner**：面向训练 Host 瓶颈，结合绑核、分配器选型、编译与 wheel 打包，调优 optimizer swap、activation checkpoint 和 FSDP 配置；已有案例为 307M 参数 debug 模型。 |
-| [TensorFlow CPU 推理 / Serving @ 鲲鹏](skills/domains/ai-runtime/tensorflow/tf-inference-optimizer/SKILL.md) | **code-optimizer**：通过图与运行时 profiling 定位瓶颈，进行图重写、算子融合、自定义 fused kernel 和性能库接入，并验证端到端吞吐与延迟。 |
-| [ONNX Runtime Attention / MHA @ 鲲鹏 + KDNN](skills/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/SKILL.md) | **code-optimizer**：识别 Attention/MHA 子图，实施融合内核与 ORT 框架接入，配套模型扫描、正确性验证和 A/B 基准。 |
-| [llama.cpp Embedding 推理 @ 鲲鹏 CPU](skills/domains/ai-runtime/pytorch-ort-cpu/kunpeng-llama-cpp-tuning/SKILL.md) | **code-optimizer**：优化 llama.cpp/ggml 的 CPU 后端路由、权重转换缓存和点积实现，按短、中、长输入验证 Embedding 精度与延迟。 |
+| [TensorFlow CPU 推理 / Serving @ 鲲鹏](skills/domains/ai-runtime/tensorflow/tf-inference-optimizer/SKILL.md) | **kpbot-ai-tensorflow**：通过图与运行时 profiling 定位瓶颈，进行图重写、算子融合、自定义 fused kernel 和性能库接入，并验证端到端吞吐与延迟。 |
+| [ONNX Runtime Attention / MHA @ 鲲鹏 + KDNN](skills/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/SKILL.md) | **kpbot-ai-pytorch-ort**：识别 Attention/MHA 子图，实施融合内核与 ORT 框架接入，配套模型扫描、正确性验证和 A/B 基准。 |
+| [llama.cpp Embedding 推理 @ 鲲鹏 CPU](skills/domains/ai-runtime/pytorch-ort-cpu/kunpeng-llama-cpp-tuning/SKILL.md) | **kpbot-ai-pytorch-ort**：优化 llama.cpp/ggml 的 CPU 后端路由、权重转换缓存和点积实现，按短、中、长输入验证 Embedding 精度与延迟。 |
 | [GEMM / BRGEMM 框架集成 @ 鲲鹏](skills/domains/simd-codegen/gemm-codegen/brgemm-optimization/SKILL.md) | **kpbot-simd-gemm-codegen**：面向 oneDNN adapter、ONNX Runtime EP 与自研 runtime，优化 PackB/PrePack、blocked layout、scratch、parallel-K、分块和 primitive cache。 |
-| [PyTorch Embedding lookup @ ARM CPU](skills/domains/ai-runtime/pytorch-ort-cpu/parallel-unique-pytorch/SKILL.md) | **code-optimizer**：针对 raw_id → unique → hashmap → gather 链路，使用并行排序与 OpenMP 优化 Host 侧去重，并注册兼容 `torch.compile` 的自定义算子。 |
-| [向量数据库与向量检索](skills/domains/vectordb-ann/common/vector-search-optimize/SKILL.md) | **code-optimizer**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
+| [PyTorch Embedding lookup @ ARM CPU](skills/domains/ai-runtime/pytorch-ort-cpu/parallel-unique-pytorch/SKILL.md) | **kpbot-ai-pytorch-ort**：针对 raw_id → unique → hashmap → gather 链路，使用并行排序与 OpenMP 优化 Host 侧去重，并注册兼容 `torch.compile` 的自定义算子。 |
+| [向量数据库与向量检索](skills/domains/vectordb-ann/common/vector-search-optimize/SKILL.md) | **kpbot-vectordb-common**：使用通用 CP0–CP7 执行环境调查、基线、候选优化与复验，并按目标路由到 Faiss 或 DiskANN 专项工作流。 |
 | [Agent 记忆系统 / 图数据库后端 @ 鲲鹏 / x86_64](skills/domains/agent-memory/graph-memory/agent-memory-optimize/SKILL.md) | **kpbot-memory-graph**：以 LLM 缓存回放冻结确定性负载，把 ingest/search 耗时拆成客户端、驱动、服务端三段，再按 top-down 与缓存缺失率建模，分层实施载荷瘦身、解码下沉、读路径多副本扩展与服务端解码快路径；要求缓存 0 未命中 + 图规模校验和 + 结果等价，负结果入台账。 |
 | [哈希表与特征 / KV 查表 @ 鲲鹏](skills/domains/simd-codegen/media-containers/hashmap-optimization/SKILL.md) | **kpbot-simd-media-containers**：从查询链路与负载特征出发，区分计算、带宽和延迟瓶颈，通过数据布局与查询实现等改动优化查表热点。 |
 | [MySQL / InnoDB OLTP @ 鲲鹏](skills/domains/database-storage/mysql/database-workload-analysis/SKILL.md) | **app-tuner**：结合 sysbench 与数据库内部指标，调优 NUMA/IRQ 亲和性、buffer pool、线程与表缓存、OS 参数及 PGO 编译配置。 |
@@ -34,23 +34,50 @@
 | [DPDK 应用 @ 鲲鹏 / ARM](skills/domains/microservice/dpdk/kptools-dpdk-tuning/SKILL.md) | **kpbot-ms-dpdk**（调优层）：DPDK 应用性能调优双模式 — 现象驱动的分层诊断（PPS/时延/丢包/启动内存排查树）与硬件+场景驱动的分层配置建议（BIOS/内核/EAL/mbuf 内存池/PMD 网卡/功耗低时延）；不修改业务源码，改码需求移交同插件 dpdk-optimization。 |
 | [DPDK 数据面转发代码 @ 鲲鹏 / ARM](skills/domains/microservice/dpdk/dpdk-optimization/SKILL.md) | **kpbot-ms-dpdk**（代码层）：DPDK 业务热路径代码五阶段优化 — 线速预算与基线冻结、worker 核 PMU 瓶颈建模（compute/访存延迟/带宽/同步四类）、分层代码杠杆（双循环预取、per-lcore 布局、查表解析、无锁统计、mbuf 复用）与交错 A/B 验证；配置层联动同插件 kptools-dpdk-tuning。 |
 | [通用服务器应用与 Java 服务 @ 鲲鹏](docs/app-tuner/README.md) | **app-tuner**：使用 DevKit、nmon、进程与网络采集定位 CPU、内存、I/O 和网络瓶颈，调优 BIOS、OS、NUMA、网卡队列、编译参数与性能库。 |
-| [分配路径 @ 鲲鹏 / ARM](skills/tools/allocation-path-optimization/SKILL.md) | **code-optimizer**：针对"每操作都在申请/释放"的热点，用每操作申请字节、峰值活字节与分配器对照实验定位成本，把仅元数据对象的分配下限改为精确申请，并识别抖动、成对释放与内核回收（brk/trim/页回收）成本；配分配计数探针做确定性核对。 |
-| [热点路径机制开销 @ 鲲鹏 / ARM](skills/tools/hot-path-overhead-elimination/SKILL.md) | **code-optimizer**：针对"函数算法已足够短、成本来自调用与分派机制"的热点，用实测分布与反汇编证据消除调用边界开销、叶子入口栈帧、通用例程调用与无消费者的记账，并以 guard 完备性对照表约束 fallback。 |
-| [C/C++ 性能库与热点代码 @ 鲲鹏 / ARM](skills/workflows/kpbot-code-optimizer/SKILL.md) | **code-optimizer**：覆盖 NEON/SVE/SME 向量化、循环展开、分支消除、操作融合、预取、访存布局、精度变换与汇编优化；部分知识型 SKILL 已扩展 Rust 支持。 |
+| [分配路径 @ 鲲鹏 / ARM](skills/tools/allocation-path-optimization/SKILL.md) | **kpbot-tools-opt-patterns**：针对"每操作都在申请/释放"的热点，用每操作申请字节、峰值活字节与分配器对照实验定位成本，把仅元数据对象的分配下限改为精确申请，并识别抖动、成对释放与内核回收（brk/trim/页回收）成本；配分配计数探针做确定性核对。 |
+| [热点路径机制开销 @ 鲲鹏 / ARM](skills/tools/hot-path-overhead-elimination/SKILL.md) | **kpbot-tools-opt-patterns**：针对"函数算法已足够短、成本来自调用与分派机制"的热点，用实测分布与反汇编证据消除调用边界开销、叶子入口栈帧、通用例程调用与无消费者的记账，并以 guard 完备性对照表约束 fallback。 |
+| [C/C++ 性能库与热点代码 @ 鲲鹏 / ARM](skills/workflows/kpbot-code-optimizer/SKILL.md) | **code-optimizer**（默认携带 `kpbot-simd-loop-vec`）：覆盖 NEON/SVE/SME 向量化、循环展开、分支消除、操作融合、预取、访存布局、精度变换与汇编优化；部分知识型 SKILL 已扩展 Rust 支持。 |
 
 > 已按领域归并的 skill 不再在本表逐条列出，其成员、收益与域内路由见对应域目录的 `DOMAIN.md`：
-> [sra](skills/domains/bigdata-stream/DOMAIN.md) · [vectordb](skills/domains/vectordb-ann/DOMAIN.md) · [libco](skills/domains/concurrency-runtime/DOMAIN.md) ·
-> [agent-memory](skills/domains/agent-memory/DOMAIN.md) · [agentic-infra](skills/domains/agentic-infra/DOMAIN.md) · [microservice](skills/domains/microservice/DOMAIN.md) ·
-> [database-storage](skills/domains/database-storage/DOMAIN.md) · [compression-codec](skills/domains/compression-codec/DOMAIN.md) · [simd-codegen](skills/domains/simd-codegen/DOMAIN.md) · [benchmark-methodology](skills/domains/benchmark-methodology/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
+> [ai-runtime](skills/domains/ai-runtime/DOMAIN.md) · [database-storage](skills/domains/database-storage/DOMAIN.md) · [bigdata-stream](skills/domains/bigdata-stream/DOMAIN.md) ·
+> [profiling-observability](skills/domains/profiling-observability/DOMAIN.md) · [vectordb-ann](skills/domains/vectordb-ann/DOMAIN.md) · [microservice](skills/domains/microservice/DOMAIN.md) ·
+> [simd-codegen](skills/domains/simd-codegen/DOMAIN.md) · [agentic-infra](skills/domains/agentic-infra/DOMAIN.md) · [benchmark-methodology](skills/domains/benchmark-methodology/DOMAIN.md) ·
+> [agent-memory](skills/domains/agent-memory/DOMAIN.md) · [compression-codec](skills/domains/compression-codec/DOMAIN.md) · [concurrency-runtime](skills/domains/concurrency-runtime/DOMAIN.md)。本表因此只在**场景层**变更时才需要改动，避免每个新 skill 都来抢同一张表。
 
 ## 🧩 插件列表
 
+KPBot 在 `catalog/packages.json` 中共登记 **87 个可安装插件包**（**74 个轻量功能插件** + **13 个整域 / 整套聚合 bundle**；其中 `.claude-plugin/marketplace.json` 按 `claude` 平台过滤收录 **85 个**，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）：不带 `--plugins` 时默认安装目标平台全部适用技能；使用 `--plugins <name>` 或 Claude Code Marketplace 时可按需只装目标子领域插件及其依赖闭包，除在 `domain.yaml` 显式登记 `size_exception` 的 `kpbot-agentic-cubesandbox`（约 4.9k tokens）外，单插件描述均控制在 **< 4k tokens** 以内。
+
+### 核心工作流与独立插件
+
 | 插件 | 类别 | 描述 |
 |------|------|------|
-| **[code-optimizer](docs/code-optimizer/README.md)** | performance | 鲲鹏/ARM 代码优化 — 自动化 C/C++ 性能分析与优化 Pipeline，含 TF 与 ORT/KDNN 推理优化、向量检索优化等（完整技能清单见 [`catalog/skills.json`](catalog/skills.json)） |
-| **[app-tuner](docs/app-tuner/README.md)** | performance | 应用级调优 — 针对具体应用场景的深度性能调优 |
+| **[code-optimizer](docs/code-optimizer/README.md)** | performance | 鲲鹏/ARM 代码优化核心流水线（自身约 3.7k tokens，默认随装 `kpbot-simd-loop-vec`、`kpbot-tools-profiling`、`kpbot-tools-microarch`、`kpbot-tools-async`），并按需路由至各子领域专项插件 |
+| **[app-tuner](docs/app-tuner/README.md)** | performance | 应用级调优核心流水线（自身约 1.2k tokens，默认随装 `kpbot-tools-profiling`），覆盖 BIOS/OS/网络/亲和性/编译与性能库选型并按需路由至各领域插件 |
+| **[common](skills/packages/common/.claude-plugin/plugin.json)** | — | Codex 专属共享基础技能包（版本跟踪、工作流日志与报告查询等通用基础技能；不入 Claude Code Marketplace，无 Marketplace 类别） |
 | **[openwiki-sync](skills/public/openwiki-sync/)** | documentation | OpenWiki 代码仓文档生成与同步 — 独立 wiki 仓托管 + commit 级联动更新 + 关联恢复，支持 GitCode/Gitee/GitHub |
-| **[kunpeng-knowledge](skills/public/kunpeng-knowledge/skills/kunpeng-knowledge/SKILL.md)** | documentation | 鲲鹏知识库只读查询 — 搜索 Wiki、读取页面并返回来源；在 OpenCode 中通过 WeKnora 账号授权 |
+| **[kunpeng-knowledge](skills/public/kunpeng-knowledge/skills/kunpeng-knowledge/SKILL.md)** | — | 鲲鹏知识库只读查询 — 搜索 Wiki、读取页面并返回来源；OpenCode 专属（通过 WeKnora 账号授权；不入 Claude Code Marketplace，无 Marketplace 类别） |
+| **[memoryhub](skills/public/memoryhub/skills/memoryhub/SKILL.md)** | memory | MemoryHub 经验记忆检索与沉淀插件 |
+| **[kpbot-pr-maintainer](skills/public/kpbot-pr-maintainer/skills/kpbot-pr-maintainer/SKILL.md)** | development | KPBot PR 维护与治理辅助插件 |
+| **[kpbot-skill-quality-review](skills/public/kpbot-skill-quality-review/skills/kpbot-skill-quality-review/SKILL.md)** | development | KPBot 技能静态质量评审插件 |
+
+### 12 个子领域插件族与跨领域共享工具插件
+
+| 领域 / 工具集 | 整域 / 整套 Bundle | 子插件数 | 代表子插件与涵盖范围 |
+|---|---|---:|---|
+| [database-storage](skills/domains/database-storage/DOMAIN.md) | `kpbot-database-storage` | 11 | `kpbot-db-mysql`、`kpbot-db-postgresql`、`kpbot-db-rocksdb`、`kpbot-db-redis`、`kpbot-storage-ceph`、`kpbot-storage-parallel-fs`、`kpbot-db-olap` 等数据库与分布式存储 |
+| [ai-runtime](skills/domains/ai-runtime/DOMAIN.md) | `kpbot-ai-runtime` | 8 | `kpbot-ai-vllm-serving`、`kpbot-ai-vllm-tpsplit`、`kpbot-ai-ascend-pd`、`kpbot-ai-kv-cache`、`kpbot-ai-ascend-training`、`kpbot-ai-pytorch-ort`、`kpbot-ai-tensorflow`、`kpbot-ai-ray-data` |
+| [bigdata-stream](skills/domains/bigdata-stream/DOMAIN.md) | `kpbot-bigdata-stream` | 7 | `kpbot-bigdata-flink-velox-env`、`kpbot-bigdata-flink-velox-install`、`kpbot-bigdata-flink-nexmark`、`kpbot-bigdata-flink-native`、`kpbot-bigdata-columnar-sql`、`kpbot-bigdata-kafka`、`kpbot-bigdata-sra` |
+| [profiling-observability](skills/domains/profiling-observability/DOMAIN.md) | `kpbot-profiling-observability` | 5 | `kpbot-prof-ascend-core`、`kpbot-prof-ascend-compare`、`kpbot-prof-ascend-free`、`kpbot-prof-ascend-bottleneck`、`kpbot-prof-host-observability` |
+| [vectordb-ann](skills/domains/vectordb-ann/DOMAIN.md) | `kpbot-vectordb-ann` | 5 | `kpbot-vectordb-common`、`kpbot-vectordb-faiss`、`kpbot-vectordb-diskann`、`kpbot-vectordb-milvus`、`kpbot-vectordb-engines` |
+| [microservice](skills/domains/microservice/DOMAIN.md) | `kpbot-microservice` | 4 | `kpbot-ms-kitex`、`kpbot-ms-nginx`、`kpbot-ms-golang`、`kpbot-ms-dpdk` |
+| [simd-codegen](skills/domains/simd-codegen/DOMAIN.md) | `kpbot-simd-codegen` | 4 | `kpbot-simd-loop-vec`、`kpbot-simd-gemm-codegen`、`kpbot-simd-data-formats`、`kpbot-simd-media-containers` |
+| [agentic-infra](skills/domains/agentic-infra/DOMAIN.md) | `kpbot-agentic-infra` | 3 | `kpbot-agentic-agentenv`、`kpbot-agentic-agbench`、`kpbot-agentic-cubesandbox` |
+| [benchmark-methodology](skills/domains/benchmark-methodology/DOMAIN.md) | `kpbot-benchmark-methodology` | 3 | `kpbot-bench-replay-harness`、`kpbot-bench-variance-attribution`、`kpbot-bench-kernel-precision` |
+| [agent-memory](skills/domains/agent-memory/DOMAIN.md) | `kpbot-agent-memory` | 2 | `kpbot-memory-graph`、`kpbot-memory-mem0` |
+| [compression-codec](skills/domains/compression-codec/DOMAIN.md) | `kpbot-compression-codec` | 2 | `kpbot-codec-model-entropy`、`kpbot-codec-general` |
+| [concurrency-runtime](skills/domains/concurrency-runtime/DOMAIN.md) | `kpbot-concurrency-runtime` | 2 | `kpbot-concurrency-libco`、`kpbot-concurrency-folly` |
+| [skills/tools/](skills/tools/README.md) | `kpbot-tools` | 10 | `kpbot-tools-profiling`、`kpbot-tools-ebpf`、`kpbot-tools-sysperf`、`kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-microarch`、`kpbot-tools-repo-view`、`kpbot-tools-opt-patterns`、`kpbot-tools-runtime-profilers`、`kpbot-tools-async` |
 
 ### 即将推出
 
@@ -273,11 +300,10 @@ powershell.exe -NoProfile -NonInteractive -File .\tests\test_install_platform.ps
 
 ### 可用技能列表
 
-code-optimizer 在 Claude Code 中安装其全部 skill，在 OpenCode 中跳过 3 个 claude-only skill；
-实际数量以安装后生成的 `kpbot-manifest.json` 为准（避免随仓库新增 skill 漂移）。
+`--plugins code-optimizer` 按需安装时包含其核心流水线技能与默认随装伴生插件（`kpbot-simd-loop-vec`、`kpbot-tools-profiling`、`kpbot-tools-microarch`、`kpbot-tools-async`）；在 OpenCode 中跳过 claude-only 技能，实际数量以安装后生成的 `kpbot-manifest.json` 为准（各专项领域技能见上方 12 个子领域插件族）。
 
 <details>
-<summary>点击展开完整列表</summary>
+<summary>点击展开 code-optimizer 默认随装核心技能列表</summary>
 
 **分析类**
 - `analyze-hotspot` — 热点函数动态+静态分析
@@ -303,9 +329,6 @@ code-optimizer 在 Claude Code 中安装其全部 skill，在 OpenCode 中跳过
 - `precision-transform` — 精度变换
 - `special-case-optimization` — 特例快路径
 - `compiler-flag-tuning` — 编译选项调优
-- `agent-memory-optimize` — Agent 记忆系统/图数据库后端优化技能族入口（20 个可独立使用的 skill：负载冻结、三段归因、瓶颈建模、7 个分层杠杆、矩阵复测、负结果）
-- `allocation-path-optimization` — 分配路径优化（分配下限/尺寸类审计、精确申请、抖动合并、分配器与内核成本归因）
-- `hot-path-overhead-elimination` — 热点路径机制开销消除（主导结果内联、叶子入口、值频率分派、无消费者记账跳过）
 - `parallel-accumulator` — 串行累加器并行化（多累加器展开、NEON 向量累加器，重叠依赖链隐藏浮点延迟）
 
 **Pipeline/编排类**
@@ -378,14 +401,21 @@ KPBot 采用插件化架构，每个插件独立封装，通过 marketplace 统�
 ### 架构概览
 
 ```
-marketplace.json          ← 顶层 marketplace 索引（Claude Code）
-  ├── code-optimizer      ← 插件（plugin.json + skills/）
-  └── app-tuner           ← 插件（plugin.json + skills/）
+KPBot/
+├── catalog/                            ← 唯一事实源（skills.json + packages.json）
+├── .claude-plugin/
+│   └── marketplace.json                ← Claude Code 顶层 Marketplace 索引（由 catalog 生成，收录 85 个 claude 可用包）
+└── skills/
+    ├── domains/<domain>[/<subdomain>]/ ← 12 个已拆分领域的 56 个子领域插件 + 3 个平铺核心底座域
+    ├── tools/                          ← 跨领域通用工具源目录（tools.yaml 划分为 10 个共享工具插件）
+    ├── packages/                       ← app-tuner / code-optimizer / common 与 10 个 kpbot-tools-* 插件清单
+    ├── workflows/                      ← 优化流水线入口与阶段技能
+    └── public/                         ← 5 个独立单技能发布插件
 ```
 
-- **Marketplace**（`.claude-plugin/marketplace.json`）：顶层插件索引，声明所有可用插件及其元信息
-- **Plugin**（`skills/<name>/.claude-plugin/plugin.json`）：单个插件的清单文件，定义名称、版本、描述、关键词等
-- **Skills**（`skills/<name>/skills/`）：插件的技能目录，每个技能包含一个 `SKILL.md`
+- **Catalog**（[`catalog/skills.json`](catalog/skills.json)、[`catalog/packages.json`](catalog/packages.json)）：全仓 602 个技能与 87 个插件包（含 13 个聚合 bundle）的唯一事实源，跨包 `requires` 自动汇总为插件级 `dependencies`
+- **Marketplace**（[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)）：由 `tools/build_claude_plugins.py` 从 catalog 自动生成的 Claude Code 插件索引
+- **Plugin 清单**（`.claude-plugin/plugin.json`）：位于子领域目录 `skills/domains/<domain>/<subdomain>/`、`skills/packages/<plugin>/` 或 `skills/public/<plugin>/`
 
 ### Claude Code Marketplace
 
@@ -394,10 +424,10 @@ marketplace.json          ← 顶层 marketplace 索引（Claude Code）
 claude plugins marketplace add https://atomgit.com/openEuler/KPBot.git
 
 # 安装单个插件
-claude plugins install code-optimizer --marketplace kpbot-marketplace
+claude plugins install code-optimizer@kpbot-marketplace
 
 # 安装单个子领域插件（marketplace 中声明的 dependencies 会自动安装）
-claude plugins install kpbot-db-mysql --marketplace kpbot-marketplace
+claude plugins install kpbot-db-mysql@kpbot-marketplace
 ```
 
 ---
@@ -466,29 +496,38 @@ cd /path/to/KPBot && git pull
 ```
 KPBot/
 ├── .claude-plugin/
-│   └── marketplace.json           # Claude Code Marketplace 索引
+│   └── marketplace.json           # Claude Code Marketplace 索引（由 catalog 生成）
+├── catalog/
+│   ├── skills.json                # 全部技能注册表（唯一事实源）
+│   └── packages.json              # 发布包、平台过滤与插件依赖图
 ├── skills/
-│   ├── code-optimizer/            # 代码优化插件 (104 skills)
-│   │   ├── .claude-plugin/
-│   │   │   └── plugin.json        #   插件清单
-│   │   └── skills/                #   技能源目录（平台中立，单一源；平台差异由 skills/platform/*.yaml 声明、安装期渲染）
-│   └── app-tuner/                 # 应用级调优插件
-│       ├── .claude-plugin/
-│       │   └── plugin.json
-│       └── skills/                #   技能源目录
-├── install.sh                     # Bash 安装脚本
+│   ├── workflows/                 # 优化工作流入口与阶段技能（kpbot-app-tuner、kpbot-code-optimizer 等）
+│   ├── domains/                   # 15 个领域目录（12 个拆为子领域插件，每域/子域含 DOMAIN.md）
+│   ├── tools/                     # 跨领域通用工具（平铺 + tools.yaml 划分为 10 个共享插件）
+│   ├── packages/                  # 核心包与共享工具插件元数据（app-tuner、code-optimizer、common、kpbot-tools-*）
+│   ├── public/                    # 独立单技能插件（openwiki-sync、kunpeng-knowledge 等）
+│   ├── shared/                    # 跨领域公共脚本资源
+│   └── platform/                  # 6 平台适配声明（claude / opencode / codex / dsh / trae / workbuddy）
+├── adapters/                      # Codex / DSH / Windows 平台安装适配器
+├── tools/                         # catalog 构建、校验、平台渲染与插件治理脚本
+├── docs/                          # 仓库结构、清单 schema、平台适配与开发规范
+├── install.sh                     # Linux / macOS 安装脚本
 ├── install.ps1                    # Windows PowerShell 安装脚本
 ├── README.md
 └── LICENSE
 ```
 
-## 🛠️ 添加新插件
+## 🛠️ 新增技能或子领域插件
 
-1. 在 `skills/` 下创建新目录
-2. 添加 `.claude-plugin/plugin.json`（插件清单，含 name、version、description、author 等）
-3. 在 `skills/` 下创建技能目录（每个技能一个 `SKILL.md`）
-4. 在 `.claude-plugin/marketplace.json` 的 `plugins` 数组中添加条目
-5. 提交 PR
+1. 按 [仓库结构与技能规范](docs/repo-structure.md) 将新技能放入对应 `skills/domains/<domain>/<subdomain>/<skill-id>/`（或 `skills/tools/`），编写平台中立的 `SKILL.md` 与完整的 `skill.yaml`（参见 [技能清单 schema](docs/skill-manifest-schema.md)）
+2. 如需新增子领域插件，在所属域的 `domain.yaml` 登记子领域与插件名，并在子领域目录下创建 `DOMAIN.md` 与 `.claude-plugin/plugin.json`
+3. 依次运行生成器与严格校验（切勿手改 `catalog/*.json` 或 `.claude-plugin/marketplace.json`）：
+   ```bash
+   python3 tools/build_catalog.py && python3 tools/build_domain_docs.py && python3 tools/build_claude_plugins.py
+   python3 tools/validate_catalog.py --strict
+   python3 tools/plugin_governance.py --budget --strict-budget
+   ```
+4. 提交 PR
 
 ## 📄 License
 
