@@ -2,21 +2,18 @@
 
 鲲鹏/ARM 代码优化插件 — 自动化 C/C++ 性能分析与优化 Pipeline。
 
-同时支持 **Claude Code** 和 **OpenCode** 两种 AI 编码工具。
+同时支持 **Claude Code**、**OpenCode**、**Codex**、**DSH** 等 AI 编码工具，并支持通过 `--plugins` 按需只装核心流水线与目标子领域插件。
 
 ## 概述
 
-code-optimizer 提供覆盖从热点分析到代码优化完整 Pipeline 的专业技能（完整清单见 [`catalog/skills.json`](../../catalog/skills.json)）：
+`code-optimizer` 核心包（自身公开描述约 3.7k tokens，默认随装 `kpbot-simd-loop-vec`、`kpbot-tools-profiling`、`kpbot-tools-microarch`、`kpbot-tools-async`）提供覆盖从热点分析到代码优化完整 Pipeline 的核心能力，并可按需组合各专项子领域插件（完整清单见 [`catalog/skills.json`](../../catalog/skills.json) 与 [`domain-plugins.md`](../../skills/workflows/kpbot-code-optimizer/references/domain-plugins.md)）：
 
-- **性能分析**: 热点分析、火焰图解析、Top-down 分析、SPE 分析、调用上下文分析
+- **性能分析**: 热点分析、火焰图解析、Top-down 分析、SPE 分析、寄存器压力与调用上下文分析
 - **优化决策**: 意图解析、任务分解、优化策略决策、架构分析
-- **代码优化**: 向量化、汇编优化、循环展开、分支消除、操作融合、预取优化、访存优化
-- **平台支持**: Kunpeng-0xd01/0xd03/0xd06 微架构深度优化
-- **ARM 指令**: 完整的 ARM 指令集查询（Base/SVE/NEON/SME，共 1527+ 条指令）
-- **质量保障**: 对抗性审查、优化验证、修复代码
-- **向量数据库与向量检索**：通用 CP0–CP7 优化工作流，按实际目标接入 Faiss、DiskANN 专项流程
-- **TF 推理优化**: TensorFlow 纯 CPU 推理优化（图优化 + 自定义 fused kernel + 多维 profiling）
-- **CubeSandbox Guest 连接优化**: 快照恢复期间有界预连接、monitor 连接复用和 restore runtime 复用，附原理、独立操作手册、历史补丁与创建总时间配对复现工具
+- **通用循环与代码优化**（随装 `kpbot-simd-loop-vec`）: NEON/SVE/SME 向量化、汇编优化、循环展开、分支消除、操作融合、预取优化、访存优化、精度变换与特例快路径
+- **平台支持与 ARM 指令**: Kunpeng-0xd01/0xd03/0xd06 微架构知识库、型号级 PMU 事件修正映射与 ARM 指令集查询（Base/SVE/NEON/SME，1527+ 条指令）
+- **质量保障**: 对抗性审查、优化验证、修复代码、技能演化
+- **按需组合的子领域专项插件**: 向量检索（`kpbot-vectordb-*`）、TF / PyTorch / ORT 推理优化（`kpbot-ai-tensorflow` / `kpbot-ai-pytorch-ort`）、CubeSandbox 创建路径（`kpbot-agentic-cubesandbox`）、Agent 记忆图后端（`kpbot-memory-graph`）、GEMM/代码生成与序列化格式（`kpbot-simd-gemm-codegen` / `kpbot-simd-data-formats` / `kpbot-simd-media-containers`）等
 
 ## 诊断反馈流程
 
@@ -55,9 +52,12 @@ Agent 在目标环境执行实验并保存原始证据；局部性能结果与�
 # 克隆 KPBot 仓库
 git clone https://gitcode.com/openeuler/KPBot.git
 
-# 安装到你的项目
+# 安装到你的项目（全量，或通过 --plugins 只装 code-optimizer 核心闭包与目标专项插件）
 cd /path/to/your-c-project
 /path/to/KPBot/install.sh project opencode
+# 按需安装示例：只装 code-optimizer 核心流水线（自动随装 kpbot-simd-loop-vec 等依赖）
+/path/to/KPBot/install.sh project opencode --plugins code-optimizer
+/path/to/KPBot/install.sh project opencode --list-plugins
 
 # 启动
 opencode
@@ -93,18 +93,22 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 
 `code-optimizer` 的主源技能已按 [仓库结构与技能规范](../repo-structure.md) 归入 `skills/domains/<domain>/`、`skills/workflows/` 与 `skills/tools/`，每个领域目录带 `DOMAIN.md`（范围、成员登记、域内路由、reviewer）。安装器依据 `catalog/skills.json` 一律展开为 `<tool>/skills/<skill>/`，Claude Code 与 OpenCode 侧的可见性保持一致。
 
-| 领域 | 目录 | 范围 | 当前成员 |
+| 领域 / 工具集 | 目录 | 范围 | 当前成员与插件形态 |
 |---|---|---|---|
-| 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../../skills/domains/bigdata-stream/DOMAIN.md) | Spark / Flink、SQL 执行算子、搜推 DAG | 46 个技能（拆为 7 个子领域插件），成员表见该领域文档 |
-| 向量数据库 / 检索 | [`domains/vectordb-ann/`](../../skills/domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking） | 37 个技能（拆为 5 个子领域插件），成员表见该领域文档 |
-| Agent 记忆系统 | [`domains/agent-memory/`](../../skills/domains/agent-memory/DOMAIN.md) | Agent 记忆系统、图数据库读路径、mem0、LOCOMO 基准 | 21 个技能（拆为 2 个子领域插件），成员表见该领域文档 |
-| Agentic Infra | [`domains/agentic-infra/`](../../skills/domains/agentic-infra/DOMAIN.md) | microVM 沙箱与 AgentENV 的创建路径与压测 | 63 个技能（拆为 3 个子领域插件），成员表见该领域文档 |
-| 微服务与数据面 | [`domains/microservice/`](../../skills/domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程与数据面性能 | 23 个技能（拆为 4 个子领域插件），成员表见该领域文档 |
-| 存储与数据库 | [`domains/database-storage/`](../../skills/domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase 等 | 72 个技能（拆为 11 个子领域插件），成员表见该领域文档 |
-| 压缩与编解码 | [`domains/compression-codec/`](../../skills/domains/compression-codec/DOMAIN.md) | OpenZL / ZipNN / FP8 模型与熵编码压缩、ISA-L CRC32/igzip 与 LZ4 通用编解码（另含 1 个 `app-tuner` 内部 UADK 卸载评估子技能） | 9 个技能（8 个公开技能拆为 2 个子领域插件，另 1 个随 `app-tuner` 发布），成员表见该领域文档 |
-| 并发与异步运行时 | [`domains/concurrency-runtime/`](../../skills/domains/concurrency-runtime/DOMAIN.md) | libco AArch64 协程上下文切换与共享栈拷贝优化、Meta Folly Future/Promise 异步链路性能优化 | 10 个技能（4 个公开技能与 6 个内部子技能拆为 2 个子领域插件），成员表见该领域文档 |
-| 向量化与代码生成 | [`domains/simd-codegen/`](../../skills/domains/simd-codegen/DOMAIN.md) | 通用循环与 NEON/SVE/SME 向量化、GEMM/SME 微内核与算子代码生成、列存/序列化与字符串 SIMD 加速、媒体算子与哈希表/定时器热路径优化 | 25 个技能（拆为 4 个子领域插件，其中 kpbot-simd-loop-vec 作为 code-optimizer 默认依赖随装），成员表见该领域文档 |
-| 基准方法论与精度 | [`domains/benchmark-methodology/`](../../skills/domains/benchmark-methodology/DOMAIN.md) | 重放压测与相位隔离基建、Benchmark 多轮波动归因、算子业务收益验证与跨架构精度一致性 | 14 个技能（拆为 3 个子领域插件），成员表见该领域文档 |
+| AI 推理与训练运行时 | [`domains/ai-runtime/`](../../skills/domains/ai-runtime/DOMAIN.md) | vLLM、昇腾 PD/训练、KV cache、PyTorch/ORT、TensorFlow、Ray Data | 102 个技能（拆为 8 个子领域插件，整域 `kpbot-ai-runtime`），成员表见该领域文档 |
+| 存储与数据库 | [`domains/database-storage/`](../../skills/domains/database-storage/DOMAIN.md) | 块层 / 文件系统 / NVMe / 分布式存储与 MySQL / PostgreSQL / Nebula / OceanBase / RocksDB / Redis 等 | 72 个技能（拆为 11 个子领域插件，整域 `kpbot-database-storage`），成员表见该领域文档 |
+| Agentic Infra | [`domains/agentic-infra/`](../../skills/domains/agentic-infra/DOMAIN.md) | microVM 沙箱（CubeSandbox）与 AgentENV 的创建路径与压测 | 63 个技能（拆为 3 个子领域插件，整域 `kpbot-agentic-infra`），成员表见该领域文档 |
+| 大数据与流处理（含 SRA） | [`domains/bigdata-stream/`](../../skills/domains/bigdata-stream/DOMAIN.md) | Spark / Flink + Velox、列存 SQL 执行算子、Kafka、搜推 DAG | 46 个技能（拆为 7 个子领域插件，整域 `kpbot-bigdata-stream`），成员表见该领域文档 |
+| 性能剖析与可观测性 | [`domains/profiling-observability/`](../../skills/domains/profiling-observability/DOMAIN.md) | 昇腾 Profiling 采集/对比/空闲窗口/瓶颈定位与宿主机热点可观测性 | 41 个技能（拆为 5 个子领域插件，整域 `kpbot-profiling-observability`），成员表见该领域文档 |
+| 向量数据库 / 检索 | [`domains/vectordb-ann/`](../../skills/domains/vectordb-ann/DOMAIN.md) | 向量数据库与向量检索（Faiss、DiskANN、Milvus、VSAG、pgvector、OpenViking） | 37 个技能（拆为 5 个子领域插件，整域 `kpbot-vectordb-ann`），成员表见该领域文档 |
+| 向量化与代码生成 | [`domains/simd-codegen/`](../../skills/domains/simd-codegen/DOMAIN.md) | 通用循环与 NEON/SVE/SME 向量化、GEMM/SME 微内核与算子代码生成、列存/序列化与字符串 SIMD 加速、媒体算子与哈希表/定时器热路径优化 | 25 个技能（拆为 4 个子领域插件，整域 `kpbot-simd-codegen`，其中 `kpbot-simd-loop-vec` 作为 `code-optimizer` 默认依赖随装），成员表见该领域文档 |
+| 微服务与数据面 | [`domains/microservice/`](../../skills/domains/microservice/DOMAIN.md) | Kitex、Nginx、Go / Sonic、DPDK 等服务进程与数据面性能 | 23 个技能（拆为 4 个子领域插件，整域 `kpbot-microservice`），成员表见该领域文档 |
+| Agent 记忆系统 | [`domains/agent-memory/`](../../skills/domains/agent-memory/DOMAIN.md) | Agent 记忆系统、图数据库读路径、mem0、LOCOMO 基准 | 21 个技能（拆为 2 个子领域插件，整域 `kpbot-agent-memory`），成员表见该领域文档 |
+| 基准方法论与精度 | [`domains/benchmark-methodology/`](../../skills/domains/benchmark-methodology/DOMAIN.md) | 重放压测与相位隔离基建、Benchmark 多轮波动归因、算子业务收益验证与跨架构精度一致性 | 14 个技能（拆为 3 个子领域插件，整域 `kpbot-benchmark-methodology`），成员表见该领域文档 |
+| 并发与异步运行时 | [`domains/concurrency-runtime/`](../../skills/domains/concurrency-runtime/DOMAIN.md) | libco AArch64 协程上下文切换与共享栈拷贝优化、Meta Folly Future/Promise 异步链路性能优化 | 10 个技能（4 个公开技能与 6 个内部子技能拆为 2 个子领域插件，整域 `kpbot-concurrency-runtime`），成员表见该领域文档 |
+| 压缩与编解码 | [`domains/compression-codec/`](../../skills/domains/compression-codec/DOMAIN.md) | OpenZL / ZipNN / FP8 模型与熵编码压缩、ISA-L CRC32/igzip 与 LZ4 通用编解码（另含 1 个 `app-tuner` 内部 UADK 卸载评估子技能） | 9 个技能（8 个公开技能拆为 2 个子领域插件，整域 `kpbot-compression-codec`，另 1 个随 `app-tuner` 发布），成员表见该领域文档 |
+| 核心底座域（3 个） | [`compiler-toolchain/`](../../skills/domains/compiler-toolchain/DOMAIN.md) · [`knowledge-meta/`](../../skills/domains/knowledge-meta/DOMAIN.md) · [`os-system-tuning/`](../../skills/domains/os-system-tuning/DOMAIN.md) | 编译选项/PGO/覆盖率/Rust、ARM 指令与鲲鹏微架构知识库、系统调优底座 | 共 19 个领域目录技能，平铺保留在 `code-optimizer` / `app-tuner` / `common` 核心包中 |
+| 跨领域共享工具 | [`skills/tools/`](../../skills/tools/README.md) | 采样剖析、eBPF、Top-down、交错 A/B、实验纪律、微架构、仓库视图与通用优化模式 | 94 个技能（84 个拆为 10 个 `kpbot-tools-*` 共享插件，整套 `kpbot-tools`；10 个豁免随核心包/`common` 发布） |
 
 新增 skill 请登记在所属域的 `DOMAIN.md`，不要改本文件的技能总表，也不要改 `skills/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表——共享行会让并行 PR 必然冲突。
 
@@ -325,4 +329,4 @@ pgvector 专项由 [`pgvector-optimize`](../../skills/domains/vectordb-ann/engin
 
 ## License
 
-[Apache-2.0](../../LICENSE)
+[Mulan PSL v2](../../LICENSE)

@@ -2,16 +2,16 @@
 
 应用级调优插件 — 服务器应用性能优化的端到端 Agent 工作流。
 
-同时支持 **Claude Code** 和 **OpenCode** 两种 AI 编码工具。
+同时支持 **Claude Code**、**OpenCode**、**Codex**、**DSH**（分域子插件）等 AI 编码工具，并支持通过 `--plugins` 按需只装核心编排包或目标子领域插件。
 
 ## 概述
 
-app-tuner 围绕 1 个主编排 skill（`kpbot-app-tuner`）组织，外加分域独立 skill 和工具辅助 skill，形成完整的应用性能调优体系：
+`app-tuner` 核心包（自身公开描述约 1.2k tokens，默认随装 `kpbot-tools-profiling`）围绕 1 个主编排 skill（`kpbot-app-tuner`）与系统层内部子技能组织，并按目标负载对接各子领域独立插件与共享工具插件：
 
-- **主编排**: `skills/workflows/kpbot-app-tuner/` — 环境采集 → 瓶颈识别 → 动态路由 → 迭代验证 → 报告输出
-- **分析型子 skill**（subskills）: BIOS/OS/网络/CPU 亲和性/编译/性能库/应用配置/加速卡/硬件升级/瓶颈预筛/数据库专项等，路由表见主 skill 的 `SKILL.md`
-- **AgentENV 专项技能包**: `skills/domains/agentic-infra/agentenv/kptools-agentenv-tuning/` — 独立入口及按需安装的专项 skill
-- **验证类 skill**: `skills/domains/ai-runtime/ascend-training/model-precision-analysis/` — 模型优化后的精度回归验证
+- **主编排**: `skills/workflows/kpbot-app-tuner/` — 环境采集 → 瓶颈识别 → 动态路由 → 迭代验证 → 报告输出（完整插件索引见 [`references/domain-plugins.md`](../../skills/workflows/kpbot-app-tuner/references/domain-plugins.md)）
+- **分析型内部子 skill**: BIOS/OS/网络/CPU 亲和性/编译/性能库/应用配置/加速卡/UADK 卸载/硬件升级/数据库与 Ceph 负载预筛等，随 `app-tuner` 一并发布，路由表见主 skill 的 `SKILL.md`
+- **AgentENV 专项插件**（`kpbot-agentic-agentenv`）: `skills/domains/agentic-infra/agentenv/kptools-agentenv-tuning/` — 独立入口及按需安装的专项 skill
+- **验证与专项领域插件**: 如模型精度回归验证 `skills/domains/ai-runtime/ascend-training/model-precision-analysis/`（`kpbot-ai-ascend-training`）、数据库/存储（`kpbot-db-*` / `kpbot-storage-*`）、vLLM 与昇腾剖析（`kpbot-ai-*` / `kpbot-prof-*`）等，按需安装对应插件即可使用
 
 ## 安装
 
@@ -21,9 +21,12 @@ app-tuner 围绕 1 个主编排 skill（`kpbot-app-tuner`）组织，外加分�
 # 克隆 KPBot 仓库
 git clone https://atomgit.com/openeuler/KPBot.git
 
-# 安装到你的项目
+# 安装到你的项目（全量，或通过 --plugins 只装 app-tuner 与目标领域插件）
 cd /path/to/your-app-project
 /path/to/KPBot/install.sh project opencode
+# 按需安装示例：只装 app-tuner 核心与 MySQL / vLLM 推理调优插件
+/path/to/KPBot/install.sh project opencode --plugins app-tuner,kpbot-db-mysql
+/path/to/KPBot/install.sh project opencode --list-plugins
 
 # 启动
 opencode
@@ -57,9 +60,9 @@ claude --plugin-dir /path/to/KPBot/dist/claude/app-tuner
 
 | 类别 | 查阅位置 | 说明 |
 |------|----------|------|
-| 主编排与子技能路由 | [`skills/workflows/kpbot-app-tuner/SKILL.md`](../../skills/workflows/kpbot-app-tuner/SKILL.md) 路由表 | 主编排器的瓶颈路由目标，含职责边界 |
-| 分域独立 skill | `skills/domains/<domain>/DOMAIN.md` | [ai-runtime](../../skills/domains/ai-runtime/DOMAIN.md)、[database-storage](../../skills/domains/database-storage/DOMAIN.md)、[bigdata-stream](../../skills/domains/bigdata-stream/DOMAIN.md)、[profiling-observability](../../skills/domains/profiling-observability/DOMAIN.md)、[agentic-infra](../../skills/domains/agentic-infra/DOMAIN.md)、[os-system-tuning](../../skills/domains/os-system-tuning/DOMAIN.md)、[microservice](../../skills/domains/microservice/DOMAIN.md)、[benchmark-methodology](../../skills/domains/benchmark-methodology/DOMAIN.md) 等域的成员表 |
-| 跨领域通用工具 skill | `skills/tools/` | 采集器、分析器与实验纪律工具 |
+| 主编排与子技能路由 | [`skills/workflows/kpbot-app-tuner/SKILL.md`](../../skills/workflows/kpbot-app-tuner/SKILL.md) 路由表与 [`domain-plugins.md`](../../skills/workflows/kpbot-app-tuner/references/domain-plugins.md) | 主编排器的瓶颈路由目标、职责边界与全部可按需安装的子领域/工具插件索引 |
+| 分域独立 skill | `skills/domains/<domain>/DOMAIN.md` | [ai-runtime](../../skills/domains/ai-runtime/DOMAIN.md)、[database-storage](../../skills/domains/database-storage/DOMAIN.md)、[bigdata-stream](../../skills/domains/bigdata-stream/DOMAIN.md)、[profiling-observability](../../skills/domains/profiling-observability/DOMAIN.md)、[agentic-infra](../../skills/domains/agentic-infra/DOMAIN.md)、[microservice](../../skills/domains/microservice/DOMAIN.md)、[benchmark-methodology](../../skills/domains/benchmark-methodology/DOMAIN.md)、[compression-codec](../../skills/domains/compression-codec/DOMAIN.md)、[os-system-tuning](../../skills/domains/os-system-tuning/DOMAIN.md)、[compiler-toolchain](../../skills/domains/compiler-toolchain/DOMAIN.md)、[knowledge-meta](../../skills/domains/knowledge-meta/DOMAIN.md) 等域的成员表 |
+| 跨领域通用工具 skill | [`skills/tools/README.md`](../../skills/tools/README.md) | 10 个轻量共享工具插件（`kpbot-tools-*`，整套 bundle `kpbot-tools`）与核心编排配套工具 |
 | 全部归属 `app-tuner` 的技能清单 | [`catalog/skills.json`](../../catalog/skills.json) | 唯一事实源，按 `package: "app-tuner"` 过滤 |
 
 ## 目录结构
