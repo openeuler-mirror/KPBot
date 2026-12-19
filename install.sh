@@ -216,7 +216,7 @@ Installation paths:
   Claude:   .claude/skills/     + CLAUDE.md in project root (project)
             ~/.claude/skills/   + ~/.claude/CLAUDE.md (global)
   OpenCode: .opencode/skills/   + AGENTS.md in project root (project)
-            ~/.config/opencode/ + AGENTS.md (global)
+            ${XDG_CONFIG_HOME:-~/.config}/opencode/ + AGENTS.md (global)
   DSH:      .dsh/skills/ (project)
             DSH_HOME/skills/ or ~/.dsh/skills/ (global; explicit path overrides DSH home)
   Codex:    .agents/skills/ (project), ~/.agents/skills/ (global)
@@ -325,7 +325,7 @@ fi
 # --- Determine config root directory ---
 if [ "$LEVEL" = "global" ]; then
     if [ "$TOOL" = "opencode" ]; then
-        CONFIG_ROOT="$HOME/.config/opencode"
+        CONFIG_ROOT="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
     else
         CONFIG_ROOT="$HOME/.claude"
     fi

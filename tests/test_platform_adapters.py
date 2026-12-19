@@ -34,10 +34,12 @@ class PlatformAdapterTests(unittest.TestCase):
 
     def test_install_paths_match_install_sh(self):
         text = (REPO / "install.sh").read_text(encoding="utf-8")
-        self.assertIn('CONFIG_ROOT="$HOME/.config/opencode"', text)
+        self.assertIn('CONFIG_ROOT="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"', text)
         self.assertIn('CONFIG_ROOT="$HOME/.claude"', text)
         self.assertIn('CONFIG_ROOT="$CONFIG_ROOT_BASE/.opencode"', text)
         self.assertIn('CONFIG_ROOT="$CONFIG_ROOT_BASE/.claude"', text)
+        uninstall_text = (REPO / "bin" / "_uninstall.sh").read_text(encoding="utf-8")
+        self.assertIn('CONFIG_ROOT="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"', uninstall_text)
         self.assertEqual(adapter("claude")["install"]["project"], ".claude/skills")
         self.assertEqual(adapter("claude")["install"]["global"], "~/.claude/skills")
         self.assertEqual(adapter("opencode")["install"]["project"], ".opencode/skills")

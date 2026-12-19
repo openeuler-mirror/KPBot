@@ -169,9 +169,14 @@ class PerfCollectTests(unittest.TestCase):
 
     def test_fake_perf_runs_hotspot_item(self):
         fake = self._fake_perf()
+        paranoid_file = self.tmp / "perf_event_paranoid"
+        paranoid_file.write_text("1\n", encoding="utf-8")
+        env = os.environ.copy()
+        env["PERF_COLLECT_PARANOID_FILE"] = str(paranoid_file)
         proc = self.run_collect(
             "--items", "perf_hotspot", "-p", str(os.getpid()), "-d", "1",
             "--fake-perf", str(fake), "--run-dir", str(self.run_dir),
+            env=env,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         data = self.manifest()

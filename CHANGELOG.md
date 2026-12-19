@@ -1,9 +1,18 @@
 # Changelog (npm Package)
 
 
-本文件是 **npm 包（`kpbot`）的版本变更日志**，仅记录 npm 发布相关的变更：包版本号、CLI 命令、安装/卸载流程、分发方式等。
+本文件是 **npm 包（`@kunpengbot/kpbot`）的版本变更日志**，仅记录 npm 发布相关的变更：包版本号、CLI 命令、安装/卸载流程、分发方式等。
 
+## [Unreleased]
 
+### Added
+- 按需子领域与共享工具插件安装：`kpbot install ... --plugins <p1,p2,...>` 与 `kpbot list-plugins [claude|opencode|codex|dsh]`（自动解析并安装传递依赖闭包，声明式替换受管安装集）
+- 87 个可安装包注册表（`catalog/packages.json`：74 个轻量功能插件 + 13 个整域/整套 Bundle）与客户安装手册 `INSTALL.md`
+- `codex`（`adapters/codex/install.py`）与 `dsh`（`adapters/dsh/install.mjs` 及原生 DSH bundle 导出）安装与卸载集成
+
+### Changed
+- Linux / macOS OpenCode 全局安装与卸载路径对齐 `XDG_CONFIG_HOME`（`${XDG_CONFIG_HOME:-~/.config}/opencode`），与 Windows `install.ps1` 一致
+- `npm pack` 发布清单排除运行测试产生的 `__pycache__/*.pyc` 与 `skills/**/cases/*/results/` 临时产物
 
 
 ## [1.0.0] - 2026-09-03

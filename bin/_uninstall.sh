@@ -36,7 +36,7 @@ done
 
 if [ "$LEVEL" = "global" ]; then
     if [ "$TOOL" = "opencode" ]; then
-        CONFIG_ROOT="$HOME/.config/opencode"
+        CONFIG_ROOT="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
     else
         CONFIG_ROOT="$HOME/.claude"
     fi

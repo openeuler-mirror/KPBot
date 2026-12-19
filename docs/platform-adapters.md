@@ -13,7 +13,7 @@
 | 平台 | 项目级技能目录 | 全局技能目录 | 技能 ID 来源 | frontmatter 注入 | 子代理机制 | 工具白名单 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Claude Code | `.claude/skills/<id>/` | `~/.claude/skills/<id>/` | 目录名（待验证） | `allowed-tools`（按需） | `agents/*.md`，frontmatter 支持标量 `tools` | 支持 |
-| OpenCode | `.opencode/skills/<id>/`（兼容 `.claude/skills`、`.agents/skills`） | `~/.config/opencode/skills/<id>/`（兼容 `~/.claude/skills`、`~/.agents/skills`） | **路径**；`name` 仅作显示名 | `metadata.opencode/autoinvoke: false` | subagent 工具调用子代理（按 agent ID，后台运行；内置 General / Explore，自定义角色写在 `opencode.jsonc` 的 `agents` 键下或 `.opencode/agents/<name>.md`）；agents frontmatter **不能**用标量 `tools`（会导致整个会话启动失败） | 不支持 |
+| OpenCode | `.opencode/skills/<id>/`（兼容 `.claude/skills`、`.agents/skills`） | `${XDG_CONFIG_HOME:-~/.config}/opencode/skills/<id>/`（未设置 `XDG_CONFIG_HOME` 时为 `~/.config/opencode/skills/<id>/`；兼容 `~/.claude/skills`、`~/.agents/skills`） | **路径**；`name` 仅作显示名 | `metadata.opencode/autoinvoke: false` | subagent 工具调用子代理（按 agent ID，后台运行；内置 General / Explore，自定义角色写在 `opencode.jsonc` 的 `agents` 键下或 `.opencode/agents/<name>.md`）；agents frontmatter **不能**用标量 `tools`（会导致整个会话启动失败） | 不支持 |
 | Codex | `.agents/skills/<id>/` | `~/.agents/skills/<id>/` | frontmatter `name`（重名报错） | — | `agents/*.md` 仅作角色参考，不自动注册 | — |
 | DSH | `.dsh/skills/<id>/` | `$DSH_HOME/skills/<id>/` 或 `~/.dsh/skills/<id>/` | frontmatter `name`（必须是 kebab-case）；目录名原样保留 | `disable-model-invocation` / `user-invocable` / `model-invocable` | 待验证 | 待验证 |
 | Trae | `.trae/skills/<id>/`（需目录可信） | `~/.trae-cn/skills/<id>/`（Windows：`%userprofile%/.trae-cn/skills/<id>/`） | 待验证 | 仅 `name` + `description` | `.trae/agents/<name>.md`（`name` / `description` / `model` / `tools` / `disallowedTools` / `mcpServers`）；**仅 SOLO 模式可用** | 技能级不支持 |
@@ -36,7 +36,7 @@
 
 来源：<https://opencode.ai/docs/skills>（官方）。
 
-- 安装位置：项目级 `.opencode/skills/`；同时兼容 `.claude/skills` 与 `.agents/skills`，从当前目录向上逐级查找。
+- 安装位置：项目级 `.opencode/skills/`，全局 `${XDG_CONFIG_HOME:-~/.config}/opencode/skills/`（默认 `~/.config/opencode/skills/`）；同时兼容 `.claude/skills` 与 `.agents/skills`，从当前目录向上逐级查找。
 - 发现规则：**含 `SKILL.md` 的目录即一个技能，不再向内搜索**；`SKILL.md` 可嵌在分组目录中（如 `skills/teams/release/SKILL.md`）；隐藏目录与 `node_modules` 跳过；向下最多六层。
 - 技能 ID：由文件路径决定；`name` 只是显示名。推荐 ID 符合 `^[a-z0-9]+(-[a-z0-9]+)*$`，与目录名对齐。
 - frontmatter：`name`、`description`、`metadata.opencode/autoinvoke`（`false` 时对模型隐藏但仍可按 ID 显式加载）、`disable-model-invocation`；`license` / `compatibility` 可接受但不解释。
@@ -96,7 +96,7 @@
 id: opencode
 install:
   project: .opencode/skills
-  global: ~/.config/opencode/skills
+  global: ~/.config/opencode/skills   # 设置 XDG_CONFIG_HOME 时安装器落到 $XDG_CONFIG_HOME/opencode/skills
 frontmatter:
   inject:
     internal_visibility: {metadata: {opencode/autoinvoke: false}}   # visibility: internal 时注入；嵌套映射按 YAML 嵌套输出
