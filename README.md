@@ -61,168 +61,31 @@
 
 ---
 
-## 📥 安装
+## 📥 安装与卸载
 
-KPBot 提供两种安装方式：npm 包（推荐，正式版本）和 git clone（开发者，获取最新 HEAD）。
+完整的前置环境矩阵、按需子领域插件选型、内网离线打包安装、Windows PowerShell / Codex / DSH 专项说明、全部 **87 个可安装插件包速查表**及故障排查，请直接参阅 **[安装手册 `INSTALL.md`](INSTALL.md)**（专项细节另见 [Codex 指南](docs/codex.md) 与 [DSH 指南](docs/dsh.md)）。
 
-### 方式一：npm 安装（推荐）
+### 快速上手
 
 ```bash
-# 全局安装 CLI
+# 方式一：npm CLI（推荐）
 npm install -g @kunpengbot/kpbot
+kpbot list-plugins                                            # 查看可用插件、技能数与依赖
+kpbot install project claude --plugins kpbot-db-redis         # 按需只装指定子领域插件及依赖闭包
+kpbot install global opencode                                 # 不带 --plugins 时默认全量安装
+kpbot uninstall global opencode                               # 按受管清单安全卸载
 
-# 安装 skills 到目标工具
-kpbot install global opencode      # 全局安装到 OpenCode
-kpbot install project codex        # 项目级安装到 Codex
-kpbot install global codex         # 全局安装到 Codex
-kpbot install project claude       # 项目级安装到 Claude Code
-kpbot install project opencode /path/to/project  # 指定路径
-kpbot list-plugins                 # 查看可用插件、技能数与依赖（可选 claude/opencode/codex/dsh）
-kpbot install project claude --plugins kpbot-ai-vllm-serving  # 按需只装指定插件及依赖
+# 方式二：Linux / macOS 源码脚本（支持 claude / opencode / codex / dsh）
+bash install.sh project opencode /path/to/project --plugins app-tuner,kpbot-db-mysql
+
+# 方式三：Claude Code 原生 Marketplace（自动解析并安装插件依赖）
+claude plugins marketplace add https://gitcode.com/openeuler/KPBot.git
+claude plugins install kpbot-db-redis@kpbot-marketplace
 ```
-
-安装后验证：
-```bash
-npm ls -g @kunpengbot/kpbot         # 确认版本
-opencode debug skill | grep optimize  # 确认 skills 注册（OpenCode）
-```
-
-卸载：
-```bash
-kpbot uninstall global opencode
-```
-
-### 方式二：git clone（开发者，获取最新 HEAD）
-
-从源码安装时，Linux 和 macOS 使用 `install.sh`，支持 Claude Code、OpenCode、Codex 和 DSH；Windows 原生 `install.ps1` 支持 Claude Code、OpenCode 和 DSH。Codex 的安装、卸载与 Windows 使用方式见 [Codex 指南](docs/codex.md)。
-
-### 前置条件
-
-```bash
-git clone https://atomgit.com/openEuler/KPBot.git
-# 已 clone 的仓库：cd KPBot && git pull
-```
-
-`install.sh` 对所有目标都要求 Python 3：catalog 选择、安装清单校验，以及 OpenCode 的平台渲染（安装期调用 `tools/render_skills.py`）都使用它。`install.ps1` 只有 OpenCode 目标需要 Python 3（同样用于平台渲染），Claude Code 与 DSH 目标不需要。Codex 入口与 DSH 各自的要求见对应章节。
-
-### 用法
-
-```bash
-install.sh [level] [tool] [install_path] [--plugins <a,b,...>] [--list-plugins]
-```
-
-| 参数 | 可选值 | 默认值 | 说明 |
-|------|--------|--------|------|
-| `level` | `project` / `global` | `project` | 安装级别：项目级或全局级 |
-| `tool` | `claude` / `opencode` / `codex` / `dsh` | `claude` | 目标 AI 编码工具（Codex 使用 Bash/Python 入口） |
-| `install_path` | 任意路径 | 当前目录（项目级） | 项目根目录，或全局 DSH 安装目录 |
-| `--plugins <a,b,...>` | 插件名（见 `--list-plugins`） | 全部插件 | 只安装所列插件及其依赖（Claude Code / OpenCode / Codex / DSH）；列表即完整安装集合，未列出的插件会被卸载 |
-| `--list-plugins` | — | — | 列出目标工具可用的插件、技能数与依赖后退出 |
-
-重领域按子领域拆成了可单独安装的插件与整域 bundle（如 [database-storage](skills/domains/database-storage/DOMAIN.md) 11 个子插件：`kpbot-db-mysql`、`kpbot-db-rocksdb`、`kpbot-storage-ceph` 等，整域 bundle `kpbot-database-storage`；[ai-runtime](skills/domains/ai-runtime/DOMAIN.md) 8 个子插件；[bigdata-stream](skills/domains/bigdata-stream/DOMAIN.md) 7 个子插件），跨领域通用工具也拆成了 10 个轻量共享插件（`kpbot-tools-profiling`、`kpbot-tools-ebpf`、`kpbot-tools-sysperf`、`kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-microarch`、`kpbot-tools-repo-view` 等，整套 bundle `kpbot-tools`）。只装需要的插件可以显著减少每次加载的技能 description，完整清单可通过 `--list-plugins` 或 `kpbot list-plugins` 查看；规则见 [仓库结构 §1.2](docs/repo-structure.md)。
-
-### 安装示例
-
-```bash
-# 项目级安装（Claude Code，当前目录）
-bash /path/to/KPBot/install.sh project claude
-
-# 项目级安装（OpenCode，指定路径）
-cd /path/to/your-c-project
-bash /path/to/KPBot/install.sh project opencode
-
-# 全局安装（Claude Code）
-bash /path/to/KPBot/install.sh global claude
-
-# 全局安装（OpenCode）
-bash /path/to/KPBot/install.sh global opencode
-
-# 只安装 MySQL、vLLM 推理服务或 Flink+Velox 子领域插件（依赖会一并安装）
-bash /path/to/KPBot/install.sh project claude --plugins kpbot-db-mysql
-bash /path/to/KPBot/install.sh project codex --plugins kpbot-ai-vllm-serving
-bash /path/to/KPBot/install.sh project claude --plugins kpbot-bigdata-flink-velox-install
-
-# 按需安装到 DSH
-bash /path/to/KPBot/install.sh project dsh --plugins kpbot-ai-pytorch-ort
-
-# 安装整个数据库与存储域
-bash /path/to/KPBot/install.sh project opencode --plugins kpbot-database-storage
-
-# 查看目标工具可用插件（支持 claude / opencode / codex / dsh）
-bash /path/to/KPBot/install.sh project claude --list-plugins
-```
-
-### Windows PowerShell 安装
-
-在 KPBot 仓库目录下，用 Windows PowerShell 5.1 或 PowerShell 7 运行。Claude Code 安装仅需 PowerShell。OpenCode 还需要 Python 3：安装时调用 `tools/render_skills.py` 做平台渲染，找不到可用的 `python3` / `python` 时安装会报错终止。DSH 还需要 Node.js 18 或更新版本，并先在仓库目录运行 `npm ci --ignore-scripts`。
-
-Claude Code 和 OpenCode 的技能目录使用 Win32 扩展路径复制和清理，允许技能资源的绝对路径超过 260 个字符，无需修改系统的长路径设置。
 
 ```powershell
-# 将 Claude Code 技能安装到指定项目
-.\install.ps1 project claude 'C:\Work\My Project'
-
-# 为当前用户安装 OpenCode 技能
-.\install.ps1 global opencode
-
-# 将 DSH 技能安装到指定项目（先安装 npm 依赖）
-.\install.ps1 project dsh 'C:\Work\My Project'
-
-# 按需安装指定子领域插件及依赖，或查看可用插件
+# 方式四：Windows PowerShell（支持 claude / opencode / dsh；Windows Codex 见 docs/codex.md）
 .\install.ps1 project claude 'C:\Work\My Project' --plugins kpbot-db-mysql
-.\install.ps1 global opencode --list-plugins
-```
-
-### 安装路径
-
-| 工具 | 项目级 | 全局 |
-|------|--------|------|
-| Claude Code | `.claude/skills/` + `CLAUDE.md` | `~/.claude/skills/` + `~/.claude/CLAUDE.md` |
-| OpenCode | `.opencode/skills/` + `AGENTS.md` | `~/.config/opencode/skills/` + `AGENTS.md` |
-| Codex | `.agents/skills/` | `~/.agents/skills/` |
-| DSH | `.dsh/skills/` | `$env:DSH_HOME/skills/` 或 `~/.dsh/skills/` |
-
-PowerShell 入口在设置了 `XDG_CONFIG_HOME` 时，将 OpenCode 全局技能装到该目录下的 `opencode/skills/`。
-
-### 安装脚本自动完成
-
-1. **Skills 拷贝** — 将插件技能拷贝到目标工具的 skills 目录
-    - Claude Code：拷贝各插件的 skills（claude 格式）；其中 code-optimizer 包含其全部技能（数量随仓库演进，以安装生成的 `kpbot-manifest.json` 为准）
-    - OpenCode：先把主源拷贝到配置目录下的暂存目录，再由 `python3 tools/render_skills.py --installed-root <暂存目录> --platform opencode --skill <id> …` 就地渲染 `SKILL.md` 与 `agents/*.md`，最后按各插件 `opencode.exclude` 过滤；code-optimizer 跳过 3 个 claude-only skill，安装其余全部技能（数量以 `kpbot-manifest.json` 为准）
-2. **配置文件** — 当仓库根目录存在 `CLAUDE.md` 时生成 `CLAUDE.md`（Claude Code）或 `AGENTS.md`（OpenCode）；不存在则跳过
-3. **冲突处理** — 已有文件时支持覆盖/合并/跳过（全局模式交互选择）
-4. **健康检查** — 验证安装完整性并生成 `kpbot-manifest.json`
-
-Claude/OpenCode 安装的用户技能保留范围：新版生成的清单只记录 KPBot 管理的技能。
-旧版曾把用户自建目录一并写入清单，缺少归属信息；首次升级安装或卸载时，旧清单中名称合规的用户技能
-仍会按清单清理。升级前请备份安装目录并核对旧清单；如包含误记的用户技能，备份后移除
-`<配置目录>/kpbot-manifest.json` 再重装。名称含空格、中文等不合规条目会停止操作并给出具体恢复提示，
-不会自动删除清单。与当前 KPBot 技能同名的目录仍会被重装替换。
-
-### 验证安装
-
-```bash
-# OpenCode
-opencode debug skill | grep optimize   # 确认 skills 已注册
-
-# Claude Code
-# 启动 claude 后，skills 会根据上下文自动激活
-```
-
-### 平台过滤回归测试
-
-```bash
-bash tests/test_install_platform.sh
-```
-
-该测试在临时目录分别执行 `install.sh project claude` 和 `install.sh project opencode`，验证：
-
-- OpenCode 模式不安装 `opencode.exclude` 声明的 claude-only skill
-
-PowerShell 入口的安装和重装回归在临时目录运行。
-
-```powershell
-powershell.exe -NoProfile -NonInteractive -File .\tests\test_install_platform.ps1
 ```
 
 ---
@@ -273,11 +136,10 @@ powershell.exe -NoProfile -NonInteractive -File .\tests\test_install_platform.ps
 
 ### 可用技能列表
 
-code-optimizer 在 Claude Code 中安装其全部 skill，在 OpenCode 中跳过 3 个 claude-only skill；
-实际数量以安装后生成的 `kpbot-manifest.json` 为准（避免随仓库新增 skill 漂移）。
+`--plugins code-optimizer` 按需安装时包含其核心流水线技能与默认随装伴生插件（`kpbot-simd-loop-vec`、`kpbot-tools-profiling`、`kpbot-tools-microarch`、`kpbot-tools-async`）；在 OpenCode 中跳过 claude-only 技能，实际数量以安装后生成的 `kpbot-manifest.json` 为准（各专项领域技能见上方 12 个子领域插件族）。
 
 <details>
-<summary>点击展开完整列表</summary>
+<summary>点击展开 code-optimizer 默认随装核心技能列表</summary>
 
 **分析类**
 - `analyze-hotspot` — 热点函数动态+静态分析
@@ -303,9 +165,6 @@ code-optimizer 在 Claude Code 中安装其全部 skill，在 OpenCode 中跳过
 - `precision-transform` — 精度变换
 - `special-case-optimization` — 特例快路径
 - `compiler-flag-tuning` — 编译选项调优
-- `agent-memory-optimize` — Agent 记忆系统/图数据库后端优化技能族入口（20 个可独立使用的 skill：负载冻结、三段归因、瓶颈建模、7 个分层杠杆、矩阵复测、负结果）
-- `allocation-path-optimization` — 分配路径优化（分配下限/尺寸类审计、精确申请、抖动合并、分配器与内核成本归因）
-- `hot-path-overhead-elimination` — 热点路径机制开销消除（主导结果内联、叶子入口、值频率分派、无消费者记账跳过）
 - `parallel-accumulator` — 串行累加器并行化（多累加器展开、NEON 向量累加器，重叠依赖链隐藏浮点延迟）
 
 **Pipeline/编排类**
@@ -378,86 +237,40 @@ KPBot 采用插件化架构，每个插件独立封装，通过 marketplace 统�
 ### 架构概览
 
 ```
-marketplace.json          ← 顶层 marketplace 索引（Claude Code）
-  ├── code-optimizer      ← 插件（plugin.json + skills/）
-  └── app-tuner           ← 插件（plugin.json + skills/）
+KPBot/
+├── catalog/                            ← 唯一事实源（skills.json + packages.json）
+├── .claude-plugin/
+│   └── marketplace.json                ← Claude Code 顶层 Marketplace 索引（由 catalog 生成，收录 85 个 claude 可用包）
+└── skills/
+    ├── domains/<domain>[/<subdomain>]/ ← 12 个已拆分领域的 56 个子领域插件 + 3 个平铺核心底座域
+    ├── tools/                          ← 跨领域通用工具源目录（tools.yaml 划分为 10 个共享工具插件）
+    ├── packages/                       ← app-tuner / code-optimizer / common 与 10 个 kpbot-tools-* 插件清单
+    ├── workflows/                      ← 优化流水线入口与阶段技能
+    └── public/                         ← 5 个独立单技能发布插件
 ```
 
-- **Marketplace**（`.claude-plugin/marketplace.json`）：顶层插件索引，声明所有可用插件及其元信息
-- **Plugin**（`skills/<name>/.claude-plugin/plugin.json`）：单个插件的清单文件，定义名称、版本、描述、关键词等
-- **Skills**（`skills/<name>/skills/`）：插件的技能目录，每个技能包含一个 `SKILL.md`
+- **Catalog**（[`catalog/skills.json`](catalog/skills.json)、[`catalog/packages.json`](catalog/packages.json)）：全仓 602 个技能与 87 个插件包（含 13 个聚合 bundle）的唯一事实源，跨包 `requires` 自动汇总为插件级 `dependencies`
+- **Marketplace**（[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)）：由 `tools/build_claude_plugins.py` 从 catalog 自动生成的 Claude Code 插件索引
+- **Plugin 清单**（`.claude-plugin/plugin.json`）：位于子领域目录 `skills/domains/<domain>/<subdomain>/`、`skills/packages/<plugin>/` 或 `skills/public/<plugin>/`
 
 ### Claude Code Marketplace
 
 ```bash
 # 安装整个 marketplace
-claude plugins marketplace add https://atomgit.com/openEuler/KPBot.git
+claude plugins marketplace add https://gitcode.com/openeuler/KPBot.git
 
 # 安装单个插件
-claude plugins install code-optimizer --marketplace kpbot-marketplace
+claude plugins install code-optimizer@kpbot-marketplace
 
 # 安装单个子领域插件（marketplace 中声明的 dependencies 会自动安装）
-claude plugins install kpbot-db-mysql --marketplace kpbot-marketplace
+claude plugins install kpbot-db-mysql@kpbot-marketplace
 ```
 
 ---
 
-## 🗑️ 卸载
+## 🗑️ 卸载与常见问题
 
-### OpenCode
-
-```bash
-# 项目级：删除 skills 目录和配置文件
-rm -rf .opencode/skills/
-rm -f AGENTS.md
-
-# 全局级
-rm -rf ~/.config/opencode/skills/
-rm -f ~/.config/opencode/AGENTS.md
-```
-
-### Claude Code
-
-```bash
-claude plugins uninstall code-optimizer
-claude plugins marketplace remove kpbot-marketplace
-```
-
----
-
-## ❓ 常见问题
-
-### Q: 安装后技能没有被发现？
-
-```bash
-opencode debug skill | grep optimize
-```
-
-### Q: 全局安装后路径不对？
-
-全局安装时 `install.sh` 会自动将相对路径重写为绝对路径。如果 KPBot 仓库移动了位置，需要重新安装：
-
-```bash
-/path/to/KPBot/install.sh global claude
-# 或
-/path/to/KPBot/install.sh global opencode
-```
-
-### Q: 安装时已有配置文件被覆盖？
-
-`install.sh` 在覆盖前会自动备份原文件（`*.bak.<timestamp>`）。全局模式下还支持交互选择：
-- **[O] 覆盖** — 用插件内容替换（原内容已备份）
-- **[M] 合并** — 插件内容置顶，保留原自定义内容
-- **[S] 跳过** — 保持现有文件不变
-
-### Q: 如何更新到最新版本？
-
-重新运行安装脚本即可（会覆盖旧文件并保留备份）：
-
-```bash
-cd /path/to/KPBot && git pull
-/path/to/KPBot/install.sh
-```
+受管清单安全卸载（`kpbot uninstall`、Codex/DSH 专项卸载与 Claude Code Marketplace 卸载）、插件集合增减切换、配置文件备份合并及常见故障排查，请统一参阅 **[`INSTALL.md` 第 5 节与第 7 节](INSTALL.md)**。
 
 ---
 
@@ -466,29 +279,38 @@ cd /path/to/KPBot && git pull
 ```
 KPBot/
 ├── .claude-plugin/
-│   └── marketplace.json           # Claude Code Marketplace 索引
+│   └── marketplace.json           # Claude Code Marketplace 索引（由 catalog 生成）
+├── catalog/
+│   ├── skills.json                # 全部技能注册表（唯一事实源）
+│   └── packages.json              # 发布包、平台过滤与插件依赖图
 ├── skills/
-│   ├── code-optimizer/            # 代码优化插件 (104 skills)
-│   │   ├── .claude-plugin/
-│   │   │   └── plugin.json        #   插件清单
-│   │   └── skills/                #   技能源目录（平台中立，单一源；平台差异由 skills/platform/*.yaml 声明、安装期渲染）
-│   └── app-tuner/                 # 应用级调优插件
-│       ├── .claude-plugin/
-│       │   └── plugin.json
-│       └── skills/                #   技能源目录
-├── install.sh                     # Bash 安装脚本
+│   ├── workflows/                 # 优化工作流入口与阶段技能（kpbot-app-tuner、kpbot-code-optimizer 等）
+│   ├── domains/                   # 15 个领域目录（12 个拆为子领域插件，每域/子域含 DOMAIN.md）
+│   ├── tools/                     # 跨领域通用工具（平铺 + tools.yaml 划分为 10 个共享插件）
+│   ├── packages/                  # 核心包与共享工具插件元数据（app-tuner、code-optimizer、common、kpbot-tools-*）
+│   ├── public/                    # 独立单技能插件（openwiki-sync、kunpeng-knowledge 等）
+│   ├── shared/                    # 跨领域公共脚本资源
+│   └── platform/                  # 6 平台适配声明（claude / opencode / codex / dsh / trae / workbuddy）
+├── adapters/                      # Codex / DSH / Windows 平台安装适配器
+├── tools/                         # catalog 构建、校验、平台渲染与插件治理脚本
+├── docs/                          # 仓库结构、清单 schema、平台适配与开发规范
+├── install.sh                     # Linux / macOS 安装脚本
 ├── install.ps1                    # Windows PowerShell 安装脚本
 ├── README.md
 └── LICENSE
 ```
 
-## 🛠️ 添加新插件
+## 🛠️ 新增技能或子领域插件
 
-1. 在 `skills/` 下创建新目录
-2. 添加 `.claude-plugin/plugin.json`（插件清单，含 name、version、description、author 等）
-3. 在 `skills/` 下创建技能目录（每个技能一个 `SKILL.md`）
-4. 在 `.claude-plugin/marketplace.json` 的 `plugins` 数组中添加条目
-5. 提交 PR
+1. 按 [仓库结构与技能规范](docs/repo-structure.md) 将新技能放入对应 `skills/domains/<domain>/<subdomain>/<skill-id>/`（或 `skills/tools/`），编写平台中立的 `SKILL.md` 与完整的 `skill.yaml`（参见 [技能清单 schema](docs/skill-manifest-schema.md)）
+2. 如需新增子领域插件，在所属域的 `domain.yaml` 登记子领域与插件名，并在子领域目录下创建 `DOMAIN.md` 与 `.claude-plugin/plugin.json`
+3. 依次运行生成器与严格校验（切勿手改 `catalog/*.json` 或 `.claude-plugin/marketplace.json`）：
+   ```bash
+   python3 tools/build_catalog.py && python3 tools/build_domain_docs.py && python3 tools/build_claude_plugins.py
+   python3 tools/validate_catalog.py --strict
+   python3 tools/plugin_governance.py --budget --strict-budget
+   ```
+4. 提交 PR
 
 ## 📄 License
 
