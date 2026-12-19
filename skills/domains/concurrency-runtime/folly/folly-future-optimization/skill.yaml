@@ -1,0 +1,21 @@
+id: folly-future-optimization
+type: tool
+visibility: public
+domain: concurrency-runtime
+subdomain: folly
+layer: optimize
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-concurrency-folly
+requires:
+  - allocator-ab-trial
+  - alternating-ab-protocol
+  - binary-compile-forensics
+suggests:
+  - compiler-flag-tuning
+  - llvm-mca-analysis
+  - performance-library-selection
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - cases

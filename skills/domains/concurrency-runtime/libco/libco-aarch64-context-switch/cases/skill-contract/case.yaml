@@ -1,4 +1,4 @@
 name: skill-contract
-skill: libco
+skill: libco-aarch64-context-switch
 tier: A
 entrypoint: ["bash", "cases/skill-contract/run.sh"]

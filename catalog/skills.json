@@ -4147,8 +4147,8 @@
     },
     {
       "id": "folly-future-optimization",
-      "source": "skills/domains/concurrency-runtime/folly-future-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/folly/folly-future-optimization/",
+      "package": "kpbot-concurrency-folly",
       "platforms": [
         "claude",
         "opencode",
@@ -4159,10 +4159,18 @@
       ],
       "type": "tool",
       "domain": "concurrency-runtime",
+      "subdomain": "folly",
       "layer": "optimize",
       "visibility": "public",
       "requires": [
-        "allocator-ab-trial"
+        "allocator-ab-trial",
+        "alternating-ab-protocol",
+        "binary-compile-forensics"
+      ],
+      "suggests": [
+        "compiler-flag-tuning",
+        "llvm-mca-analysis",
+        "performance-library-selection"
       ],
       "frontmatter_name": "folly-future-optimization"
     },
@@ -8056,8 +8064,8 @@
     },
     {
       "id": "libco-aarch64-context-switch",
-      "source": "skills/domains/concurrency-runtime/libco-aarch64-context-switch/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/libco/libco-aarch64-context-switch/",
+      "package": "kpbot-concurrency-libco",
       "platforms": [
         "claude",
         "opencode",
@@ -8068,6 +8076,7 @@
       ],
       "type": "method",
       "domain": "concurrency-runtime",
+      "subdomain": "libco",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -8075,8 +8084,8 @@
     },
     {
       "id": "libco-schedule-tier-optimization",
-      "source": "skills/domains/concurrency-runtime/libco-schedule-tier-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/libco/libco-schedule-tier-optimization/",
+      "package": "kpbot-concurrency-libco",
       "platforms": [
         "claude",
         "opencode",
@@ -8087,6 +8096,7 @@
       ],
       "type": "workflow",
       "domain": "concurrency-runtime",
+      "subdomain": "libco",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -8094,8 +8104,8 @@
     },
     {
       "id": "libco-stack-copy-align64",
-      "source": "skills/domains/concurrency-runtime/libco-stack-copy-align64/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/libco/libco-stack-copy-align64/",
+      "package": "kpbot-concurrency-libco",
       "platforms": [
         "claude",
         "opencode",
@@ -8106,6 +8116,7 @@
       ],
       "type": "method",
       "domain": "concurrency-runtime",
+      "subdomain": "libco",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-stack-copy-optimization",
@@ -8114,8 +8125,8 @@
     },
     {
       "id": "libco-stack-copy-block-kernels",
-      "source": "skills/domains/concurrency-runtime/libco-stack-copy-block-kernels/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/libco/libco-stack-copy-block-kernels/",
+      "package": "kpbot-concurrency-libco",
       "platforms": [
         "claude",
         "opencode",
@@ -8126,6 +8137,7 @@
       ],
       "type": "method",
       "domain": "concurrency-runtime",
+      "subdomain": "libco",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-stack-copy-optimization",
@@ -8134,8 +8146,8 @@
     },
     {
       "id": "libco-stack-copy-instruction-schedule",
-      "source": "skills/domains/concurrency-runtime/libco-stack-copy-instruction-schedule/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/libco/libco-stack-copy-instruction-schedule/",
+      "package": "kpbot-concurrency-libco",
       "platforms": [
         "claude",
         "opencode",
@@ -8146,6 +8158,7 @@
       ],
       "type": "method",
       "domain": "concurrency-runtime",
+      "subdomain": "libco",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-schedule-tier-optimization",
@@ -8154,8 +8167,8 @@
     },
     {
       "id": "libco-stack-copy-optimization",
-      "source": "skills/domains/concurrency-runtime/libco-stack-copy-optimization/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/libco/libco-stack-copy-optimization/",
+      "package": "kpbot-concurrency-libco",
       "platforms": [
         "claude",
         "opencode",
@@ -8166,6 +8179,7 @@
       ],
       "type": "workflow",
       "domain": "concurrency-runtime",
+      "subdomain": "libco",
       "layer": "optimize",
       "visibility": "public",
       "requires": [],
@@ -8173,8 +8187,8 @@
     },
     {
       "id": "libco-stack-copy-remainder",
-      "source": "skills/domains/concurrency-runtime/libco-stack-copy-remainder/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/libco/libco-stack-copy-remainder/",
+      "package": "kpbot-concurrency-libco",
       "platforms": [
         "claude",
         "opencode",
@@ -8185,6 +8199,7 @@
       ],
       "type": "method",
       "domain": "concurrency-runtime",
+      "subdomain": "libco",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-stack-copy-optimization",
@@ -8193,8 +8208,8 @@
     },
     {
       "id": "libco-stack-copy-save-swap",
-      "source": "skills/domains/concurrency-runtime/libco-stack-copy-save-swap/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/libco/libco-stack-copy-save-swap/",
+      "package": "kpbot-concurrency-libco",
       "platforms": [
         "claude",
         "opencode",
@@ -8205,6 +8220,7 @@
       ],
       "type": "method",
       "domain": "concurrency-runtime",
+      "subdomain": "libco",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-stack-copy-optimization",
@@ -8213,8 +8229,8 @@
     },
     {
       "id": "libco-stack-copy-tier-tuning",
-      "source": "skills/domains/concurrency-runtime/libco-stack-copy-tier-tuning/",
-      "package": "code-optimizer",
+      "source": "skills/domains/concurrency-runtime/libco/libco-stack-copy-tier-tuning/",
+      "package": "kpbot-concurrency-libco",
       "platforms": [
         "claude",
         "opencode",
@@ -8225,6 +8241,7 @@
       ],
       "type": "method",
       "domain": "concurrency-runtime",
+      "subdomain": "libco",
       "layer": "optimize",
       "visibility": "internal",
       "parent": "libco-schedule-tier-optimization",

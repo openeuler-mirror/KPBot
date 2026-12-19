@@ -1,10 +1,11 @@
-id: libco-schedule-tier-optimization
+id: libco-stack-copy-optimization
 type: workflow
 visibility: public
 domain: concurrency-runtime
+subdomain: libco
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
+package: kpbot-concurrency-libco
 resources:
   - SKILL.md
   - references
