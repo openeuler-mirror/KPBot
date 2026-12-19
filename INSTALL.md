@@ -27,7 +27,7 @@
 
 | 您的使用场景 | 推荐 `--plugins` 写法 | 说明 |
 |---|---|---|
-| **明确优化单一目标系统**（如只调优 MySQL、Redis、vLLM 或 Faiss） | `--plugins kpbot-db-mysql`<br>`--plugins kpbot-db-redis`<br>`--plugins kpbot-ai-vllm-serving`<br>`--plugins kpbot-vectordb-faiss` | 最轻量：以上 4 例含依赖闭包实测约 2.1k～4.1k tokens（Faiss ~2,056 / vLLM ~2,779 / MySQL ~3,644 / Redis ~4,129 tokens），必需的辅助工具插件会自动随装 |
+| **明确优化单一目标系统**（如只调优 MySQL、Redis、vLLM 或 Faiss） | `--plugins kpbot-db-mysql`<br>`--plugins kpbot-db-redis`<br>`--plugins kpbot-ai-vllm-serving`<br>`--plugins kpbot-vectordb-faiss` | 最轻量：以上 4 例含依赖闭包按 `tools/plugin_governance.py --budget` 估算约 2.1k～4.1k tokens（`closure_tokens`：Faiss ~2,056 / vLLM ~2,779 / MySQL ~3,644 / Redis ~4,129 tokens），必需的辅助工具插件会自动随装 |
 | **需要主编排自动诊断瓶颈并路由到专项领域**（应用调优或源码改写） | `--plugins app-tuner,kpbot-db-mysql`<br>`--plugins code-optimizer,kpbot-simd-data-formats` | 主编排负责全链路门控；若运行中遇到未安装的专项场景，主编排会按内置插件索引提示补装对应 `kpbot-*` 插件 |
 | **团队负责整个技术域**（如所有数据库/存储，或全部 AI 推理训练） | `--plugins kpbot-database-storage`<br>`--plugins kpbot-ai-runtime`<br>`--plugins kpbot-tools` | 使用整域/整套 Bundle 一键安装该域下全部子插件 |
 | **不确定有哪些插件可用** | `kpbot list-plugins [claude\|opencode\|codex\|dsh]`<br>或 `bash install.sh project <tool> --list-plugins` | 实时列出目标平台可用的插件名、类型（`plugin`/`bundle`）、技能数与依赖 |
@@ -153,7 +153,7 @@ claude plugins list
 | 宿主工具 | 项目级（`project`） | 全局级（`global`） | 受管安装清单 |
 |---|---|---|---|
 | **Claude Code** | `<project>/.claude/skills/`（及可选 `CLAUDE.md`） | `~/.claude/skills/`（及可选 `~/.claude/CLAUDE.md`） | `.claude/kpbot-manifest.json` |
-| **OpenCode** | `<project>/.opencode/skills/` + `.opencode/agents/` | `~/.config/opencode/skills/`（Windows `install.ps1` 设置 `XDG_CONFIG_HOME` 时为 `$env:XDG_CONFIG_HOME/opencode/skills/`） | `.opencode/kpbot-manifest.json`（全局为 `~/.config/opencode/kpbot-manifest.json`） |
+| **OpenCode** | `<project>/.opencode/skills/` + `.opencode/agents/` | `~/.config/opencode/skills/`（设置 `XDG_CONFIG_HOME` 时为 `$XDG_CONFIG_HOME/opencode/skills/`） | `.opencode/kpbot-manifest.json`（全局位于对应 OpenCode 配置根下） |
 | **Codex** | `<project>/.agents/skills/` | `~/.agents/skills/` | `.agents/kpbot-codex-manifest.json` |
 | **DSH** | `<project>/.dsh/skills/` | `${DSH_HOME:-~/.dsh}/skills/` | `<dsh-root>/kpbot-manifest.json` |
 

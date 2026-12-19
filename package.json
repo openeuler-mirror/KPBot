@@ -39,7 +39,11 @@
     "INSTALL.md",
     "CHANGELOG.md",
     "LICENSE",
-    "THIRD PARTY OPEN SOURCE SOFTWARE NOTICE"
+    "THIRD PARTY OPEN SOURCE SOFTWARE NOTICE",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "!skills/**/cases/*/results/**",
+    "!**/.DS_Store"
   ],
   "scripts": {
     "test:dsh": "node --test tests/test_dsh_*.mjs",
@@ -52,10 +56,10 @@
     "dsh": ">=0.2.2-rc.3 <0.3.0"
   },
   "license": "MulanPSL-2.0",
-  "homepage": "https://atomgit.com/openeuler/KPBot",
+  "homepage": "https://gitcode.com/openeuler/KPBot",
   "repository": {
     "type": "git",
-    "url": "https://atomgit.com/openEuler/KPBot.git"
+    "url": "https://gitcode.com/openeuler/KPBot.git"
   },
   "keywords": [
     "kunpeng",

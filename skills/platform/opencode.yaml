@@ -5,7 +5,7 @@ display_name: OpenCode
 docs: https://opencode.ai/docs/skills
 install:
   project: .opencode/skills
-  global: ~/.config/opencode/skills   # install.ps1 honours XDG_CONFIG_HOME; install.sh does not
+  global: ~/.config/opencode/skills   # default when XDG_CONFIG_HOME is unset; install.sh, _uninstall.sh and install.ps1 honour $XDG_CONFIG_HOME/opencode/skills
   compat_sources:                    # OpenCode also scans these, in ascending precedence
     - .claude/skills
     - .agents/skills

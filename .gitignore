@@ -38,6 +38,7 @@ skills/*/skills/*/*/cases/*/results/
 skills/tools/*/cases/*/results/
 skills/workflows/*/cases/*/results/
 skills/domains/*/*/cases/*/results/
+skills/domains/*/*/*/cases/*/results/
 skills/public/kpbot-skill-quality-review/skills/kpbot-skill-quality-review/cases/static-review-contract/results/
 
 # 临时目录与临时文件（mktemp / 图表产物，防止误提交）
