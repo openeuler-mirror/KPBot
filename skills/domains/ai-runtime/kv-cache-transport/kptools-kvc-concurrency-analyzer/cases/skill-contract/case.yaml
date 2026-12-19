@@ -14,7 +14,7 @@
 # 运行：
 #   bash skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-concurrency-analyzer/cases/skill-contract/run.sh
 #   产物 results/result.json；退出码 0 = 全部通过
-#   （results/ 已被本目录 .gitignore 覆盖，运行产物不入库）
+#   （results/ 已被仓库根 .gitignore 覆盖，运行产物不入库）
 
 name: skill-contract
 skill: kptools-kvc-concurrency-analyzer

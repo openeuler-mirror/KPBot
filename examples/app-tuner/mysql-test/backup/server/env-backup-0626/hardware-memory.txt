@@ -84,8 +84,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F9947E
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -133,8 +133,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F8A59C
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -238,8 +238,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F9941D
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -287,8 +287,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F3580C
-	Asset Tag: 1917 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -336,8 +336,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F8A553
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -385,8 +385,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F962FF
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -434,8 +434,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F894E6
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -483,8 +483,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F894FC
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -532,8 +532,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F894FB
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -581,8 +581,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F8A45F
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -630,8 +630,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F97D6E
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s
@@ -679,8 +679,8 @@ Memory Device
 	Type Detail: Synchronous Registered (Buffered)
 	Speed: 2933 MT/s
 	Manufacturer: Samsung
-	Serial Number: 31F894E2
-	Asset Tag: 1918 
+	Serial Number: <redacted>
+	Asset Tag: <redacted>
 	Part Number: M393A4K40CB2-CVF    
 	Rank: 2
 	Configured Memory Speed: 2933 MT/s

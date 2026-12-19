@@ -7,6 +7,7 @@ npm-debug.log*
 # Python
 __pycache__/
 *.pyc
+*.pyo
 /.test-tmp/
 /test-results.log
 /test-results-latest.log
@@ -31,6 +32,8 @@ Thumbs.db
 
 # SKILL 采集证据产物（运行时生成）
 *-evidence/
+/environment-backup*/
+/env-backup-*/
 
 # case 运行产物（entrypoint 写入，不入库）；覆盖新旧两种布局
 skills/*/skills/*/cases/*/results/
@@ -39,7 +42,7 @@ skills/tools/*/cases/*/results/
 skills/workflows/*/cases/*/results/
 skills/domains/*/*/cases/*/results/
 skills/domains/*/*/*/cases/*/results/
-skills/public/kpbot-skill-quality-review/skills/kpbot-skill-quality-review/cases/static-review-contract/results/
+skills/public/*/skills/*/cases/*/results/
 
 # 临时目录与临时文件（mktemp / 图表产物，防止误提交）
 /tmp*/

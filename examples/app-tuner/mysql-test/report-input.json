@@ -40,8 +40,8 @@
 
   "deployment_topology": {
     "type": "remote_benchmark",
-    "client": {"host": "192.168.90.105", "os": "openEuler 24.03 SP2", "cpu": "HiSilicon ×2 192C", "memory": "502GB", "tool": "sysbench 1.0.20"},
-    "server": {"host": "192.168.90.170", "os": "openEuler 22.03 SP2", "cpu": "Kunpeng 920 ×2 128C", "memory": "376GB", "mysql": "8.0.25 self-compiled"},
+    "client": {"host": "198.51.100.10", "os": "openEuler 24.03 SP2", "cpu": "HiSilicon ×2 192C", "memory": "502GB", "tool": "sysbench 1.0.20"},
+    "server": {"host": "198.51.100.20", "os": "openEuler 22.03 SP2", "cpu": "Kunpeng 920 ×2 128C", "memory": "376GB", "mysql": "8.0.25 self-compiled"},
     "network": "10GbE (hinic enp133s0)",
     "storage": "NVMe SSD (Huawei HWE56P436T4M005N, 5.82TB)"
   },
@@ -51,7 +51,7 @@
     "application_version": "8.0.25 (自编译, aarch64)",
     "workload_type": "database",
     "benchmark_type": "oltp_read_only",
-    "deployment_topology": "远程压测: 客户端(192.168.90.105) → 服务端(192.168.90.170:3308)，MySQL 运行在容器 mysql-test-8u32g 内",
+    "deployment_topology": "远程压测: 客户端(198.51.100.10) → 服务端(198.51.100.20:3308)，MySQL 运行在容器 mysql-test-8u32g 内",
     "target_resource_profile": "8U32G (容器限制 cpuset=0-7, memory=32GB)",
     "target_metrics": "TPS, QPS, P95 latency",
     "test_data": "64 表 × 10,000,000 行 (~128.79 GB), NVMe SSD",
@@ -61,8 +61,8 @@
   },
 
   "node_inventory": [
-    {"node_id": "mysql-server", "role": "application_server", "host": "192.168.90.170", "os": "openEuler 22.03 LTS-SP2", "cpu": "Kunpeng 920 × 2, 128 vCPU", "memory": "376 GB DDR4", "container": "mysql-test-8u32g"},
-    {"node_id": "benchmark-client", "role": "benchmark_client", "host": "192.168.90.105", "os": "openEuler 24.03 LTS-SP2", "cpu": "HiSilicon × 2, 192 vCPU", "memory": "502 GB DDR4"}
+    {"node_id": "mysql-server", "role": "application_server", "host": "198.51.100.20", "os": "openEuler 22.03 LTS-SP2", "cpu": "Kunpeng 920 × 2, 128 vCPU", "memory": "376 GB DDR4", "container": "mysql-test-8u32g"},
+    {"node_id": "benchmark-client", "role": "benchmark_client", "host": "198.51.100.10", "os": "openEuler 24.03 LTS-SP2", "cpu": "HiSilicon × 2, 192 vCPU", "memory": "502 GB DDR4"}
   ],
 
   "container_targets": [
@@ -91,7 +91,7 @@
     "protocol_check": {"status": "passed", "detail": "MySQL protocol handshake OK"},
     "auth_check": {"status": "passed", "detail": "sbtest user authenticated"},
     "smoke_test": {"status": "passed", "detail": "SELECT 1 returned OK in <5ms"},
-    "client_connectivity": {"status": "passed", "detail": "sysbench from 192.168.90.105 reachable"}
+    "client_connectivity": {"status": "passed", "detail": "sysbench from 198.51.100.10 reachable"}
   },
   "service_health_evidence": ["cc-test-0626-1/backup/server/"],
   "target_instance_identity": {

@@ -24,19 +24,19 @@ time: 2026-06-26 10:14:21
 ===== ip-link-brief =====
 time: 2026-06-26 10:14:21
 lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
-eno1             DOWN           00:2e:08:26:01:02 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-eno2             DOWN           00:2e:08:26:01:03 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-enp53s0f2        UP             00:2e:08:26:01:04 <BROADCAST,MULTICAST,UP,LOWER_UP> 
-enp53s0f3        DOWN           00:2e:08:26:01:05 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-eno3             UP             00:2e:08:26:01:06 <BROADCAST,MULTICAST,UP,LOWER_UP> 
-enp117s0f0       UP             00:2e:08:26:01:0a <BROADCAST,MULTICAST,UP,LOWER_UP> 
-enp119s0f0       DOWN           00:2e:08:26:01:0e <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-enp119s0f1       DOWN           00:2e:08:26:01:0f <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-enp119s0f2       UP             00:2e:08:26:01:10 <BROADCAST,MULTICAST,UP,LOWER_UP> 
-enp119s0f3       DOWN           00:2e:08:26:01:11 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-ens4f0           DOWN           e0:00:84:56:58:32 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-ens4f1           UP             e0:00:84:56:58:33 <BROADCAST,MULTICAST,UP,LOWER_UP> 
-docker0          DOWN           02:42:74:b1:5e:8f <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+eno1             DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+eno2             DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+enp53s0f2        UP             <mac-redacted> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+enp53s0f3        DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+eno3             UP             <mac-redacted> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+enp117s0f0       UP             <mac-redacted> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+enp119s0f0       DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+enp119s0f1       DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+enp119s0f2       UP             <mac-redacted> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+enp119s0f3       DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+ens4f0           DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+ens4f1           UP             <mac-redacted> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+docker0          DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
 
 ===== ip-address-brief =====
 time: 2026-06-26 10:14:21
@@ -52,8 +52,8 @@ enp119s0f1       DOWN
 enp119s0f2       UP             
 enp119s0f3       DOWN           
 ens4f0           DOWN           
-ens4f1           UP             192.168.90.105/24 fe80::de80:9af8:f1ec:90c3/64 
-docker0          DOWN           172.17.0.1/16 
+ens4f1           UP             198.51.100.10/24 fe80::1/64 
+docker0          DOWN           192.0.2.1/16 
 
 ===== missing-command:ifconfig =====
 time: 2026-06-26 10:14:21

@@ -104,7 +104,7 @@ No free-form summary was provided; see structured sections below.
   "application_version": "8.0.25 (自编译, aarch64)",
   "workload_type": "database",
   "benchmark_type": "oltp_read_only",
-  "deployment_topology": "远程压测: 客户端(192.168.90.105) → 服务端(192.168.90.170:3308)，MySQL 运行在容器 mysql-test-8u32g 内",
+  "deployment_topology": "远程压测: 客户端(198.51.100.10) → 服务端(198.51.100.20:3308)，MySQL 运行在容器 mysql-test-8u32g 内",
   "target_resource_profile": "8U32G (容器限制 cpuset=0-7, memory=32GB)",
   "target_metrics": "TPS, QPS, P95 latency",
   "test_data": "64 表 × 10,000,000 行 (~128.79 GB), NVMe SSD",
@@ -116,14 +116,14 @@ No free-form summary was provided; see structured sections below.
 
 ### Deployment Topology
 
-{"type": "remote_benchmark", "client": {"host": "192.168.90.105", "os": "openEuler 24.03 SP2", "cpu": "HiSilicon ×2 192C", "memory": "502GB", "tool": "sysbench 1.0.20"}, "server": {"host": "192.168.90.170", "os": "openEuler 22.03 SP2", "cpu": "Kunpeng 920 ×2 128C", "memory": "376GB", "mysql": "8.0.25 self-compiled"}, "network": "10GbE (hinic enp133s0)", "storage": "NVMe SSD (Huawei HWE56P436T4M005N, 5.82TB)"}
+{"type": "remote_benchmark", "client": {"host": "198.51.100.10", "os": "openEuler 24.03 SP2", "cpu": "HiSilicon ×2 192C", "memory": "502GB", "tool": "sysbench 1.0.20"}, "server": {"host": "198.51.100.20", "os": "openEuler 22.03 SP2", "cpu": "Kunpeng 920 ×2 128C", "memory": "376GB", "mysql": "8.0.25 self-compiled"}, "network": "10GbE (hinic enp133s0)", "storage": "NVMe SSD (Huawei HWE56P436T4M005N, 5.82TB)"}
 
 ### Node Inventory
 
 | Node | Role | Host | User | Collection Scope |
 | --- | --- | --- | --- | --- |
-| mysql-server | application_server | 192.168.90.170 |  |  |
-| benchmark-client | benchmark_client | 192.168.90.105 |  |  |
+| mysql-server | application_server | 198.51.100.20 |  |  |
+| benchmark-client | benchmark_client | 198.51.100.10 |  |  |
 
 ### Container Targets
 
@@ -160,7 +160,7 @@ No free-form summary was provided; see structured sections below.
   },
   "client_connectivity": {
     "status": "passed",
-    "detail": "sysbench from 192.168.90.105 reachable"
+    "detail": "sysbench from 198.51.100.10 reachable"
   }
 }
 ```

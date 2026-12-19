@@ -13,15 +13,15 @@ time: 2026-06-26 10:14:09
 ===== ip-link-brief =====
 time: 2026-06-26 10:14:09
 lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
-enp125s0f0       DOWN           f8:2e:3f:37:35:ed <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-enp125s0f1       DOWN           f8:2e:3f:37:35:ee <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-enp125s0f2       DOWN           f8:2e:3f:37:35:ef <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-enp125s0f3       DOWN           f8:2e:3f:37:35:f0 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-enp133s0         UP             c8:a7:76:e9:e7:5e <BROADCAST,MULTICAST,UP,LOWER_UP> 
-enp134s0         UP             c8:a7:76:e9:e7:5f <BROADCAST,MULTICAST,UP,LOWER_UP> 
-enp135s0         DOWN           c8:a7:76:e9:e7:60 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-enp136s0         DOWN           c8:a7:76:e9:e7:61 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
-docker0          DOWN           02:42:93:02:8e:83 <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+enp125s0f0       DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+enp125s0f1       DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+enp125s0f2       DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+enp125s0f3       DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+enp133s0         UP             <mac-redacted> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+enp134s0         UP             <mac-redacted> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+enp135s0         DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+enp136s0         DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+docker0          DOWN           <mac-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
 
 ===== ip-address-brief =====
 time: 2026-06-26 10:14:09
@@ -30,78 +30,78 @@ enp125s0f0       DOWN
 enp125s0f1       DOWN           
 enp125s0f2       DOWN           
 enp125s0f3       DOWN           
-enp133s0         UP             192.168.90.170/24 fe80::97c:4078:1b57:b1ad/64 
-enp134s0         UP             10.1.90.170/24 fe80::49b0:854e:522f:f1ce/64 
+enp133s0         UP             198.51.100.20/24 fe80::2/64 
+enp134s0         UP             203.0.113.20/24 fe80::3/64 
 enp135s0         DOWN           
 enp136s0         DOWN           
-docker0          DOWN           172.17.0.1/16 fe80::42:93ff:fe02:8e83/64 
+docker0          DOWN           192.0.2.1/16 fe80::4/64 
 
 ===== ifconfig-all =====
 time: 2026-06-26 10:14:09
 docker0: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        inet 172.17.0.1  netmask 255.255.0.0  broadcast 172.17.255.255
-        inet6 fe80::42:93ff:fe02:8e83  prefixlen 64  scopeid 0x20<link>
-        ether 02:42:93:02:8e:83  txqueuelen 0  (Ethernet)
+        inet 192.0.2.1  netmask 255.255.0.0  broadcast 192.0.2.255
+        inet6 fe80::4  prefixlen 64  scopeid 0x20<link>
+        ether <mac-redacted>  txqueuelen 0  (Ethernet)
         RX packets 0  bytes 0 (0.0 B)
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 6  bytes 568 (568.0 B)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 
 enp125s0f0: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        ether f8:2e:3f:37:35:ed  txqueuelen 1000  (Ethernet)
+        ether <mac-redacted>  txqueuelen 1000  (Ethernet)
         RX packets 0  bytes 0 (0.0 B)
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 0  bytes 0 (0.0 B)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 
 enp125s0f1: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        ether f8:2e:3f:37:35:ee  txqueuelen 1000  (Ethernet)
+        ether <mac-redacted>  txqueuelen 1000  (Ethernet)
         RX packets 0  bytes 0 (0.0 B)
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 0  bytes 0 (0.0 B)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 
 enp125s0f2: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        ether f8:2e:3f:37:35:ef  txqueuelen 1000  (Ethernet)
+        ether <mac-redacted>  txqueuelen 1000  (Ethernet)
         RX packets 0  bytes 0 (0.0 B)
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 0  bytes 0 (0.0 B)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 
 enp125s0f3: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        ether f8:2e:3f:37:35:f0  txqueuelen 1000  (Ethernet)
+        ether <mac-redacted>  txqueuelen 1000  (Ethernet)
         RX packets 0  bytes 0 (0.0 B)
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 0  bytes 0 (0.0 B)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 
 enp133s0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
-        inet 192.168.90.170  netmask 255.255.255.0  broadcast 192.168.90.255
-        inet6 fe80::97c:4078:1b57:b1ad  prefixlen 64  scopeid 0x20<link>
-        ether c8:a7:76:e9:e7:5e  txqueuelen 1000  (Ethernet)
+        inet 198.51.100.20  netmask 255.255.255.0  broadcast 198.51.100.255
+        inet6 fe80::2  prefixlen 64  scopeid 0x20<link>
+        ether <mac-redacted>  txqueuelen 1000  (Ethernet)
         RX packets 2921954194  bytes 373392200738 (347.7 GiB)
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 2147499070  bytes 5503707479701 (5.0 TiB)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 
 enp134s0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
-        inet 10.1.90.170  netmask 255.255.255.0  broadcast 10.1.90.255
-        inet6 fe80::49b0:854e:522f:f1ce  prefixlen 64  scopeid 0x20<link>
-        ether c8:a7:76:e9:e7:5f  txqueuelen 1000  (Ethernet)
+        inet 203.0.113.20  netmask 255.255.255.0  broadcast 203.0.113.255
+        inet6 fe80::3  prefixlen 64  scopeid 0x20<link>
+        ether <mac-redacted>  txqueuelen 1000  (Ethernet)
         RX packets 3  bytes 180 (180.0 B)
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 1864  bytes 115772 (113.0 KiB)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 
 enp135s0: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        ether c8:a7:76:e9:e7:60  txqueuelen 1000  (Ethernet)
+        ether <mac-redacted>  txqueuelen 1000  (Ethernet)
         RX packets 0  bytes 0 (0.0 B)
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 0  bytes 0 (0.0 B)
         TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
 
 enp136s0: flags=4099<UP,BROADCAST,MULTICAST>  mtu 1500
-        ether c8:a7:76:e9:e7:61  txqueuelen 1000  (Ethernet)
+        ether <mac-redacted>  txqueuelen 1000  (Ethernet)
         RX packets 0  bytes 0 (0.0 B)
         RX errors 0  dropped 0  overruns 0  frame 0
         TX packets 0  bytes 0 (0.0 B)
