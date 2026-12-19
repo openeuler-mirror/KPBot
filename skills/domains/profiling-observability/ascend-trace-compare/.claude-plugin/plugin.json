@@ -5,7 +5,7 @@
   "author": {
     "name": "Kunpeng Acceleration Team"
   },
-  "homepage": "https://atomgit.com/openeuler/KPBot/tree/master/skills/domains/profiling-observability/ascend-trace-compare",
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/profiling-observability/ascend-trace-compare",
   "license": "MulanPSL-2.0",
   "keywords": [
     "ascend",

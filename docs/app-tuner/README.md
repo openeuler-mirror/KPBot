@@ -19,7 +19,7 @@
 
 ```bash
 # 克隆 KPBot 仓库
-git clone https://atomgit.com/openeuler/KPBot.git
+git clone https://gitcode.com/openeuler/KPBot.git
 
 # 安装到你的项目（全量，或通过 --plugins 只装 app-tuner 与目标领域插件）
 cd /path/to/your-app-project

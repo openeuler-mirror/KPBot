@@ -385,31 +385,28 @@ skills:
 
 ### 参考示例
 
-查看 `plugins-official/` 下各 Team 目录中的 Agent 实现：
+查看仓库内实际落地的多角色子 Agent 实现：
 
-- `kpbot-code-optimizer/agents/` —— 底层性能库优化子 Agent（architect / developer / reviewer）
-- `kpbot-app-tuner/agents/` —— 应用优化子 Agent（planner / workflow / optimizer）
-- `kpbot-fault-localization/agents/` —— 测试用例失败定界子 Agent
-- `kpbot-ub-designer/agents/` —— UB 需求设计子 Agent
-- `kpbot-ub-developer/agents/` —— UB 需求代码开发子 Agent
-- `kpbot-ub-verifier/agents/` —— UB 代码验证子 Agent
+- [`skills/workflows/kpbot-app-tuner/agents/`](../skills/workflows/kpbot-app-tuner/agents/) —— 应用级调优子 Agent（`analyzer.md` / `executor.md`）
+- [`skills/domains/vectordb-ann/faiss/faiss-optimize/agents/`](../skills/domains/vectordb-ann/faiss/faiss-optimize/agents/) —— Faiss 性能优化五角色子 Agent（`faiss-analyzer` / `faiss-profiler` / `faiss-candidate-planner` / `faiss-implementer` / `faiss-reviewer`）
+- [`skills/domains/vectordb-ann/engines/pgvector-optimize/agents/`](../skills/domains/vectordb-ann/engines/pgvector-optimize/agents/) —— pgvector 性能优化五角色子 Agent（`pgvector-analyzer` / `pgvector-profiler` / `pgvector-candidate-planner` / `pgvector-implementer` / `pgvector-reviewer`）
 
 ---
 
 ## Teams 配置
 
-### 示例：ops-direct-invoke
+### 示例：多角色规格驱动协作工作流
 
-**核心理念**：Spec-driven Development（规格驱动开发）。
+**核心理念**：Spec-driven Development（规格驱动开发）与显式交接契约。
 
-**四阶段工作流**：
+**典型四阶段工作流**：
 
-1. **设计阶段** —— 需求分析 → 方案设计 → 测试设计
-2. **开发阶段** —— 迭代式开发（骨架 → 整合 → 全量），算子代码 + ST 用例 + UT
-3. **验收阶段** —— 精度验收 → 性能验收
-4. **上库阶段** —— 代码检视 → 开发总结
+1. **取证与基线阶段** —— 版本/环境核对 → 冻结基准 → 热点采样
+2. **规划与实现阶段** —— 候选方案规格与可证伪假设 → 最小变量面实现与构建测试
+3. **独立验收阶段** —— 正确性/等价性门禁 → 交错 A/B 性能复测
+4. **归档阶段** —— 代码与证据检视 → 实验状态与负结果台账沉淀
 
-详细配置见 `plugins-official/ops-direct-invoke/AGENTS.md`。
+实装五角色交接契约与配置可参考 [`skills/domains/vectordb-ann/faiss/faiss-optimize/SKILL.md`](../skills/domains/vectordb-ann/faiss/faiss-optimize/SKILL.md) 及同目录下的 `agents/` 角色定义。
 
 ---
 
@@ -434,9 +431,9 @@ skills:
 
 | 层级 | 目录 | 用途 | 内容示例 |
 | --- | --- | --- | --- |
-| 领域目录 | `skills/domains/<域>/` | 按 15 个领域归并 skill 的主源目录，安装时展开为平铺目录；一个领域对应 review 归属 | `skills/domains/ai-runtime/` |
-| 领域说明 | `skills/domains/<域>/DOMAIN.md` | 该域的范围、成员登记表、域内路由、reviewer；生成器据此递归发现成员 | `skills/domains/ai-runtime/DOMAIN.md` |
-| 工作流 / 通用工具 | `skills/workflows/`、`skills/tools/` | 优化流水线及其阶段技能 / 跨领域通用工具 | `skills/workflows/kpbot-code-optimizer/` |
+| 领域与子领域目录 | `skills/domains/<域>[/<子域>]/` | 按 15 个领域（其中 12 个由 `domain.yaml` 拆分为 56 个轻量子领域插件）组织 skill 的主源目录，安装时展开为平铺目录 | `skills/domains/database-storage/redis/` |
+| 领域/子领域说明 | `skills/domains/<域>[/<子域>]/DOMAIN.md` | 域与子域的范围、自动生成成员表与路由说明 | `skills/domains/ai-runtime/DOMAIN.md` |
+| 工作流 / 通用工具 / 包清单 | `skills/workflows/`、`skills/tools/`、`skills/packages/` | 优化流水线及其阶段技能 / 跨领域通用工具（由 `tools.yaml` 划分为 10 个 `kpbot-tools-*` 插件）/ 核心与工具包元数据 | `skills/workflows/kpbot-code-optimizer/` |
 | Skill 内 | `references/` | 按需加载的知识文档 | API 指南、最佳实践、约束说明 |
 | Skill 内 | `assets/` | 输出时使用的静态资源 | 模板文件、图标 |
 | Skill 内 | `scripts/` | 可执行脚本 | 数据生成、验证脚本 |
@@ -444,7 +441,7 @@ skills:
 
 ### 领域分组
 
-- 判定规则：含 `SKILL.md` 的目录是 skill；含 `DOMAIN.md` 的目录是领域分组（见 [仓库结构与技能规范](repo-structure.md)）；`tools/build_catalog.py` 生成的 `catalog/skills.json` 与 `catalog/packages.json` 是安装器的唯一事实源。
-- 安装布局恒为 `<tool>/skills/<skill-name>/`：Claude Code 与 OpenCode 只发现一层，分组只存在于源码树，不改变工具侧可见性。
-- 新增 skill 登记在所属域的 `skills/domains/<域>/DOMAIN.md`，不要改 `skills/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表或插件 `README.md` 的总表——共享行会让并行 PR 必然冲突。
+- 判定规则：含 `SKILL.md` 的目录是 skill；含 `DOMAIN.md` 的目录是领域或子领域分组（见 [仓库结构与技能规范](repo-structure.md)）；`tools/build_catalog.py` 生成的 `catalog/skills.json` 与 `catalog/packages.json` 是全部安装器的唯一事实源。
+- 安装布局恒为 `<tool>/skills/<skill-name>/`：Claude Code、OpenCode、Codex 与 DSH 安装后均为单层技能目录，源码分组不改变宿主工具侧可见性。
+- 新增 skill 按所属域/子域写入 `skill.yaml`，再运行 `tools/build_catalog.py && tools/build_domain_docs.py && tools/build_claude_plugins.py` 自动更新 `DOMAIN.md` 成员表与插件索引，不要手改 `skills/workflows/kpbot-code-optimizer/SKILL.md` 的全局路由表或根 `README.md` 的总表。
 - 评审归属按路径判定：改动落在 `skills/domains/<域>/**` 内，由该域 reviewer 评审；跨域改动（路由入口、`install.sh`、`README.md`）另行指定。

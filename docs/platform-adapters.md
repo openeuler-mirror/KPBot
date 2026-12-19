@@ -49,8 +49,8 @@
 ### 2.3 Codex
 
 - 安装位置：项目级 `.agents/skills/`，全局 `~/.agents/skills/`（参考 <https://developers.openai.com/codex/skills/>）。
-- 发现规则（`adapters/codex/install.py:229-233`）：只识别 `skills/<包>/SKILL.md`、`skills/<包>/*/SKILL.md`、`skills/<包>/skills/*/SKILL.md` 三种入口。
-- 技能 ID：frontmatter `name`；重名直接报错（`install.py:204`，旧遍历路径为 `:243`）。
+- 选择规则（`adapters/codex/install.py:170-217`）：直接调用 `tools/catalog_select.py` 读取 `catalog/skills.json` 与 `catalog/packages.json`（支持 `--plugins` 解析传递依赖闭包），不回退目录遍历。
+- 技能 ID：frontmatter `name`；重名直接报错（`adapters/codex/install.py:213-216`）。
 - 子代理：`agents/*.md` 保留为角色参考，不自动注册为 Codex 子代理。
 - 安装器不写入 `AGENTS.md`、`.codex/config.toml`。
 
@@ -59,7 +59,7 @@
 - 安装位置：项目级 `.dsh/skills/`，全局 `$DSH_HOME/skills/` 或 `~/.dsh/skills/`。
 - 技能 ID（`adapters/dsh/catalog.mjs:7-14, 64`）：目录名原样保留，但 frontmatter `name` 必须符合 `^[a-z0-9]+(?:-[a-z0-9]+)*$`。
 - 支持的 frontmatter：`disable-model-invocation`、`user-invocable`、`model-invocable`（须为布尔）。
-- 现状：`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 是一份 159 行的重写版（主源 1123 行），见 [覆盖层收敛清单](overlay-convergence.md)。
+- 现状：`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 是一份 159 行的重写版（主源 1009 行），见 [覆盖层收敛清单](overlay-convergence.md)。
 
 ### 2.5 Trae
 

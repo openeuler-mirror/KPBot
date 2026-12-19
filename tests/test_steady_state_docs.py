@@ -96,19 +96,38 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
                 self.assertEqual(cat, "—", pkg_name)
 
     def test_all_relative_links_in_top_level_architecture_docs_resolve(self) -> None:
-        docs = [
-            REPO / "README.md",
-            REPO / "docs" / "repo-structure.md",
-            REPO / "docs" / "app-tuner" / "README.md",
-            REPO / "docs" / "code-optimizer" / "README.md",
-        ]
+        docs = [REPO / "README.md", *sorted((REPO / "docs").rglob("*.md"))]
         for doc in docs:
             text = doc.read_text(encoding="utf-8")
+            self.assertNotIn("gitcode.com/mxj1314", text, f"{doc}: personal fork URL leaked")
             for match in LINK_RE.finditer(text):
                 target = match.group(1).strip()
                 if not target or "://" in target or target.startswith("mailto:"):
                     continue
-                self.assertTrue((doc.parent / target).exists(), f"{doc}: broken link {target!r}")
+                target_path = target.split()[0]
+                self.assertTrue((doc.parent / target_path).exists(), f"{doc}: broken link {target!r}")
+
+    def test_core_manifest_and_plugin_homepages_converged(self) -> None:
+        co_manifest = json.loads(
+            (REPO / "skills" / "packages" / "code-optimizer" / ".claude-plugin" / "plugin.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(
+            co_manifest.get("dependencies"),
+            self.packages["code-optimizer"].get("dependencies"),
+        )
+        for split_out_keyword in ("VSAG", "DiskANN", "pgvector", "TensorFlow 纯 CPU"):
+            self.assertNotIn(split_out_keyword, co_manifest.get("description", ""))
+
+        for manifest_path in sorted((REPO / "skills").rglob(".claude-plugin/plugin.json")):
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            homepage = data.get("homepage")
+            if homepage:
+                self.assertTrue(
+                    homepage.startswith("https://gitcode.com/openeuler/KPBot"),
+                    f"{manifest_path}: unexpected homepage {homepage!r}",
+                )
 
 
 if __name__ == "__main__":

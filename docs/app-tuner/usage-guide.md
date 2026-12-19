@@ -2,25 +2,25 @@
 
 ## 1. 安装与接入
 
-以 Claude Code 为例：
+以 Claude Code 为例（完整安装矩阵与离线打包方式见 [`INSTALL.md`](../../INSTALL.md)）：
 
 ```bash
 # 1. 克隆仓库
-git clone https://atomgit.com/openeuler/KPBot.git
+git clone https://gitcode.com/openeuler/KPBot.git
 
-# 2. 放入 Claude Code 的 skills 搜寻路径
-mkdir -p ~/.claude/skills
-cp -r KPBot/skills/workflows/kpbot-app-tuner ~/.claude/skills/
+# 2. 按发布包安装 app-tuner 全部 24 个技能及默认随装依赖 kpbot-tools-profiling（全局级或项目级）
+bash KPBot/install.sh global claude --plugins app-tuner
+# 若同时针对特定业务负载（如 MySQL），可一并指定对应子领域插件：
+# bash KPBot/install.sh project claude /path/to/your-project --plugins app-tuner,kpbot-db-mysql
 ```
 
-Claude Code 启动时自动发现 `~/.claude/skills/` 下的 skill，无需额外注册。
+Claude Code 启动时自动发现 `~/.claude/skills/`（或项目 `.claude/skills/`）下的 skill，也可通过 Claude Code Marketplace 执行 `claude plugins install app-tuner@kpbot-marketplace` 安装。
 
 其他编程 Agent：
 
-- Codex：在仓库上下文中直接使用 `skills/workflows/kpbot-app-tuner/` 主源目录。
-- Cursor：通过项目规则、Agent 配置或上下文指向 `skills/workflows/kpbot-app-tuner/SKILL.md`。
-- OpenCode：由主源 `skills/workflows/kpbot-app-tuner/` 拷贝后在安装期渲染，落到目标项目 `.opencode/skills/`。
-- 其他支持目录式 `SKILL.md` 的 Agent：直接加载 `skills/workflows/kpbot-app-tuner/`。
+- Codex：`bash KPBot/install.sh project codex /path/to/your-project --plugins app-tuner`（落到 `.agents/skills/`）。
+- OpenCode：`bash KPBot/install.sh project opencode /path/to/your-project --plugins app-tuner`（安装期自动渲染平台差异并落到 `.opencode/skills/`）。
+- Cursor / 其他支持目录式 `SKILL.md` 的 Agent：先通过 `install.sh` 导出完整 `app-tuner` 技能集目录，再将该 `skills/` 目录加入对应 Agent 的技能搜寻路径。
 
 ## 2. 使用
 
