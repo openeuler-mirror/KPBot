@@ -1,0 +1,35 @@
+{
+  "name": "kpbot-concurrency-folly",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM Meta Folly C++ 异步链路性能优化 — 按生产画像、上游 diff、单变量交替 A/B、镜像微基归属判决与三方分配器对照五步流程优化 folly::Future/Promise/SharedPromise 热路径。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/concurrency-runtime/folly",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "concurrency",
+    "async",
+    "folly",
+    "future",
+    "promise",
+    "shared-promise",
+    "executor",
+    "tcmalloc",
+    "jemalloc",
+    "kunpeng",
+    "aarch64",
+    "arm64"
+  ],
+  "dependencies": [
+    "kpbot-tools-ab-bench"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

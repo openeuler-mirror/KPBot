@@ -37,6 +37,8 @@
 | `kpbot-bigdata-sra` | bigdata-stream / sra-dag | 搜索、推荐与广告（SRA）业务链路的场景架构梳理报告与鲲鹏全栈 DAG 优化使能方法总表 | — |
 | `kpbot-codec-model-entropy` | compression-codec / model-entropy | OpenZL 熵编解码内核调优与 unitBench 基准协议、ZipNN 浮点张量无损压缩热路径优化与多机 ABBA 基准协议、FP8/BF16 无损压缩字节流分解选型 | — |
 | `kpbot-codec-general` | compression-codec / general-codec | ISA-L CRC32/CRC32C 多流折叠内核优化、ISA-L igzip inflate 解压状态机与汇编优化、LZ4 压缩候选哈希定位与四向兼容验证，以及随 app-tuner 发布的 UADK 压缩/密码卸载评估内部子技能 | — |
+| `kpbot-concurrency-libco` | concurrency-runtime / libco | libco 及栈式协程库在 AArch64 上的上下文切换移植排障、共享栈换入换出与 NEON 块拷贝优化（含对齐/余数/块核子技能）、指令调度与块大小档位调优 | — |
+| `kpbot-concurrency-folly` | concurrency-runtime / folly | C++ 服务中 folly::Future/Promise 异步热路径的五步优化流程：生产 self 火焰图画像、上游版本 diff、单变量交替 A/B、镜像微基归属判决与 glibc/jemalloc/tcmalloc 三方分配器对照 | `kpbot-tools-ab-bench` |
 | `kpbot-db-mysql` | database-storage / mysql | MySQL 8.0（兼容 Percona Server）的架构、物理机/容器/虚机部署、热点分析、配置/OS/源码优化与验证 | — |
 | `kpbot-db-mariadb` | database-storage / mariadb | MariaDB 10.11（兼容 10.3）的架构、构建部署、热点分析、性能优化与验证 | — |
 | `kpbot-db-oceanbase` | database-storage / oceanbase | OceanBase CE 4.3 的架构、构建部署、热点分析、性能优化与验证 | — |
@@ -87,6 +89,7 @@
 | `kpbot-ai-runtime` | ai-runtime | AI 运行时域全部子领域插件：vLLM 推理与服务、vLLM TP 拆分、昇腾 PD 分离/Layerwise/PyPTO、KV Cache 传输、昇腾训练与亲和性、PyTorch/ORT/llama.cpp/KML CPU 推理、TensorFlow CPU 推理、Ray Data |
 | `kpbot-bigdata-stream` | bigdata-stream | 大数据与流处理域全部子领域插件：Flink+GlutenFlink 环境检查、安装构建与切栈、Nexmark 吞吐基准、Flink Native 向量化算子与语义校验、Spark/Gluten/Velox 列式 SQL 算子与 Shuffle、Kafka、搜推 SRA DAG |
 | `kpbot-compression-codec` | compression-codec | 压缩编解码域全部子领域插件：模型张量与熵编码压缩（OpenZL / ZipNN / FP8）、通用压缩与校验（ISA-L CRC32/igzip、LZ4） |
+| `kpbot-concurrency-runtime` | concurrency-runtime | 并发运行时域全部子领域插件：libco AArch64 协程上下文切换与共享栈拷贝优化、Meta Folly Future/Promise 异步链路性能优化 |
 | `kpbot-database-storage` | database-storage | 数据库与存储域全部子领域插件：MySQL、MariaDB、OceanBase、PostgreSQL、pgGraph、NebulaGraph、RocksDB、Redis/Kvrocks、Ceph、3FS/Lustre、ClickHouse/Doris |
 | `kpbot-microservice` | microservice | 微服务与数据面域全部子领域插件：CloudWeGo Kitex RPC 框架调优、Nginx 分级性能调优与鲲鹏加速、Go 运行时/编译器与 Sonic 序列化优化、DPDK 数据面调优与转发热路径代码优化 |
 | `kpbot-profiling-observability` | profiling-observability | Profiling 采集与分析域全部子领域插件：昇腾 NPU 采集与基础 trace 解析、前后对比与专项 diff、设备空闲（Free）窗口归因、五类专项瓶颈定位，以及宿主机线程热点/指令混合与集群遥测采集 |

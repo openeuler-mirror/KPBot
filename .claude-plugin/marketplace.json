@@ -296,7 +296,6 @@
         "./skills/workflows/drive-claude-optimize-pipeline",
         "./skills/tools/evolve-skill",
         "./skills/workflows/fix-code",
-        "./skills/domains/concurrency-runtime/folly-future-optimization",
         "./skills/workflows/gather-context",
         "./skills/domains/compiler-toolchain/gcov-coverage-analysis",
         "./skills/domains/benchmark-methodology/gemm-abi-std-testing",
@@ -312,15 +311,6 @@
         "./skills/domains/knowledge-meta/kunpeng-pmu-event-remap",
         "./skills/domains/simd-codegen/lance-bp-neon-optimize",
         "./skills/domains/simd-codegen/lance-rle-sve-optimize",
-        "./skills/domains/concurrency-runtime/libco-aarch64-context-switch",
-        "./skills/domains/concurrency-runtime/libco-schedule-tier-optimization",
-        "./skills/domains/concurrency-runtime/libco-stack-copy-align64",
-        "./skills/domains/concurrency-runtime/libco-stack-copy-block-kernels",
-        "./skills/domains/concurrency-runtime/libco-stack-copy-instruction-schedule",
-        "./skills/domains/concurrency-runtime/libco-stack-copy-optimization",
-        "./skills/domains/concurrency-runtime/libco-stack-copy-remainder",
-        "./skills/domains/concurrency-runtime/libco-stack-copy-save-swap",
-        "./skills/domains/concurrency-runtime/libco-stack-copy-tier-tuning",
         "./skills/domains/simd-codegen/loop-unrolling",
         "./skills/domains/simd-codegen/memory-access-optimization",
         "./skills/domains/simd-codegen/multimedia-code-optimizer",
@@ -1310,6 +1300,111 @@
       "dependencies": [
         "kpbot-codec-general",
         "kpbot-codec-model-entropy"
+      ]
+    },
+    {
+      "name": "kpbot-concurrency-folly",
+      "description": "鲲鹏/ARM Meta Folly C++ 异步链路性能优化 — 按生产画像、上游 diff、单变量交替 A/B、镜像微基归属判决与三方分配器对照五步流程优化 folly::Future/Promise/SharedPromise 热路径。",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "concurrency",
+        "async",
+        "folly",
+        "future",
+        "promise",
+        "shared-promise",
+        "executor",
+        "tcmalloc",
+        "jemalloc",
+        "kunpeng",
+        "aarch64",
+        "arm64"
+      ],
+      "skills": [
+        "./skills/domains/concurrency-runtime/folly/folly-future-optimization"
+      ],
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    {
+      "name": "kpbot-concurrency-libco",
+      "description": "鲲鹏/ARM libco 协程运行时优化 — 覆盖 libco 在 AArch64 上的上下文切换移植与排障、共享栈换出/换入与 NEON 块拷贝优化、指令调度与块大小档位调优（含 3 个公开入口与 6 个内部方法子技能）。",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "concurrency",
+        "coroutine",
+        "libco",
+        "context-switch",
+        "shared-stack",
+        "neon",
+        "memcpy",
+        "kunpeng",
+        "aarch64",
+        "arm64"
+      ],
+      "skills": [
+        "./skills/domains/concurrency-runtime/libco/libco-aarch64-context-switch",
+        "./skills/domains/concurrency-runtime/libco/libco-schedule-tier-optimization",
+        "./skills/domains/concurrency-runtime/libco/libco-stack-copy-align64",
+        "./skills/domains/concurrency-runtime/libco/libco-stack-copy-block-kernels",
+        "./skills/domains/concurrency-runtime/libco/libco-stack-copy-instruction-schedule",
+        "./skills/domains/concurrency-runtime/libco/libco-stack-copy-optimization",
+        "./skills/domains/concurrency-runtime/libco/libco-stack-copy-remainder",
+        "./skills/domains/concurrency-runtime/libco/libco-stack-copy-save-swap",
+        "./skills/domains/concurrency-runtime/libco/libco-stack-copy-tier-tuning"
+      ]
+    },
+    {
+      "name": "kpbot-concurrency-runtime",
+      "description": "并发运行时域全部子领域插件：libco AArch64 协程上下文切换与共享栈拷贝优化、Meta Folly Future/Promise 异步链路性能优化",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": [],
+      "dependencies": [
+        "kpbot-concurrency-folly",
+        "kpbot-concurrency-libco"
       ]
     },
     {

@@ -1,11 +1,12 @@
-id: libco-aarch64-context-switch
+id: libco-stack-copy-align64
 type: method
-visibility: public
+visibility: internal
+parent: libco-stack-copy-optimization
 domain: concurrency-runtime
+subdomain: libco
 layer: optimize
 platforms: [claude, opencode, codex, dsh, trae, workbuddy]
-package: code-optimizer
+package: kpbot-concurrency-libco
 resources:
   - SKILL.md
-  - references
   - evals

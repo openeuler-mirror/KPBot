@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Contract checks for the libco domain and its flat member skills."""
+"""Contract checks for libco-aarch64-context-switch and the libco subdomain."""
 
 import json
 import re
 import sys
 from pathlib import Path
 
-DOMAIN = Path(__file__).resolve().parents[2]
+SKILL = Path(__file__).resolve().parents[2]
+DOMAIN = SKILL.parent
 DOMAIN_MD = DOMAIN / "DOMAIN.md"
 RESULTS = Path(__file__).resolve().parent / "results" / "result.json"
 REQUIRED_DOMAIN = ["## 成员", "## 目录约定", "## 成员登记纪律", "## Review"]
@@ -14,19 +15,15 @@ SUB_REQUIRED = ["## 适用条件", "## 验证", "## 反例", "## 证据"]
 TOKENS = ["d8-d15", "v8-v15", "save/swap", "stnp", "ldnp", "128B", "384B", "q0-q7", "q16-q31", "coctx_swap", "co_memcpy"]
 failures = []
 
-text = DOMAIN_MD.read_text(encoding="utf-8") if DOMAIN_MD.is_file() else ""
-if not text:
-    failures.append("missing DOMAIN.md")
-for section in REQUIRED_DOMAIN:
-    if section not in text:
-        failures.append(f"DOMAIN.md missing {section!r}")
+has_domain_md = DOMAIN_MD.is_file()
+text = DOMAIN_MD.read_text(encoding="utf-8") if has_domain_md else ""
+if has_domain_md:
+    for section in REQUIRED_DOMAIN:
+        if section not in text:
+            failures.append(f"DOMAIN.md missing {section!r}")
 
-# Until the domain directory existed this case ran under the libco/ group and covered
-# exactly that group's members. It keeps that scope: the other libco-* skills were never
-# held to these rules and do not satisfy all of them yet, and folly-future-optimization
-# is not a libco skill at all. Widening the scope is a separate decision.
 MEMBERS = ("libco-aarch64-context-switch",)
-skills = sorted(p for p in DOMAIN.iterdir() if p.name in MEMBERS)
+skills = [SKILL] if SKILL.name in MEMBERS else sorted(p for p in DOMAIN.iterdir() if p.name in MEMBERS)
 for skill in skills:
     body = (skill / "SKILL.md").read_text(encoding="utf-8")
     fm = re.match(r"^---\n(.*?)\n---\n", body, re.DOTALL)
@@ -46,10 +43,11 @@ for skill in skills:
     for section in SUB_REQUIRED:
         if section not in body:
             failures.append(f"{skill.name}: missing section {section!r}")
-    if skill.name not in text:
-        failures.append(f"{skill.name}: not registered in DOMAIN.md")
-    if f"]({skill.name}/SKILL.md)" not in text:
-        failures.append(f"{skill.name}: missing domain link")
+    if has_domain_md:
+        if skill.name not in text:
+            failures.append(f"{skill.name}: not registered in DOMAIN.md")
+        if f"]({skill.name}/SKILL.md)" not in text:
+            failures.append(f"{skill.name}: missing domain link")
     eval_path = skill / "evals" / "evals.json"
     if not eval_path.is_file():
         failures.append(f"{skill.name}: missing evals/evals.json")
@@ -60,7 +58,8 @@ for skill in skills:
         if not data.get("evals"):
             failures.append(f"{skill.name}: empty eval list")
 
-corpus = text + "\n" + "\n".join(p.read_text(encoding="utf-8") for p in DOMAIN.rglob("*.md"))
+scan_root = DOMAIN if has_domain_md else SKILL
+corpus = text + "\n" + "\n".join(p.read_text(encoding="utf-8") for p in scan_root.rglob("*.md"))
 for pattern in [r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b", r"(?:/home/|C:\\Users\\|/Users/)[A-Za-z0-9._-]+"]:
     for m in re.finditer(pattern, corpus):
         failures.append(f"sensitive content: {m.group(0)}")

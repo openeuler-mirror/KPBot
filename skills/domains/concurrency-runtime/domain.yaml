@@ -1,0 +1,22 @@
+# 并发运行时域的子领域注册表（docs/repo-structure.md §1.2）。
+# 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
+# 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
+# owners 填 GitCode 用户名，CI 据此指派评审。
+domain: concurrency-runtime
+title: 并发运行时域
+owners: []
+bundle:
+  plugin: kpbot-concurrency-runtime
+  description: "并发运行时域全部子领域插件：libco AArch64 协程上下文切换与共享栈拷贝优化、Meta Folly Future/Promise 异步链路性能优化"
+subdomains:
+  libco:
+    plugin: kpbot-concurrency-libco
+    title: "libco AArch64 协程切换与共享栈拷贝优化"
+    scope: "libco 及栈式协程库在 AArch64 上的上下文切换移植排障、共享栈换入换出与 NEON 块拷贝优化（含对齐/余数/块核子技能）、指令调度与块大小档位调优"
+    owners: []
+  folly:
+    plugin: kpbot-concurrency-folly
+    title: "Meta Folly C++ 异步链路性能优化"
+    scope: "C++ 服务中 folly::Future/Promise 异步热路径的五步优化流程：生产 self 火焰图画像、上游版本 diff、单变量交替 A/B、镜像微基归属判决与 glibc/jemalloc/tcmalloc 三方分配器对照"
+    size_exception: "Meta Folly C++ 异步运行时（Future/Promise/Executor）与腾讯 libco 栈式协程库技术栈、依赖闭包与维护边界完全正交；独立拆出避免安装 libco 轻量插件时连带拉入 kpbot-tools-ab-bench 依赖集，并为后续扩充 Folly Fiber/coro/Executor 技能预留子领域目录"
+    owners: []

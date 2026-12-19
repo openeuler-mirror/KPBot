@@ -545,6 +545,64 @@
         "kpbot-codec-model-entropy"
       ]
     },
+    "kpbot-concurrency-folly": {
+      "source": "skills/domains/concurrency-runtime/folly/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-concurrency-folly"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-tools-ab-bench"
+      ]
+    },
+    "kpbot-concurrency-libco": {
+      "source": "skills/domains/concurrency-runtime/libco/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-concurrency-libco"
+        ],
+        "exclude": {}
+      }
+    },
+    "kpbot-concurrency-runtime": {
+      "kind": "bundle",
+      "source": "skills/domains/concurrency-runtime/",
+      "description": "并发运行时域全部子领域插件：libco AArch64 协程上下文切换与共享栈拷贝优化、Meta Folly Future/Promise 异步链路性能优化",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-concurrency-folly",
+        "kpbot-concurrency-libco"
+      ]
+    },
     "kpbot-database-storage": {
       "kind": "bundle",
       "source": "skills/domains/database-storage/",

@@ -1,0 +1,31 @@
+{
+  "name": "kpbot-concurrency-libco",
+  "version": "1.0.0",
+  "description": "鲲鹏/ARM libco 协程运行时优化 — 覆盖 libco 在 AArch64 上的上下文切换移植与排障、共享栈换出/换入与 NEON 块拷贝优化、指令调度与块大小档位调优（含 3 个公开入口与 6 个内部方法子技能）。",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/skills/domains/concurrency-runtime/libco",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "concurrency",
+    "coroutine",
+    "libco",
+    "context-switch",
+    "shared-stack",
+    "neon",
+    "memcpy",
+    "kunpeng",
+    "aarch64",
+    "arm64"
+  ],
+  "dependencies": [],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}
