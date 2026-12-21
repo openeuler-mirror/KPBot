@@ -1,0 +1,23 @@
+name: skill-contract
+skill: evo-candidate-worker
+tier: A
+description: 验证内部席位实现子技能 evo-candidate-worker 的入口契约、父技能多态 Tier-2 门禁脚本可达性、输出 JSON 字段完整性与无敏感字面量约束。
+entrypoint: ["python3", "cases/skill-contract/run.py"]
+env_requires: ["Python 3.8+（仅标准库）"]
+env_vars: {}
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: contract_fields_checked
+    op: gte
+    expect: 8
+  - type: json_field
+    file: results/result.json
+    field: failures_count
+    expect: 0

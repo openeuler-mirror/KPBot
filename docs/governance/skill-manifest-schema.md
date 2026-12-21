@@ -47,7 +47,7 @@ resources:                                   # 随包分发的资源
 | `requires` | 否 | 技能 ID 列表 | 硬依赖。被工作流用于生成候选列表；跨包时由 `tools/build_catalog.py` 汇总为插件级 `dependencies`，`--plugins` 安装与 Claude Code marketplace 据此一并安装依赖插件 |
 | `suggests` | 否 | 技能 ID 列表 | 软依赖：正文按名提到、但不随本技能安装的技能（移交、路由、出处）。不产生插件依赖；技能在运行时文档中提到不属于当前包（或核心包默认依赖闭包）的其他插件技能时，必须在 `requires` 或 `suggests` 中声明（R12） |
 | `subdomain` | 已拆分领域必填 | `domain.yaml` 中登记的子领域 ID | 与技能所在的 `domains/<domain>/<subdomain>/` 一致，决定技能随哪个子领域插件发布（R10、R11） |
-| `platforms` | 是 | `claude` / `opencode` / `codex` / `dsh` / `trae` / `workbuddy` 的非空子集 | 该技能支持的宿主平台（R5 校验）；位于 `skills/{domains,workflows,tools}/` 时必须在 `skill.yaml` 显式声明，包内技能未填时可回退继承外层 `plugin.json`（当前 602 份清单均已显式声明） |
+| `platforms` | 是 | `claude` / `opencode` / `codex` / `dsh` / `trae` / `workbuddy` 的非空子集 | 该技能支持的宿主平台（R5 校验）；位于 `skills/{domains,workflows,tools}/` 时必须在 `skill.yaml` 显式声明，包内技能未填时可回退继承外层 `plugin.json`（当前 605 份清单均已显式声明） |
 | `package` | 是 | `packages.json` 的键 | 所属发布包（R5 校验）；位于 `skills/{domains,workflows,tools}/` 时必须显式声明，包内技能未填时可回退继承外层 `plugin.json` |
 | `version` | 否 | 语义化版本 | 沿用现有试点字段 |
 | `description` | 否 | 字符串 | 沿用现有试点字段；与 frontmatter `description` 一致 |
@@ -57,7 +57,7 @@ resources:                                   # 随包分发的资源
 
 ### 1.3 与现有试点的关系
 
-每个技能目录有一份 `skill.yaml`（602 个），另有 3 个 `workflow.yaml`。最早的试点清单（`rocksdb-*`、`benchmark-update/*` 等）先定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`；本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。全部 602 份清单均已补齐 `type`、`domain`、`layer`、`visibility`、`platforms` 与 `package` 字段，`tools/validate_catalog.py --strict` 零错误零告警通过。
+每个技能目录有一份 `skill.yaml`（605 个），另有 3 个 `workflow.yaml`。最早的试点清单（`rocksdb-*`、`benchmark-update/*` 等）先定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`；本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。全部 605 份清单均已补齐 `type`、`domain`、`layer`、`visibility`、`platforms` 与 `package` 字段，`tools/validate_catalog.py --strict` 零错误零告警通过。
 
 `workflow.yaml` 继续用于声明 `steps`；工作流类型的技能同时持有 `skill.yaml`（治理字段）与 `workflow.yaml`（步骤编排）。
 

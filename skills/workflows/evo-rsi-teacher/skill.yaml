@@ -1,0 +1,20 @@
+id: evo-rsi-teacher
+type: method
+domain: workflows
+layer: optimize
+visibility: internal
+parent: kpbot-evo-optimizer
+requires:
+  - opt-acceptance-gate
+  - opt-instruction-attribution
+suggests:
+  - evolve-skill
+  - memoryhub
+  - kunpeng-microarch
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-evo-optimizer
+version: 1.0.0
+resources:
+  - SKILL.md
+  - scripts
+  - cases

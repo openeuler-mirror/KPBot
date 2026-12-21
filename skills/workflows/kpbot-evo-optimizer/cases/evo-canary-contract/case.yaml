@@ -1,0 +1,27 @@
+name: evo-canary-contract
+skill: kpbot-evo-optimizer
+tier: A
+description: 验证 kpbot-evo-optimizer 双环自进化状态机、六类调优表面多态 Tier-2 零跑分实效门禁、策略卡极性防反转与 public_only 零泄漏契约。
+entrypoint: ["python3", "cases/evo-canary-contract/run.py"]
+env_requires: ["Python 3.8+（仅标准库）"]
+env_vars: {}
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: scripts_checked
+    expect: 10
+  - type: json_field
+    file: results/result.json
+    field: seed_cards_checked
+    op: gte
+    expect: 6
+  - type: json_field
+    file: results/result.json
+    field: failures_count
+    expect: 0

@@ -3112,6 +3112,61 @@
       "frontmatter_name": "drive-claude-optimize-pipeline"
     },
     {
+      "id": "evo-candidate-worker",
+      "source": "skills/workflows/evo-candidate-worker/",
+      "package": "kpbot-evo-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "method",
+      "domain": "workflows",
+      "layer": "optimize",
+      "visibility": "internal",
+      "parent": "kpbot-evo-optimizer",
+      "requires": [
+        "binary-compile-forensics",
+        "register-pressure-analysis"
+      ],
+      "suggests": [
+        "arm-instructions-query",
+        "opt-instruction-attribution"
+      ],
+      "frontmatter_name": "evo-candidate-worker"
+    },
+    {
+      "id": "evo-rsi-teacher",
+      "source": "skills/workflows/evo-rsi-teacher/",
+      "package": "kpbot-evo-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "method",
+      "domain": "workflows",
+      "layer": "optimize",
+      "visibility": "internal",
+      "parent": "kpbot-evo-optimizer",
+      "requires": [
+        "opt-acceptance-gate",
+        "opt-instruction-attribution"
+      ],
+      "suggests": [
+        "evolve-skill",
+        "memoryhub",
+        "kunpeng-microarch"
+      ],
+      "frontmatter_name": "evo-rsi-teacher"
+    },
+    {
       "id": "evolve-skill",
       "source": "skills/tools/evolve-skill/",
       "package": "code-optimizer",
@@ -5248,6 +5303,42 @@
       "visibility": "public",
       "requires": [],
       "frontmatter_name": "kpbot-eat-task-prepare"
+    },
+    {
+      "id": "kpbot-evo-optimizer",
+      "source": "skills/workflows/kpbot-evo-optimizer/",
+      "package": "kpbot-evo-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "workflow",
+      "domain": "workflows",
+      "layer": "optimize",
+      "visibility": "public",
+      "requires": [
+        "alternating-ab-protocol",
+        "binary-compile-forensics",
+        "opt-instruction-attribution",
+        "opt-acceptance-gate",
+        "register-pressure-analysis",
+        "arm-spe-analysis"
+      ],
+      "suggests": [
+        "arm-instructions-query",
+        "kunpeng-microarch",
+        "kunpeng-pmu-event-remap",
+        "topdown-analysis-advisor",
+        "evolve-skill",
+        "memoryhub",
+        "kpbot-code-optimizer",
+        "kpbot-app-tuner"
+      ],
+      "frontmatter_name": "kpbot-evo-optimizer"
     },
     {
       "id": "kpbot-excalidraw-diagrams",

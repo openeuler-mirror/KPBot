@@ -43,7 +43,7 @@
 - 若用户只说**“优化数据库 / 存储”** → 继续追问具体系统：MySQL（`kpbot-db-mysql`）、MariaDB（`kpbot-db-mariadb`）、OceanBase（`kpbot-db-oceanbase`）、PostgreSQL（`kpbot-db-postgresql`）、pgGraph（`kpbot-db-pggraph`）、NebulaGraph（`kpbot-db-nebula`）、RocksDB（`kpbot-db-rocksdb`）、Redis/Kvrocks（`kpbot-db-redis`）、Ceph（`kpbot-storage-ceph`）、3FS/Lustre（`kpbot-storage-parallel-fs`）、ClickHouse/Doris（`kpbot-db-olap`），还是需要整域 Bundle（`kpbot-database-storage`）？
 - 若用户只说**“优化大模型 / AI / 昇腾”** → 继续追问具体场景：vLLM 推理与 TTFT（`kpbot-ai-vllm-serving`）、TP 切分迁移（`kpbot-ai-vllm-tpsplit`）、PD 分离与负载均衡（`kpbot-ai-ascend-pd`）、Mooncake KV 传输（`kpbot-ai-kv-cache`）、分布式训练（`kpbot-ai-ascend-training`）、鲲鹏 CPU 上 PyTorch/ORT/llama.cpp（`kpbot-ai-pytorch-ort`）或 TensorFlow（`kpbot-ai-tensorflow`），还是昇腾 NPU Trace 剖析（`kpbot-prof-ascend-core` / `kpbot-prof-ascend-compare` / `kpbot-prof-ascend-free` / `kpbot-prof-ascend-bottleneck`）？
 - 若用户只说**“优化 C/C++/Rust 或服务端代码”** → 继续追问是通用热点循环与 SIMD 向量化（`code-optimizer` 或 `kpbot-simd-loop-vec`）、GEMM/SME 微内核（`kpbot-simd-gemm-codegen`）、列存/序列化格式（`kpbot-simd-data-formats`）、协程与异步运行时（`kpbot-concurrency-libco` / `kpbot-concurrency-folly`），还是 Go/Kitex/Nginx/DPDK 服务与数据面（`kpbot-ms-golang` / `kpbot-ms-kitex` / `kpbot-ms-nginx` / `kpbot-ms-dpdk`）？
-- **平台兼容性前置核对**：确定宿主工具后，必须对照第 6 节“安装端支持”列（或执行 `--list-plugins`）核实所选插件支持该工具（尤其 `dsh` 仅支持 48 个插件/Bundle，`common` 仅支持 `codex`，`kunpeng-knowledge` 仅支持 `opencode`）；若不支持，立即说明原因并引导用户调整。
+- **平台兼容性前置核对**：确定宿主工具后，必须对照第 6 节“安装端支持”列（或执行 `--list-plugins`）核实所选插件支持该工具（尤其 `dsh` 仅支持 49 个插件/Bundle，`common` 仅支持 `codex`，`kunpeng-knowledge` 仅支持 `opencode`）；若不支持，立即说明原因并引导用户调整。
 
 #### Phase 3 · 存量合并与方案确认门禁（Confirmation Gate）
 锁定目标插件后，在执行安装前完成存量核对并向用户展示**方案确认卡**：
@@ -99,9 +99,9 @@
 
 ## 1. 核心特性与安装原则
 
-1. **按需轻量化加载（单插件 < 4k tokens 预算门禁）**：KPBot 在 [`catalog/packages.json`](catalog/packages.json) 中提供 **88 个可安装包**（**75 个功能插件** + **13 个整域/整套聚合 Bundle**）。除在 `domain.yaml` 显式登记规模豁免的 `kpbot-agentic-cubesandbox`（约 4.9k tokens）外，其余功能插件**自身**公开技能描述均控制在 **< 4k tokens** 以内（若插件声明了自动随装依赖，实际会话加载开销按含依赖闭包计，可通过 `python3 tools/plugin_governance.py --budget` 对照查看 `approx_tokens` 与 `closure_tokens`），大幅降低每次会话加载的 Token 开销。
+1. **按需轻量化加载（单插件 < 4k tokens 预算门禁）**：KPBot 在 [`catalog/packages.json`](catalog/packages.json) 中提供 **89 个可安装包**（**76 个功能插件** + **13 个整域/整套聚合 Bundle**）。除在 `domain.yaml` 显式登记规模豁免的 `kpbot-agentic-cubesandbox`（约 4.9k tokens）外，其余功能插件**自身**公开技能描述均控制在 **< 4k tokens** 以内（若插件声明了自动随装依赖，实际会话加载开销按含依赖闭包计，可通过 `python3 tools/plugin_governance.py --budget` 对照查看 `approx_tokens` 与 `closure_tokens`），大幅降低每次会话加载的 Token 开销。
 2. **依赖闭包自动拉取**：安装任意插件时，安装器会自动解析并一并安装其硬依赖插件（例如安装 `kpbot-db-redis` 会自动随装 `kpbot-tools-async` 与 `kpbot-tools-profiling`，不会反向拉取重型包）。
-3. **默认全量向后兼容**：不传 `--plugins` 参数时，安装器仍默认安装目标平台支持的全部技能（`claude: 597`、`opencode: 595`、`codex: 589`、`dsh: 234`）。
+3. **默认全量向后兼容**：不传 `--plugins` 参数时，安装器仍默认安装目标平台支持的全部技能（`claude: 600`、`opencode: 598`、`codex: 592`、`dsh: 237`）。
 4. **声明式集合替换**：传入 `--plugins a,b` 时，列表代表当前目标路径期望保留的**完整 KPBot 插件集合**——此前由 KPBot 安装但未在本次列出的插件会被自动清理，**用户自建的非 KPBot 技能目录不受影响**。
 
 ---
@@ -308,6 +308,7 @@ claude plugins marketplace remove kpbot-marketplace
 | 插件名 | 技能数 | 自身描述预算 | 安装端支持 | 收录于 Claude Marketplace | 自动随装依赖 | 适用场景 |
 |---|---:|---:|---|---:|---|---|
 | `code-optimizer` | 29 | ~3721 tok | `claude` / `opencode` / `codex` / `dsh` | 是 | `kpbot-simd-loop-vec`、`kpbot-tools-async`、`kpbot-tools-microarch`、`kpbot-tools-profiling` | 核心代码优化流水线（C/C++/Rust 通用循环优化、6 阶段编排、微架构与 ARM 指令查询） |
+| `kpbot-evo-optimizer` | 1（+2 内部） | ~120 tok | `claude` / `opencode` / `codex` / `dsh` | 是 | `kpbot-tools-ab-bench`、`kpbot-tools-microarch`、`kpbot-tools-opt-discipline`、`kpbot-tools-profiling` | 全栈双环自进化性能优化流水线（覆盖代码算子、编译参数、性能库替换与应用/OS/硬件参数调优，多态零跑分实效门控、Worktree/快照回滚与策略卡盲测复验） |
 | `app-tuner` | 6（+18 内部） | ~1214 tok | `claude` / `opencode` / `codex` | 是 | `kpbot-tools-profiling` | 核心应用级调优流水线（不改业务源码的 BIOS/OS/网络/亲和性/编译参数/性能库调优编排） |
 | `rsi-optimizer` | 1 | ~122 tok | `claude` / `opencode` / `codex` / `dsh` | 是 | `kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-profiling`、`kpbot-tools-sysperf` | 自治进化全栈优化工作流（EAT-RSI 动态角色进化、跨节点取证、USE 上界算账、Harness 四态基线裁决与跨服务经验复验晋级） |
 | `common` | 4 | ~663 tok | `codex` | 否（非 `claude` 平台） | 无 | Codex 专属通用架构图（4+1 / Excalidraw）、里程碑甘特图与主机洞察辅助包 |
@@ -497,7 +498,7 @@ claude plugins marketplace remove kpbot-marketplace
 ## 7. 常见故障排查（FAQ）
 
 1. **在 DSH 下安装某个子领域插件报错“无可用技能 / unknown or unsupported plugin”？**
-   - 部分面向昇腾/系统运维或特定宿主工作流的子插件（见第 6 节“安装端支持”列未标 `dsh` 的条目，如 `kpbot-prof-ascend-*`、`kpbot-bench-variance-attribution`、`kpbot-db-mysql`）暂未启用 `dsh` 平台。安装前可执行 `kpbot list-plugins dsh` 或 `bash install.sh project dsh --list-plugins` 查看 DSH 支持的全部 48 个插件与 Bundle。
+   - 部分面向昇腾/系统运维或特定宿主工作流的子插件（见第 6 节“安装端支持”列未标 `dsh` 的条目，如 `kpbot-prof-ascend-*`、`kpbot-bench-variance-attribution`、`kpbot-db-mysql`）暂未启用 `dsh` 平台。安装前可执行 `kpbot list-plugins dsh` 或 `bash install.sh project dsh --list-plugins` 查看 DSH 支持的全部 49 个插件与 Bundle。
 2. **执行 DSH 安装时报 `Cannot find package 'yaml'`？**
    - 从 Git 源码树直接安装到 `dsh` 时，`adapters/dsh/` 需要 `yaml` 依赖。请先在 KPBot 仓库根目录执行 `npm ci --ignore-scripts`（通过 `npm install -g @kunpengbot/kpbot` 安装时 npm 已自动安装该依赖）。
 3. **Windows 下安装到 OpenCode 提示缺少 Python 3？**
