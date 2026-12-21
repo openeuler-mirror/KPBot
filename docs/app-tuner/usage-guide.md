@@ -1,15 +1,18 @@
 # kpbot-app-tuner skill 使用指南
 
+> 📖 配套：[app-tuner 概览](README.md) · [4+1 架构设计](architecture-4plus1.md) · [报告模板](report-template.md) · [安装指南](../../INSTALL.md)
+
 ## 1. 安装与接入
 
-以 Claude Code 为例（完整安装矩阵与离线打包方式见 [`INSTALL.md`](../../INSTALL.md)）：
+以 Claude Code 为例（完整安装矩阵、AI Install-Agent 自动安装协议与离线打包方式见 [`INSTALL.md`](../../INSTALL.md)）：
 
 ```bash
-# 1. 克隆仓库
+# 1. 克隆仓库（或通过 npm install -g @kunpengbot/kpbot 使用 kpbot CLI）
 git clone https://gitcode.com/openeuler/KPBot.git
 
 # 2. 按发布包安装 app-tuner 全部 24 个技能及默认随装依赖 kpbot-tools-profiling（全局级或项目级）
 bash KPBot/install.sh global claude --plugins app-tuner
+# 等价 CLI 命令：kpbot install global claude --plugins app-tuner
 # 若同时针对特定业务负载（如 MySQL），可一并指定对应子领域插件：
 # bash KPBot/install.sh project claude /path/to/your-project --plugins app-tuner,kpbot-db-mysql
 ```
@@ -58,31 +61,37 @@ mysql/mysql_sysbench_test.md，不确定的先找我确认
 
 ### 子 skill 独立调用
 
-除整个大 skill 编排外，也可以针对单一优化方向直接调用每个 subskill。独立调用时，调用方需要提供该 subskill 所需的证据目录、基线数据和变更边界；subskill 不负责跨阶段编排、全局停止判断和最终案例归档。
+除整个大 skill 编排外，也可以针对单一优化方向显式指定技能 ID 调用每个内部 subskill（这些阶段子技能在 `skill.yaml` 中声明 `visibility: internal`、`parent: kpbot-app-tuner`：在 Claude Code、OpenCode、WorkBuddy、DSH 中按对应 `skills/platform/<platform>.yaml` 注入隐藏 frontmatter 默认不在顶层菜单展示以节省上下文预算，按名称显式点名即可加载；Codex 与 Trae 无对应隐藏字段，内部子技能仍直接可见）。独立调用时，调用方需要提供该 subskill 所需的证据目录、基线数据和变更边界；subskill 不负责跨阶段编排、全局停止判断和最终案例归档。
 
 ```
 用 cpu-affinity-optimization 帮我看下当前 MySQL 的绑核配置是否合理
 ```
 
-可用的子 skill：
+随 `app-tuner` 一并安装的专项分析与内部采集子 skill：
 
 | 子 skill | 适用场景 |
 |----------|---------|
-| `cpu-affinity-optimization` | 绑核、NUMA 配置优化 |
-| `os-optimization` | THP、irqbalance、Kernel 参数调整 |
+| `io-optimization` | 磁盘、内存、CPU 等非网络/系统级瓶颈预筛与统一分类 |
+| `cpu-affinity-optimization` | 绑核、NUMA、内存绑定、线程均衡与中断冲突优化 |
+| `os-optimization` | THP、HugePages、irqbalance、Kernel/sysctl 参数调整 |
 | `bios-optimization` | Power Profile、SMT、C-State、NUMA BIOS 配置建议 |
-| `network-optimization` | 网卡、中断、协议栈调优 |
-| `application-config-optimization` | 线程、连接池、缓存参数调整 |
-| `compiler-optimization` | 编译选项、LTO、PGO 评估 |
-| `performance-library-selection` | malloc、memcpy 等性能库替换 |
-| `accelerator-optimization` | HPRE/KAE 密码加速卡卸载分析（GPU/NPU 通用计算卡由 vllm-ascend-profiling / hardware-upgrade-analysis 承接） |
-| `hardware-upgrade-analysis` | 更高规格硬件建议和容量边界判断 |
-| `other-optimization` | 既有 skill 无法覆盖的专项分析 |
+| `network-optimization` | 网卡队列、中断亲和、协议栈调优 |
+| `application-config-optimization` | 线程、连接池、缓存参数及大数据/数据库型应用配置调整 |
+| `database-workload-analysis` | MySQL/InnoDB 内部状态、锁等待与 AHI 专项诊断（供应用配置按需引用） |
+| `ceph-optimization` | Ceph 分布式存储集群配置与瓶颈诊断 |
+| `compiler-optimization` | 编译选项、LTO、PGO、AutoFDO 与 AArch64 LSE 评估 |
+| `performance-library-selection` | malloc、memcpy、压缩、加密等 AArch64 性能库选型替换 |
+| `accelerator-optimization` / `uadk-accelerator-optimization` | HPRE/KAE/UADK 密码与压缩硬件加速卡卸载评估 |
+| `vllm-ascend-profiling` | vLLM + 昇腾 NPU 场景 Profiling 采集与报告分析 |
+| `hardware-upgrade-analysis` | 更高规格硬件建议和容量边界判断（配套内部盘点工具：`kptools-memory-dimm-inventory`、`kptools-numa-lmbench-bandwidth`、`kptools-htop-all-cpu-meters`） |
+| `other-optimization` | 既有 skill 无法覆盖的专项只读分析 |
 
 ## 3. 输出
 
-优化完成后，`output/` 目录下获得：
+优化完成后，输出目录（如 `output/<scenario-name>/`）下生成完整证据链与交付物（报告字段规范见 [报告模板](report-template.md)，脱敏实测样例可参考 [`examples/app-tuner/mysql-test/`](../../examples/app-tuner/mysql-test/)）：
 
-- `final-report.md` — 结构化优化报告
-- `candidate_pool.json` — 候选动作池
-- `optimization_summary.json` — 收益汇总
+- `environment-backup/`（`backup_environment.sh` 默认目录名，也可由参数指定，内含 `environment-backup-report.html`）— 环境诊断快照、硬件/BIOS/内核配置备份与还原基线清单
+- `final-report.md` — 符合 `report-schema.md` 自检要求的最终结构化优化报告（内含 `restore_result` 环境还原结果等必填字段）
+- `candidate_pool.json` / `candidate-skill-summary.md` — 合并后的候选动作池、执行顺序与候选 skill 分析及收益汇总
+- `rounds/round_N_summary.json` — 分轮次执行验证记录、原始归档路径与阶段/累计收益数据
+- `review-result.json` / `case_archive.json` — 独立 review 结论与可复用案例归档索引（`case_archive.json` 内一并记录 `restore_result` 环境还原核验结果）
