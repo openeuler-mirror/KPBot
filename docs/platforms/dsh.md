@@ -69,7 +69,7 @@ DSH 工具协议集中在 `adapters/dsh/runtime.md`，原生加载和复制安�
 npm ci --ignore-scripts
 npm run test:dsh
 npm run test:install
-python3 -m unittest discover -s tests -p test_install_cli.py
+python3 -m unittest discover -s tests/platforms -p test_install_cli.py
 npm pack --dry-run
 ```
 

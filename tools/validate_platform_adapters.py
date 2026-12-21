@@ -8,7 +8,7 @@ the neutral tool vocabulary (every neutral tool name is mapped or explicitly
 null on every platform). The platform set is the fixed PLATFORM_IDS below; it is
 not yet cross-checked against catalog/packages.json, which lives in a separate
 PR. The installer-path agreement with install.sh / install.ps1 / adapters/* is
-pinned by tests/test_platform_adapters.py rather than here, because it needs
+pinned by tests/platforms/test_platform_adapters.py rather than here, because it needs
 the installers' own logic.
 
 Standard library only; the YAML subset parser in tools/platform_yaml.py is used

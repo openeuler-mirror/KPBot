@@ -15,8 +15,8 @@
 从 KPBot 仓库根运行安装回归和完整反馈测试：
 
 ```bash
-bash tests/test_install_platform.sh
-PYTHONPATH=skills/workflows/kpbot-code-optimizer/scripts python3 -m unittest discover -s tests/feedback -v
+bash tests/platforms/test_install_platform.sh
+PYTHONPATH=skills/workflows/kpbot-code-optimizer/scripts python3 -m unittest discover -s tests/workflows/feedback -v
 ```
 
 `test_platform.py` 为 Claude Code 和 OpenCode 分别创建临时项目，执行 `bash install.sh project claude TMP` / `bash install.sh project opencode TMP`，检查新增 prompts、contract 和 scripts。子进程只将安装后的 scripts 加入 `PYTHONPATH`，验证两个模块的 `__file__` 和测试 CLI 的 `SCRIPT` 一致，再显式运行 `test_record`、`test_feedback`，不递归运行平台测试。路径和非空测试集检查使用显式失败，并以 `PYTHONOPTIMIZE=1` 回归 origin、CLI 与空测试集的拒绝行为。输出保留实际导入路径；临时目录退出时删除。运行时不依赖本篇 docs 被安装，契约位于已安装技能的 `references/experiment-contract.md`。

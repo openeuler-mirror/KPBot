@@ -61,7 +61,7 @@ KPBot/
 ├─ bin/                    # kpbot 统一安装/查询/卸载 CLI
 ├─ docs/                   # 规范、平台适配与核心包文档（governance/、platforms/、code-optimizer/、app-tuner/）
 ├─ examples/               # 面向用户的标准输出与环境采集脱敏示例（如 examples/app-tuner/）
-├─ tests/                  # 回归测试套件（覆盖 catalog、安装器、平台渲染、子领域拆分与文档门禁）
+├─ tests/                  # 回归测试套件（按 governance/、platforms/、workflows/、tool_skills/、domains/、fixtures/ 分层组织）
 ├─ install.sh / install.ps1 # Linux / macOS 与 Windows 安装入口脚本
 └─ README.md / INSTALL.md / package.json
 ```
@@ -141,7 +141,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 ---
 ```
 
-类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。早期版本的技能曾在 frontmatter 的 `metadata` 里写 `domain`，取值是旧的分组名（如 `relational_database`），与 `skill.yaml` 的领域不对应；这些副本已全部删除（见硬规则 5），`tests/test_no_frontmatter_domain.py` 断言 frontmatter 不再含 `domain`。技能自带的契约测试如果检查领域归属，应断言 `skill.yaml` 的 `domain`。
+类型、领域、可见性等信息写在 `skill.yaml`（见 [技能清单 schema](skill-manifest-schema.md)），不写进 frontmatter。早期版本的技能曾在 frontmatter 的 `metadata` 里写 `domain`，取值是旧的分组名（如 `relational_database`），与 `skill.yaml` 的领域不对应；这些副本已全部删除（见硬规则 5），`tests/governance/test_no_frontmatter_domain.py` 断言 frontmatter 不再含 `domain`。技能自带的契约测试如果检查领域归属，应断言 `skill.yaml` 的 `domain`。
 
 ### 2.3 技能之间的引用：`skill://<id>`
 
@@ -154,15 +154,15 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 **解析规则**：`skill://<id>` 指向同级已安装技能目录 `<id>/SKILL.md`；`#锚点` 指向该文件中同名的章节。所有技能安装后都平铺在 `<tool>/skills/<id>/` 下，因此"同级目录"在任何一个宿主工具上都成立，与技能在源码树中的位置无关。
 
-**由谁解析**：`skill://` 不是宿主工具或安装脚本识别的协议。安装脚本原样拷贝 `SKILL.md`，不做改写；宿主工具不解析该 scheme。解析者是读取该 `SKILL.md` 的 agent：它把 `<id>` 当作技能 ID，到当前安装树的 `skills/` 下定位 `<id>/SKILL.md` 并读取。`tests/test_skill_references.py` 校验 `<id>` 对应一个会被安装到顶层的技能，并校验 `#锚点` 对应目标 `SKILL.md` 中现有的章节标题。
+**由谁解析**：`skill://` 不是宿主工具或安装脚本识别的协议。安装脚本原样拷贝 `SKILL.md`，不做改写；宿主工具不解析该 scheme。解析者是读取该 `SKILL.md` 的 agent：它把 `<id>` 当作技能 ID，到当前安装树的 `skills/` 下定位 `<id>/SKILL.md` 并读取。`tests/governance/test_skill_references.py` 校验 `<id>` 对应一个会被安装到顶层的技能，并校验 `#锚点` 对应目标 `SKILL.md` 中现有的章节标题。
 
 **与相对路径的区别**：`../<id>/SKILL.md` 在安装后的平铺布局里恰好也能用，但它把"两个技能在源码树里相邻"这一布局假设写进了正文——一旦其中一个技能被拉平（`subskills/<id>` → 同级）或搬迁到另一个领域目录，链接就失效。`skill://<id>` 只依赖 ID，不依赖布局。
 
-**资源引用不在此规则内**：指向另一个技能目录内脚本或参考资料的路径（如拉平后的内部技能用 `../<父技能>/scripts/x.sh` 访问父技能的资源）仍是文件路径，`skill://<id>` 不表达文件路径，这类引用保持相对写法；安装后相关技能同级，相对路径在安装树中可解析。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中指向其他 `SKILL.md` 的链接（`../<id>/`、`../<目录>/<id>/`、`subskills/<id>/` 与无前缀的 `<id>/SKILL.md` 四种写法；`evolve-skill` 中供维护者编辑的路径除外，另按仓库根/包根可解析校验）；技能目录内其它 Markdown 中的同类链接暂不校验。
+**资源引用不在此规则内**：指向另一个技能目录内脚本或参考资料的路径（如拉平后的内部技能用 `../<父技能>/scripts/x.sh` 访问父技能的资源）仍是文件路径，`skill://<id>` 不表达文件路径，这类引用保持相对写法；安装后相关技能同级，相对路径在安装树中可解析。`tests/governance/test_skill_references.py` 校验主源 `SKILL.md` 中指向其他 `SKILL.md` 的链接（`../<id>/`、`../<目录>/<id>/`、`subskills/<id>/` 与无前缀的 `<id>/SKILL.md` 四种写法；`evolve-skill` 中供维护者编辑的路径除外，另按仓库根/包根可解析校验）；技能目录内其它 Markdown 中的同类链接暂不校验。
 
-**不适用的情况**：`skills/<id>/SKILL.md` 这种以包根为基准的仓库相对路径，当它出现在 `evolve-skill` 等技能中、用途是告诉维护者"去编辑这个文件"时，是真实的源码路径而不是运行时引用，仅在该技能仍位于 `<包>/skills/<id>/` 下（当前仅 `skills/public/<插件>/skills/<插件>/` 下的 5 个独立单技能插件采用此结构）时才能解析。位于 `skills/workflows/`、`skills/domains/`、`skills/tools/` 的技能必须写成 `skill://<id>` 或以仓库根为基准的实际源码路径（如 `skills/workflows/<id>/SKILL.md`、`skills/domains/<domain>/[<subdomain>/]<id>/SKILL.md`）。`tests/test_skill_references.py` 对此有三项校验：`skills/<id>/…` 指向的技能若已不在任何 `skills/` 子目录下则报错；残留的 `../<目录>/<id>/SKILL.md` 必须从包根出发真实存在；`skills/<目录>/…/SKILL.md`（含 `prompts/`）形式的仓库根相对编辑目标必须从仓库根出发真实存在。
+**不适用的情况**：`skills/<id>/SKILL.md` 这种以包根为基准的仓库相对路径，当它出现在 `evolve-skill` 等技能中、用途是告诉维护者"去编辑这个文件"时，是真实的源码路径而不是运行时引用，仅在该技能仍位于 `<包>/skills/<id>/` 下（当前仅 `skills/public/<插件>/skills/<插件>/` 下的 5 个独立单技能插件采用此结构）时才能解析。位于 `skills/workflows/`、`skills/domains/`、`skills/tools/` 的技能必须写成 `skill://<id>` 或以仓库根为基准的实际源码路径（如 `skills/workflows/<id>/SKILL.md`、`skills/domains/<domain>/[<subdomain>/]<id>/SKILL.md`）。`tests/governance/test_skill_references.py` 对此有三项校验：`skills/<id>/…` 指向的技能若已不在任何 `skills/` 子目录下则报错；残留的 `../<目录>/<id>/SKILL.md` 必须从包根出发真实存在；`skills/<目录>/…/SKILL.md`（含 `prompts/`）形式的仓库根相对编辑目标必须从仓库根出发真实存在。
 
-**内部子技能**：原来以 `subskills/<id>/` 随父技能安装的内部子技能（当前共 53 个，`skill.yaml` 标记 `visibility: internal` 并声明 `parent`）均已拉平为同级技能目录，安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
+**内部子技能**：原来以 `subskills/<id>/` 随父技能安装的内部子技能（当前共 53 个，`skill.yaml` 标记 `visibility: internal` 并声明 `parent`）均已拉平为同级技能目录，安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/governance/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
 
 ---
 
@@ -261,7 +261,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 1. 新增技能一律放入对应 `skills/domains/<领域>/<子领域>/`（未拆分核心底座域放入 `skills/domains/<领域>/`）、`skills/tools/`、`skills/workflows/` 或 `skills/public/`，并完整编写 `skill.yaml`（显式声明 `package`、`platforms`、`domain`、`subdomain`、`requires`/`suggests` 等字段），随后运行 §1.2 生成与 `--strict` 校验命令。
 2. 不再新增整文件覆盖层（既有的 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 原生协议覆盖层除外）；平台差异统一写入 `skills/platform/<平台>.yaml` 并在安装/构建期渲染。
 3. 不再新增内部嵌套技能；所有内部子技能均为同级目录，以 `visibility: internal` + `parent` 关联父技能。
-4. 新增或修改技能正文时，引用另一个技能的 `SKILL.md` 一律使用 `skill://<id>`（§2.3，指向另一技能目录内脚本或参考资料的路径保持相对写法）；`tests/test_skill_references.py` 对此进行阻断校验。
+4. 新增或修改技能正文时，引用另一个技能的 `SKILL.md` 一律使用 `skill://<id>`（§2.3，指向另一技能目录内脚本或参考资料的路径保持相对写法）；`tests/governance/test_skill_references.py` 对此进行阻断校验。
 5. 单个非 bundle 发布包的公开技能 description 总量保持在约 4k tokens（6,000 字符）预算以内；若领域或子领域随演进超出预算，应按 §1.2 继续拆分为更细粒度的子领域插件。
 
 ---

@@ -3,4 +3,5 @@ skills/**/*.py text eol=lf
 skills/**/*.sh text eol=lf
 install.sh text eol=lf
 tests/*.py text eol=lf
-tests/*.sh text eol=lf
+tests/**/*.py text eol=lf
+tests/**/*.sh text eol=lf

@@ -5,7 +5,7 @@
 #
 # Usage: bash cases/skill-contract/run.sh   (from anywhere)
 #
-# 本技能带脚本与回归套件，安装/发现注册面由仓库 tests/test_codex_install.py 的
+# 本技能带脚本与回归套件，安装/发现注册面由仓库 tests/platforms/test_codex_install.py 的
 # 计数回归守护。计数快照按仓库协议（docs/platforms/codex.md「验证」节）维护：在候选合并树
 # 上实测更新 tests/fixtures/codex-skill-counts.json，并同步在 docs/platforms/codex.md 补计数
 # 段落（fixture 与 docs 成对更新；同批多 PR 时后合入者在新基线重测——!499 先例）。

@@ -327,4 +327,4 @@ SKILL.md 中同样写入「禁止读取凭证文件或任何不在 /workspace �
 
 **当时修复文件范围**：3 用例 ×（`run_ab.sh` / `Dockerfile` / `entrypoint.sh` / `verify.sh` / `case.yaml` / `prompts`×2）+ 当时的 3 份 OpenCode 覆盖层 `SKILL.md`（各增加 `## 安全约束` 节）。
 
-> **稳态收敛说明**：仓库已完成平台覆盖层收敛并移除了全部 `opencode/` 覆盖目录，上述 3 个技能的 `## 安全约束` 章节已直接合入各自唯一主源 `SKILL.md`（由 `tests/test_overlays_converged.py` 持续看护）。后续新增技能安全约束时，统一直接写入主源 `SKILL.md` 与两臂 `prompts/*.md`。
+> **稳态收敛说明**：仓库已完成平台覆盖层收敛并移除了全部 `opencode/` 覆盖目录，上述 3 个技能的 `## 安全约束` 章节已直接合入各自唯一主源 `SKILL.md`（由 `tests/platforms/test_overlays_converged.py` 持续看护）。后续新增技能安全约束时，统一直接写入主源 `SKILL.md` 与两臂 `prompts/*.md`。
