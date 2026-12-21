@@ -23,14 +23,16 @@
 
 ```text
 KPBot/
+├─ .claude-plugin/
+│  └─ marketplace.json     # Claude Code 原生插件市场注册表（收录 85 个支持 claude 的插件包，由 build_claude_plugins.py 生成）
 ├─ catalog/                # 清单层（唯一事实源）
-│  ├─ skills.json          # 全部技能的注册表
-│  └─ packages.json        # 发布包 → 技能集合 + 平台可用性 + 依赖图（capabilities.json 为规划预留，当前未生成）
-├─ skills/                # 主源根
+│  ├─ skills.json          # 全部技能的注册表（602 个技能）
+│  └─ packages.json        # 发布包 → 技能集合 + 平台可用性 + 依赖图（87 个包：74 个插件 + 13 个 bundle；capabilities.json 为规划预留，当前未生成）
+├─ skills/                 # 主源根
 │  ├─ workflows/           # 优化工作流：入口与其内部阶段（本身也是技能）
 │  │  ├─ kpbot-app-tuner/
 │  │  ├─ kpbot-code-optimizer/
-│  │  └─ ...                # apply-optimization、gather-context 等阶段技能
+│  │  └─ ...               # apply-optimization、gather-context 等阶段技能
 │  ├─ domains/             # 按领域归类的技能（15 个领域）
 │  │  ├─ <domain>/
 │  │  │  ├─ DOMAIN.md      # 领域范围、成员表、域内路由、边界、准入判据
@@ -50,21 +52,25 @@ KPBot/
 │     ├─ dsh.yaml
 │     ├─ trae.yaml
 │     └─ workbuddy.yaml
-├─ adapters/               # 各平台的安装器（读 catalog，安装 dist）
+├─ adapters/               # 各平台安装适配器（读 catalog/*.json，从 skills/ 主源安装并按平台改写路径或叠加覆盖层）
 │  ├─ codex/
 │  ├─ dsh/
 │  └─ windows/
-├─ dist/                   # 构建产物，按平台分目录；不入库
-├─ bin/                    # kpbot CLI
+├─ tools/                  # catalog 构建与严格校验、DOMAIN.md/marketplace 生成、平台渲染与插件预算治理工具链
+├─ dist/                   # 可选离线构建产物（python3 tools/render_skills.py 生成，按平台分目录；不入库）
+├─ bin/                    # kpbot 统一安装/查询/卸载 CLI
 ├─ docs/                   # 规范、平台适配与核心包文档（governance/、platforms/、code-optimizer/、app-tuner/）
-└─ tests/                  # 断言对象是 catalog 与 dist，不是源码路径
+├─ examples/               # 面向用户的标准输出与环境采集脱敏示例（如 examples/app-tuner/）
+├─ tests/                  # 回归测试套件（覆盖 catalog、安装器、平台渲染、子领域拆分与文档门禁）
+├─ install.sh / install.ps1 # Linux / macOS 与 Windows 安装入口脚本
+└─ README.md / INSTALL.md / package.json
 ```
 
 ### 1.1 三条边界
 
-1. **`skills/` 是主源，`dist/` 是产物。** 任何平台专有的内容（frontmatter 注入、工具名映射、路径占位符替换）只在 `dist/<platform>/` 中出现，仓库内不提交整文件的 SKILL.md 覆盖层。
+1. **`skills/` 是主源，平台差异在安装/构建期生成。** 平台专有内容（frontmatter 注入、工具名映射、路径占位符替换）通过 `skills/platform/*.yaml` 在安装暂存目录或 `dist/<platform>/` 中渲染生成，仓库内不再新增整文件 `SKILL.md` 覆盖层（唯一保留例外为承载 DSH 原生执行协议的 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`）。
 2. **`catalog/` 是唯一事实源。** 安装器、测试、文档统计都读 catalog；目录结构只是主源的存放方式，不承担"发现"职责。
-3. **发布包与主源解耦。** marketplace 的插件名（`app-tuner`、`code-optimizer`、`common`、`public/*`）由 `catalog/packages.json` 映射到新主源集合；`dist/<platform>/` 保持现有插件形态，用户无感。
+3. **发布包与主源物理目录解耦。** `catalog/packages.json` 统一定义全部 87 个可安装包（74 个功能插件 + 13 个整域/整套 bundle）到主源技能的映射、平台支持矩阵与插件级依赖闭包；`.claude-plugin/marketplace.json` 由生成器从中导出全部 85 个支持 Claude Code 的插件索引（`common` 仅面向 Codex，`kunpeng-knowledge` 仅面向 OpenCode）。
 
 ### 1.2 子领域插件与跨领域共享工具插件
 
@@ -84,11 +90,11 @@ skills/domains/<domain>/
 
 规则（由 `tools/validate_catalog.py` 的 R10–R14 阻断）：
 
-1. **注册、目录、字段三者一致**：`skill.yaml` 的 `subdomain` 必须在 `domain.yaml` 中登记，且等于技能所在的子领域目录名；已拆分领域的每个技能都必须声明 `subdomain`；领域根目录只放 `domain.yaml`、`DOMAIN.md` 和已登记的子领域目录；子领域目录内不放共享的 `references/`、`scripts/`、`subskills/`、`agents/`。
+1. **注册、目录、字段三者一致**：`skill.yaml` 的 `subdomain` 必须在 `domain.yaml` 中登记，且等于技能所在的子领域目录名；已拆分领域的每个技能都必须声明 `subdomain`；领域根目录只放 `domain.yaml`、`DOMAIN.md` 和已登记的子领域目录；子领域目录内不放共享的 `references/`、`scripts/`、`subskills/`、`agents/`（R10 阻断；不随包安装的子领域专属源码树文档或演示工程如 `WORKFLOW.md`、`assets/`、`dpdk-tuning-runbook.md` 可就近归置在对应子领域目录下）。
 2. **发布归属**：子领域技能的 `package` 等于该子领域的插件名；例外是 `visibility: internal` 且有 `parent` 的内部子技能，它们的目录仍归子领域负责人，但**随父技能所在的包发布**（例如 `ceph-optimization` 随 `kpbot-app-tuner` 所在的 `app-tuner` 发布），保证派发它的工作流总能找到它。
 3. **依赖显式化**：子领域技能与 `tools.yaml` 中登记的 `kpbot-tools-*` 工具技能，在运行时文档（`SKILL.md`、`references/`、`agents/`）里按名提到的、属于其他插件的技能，必须写进 `requires`（硬依赖，安装时一并装上）或 `suggests`（软依赖，只在运行时提示）。默认用 `suggests`；只有"不装就无法完成本技能流程"的才用 `requires`。
 4. **插件依赖由生成器推导**：`tools/build_catalog.py` 把跨包的 `requires` 汇总成 `catalog/packages.json` 中各包的 `dependencies`，不手写；依赖图必须无环。`domain.yaml` 与 `tools.yaml` 的 `bundle` 各自生成一个不含技能、依赖其全部成员插件的包（如 `kpbot-database-storage`、`kpbot-tools`），用于整域或整套工具安装。依赖按插件整包安装（Claude Code 只支持插件级依赖），所以被硬依赖的技能应放在小的共享插件里，而不是大包里：这类只有发布元数据、不含技能目录的插件根放在 `skills/packages/<插件>/.claude-plugin/plugin.json`（如 `kpbot-tools-*`），成员仍留在原目录、用 `skill.yaml` 的 `package` 归入。`skills/tools/` 下的技能须全部归入 `tools.yaml` 登记的 `kpbot-tools-*` 插件，或在 `tools.yaml` 的 `exempt` 中显式豁免（仅限 `common` 包、编排器内部子技能及与编排器强耦合的配套技能，由 R14 阻断）。技能从大包迁入共享插件且大包内仍有技能通过相对路径依赖它时，在依赖方技能的 `skill.yaml` 写明 `requires`（或在原大包的 `plugin.json` 里用 `dependencies` 声明）；生成器把两者合并。
-5. **安装**：不带参数时安装器仍安装全部插件（行为不变）。`install.sh … --plugins <插件>[,<插件>…]`（Claude Code、OpenCode、Codex、DSH，其中 DSH 经 `adapters/dsh/install.mjs`）与 `install.ps1 … --plugins <插件>[,<插件>…]`（Claude Code、OpenCode、DSH）只安装所列插件及其依赖闭包（列表替换当前 KPBot 安装集，未列出的插件会被卸载），`--list-plugins` 列出可用插件；Claude Code marketplace 中各插件的 `dependencies` 由 `tools/build_claude_plugins.py` 生成，`/plugin install` 时自动安装依赖。
+5. **安装**：不带 `--plugins` 时安装器默认安装该平台支持的全部插件（行为不变）。可通过统一 CLI（`kpbot install [project|global] <claude|opencode|codex|dsh> [path] --plugins <插件>[,<插件>…]`、`kpbot list-plugins`）、`install.sh … --plugins <插件>[,<插件>…]`（Claude Code、OpenCode、Codex、DSH，其中 DSH 经 `adapters/dsh/install.mjs`）与 `install.ps1 … --plugins <插件>[,<插件>…]`（Windows 下 Claude Code、OpenCode、DSH；Windows Codex 通过 `python adapters/codex/install.py install … --plugins …`）只安装所列插件及其传递依赖闭包（列表声明式替换当前 KPBot 受管安装集，未列出的受管插件会被卸载），`--list-plugins` 列出可用插件；四端受管清单（`kpbot-manifest.json` / `kpbot-codex-manifest.json`）记录 `requested_plugins` 与 `installed_plugins`，供根目录 `INSTALL.md` 内置的 `KPBot Install-Agent` 在增量加装时读取并做既有插件并集保护。Claude Code 原生 Marketplace 中各插件的 `dependencies` 由 `tools/build_claude_plugins.py` 生成，`claude plugins install <插件>@kpbot-marketplace` 时自动安装依赖。
 6. **运行时兜底**：`skills/workflows/kpbot-app-tuner/references/domain-plugins.md` 与 `skills/workflows/kpbot-code-optimizer/references/domain-plugins.md` 列出全部子领域插件与跨领域工具插件（由 `tools/build_domain_docs.py` 生成）。工作流确定目标系统后，若对应插件未安装，应提示用户安装，而不是静默跳过。
 7. **规模与治理**：按 token 而不是按技能个数衡量，所有非 bundle 发布包（含子领域插件、共享工具插件、核心包 `code-optimizer` / `app-tuner` / `common` 与 `public/*` 独立插件）的公开技能 description 总量建议不超过约 4k tokens（6,000 字符，由 R15 与 `tools/plugin_governance.py --budget [--strict-budget]` 看护；豁免仅在集中注册表 `domain.yaml` / `tools.yaml` 登记 `size_exception`）；只要有独立的用户群和负责人，技能少的子领域也可以单独成插件（1 个技能的子领域在 `domain.yaml` 登记 `size_exception` 说明理由）。`tools/plugin_governance.py` 同时提供从 `domain.yaml` / `tools.yaml` 导出 `CODEOWNERS`（`--codeowners`）及按变更路径识别受影响插件、反向依赖与 `cases/` 目录（`--affected`）的能力。
 
@@ -105,8 +111,8 @@ python3 tools/validate_catalog.py --strict
 
 ```text
 <skill-id>/
-├── SKILL.md          # 必填。只保留 name + description 两个 frontmatter 字段
-├── skill.yaml        # 新增。类型、领域、可见性、依赖、平台、入口、资源清单
+├── SKILL.md          # 必填。新增技能 frontmatter 仅写 name + description（存量可选透传字段见硬规则 5）
+├── skill.yaml        # 必填（R5 --strict 阻断）。类型、领域、子领域、发布包、可见性、依赖、平台、入口与资源清单
 ├── references/       # 按需加载的知识文档
 ├── scripts/          # 可执行脚本
 ├── cases/            # 用例（见 docs/governance/case-spec.md）
@@ -154,21 +160,22 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 **资源引用不在此规则内**：指向另一个技能目录内脚本或参考资料的路径（如拉平后的内部技能用 `../<父技能>/scripts/x.sh` 访问父技能的资源）仍是文件路径，`skill://<id>` 不表达文件路径，这类引用保持相对写法；安装后相关技能同级，相对路径在安装树中可解析。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中指向其他 `SKILL.md` 的链接（`../<id>/`、`../<目录>/<id>/`、`subskills/<id>/` 与无前缀的 `<id>/SKILL.md` 四种写法；`evolve-skill` 中供维护者编辑的路径除外，另按仓库根/包根可解析校验）；技能目录内其它 Markdown 中的同类链接暂不校验。
 
-**不适用的情况**：`skills/<id>/SKILL.md` 这种以包根为基准的仓库相对路径，当它出现在 `evolve-skill` 等技能中、用途是告诉维护者"去编辑这个文件"时，是真实的源码路径而不是运行时引用，可以保持原样——前提是该技能仍在 `<包>/skills/<id>/` 下。目标技能一旦搬到 `skills/workflows/`、`domains/`、`tools/`，这类路径就不再能解析，必须改写为 `skill://<id>` 或以仓库根为基准的新位置路径（如 `skills/workflows/<id>/SKILL.md`、`skills/domains/<domain>/<id>/SKILL.md`）。`tests/test_skill_references.py` 对此有三项校验：`skills/<id>/…` 指向的技能若已不在任何 `skills/` 目录下则报错；残留的 `../<目录>/<id>/SKILL.md` 必须从包根出发真实存在；`skills/<目录>/…/SKILL.md`（含 `prompts/`）形式的仓库根相对编辑目标必须从仓库根出发真实存在。
+**不适用的情况**：`skills/<id>/SKILL.md` 这种以包根为基准的仓库相对路径，当它出现在 `evolve-skill` 等技能中、用途是告诉维护者"去编辑这个文件"时，是真实的源码路径而不是运行时引用，仅在该技能仍位于 `<包>/skills/<id>/` 下（当前仅 `skills/public/<插件>/skills/<插件>/` 下的 5 个独立单技能插件采用此结构）时才能解析。位于 `skills/workflows/`、`skills/domains/`、`skills/tools/` 的技能必须写成 `skill://<id>` 或以仓库根为基准的实际源码路径（如 `skills/workflows/<id>/SKILL.md`、`skills/domains/<domain>/[<subdomain>/]<id>/SKILL.md`）。`tests/test_skill_references.py` 对此有三项校验：`skills/<id>/…` 指向的技能若已不在任何 `skills/` 子目录下则报错；残留的 `../<目录>/<id>/SKILL.md` 必须从包根出发真实存在；`skills/<目录>/…/SKILL.md`（含 `prompts/`）形式的仓库根相对编辑目标必须从仓库根出发真实存在。
 
-**内部子技能**：原来以 `subskills/<id>/` 随父技能安装的 50 个内部子技能已拉平为父技能的同级目录（`skill.yaml` 标记 `visibility: internal`），安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
+**内部子技能**：原来以 `subskills/<id>/` 随父技能安装的内部子技能（当前共 53 个，`skill.yaml` 标记 `visibility: internal` 并声明 `parent`）均已拉平为同级技能目录，安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
 
 ---
 
-## 3. 技能类型（文档约定）
+## 3. 技能类型（`skill.yaml` `type`）
 
-类型只作约定，不做 CI 强校验。按调用方要拿到的主要交付物划分：
+`skill.yaml` 的 `type` 字段从以下四个合法枚举中取值（由 `tools/validate_catalog.py` R5 校验，`--strict` 下阻断），按调用方要拿到的主要交付物划分：
 
 | 类型 | 定位 | 正文应说明 | 现有参考 |
 | --- | --- | --- | --- |
-| `tool` | 产出文件、图表、结构化数据 | 依赖、安装、权限、用法、降级与备选、人读输出、AI 可读输出、输出一致性 | [开发指南 §1.1](skills-development-guide.md) |
-| `workflow` | 编排多个技能完成端到端流程 | 门控、状态、输入输出契约、候选路由、回退 | [开发指南 §1.2](skills-development-guide.md) |
-| `knowledge` | 被动只读的知识库 | 来源可追溯、结构化输出、安全边界 | [STANDARDS §一](STANDARDS.md) |
+| `tool` | 可执行采集器、脚本工具或部署/诊断器，产出文件、图表或结构化数据 | 依赖、安装、权限、用法、降级与备选、人读输出、AI 可读输出、输出一致性 | [开发指南 §1.1–§1.2](skills-development-guide.md) |
+| `method` | 面向特定瓶颈或场景的单点调优方法、代码变换策略或验证规程 | 适用前提与反例、根因判据、实施步骤、验证口径与回退边界 | [开发指南 §1.4、§1.7](skills-development-guide.md) |
+| `workflow` | 编排多个技能或阶段完成端到端诊断与优化流程 | 门控、状态、输入输出契约、候选路由、回退 | [开发指南 §1.5](skills-development-guide.md) |
+| `knowledge` | 被动只读的指令集、微架构或领域参考知识库 | 来源可追溯、结构化输出、查询方式与安全边界 | [开发指南 §1.3](skills-development-guide.md) · [STANDARDS](STANDARDS.md) |
 
 ---
 
@@ -252,7 +259,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 ### 6.2 长期维护硬约束
 
 1. 新增技能一律放入对应 `skills/domains/<领域>/<子领域>/`（未拆分核心底座域放入 `skills/domains/<领域>/`）、`skills/tools/`、`skills/workflows/` 或 `skills/public/`，并完整编写 `skill.yaml`（显式声明 `package`、`platforms`、`domain`、`subdomain`、`requires`/`suggests` 等字段），随后运行 §1.2 生成与 `--strict` 校验命令。
-2. 不再新增整文件覆盖层；平台差异统一写入 `skills/platform/<平台>.yaml` 并在安装/构建期渲染。
+2. 不再新增整文件覆盖层（既有的 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 原生协议覆盖层除外）；平台差异统一写入 `skills/platform/<平台>.yaml` 并在安装/构建期渲染。
 3. 不再新增内部嵌套技能；所有内部子技能均为同级目录，以 `visibility: internal` + `parent` 关联父技能。
 4. 新增或修改技能正文时，引用另一个技能的 `SKILL.md` 一律使用 `skill://<id>`（§2.3，指向另一技能目录内脚本或参考资料的路径保持相对写法）；`tests/test_skill_references.py` 对此进行阻断校验。
 5. 单个非 bundle 发布包的公开技能 description 总量保持在约 4k tokens（6,000 字符）预算以内；若领域或子领域随演进超出预算，应按 §1.2 继续拆分为更细粒度的子领域插件。
@@ -268,3 +275,5 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 | [STANDARDS.md](STANDARDS.md) | Skills 分类体系、命名、信息来源 |
 | [skills-development-guide.md](skills-development-guide.md) | 按类型的内容清单与开发流程 |
 | [case-spec.md](case-spec.md) | 用例框架规范 |
+| [agent-case-security-notes.md](agent-case-security-notes.md) | 容器化 Agent A/B 用例的凭证保护与隔离安全规范 |
+| [INSTALL.md](../../INSTALL.md) | 客户安装手册与 `KPBot Install-Agent` 按需安装协议 |
