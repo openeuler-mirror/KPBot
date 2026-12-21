@@ -1,9 +1,10 @@
-"""Guardrails for .gitignore, npm packaging exclusions, and OpenCode XDG_CONFIG_HOME parity."""
+"""Guardrails for .gitignore, npm packaging exclusions, examples sanitization, and OpenCode XDG_CONFIG_HOME parity."""
 
 from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -11,6 +12,30 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+BOILERPLATE_IGNORE_LINES = {"results/", "/results/", "__pycache__/", "/__pycache__/", "*.pyc", "*.pyo"}
+RFC1918_RE = re.compile(r"\b(?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3}\b")
+MAC_RE = re.compile(r"\b(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}\b")
+UUID_RE = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b")
+USER_PATH_RE = re.compile(r"/Users/[A-Za-z0-9_.-]+")
+DMI_SERIAL_RE = re.compile(r"(?m)^[ \t]*Serial Number:[ \t]*(.+)$")
+ALLOWED_MACS = {"00:00:00:00:00:00", "ff:ff:ff:ff:ff:ff"}
+GPT_TYPE_GUIDS = {
+    "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+    "0fc63daf-8483-4772-8e79-3d69d8477de4",
+    "e6d6d379-f507-44c2-a23c-238f2a3df928",
+}
+SAFE_DMI_SERIALS = {"to be filled by o.e.m.", "not specified", "no dimm", "unknown", "none", "<redacted>"}
+COMPAT_PAIRS = (
+    ("hardware-cpu.txt", "cpu-info.txt"),
+    ("hardware-cpu.txt", "numa-topology.txt"),
+    ("hardware-memory.txt", "memory-info.txt"),
+    ("hardware-disk.txt", "disk-info.txt"),
+    ("hardware-nic.txt", "nic-info.txt"),
+    ("os-config.txt", "os-kernel.txt"),
+    ("software-versions.txt", "compiler-runtime.txt"),
+    ("os-config.txt", "thp-status.txt"),
+    ("os-config.txt", "hugepages-status.txt"),
+)
 
 
 class PackagingAndIgnoreTests(unittest.TestCase):
@@ -20,6 +45,9 @@ class PackagingAndIgnoreTests(unittest.TestCase):
             "skills/domains/os-system-tuning/os-optimization/cases/demo/results/out.json",
             "skills/tools/kptools-memory-dimm-inventory/cases/contract/results/out.json",
             "skills/workflows/verify-optimization/cases/repeated-measurement-contract/results/out.json",
+            "skills/public/kunpeng-knowledge/skills/kunpeng-knowledge/cases/agent-wiki-query/results/out.json",
+            "environment-backup/bios-info.txt",
+            "env-backup-0626/bios-info.txt",
         ]
         gitignore_lines = {
             line.strip()
@@ -28,11 +56,28 @@ class PackagingAndIgnoreTests(unittest.TestCase):
         }
         self.assertIn("skills/domains/*/*/cases/*/results/", gitignore_lines)
         self.assertIn("skills/domains/*/*/*/cases/*/results/", gitignore_lines)
+        self.assertIn("skills/public/*/skills/*/cases/*/results/", gitignore_lines)
+        self.assertIn("/environment-backup*/", gitignore_lines)
+        self.assertIn("/env-backup-*/", gitignore_lines)
+
+        for case_ignore in (REPO / "skills").rglob("cases/*/.gitignore"):
+            lines = {
+                line.strip()
+                for line in case_ignore.read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.lstrip().startswith("#")
+            }
+            self.assertFalse(
+                bool(lines) and lines.issubset(BOILERPLATE_IGNORE_LINES),
+                f"redundant boilerplate case .gitignore remained: {case_ignore.relative_to(REPO)}",
+            )
 
         if shutil.which("git") is None:
             return
 
         if (REPO / ".git").exists():
+            tracked = subprocess.check_output(["git", "ls-files"], cwd=REPO, text=True).splitlines()
+            committed_results = [p for p in tracked if "/cases/" in p and "/results/" in p]
+            self.assertEqual(committed_results, [], f"case run outputs must not be committed: {committed_results}")
             proc = subprocess.run(
                 ["git", "check-ignore", *sample_paths],
                 cwd=REPO,
@@ -59,11 +104,50 @@ class PackagingAndIgnoreTests(unittest.TestCase):
             finally:
                 shutil.rmtree(tmp, ignore_errors=True)
 
-    def test_package_json_excludes_bytecode_and_case_results_and_uses_gitcode_url(self) -> None:
+    def test_examples_preserve_backup_outputs_and_sanitize_host_identifiers(self) -> None:
+        for role in ("client", "server"):
+            backup_dir = REPO / "examples" / "app-tuner" / "mysql-test" / "backup" / role / "env-backup-0626"
+            self.assertTrue(backup_dir.is_dir(), f"missing example backup dir: {backup_dir}")
+            self.assertTrue((backup_dir / "environment-backup-report.html").is_file())
+            self.assertTrue((backup_dir / "command-manifest.txt").is_file())
+            for src, dst in COMPAT_PAIRS:
+                self.assertEqual(
+                    (backup_dir / src).read_bytes(),
+                    (backup_dir / dst).read_bytes(),
+                    f"{role}: compatibility file {dst} diverged from {src}",
+                )
+
+        for ex_file in sorted((REPO / "examples").rglob("*")):
+            if not ex_file.is_file():
+                continue
+            rel = ex_file.relative_to(REPO).as_posix()
+            text = ex_file.read_text(encoding="utf-8", errors="replace")
+            self.assertEqual(RFC1918_RE.findall(text), [], f"{rel}: unsanitized RFC1918 IP in examples/")
+            real_macs = [m for m in MAC_RE.findall(text) if m.lower() not in ALLOWED_MACS]
+            self.assertEqual(real_macs, [], f"{rel}: unsanitized MAC address in examples/: {real_macs[:5]}")
+            real_uuids = [
+                u
+                for u in UUID_RE.findall(text)
+                if u.lower() not in GPT_TYPE_GUIDS and not u.lower().startswith("00000000-0000-4000-8000-")
+            ]
+            self.assertEqual(real_uuids, [], f"{rel}: unsanitized UUID in examples/: {real_uuids[:5]}")
+            self.assertEqual(USER_PATH_RE.findall(text), [], f"{rel}: personal /Users/ path in examples/")
+            for dmi_serial in DMI_SERIAL_RE.findall(text):
+                self.assertIn(
+                    dmi_serial.strip().lower(),
+                    SAFE_DMI_SERIALS,
+                    f"{rel}: unsanitized DMI Serial Number: {dmi_serial!r}",
+                )
+
+    def test_package_json_excludes_bytecode_case_results_and_examples_and_uses_gitcode_url(self) -> None:
         pkg = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
         files = pkg.get("files", [])
         for exclusion in ("!**/__pycache__/**", "!**/*.pyc", "!skills/**/cases/*/results/**"):
             self.assertIn(exclusion, files)
+        self.assertFalse(
+            any(entry.rstrip("/") == "examples" or entry.startswith("examples/") for entry in files),
+            "package.json files whitelist must not distribute examples/",
+        )
         self.assertEqual(pkg.get("homepage"), "https://gitcode.com/openeuler/KPBot")
         self.assertEqual((pkg.get("repository") or {}).get("url"), "https://gitcode.com/openeuler/KPBot.git")
 

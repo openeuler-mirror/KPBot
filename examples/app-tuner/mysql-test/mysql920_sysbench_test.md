@@ -176,7 +176,7 @@ NUMA 拓扑：
 
 ```
 ┌──────────────────────────────────┐       ┌──────────────────────────────────────────────────┐
-│     压测客户端 (192.168.90.105)   │       │              MySQL 服务器 (192.168.90.170)          │
+│     压测客户端 (198.51.100.10)   │       │              MySQL 服务器 (198.51.100.20)          │
 │     Huawei 服务器 (型号未识别)     │       │           openEuler 22.03 LTS-SP2                  │
 │     HiSilicon × 2 / 502GB DDR4   │       │           aarch64                                   │
 │                                   │       │           Kunpeng 920 × 2 / 376GB DDR4              │
@@ -189,7 +189,7 @@ NUMA 拓扑：
 │  └─────────────┘  服务端: enp133s0│       │  │  │ datadir:     │                             │  │
 │                                   │       │  │  │ /host/home/  │                             │  │
 │  工作目录:                         │       │  │  │ mysql/       │                             │  │
-│  /ssd/data2/mysql-test            │       │  │  │ sxk-test     │                             │  │
+│  /ssd/data2/mysql-test            │       │  │  │ app-test     │                             │  │
 │                                   │       │  │  └──────────────┘                             │  │
 │                                   │       │  │  CPU: 8 vCPU (taskset 绑核)                    │  │
 │                                   │       │  │  内存: 32GB (buffer_pool=20G)                  │  │
@@ -203,29 +203,29 @@ NUMA 拓扑：
 
 | 项目 | MySQL 服务器 (被压测端) | 压测客户端 |
 |------|----------------------|-----------|
-| IP | 192.168.90.170 | 192.168.90.105 |
+| IP | 198.51.100.20 | 198.51.100.10 |
 | 物理机 | Huawei TaiShan 200 (2280), Kunpeng 920 × 2 / 376GB DDR4 | Huawei 服务器 (型号未识别), HiSilicon (0x48, part 0xd03) × 2 / 502GB DDR4 |
 | 容器 | `mysql-test-8u32g`，**8 vCPU / 32GB RAM**（mysqld 运行在容器内） | — |
 | CPU | Kunpeng 920, 容器内 8 vCPU (taskset 绑核) | HiSilicon (0x48, part 0xd03), 2S×48C×2T = 192 vCPU |
 | OS | openEuler 22.03 LTS-SP2 | openEuler 24.03 LTS-SP2 |
 | MySQL | 8.0.25 (自编译) port 3308 | — |
 | Sysbench | — | 1.0.20 |
-| 数据目录 | `/host/home/mysql/sxk-test/` | `/ssd/data2/mysql-test/` |
+| 数据目录 | `/host/home/mysql/app-test/` | `/ssd/data2/mysql-test/` |
 | 网卡 | enp133s0 (hinic 10GbE UP) | ens4f1 (Intel 82599ES 10GbE 光纤, ixgbe 驱动) |
 | 连接方式 | `bind_address=0.0.0.0` 允许远程 | 通过 TCP 连接 |
-| SSH 登录 | `root@192.168.90.170` | `sxk@192.168.90.105` |
+| SSH 登录 | `root@198.51.100.20` | `app@198.51.100.10` |
 
 登录压测客户端：
 
 ```bash
-ssh sxk@192.168.90.105
+ssh app@198.51.100.10
 ```
 
 **远程压测连接参数**：
 
 ```bash
 SB_REMOTE="--db-driver=mysql \
-  --mysql-host=192.168.90.170 \
+  --mysql-host=198.51.100.20 \
   --mysql-port=3308 \
   --mysql-user=sbtest \
   --mysql-password=sbtest123 \
@@ -234,7 +234,7 @@ SB_REMOTE="--db-driver=mysql \
 
 > 远程压测经过物理网卡（10GbE），会有约 1ms 额外网络延迟。适用于模拟真实客户端-服务器部署场景。
 >
-> **MySQL 服务器硬件确认**（2026-04-27 更新）：MySQL 服务器 (192.168.90.170) 为 Huawei TaiShan 200 (2280), Kunpeng 920 × 2 / 376GB DDR4。MySQL 运行在该服务器的 8U32G 容器 `mysql-test-8u32g` 内，对外提供服务使用 hinic 10GbE 网卡（enp133s0）。压测客户端 (192.168.90.105) CPU 型号在 `lscpu` 中显示为 `-`（implementer=0x48 HiSilicon, part=0xd03），规格为 2 Socket × 48 Core × 2 Thread = 192 vCPU，主频 2.2 GHz，内存 502GB，登录用户为 `sxk`。
+> **MySQL 服务器硬件确认**（2026-04-27 更新）：MySQL 服务器 (198.51.100.20) 为 Huawei TaiShan 200 (2280), Kunpeng 920 × 2 / 376GB DDR4。MySQL 运行在该服务器的 8U32G 容器 `mysql-test-8u32g` 内，对外提供服务使用 hinic 10GbE 网卡（enp133s0）。压测客户端 (198.51.100.10) CPU 型号在 `lscpu` 中显示为 `-`（implementer=0x48 HiSilicon, part=0xd03），规格为 2 Socket × 48 Core × 2 Thread = 192 vCPU，主频 2.2 GHz，内存 502GB，登录用户为 `app`。
 
 ---
 
@@ -550,20 +550,20 @@ sysbench oltp_read_only $SB_NVME \
 ### 2.8 远程只读压测
 
 > 以下测试基于远程压测组网（见 [1.3 远程压测组网](#13-远程压测组网)），
-> Sysbench 运行在客户端 192.168.90.105，MySQL 运行在服务器 192.168.90.170:3308。
+> Sysbench 运行在客户端 198.51.100.10，MySQL 运行在服务器 198.51.100.20:3308。
 
 #### 2.8.1 前置准备
 
 ```bash
-# 确认 MySQL 运行状态（服务端 192.168.90.170）
+# 确认 MySQL 运行状态（服务端 198.51.100.20）
 docker ps --filter name=mysql-test-8u32g
-pgrep -a mysqld | grep sxk_optimized
+pgrep -a mysqld | grep app_optimized
 
 # 确认连接
-/usr/local/mysql/bin/mysql -u sbtest -psbtest123 -h 192.168.90.170 -P 3308 -e "SELECT VERSION();"
+/usr/local/mysql/bin/mysql -u sbtest -psbtest123 -h 198.51.100.20 -P 3308 -e "SELECT VERSION();"
 
 # 确认优化参数
-/usr/local/mysql/bin/mysql -u sbtest -psbtest123 -h 192.168.90.170 -P 3308 -e "
+/usr/local/mysql/bin/mysql -u sbtest -psbtest123 -h 198.51.100.20 -P 3308 -e "
 SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
 SHOW VARIABLES LIKE 'innodb_adaptive_hash_index';
 SHOW VARIABLES LIKE 'innodb_doublewrite';
@@ -575,7 +575,7 @@ SHOW VARIABLES LIKE 'performance_schema';
 
 ```bash
 SB_REMOTE="--db-driver=mysql \
-  --mysql-host=192.168.90.170 \
+  --mysql-host=198.51.100.20 \
   --mysql-port=3308 \
   --mysql-user=sbtest \
   --mysql-password=sbtest123 \
@@ -921,7 +921,7 @@ ss -t state established '( dport = :3308 or sport = :3308 )' | wc -l
 #### CPU 热点函数（需 root）
 
 ```bash
-sudo perf record -g -p $(pgrep -f "my_sxk_optimized") -- sleep 30
+sudo perf record -g -p $(pgrep -f "my_app_optimized") -- sleep 30
 sudo perf report --stdio --no-children | head -30
 ```
 
@@ -929,7 +929,7 @@ sudo perf report --stdio --no-children | head -30
 
 ```bash
 # Buffer Pool 命中率 + 连接数
-/usr/local/mysql/bin/mysql -u sbtest -psbtest123 -h 192.168.90.170 -P 3308 -e "
+/usr/local/mysql/bin/mysql -u sbtest -psbtest123 -h 198.51.100.20 -P 3308 -e "
 SHOW GLOBAL STATUS LIKE 'Innodb_buffer_pool_read%';
 SHOW GLOBAL STATUS LIKE 'Threads_connected';
 "

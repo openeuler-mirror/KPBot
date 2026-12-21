@@ -55,7 +55,7 @@ System Information
 	Product Name: TaiShan 200 (Model 2280)
 	Version: To be filled by O.E.M.
 	Serial Number: To be filled by O.E.M.
-	UUID: e1c5d866-0018-8522-b211-d21d100c7a25
+	UUID: 00000000-0000-4000-8000-000000000017
 	Wake-up Type: Power Switch
 	SKU Number: To be filled by O.E.M.
 	Family: To be filled by O.E.M.
@@ -76,7 +76,7 @@ Base Board Information
 	Manufacturer: Huawei
 	Product Name: BC82AMDDUA
 	Version: V200R022C00
-	Serial Number: 1021BA738132
+	Serial Number: <redacted>
 	Asset Tag: To be filled by O.E.M.
 	Features:
 		Board is a hosting board

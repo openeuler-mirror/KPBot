@@ -5,8 +5,8 @@
     {
       "round": 1,
       "actions": [
-        "Step0: Physical topology discovery on 192.168.90.170 - confirmed 4 NUMA nodes (0-3), 2 sockets",
-        "Device-NUMA topology: NIC enp133s0 (active, 10GbE, 192.168.90.170) on NUMA node 2 (Socket 1)",
+        "Step0: Physical topology discovery on 198.51.100.20 - confirmed 4 NUMA nodes (0-3), 2 sockets",
+        "Device-NUMA topology: NIC enp133s0 (active, 10GbE, 198.51.100.20) on NUMA node 2 (Socket 1)",
         "Device-NUMA topology: NVMe nvme0n1 on NUMA node 0 (Socket 0)",
         "Device-NUMA topology: NIC enp134s0 (25GbE, idle) on NUMA node 2 (Socket 1)",
         "Workload type: remote sysbench (oltp_read_only) => NIC alignment first priority",

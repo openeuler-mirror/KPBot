@@ -103,6 +103,6 @@ MPKI 按同窗口 `事件数 / instructions × 1000` 计算，保留 PMU 名称�
 
 ## 最小验收
 
-[tier A 用例](cases/source-only/case.yaml) 只验证验收器的逻辑与夹具契约。从本技能目录执行 `python3 cases/source-only/run.py`；[入口脚本](cases/source-only/run.py) 会在用例目录的 `results` 子目录生成 `result.json`。这是运行时产物，干净检出中不存在，并按 [忽略规则](cases/source-only/.gitignore) 不提交到仓库。该用例不调用模型，也不代表 agent 端到端或硬件性能验收。
+[tier A 用例](cases/source-only/case.yaml) 只验证验收器的逻辑与夹具契约。从本技能目录执行 `python3 cases/source-only/run.py`；[入口脚本](cases/source-only/run.py) 会在用例目录的 `results` 子目录生成 `result.json`。这是运行时产物，干净检出中不存在，并按仓库根 `.gitignore` 规则不提交到仓库。该用例不调用模型，也不代表 agent 端到端或硬件性能验收。
 
 另用 [源码调查提示](cases/source-only/prompt.md) 完成一次独立分析，再执行 `python3 cases/source-only/verify.py /path/to/prefetch-policy.json`（Markdown 默认与 JSON 同目录，文件名为 `PREFETCH-POLICY.md`）。最后由复核者按 [语义检查清单](cases/source-only/review-checklist.md) 核对地址、触发条件、消费时序及两份报告的一致性；独立分析时不向分析者提供该清单中的预期答案。脚本成功只代表自动检查通过，不能替代语义审查。覆盖范围包括架构空实现、距离单位、locality、写预取及缺产物时的未验证状态。

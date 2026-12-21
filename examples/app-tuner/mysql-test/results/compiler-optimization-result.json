@@ -81,7 +81,7 @@
       }
     ],
     "benchmark_results": {
-      "methodology": "A/B comparison on same server (192.168.90.170) with sysbench running locally. MySQL deployed on cpuset 64-79,88-95 (Node 2). Binary swapped between baseline and PGO-optimized with cold restart. 60s runs, 32 threads, oltp_read_only.",
+      "methodology": "A/B comparison on same server (198.51.100.20) with sysbench running locally. MySQL deployed on cpuset 64-79,88-95 (Node 2). Binary swapped between baseline and PGO-optimized with cold restart. 60s runs, 32 threads, oltp_read_only.",
       "baseline": {
         "tps": 9777,
         "avg_latency_ms": 3.27,
