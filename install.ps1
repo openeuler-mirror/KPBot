@@ -271,6 +271,7 @@ try {
         exit 0
     }
     $allowedPackages = if ($requestedPlugins) { Resolve-PluginClosure $packageMap $requestedPlugins } else { $null }
+    $skillPackages = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([System.StringComparer]::Ordinal)
     try {
         foreach ($s in $skillDoc.skills) {
             if ($null -ne $allowedPackages -and -not $allowedPackages.Contains([string]$s.package)) { continue }
@@ -289,7 +290,10 @@ try {
             if (-not [IO.File]::Exists((Join-Path $src 'SKILL.md'))) {
                 throw "catalog is stale, rerun tools/build_catalog.py: missing SKILL.md under $rel"
             }
-            if (-not $skills.Contains($s.id)) { $skills[$s.id] = $src }
+            if (-not $skills.Contains($s.id)) {
+                $skills[$s.id] = $src
+                $skillPackages[[string]$s.id] = [string]$s.package
+            }
         }
     } catch {
         throw "catalog unusable for $tool. Run tools/build_catalog.py and tools/validate_catalog.py, then retry. $_"
@@ -397,13 +401,22 @@ try {
         Remove-InstallItem (Join-Path $configRoot 'kpbot')
         Install-Config (Join-Path $PSScriptRoot 'CLAUDE.md') $configTarget $level $projectRoot
 
+        $reqPluginList = if ($requestedPlugins) { [string[]]@($requestedPlugins | Sort-Object -Unique) } else { [string[]]@('*') }
+        $instPluginSet = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+        foreach ($dir in $prepared) {
+            if ($skillPackages.ContainsKey($dir.Name)) { [void]$instPluginSet.Add($skillPackages[$dir.Name]) }
+        }
+        $instPluginList = [string[]]@($instPluginSet | Sort-Object)
+
         $manifest = [ordered]@{
             brand = 'KPBot'
             version = $package.version
             level = $level
             tool = $tool
-            installed_skills = @($prepared.Name)
-            installed_agents = @($agents.Keys)
+            requested_plugins = $reqPluginList
+            installed_plugins = $instPluginList
+            installed_skills = [string[]]@($prepared.Name)
+            installed_agents = [string[]]@($agents.Keys)
             installer = 'powershell'
             brand_dir = $configRoot
             install_time = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")

@@ -167,16 +167,7 @@ def skill_document(path):
     return validate_name(name.group(1).strip().strip("\"'")), text, match.end()
 
 
-def discover_skills(repository, plugins=None):
-    """Select the Codex skills through catalog/*.json (tools/catalog_select.py).
-
-    catalog/*.json are the only source of the install set: the skills live in two
-    layouts (package skills/ trees and skills/domains, workflows, tools) and only
-    the catalog describes both, so a missing, unreadable or stale catalog raises
-    ValueError instead of falling back to a directory walk. Returns
-    {frontmatter name: (skill_dir, package_dir, plugin_dir)}. plugins limits the
-    set to the named plugins and their dependency closure (catalog_select --plugins).
-    """
+def _discover_skills_with_packages(repository, plugins=None):
     selector = repository / "tools" / "catalog_select.py"
     try:
         sys.path.insert(0, str(repository / "tools"))
@@ -207,14 +198,30 @@ def discover_skills(repository, plugins=None):
     plugins_root = repository / "skills"
     check_ancestors(plugins_root, plugins_root / "shared" / "core")
     result = {}
-    for _, source, package_dir, _, plugin_dir in rows:
+    packages_used = set()
+    for _, source, package_dir, pkg_name, plugin_dir in rows:
         for directory in (plugin_dir / ".claude-plugin", plugin_dir / "skills", package_dir, source):
             check_ancestors(plugins_root, directory)
         name, _, _ = skill_document(source / "SKILL.md")
         if name in result:
             raise ValueError("Duplicate Codex skill name: " + name)
         result[name] = (source, package_dir, plugin_dir)
-    return result
+        if pkg_name:
+            packages_used.add(pkg_name)
+    return result, sorted(packages_used)
+
+
+def discover_skills(repository, plugins=None):
+    """Select the Codex skills through catalog/*.json (tools/catalog_select.py).
+
+    catalog/*.json are the only source of the install set: the skills live in two
+    layouts (package skills/ trees and skills/domains, workflows, tools) and only
+    the catalog describes both, so a missing, unreadable or stale catalog raises
+    ValueError instead of falling back to a directory walk. Returns
+    {frontmatter name: (skill_dir, package_dir, plugin_dir)}. plugins limits the
+    set to the named plugins and their dependency closure (catalog_select --plugins).
+    """
+    return _discover_skills_with_packages(repository, plugins)[0]
 
 
 def prepare_skill(repository, destination, source, package, plugin):
@@ -274,7 +281,11 @@ def install(repository, root, level, plugins=None):
     previous = managed_state(root)
     manifest_path = root / MANIFEST
     previous_manifest = manifest_path.read_bytes() if manifest_path.exists() else None
-    catalog = discover_skills(repository, plugins)
+    catalog, installed_plugins = _discover_skills_with_packages(repository, plugins)
+    requested_plugins = (
+        sorted({p.strip() for part in plugins for p in str(part).split(",") if p.strip()})
+        if plugins else ["*"]
+    )
     destination = root.resolve()
     resource_roots = {plugin / name for _, _, plugin in catalog.values() for name in ("skills", "codex")}
     # Shared scripts and undeclared plugins are also source resources.
@@ -311,6 +322,8 @@ def install(repository, root, level, plugins=None):
         manifest = stage / MANIFEST
         manifest.write_text(json.dumps({
             "brand": "KPBot", "tool": "codex", "level": level, "version": version,
+            "requested_plugins": requested_plugins,
+            "installed_plugins": installed_plugins,
             "installed_skills": sorted(catalog),
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         current = managed_state(root)

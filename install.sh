@@ -305,6 +305,7 @@ if ! CATALOG_ROWS="$("${PYTHON_BIN}" "$(python_path "$PLUGIN_ROOT/tools/catalog_
 fi
 rm -f "$catalog_err"
 SKILL_SOURCE=""
+SKILL_PACKAGES=""
 while IFS=$'\t' read -r name src pkgdir pkg plugin; do
     [ -n "$name" ] || continue
     case " $SKILLS_TO_INSTALL " in
@@ -316,6 +317,7 @@ while IFS=$'\t' read -r name src pkgdir pkg plugin; do
     # keep it as the selector printed it (cygpath re-encodes non-ASCII names
     # under some Git Bash locales).
     SKILL_SOURCE="${SKILL_SOURCE:+$SKILL_SOURCE$'\n'}$name=$src"
+    SKILL_PACKAGES="${SKILL_PACKAGES:+$SKILL_PACKAGES$'\n'}$name=$pkg"
 done <<< "$CATALOG_ROWS"
 if [ "$SKILL_COUNT" -eq 0 ]; then
     err "catalog selects no skill for $TOOL; run tools/build_catalog.py and tools/validate_catalog.py, then retry."
@@ -653,27 +655,60 @@ broken=$(find "$CONFIG_ROOT/skills" -maxdepth 1 -type l ! -exec test -e {} \; -p
 
 # Generate manifest
 MANIFEST="$CONFIG_ROOT/kpbot-manifest.json"
+manifest_pkg_file="$(mktemp)"
+printf '%s\n' "$SKILL_PACKAGES" > "$manifest_pkg_file"
 
-SKILLS_JSON="[]"
-if [ -d "$CONFIG_ROOT/skills" ]; then
-  SKILLS_JSON=$(for name in $SKILLS_TO_INSTALL; do
-    if [ -d "$CONFIG_ROOT/skills/$name" ]; then
-      printf '%s\n' "$name"
-    fi
-  done | "${PYTHON_BIN}" -c 'import sys,json; names = list(dict.fromkeys(sys.stdin.read().splitlines())); sys.stdout.buffer.write(json.dumps(names).encode("utf-8"))')
-fi
+"${PYTHON_BIN}" - \
+  "$(python_path "$MANIFEST")" \
+  "$VERSION" "$LEVEL" "$TOOL" "$CONFIG_ROOT" \
+  "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  "$KPBOT_HAS_PLUGINS" "$KPBOT_PLUGINS" \
+  "$(python_path "$CONFIG_ROOT/skills")" \
+  "$(python_path "$manifest_pkg_file")" <<'PY'
+import json, os, sys
 
-cat > "$MANIFEST" << MANIFEST_EOF
-{
-  "brand": "KPBot",
-  "version": "$VERSION",
-  "level": "$LEVEL",
-  "tool": "$TOOL",
-  "installed_skills": $SKILLS_JSON,
-  "brand_dir": "$CONFIG_ROOT",
-  "install_time": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+(manifest_path, version, level, tool, brand_dir, install_time,
+ has_plugins, raw_plugins, skills_dir, pkg_map_file) = sys.argv[1:11]
+
+if has_plugins == "1":
+    requested_plugins = sorted({p.strip() for p in raw_plugins.split(",") if p.strip()})
+else:
+    requested_plugins = ["*"]
+
+ordered_skills = []
+pkg_by_skill = {}
+with open(pkg_map_file, encoding="utf-8") as fh:
+    for line in fh:
+        line = line.strip()
+        if "=" in line:
+            sname, pname = line.split("=", 1)
+            if sname not in pkg_by_skill:
+                ordered_skills.append(sname)
+            pkg_by_skill[sname] = pname
+
+installed_skills = []
+if os.path.isdir(skills_dir):
+    for name in ordered_skills:
+        if os.path.isdir(os.path.join(skills_dir, name)):
+            installed_skills.append(name)
+
+installed_plugins = sorted({pkg_by_skill[s] for s in installed_skills if pkg_by_skill.get(s)})
+
+payload = {
+    "brand": "KPBot",
+    "version": version,
+    "level": level,
+    "tool": tool,
+    "requested_plugins": requested_plugins,
+    "installed_plugins": installed_plugins,
+    "installed_skills": installed_skills,
+    "brand_dir": brand_dir,
+    "install_time": install_time,
 }
-MANIFEST_EOF
+with open(manifest_path, "w", encoding="utf-8") as fh:
+    fh.write(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+PY
+rm -f "$manifest_pkg_file"
 
 [ -f "$MANIFEST" ] || { health_errors="${health_errors}\n  ${RED}✗${NC} Manifest generation failed"; health_ok=false; }
 
