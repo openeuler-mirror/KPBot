@@ -551,7 +551,7 @@ def main(argv=None):
             # skill.yaml does not declare them (see build_catalog docstring), so
             # "present in catalog but absent from skill.yaml" is expected for
             # those two and is not a drift signal. Their validity is R5's job.
-            for field in ("type", "domain", "subdomain", "layer", "visibility", "parent"):
+            for field in ("id", "type", "domain", "subdomain", "layer", "visibility", "parent"):
                 in_manifest = field in manifest and manifest[field] is not None
                 in_catalog = s.get(field) is not None
                 if in_manifest != in_catalog:
@@ -571,6 +571,13 @@ def main(argv=None):
                 (rep.error if args.strict else rep.warn)("R6", f"{sid}: catalog requires differs from skill.yaml")
             if sorted(s.get("suggests") or []) != sorted(as_list(manifest.get("suggests"))):
                 (rep.error if args.strict else rep.warn)("R6", f"{sid}: catalog suggests differs from skill.yaml")
+            manifest_id = manifest.get("id")
+            if not isinstance(manifest_id, str) or not manifest_id:
+                (rep.error if args.strict else rep.warn)("R5", f"{sid}: id missing in skill.yaml")
+            elif manifest_id != src.name:
+                (rep.error if args.strict else rep.warn)(
+                    "R5", f"{sid}: skill.yaml id={manifest_id!r} does not match directory {src.name!r}"
+                )
             if s.get("type") not in TYPES:
                 (rep.error if args.strict else rep.warn)("R5", f"{sid}: type missing or invalid")
             if s.get("domain") not in DOMAINS:
@@ -592,6 +599,8 @@ def main(argv=None):
         bad_platforms = [p for p in s.get("platforms", []) if p not in PLATFORM_IDS]
         if bad_platforms or not s.get("platforms"):
             rep.error("R5", f"{sid}: invalid platforms {s.get('platforms')}")
+        if s.get("visibility") == "internal" and not s.get("parent"):
+            (rep.error if args.strict else rep.warn)("R5", f"{sid}: visibility is internal but parent is missing")
         # R8 references
         for req in s.get("requires", []) or []:
             if req not in seen:
