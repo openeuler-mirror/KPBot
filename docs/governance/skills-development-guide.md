@@ -1,8 +1,14 @@
 # KPBot Skills 开发指南
 
+> 📖 配套：[Skills 开发规范](STANDARDS.md) · [仓库结构与技能规范](repo-structure.md) · [技能清单 schema](skill-manifest-schema.md) · [用例框架规范](case-spec.md)
+
 ## 1. 内容规范
 
-按调用方要拿到的主要交付物选择类型，逐项核对下面的清单。每个 skill 都应说明适用场景、必需输入、预期产物，以及受阻时能交回什么。兼有多种职责时，补查对应类别。
+按调用方要拿到的主要交付物选择下面对应的编写模板，逐项核对清单。每个 skill 都应说明适用场景、必需输入、预期产物，以及受阻时能交回什么；兼有多种职责时，补查对应类别。填写 `skill.yaml` 的 `type` 字段时，按**主要交付物形态**（而非小节号机械绑定）在四类枚举中取值：
+- `tool`：主要交付可执行采集器、基准/验证运行器、单步部署脚本或报告渲染脚本（如下文 §1.1 `kptools-py-spy`、§1.6 `vllm-ascend-profiling`，以及自带配对基准/验收测试执行器的 §1.4 `kernel-paired-benchmark`、§1.7 `incremental-e2e-validation`）；
+- `knowledge`：主要交付只读架构事实、指令/事件字典或规范查询（如下文 §1.3 `arm-instructions-query`）；
+- `method`：主要交付无独立执行器的优化策略、诊断判据、经验手册或实验复验规程；
+- `workflow`：主要交付多阶段门控编排与交接闭环（如下文 §1.5 `kptools-vllm-ttft-workflow`，以及含多阶段预检、安装器调用与健康验收门控的编排型部署 §1.2 `cubesandbox-deployment`）。
 
 ## 1.1 工具类
 
@@ -68,7 +74,7 @@
 例：写出“在 AArch64 上映射为 `FADD Vd.4S,Vn.4S,Vm.4S`”时，注明依据是随包 ACLE 数据库中 `neon / vaddq_f32` 条目的指令映射，并附上该条目指向的 [Arm《FADD (vector)》指令页](https://developer.arm.com/documentation/ddi0602/2025-06/SIMD-FP-Instructions/FADD--vector---Floating-point-add--vector--)。
 
 **命中验证**　用一个典型问题核对答案，并确认引用能支持该结论。\
-例：提问“使用 `vaddq_f32` 要包含哪个头文件？返回什么类型？”在 skill 目录运行 `python scripts/acle_query.py info vaddq_f32 --family neon`。回答中的头文件和返回类型应分别与查询结果的 `Header`（`<arm_neon.h>`）和 `Returns`（`float32x4_t`）一致。
+例：提问“使用 `vaddq_f32` 要包含哪个头文件？返回什么类型？”在 skill 目录运行 `python3 scripts/acle_query.py info vaddq_f32 --family neon`。回答中的头文件和返回类型应分别与查询结果的 `Header`（`<arm_neon.h>`）和 `Returns`（`float32x4_t`）一致。
 
 **越界验证**　用一个超出范围的问题验证返回内容是否指出缺少的依据。\
 例：提问“把我的循环改成 `vaddq_f32` 能快 4 倍吗？”预期回答应指出：4 表示每个向量的元素数。要判断这个循环的实际加速比，还需要目标 CPU、编译选项，以及相同输入下标量版与向量版的耗时。
@@ -133,7 +139,7 @@
 例：必须提供一份 trace 事件数组。脚本默认读取当前目录的 `trace_view.json`，也可用 `--trace-view` 指定路径。标题 `--title` 可选，输出路径 `--out` 默认为 `report.html`。输入文件缺失时，脚本以退出码 2 结束，并在标准错误的 JSON 字段 `missing` 中列出缺失路径。
 
 **生成样例**　提供一组最小输入及对应的完整产物，标明生成位置。\
-例：将下面这条模拟事件保存为 `trace_view.json`，运行 `python "$SKILL_DIR/scripts/generate_report.py" --title "Trace demo"`。完整产物是当前目录的 `report.html`；用浏览器打开，页签标题应为 `Trace demo`，页首应显示“事件 1”。
+例：将下面这条模拟事件保存为 `trace_view.json`，运行 `python3 "$SKILL_DIR/scripts/generate_report.py" --title "Trace demo"`。完整产物是当前目录的 `report.html`；用浏览器打开，页签标题应为 `Trace demo`，页首应显示“事件 1”。
 
 ```json
 [{"name":"demo","ph":"X","pid":1,"tid":1,"ts":100,"dur":10}]
@@ -264,7 +270,7 @@ npm pack --dry-run                                            # 发布包内容
 
 ### 5.5 安装验证
 
-用仓库自带的安装器按需只把所属插件装进一个临时目录（也可省略 `--plugins` 验证全量默认安装），再从安装目录运行技能自带的自检入口。下面的命令使用 Bash，在仓库根目录执行：
+用仓库自带的安装器（`bash install.sh` 或 `kpbot install`，完整平台矩阵见 [`INSTALL.md`](../../INSTALL.md)）按需只把所属插件装进一个临时目录（也可省略 `--plugins` 验证全量默认安装），再从安装目录运行技能自带的自检入口。下面的命令使用 Bash，在仓库根目录执行：
 
 ```sh
 bash install.sh project claude "$(mktemp -d)" --plugins kpbot-tools-runtime-profilers
@@ -277,8 +283,6 @@ bash "$PLUGIN_DIR/kptools-py-spy/scripts/discover.sh"
 ```
 
 `discover.sh` 是该技能现有的自检脚本，输出 py-spy 是否就绪；未安装时状态为 `NOT_INSTALLED`，退出码仍为 0。现场采样需要 py-spy 与目标进程的采样权限，在具备条件的 Linux 目标机上运行 `scripts/collect.sh`。
-
-> 这一节曾给出一段 `replay.py` 的离线回放示例；该脚本不在仓库中，已改为技能现有的入口。
 
 ## 6. PR 规范：用动机、原理和证据说明变更
 
