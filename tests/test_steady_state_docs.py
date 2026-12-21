@@ -13,11 +13,15 @@ Verifies that:
 
 from __future__ import annotations
 
+import contextlib
+import copy
+import io
 import json
 import re
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
@@ -167,6 +171,121 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
         self.assertEqual({p.name for p in (docs_root / "platforms").glob("*.md")}, expected_platforms)
         for retired in ("roadmap.md", "overlay-convergence.md", "dpdk-tuning-runbook.md", "kitex"):
             self.assertFalse((docs_root / retired).exists(), retired)
+
+    def test_skill_manifest_schema_doc_matches_validator_and_packages_json(self) -> None:
+        schema_doc = (REPO / "docs" / "governance" / "skill-manifest-schema.md").read_text(encoding="utf-8")
+        self.assertNotIn("文档约定，不做 CI 强校验", schema_doc)
+
+        sec4_m = re.search(r"## 4\. 校验规则(.*?)(?:\n## 5\.|\Z)", schema_doc, re.S)
+        self.assertIsNotNone(sec4_m)
+        rule_rows: dict[str, tuple[str, str]] = {}
+        for row_m in re.finditer(r"^\|\s*(R\d+|P\d+)\s*\|\s*(.+?)\s*\|\s*(阻断|告警)\s*\|\s*$", sec4_m.group(1), re.M):
+            rid, desc, level = row_m.group(1), row_m.group(2).strip(), row_m.group(3)
+            self.assertNotIn(rid, rule_rows, f"duplicate rule row {rid}")
+            self.assertTrue(desc, rid)
+            rule_rows[rid] = (desc, level)
+
+        expected_rules = {*(f"R{i}" for i in range(1, 16)), "P1", "P2"}
+        self.assertEqual(set(rule_rows), expected_rules)
+        for rid, (_, level) in rule_rows.items():
+            expected_level = "告警" if rid == "R15" else "阻断"
+            self.assertEqual(level, expected_level, f"unexpected severity for {rid}")
+        self.assertIn("`id` 存在且等于目录名", rule_rows["R5"][0])
+        self.assertIn("`visibility: internal` 时必填 `parent`", rule_rows["R5"][0])
+        self.assertIn("`id` / `type` / `domain`", rule_rows["R6"][0])
+        self.assertIn("无 `skill.yaml` 的回退条目还要求 catalog 中的 `package` 与 `source` 实际所在包目录一致", rule_rows["R6"][0])
+
+        for pid in sorted(validate_catalog.PLATFORM_IDS):
+            self.assertIn(f"`{pid}`", schema_doc, pid)
+
+        sec3_m = re.search(r"## 3\. `catalog/packages\.json`(.*?)\n## 4\.", schema_doc, re.S)
+        self.assertIsNotNone(sec3_m)
+        json_blocks = re.findall(r"```json\n(.*?)\n```", sec3_m.group(1), re.S)
+        self.assertEqual(len(json_blocks), 2)
+        checked_pkgs: set[str] = set()
+        for block in json_blocks:
+            parsed = json.loads(block)
+            sample_pkgs = parsed["packages"] if "schema_version" in parsed and "packages" in parsed else parsed
+            self.assertTrue(sample_pkgs)
+            for pkg_name, sample_entry in sample_pkgs.items():
+                self.assertIn(pkg_name, self.packages, pkg_name)
+                self.assertEqual(sample_entry, self.packages[pkg_name], f"{pkg_name} drifted in skill-manifest-schema.md")
+                checked_pkgs.add(pkg_name)
+        self.assertIn("kpbot-db-redis", checked_pkgs)
+        self.assertIn("kpbot-database-storage", checked_pkgs)
+
+    def test_validator_rejects_internal_skill_without_parent(self) -> None:
+        internal_skill = next(s for s in self.skills if s.get("visibility") == "internal" and s.get("parent"))
+        target_id = internal_skill["id"]
+        target_manifest_path = REPO / internal_skill["source"] / "skill.yaml"
+        real_load = validate_catalog.load
+        real_top_level_yaml = validate_catalog.top_level_yaml
+
+        def fake_load(name: str) -> dict:
+            doc = copy.deepcopy(real_load(name))
+            if name == "skills":
+                for entry in doc["skills"]:
+                    if entry.get("id") == target_id:
+                        entry.pop("parent", None)
+            return doc
+
+        def fake_top_level_yaml(path: Path) -> dict:
+            data = dict(real_top_level_yaml(path))
+            if path == target_manifest_path:
+                data.pop("parent", None)
+            return data
+
+        buf = io.StringIO()
+        with mock.patch.object(validate_catalog, "load", side_effect=fake_load), mock.patch.object(
+            validate_catalog, "top_level_yaml", side_effect=fake_top_level_yaml
+        ), contextlib.redirect_stdout(buf):
+            rc = validate_catalog.main(["--strict"])
+        self.assertEqual(rc, 1)
+        self.assertIn(f"[R5] {target_id}: visibility is internal but parent is missing", buf.getvalue())
+
+    def test_validator_rejects_missing_or_mismatched_skill_yaml_id(self) -> None:
+        sample_skill = self.skills[0]
+        target_id = sample_skill["id"]
+        target_manifest_path = REPO / sample_skill["source"] / "skill.yaml"
+        real_top_level_yaml = validate_catalog.top_level_yaml
+
+        # Case 1: id omitted in skill.yaml
+        def omit_id(path: Path) -> dict:
+            data = dict(real_top_level_yaml(path))
+            if path == target_manifest_path:
+                data.pop("id", None)
+            return data
+
+        buf_missing = io.StringIO()
+        with mock.patch.object(validate_catalog, "top_level_yaml", side_effect=omit_id), contextlib.redirect_stdout(
+            buf_missing
+        ):
+            rc_missing = validate_catalog.main(["--strict"])
+        self.assertEqual(rc_missing, 1)
+        self.assertIn(f"[R5] {target_id}: id missing in skill.yaml", buf_missing.getvalue())
+        self.assertIn(f"[R6] {target_id}: id is set in catalog but not declared in skill.yaml", buf_missing.getvalue())
+
+        # Case 2: id in skill.yaml disagrees with directory / catalog id
+        def wrong_id(path: Path) -> dict:
+            data = dict(real_top_level_yaml(path))
+            if path == target_manifest_path:
+                data["id"] = "completely-wrong-id"
+            return data
+
+        buf_wrong = io.StringIO()
+        with mock.patch.object(validate_catalog, "top_level_yaml", side_effect=wrong_id), contextlib.redirect_stdout(
+            buf_wrong
+        ):
+            rc_wrong = validate_catalog.main(["--strict"])
+        self.assertEqual(rc_wrong, 1)
+        self.assertIn(
+            f"[R5] {target_id}: skill.yaml id='completely-wrong-id' does not match directory {target_id!r}",
+            buf_wrong.getvalue(),
+        )
+        self.assertIn(
+            f"[R6] {target_id}: catalog id={target_id!r} but skill.yaml says 'completely-wrong-id'",
+            buf_wrong.getvalue(),
+        )
 
 
 if __name__ == "__main__":
