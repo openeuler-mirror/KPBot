@@ -2,7 +2,7 @@
 
 > 定义 KPBot 技能在六个宿主工具上的安装位置、注入的 frontmatter、工具与机制映射、路径占位符，以及各平台的能力缺口。
 >
-> 📖 配套：[仓库结构与技能规范](../governance/repo-structure.md) · [技能清单 schema](../governance/skill-manifest-schema.md)
+> 📖 配套：[仓库结构与技能规范](../governance/repo-structure.md) · [技能清单 schema](../governance/skill-manifest-schema.md) · [Codex 接入指南](codex.md) · [DSH 接入指南](dsh.md) · [安装指南](../../INSTALL.md)
 
 本文中的平台事实均来自各平台官方文档（链接见各节）。标注"待验证"的项尚未在官方文档或实测中确认，接入前需先核实。
 
@@ -11,11 +11,11 @@
 ## 1. 总览
 
 | 平台 | 项目级技能目录 | 全局技能目录 | 技能 ID 来源 | frontmatter 注入 | 子代理机制 | 工具白名单 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | Claude Code | `.claude/skills/<id>/` | `~/.claude/skills/<id>/` | 目录名（待验证） | `allowed-tools`（按需） | `agents/*.md`，frontmatter 支持标量 `tools` | 支持 |
 | OpenCode | `.opencode/skills/<id>/`（兼容 `.claude/skills`、`.agents/skills`） | `${XDG_CONFIG_HOME:-~/.config}/opencode/skills/<id>/`（未设置 `XDG_CONFIG_HOME` 时为 `~/.config/opencode/skills/<id>/`；兼容 `~/.claude/skills`、`~/.agents/skills`） | **路径**；`name` 仅作显示名 | `metadata.opencode/autoinvoke: false` | subagent 工具调用子代理（按 agent ID，后台运行；内置 General / Explore，自定义角色写在 `opencode.jsonc` 的 `agents` 键下或 `.opencode/agents/<name>.md`）；agents frontmatter **不能**用标量 `tools`（会导致整个会话启动失败） | 不支持 |
 | Codex | `.agents/skills/<id>/` | `~/.agents/skills/<id>/` | frontmatter `name`（重名报错） | — | `agents/*.md` 仅作角色参考，不自动注册 | — |
-| DSH | `.dsh/skills/<id>/` | `$DSH_HOME/skills/<id>/` 或 `~/.dsh/skills/<id>/` | frontmatter `name`（必须是 kebab-case）；目录名原样保留 | `disable-model-invocation` / `user-invocable` / `model-invocable` | 待验证 | 待验证 |
+| DSH | `.dsh/skills/<id>/` | `$DSH_HOME/skills/<id>/` 或 `~/.dsh/skills/<id>/` | frontmatter `name`（必须是 kebab-case）；目录名原样保留 | `disable-model-invocation` / `user-invocable` / `model-invocable` | 运行时支持异步 `subagent`（`dsh.yaml` 保守标 `false`，待公开规范） | 待验证 |
 | Trae | `.trae/skills/<id>/`（需目录可信） | `~/.trae-cn/skills/<id>/`（Windows：`%userprofile%/.trae-cn/skills/<id>/`） | 待验证 | 仅 `name` + `description` | `.trae/agents/<name>.md`（`name` / `description` / `model` / `tools` / `disallowedTools` / `mcpServers`）；**仅 SOLO 模式可用** | 技能级不支持 |
 | WorkBuddy Code CLI | `.codebuddy/skills/<id>/` | `~/.codebuddy/skills/<id>/` | 待验证 | `allowed-tools` / `disable-model-invocation` / `user-invocable` / `context: fork` / `agent` / `model` / `hooks` | `context: fork` + `agent` | 支持（`allowed-tools`） |
 
@@ -48,18 +48,22 @@
 
 ### 2.3 Codex
 
+详见 [Codex 接入指南](codex.md)。
+
 - 安装位置：项目级 `.agents/skills/`，全局 `~/.agents/skills/`（参考 <https://developers.openai.com/codex/skills/>）。
-- 选择规则（`adapters/codex/install.py:170-217`）：直接调用 `tools/catalog_select.py` 读取 `catalog/skills.json` 与 `catalog/packages.json`（支持 `--plugins` 解析传递依赖闭包），不回退目录遍历。
-- 技能 ID：frontmatter `name`；重名直接报错（`adapters/codex/install.py:213-216`）。
+- 选择规则（`adapters/codex/install.py:170-211`）：直接调用 `tools/catalog_select.py` 读取 `catalog/skills.json` 与 `catalog/packages.json`（支持 `--plugins` 解析传递依赖闭包），不回退目录遍历。
+- 技能 ID：frontmatter `name`；重名直接报错（`adapters/codex/install.py:207`）。
 - 子代理：`agents/*.md` 保留为角色参考，不自动注册为 Codex 子代理。
 - 安装器不写入 `AGENTS.md`、`.codex/config.toml`。
 
 ### 2.4 DSH
 
-- 安装位置：项目级 `.dsh/skills/`，全局 `$DSH_HOME/skills/` 或 `~/.dsh/skills/`。
+详见 [DSH 接入指南](dsh.md)。
+
+- 安装位置：项目级 `.dsh/skills/`，全局 `$DSH_HOME/skills/` 或 `~/.dsh/skills/`；同时支持通过 `kpbot-dsh` 原生 Skill Provider bundle 免复制加载。
 - 技能 ID（`adapters/dsh/catalog.mjs:7-14, 64`）：目录名原样保留，但 frontmatter `name` 必须符合 `^[a-z0-9]+(?:-[a-z0-9]+)*$`。
 - 支持的 frontmatter：`disable-model-invocation`、`user-invocable`、`model-invocable`（须为布尔）。
-- 现状：`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 是一份 159 行的重写版（主源 1009 行），承载 DSH 原生执行协议（`resourceBase` 解析、`subagent` 异步返回启动名称、`ask_user_question` 无自动同意计时器），显式豁免于覆盖层阻断规则 R7。
+- 渲染声明与适配器现状：因尚无公开厂商文档链接，`skills/platform/dsh.yaml` 将 `tools` 保持中性、`capabilities` 保守置为 `false`；运行时统一由 `adapters/dsh/` 注入 `adapters/dsh/runtime.md` 工具协议。当前支持 `dsh` 的具体功能插件与整域/工具 bundle 清单以 [`catalog/packages.json`](../../catalog/packages.json) 中 `platforms` 含 `dsh` 的条目实时统计为准（也可通过 `kpbot list-plugins dsh` 查询）。`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 是仓内唯一保留的平台覆盖层（159 行重写版，对应主源 1009 行），承载 DSH 原生执行协议（`resourceBase` 解析、`subagent` 异步返回启动名称、`ask_user_question` 无自动同意计时器），在规则 R7 中显式豁免。
 
 ### 2.5 Trae
 
@@ -145,7 +149,7 @@ capabilities:
 | `${SKILL_DIR}/scripts/x.sh` | `${CLAUDE_SKILL_DIR}/scripts/x.sh` | `scripts/x.sh` | 相对 SKILL.md 所在目录 |
 | `read_file` / `edit_file` / `run_shell` | `Read` / `Edit` / `Bash` | `read` / `edit` / `shell` | Trae / Codex / DSH 保持中性写法 |
 | `task_list` | `TaskCreate` | `todowrite` | 渲染器做 1:1 的字面替换，不按上下文展开；`task_update` 同样 1:1 映射为 `TaskUpdate` / `todowrite`。其余平台保留 `task_list` 字面量，由正文约定如何跟踪 |
-| `spawn_subagent(<role>)` | 渲染为 `Task(<role>)`，由模型按 `Task` 的参数形式调用，角色名放入 `subagent_type`，加载技能目录下的 `agents/<role>.md` | 渲染器不改写，仍为 `spawn_subagent(<role>)` 字面量 | 不支持子代理的平台（Codex、DSH）与仅在 SOLO 模式支持的 Trae 都保留字面量，由正文约定串行执行；OpenCode 支持子代理（`subagent` 工具），但调用形状与中性写法不同，同样保留字面量；WorkBuddy 同样保留字面量 |
+| `spawn_subagent(<role>)` | 渲染为 `Task(<role>)`，由模型按 `Task` 的参数形式调用，角色名放入 `subagent_type`，加载技能目录下的 `agents/<role>.md` | 渲染器不改写，仍为 `spawn_subagent(<role>)` 字面量 | DSH 保留字面量，由运行时注入的 `adapters/dsh/runtime.md` 协议映射为原生异步 `subagent`；不支持子代理的 Codex 与仅在 SOLO 模式支持的 Trae 保留字面量，由正文约定串行执行；OpenCode 支持子代理（`subagent` 工具），但调用形状与中性写法不同，同样保留字面量；WorkBuddy 同样保留字面量 |
 | `load_skill(<技能名>)` | `Skill` 工具，由模型按其签名调用 | `skill` 工具，签名为 `skill({ id })`，按技能 ID 加载 | 渲染器不映射：`skill` 与 `task` 是常见英文词，映射后 `--audit` 会把主源里的普通用词判为平台专有写法（实测 592 条命中、433/598 个技能）；主源用位置参数写法，由模型按各平台工具签名适配 |
 
 ---
