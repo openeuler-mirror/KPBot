@@ -15,7 +15,7 @@
 #                    确需 host 网络时显式传 --network=host。
 #   OPENCODE_SHA256  可选：opencode 二进制 sha256 指纹；设置即强制比对（fail-closed）
 #
-# 安全加固（docs/agent-case-security-notes.md §1/§7）：
+# 安全加固（docs/governance/agent-case-security-notes.md §1/§7）：
 #   - 宿主路径 fail-closed + realpath 白名单 + ELF 校验，不做「警告后继续」；
 #   - DOCKER_RUN_ARGS 逐 token 白名单，拒绝 --privileged / --pid=host / -v 等；
 #   - 任一臂 result.json 缺失/为空视为证据不完整，非 0 退出，不按 0 分参与 uplift。

@@ -1,6 +1,6 @@
 """skills/domains/ai-runtime/ ships as eight subdomain plugins + bundle kpbot-ai-runtime.
 
-Pins the ai-runtime subdomain split (docs/repo-structure.md section 1.2):
+Pins the ai-runtime subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/ai-runtime/ is domain.yaml, DOMAIN.md or one of
   the eight registered subdomain directories;

@@ -111,7 +111,7 @@
 | 安装方式 / 操作系统 | Claude Code (`claude`) | OpenCode (`opencode`) | Codex (`codex`) | DSH (`dsh`) |
 |---|---|---|---|---|
 | **Linux / macOS（`kpbot` CLI 或 `install.sh`）** | Bash + Python 3 | Bash + Python 3（用于平台渲染） | Bash + Python >= 3.8 | Bash + Python 3 + Node.js >= 18（源码安装需先执行 `npm ci --ignore-scripts`） |
-| **Windows（`install.ps1` / Python）** | PowerShell 5.1 / 7 | PowerShell 5.1 / 7 + Python 3（用于平台渲染） | Python >= 3.8（通过 `python adapters/codex/install.py`，详见 [Codex 指南](docs/codex.md)） | PowerShell 5.1 / 7 + Node.js >= 18（源码安装需先执行 `npm ci --ignore-scripts`，详见 [DSH 指南](docs/dsh.md)） |
+| **Windows（`install.ps1` / Python）** | PowerShell 5.1 / 7 | PowerShell 5.1 / 7 + Python 3（用于平台渲染） | Python >= 3.8（通过 `python adapters/codex/install.py`，详见 [Codex 指南](docs/platforms/codex.md)） | PowerShell 5.1 / 7 + Node.js >= 18（源码安装需先执行 `npm ci --ignore-scripts`，详见 [DSH 指南](docs/platforms/dsh.md)） |
 | **Claude Code 原生 Marketplace** | Claude Code CLI（直接读取 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)，收录 85 个支持 `claude` 的插件包） | — | — | — |
 
 ---
@@ -210,7 +210,7 @@ bash install.sh global claude --plugins kpbot-database-storage
 # 安装到 DSH（需 Node.js >= 18 且已执行 npm ci --ignore-scripts）
 .\install.ps1 project dsh 'C:\Work\MyApp' --plugins kpbot-ai-pytorch-ort
 
-# Windows 下安装到 Codex（使用 Python 适配器，详见 docs/codex.md）
+# Windows 下安装到 Codex（使用 Python 适配器，详见 docs/platforms/codex.md）
 python .\adapters\codex\install.py install project codex 'C:\Work\MyApp' --plugins kpbot-db-rocksdb
 ```
 

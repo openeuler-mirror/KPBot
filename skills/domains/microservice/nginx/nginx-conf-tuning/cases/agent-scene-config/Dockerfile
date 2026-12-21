@@ -1,7 +1,7 @@
 # Build context: Plugins/app-tuner/（包含 skills/ 的目录）。
 # P1 教训：只 COPY SKILL.md 与 references/，评分材料（evals/、cases/）不进镜像。
 #
-# 安全模型（docs/agent-case-security-notes.md）：
+# 安全模型（docs/governance/agent-case-security-notes.md）：
 #   - 评分链（entrypoint.sh / verify.sh / prompts）root 拥有，agent 只读；
 #   - agent 以非特权用户 runner 运行；results/ 为 root 700（判定产物），
 #     agent 只写 work/（runner 700，decisions.md）；

@@ -90,7 +90,7 @@ KPBot 在 `catalog/packages.json` 中共登记 **87 个可安装插件包**（**
 
 ## 📥 安装与卸载
 
-完整的前置环境矩阵、**AI Install-Agent 自动安装协议**、按需子领域插件选型、内网离线打包安装、Windows PowerShell / Codex / DSH 专项说明、全部 **87 个可安装插件包速查表**及故障排查，请直接参阅 **[安装手册 `INSTALL.md`](INSTALL.md)**（专项细节另见 [Codex 指南](docs/codex.md) 与 [DSH 指南](docs/dsh.md)）。
+完整的前置环境矩阵、**AI Install-Agent 自动安装协议**、按需子领域插件选型、内网离线打包安装、Windows PowerShell / Codex / DSH 专项说明、全部 **87 个可安装插件包速查表**及故障排查，请直接参阅 **[安装手册 `INSTALL.md`](INSTALL.md)**（专项细节另见 [Codex 指南](docs/platforms/codex.md) 与 [DSH 指南](docs/platforms/dsh.md)）。
 
 ### 🤖 AI 交互式按需安装（推荐）
 
@@ -122,7 +122,7 @@ claude plugins install kpbot-db-redis@kpbot-marketplace
 ```
 
 ```powershell
-# 方式四：Windows PowerShell（支持 claude / opencode / dsh；Windows Codex 见 docs/codex.md）
+# 方式四：Windows PowerShell（支持 claude / opencode / dsh；Windows Codex 见 docs/platforms/codex.md）
 .\install.ps1 project claude 'C:\Work\My Project' --plugins kpbot-db-mysql
 ```
 
@@ -331,7 +331,7 @@ KPBot/
 │   └── platform/                  # 6 平台适配声明（claude / opencode / codex / dsh / trae / workbuddy）
 ├── adapters/                      # Codex / DSH / Windows 平台安装适配器
 ├── tools/                         # catalog 构建、校验、平台渲染与插件治理脚本
-├── docs/                          # 仓库结构、清单 schema、平台适配与开发规范
+├── docs/                          # 架构与开发治理（governance/）、多平台适配（platforms/）及核心包文档
 ├── install.sh                     # Linux / macOS 安装脚本
 ├── install.ps1                    # Windows PowerShell 安装脚本
 ├── README.md
@@ -340,7 +340,7 @@ KPBot/
 
 ## 🛠️ 新增技能或子领域插件
 
-1. 按 [仓库结构与技能规范](docs/repo-structure.md) 将新技能放入对应 `skills/domains/<domain>/<subdomain>/<skill-id>/`（或 `skills/tools/`），编写平台中立的 `SKILL.md` 与完整的 `skill.yaml`（参见 [技能清单 schema](docs/skill-manifest-schema.md)）
+1. 按 [仓库结构与技能规范](docs/governance/repo-structure.md) 将新技能放入对应 `skills/domains/<domain>/<subdomain>/<skill-id>/`（或 `skills/tools/`），编写平台中立的 `SKILL.md` 与完整的 `skill.yaml`（参见 [技能清单 schema](docs/governance/skill-manifest-schema.md)）
 2. 如需新增子领域插件，在所属域的 `domain.yaml` 登记子领域与插件名，并在子领域目录下创建 `DOMAIN.md` 与 `.claude-plugin/plugin.json`
 3. 依次运行生成器与严格校验（切勿手改 `catalog/*.json` 或 `.claude-plugin/marketplace.json`）：
    ```bash

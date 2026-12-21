@@ -17,7 +17,7 @@ check_agent() { # <description> <以 agent 身份执行的命令...>
 }
 
 # ---- 凭证重组：OPENCODE_AUTH_JSON 整文件 base64 → agent 隔离 HOME 下 auth.json ----
-# docs/agent-case-security-notes.md 规则 1：不做 -v 挂载、600 权限、运行后即删；
+# docs/governance/agent-case-security-notes.md 规则 1：不做 -v 挂载、600 权限、运行后即删；
 # 凭证文件位于 /workspace 之外，读取禁令见两臂 prompts 与 SKILL 安全约束节。
 # umask 077 仅限凭证解码段：目录链由 root 创建，必须整链 chown 给 agent
 # （否则 0700 root 属主使降权后的 agent 无法遍历读取，且 opencode 也无法写入

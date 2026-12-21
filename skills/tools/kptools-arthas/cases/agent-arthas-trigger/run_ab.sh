@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
-# A/B 对照运行器（依 docs/case-spec.md §5）：with/without 各跑一次，输出客观对照表。
-# 环境变量处理依 docs/agent-case-security-notes.md 规则 7：
+# A/B 对照运行器（依 docs/governance/case-spec.md §5）：with/without 各跑一次，输出客观对照表。
+# 环境变量处理依 docs/governance/agent-case-security-notes.md 规则 7：
 # fail-closed + realpath 白名单 + BIN 文件类型校验 + DOCKER_RUN_ARGS 白名单；
 # 凭证注入依规则 1：auth.json 整文件 base64 经 OPENCODE_AUTH_JSON env 注入，不做 -v 挂载。
 #

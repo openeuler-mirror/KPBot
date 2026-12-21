@@ -4,7 +4,7 @@ AgentENV 沙箱的内核适配与性能调优入口（含 TLBI/DVMBM、内核 HZ
 
 - 发布插件：`kpbot-agentic-agentenv`（Claude Code：`/plugin install kpbot-agentic-agentenv@kpbot-marketplace`；install.sh：`--plugins kpbot-agentic-agentenv`）
 - 所属领域：[Agentic Infra 域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

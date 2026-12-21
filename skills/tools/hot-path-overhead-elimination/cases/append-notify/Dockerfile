@@ -13,7 +13,7 @@ RUN dnf install -y \
 
 WORKDIR /workspace
 
-# Build context is the plugin root (docs/case-spec.md §2).
+# Build context is the plugin root (docs/governance/case-spec.md §2).
 COPY tools/hot-path-overhead-elimination/cases/append-notify/ /workspace/
 
 RUN chmod +x /workspace/run.sh

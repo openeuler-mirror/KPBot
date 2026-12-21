@@ -1,6 +1,6 @@
 """skills/domains/bigdata-stream/ ships as seven subdomain plugins + bundle kpbot-bigdata-stream.
 
-Pins the bigdata-stream subdomain split (docs/repo-structure.md section 1.2):
+Pins the bigdata-stream subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/bigdata-stream/ is domain.yaml, DOMAIN.md or
   one of the seven registered subdomain directories;

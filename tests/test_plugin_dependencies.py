@@ -1,4 +1,4 @@
-"""Plugin selection and dependency resolution (docs/repo-structure.md section 1.2).
+"""Plugin selection and dependency resolution (docs/governance/repo-structure.md section 1.2).
 
 Pins the mechanism that lets a split domain ship as several plugins:
 

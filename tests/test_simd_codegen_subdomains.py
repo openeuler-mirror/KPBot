@@ -1,6 +1,6 @@
 """skills/domains/simd-codegen/ ships as four subdomain plugins + bundle kpbot-simd-codegen.
 
-Pins the simd-codegen subdomain split (docs/repo-structure.md section 1.2):
+Pins the simd-codegen subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/simd-codegen/ is domain.yaml, DOMAIN.md or one
   of the four registered subdomain directories (loop-vectorization, gemm-codegen,
@@ -200,7 +200,7 @@ class SimdCodegenSubdomainSplit(unittest.TestCase):
             *(SC_DIR / sub / "DOMAIN.md" for sub in SUBDOMAIN_EXPECTATIONS),
             REPO / "README.md",
             REPO / "docs" / "code-optimizer" / "README.md",
-            REPO / "docs" / "repo-structure.md",
+            REPO / "docs" / "governance" / "repo-structure.md",
         ]
         for doc in docs:
             text = doc.read_text(encoding="utf-8")

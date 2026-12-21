@@ -1,6 +1,6 @@
 """SKILL.md frontmatter carries no domain.
 
-The domain of a skill is declared in its skill.yaml (docs/repo-structure.md
+The domain of a skill is declared in its skill.yaml (docs/governance/repo-structure.md
 section 2.2). An earlier layout also wrote it under metadata in the frontmatter,
 with one of the pre-restructure group names (relational_database, bigdata,
 cubesandbox, ...), so a skill could name two different domains. Those copies

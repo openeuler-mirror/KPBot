@@ -1,5 +1,5 @@
 # 用例：BIOS 本地 7 模式采集（evals BC-E01/E03/E04；Redfish 真机项见 redfish-real-bmc）
-# 依据 docs/case-spec.md（tier B）。evals ID 映射见各断言注释；entrypoint 宿主机可直接执行。
+# 依据 docs/governance/case-spec.md（tier B）。evals ID 映射见各断言注释；entrypoint 宿主机可直接执行。
 
 name: collect-bios-local
 skill: kptools-bios-collector

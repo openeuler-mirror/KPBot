@@ -3,7 +3,7 @@
 
 The catalog is the single source of truth for which skills exist, where their
 main source lives and which package/platform they belong to (see
-docs/skill-manifest-schema.md). It is GENERATED from skills/ and must not be
+docs/governance/skill-manifest-schema.md). It is GENERATED from skills/ and must not be
 hand-edited: rerun this script after adding, moving or removing a skill.
 
     python3 tools/build_catalog.py            # rewrite catalog/*.json
@@ -19,7 +19,7 @@ generator has not been rerun after a move).
 Overlays under skills/*/opencode and skills/*/dsh are platform copies and
 are not catalog entries either.
 
-The same rules also cover the layout of docs/repo-structure.md §1: skills/domains
+The same rules also cover the layout of docs/governance/repo-structure.md §1: skills/domains
 (holding DOMAIN.md groups), skills/workflows and skills/tools are scanned for
 skills. A skill there is not inside a package directory, so no plugin.json is
 available to fall back on: its skill.yaml must declare package and platforms, and
@@ -31,7 +31,7 @@ oceanbase-optimize skills uninstallable (!578). A member that should be
 installed therefore needs either a DOMAIN.md in its parent or its own entry at
 a skills/ or layout root.
 
-A domain split into subdomains (docs/repo-structure.md section 1.2) keeps its
+A domain split into subdomains (docs/governance/repo-structure.md section 1.2) keeps its
 subdomain directories one level below the domain, each with a DOMAIN.md (so the
 walk descends into it) and a .claude-plugin/plugin.json (so it is a package of
 its own); skills/domains/<domain>/domain.yaml registers them and may define a
@@ -61,7 +61,7 @@ PLATFORM_IDS = ("claude", "opencode", "codex", "dsh", "trae", "workbuddy")
 SKILL_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 FRONTMATTER_NAME = re.compile(r"^name:\s*(.+?)\s*$", re.M)
 GROUP_MAX_DEPTH = 4
-# Skill roots outside the package layout (docs/repo-structure.md §1). domains/ holds
+# Skill roots outside the package layout (docs/governance/repo-structure.md §1). domains/ holds
 # DOMAIN.md groups searched like the groups under <plugin>/skills/; workflows/ and
 # tools/ hold skill directories directly. A skill there has no enclosing plugin.json,
 # so its skill.yaml must declare package and platforms itself.
@@ -271,7 +271,7 @@ def domain_registries(repo=REPO):
     """Return [(domain_dir, data)] for every skills/domains/<domain>/domain.yaml.
 
     domain.yaml registers the subdomains of a domain that is split into
-    plugin-sized subdomain directories (docs/repo-structure.md section 1.2).
+    plugin-sized subdomain directories (docs/governance/repo-structure.md section 1.2).
     """
     found = []
     root = Path(repo) / "skills" / "domains"
@@ -290,7 +290,7 @@ def domain_registries(repo=REPO):
 def tools_registry(repo=REPO):
     """Return (tools_dir, data) when skills/tools/tools.yaml exists, else None.
 
-    skills/tools/ stays flat (no subdirectories, docs/repo-structure.md section 1),
+    skills/tools/ stays flat (no subdirectories, docs/governance/repo-structure.md section 1),
     so its skills ship in packaging-only plugins under skills/packages/<plugin>/
     registered in skills/tools/tools.yaml.
     """

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[2]
-# Members are flat siblings in the domain directory (docs/repo-structure.md §1); the
+# Members are flat siblings in the domain directory (docs/governance/repo-structure.md §1); the
 # former nested layout put them under <package>/skills/.
 SKILLS = PACKAGE.parent
 RESULTS = Path(__file__).resolve().parent / "results" / "result.json"

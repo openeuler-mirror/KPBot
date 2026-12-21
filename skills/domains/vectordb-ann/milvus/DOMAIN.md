@@ -4,7 +4,7 @@ Milvus 在鲲鹏/ARM 平台上的 256-bit SVE HNSW 距离内核验证与带宽�
 
 - 发布插件：`kpbot-vectordb-milvus`（Claude Code：`/plugin install kpbot-vectordb-milvus@kpbot-marketplace`；install.sh：`--plugins kpbot-vectordb-milvus`）
 - 所属领域：[向量数据库与向量检索域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

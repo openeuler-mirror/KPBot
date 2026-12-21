@@ -4,7 +4,7 @@ vLLM 与 vLLM-Ascend 首 token 延迟（TTFT）打点与诊断、源码版本锚
 
 - 发布插件：`kpbot-ai-vllm-serving`（Claude Code：`/plugin install kpbot-ai-vllm-serving@kpbot-marketplace`；install.sh：`--plugins kpbot-ai-vllm-serving`）
 - 所属领域：[AI 运行时域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

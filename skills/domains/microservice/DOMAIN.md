@@ -1,8 +1,8 @@
 # 微服务与数据面域
 
-Kitex、Nginx、Go / Sonic、DPDK 等服务进程与数据面性能（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。
+Kitex、Nginx、Go / Sonic、DPDK 等服务进程与数据面性能（领域范围见 [仓库结构与技能规范 §4](../../../docs/governance/repo-structure.md)）。
 
-本域已按子领域拆分（[仓库结构 §1.2](../../../docs/repo-structure.md)）：**每个子领域是一个目录、一个可单独安装的插件，也是一个负责人边界**。子领域在 [`domain.yaml`](domain.yaml) 中登记（插件名、范围、owners），各子领域目录下的 `DOMAIN.md` 记录其成员、域内路由与评审口径。跨领域通用的缓存行争用采样与归属技能 `go-cacheline-optimization` 已归位至 [`skills/tools/`](../../tools/README.md)（随 `kpbot-tools-profiling` 发布）；原位于 [os-system-tuning 域](../os-system-tuning/DOMAIN.md) 的 `kptools-dpdk-tuning` 已迁入本域 `dpdk/` 子领域，与 `dpdk-optimization` 合为完整的 DPDK 调优与代码优化插件。技能一律按名引用，安装后与其他技能平铺同级。
+本域已按子领域拆分（[仓库结构 §1.2](../../../docs/governance/repo-structure.md)）：**每个子领域是一个目录、一个可单独安装的插件，也是一个负责人边界**。子领域在 [`domain.yaml`](domain.yaml) 中登记（插件名、范围、owners），各子领域目录下的 `DOMAIN.md` 记录其成员、域内路由与评审口径。跨领域通用的缓存行争用采样与归属技能 `go-cacheline-optimization` 已归位至 [`skills/tools/`](../../tools/README.md)（随 `kpbot-tools-profiling` 发布）；原位于 [os-system-tuning 域](../os-system-tuning/DOMAIN.md) 的 `kptools-dpdk-tuning` 已迁入本域 `dpdk/` 子领域，与 `dpdk-optimization` 合为完整的 DPDK 调优与代码优化插件。技能一律按名引用，安装后与其他技能平铺同级。
 
 ## 子领域
 
@@ -34,8 +34,8 @@ Kitex、Nginx、Go / Sonic、DPDK 等服务进程与数据面性能（领域范�
 
 ## 目录约定
 
-- 领域根目录只放 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（`tools/validate_catalog.py` R10）。
-- Kitex 专题的两个源码树资源（完整编排流程 [`WORKFLOW.md`](../../../docs/kitex/WORKFLOW.md) 与最小回环 demo [`assets/`](../../../docs/kitex/assets/README.md)）位于仓库根目录 `docs/kitex/`，不随包安装。
+- 领域根目录只放 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录放 `DOMAIN.md`、`.claude-plugin/plugin.json`、成员技能目录及子领域源码树文档/演示资产，不放共享的 `references/`、`scripts/`（`tools/validate_catalog.py` R10）。
+- Kitex 专题的两个源码树资源（完整编排流程 [`WORKFLOW.md`](kitex/WORKFLOW.md) 与最小回环 demo [`assets/`](kitex/assets/README.md)）归置在 [`kitex/`](kitex/DOMAIN.md) 子领域目录内，DPDK 实操手册 [`dpdk-tuning-runbook.md`](dpdk/dpdk-tuning-runbook.md) 归置在 [`dpdk/`](dpdk/DOMAIN.md) 子领域目录内，均不随包安装。
 - 用例镜像的构建上下文取 `skills/`（从 `cases/<case>/` 起上溯六级），`dockerfile` 与 `COPY` 路径以 `domains/microservice/<subdomain>/<skill>/` 为前缀。
 - 新增技能：放进对应子领域目录，`skill.yaml` 声明 `domain: microservice`、`subdomain: <子领域>`、`package: <子领域插件>`（R11）；正文按名提到的其他插件的技能写进 `requires`（硬依赖，安装时一并装上）或 `suggests`（软依赖，运行时提示）（R12）。
 - 成员表与子领域索引由 `tools/build_domain_docs.py` 生成，不手改；手写内容放在生成区块之外。

@@ -4,7 +4,7 @@
 
 - 发布插件：kpbot-simd-media-containers（Claude Code：`/plugin install kpbot-simd-media-containers@kpbot-marketplace`；install.sh：`--plugins kpbot-simd-media-containers`）
 - 所属领域：[向量化与代码生成域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 组内协作
 

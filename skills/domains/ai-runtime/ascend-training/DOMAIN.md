@@ -4,7 +4,7 @@ torchtitan-npu 部署与排障、CPU offload 内存采集与分析、分布式�
 
 - 发布插件：`kpbot-ai-ascend-training`（Claude Code：`/plugin install kpbot-ai-ascend-training@kpbot-marketplace`；install.sh：`--plugins kpbot-ai-ascend-training`）
 - 所属领域：[AI 运行时域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

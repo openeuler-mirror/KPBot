@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 驱动 opencode → 解析 trace → verify → 合并 skill 调用证据进 result.json。
 #
-# 安全模型（docs/agent-case-security-notes.md §1/§3）：
+# 安全模型（docs/governance/agent-case-security-notes.md §1/§3）：
 #   - 凭证整文件 base64 经 OPENCODE_AUTH_JSON env 注入，entrypoint 解码到
 #     runner HOME 下 600 文件，agent 启动前 unset，退出时删除；
 #   - 评分链 entrypoint/verify/prompts/fixtures 由 root 拥有，.pristine.sha256

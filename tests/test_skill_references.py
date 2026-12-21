@@ -20,7 +20,7 @@ Not covered, on purpose:
 
 Relative links break whenever a skill is moved between plugins or domains,
 and they encode the source-tree layout into the installed skill. The
-restructuring spec (docs/repo-structure.md section 2.3 and hard rule 4a)
+restructuring spec (docs/governance/repo-structure.md section 2.3 and hard rule 4a)
 requires skills to refer to each other by ID.
 """
 
@@ -48,7 +48,7 @@ SKILL_REF = re.compile("skill://([A-Za-z0-9_.-]+)")
 # skills/<id>/<file>: an editor target written from the package root
 EDITOR_TARGET = re.compile("(?<![A-Za-z0-9_./-])skills/([A-Za-z0-9][A-Za-z0-9-]*)/([A-Za-z0-9][A-Za-z0-9_./-]*)")
 # ../<skill>/<resource>: a path into another skill's directory, resolved in the
-# installed tree where every skill is a sibling (docs/repo-structure.md §2.3,
+# installed tree where every skill is a sibling (docs/governance/repo-structure.md §2.3,
 # resource references). SKILL.md itself is excluded: that form is a cross-skill
 # link and must use skill://<id>.
 SIBLING_RESOURCE = re.compile(r"(?<![A-Za-z0-9_./-])\.\.\/([A-Za-z0-9][A-Za-z0-9-]*)\/(?!SKILL[.]md(?![A-Za-z0-9]))[A-Za-z0-9]")

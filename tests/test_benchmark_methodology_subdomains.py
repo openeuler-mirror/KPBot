@@ -1,6 +1,6 @@
 """skills/domains/benchmark-methodology/ ships as three subdomain plugins + bundle kpbot-benchmark-methodology.
 
-Pins the benchmark-methodology subdomain split (docs/repo-structure.md section 1.2):
+Pins the benchmark-methodology subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/benchmark-methodology/ is domain.yaml, DOMAIN.md or one
   of the three registered subdomain directories (replay-harness, variance-attribution,
@@ -188,7 +188,7 @@ class BenchmarkMethodologySubdomainSplit(unittest.TestCase):
             REPO / "README.md",
             REPO / "docs" / "app-tuner" / "README.md",
             REPO / "docs" / "code-optimizer" / "README.md",
-            REPO / "docs" / "repo-structure.md",
+            REPO / "docs" / "governance" / "repo-structure.md",
         ]
         for doc in docs:
             text = doc.read_text(encoding="utf-8")

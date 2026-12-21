@@ -4,7 +4,7 @@ Faiss 查询与构建路径的完整性能优化技能族：CP0–CP7 编排、�
 
 - 发布插件：`kpbot-vectordb-faiss`（Claude Code：`/plugin install kpbot-vectordb-faiss@kpbot-marketplace`；install.sh：`--plugins kpbot-vectordb-faiss`）
 - 所属领域：[向量数据库与向量检索域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

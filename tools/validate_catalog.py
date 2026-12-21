@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate catalog/*.json against the skill tree and the rules in
-docs/skill-manifest-schema.md section 4.
+docs/governance/skill-manifest-schema.md section 4.
 
     python3 tools/validate_catalog.py           # report all problems, exit 1 if any
     python3 tools/validate_catalog.py --strict  # also fail on "report-only" rules
@@ -31,7 +31,7 @@ PLUGINS = REPO / "skills"
 CATALOG = REPO / "catalog"
 PLATFORM_IDS = {"claude", "opencode", "codex", "dsh", "trae", "workbuddy"}
 SKILL_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-# 15 domains (docs/repo-structure.md section 4) plus the two top-level locations that are
+# 15 domains (docs/governance/repo-structure.md section 4) plus the two top-level locations that are
 # not domains: workflows/ (optimisation pipelines and their stages) and tools/ (cross-domain tools).
 DOMAINS = {
     "profiling-observability", "os-system-tuning", "simd-codegen",
@@ -607,7 +607,7 @@ def main(argv=None):
     # R7 overlays: an opencode overlay is always a tool-name rewrite of a main source that
     # should have been converged. A dsh overlay is exempt: the one that remains
     # (adapters/dsh/overlays/kpbot-code-optimizer) is the DSH native protocol, not a rewrite
-    # (docs/overlay-convergence.md section 4).
+    # (docs/platforms/platform-adapters.md section 2.4).
     for overlay in PLUGINS.rglob("SKILL.md"):
         parts = overlay.relative_to(PLUGINS).parts
         if "opencode" in parts:

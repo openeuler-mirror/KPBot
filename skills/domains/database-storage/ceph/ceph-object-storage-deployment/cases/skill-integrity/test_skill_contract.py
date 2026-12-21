@@ -53,7 +53,7 @@ class FrontmatterTests(unittest.TestCase):
             self.assertIn(field, self.fm, field)
 
     def test_domain_comes_from_skill_yaml(self):
-        # docs/repo-structure.md hard rule 5: the domain lives in skill.yaml, not in frontmatter
+        # docs/governance/repo-structure.md hard rule 5: the domain lives in skill.yaml, not in frontmatter
         manifest = (SKILL_DIR / "skill.yaml").read_text(encoding="utf-8")
         self.assertIn("domain: database-storage", manifest)
         self.assertNotRegex(self.fm, r"(?m)^\s+domain:")

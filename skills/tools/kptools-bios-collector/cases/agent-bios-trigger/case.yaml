@@ -1,5 +1,5 @@
 # 用例：agent 级触发率 —— 采集 BIOS 配置作为优化基线
-# 依据 docs/case-spec.md；with/without 唯一变量是 skill 有无；断言 trace 中 skill 被调用。
+# 依据 docs/governance/case-spec.md；with/without 唯一变量是 skill 有无；断言 trace 中 skill 被调用。
 
 name: agent-bios-trigger
 skill: kptools-bios-collector

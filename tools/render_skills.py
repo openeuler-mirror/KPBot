@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render platform-neutral skill sources into dist/<platform>/.
 
-Reads skills/platform/<platform>.yaml (see docs/platform-adapters.md section 3)
+Reads skills/platform/<platform>.yaml (see docs/platforms/platform-adapters.md section 3)
 and applies exactly four whitelisted transformations to a skill directory:
 
   1. neutral tool names -> the platform's tool names (tools map); a mapping whose

@@ -1,8 +1,8 @@
 # Agentic Infra 域
 
-AgentENV、CubeSandbox、microVM 沙箱与 Agent 会话轨迹回放压测（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。
+AgentENV、CubeSandbox、microVM 沙箱与 Agent 会话轨迹回放压测（领域范围见 [仓库结构与技能规范 §4](../../../docs/governance/repo-structure.md)）。
 
-本域已按子领域拆分（[仓库结构 §1.2](../../../docs/repo-structure.md)）：**每个子领域是一个目录、一个可单独安装的插件，也是一个负责人边界**。子领域在 [`domain.yaml`](domain.yaml) 中登记（插件名、范围、owners），各子领域目录下的 `DOMAIN.md` 记录其成员、域内路由与评审口径。技能一律按名引用，安装后与其他技能平铺同级。
+本域已按子领域拆分（[仓库结构 §1.2](../../../docs/governance/repo-structure.md)）：**每个子领域是一个目录、一个可单独安装的插件，也是一个负责人边界**。子领域在 [`domain.yaml`](domain.yaml) 中登记（插件名、范围、owners），各子领域目录下的 `DOMAIN.md` 记录其成员、域内路由与评审口径。技能一律按名引用，安装后与其他技能平铺同级。
 
 ## 子领域
 

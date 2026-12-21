@@ -1,4 +1,4 @@
-# 向量数据库与向量检索域的子领域注册表（docs/repo-structure.md §1.2）。
+# 向量数据库与向量检索域的子领域注册表（docs/governance/repo-structure.md §1.2）。
 # 每个子领域 = 一个目录 = 一个可单独安装的插件；新增子领域时同时新建目录、
 # 目录下的 DOMAIN.md 与 .claude-plugin/plugin.json，并在这里登记。
 # owners 填 GitCode 用户名，CI 据此指派评审。

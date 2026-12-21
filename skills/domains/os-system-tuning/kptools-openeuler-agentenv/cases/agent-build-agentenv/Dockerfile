@@ -1,6 +1,6 @@
 # agent-build-agentenv —— 端到端 agent 级用例镜像
 #
-# 构建上下文 = Plugins/app-tuner/（与 docs/case-spec.md 一致）
+# 构建上下文 = Plugins/app-tuner/（与 docs/governance/case-spec.md 一致）
 # 构建（容器内解析 openeuler 源 / github 需稳定出网时加 --network host）：
 #   docker build --network host \
 #       -f domains/os-system-tuning/kptools-openeuler-agentenv/cases/agent-build-agentenv/Dockerfile \

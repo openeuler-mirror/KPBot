@@ -1,6 +1,6 @@
 """skills/domains/agent-memory/ ships as two subdomain plugins + bundle kpbot-agent-memory.
 
-Pins the agent-memory subdomain split (docs/repo-structure.md section 1.2):
+Pins the agent-memory subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/agent-memory/ is domain.yaml, DOMAIN.md or one
   of the two registered subdomain directories (graph-memory, mem0-locomo);

@@ -112,7 +112,7 @@ async function skill(directory, skillDir = 'example', name = 'example', extra = 
   return target;
 }
 
-// --- Catalog-driven selection (docs/repo-structure.md section 1.1) -----------
+// --- Catalog-driven selection (docs/governance/repo-structure.md section 1.1) -----------
 
 async function writeCatalog(root, skills, packages) {
   await json(path.join(root, 'catalog/skills.json'), { schema_version: 1, skills });

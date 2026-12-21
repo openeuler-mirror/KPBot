@@ -1,8 +1,8 @@
 # 大数据与流处理域
 
-Spark / Gluten / Velox 列式 SQL 执行算子、Flink + GlutenFlink 流计算栈、Apache Kafka、搜推业务 DAG（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。
+Spark / Gluten / Velox 列式 SQL 执行算子、Flink + GlutenFlink 流计算栈、Apache Kafka、搜推业务 DAG（领域范围见 [仓库结构与技能规范 §4](../../../docs/governance/repo-structure.md)）。
 
-本域已按子领域拆分（[仓库结构 §1.2](../../../docs/repo-structure.md)）：**每个子领域是一个目录、一个可单独安装的插件，也是一个负责人边界**。子领域在 [`domain.yaml`](domain.yaml) 中登记（插件名、范围、owners），各子领域目录下的 `DOMAIN.md` 记录其成员、域内路由与评审口径。原归本域的 3 个通用算子微内核代码生成技能（`codegen-interface-threading`、`codegen-openmp-integration`、`codegen-semantic-path-split`）已归位至 [simd-codegen 域](../simd-codegen/DOMAIN.md)。技能一律按名引用，安装后与其他技能平铺同级。
+本域已按子领域拆分（[仓库结构 §1.2](../../../docs/governance/repo-structure.md)）：**每个子领域是一个目录、一个可单独安装的插件，也是一个负责人边界**。子领域在 [`domain.yaml`](domain.yaml) 中登记（插件名、范围、owners），各子领域目录下的 `DOMAIN.md` 记录其成员、域内路由与评审口径。原归本域的 3 个通用算子微内核代码生成技能（`codegen-interface-threading`、`codegen-openmp-integration`、`codegen-semantic-path-split`）已归位至 [simd-codegen 域](../simd-codegen/DOMAIN.md)。技能一律按名引用，安装后与其他技能平铺同级。
 
 ## 子领域
 

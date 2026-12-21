@@ -1,5 +1,5 @@
 # Platform adapter declaration: WorkBuddy Code CLI.
-# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+# Consumed by the build-time renderer (see docs/platforms/platform-adapters.md section 3).
 id: workbuddy
 display_name: WorkBuddy Code CLI
 docs: https://www.codebuddy.cn/docs/cli/skills

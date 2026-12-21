@@ -25,7 +25,7 @@ tier: B
 
 entrypoint: ["bash", "cases/append-notify/run.sh"]
 
-# 构建上下文按 docs/case-spec.md 约定指向插件根；直接运行只需技能目录。
+# 构建上下文按 docs/governance/case-spec.md 约定指向插件根；直接运行只需技能目录。
 build:
   context: ../../../..                  # skills/: the skill lives under skills/tools/, so the context is the parent of the skill roots
   dockerfile: tools/hot-path-overhead-elimination/cases/append-notify/Dockerfile

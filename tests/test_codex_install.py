@@ -314,7 +314,7 @@ class CodexInstallTests(unittest.TestCase):
         package = self.add_skill(self.plugin, "bundle")
         write(package / "references/contract.json", "{}")
         self.add_skill(self.plugin, "bundle/skills/inner_dir", name="inner-skill")
-        # Only a DOMAIN.md group is searched for members (docs/repo-structure.md §1).
+        # Only a DOMAIN.md group is searched for members (docs/governance/repo-structure.md §1).
         write(self.plugin / "skills/infra/DOMAIN.md", "# Infra")
         self.add_skill(self.plugin, "infra/cube")
         self.assertEqual(self.install(), 3)
@@ -961,7 +961,7 @@ class CodexInstallTests(unittest.TestCase):
             "source_skill_documents_before_exclusions": source_count,
         }
         self.assertEqual(measured, {key: expected[key] for key in measured},
-                         "Update the measured count fixture and docs/codex.md together when skill inventory changes")
+                         "Update the measured count fixture and docs/platforms/codex.md together when skill inventory changes")
         self.assertEqual(count, len(manifest["installed_skills"]))
         self.assertEqual(set(manifest["installed_skills"]), {path.name for path in skills.iterdir()})
         self.assertEqual(len(names), len(set(names)))

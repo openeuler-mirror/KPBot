@@ -1,7 +1,7 @@
 /*
  * bench/main.c —— 用例前置自检：独立参照实现（oracle）与 DUT 对照。
  *
- * 目的（对照 docs/case-spec.md 中 bench/ 的定位）：
+ * 目的（对照 docs/governance/case-spec.md 中 bench/ 的定位）：
  *   提供"不信任被测函数"的独立正确性参照，用于确认 case 的 fixture 本身是
  *   自洽的（DUT 合格 => oracle 与 DUT 一致），再把结果交给最终产物（符合性
  *   测试框架）去判定。本文件不参与判定，只做 fixture 体检。

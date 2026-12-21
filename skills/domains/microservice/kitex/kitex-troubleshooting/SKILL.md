@@ -5,7 +5,7 @@ description: 当 Kitex 服务出现慢、抖动、连接异常或内存上涨但
 
 # Kitex 症状分诊
 
-本 skill 只做分诊与交接，不输出具体参数值。专项参数在对应 skill，验证统一走 `microservice-ab-testing`。若需要完整链路（基线 → 证据 → 分诊 → 调优 → 验证），按 `docs/kitex/WORKFLOW.md`（源码树路径，未随包安装） 执行。
+本 skill 只做分诊与交接，不输出具体参数值。专项参数在对应 skill，验证统一走 `microservice-ab-testing`。若需要完整链路（基线 → 证据 → 分诊 → 调优 → 验证），按 `skills/domains/microservice/kitex/WORKFLOW.md`（源码树路径，未随包安装） 执行。
 
 ## 何时触发
 
@@ -64,11 +64,11 @@ description: 当 Kitex 服务出现慢、抖动、连接异常或内存上涨但
 ## 与相邻技能的边界
 
 - 只做路由：不输出参数值、阈值或收益承诺；判定方法与采集在 `kitex-profiling`，动作在对应专项 skill。
-- 与完整流程的分工：本 skill 只提供"症状 → 技能"的查找表；阶段、门控与产出由 `docs/kitex/WORKFLOW.md`（源码树路径，未随包安装） 负责，两者可分别独立使用。
+- 与完整流程的分工：本 skill 只提供"症状 → 技能"的查找表；阶段、门控与产出由 `skills/domains/microservice/kitex/WORKFLOW.md`（源码树路径，未随包安装） 负责，两者可分别独立使用。
 - 不跨轮次合并多个专项动作。
 - 本 skill 可独立调用，不依赖 `WORKFLOW.md` 的中间产物。
 
 ## 参考
 
 - 证据采集与判定：`kitex-profiling`
-- 完整流程：`docs/kitex/WORKFLOW.md`（源码树路径，未随包安装）
+- 完整流程：`skills/domains/microservice/kitex/WORKFLOW.md`（源码树路径，未随包安装）

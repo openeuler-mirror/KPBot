@@ -17,7 +17,7 @@
      技能注册不走 CHANGELOG，因此本套件不含 CHANGELOG 条目检查。
   2. 技能的安装/发现注册面由 tests/test_codex_install.py 的计数回归守护
      （tests/fixtures/codex-skill-counts.json 三口径计数）。增删本技能时，
-     按 docs/codex.md「验证」节协议在候选合并树重测，fixture 与 docs/codex.md
+     按 docs/platforms/codex.md「验证」节协议在候选合并树重测，fixture 与 docs/platforms/codex.md
      计数段落成对更新（!499 先例）；同批多 PR 时后合入者在新基线重测。
 
 全量回归：scripts/test_regression.py（41 断言，含多源合成数据与五类负样本）

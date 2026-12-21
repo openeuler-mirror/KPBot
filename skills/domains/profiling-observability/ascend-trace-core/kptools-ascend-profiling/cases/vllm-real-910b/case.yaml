@@ -1,5 +1,5 @@
 # 用例：vLLM 方案一全链（evals AP-E01/E03 真机项；无环境时 SKIP）
-# 依据 docs/case-spec.md（tier C）。evals ID 映射见各断言注释；entrypoint 宿主机可直接执行。
+# 依据 docs/governance/case-spec.md（tier C）。evals ID 映射见各断言注释；entrypoint 宿主机可直接执行。
 
 name: vllm-real-910b
 skill: kptools-ascend-profiling

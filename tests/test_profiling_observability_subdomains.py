@@ -1,6 +1,6 @@
 """skills/domains/profiling-observability/ ships as five subdomain plugins + bundle kpbot-profiling-observability.
 
-Pins the profiling-observability subdomain split (docs/repo-structure.md section 1.2):
+Pins the profiling-observability subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/profiling-observability/ is domain.yaml, DOMAIN.md or one
   of the five registered subdomain directories;

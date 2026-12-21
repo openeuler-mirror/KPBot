@@ -54,7 +54,7 @@ assert "category: deployment" in fm, "metadata.category must be deployment"
 PYEOF
 check "SKILL.md frontmatter name/domain/category" $?
 
-# the domain lives in skill.yaml (docs/repo-structure.md hard rule 5)
+# the domain lives in skill.yaml (docs/governance/repo-structure.md hard rule 5)
 grep -qx "domain: database-storage" "$SKILL_DIR/skill.yaml"
 check "skill.yaml domain is database-storage" $?
 

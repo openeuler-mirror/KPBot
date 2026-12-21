@@ -4,11 +4,11 @@ CloudWeGo/Kitex Go RPC 框架组件专属能力：证据采集、症状分诊、
 
 - 发布插件：`kpbot-ms-kitex`（Claude Code：`/plugin install kpbot-ms-kitex@kpbot-marketplace`；install.sh：`--plugins kpbot-ms-kitex`）
 - 所属领域：[微服务与数据面域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json`、源码树流程与 demo 资源（`WORKFLOW.md`、`assets/`）及成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 推荐入口与源码树资产
 
-- 从零做一次组件级分析与诊断：先读源码树文档 [`docs/kitex/WORKFLOW.md`](../../../../docs/kitex/WORKFLOW.md)（未随包安装），按"识别 → 基线 → 证据 → 分诊 → 单变量调优 → 验证/移交"执行；最小 echo demo 见 [`docs/kitex/assets/`](../../../../docs/kitex/assets/README.md)。
+- 从零做一次组件级分析与诊断：先读源码树文档 [`WORKFLOW.md`](WORKFLOW.md)（未随包安装），按"识别 → 基线 → 证据 → 分诊 → 单变量调优 → 验证/移交"执行；最小 echo demo 见 [`assets/`](assets/README.md)。
 - 单点问题（选编解码、选传输协议、调事件循环）：直接调用对应技能，无需走完整流程。
 - 共享参考 `references/kitex-demo-and-benchmark.md` 由 `kitex-allocation-hotspot-tuning`、`kitex-thrift-codec-selection`、`kitex-troubleshooting`、`kitex-version-upgrade-audit` 四个成员各带一份相同副本，修改时四处同步。
 

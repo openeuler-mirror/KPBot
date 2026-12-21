@@ -79,7 +79,7 @@ printf '[{"command":"c++ fixture.cpp"}]\n' > "$build/compile_commands.json"
     def script(self, name, source):
         path = self.bin / name
         # The helper is a bash script; keep LF endings on every platform. Path.write_text(newline=)
-        # is Python 3.10+, and the repo supports 3.8 (docs/codex.md, bin/_codex.sh).
+        # is Python 3.10+, and the repo supports 3.8 (docs/platforms/codex.md, bin/_codex.sh).
         with open(path, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(source)
         path.chmod(0o755)

@@ -4,7 +4,7 @@ Nginx 服务从部署基线建立、7 类瓶颈判定树与 PMU/火焰图归因�
 
 - 发布插件：`kpbot-ms-nginx`（Claude Code：`/plugin install kpbot-ms-nginx@kpbot-marketplace`；install.sh：`--plugins kpbot-ms-nginx`）
 - 所属领域：[微服务与数据面域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 组内路由
 

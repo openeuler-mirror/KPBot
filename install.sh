@@ -273,7 +273,7 @@ if [ "$KPBOT_LIST_PLUGINS" -eq 1 ]; then
     exec "${PYTHON_BIN}" "$(python_path "$PLUGIN_ROOT/tools/catalog_select.py")" "$TOOL" --list-plugins
 fi
 
-# --- Catalog selection (docs/repo-structure.md section 1.1) ---
+# --- Catalog selection (docs/governance/repo-structure.md section 1.1) ---
 # Runs before any mkdir/rm below, so a bad catalog stops the install with the
 # project directory and the previous installation untouched.
 SKILL_COUNT=0
@@ -473,7 +473,7 @@ INSTALLED_NAMES=()   # 本次安装的 KPBot 技能名：安装期渲染只作�
         INSTALLED_NAMES+=("$name")
     done <<< "$SKILL_SOURCE"
 if [ "$TOOL" = "opencode" ]; then
-    # 平台差异由渲染器应用到暂存目录中的本次安装技能（主源保持中立，规则见 docs/platform-adapters.md §3）。
+    # 平台差异由渲染器应用到暂存目录中的本次安装技能（主源保持中立，规则见 docs/platforms/platform-adapters.md §3）。
     # 只传本次安装的技能名；此时已安装的技能尚未改动，失败时清理暂存目录即可退出。
     render_args=()
     for name in ${INSTALLED_NAMES[@]+"${INSTALLED_NAMES[@]}"}; do

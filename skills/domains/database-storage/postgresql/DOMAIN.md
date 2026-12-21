@@ -4,7 +4,7 @@ PostgreSQL 17/18 的架构、源码构建部署、热点分析、性能优化与
 
 - 发布插件：`kpbot-db-postgresql`（Claude Code：`/plugin install kpbot-db-postgresql@kpbot-marketplace`；install.sh：`--plugins kpbot-db-postgresql`）
 - 所属领域：[数据库与存储域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

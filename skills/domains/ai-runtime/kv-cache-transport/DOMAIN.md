@@ -4,7 +4,7 @@ Mooncake KV 传输层 C++ 源码打点编译与容器部署，以及 KV Cache �
 
 - 发布插件：`kpbot-ai-kv-cache`（Claude Code：`/plugin install kpbot-ai-kv-cache@kpbot-marketplace`；install.sh：`--plugins kpbot-ai-kv-cache`）
 - 所属领域：[AI 运行时域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate skills/platform/*.yaml against the shape in docs/platform-adapters.md.
+"""Validate skills/platform/*.yaml against the shape in docs/platforms/platform-adapters.md.
 
     python3 tools/validate_platform_adapters.py
 

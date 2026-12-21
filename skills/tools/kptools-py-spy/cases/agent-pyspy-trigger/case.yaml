@@ -1,5 +1,5 @@
 # 用例：agent 级触发率 —— 采集这个 Python 进程的火焰图（目标进程已启动，PID 见环境）
-# 依据 docs/case-spec.md；with/without 唯一变量是 skill 有无；断言 trace 中 skill 被调用。
+# 依据 docs/governance/case-spec.md；with/without 唯一变量是 skill 有无；断言 trace 中 skill 被调用。
 
 name: agent-pyspy-trigger
 skill: kptools-py-spy

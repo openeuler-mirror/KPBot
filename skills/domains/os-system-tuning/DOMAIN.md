@@ -1,6 +1,6 @@
 # 操作系统与系统调优域
 
-BIOS / OS / 网络 / CPU 亲和性 / 编译参数 / 加速器配置等不改动业务源码的调优（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。本域目录由各包目录中 `domain: os-system-tuning` 的技能迁入而成（原在本域的 `kptools-dpdk-tuning` 与 `agent-memory-runtime-config` 已分别归位至 [microservice 域 dpdk 子领域](../microservice/dpdk/DOMAIN.md) 与 [agent-memory 域 graph-memory 子领域](../agent-memory/graph-memory/DOMAIN.md)）；其中 6 个是 `kpbot-app-tuner` 的内部子技能，安装后与其他技能平铺同级，主流程按 ID 路由。技能一律按名引用。
+BIOS / OS / 网络 / CPU 亲和性 / 编译参数 / 加速器配置等不改动业务源码的调优（领域范围见 [仓库结构与技能规范 §4](../../../docs/governance/repo-structure.md)）。本域目录由各包目录中 `domain: os-system-tuning` 的技能迁入而成（原在本域的 `kptools-dpdk-tuning` 与 `agent-memory-runtime-config` 已分别归位至 [microservice 域 dpdk 子领域](../microservice/dpdk/DOMAIN.md) 与 [agent-memory 域 graph-memory 子领域](../agent-memory/graph-memory/DOMAIN.md)）；其中 6 个是 `kpbot-app-tuner` 的内部子技能，安装后与其他技能平铺同级，主流程按 ID 路由。技能一律按名引用。
 
 ## 成员
 

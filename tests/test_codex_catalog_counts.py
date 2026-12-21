@@ -52,7 +52,7 @@ class CodexCatalogCountsTests(unittest.TestCase):
                         for doc in source.rglob("SKILL.md") if "node_modules" not in doc.parts)
         self.assertEqual(installed, expected["installed_skill_documents"])
         # The source tree also includes the roots of the new layout, where skills
-        # live outside any package directory (docs/repo-structure.md §1).
+        # live outside any package directory (docs/governance/repo-structure.md §1).
         generator = build_catalog()
         roots = [plugin / "skills" for plugin in generator.plugin_manifests()
                  if "codex" in generator.read_plugin_json(plugin)[1]]
