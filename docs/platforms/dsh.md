@@ -1,10 +1,8 @@
 # DSH 接入
 
-## 首版范围
+## 适配范围
 
-关联 [issue #11](https://gitcode.com/openeuler/KPBot/issues/11)。首版聚焦 code-optimizer 的技能加载与普通子代理优化流水线；支持项目级/用户级安装，以及 DSH 原生 bundle。app-tuner、Claude 批量驱动、`kpbot-code-optimizer-workflow`、使用旧 `scriptPath` 接口的 `multimedia-code-optimizer` 和 OpenCode 专属 TF 推理执行系列暂不声明 DSH 支持；通用的 `tf-inference-opt` 方法技能仍可加载。硬件专项能力仍受实际机器、工具链和数据约束，安装成功不等于完成专项性能验收。
-
-社区贡献插件 `kpbot-pr-maintainer` 的技能名与插件名相同。独立的项目级安装测试覆盖该插件及其 DSH 运行协议。在基线 `de731ebc`，全仓 DSH 扫描会因 `Plugins/code-optimizer/skills/benchmark/evals` 缺少入口而中断。
+关联 [issue #11](https://gitcode.com/openeuler/KPBot/issues/11)。DSH 适配器支持项目级/用户级技能安装以及 DSH 原生 Skill Provider bundle。具体声明支持 `dsh` 的功能插件与整域/工具 bundle 清单以 [`catalog/packages.json`](../../catalog/packages.json) 中 `platforms` 含 `dsh` 的条目实时统计为准（可通过 `kpbot list-plugins dsh` 或 `bash install.sh project dsh --list-plugins` 查询），涵盖 `code-optimizer` 核心流水线、7 个声明支持 DSH 的 `kpbot-tools-*` 共享工具插件（`kpbot-tools` bundle 在 DSH 下自动过滤未声明 `dsh` 的 `kpbot-tools-ebpf`、`kpbot-tools-repo-view`、`kpbot-tools-runtime-profilers`）、`kpbot-simd-*`、`kpbot-vectordb-*`、`kpbot-db-redis`、`kpbot-ms-golang`、`kpbot-ms-dpdk`、`kpbot-ai-tensorflow`（通用 `tf-inference-opt` 方法技能）、社区贡献插件 `kpbot-pr-maintainer` 等。`app-tuner` 核心编排包、其他尚未声明 `dsh` 的子领域插件（如 `kpbot-db-rocksdb`），以及依赖 Claude/OpenCode 专有批量驱动或旧接口的技能（如 Claude 批量驱动、`kpbot-code-optimizer-workflow`、`multimedia-code-optimizer` 和 OpenCode 专属 TF 推理执行系列）通过包平台声明或 `dsh.exclude` 排除。硬件专项能力仍受实际机器、工具链和数据约束，安装成功不等于完成专项性能验收。
 
 验证目标版本：DSH 0.2.2-rc.3；需要 `skill`、`subagent`、`ask_user_question`、`todo_write` 和文件/命令工具。不同预设缺少必要工具时明确停止，不以主代理代做隔离阶段或跳过审批。
 
@@ -31,7 +29,7 @@ bash install.sh project dsh /path/to/project --plugins kpbot-tools-microarch
 bash install.sh project dsh --list-plugins
 ```
 
-项目级技能位于 `.dsh/skills/`，用户级位于 `${DSH_HOME:-$HOME/.dsh}/skills/`。DSH 项目根是最近的 `.git` 祖先：请将项目级技能安装在该根目录，未使用 Git 时安装到启动 DSH 的目录。同名非 KPBot 管理技能会阻止安装；安装清单只管理本次安装的技能，不修改用户的 AGENTS.md、预设或权限配置。
+项目级技能位于 `.dsh/skills/`，用户级位于 `${DSH_HOME:-$HOME/.dsh}/skills/`。DSH 项目根是最近的 `.git` 祖先：请将项目级技能安装在该根目录，未使用 Git 时安装到启动 DSH 的目录。受管清单 `.dsh/kpbot-manifest.json`（或用户级 `${DSH_HOME:-$HOME/.dsh}/kpbot-manifest.json`）会记录 `requested_plugins`、`installed_plugins` 与 `installed_skills`，增量追加插件或交由 AI 自动安装的操作协议见 [`INSTALL.md`](../../INSTALL.md)。同名非 KPBot 管理技能会阻止安装；安装清单只管理本次安装的技能，不修改用户的 AGENTS.md、预设或权限配置。
 
 启动 DSH 后加载 `kpbot-code-optimizer`，说明项目、目标平台、待优化函数或测试用例、构建/正确性/基准命令和资源限制。Skill 加载只返回指令，由代理按指令执行。普通子代理返回启动名称，完成结果通过通知收集，不能把启动回执当作阶段结果。
 
@@ -45,11 +43,9 @@ Provider 按需读取指令正文，包目录内的资源使用原始技能资�
 
 ## 解耦边界
 
-采用现有包声明和稀疏覆盖层，不引入第二套领域索引。DSH 适配器位于 `adapters/dsh/`，业务技能及其覆盖文件随领域包移动。
+采用构建产物 `catalog/*.json` 与受控单文件指令覆盖，不引入第二套领域索引。DSH 适配器位于 `adapters/dsh/`。
 
-发现器在 `skills/` 下按包声明递归发现，领域目录名及分组深度不参与识别。包的 `.claude-plugin/plugin.json` 显式声明 `platforms` 包含 `dsh`，才会被加载；`skills/` 为基础内容，`dsh/` 首版只提供同名技能的 `SKILL.md` 指令覆盖，额外资源覆盖会明确报错，确保原生 Provider 与复制安装行为一致；脚本、提示词和 references 复用基础技能资源。`dsh.exclude` 排除暂不支持的技能。技能通过 frontmatter 的稳定 `name` 标识，目录名与资源相对关系保留。
-
-无入口的一级分组支持 `skills/<group>/<skill>/SKILL.md`：每个子技能以自己的目录作为资源根，安装时使用子技能目录名，覆盖文件仍位于 `dsh/<skill>/SKILL.md`。`dsh.exclude` 可排除整个分组或单个子技能。已有 `SKILL.md` 的技能目录保持完整，其内部嵌套资源不会再次展平成重复技能；既无入口也无子技能的目录仍会报错。
+发现器（`adapters/dsh/catalog.mjs`）直接读取 `catalog/skills.json` 与 `catalog/packages.json`，与 `tools/catalog_select.py` 共用相同的三条选择规则：所属包的 `platforms` 包含 `dsh`、技能不在该包的 `skills.exclude.dsh`（源自 `.claude-plugin/plugin.json` 的 `dsh.exclude`）中、且技能自身的 `platforms` 包含 `dsh`；传入 `--plugins` 时自动按 `dependencies` 解析传递依赖闭包。若 catalog 文件缺失或与源码目录失步，发现器会直接报错并提示运行 `tools/build_catalog.py`。
 
 ```json
 {
@@ -59,9 +55,9 @@ Provider 按需读取指令正文，包目录内的资源使用原始技能资�
 }
 ```
 
-发现到包声明即停止扫描其内部资源；分组目录不应保留旧聚合包声明再在内部嵌套新包。领域拆分时迁移包声明、技能和指令覆盖文件，并保持稳定技能名称及包内资源关系；跨包依赖按技能名称查找。适配器不保存 `app-tuner`/`code-optimizer` 路径。重复名称、无效元数据和越界路径报错，不能静默选择某份实现。
+指令覆盖层仅支持同名技能的单个 `SKILL.md` 文件（额外资源文件或符号链接会明确报错，确保原生 Provider 与复制安装行为一致；脚本、提示词和 `references/` 均直接复用主源技能目录）。发现器优先查找 `adapters/dsh/overlays/<skill-dir>/SKILL.md`（当前全仓仅保留 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 一份覆盖层，用于在规则 R7 豁免下承载 DSH 原生编排协议），同时兼容包级 `<plugin-root>/dsh/<skill-dir>/SKILL.md` 回退路径以支持独立包夹具测试。技能通过 frontmatter 的稳定 kebab-case `name` 标识，目录名与包内资源相对关系原样保留；重复名称、重复目录名、无效元数据和越界路径一律报错，不静默选择某份实现。
 
-DSH 工具协议集中在 `adapters/dsh/runtime.md`，原生加载和复制安装共同注入该说明；主协调入口用 DSH 差异文件表达业务编排。原有模板中的业务 JSON、预算、reservation、候选隔离及正确性/性能/系统验收门控继续复用。领域算法或业务流程的后续修改仍需对应更新技能。
+DSH 工具协议集中在 `adapters/dsh/runtime.md`，原生加载和复制安装共同注入该说明；主协调入口用 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 表达业务编排。原有模板中的业务 JSON、预算、reservation、候选隔离及正确性/性能/系统验收门控继续复用。领域算法或业务流程的后续修改仍需对应更新技能。
 
 ## 回归
 
@@ -73,7 +69,7 @@ DSH 工具协议集中在 `adapters/dsh/runtime.md`，原生加载和复制安�
 npm ci --ignore-scripts
 npm run test:dsh
 npm run test:install
-python -m unittest discover -s tests -p test_install_cli.py
+python3 -m unittest discover -s tests -p test_install_cli.py
 npm pack --dry-run
 ```
 
