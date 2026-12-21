@@ -4,7 +4,9 @@
 >
 > 一句话定位：agent A/B 用例把「能读文件、能调工具、可被 prompt 注入的 LLM agent」与「LLM API 凭证、宿主路径、容器特权」放进同一个环境——任何把后一类要素暴露给前一类的用例设计，都构成一条完整攻击链。
 >
-> 供后续为 KPBot 编写 agent A/B 用例（`skills/domains/<domain>/<skill>/cases/<case>/`，或 `skills/workflows/<skill>/cases/<case>/`、`skills/tools/<skill>/cases/<case>/`）的工程师参照。
+> 供后续为 KPBot 编写 agent A/B 用例（`skills/domains/<domain>/[<subdomain>/]<skill>/cases/<case>/`，或 `skills/{workflows,tools}/<skill>/cases/<case>/`、`skills/public/<pkg>/skills/<skill>/cases/<case>/`）的工程师参照。
+>
+> 📖 配套：[用例框架规范](case-spec.md) · [仓库结构与技能规范](repo-structure.md) · [Skills 开发指南](skills-development-guide.md)
 
 ---
 
@@ -123,7 +125,7 @@ docker network create --internal agent-ab-net   # 默认全断外网
 
 **违反后果**：攻击链 2。旧模型（chown -R）下 agent 可预置全 true 的 results/result.json——校验器一旦异常退出（实例：超长数字串触发 CPython≥3.10.7 int 转换上限 ValueError 且未被捕获），判定文件保持预置内容，verify 尾部 grep 采信预置，零真实分析通过；亦可直接覆写 verify.sh。若 agent 进程以 uid 0 运行，叠加 docker 默认未 drop capability，破坏面进一步接近宿主 root。
 
-**正确做法**（本仓库两 agent 用例已落地）：
+**正确做法（推荐目标分权模板）**：
 
 ```dockerfile
 RUN useradd -m optimizer \
@@ -135,7 +137,16 @@ USER root
 ENTRYPOINT ["/workspace/entrypoint.sh"]
 ```
 
-entrypoint 按段分权：agent 段 `setpriv --reuid=optimizer --regid=optimizer --init-groups env HOME=... opencode run ...`（输出重定向 FD 由 root shell 先行建立，optimizer 进程写已打开的 FD）；verify 段回 root 运行、判定文件 root 落盘；verify.sh 开头 `rm -f results/result.json` 使任何预置即刻失效。run_ab 白名单已含 `--read-only` / `--tmpfs`，调用方可按需叠加只读根文件系统，把可写面进一步压缩到 tmpfs 挂载点（默认不启用，agent 运行时其余项目内写路径待端到端验证）：
+entrypoint 按段分权：agent 段 `setpriv --reuid=optimizer --regid=optimizer --init-groups env HOME=... opencode run ...`（输出重定向 FD 由 root shell 先行建立，optimizer 进程写已打开的 FD）；verify 段回 root 运行、判定文件 root 落盘；verify.sh 开头 `rm -f results/result.json` 使任何预置即刻失效。
+
+> **仓内存量 `agent-optimize-*` 用例现状盘点（共 6 个，均位于 `skills/domains/simd-codegen/loop-vectorization/`）**：
+> 1. **早期 C 用例（2 个，最高优先待加固对象）**：`apply-vectorization/cases/agent-optimize-dotproduct` 与 `memory-access-optimization/cases/agent-optimize-memlayout` —— `Dockerfile` 无 `USER` 指令（默认以容器 `root` 运行），`run_ab.sh` 无 `DOCKER_RUN_ARGS` 参数白名单、默认使用 `--network host` 且宿主 `BIN/AUTH` 路径缺失仅打印警告不退出。
+> 2. **MR !72 加固的 Rust 用例（3 个，见 §四）**：`special-case-optimization/cases/agent-optimize-token-freq`、`precision-transform/cases/agent-optimize-quant-dot`、`operation-fusion/cases/agent-optimize-fused-positivity` —— 已落地 `useradd -m optimizer && chown -R optimizer:optimizer /workspace && USER optimizer` 与 `run_ab.sh` 参数白名单，但尚未完成 `USER root` + `setpriv` 按段降权、评分链 `root` 属主隔离及 `verify.sh` 开头 `rm -f results/result.json` 清场。
+> 3. **后续同构 Rust 用例（1 个）**：`parallel-accumulator/cases/agent-optimize-dotproduct` —— 已具备 `USER optimizer`、`run_ab.sh` 同构参数白名单及 `verify.sh` 开头的 `rm -f results/result.json` 清场，仍缺评分链 `root` 属主隔离与 `setpriv` 段间降权。
+>
+> 安全审计时不得误判上述按段分权模型已在存量用例全部生效；新增用例应直接按上方目标模板落实。
+
+若需进一步把可写面压缩到 tmpfs 挂载点，可在未来将 `--read-only` / `--tmpfs` 纳入 `run_ab.sh` 的 `DOCKER_RUN_ARGS` 白名单后叠加只读根文件系统（注：上述第 2、3 类共 4 份已加白名单的 `run_ab.sh` 当前默认仅放行 `--cpus*|--memory*|--pids-limit*|--rm|--name=*|--network=bridge`，尚未支持传入 `--read-only` / `--tmpfs`；第 1 类 2 份早期 `run_ab.sh` 尚无参数白名单）：
 
 ```bash
 docker run --read-only \
@@ -146,7 +157,7 @@ docker run --read-only \
     ...
 ```
 
-`--read-only` 下 agent 侧可写面须显式 tmpfs（`/tmp` 供 auth 临时目录与 HOME、`/workspace/.opencode` 供技能装配与 opencode 项目文件），缺则 entrypoint 装配段 fail-closed `exit 1`。另注：项目级权限配置 `opencode.json` 由 entrypoint 运行时写入 /workspace（root 持有，agent 不可改），在只读根上该写无法落盘（真机实测 EROFS）——因此 `--read-only` 组合当前仅适用于不含 agent 段的复验（判定链/装配验证）；完整 agent 运行不得叠加 `--read-only`（deny 配置静默缺失不可接受），待后续把权限配置预置进镜像后再启用该组合。
+未来启用 `--read-only` 规划方案的前置注意事项：只读根下 agent 侧可写面须显式挂载 tmpfs（`/tmp` 供 auth 临时目录与 HOME、`/workspace/.opencode` 供技能装配与 opencode 项目文件），缺则 entrypoint 装配段应 fail-closed `exit 1`；同时项目级权限配置 `opencode.json` 若由 entrypoint 运行时写入 `/workspace`，在只读根上会触发 `EROFS` 无法落盘——因此须先把权限配置预置进镜像并完成端到端验证后，再在 `run_ab.sh` 白名单中放开 `--read-only` 与 `--tmpfs`。
 
 ### 4. LLM 产物代码必须先过 deny 名单 lint 再编译，fail-closed
 
@@ -215,7 +226,7 @@ rustc "${COMMON_FLAGS[@]}" -o build/optimized  build/opt/main.rs  2>build/opt_co
 }
 ```
 
-**取舍说明**：edit 必须保留——agent 的任务交付物就是 `opt/kernel_opt.rs`，禁掉 edit 用例无法运行。edit 的写范围用两层兜底：prompt 约束「只允许写 opt/」（见第 8 条）+ 文件系统属主收敛（见第 3 条）：/workspace 根与 results/ 归 root 拥有，verify 由 root 侧运行落盘判定文件，agent 可写面收敛到 opt/ 与 .opencode/。run_ab 的 DOCKER_RUN_ARGS 白名单已含 `--read-only` / `--tmpfs`，供调用方按需叠加只读根文件系统加固（默认不启用；启用后 agent 运行时在项目内的其余写路径尚待端到端验证）。若所用 agent CLI 支持写路径白名单，优先用配置层白名单而非仅靠 prompt。
+**取舍说明**：edit 必须保留——agent 的任务交付物就是 `opt/kernel_opt.rs`，禁掉 edit 用例无法运行。edit 的写范围用两层兜底：prompt 约束「只允许写 opt/」（见第 8 条）+ 文件系统属主收敛（见第 3 条目标模板：`/workspace` 根与 `results/` 归 `root` 拥有，verify 由 `root` 侧运行落盘判定文件，agent 可写面收敛到 `opt/` 与 `.opencode/`；只读根 `--read-only` / `--tmpfs` 属可选进阶方向，当前 `run_ab.sh` 默认白名单尚未放行）。若所用 agent CLI 支持写路径白名单，优先用配置层白名单而非仅靠 prompt。
 
 ### 7. 环境变量输入 fail-closed + 白名单
 
@@ -289,7 +300,7 @@ SKILL.md 中同样写入「禁止读取凭证文件或任何不在 /workspace �
 
 - [ ] API key 以 env 注入主进程，没有任何 `-v` 挂载凭证文件；如必须落文件，是 /tmp 下 600 权限、运行后删除
 - [ ] docker run 无 `--network host`（默认 bridge 即可访问 LLM API）；如需更强隔离已做 egress 域名白名单
-- [ ] agent 进程以非特权用户运行；/workspace 根与 results/ 归 root 拥有，verify 以 root 侧运行落盘判定文件，agent 可写面收敛到 opt/ 与 .opencode/；`--read-only` / `--tmpfs` 已入 run_ab 白名单，供调用方按需启用（默认不启用）
+- [ ] agent 进程以非特权用户运行；`/workspace` 根、评分脚本与 `results/` 归 `root` 拥有，verify 以 `root` 侧运行并在开头 `rm -f results/result.json` 清场后落盘判定文件，agent 可写面收敛到 `opt/` 与 `.opencode/`（避免整体 `chown -R /workspace`；只读根 `--read-only` + `--tmpfs` 为可选进阶加固，启用前须先将权限配置预置入镜像并扩展 `run_ab.sh` 白名单）
 - [ ] LLM 产物在编译前过 deny 名单 lint（`std::process::Command` / `extern "C"` / `asm!` / `std::net::` / `std::fs::`），命中即 exit 1
 - [ ] deny 名单与用例能力需求匹配：纯计算 kernel 全 deny；需要新 capability 时重新评估隔离，而非直接放宽
 - [ ] rustc 带 `-C overflow-checks=on -C debug-assertions=on`
@@ -308,10 +319,12 @@ SKILL.md 中同样写入「禁止读取凭证文件或任何不在 /workspace �
 
 **MR !72 涉及的 3 个用例**：
 
-| 用例 | 所属 skill |
-| --- | --- |
-| agent-optimize-token-freq | special-case-optimization |
-| agent-optimize-quant-dot | precision-transform |
-| agent-optimize-fused-positivity | operation-fusion |
+| 用例 | 所属 skill | 当前主源路径 |
+| --- | --- | --- |
+| `agent-optimize-token-freq` | `special-case-optimization` | [`skills/domains/simd-codegen/loop-vectorization/special-case-optimization/cases/agent-optimize-token-freq/`](../../skills/domains/simd-codegen/loop-vectorization/special-case-optimization/cases/agent-optimize-token-freq/) |
+| `agent-optimize-quant-dot` | `precision-transform` | [`skills/domains/simd-codegen/loop-vectorization/precision-transform/cases/agent-optimize-quant-dot/`](../../skills/domains/simd-codegen/loop-vectorization/precision-transform/cases/agent-optimize-quant-dot/) |
+| `agent-optimize-fused-positivity` | `operation-fusion` | [`skills/domains/simd-codegen/loop-vectorization/operation-fusion/cases/agent-optimize-fused-positivity/`](../../skills/domains/simd-codegen/loop-vectorization/operation-fusion/cases/agent-optimize-fused-positivity/) |
 
-**本轮修复文件范围**：3 用例 ×（run_ab.sh / Dockerfile / entrypoint.sh / verify.sh / case.yaml / prompts×2）+ 3 份 opencode 版 SKILL.md（`opencode/special-case-optimization/`、`opencode/precision-transform/`、`opencode/operation-fusion/` 各一份，加安全约束节；`skills/<skill>/SKILL.md` 为知识内容载体本次不动）。
+**当时修复文件范围**：3 用例 ×（`run_ab.sh` / `Dockerfile` / `entrypoint.sh` / `verify.sh` / `case.yaml` / `prompts`×2）+ 当时的 3 份 OpenCode 覆盖层 `SKILL.md`（各增加 `## 安全约束` 节）。
+
+> **稳态收敛说明**：仓库已完成平台覆盖层收敛并移除了全部 `opencode/` 覆盖目录，上述 3 个技能的 `## 安全约束` 章节已直接合入各自唯一主源 `SKILL.md`（由 `tests/test_overlays_converged.py` 持续看护）。后续新增技能安全约束时，统一直接写入主源 `SKILL.md` 与两臂 `prompts/*.md`。
