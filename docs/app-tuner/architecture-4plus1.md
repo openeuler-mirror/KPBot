@@ -11,14 +11,14 @@
 
 权威口径：
 
-- 主实现以 `skills/kpbot-app-tuner/SKILL.md` 为准。
-- 架构图映射以 `skills/kpbot-app-tuner/references/application-agent-architecture.md` 为准。
-- 细节契约以 `skills/kpbot-app-tuner/references/` 为准。
-- 专项能力以 `skills/kpbot-app-tuner/` 的同级子 skill 为准（PR14 起不再有 `subskills/` 目录）。
+- 主实现以 [`skills/workflows/kpbot-app-tuner/SKILL.md`](../../skills/workflows/kpbot-app-tuner/SKILL.md) 为准。
+- 架构图映射以 [`skills/workflows/kpbot-app-tuner/references/application-agent-architecture.md`](../../skills/workflows/kpbot-app-tuner/references/application-agent-architecture.md) 为准。
+- 细节契约以 [`skills/workflows/kpbot-app-tuner/references/`](../../skills/workflows/kpbot-app-tuner/references/) 为准。
+- 专项能力以 `skill.yaml` 中声明 `parent: kpbot-app-tuner`（`visibility: internal`）的内部子 skill 为准（完整清单以 [`catalog/skills.json`](../../catalog/skills.json) 为准，源码按领域分布在 `skills/{domains,workflows,tools}/`，安装后在宿主 `skills/` 目录下与 `kpbot-app-tuner` 平铺同级）。
 
 ## 2. 架构设计原则
 
-- 单一主源：`skills/kpbot-app-tuner/` 是唯一事实来源。
+- 单一主源：`skills/workflows/kpbot-app-tuner/` 是主编排器的唯一事实来源。
 - 自顶向下：先完成测试场景输入、Agent 操作确认、基线确认和环境备份，再进入采集和优化。
 - 编排优先：主 skill 负责流程编排、门控、候选 skill 列表、候选池和报告约束，不承接全部专项算法。
 - 采集先行：先分类磁盘、网卡、内存、CPU、GPU/NPU 或硬件规格瓶颈，再基于火焰图、热点 so、topdown 和线程信号生成候选 skill 列表。
@@ -27,7 +27,7 @@
 - 统一入口：主 skill 只调用框架内 subskill。
 - 候选优先：先执行 `candidate_skill_list` 中 `phase=evidence_candidate` 的 skill，再执行 `phase=coverage` 的未命中主优化 skill。
 - 单 skill 停止：单个 skill 最多尝试 5 轮，5 轮收益均小于 1% 时停止该 skill，并继续候选列表中的下一个 skill。
-- 多平台接入：`.claude/`、`.opencode/`、`.agents/` 是轻量发现入口；Codex、Cursor 等编程 Agent 可直接加载主源目录，逻辑仍回到 `skills/kpbot-app-tuner/`。
+- 多平台接入：`install.sh` / `kpbot install` 依据 `catalog/*.json` 将 `app-tuner` 及所选子领域插件安装到 `.claude/skills/`、`.opencode/skills/`、`.agents/skills/`（见 [`INSTALL.md`](../../INSTALL.md)），Cursor 等其他 Agent 亦可直接加载导出目录或主源目录 `skills/workflows/kpbot-app-tuner/`。
 
 ## 3. 4+1 视图总览
 
@@ -81,13 +81,13 @@ kpbot-app-tuner 4+1 视图
 
 | 客户端 | 发现方式 | 触发方式 |
 |--------|---------|---------|
-| Claude Code | `.claude/skills/` 目录下自动发现 | 对话中直接提及优化意图，如"帮我优化 MySQL 的 CPU 性能" |
-| Codex | 直接读取仓库主源或与仓库绑定的 skill 注册 | 在 Codex 会话中引用该 skill |
-| Cursor | 通过仓库上下文、规则文件或 Agent 配置指向主源 | 在 Cursor Agent 中引用该 skill 或主源目录 |
-| OpenCode | `.opencode/skills/` 目录下自动发现 | 对话中描述优化目标即可 |
-| 其他编程 Agent | 支持目录式 `SKILL.md` 或可读取仓库规则 | 指向 `skills/kpbot-app-tuner/` 主源 |
+| Claude Code | `.claude/skills/`（或全局 `~/.claude/skills/`、Marketplace 插件 `app-tuner@kpbot-marketplace`）自动发现 | `/kpbot-app-tuner` 或对话中直接描述优化意图，如“帮我优化 MySQL 的 CPU 性能” |
+| Codex | 通过 `kpbot install` / `install.sh`（底层 `adapters/codex/install.py`）按 catalog 安装到 `.agents/skills/` 或 `~/.agents/skills/` | 在 Codex 会话中通过 `$kpbot-app-tuner` 或自然语言引用该 skill |
+| Cursor | 将通过 `install.sh` 导出的平铺 `skills/` 目录或源码主源加入仓库上下文/Agent 技能目录 | 在 Cursor Agent 中引用 `kpbot-app-tuner` |
+| OpenCode | `.opencode/skills/`（或全局 `${XDG_CONFIG_HOME:-~/.config}/opencode/skills/`，安装期自动渲染平台工具与 `autoinvoke` 元数据）自动发现 | 对话中描述优化目标即可 |
+| 其他编程 Agent | 支持目录式 `SKILL.md` 或可读取仓库规则 | 指向已导出的 `skills/` 目录或 `skills/workflows/kpbot-app-tuner/` 主源 |
 
-各平台的轻量入口均为薄跳转层，最终加载同一主源 `skills/kpbot-app-tuner/SKILL.md`，行为一致。
+各平台安装产物均源自同一主源 `skills/workflows/kpbot-app-tuner/SKILL.md` 与 `catalog/skills.json`，编排行为一致。
 
 ### 4.2 使用形式：整体调用与子 skill 独立调用
 
@@ -121,7 +121,7 @@ kpbot-app-tuner 4+1 视图
 无论整体调用还是子 skill 独立调用，用户最终获得以下交付物：
 
 - **优化报告** (`final-report.md`)：包含基线/优化后对比、生效配置、每轮收益、瓶颈定位路径和风险回退建议的结构化文档。
-- **中间产物**（整体调用时落盘）：`candidate_pool.json`（候选动作池）、`optimization_summary.json`（收益汇总）、`candidate-skill-summary.md`（分析汇总）等，供审计和复现。
+- **中间产物**（整体调用时落盘）：`candidate_pool.json`（候选动作池）、`rounds/round_N_summary.json`（分轮次验证与收益记录）、`candidate-skill-summary.md`（分析与收益汇总）等，供审计和复现。
 - **可执行建议**：每项优化建议均标注实施方式（在线生效/需重启服务/需系统重启），降低误操作风险。
 
 ## 5. 逻辑视图
@@ -254,10 +254,11 @@ kpbot-app-tuner 4+1 视图
 | `network-optimization` | 网络瓶颈或次级瓶颈下的网卡、队列、中断、协议栈建议 | 内置 scripts/ 采集+队列寻优 |
 | `application-config-optimization` | 线程数、队列、批量、缓存、连接池和数据库型工作负载专项 | 内置 scripts/ 推荐器模式（Spark/Flink 配置+benchmark+TM 启动） |
 | `database-workload-analysis` | 数据库内部状态分析，MySQL/InnoDB 和 AHI 判断 | 仅供 application-config 按需引用 |
+| `ceph-optimization` | Ceph 分布式存储集群配置与 OSD/客户端瓶颈分析 | 存储集群场景专项子技能 |
 | `compiler-optimization` | 编译器版本、架构选项、LTO、PGO、AutoFDO、向量化 | 内置 scripts/ perf热点采集 + references/ 编译选项playbook |
 | `performance-library-selection` | malloc、memcpy、压缩、加密、校验等性能库选型 | 内置 aarch64 全类别库检测（含 `references/optimization_kb.json` 知识库与 `scripts/` 检测脚本） |
-| `accelerator-optimization` | HPRE/KAE 密码卸载（UADK/ASF，含采集/使能/验证脚本）；NPU+vLLM 场景委托 vllm-ascend-profiling | 无设备时标记 not_present；使能默认 dry-run，真实执行需 approved_execute |
-| `hardware-upgrade-analysis` | 判断当前规格是否达到容量边界 | 只输出硬件建议，不执行采购或变更 |
+| `accelerator-optimization` / `uadk-accelerator-optimization` | HPRE/KAE/UADK 密码与压缩硬件卸载（含采集/使能/验证脚本）；NPU+vLLM 场景委托 `vllm-ascend-profiling` | 无设备时标记 not_present；使能默认 dry-run，真实执行需 approved_execute |
+| `hardware-upgrade-analysis` | 判断当前规格是否达到容量边界（可配合 `kptools-memory-dimm-inventory`、`kptools-numa-lmbench-bandwidth`、`kptools-htop-all-cpu-meters`） | 只输出硬件建议，不执行采购或变更 |
 | `other-optimization` | 既有 skill 无法覆盖的专项分析 | 默认 analysis_only |
 
 ### 5.5 主框架与子 Skill 责任边界
@@ -282,48 +283,62 @@ kpbot-app-tuner 4+1 视图
 ### 6.1 当前目录组织
 
 ```text
-docs/
-  architecture-4plus1.md          # 唯一设计文档：架构、模块关系、运行机制、扩展边界
-  usage-guide.md                  # 使用方式、示例命令和平台触发方式
-  report-template.md              # 最终报告模板
+docs/app-tuner/
+  README.md                         # 插件概览、安装方式与领域导航
+  architecture-4plus1.md            # 4+1 架构设计文档：模块关系、运行机制、扩展边界
+  usage-guide.md                    # 使用方式、示例命令、子 skill 清单与输出说明
+  report-template.md                # 最终报告模板（对应 references/report-schema.md）
 
-skills/kpbot-app-tuner/   # [唯一主源]
+skills/workflows/kpbot-app-tuner/   # [主编排器唯一主源]
   SKILL.md                          # 主编排入口
+  skill.yaml                        # 技能清单（package: app-tuner, type: workflow）
   agents/
     analyzer.md                     # 统一分析 subagent
     executor.md                     # 统一执行验证 subagent
-  references/                       # 22 个契约与流程文档
-  scripts/                          # 22 个工具脚本
-  ../<name>/                       # 候选列表专项 subskill (安装后与 kpbot-app-tuner 同级；源码树中已按新布局迁出的见行内注释)
-    application-config-optimization/
-# 源码树已迁至 skills/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
-    accelerator-optimization/
-    bios-optimization/
-# 源码树已迁至 skills/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
-    os-optimization/
-# 源码树已迁至 skills/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
-    hardware-upgrade-analysis/     # 源码树已迁至 skills/tools/，skill.yaml 的 parent 仍为 kpbot-app-tuner
-    other-optimization/            # 源码树已迁至 skills/workflows/
-    compiler-optimization/          # 含 patches/ (MySQL LSE patch)；源码树已迁至 skills/domains/compiler-toolchain/
-    cpu-affinity-optimization/
-# 源码树已迁至 skills/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
-    database-workload-analysis/
-    io-optimization/
-# 源码树已迁至 skills/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
-    network-optimization/
-# 源码树已迁至 skills/domains/os-system-tuning/，skill.yaml 的 parent 仍为 kpbot-app-tuner
-    performance-library-selection/ # 源码树已迁至 skills/workflows/
+  references/                       # 契约与流程文档（完整索引见 references/reading-guide.md）
+  scripts/                          # 采集、检查、任务包合并与报告生成工具脚本
 
-# 安装后目标项目侧（非插件源内目录）：
-#   .opencode/skills/kpbot-app-tuner/   # OpenCode 安装目标（由 install.sh 生成）
-#   ~/.claude/skills/kpbot-app-tuner/   # Claude Code 全局安装目标
-#   ~/.config/opencode/skills/...       # OpenCode 全局安装目标
+# 内部专项与采集 subskill（skill.yaml 均声明 visibility: internal, parent: kpbot-app-tuner，完整清单以 catalog/skills.json 为准；
+# 安装后在宿主 skills/ 目录下与 kpbot-app-tuner 同级平铺，源码树按技术域归位如下）：
+skills/domains/os-system-tuning/
+  application-config-optimization/
+  bios-optimization/
+  cpu-affinity-optimization/
+  io-optimization/
+  network-optimization/
+  os-optimization/
+skills/workflows/
+  other-optimization/
+  performance-library-selection/
+skills/domains/compiler-toolchain/
+  compiler-optimization/            # 含 references/patches/（PyTorch SVE/ABI 适配脚本）；MySQL LSE 补丁不随仓预置，按 references/mysql-arm64-playbook.md 现场生成
+skills/domains/ai-runtime/ascend-training/
+  accelerator-optimization/
+skills/domains/compression-codec/general-codec/
+  uadk-accelerator-optimization/
+skills/domains/database-storage/mysql/
+  database-workload-analysis/
+skills/domains/database-storage/ceph/
+  ceph-optimization/
+skills/domains/profiling-observability/ascend-trace-core/
+  vllm-ascend-profiling/
+skills/domains/profiling-observability/host-observability/
+  kptools-htop-all-cpu-meters/
+  kptools-numa-lmbench-bandwidth/
+skills/tools/
+  hardware-upgrade-analysis/
+  kptools-memory-dimm-inventory/
+
+# 安装后目标项目/用户目录（由 install.sh / kpbot install 依据 catalog/*.json 生成平铺副本）：
+#   .claude/skills/kpbot-app-tuner/                      # Claude Code 项目级（全局为 ~/.claude/skills/）
+#   .opencode/skills/kpbot-app-tuner/                    # OpenCode 项目级（全局为 ${XDG_CONFIG_HOME:-~/.config}/opencode/skills/，就地渲染）
+#   .agents/skills/kpbot-app-tuner/                      # Codex 项目级（全局为 ~/.agents/skills/）
 #
-# 轻量入口职责：发现路径 + 名称一致 + 提示加载主源。轻量包装（非软链接），不复制实现。
-# Codex、Cursor 等可直接加载 skills/kpbot-app-tuner/ 主源目录。
-# 扩展规则：新增 subskill → 同级目录 <name>/SKILL.md 并在 skill.yaml 写 parent: kpbot-app-tuner；新增脚本 → scripts/；
-#           新增契约 → references/（同步更新 reading-guide.md）；
-#           改动主流程语义 → 同步更新主源 SKILL.md、相关 reference、本文档。
+# 扩展规则：新增内部阶段 subskill → 在所属域目录下创建 <name>/{SKILL.md,skill.yaml}，写 visibility: internal、parent: kpbot-app-tuner，
+#           运行 python3 tools/build_catalog.py && python3 tools/build_domain_docs.py && python3 tools/build_claude_plugins.py；
+#           新增编排脚本 → skills/workflows/kpbot-app-tuner/scripts/；
+#           新增契约 → skills/workflows/kpbot-app-tuner/references/（同步更新 reading-guide.md）；
+#           改动主流程语义 → 同步更新主源 SKILL.md、相关 reference 与本文档。
 ```
 
 ### 6.2 中间文件与临时目录
@@ -332,7 +347,7 @@ skills/kpbot-app-tuner/   # [唯一主源]
 
 | 路径 | 生命周期 | 说明 |
 |---|---|---|
-| `env/` 或 `environment_backup/` | 保留 | 环境诊断与备份结果，供 review、还原和案例复用 |
+| `environment-backup/`（`backup_environment.sh` 默认目录名） | 保留 | 环境诊断与备份结果，供 review、还原和案例复用 |
 | `checkpoints/` | 保留到报告完成 | 阶段检查点，如基线确认、瓶颈识别、候选列表 |
 | `evidence/` | 保留 | 统一证据快照，包含静态配置和压测期间动态采集 |
 | `candidate-skill-tasks/` | 临时，可归档 | 候选 skill 的任务包 manifest 和单 skill 任务 JSON |
@@ -343,7 +358,7 @@ skills/kpbot-app-tuner/   # [唯一主源]
 | `candidate-skill-summary.md` | 保留 | 候选 skill 分析摘要 |
 | `final-report.md` | 最终交付 | 优化报告 |
 | `review-result.json` | 保留 | review 结论 |
-| `restore-result.json` | 保留 | 环境还原结果或人工待执行项 |
+| `restore_result`（写入 `final-report.md` 与 `case_archive.json` 的字段） | 保留 | 环境还原结果或人工待执行项（非独立文件） |
 | `case_archive.json` | 长期保留 | 案例归档索引，供后续复用 |
 
 临时目录规则：
@@ -476,7 +491,7 @@ generate_report.py  最终报告
 - `candidate_pool.json`：主 agent 使用的候选动作池。
 - `candidate-skill-summary.md`：候选 skill 分析汇总。
 - `final-report.md`：最终交付报告。
-- `review-result.json`、`restore-result.json`、`case_archive.json`：review、还原和归档结果。
+- `review-result.json`、`case_archive.json`（内含 `restore_result` 字段）：review、环境还原和归档结果。
 
 ### 7.4 停止与收益归因
 
@@ -508,16 +523,16 @@ generate_report.py  最终报告
 ```
 仓库 (Repository)
   │
+  ├── 主源与注册表:
+  │     ├── skills/workflows/kpbot-app-tuner/   (SKILL.md、references/、scripts/、agents/)
+  │     ├── skills/{domains,workflows,tools}/   (parent: kpbot-app-tuner 内部子技能及各子领域专项技能)
+  │     └── catalog/{skills,packages}.json      (构建期汇总的唯一安装事实源)
   │
-  ├── 直接主源:      skills/kpbot-app-tuner/
-  │     ├── ► Codex / Cursor / 其他编程 Agent
-  │     └── 读取 SKILL.md、references/、../<name>/、scripts/
-  │
-  └── 安装后目标（由 install.sh 在目标项目/用户目录生成）：
-        .opencode/skills/kpbot-app-tuner/   # OpenCode 项目级安装
-        ~/.config/opencode/skills/...       # OpenCode 全局安装
-        ~/.claude/skills/kpbot-app-tuner/   # Claude Code 全局安装
-        各入口均为薄跳转层，最终加载同一主源，行为一致。
+  └── 安装后平铺目标（由 install.sh / kpbot install 在目标项目或用户目录生成）：
+        .claude/skills/kpbot-app-tuner/                        # Claude Code 项目级（全局 ~/.claude/skills/）
+        .opencode/skills/kpbot-app-tuner/                      # OpenCode 项目级（全局 ${XDG_CONFIG_HOME:-~/.config}/opencode/skills/，含平台渲染）
+        .agents/skills/kpbot-app-tuner/                        # Codex 项目级（全局 ~/.agents/skills/）
+        （Cursor 等通用 Agent 可直接加载导出的平铺 skills/ 目录或仓库主源）
 ```
 
 ### 8.2 运行环境能力边界
