@@ -23,6 +23,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 
 import build_catalog  # noqa: E402
+import validate_catalog  # noqa: E402
 
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)#]+)\)")
 
@@ -69,6 +70,11 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
 
         # Obsolete dual-track / pre-refactor prose must not regress
         self.assertNotIn("目录按新旧两种布局并存", repo_struct)
+        self.assertNotIn("类型只作约定，不做 CI 强校验", repo_struct)
+        for skill_type in sorted(validate_catalog.TYPES):
+            self.assertIn(f"| `{skill_type}` |", repo_struct, f"missing skill type {skill_type} in repo-structure.md §3")
+        internal_count = sum(1 for s in self.skills if s.get("visibility") == "internal")
+        self.assertIn(f"当前共 {internal_count} 个", repo_struct)
         self.assertNotIn("code-optimizer/            # 代码优化插件 (104 skills)", root_readme)
         self.assertNotIn("catalog/\n  ├── .claude-plugin", root_readme)
         self.assertNotIn("Apache-2.0", co_readme)
