@@ -46,6 +46,8 @@ Agent 在目标环境执行实验并保存原始证据；局部性能结果与�
 
 ## 安装
 
+> 跨平台完整安装矩阵（含 **AI Install-Agent 自动安装协议**、`kpbot install` CLI、[Codex](../platforms/codex.md)、[DSH](../platforms/dsh.md)、Windows PowerShell、离线部署及存量 `requested_plugins` 增量并集追加）统一见仓库根 [`INSTALL.md`](../../INSTALL.md)。卸载受管安装集可执行 `kpbot uninstall <project|global> <platform>`。
+
 ### OpenCode
 
 ```bash
@@ -127,18 +129,18 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 ### 优化类 (Optimization)
 | 技能 | 描述 |
 |------|------|
-| [cubesandbox-agent-preconnect](../../skills/domains/agentic-infra/cubesandbox/cubesandbox-agent-preconnect/SKILL.md) | CubeSandbox Guest 预连接与连接/runtime 复用；自带实施、回退、验证协议和工具，不依赖其他 skill |
+| [cubesandbox-agent-preconnect](../../skills/domains/agentic-infra/cubesandbox/cubesandbox-agent-preconnect/SKILL.md) | CubeSandbox Guest 预连接与连接/runtime 复用；自带实施、回退、验证协议和工具，不依赖其他 skill（随 `kpbot-agentic-cubesandbox` 插件发布） |
 | `apply-optimization` | 应用优化方案 |
 | `apply-generic-optimization` | 通用优化应用 |
-| [cubesandbox-master-create-path](../../skills/domains/agentic-infra/cubesandbox/cubesandbox-master-create-path/SKILL.md) | 模板解析 TTL 缓存、同键查询合并与 best-effort spec 异步落库，附一致性、构建部署和独立复现工具；不依赖其他 skill |
-| `apply-vectorization` | 向量化优化（NEON/SVE） |
+| [cubesandbox-master-create-path](../../skills/domains/agentic-infra/cubesandbox/cubesandbox-master-create-path/SKILL.md) | 模板解析 TTL 缓存、同键查询合并与 best-effort spec 异步落库，附一致性、构建部署和独立复现工具；不依赖其他 skill（随 `kpbot-agentic-cubesandbox` 插件发布） |
+| `apply-vectorization` | 向量化优化（NEON/SVE/SME，随默认依赖 `kpbot-simd-loop-vec` 安装） |
 | `asm-optimization` | 汇编级优化 |
 | `branch-elimination` | 分支消除 |
 | `loop-unrolling` | 循环展开 |
 | `operation-fusion` | 操作融合 |
 | `prefetch-optimization` | 预取优化 |
 | `memory-access-optimization` | 访存优化 |
-| [cubesandbox-rootfs-shadow-pool](../../skills/domains/agentic-infra/cubesandbox/cubesandbox-rootfs-shadow-pool/SKILL.md) | rootfs 后台预派生、rename 领养与目录合并持久化，附混合构建、生命周期、容量和独立复现工具；不依赖其他 skill |
+| [cubesandbox-rootfs-shadow-pool](../../skills/domains/agentic-infra/cubesandbox/cubesandbox-rootfs-shadow-pool/SKILL.md) | rootfs 后台预派生、rename 领养与目录合并持久化，附混合构建、生命周期、容量和独立复现工具；不依赖其他 skill（随 `kpbot-agentic-cubesandbox` 插件发布） |
 | `scalar-vector-hybrid` | 标量-向量混合优化 |
 | `source-transform-autovec` | 源码变换辅助自动向量化 |
 | `precision-transform` | 精度变换优化 |
@@ -148,10 +150,10 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 ### 推理框架优化 (Inference)
 | 技能 | 描述 |
 |------|------|
-| [`ort-kdnn-attention-opt`](../../skills/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/SKILL.md) | ONNX Runtime + KDNN 的 Attention/MHA 子图识别、融合内核、框架接入、正确性验证与 A/B 基准 |
-| [`tf-inference-opt`](../../skills/domains/ai-runtime/tensorflow/tf-inference-opt/SKILL.md) | TensorFlow CPU 推理与 Serving 的图优化、算子库接入、线程调度、序列化与构建调优 |
+| [`ort-kdnn-attention-opt`](../../skills/domains/ai-runtime/pytorch-ort-cpu/ort-kdnn-attention-opt/SKILL.md) | ONNX Runtime + KDNN 的 Attention/MHA 子图识别、融合内核、框架接入、正确性验证与 A/B 基准（所属插件：`kpbot-ai-pytorch-ort`） |
+| [`tf-inference-opt`](../../skills/domains/ai-runtime/tensorflow/tf-inference-opt/SKILL.md) | TensorFlow CPU 推理与 Serving 的图优化、算子库接入、线程调度、序列化与构建调优（所属插件：`kpbot-ai-tensorflow`） |
 
-两个技能共用 canonical 内容，Claude Code 和 OpenCode 均通过 `install.sh` 自动安装。
+两个技能共用 canonical 内容，全量安装时自动包含；使用 `--plugins` 按需安装时请显式追加 `kpbot-ai-pytorch-ort` 或 `kpbot-ai-tensorflow`（或整域 `kpbot-ai-runtime`）。
 ORT 技能的模型扫描脚本依赖 Python `onnx` 包；A/B 脚本需已有的 ORT/KDNN benchmark 和模型，
 从目标 ORT 源码根目录运行，或用 `REPO_ROOT` 指定该目录。技能内的源码相对路径指向待优化项目；
 TF 历史报告中的绝对路径仅用于追溯原实验，不是 KPBot 的运行依赖。
@@ -160,7 +162,9 @@ TF 历史报告中的绝对路径仅用于追溯原实验，不是 KPBot 的运�
 
 ### 向量数据库与向量检索
 
-`kpbot-code-optimizer` 将检索优化任务交给 [`vector-search-optimize`](../../skills/domains/vectordb-ann/common/vector-search-optimize/SKILL.md)。该入口定义一套 [通用 CP0–CP7](../../skills/domains/vectordb-ann/common/vector-search-optimize/references/cp0-cp7.md)，按实际库和执行层级路由。Faiss、DiskANN、pgvector 复用各自的角色、构建入口和实验状态。其他引擎和数据库服务层可直接使用通用流程。
+> 向量检索技能族已按 5 个子领域插件拆分发布（整域 bundle 为 `kpbot-vectordb-ann`）：通用路由与实验方法归属 `kpbot-vectordb-common`，Faiss 归属 `kpbot-vectordb-faiss`，DiskANN 归属 `kpbot-vectordb-diskann`，Milvus 归属 `kpbot-vectordb-milvus`，pgvector / VSAG / OpenViking 归属 `kpbot-vectordb-engines`。使用 `--plugins` 按需安装时请一并指定对应插件。
+
+`kpbot-code-optimizer` 将检索优化任务交给 [`vector-search-optimize`](../../skills/domains/vectordb-ann/common/vector-search-optimize/SKILL.md)（`kpbot-vectordb-common`）。该入口定义一套 [通用 CP0–CP7](../../skills/domains/vectordb-ann/common/vector-search-optimize/references/cp0-cp7.md)，按实际库和执行层级路由。Faiss、DiskANN、pgvector 复用各自的角色、构建入口和实验状态。其他引擎和数据库服务层可直接使用通用流程。
 
 #### Faiss
 
@@ -179,7 +183,7 @@ Faiss 专项由 [`faiss-optimize`](../../skills/domains/vectordb-ann/faiss/faiss
 
 安装沿用现有 `install.sh`，同时注册五个 Faiss 角色。运行产物保存在独立目录；算法、版本、数据和资源限制由当前任务决定。
 
-Faiss 技能族收在 [`vectordb-ann/faiss`](../../skills/domains/vectordb-ann/faiss/DOMAIN.md) 子领域下（“子域：Faiss 性能优化”一节）；完整成员清单与路由见该 `DOMAIN.md`，此处不逐项重复。
+Faiss 技能族收在 [`vectordb-ann/faiss`](../../skills/domains/vectordb-ann/faiss/DOMAIN.md) 子领域下（“子域：Faiss 性能优化”一节，插件 `kpbot-vectordb-faiss`，自动依赖 `kpbot-vectordb-common`）；完整成员清单与路由见该 `DOMAIN.md`，此处不逐项重复。
 
 #### DiskANN
 
@@ -208,7 +212,7 @@ pgvector 专项由 [`pgvector-optimize`](../../skills/domains/vectordb-ann/engin
 ### 向量数据库 (Vector DB)
 | 技能 | 描述 |
 |------|------|
-| `vector-db-optimization-migration` | 向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA） |
+| `vector-db-optimization-migration` | 向量数据库/检索库跨版本优化迁移（引擎中立流程、Faiss/DiskANN 按需路由、资产分型、分层 patch、G0–G5 等价性门禁、同窗 ABBA；所属插件：`kpbot-vectordb-common`） |
 
 ### Agent 记忆系统与图数据库 (Memory / Graph DB)
 
@@ -242,9 +246,9 @@ pgvector 专项由 [`pgvector-optimize`](../../skills/domains/vectordb-ann/engin
 ### 媒体库优化 (Media)
 | 技能 | 描述 |
 |------|------|
-| [`multimedia-code-optimizer`](../../skills/domains/simd-codegen/media-containers/multimedia-code-optimizer/SKILL.md) | 面向 Linux AArch64 的媒体计算密集型代码优化，结合领域优化知识与微架构性能建模，改进关键代码片段的实现，提供统一成本评估、独立正确性验证与代码集成能力。 |
+| [`multimedia-code-optimizer`](../../skills/domains/simd-codegen/media-containers/multimedia-code-optimizer/SKILL.md) | 面向 Linux AArch64 的媒体计算密集型代码优化，结合领域优化知识与微架构性能建模，改进关键代码片段的实现，提供统一成本评估、独立正确性验证与代码集成能力（所属插件：`kpbot-simd-media-containers`）。 |
 
-支持指定函数、循环或局部代码片段优化，也可依据已有 Top-down／perf 报告确定优化目标。当前适配 Claude Code，可直接调用，或从 `kpbot-code-optimizer` 的“媒体库优化”进入。
+支持指定函数、循环或局部代码片段优化，也可依据已有 Top-down／perf 报告确定优化目标。当前适配 Claude Code（按需安装时传入 `--plugins kpbot-simd-media-containers`；OpenCode / Codex / DSH / Trae 暂未包含该技能，已在包清单 `exclude` 中排除），可直接调用，或从 `kpbot-code-optimizer` 的“媒体库优化”进入。
 
 ### Pipeline 类 (Workflow)
 
@@ -278,6 +282,9 @@ pgvector 专项由 [`pgvector-optimize`](../../skills/domains/vectordb-ann/engin
 | `evolve-skill` | 技能演化 |
 
 ### TF 推理优化 (TF Inference)
+
+> 以下 OpenCode 专项执行技能随 `kpbot-ai-tensorflow` 子领域插件发布（按需安装时传入 `--plugins kpbot-ai-tensorflow`）。
+
 | 技能 | 描述 |
 |------|------|
 | `tf-inference-optimizer` | TF 推理优化统一工作流（主入口） |
@@ -314,7 +321,7 @@ pgvector 专项由 [`pgvector-optimize`](../../skills/domains/vectordb-ann/engin
 | 逐函数交互优化 | "逐函数分析并优化这个模块" | `interactive-optimizer` |
 | 查 ARM 指令 | "查询 vaddq_f32 的用法" | `arm-instructions-query` |
 | SPE 采样分析 | "用 ARM SPE 分析缓存 miss" | `arm-spe-analysis` |
-| TF 推理优化 | "帮我优化这个 TF 模型的推理性能" | `tf-inference-optimizer` |
+| TF 推理优化 | "帮我优化这个 TF 模型的推理性能" | `tf-inference-optimizer`（需安装 `kpbot-ai-tensorflow`） |
 
 ### 在 Claude Code 中
 
