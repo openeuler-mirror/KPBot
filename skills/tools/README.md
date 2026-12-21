@@ -25,7 +25,7 @@
 
 ## 安装
 
-- 单个工具插件：Claude Code 用 `/plugin install <插件>@kpbot-marketplace`；`install.sh` 用 `bash install.sh project <claude|opencode|codex> --plugins <插件>[,<插件>...]`（依赖插件会自动安装）。
+- 单个工具插件：Claude Code 用 `/plugin install <插件>@kpbot-marketplace`；`install.sh` 用 `bash install.sh project <claude|opencode|codex|dsh> --plugins <插件>[,<插件>...]`（依赖插件会自动安装）。
 - 全部跨领域工具：安装 bundle 插件 `kpbot-tools`。
 - 不带 `--plugins` 时，安装器仍默认安装全部插件，与拆分前完全一致。
 

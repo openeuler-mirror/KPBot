@@ -43,8 +43,8 @@ lines (all other lines identical and in order); and when dist/<platform>/<id>/
 exists, its whole tree (SKILL.md, agents/, every other file) equals the fresh
 rendering, with no extra or missing file.
 --audit reports, per skill, the platform tool names and install paths that still
-occur in the main source; those sources are not neutral yet and are handled by
-the overlay convergence work, not by this renderer.
+occur in the main source (for tracking remaining neutral-wording cleanup in main
+sources; all legacy OpenCode overlays have already been converged).
 """
 
 import argparse
@@ -269,9 +269,10 @@ def is_internal(skill_dir):
 # ---------------------------------------------------------------- skills
 
 def all_skill_dirs():
-    """{skill id: source directory} over every skill any installer selects."""
+    """{skill id: source directory} over every skill selected by any declared platform."""
     found = {}
-    for tool in ("claude", "opencode", "codex", "dsh"):
+    platform_ids = sorted(p.stem for p in PLATFORM_DIR.glob("*.yaml")) if PLATFORM_DIR.is_dir() else []
+    for tool in (platform_ids or ("claude", "opencode", "codex", "dsh")):
         for row in catalog_select.load(tool, REPO):
             found.setdefault(row[0], row[1])
     return found

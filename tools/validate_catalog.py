@@ -24,12 +24,19 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_catalog import as_list, domain_registries, tools_registry, top_level_yaml  # noqa: E402  (same tools/ directory)
+from build_catalog import (  # noqa: E402  (same tools/ directory)
+    PLATFORM_IDS as _BUILD_PLATFORM_IDS,
+    as_list,
+    domain_registries,
+    frontmatter_description,
+    tools_registry,
+    top_level_yaml,
+)
 
 REPO = Path(__file__).resolve().parents[1]
 PLUGINS = REPO / "skills"
 CATALOG = REPO / "catalog"
-PLATFORM_IDS = {"claude", "opencode", "codex", "dsh", "trae", "workbuddy"}
+PLATFORM_IDS = set(_BUILD_PLATFORM_IDS)
 SKILL_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # 15 domains (docs/governance/repo-structure.md section 4) plus the two top-level locations that are
 # not domains: workflows/ (optimisation pipelines and their stages) and tools/ (cross-domain tools).
@@ -99,6 +106,10 @@ def referenced_skills(src, known):
     return found
 
 
+def _str_set(values):
+    return {v for v in values if isinstance(v, str)} if isinstance(values, list) else set()
+
+
 def check_split_domains(rep, skills, packages, repo=REPO):
     """R10-R12: domains split into subdomain plugins (skills/domains/<d>/domain.yaml).
 
@@ -113,7 +124,7 @@ def check_split_domains(rep, skills, packages, repo=REPO):
         in its runtime documents is declared in requires (installed with it) or
         suggests (runtime hint), so no dependency is implicit.
     """
-    by_id = {s.get("id"): s for s in skills}
+    by_id = {s.get("id"): s for s in skills if isinstance(s.get("id"), str)}
     registries = {}
     plugin_owner = {}
     repo = Path(repo)
@@ -173,6 +184,8 @@ def check_split_domains(rep, skills, packages, repo=REPO):
         domain = s.get("domain")
         sub = s.get("subdomain")
         source = s.get("source", "")
+        if not isinstance(domain, str):
+            continue
         if domain not in registries:
             if sub is not None:
                 rep.error("R10", f"{sid}: subdomain {sub!r} declared but skills/domains/{domain}/domain.yaml does not exist")
@@ -181,7 +194,7 @@ def check_split_domains(rep, skills, packages, repo=REPO):
         if sub is None:
             rep.error("R10", f"{sid}: domain {domain} is split into subdomains; skill.yaml must declare subdomain")
             continue
-        if sub not in subdomains:
+        if not isinstance(sub, str) or sub not in subdomains:
             rep.error("R10", f"{sid}: subdomain {sub!r} is not registered in skills/domains/{domain}/domain.yaml")
             continue
         expected = f"skills/domains/{domain}/{sub}/{sid}/"
@@ -190,7 +203,7 @@ def check_split_domains(rep, skills, packages, repo=REPO):
         # R11 package ownership
         plugin = (subdomains[sub] or {}).get("plugin")
         parent = s.get("parent")
-        if s.get("visibility") == "internal" and parent:
+        if s.get("visibility") == "internal" and isinstance(parent, str) and parent:
             parent_pkg = (by_id.get(parent) or {}).get("package")
             if parent_pkg and s.get("package") != parent_pkg:
                 rep.error("R11", f"{sid}: internal skill ships with its parent {parent} (package {parent_pkg!r}), "
@@ -200,12 +213,15 @@ def check_split_domains(rep, skills, packages, repo=REPO):
         # R12 references to other plugins are declared (internal skills shipping in a
         # core parent package honour that core package's plugin.json dependency closure).
         pkg = s.get("package")
+        if not isinstance(pkg, str) or not isinstance(source, str):
+            continue
         allowed_pkgs = {pkg} if pkg in plugin_owner else _package_dependency_closure(packages, pkg)
-        declared = set(s.get("requires") or []) | set(s.get("suggests") or []) | ({parent} if parent else set())
+        declared = _str_set(s.get("requires")) | _str_set(s.get("suggests")) | ({parent} if isinstance(parent, str) and parent else set())
         for ref in sorted(referenced_skills(repo / source, known) - {sid}):
-            if by_id[ref].get("package") in allowed_pkgs or ref in declared:
+            ref_pkg = by_id[ref].get("package")
+            if (isinstance(ref_pkg, str) and ref_pkg in allowed_pkgs) or ref in declared:
                 continue
-            rep.error("R12", f"{sid}: names {ref} (plugin {by_id[ref].get('package')}) but declares it in neither "
+            rep.error("R12", f"{sid}: names {ref} (plugin {ref_pkg}) but declares it in neither "
                              "requires (installed with it) nor suggests (runtime hint)")
 
 
@@ -213,7 +229,7 @@ def check_split_domains(rep, skills, packages, repo=REPO):
 TOOLS_ROOT_FILES = {"tools.yaml", "README.md"}
 
 
-def check_tools_registry(rep, skills, packages):
+def check_tools_registry(rep, skills, packages, repo=REPO):
     """R14 (+ R12): cross-domain tool plugins registered in skills/tools/tools.yaml.
 
     skills/tools/ stays flat (each child directory is a skill with SKILL.md),
@@ -222,11 +238,12 @@ def check_tools_registry(rep, skills, packages):
     monoliths. Skills kept in common or core workflow packages must be listed
     explicitly under `exempt` in tools.yaml.
     """
-    reg = tools_registry()
+    repo = Path(repo)
+    reg = tools_registry(repo)
     if reg is None:
         return
     tools_dir, data = reg
-    rel_dir = tools_dir.relative_to(REPO).as_posix()
+    rel_dir = tools_dir.relative_to(repo).as_posix()
     if data.get("location") != "tools":
         rep.error("R14", f"{rel_dir}/tools.yaml: location must be 'tools', found {data.get('location')!r}")
     tool_plugins = data.get("plugins") or {}
@@ -236,7 +253,7 @@ def check_tools_registry(rep, skills, packages):
     for plugin, meta in tool_plugins.items():
         if not SKILL_ID.match(str(plugin)):
             rep.error("R14", f"{rel_dir}/tools.yaml: plugin name {plugin!r} must be kebab-case")
-        manifest = PLUGINS / "packages" / str(plugin) / ".claude-plugin" / "plugin.json"
+        manifest = repo / "skills" / "packages" / str(plugin) / ".claude-plugin" / "plugin.json"
         try:
             name = json.loads(manifest.read_text(encoding="utf-8")).get("name")
         except (OSError, ValueError):
@@ -267,33 +284,36 @@ def check_tools_registry(rep, skills, packages):
                 rep.error("R14", f"{rel_dir}/tools.yaml: {sid} is listed under multiple exempt packages")
             exempt_owner[sid] = pkg_name
 
-    by_id = {s.get("id"): s for s in skills}
+    by_id = {s.get("id"): s for s in skills if isinstance(s.get("id"), str)}
     known = set(by_id)
     seen_under_tools = set()
     for s in skills:
         sid = s.get("id", "?")
         source = s.get("source", "")
         pkg = s.get("package")
+        if not isinstance(source, str):
+            continue
         if source.startswith("skills/tools/"):
-            seen_under_tools.add(sid)
+            if isinstance(sid, str):
+                seen_under_tools.add(sid)
             if s.get("domain") != "tools":
                 rep.error("R14", f"{sid}: skill under skills/tools/ must declare domain: tools, found {s.get('domain')!r}")
             if s.get("subdomain") is not None:
                 rep.error("R14", f"{sid}: skills/tools/ is flat and does not use subdomain (found {s.get('subdomain')!r})")
             parent = s.get("parent")
-            if s.get("visibility") == "internal" and parent:
+            if s.get("visibility") == "internal" and isinstance(parent, str) and parent:
                 parent_pkg = (by_id.get(parent) or {}).get("package")
                 if parent_pkg and pkg != parent_pkg:
                     rep.error("R14", f"{sid}: internal tool skill ships with its parent {parent} (package {parent_pkg!r}), found {pkg!r}")
-            if sid in exempt_owner:
+            if isinstance(sid, str) and sid in exempt_owner:
                 if pkg != exempt_owner[sid]:
                     rep.error("R14", f"{sid}: tools.yaml exempts it under package {exempt_owner[sid]!r}, skill.yaml says {pkg!r}")
-            elif pkg not in tool_plugins:
+            elif not isinstance(pkg, str) or pkg not in tool_plugins:
                 rep.error("R14", f"{sid}: package {pkg!r} is neither a registered plugin in tools.yaml nor listed in tools.yaml exempt")
-        if pkg in tool_plugins:
+        if isinstance(pkg, str) and pkg in tool_plugins:
             parent = s.get("parent")
-            declared = set(s.get("requires") or []) | set(s.get("suggests") or []) | ({parent} if parent else set())
-            for ref in sorted(referenced_skills(REPO / source, known) - {sid}):
+            declared = _str_set(s.get("requires")) | _str_set(s.get("suggests")) | ({parent} if isinstance(parent, str) and parent else set())
+            for ref in sorted(referenced_skills(repo / source, known) - {sid}):
                 if by_id[ref].get("package") == pkg or ref in declared:
                     continue
                 rep.error("R12", f"{sid}: names {ref} (plugin {by_id[ref].get('package')}) but declares it in neither "
@@ -328,7 +348,7 @@ def check_cross_plugin_references(rep, skills, packages, repo=REPO):
     `requires` or `suggests` for any referenced skill outside that closure.
     """
     repo = Path(repo)
-    by_id = {s.get("id"): s for s in skills}
+    by_id = {s.get("id"): s for s in skills if isinstance(s.get("id"), str)}
     known = set(by_id)
 
     split_domains = {domain_dir.name for domain_dir, _data in domain_registries(repo)}
@@ -342,16 +362,19 @@ def check_cross_plugin_references(rep, skills, packages, repo=REPO):
 
     for s in skills:
         sid = s.get("id", "?")
+        domain = s.get("domain")
         pkg = s.get("package")
-        if s.get("domain") in split_domains or pkg in tool_plugins:
-            continue
         source = s.get("source", "")
+        if (isinstance(domain, str) and domain in split_domains) or (isinstance(pkg, str) and pkg in tool_plugins):
+            continue
+        if not isinstance(pkg, str) or not isinstance(source, str):
+            continue
         parent = s.get("parent")
-        declared = set(s.get("requires") or []) | set(s.get("suggests") or []) | ({parent} if parent else set())
+        declared = _str_set(s.get("requires")) | _str_set(s.get("suggests")) | ({parent} if isinstance(parent, str) and parent else set())
         allowed_pkgs = closures.get(pkg, {pkg})
         for ref in sorted(referenced_skills(repo / source, known) - {sid}):
             ref_pkg = (by_id.get(ref) or {}).get("package")
-            if ref_pkg in allowed_pkgs or ref in declared:
+            if (isinstance(ref_pkg, str) and ref_pkg in allowed_pkgs) or ref in declared:
                 continue
             rep.error("R12", f"{sid}: names {ref} (plugin {ref_pkg}) but declares it in neither "
                              "requires (installed with it) nor suggests (runtime hint)")
@@ -364,27 +387,7 @@ PLUGIN_BUDGET_CHARS = 6000
 
 def frontmatter_description_chars(skill_md):
     """Whitespace-collapsed character length of SKILL.md frontmatter description."""
-    if not skill_md.is_file():
-        return 0
-    text = skill_md.read_text(encoding="utf-8", errors="replace")
-    if not text.startswith("---"):
-        return 0
-    end = text.find("\n---", 3)
-    lines = text[3:end].splitlines() if end != -1 else []
-    parts = []
-    for index, line in enumerate(lines):
-        if not line.startswith("description:"):
-            continue
-        head = line[len("description:"):].strip()
-        if head in (">", "|", ">-", "|-", ">+", "|+"):
-            for nxt in lines[index + 1:]:
-                if nxt and not nxt.startswith((" ", "\t")):
-                    break
-                parts.append(nxt.strip())
-        else:
-            parts.append(head.strip("\"'"))
-        break
-    return len(re.sub(r"\s+", " ", " ".join(parts)).strip())
+    return len(frontmatter_description(skill_md))
 
 
 def check_plugin_token_budgets(rep, skills, repo=REPO, packages=None):
@@ -409,11 +412,14 @@ def check_plugin_token_budgets(rep, skills, repo=REPO, packages=None):
     subdomain_counts = {}
     for s in skills:
         pkg = s.get("package")
-        if s.get("visibility") != "internal":
-            skill_md = repo / s.get("source", "") / "SKILL.md"
+        source = s.get("source", "")
+        if isinstance(pkg, str) and isinstance(source, str) and s.get("visibility") != "internal":
+            skill_md = repo / source / "SKILL.md"
             public_chars_by_pkg[pkg] = public_chars_by_pkg.get(pkg, 0) + frontmatter_description_chars(skill_md)
-        if s.get("subdomain"):
-            key = (s.get("domain"), s.get("subdomain"))
+        domain = s.get("domain")
+        sub = s.get("subdomain")
+        if isinstance(domain, str) and isinstance(sub, str) and sub:
+            key = (domain, sub)
             subdomain_counts[key] = subdomain_counts.get(key, 0) + 1
 
     checked_plugins = set()
@@ -495,23 +501,28 @@ def main(argv=None):
     packages_doc = load("packages")
     skills = skills_doc.get("skills", [])
     packages = packages_doc.get("packages", {})
-    ids = [s.get("id") for s in skills]
 
     # R1 unique ids
     seen = {}
     for s in skills:
         sid = s.get("id")
+        if not isinstance(sid, str):
+            continue
         if sid in seen:
             rep.error("R1", f"duplicate skill id {sid}: {seen[sid]} and {s.get('source')}")
         seen[sid] = s.get("source")
 
     for s in skills:
         sid = s.get("id", "?")
-        src = REPO / s.get("source", "")
-        skill_md = src / "SKILL.md"
+        source = s.get("source", "")
         # R2 id shape and R3 frontmatter
-        if not SKILL_ID.match(sid):
+        if not isinstance(sid, str) or not SKILL_ID.match(sid):
             rep.error("R2", f"{sid}: id must be kebab-case")
+        if not isinstance(source, str):
+            rep.error("R6", f"{sid}: source must be a path string: {source!r}")
+            continue
+        src = REPO / source
+        skill_md = src / "SKILL.md"
         if not skill_md.is_file():
             rep.error("R6", f"{sid}: source has no SKILL.md: {s.get('source')}")
             continue
@@ -538,8 +549,8 @@ def main(argv=None):
             # Without a skill.yaml the generator falls back to plugin.json for
             # package/platforms, so the catalog must still carry the enclosing
             # package's values; anything else is a hand edit.
-            expected_pkg = s.get("source", "").split("/")[1] if s.get("source") else None
-            pkg_source = (packages.get(s.get("package")) or {}).get("source", "").strip("/")
+            pkg_name = s.get("package")
+            pkg_source = (packages.get(pkg_name) or {}).get("source", "").strip("/") if isinstance(pkg_name, str) else ""
             if pkg_source and not s["source"].startswith(pkg_source + "/"):
                 (rep.error if args.strict else rep.warn)(
                     "R6", f"{sid}: package={s.get('package')!r} but source {s['source']} is not under {pkg_source}/")
@@ -567,7 +578,7 @@ def main(argv=None):
                 if manifest.get(field) is not None and s.get(field) != manifest[field]:
                     (rep.error if args.strict else rep.warn)(
                         "R6", f"{sid}: catalog {field}={s.get(field)!r} but skill.yaml says {manifest[field]!r}")
-            if isinstance(manifest.get("requires"), list) and sorted(s.get("requires") or []) != sorted(manifest["requires"]):
+            if sorted(s.get("requires") or []) != sorted(as_list(manifest.get("requires"))):
                 (rep.error if args.strict else rep.warn)("R6", f"{sid}: catalog requires differs from skill.yaml")
             if sorted(s.get("suggests") or []) != sorted(as_list(manifest.get("suggests"))):
                 (rep.error if args.strict else rep.warn)("R6", f"{sid}: catalog suggests differs from skill.yaml")
@@ -578,13 +589,13 @@ def main(argv=None):
                 (rep.error if args.strict else rep.warn)(
                     "R5", f"{sid}: skill.yaml id={manifest_id!r} does not match directory {src.name!r}"
                 )
-            if s.get("type") not in TYPES:
+            if not isinstance(s.get("type"), str) or s.get("type") not in TYPES:
                 (rep.error if args.strict else rep.warn)("R5", f"{sid}: type missing or invalid")
-            if s.get("domain") not in DOMAINS:
+            if not isinstance(s.get("domain"), str) or s.get("domain") not in DOMAINS:
                 (rep.error if args.strict else rep.warn)("R5", f"{sid}: domain missing or invalid: {s.get('domain')}")
-            if s.get("layer") not in LAYERS:
+            if not isinstance(s.get("layer"), str) or s.get("layer") not in LAYERS:
                 (rep.error if args.strict else rep.warn)("R5", f"{sid}: layer missing or invalid")
-            if s.get("visibility") not in VISIBILITIES:
+            if not isinstance(s.get("visibility"), str) or s.get("visibility") not in VISIBILITIES:
                 (rep.error if args.strict else rep.warn)("R5", f"{sid}: visibility missing or invalid")
             ep = manifest.get("entrypoint")
             if isinstance(ep, str) and ep and not (src / ep).exists():
@@ -594,24 +605,32 @@ def main(argv=None):
                 for item in res:
                     if isinstance(item, str) and item and not (src / item).exists():
                         (rep.error if args.strict else rep.warn)("R6", f"{sid}: skill.yaml resource missing: {item}")
-        if s.get("package") not in packages:
+        if not isinstance(s.get("package"), str) or s.get("package") not in packages:
             rep.error("R5", f"{sid}: package {s.get('package')!r} is not defined in packages.json")
-        bad_platforms = [p for p in s.get("platforms", []) if p not in PLATFORM_IDS]
-        if bad_platforms or not s.get("platforms"):
-            rep.error("R5", f"{sid}: invalid platforms {s.get('platforms')}")
+        skill_platforms = s.get("platforms")
+        if (
+            not isinstance(skill_platforms, list)
+            or not skill_platforms
+            or any(not isinstance(p, str) or p not in PLATFORM_IDS for p in skill_platforms)
+        ):
+            rep.error("R5", f"{sid}: invalid platforms {skill_platforms}")
         if s.get("visibility") == "internal" and not s.get("parent"):
             (rep.error if args.strict else rep.warn)("R5", f"{sid}: visibility is internal but parent is missing")
         # R8 references
-        for req in s.get("requires", []) or []:
-            if req not in seen:
+        reqs = s.get("requires") or []
+        req_strs = _str_set(reqs)
+        for req in (reqs if isinstance(reqs, list) else []):
+            if not isinstance(req, str) or req not in seen:
                 (rep.error if args.strict else rep.warn)("R8", f"{sid}: requires unknown skill {req}")
-        for sug in s.get("suggests", []) or []:
-            if sug not in seen:
+        sugs = s.get("suggests") or []
+        for sug in (sugs if isinstance(sugs, list) else []):
+            if not isinstance(sug, str) or sug not in seen:
                 (rep.error if args.strict else rep.warn)("R8", f"{sid}: suggests unknown skill {sug}")
-            elif sug in (s.get("requires") or []):
+            elif sug in req_strs:
                 (rep.error if args.strict else rep.warn)("R8", f"{sid}: {sug} is listed in both requires and suggests")
-        if s.get("parent") and s["parent"] not in seen:
-            (rep.error if args.strict else rep.warn)("R8", f"{sid}: parent {s['parent']} is not a skill")
+        parent = s.get("parent")
+        if parent is not None and (not isinstance(parent, str) or parent not in seen):
+            (rep.error if args.strict else rep.warn)("R8", f"{sid}: parent {parent} is not a skill")
 
     # R7 overlays: an opencode overlay is always a tool-name rewrite of a main source that
     # should have been converged. A dsh overlay is exempt: the one that remains
@@ -622,8 +641,15 @@ def main(argv=None):
         if "opencode" in parts:
             (rep.error if args.strict else rep.warn)("R7", f"overlay still present: {overlay.relative_to(REPO).as_posix()}")
 
-    # packages: every skill package exists; exclude lists reference real skills or directories
+    # packages: declared platforms are valid; exclude lists reference valid platforms and real skills
     for pname, p in packages.items():
+        pkg_platforms = p.get("platforms")
+        if (
+            not isinstance(pkg_platforms, list)
+            or not pkg_platforms
+            or any(not isinstance(pid, str) or pid not in PLATFORM_IDS for pid in pkg_platforms)
+        ):
+            rep.error("P1", f"{pname}: invalid package platforms {pkg_platforms!r}")
         for pid, excl in (p.get("skills", {}).get("exclude") or {}).items():
             if pid not in PLATFORM_IDS:
                 rep.error("P1", f"{pname}: exclude for unknown platform {pid}")

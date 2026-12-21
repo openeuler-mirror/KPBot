@@ -256,7 +256,7 @@ def analyze_affected(changed_files, repo=REPO, include_dependents=False):
     global_infra = False
 
     for rel in norm_files:
-        if rel.startswith(("tools/", "install.sh", "install.ps1", "adapters/", "skills/platform/")):
+        if rel.startswith(("tools/", "bin/", "install.sh", "install.ps1", "adapters/", "skills/platform/", "skills/shared/core/")):
             global_infra = True
         matched_skill = False
         for s in skills:

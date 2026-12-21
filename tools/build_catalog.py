@@ -16,8 +16,9 @@ recursively (<= 4 levels); anything else is internal to a skill and is not a
 catalog entry (a half-written skill without SKILL.md is therefore not installed;
 the installer stops when a listed entry's directory is gone, i.e. when this
 generator has not been rerun after a move).
-Overlays under skills/*/opencode and skills/*/dsh are platform copies and
-are not catalog entries either.
+Platform overlay directories named opencode/ or dsh/ (e.g. in fixture trees;
+production opencode overlays have been converged and are rejected by R7) are
+not catalog entries either.
 
 The same rules also cover the layout of docs/governance/repo-structure.md §1: skills/domains
 (holding DOMAIN.md groups), skills/workflows and skills/tools are scanned for
@@ -267,6 +268,42 @@ def add_plugin_dependencies(skills, packages):
             pkg["dependencies"] = sorted(merged)
 
 
+def frontmatter_description(skill_md):
+    """Whitespace-collapsed SKILL.md frontmatter description text (empty if absent)."""
+    skill_md = Path(skill_md)
+    if not skill_md.is_file():
+        return ""
+    text = skill_md.read_text(encoding="utf-8", errors="replace")
+    if not text.startswith("---"):
+        return ""
+    end = text.find("\n---", 3)
+    lines = text[3:end].splitlines() if end != -1 else []
+    parts = []
+    for index, line in enumerate(lines):
+        if not line.startswith("description:"):
+            continue
+        head = line[len("description:"):].strip()
+        if head in (">", "|", ">-", "|-", ">+", "|+"):
+            for nxt in lines[index + 1:]:
+                if nxt and not nxt.startswith((" ", "\t")):
+                    break
+                parts.append(nxt.strip())
+        else:
+            parts.append(head.strip("\"'"))
+        break
+    return re.sub(r"\s+", " ", " ".join(parts)).strip()
+
+
+def _import_platform_yaml():
+    """Import sibling tools/platform_yaml.py whether run as a script or via tools package."""
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import platform_yaml  # stdlib-only YAML subset parser shared with the platform adapters
+
+    return platform_yaml
+
+
 def domain_registries(repo=REPO):
     """Return [(domain_dir, data)] for every skills/domains/<domain>/domain.yaml.
 
@@ -279,7 +316,7 @@ def domain_registries(repo=REPO):
     if not paths:
         # keep the generator self-contained (no sibling import) for trees without split domains
         return found
-    import platform_yaml  # stdlib-only YAML subset parser shared with the platform adapters
+    platform_yaml = _import_platform_yaml()
 
     for path in paths:
         data = platform_yaml.parse(path.read_text(encoding="utf-8")) or {}
@@ -297,7 +334,7 @@ def tools_registry(repo=REPO):
     path = Path(repo) / "skills" / "tools" / "tools.yaml"
     if not path.is_file():
         return None
-    import platform_yaml
+    platform_yaml = _import_platform_yaml()
 
     return path.parent, (platform_yaml.parse(path.read_text(encoding="utf-8")) or {})
 
@@ -372,16 +409,15 @@ def entry_for(skill_dir, default_package, default_platforms):
         "source": rel + "/",
         "package": manifest.get("package", default_package),
         "platforms": skill_platforms,
-                "type": manifest.get("type"),
-                "domain": manifest.get("domain"),
-                "subdomain": manifest.get("subdomain"),
-                "layer": manifest.get("layer"),
-                "visibility": manifest.get("visibility"),
-                "parent": manifest.get("parent"),
-                "requires": manifest.get("requires") if isinstance(manifest.get("requires"), list) else (
-                    [s.strip() for s in manifest["requires"].split(",")] if isinstance(manifest.get("requires"), str) else []),
-                "suggests": as_list(manifest.get("suggests")),
-            }
+        "type": manifest.get("type"),
+        "domain": manifest.get("domain"),
+        "subdomain": manifest.get("subdomain"),
+        "layer": manifest.get("layer"),
+        "visibility": manifest.get("visibility"),
+        "parent": manifest.get("parent"),
+        "requires": as_list(manifest.get("requires")),
+        "suggests": as_list(manifest.get("suggests")),
+    }
     if fm_name is not None:
         entry["frontmatter_name"] = fm_name
     return entry

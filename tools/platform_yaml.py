@@ -15,7 +15,6 @@ Not supported: anchors, multi-line strings, multi-document, complex keys.
 
 import re
 
-_COMMENT = re.compile(r"(^|\s)#.*$")
 _BOOL = {"true": True, "false": False}
 _NULL = {"null": None, "~": None, "": None}
 

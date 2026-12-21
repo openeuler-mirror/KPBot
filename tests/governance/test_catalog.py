@@ -274,6 +274,109 @@ class CatalogTests(unittest.TestCase):
             with open(target, "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(original)
 
+    def test_tools_package_import_and_validator_edge_cases(self):
+        """tools.build_catalog works via package import without tools/ on sys.path;
+        validate_catalog enforces comma-string requires (R6), package platforms (P1),
+        and isolated repo= on check_tools_registry (R14)."""
+        import contextlib
+        import copy
+        import io
+        import tempfile
+        from unittest import mock
+
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import tools.build_catalog as bc; "
+                "assert len(bc.domain_registries()) == 12; "
+                "assert bc.tools_registry() is not None",
+            ],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+        import tools.validate_catalog as validator
+
+        self.assertEqual(validator.PLATFORM_IDS, set(build_catalog.PLATFORM_IDS))
+
+        # 1. R6 catches comma-separated string `requires` drift in skill.yaml
+        sample_skill = read("skills")["skills"][0]
+        target_id = sample_skill["id"]
+        target_manifest = REPO / sample_skill["source"] / "skill.yaml"
+        real_top_level_yaml = validator.top_level_yaml
+
+        def comma_requires(path):
+            data = dict(real_top_level_yaml(path))
+            if path == target_manifest:
+                data["requires"] = "kpbot-app-tuner, kpbot-code-optimizer"
+            return data
+
+        buf_r6 = io.StringIO()
+        with mock.patch.object(validator, "top_level_yaml", side_effect=comma_requires), contextlib.redirect_stdout(buf_r6):
+            rc_r6 = validator.main(["--strict"])
+        self.assertEqual(rc_r6, 1)
+        self.assertIn(f"[R6] {target_id}: catalog requires differs from skill.yaml", buf_r6.getvalue())
+
+        # 2. P1 catches unknown platform and non-iterable scalar inside package.platforms cleanly
+        real_load = validator.load
+        for bad_value in (["claude", "nonexistent-platform"], 5, []):
+            def bad_pkg_platform(name, _val=bad_value):
+                doc = copy.deepcopy(real_load(name))
+                if name == "packages":
+                    first_pkg = next(iter(doc["packages"]))
+                    doc["packages"][first_pkg]["platforms"] = _val
+                return doc
+
+            buf_p1 = io.StringIO()
+            with mock.patch.object(validator, "load", side_effect=bad_pkg_platform), contextlib.redirect_stdout(buf_p1):
+                rc_p1 = validator.main(["--strict"])
+            self.assertEqual(rc_p1, 1, repr(bad_value))
+            self.assertIn("[P1]", buf_p1.getvalue(), repr(bad_value))
+            self.assertIn("invalid package platforms", buf_p1.getvalue(), repr(bad_value))
+
+        # 2b. Unhashable domain / package values in catalog/skills.json report clean [R5] errors without TypeError
+        for field in ("domain", "package"):
+            def bad_skill_field(name, _field=field):
+                doc = copy.deepcopy(real_load(name))
+                if name == "skills":
+                    doc["skills"][0][_field] = []
+                return doc
+
+            buf_r5 = io.StringIO()
+            with mock.patch.object(validator, "load", side_effect=bad_skill_field), contextlib.redirect_stdout(buf_r5):
+                rc_r5 = validator.main(["--strict"])
+            self.assertEqual(rc_r5, 1, field)
+            self.assertIn("[R5]", buf_r5.getvalue(), field)
+
+        # 3. check_tools_registry honours isolated repo= parameter without touching global REPO
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            tools_dir = tmp / "skills" / "tools"
+            (tools_dir / "demo-tool").mkdir(parents=True)
+            (tools_dir / "demo-tool" / "SKILL.md").write_text(
+                "---\nname: demo-tool\ndescription: demo\n---\n", encoding="utf-8"
+            )
+            (tools_dir / "README.md").write_text("# Tools\n", encoding="utf-8")
+            (tools_dir / "tools.yaml").write_text(
+                "location: tools\nplugins:\n  kpbot-tools-demo:\n    title: Demo\n",
+                encoding="utf-8",
+            )
+            pkg_manifest = tmp / "skills" / "packages" / "kpbot-tools-demo" / ".claude-plugin"
+            pkg_manifest.mkdir(parents=True)
+            (pkg_manifest / "plugin.json").write_text(json.dumps({"name": "kpbot-tools-demo"}), encoding="utf-8")
+            rep = validator.Report()
+            validator.check_tools_registry(
+                rep,
+                [{"id": "demo-tool", "source": "skills/tools/demo-tool/", "package": "kpbot-tools-demo", "domain": "tools"}],
+                {"kpbot-tools-demo": {"source": "skills/packages/kpbot-tools-demo/", "platforms": ["claude"]}},
+                repo=tmp,
+            )
+            self.assertEqual(rep.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

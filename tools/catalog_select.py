@@ -34,7 +34,6 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-CATALOG = REPO / "catalog"
 
 
 class UnknownPluginError(ValueError):
@@ -84,13 +83,7 @@ def split_plugin_args(values):
     return names
 
 
-def load(tool, repo=REPO, plugins=None):
-    """Return the list of (id, source_dir, package_dir, package_name, plugin_root) for tool.
-
-    plugins=None selects every package; otherwise only the dependency closure
-    of the named plugins (see resolve_plugins).
-    """
-    skills, packages = read_catalog(repo)
+def _select(tool, skills, packages, repo=REPO, plugins=None):
     allowed = None if plugins is None else resolve_plugins(packages, plugins)
     selected = []
     for skill in skills:
@@ -122,7 +115,7 @@ def load(tool, repo=REPO, plugins=None):
         # "skills" in the path, so a domains/<domain>/<skill> source (the new
         # layout) and a <plugin>/skills/<group>/<skill> source behave alike. A
         # subdomain directory (domains/<domain>/<subdomain>/) is such a group too;
-        # validate_catalog R9 keeps resource directories out of it.
+        # validate_catalog R10 keeps resource directories out of it.
         package_dir = source.parent if (source.parent / "DOMAIN.md").is_file() else source
         selected.append((skill["id"], source, package_dir, pkg_name, repo / pkg["source"]))
     # stable order: by id, and duplicates must not exist (validator R1)
@@ -130,11 +123,21 @@ def load(tool, repo=REPO, plugins=None):
     return selected
 
 
+def load(tool, repo=REPO, plugins=None):
+    """Return the list of (id, source_dir, package_dir, package_name, plugin_root) for tool.
+
+    plugins=None selects every package; otherwise only the dependency closure
+    of the named plugins (see resolve_plugins).
+    """
+    skills, packages = read_catalog(repo)
+    return _select(tool, skills, packages, repo=repo, plugins=plugins)
+
+
 def list_plugins(tool, repo=REPO):
     """Return [(name, kind, skill_count_for_tool, dependencies)] for the plugins usable on tool."""
     skills, packages = read_catalog(repo)
     counts = {}
-    for sid, _source, _pkg_dir, pkg_name, _root in load(tool, repo):
+    for _sid, _source, _pkg_dir, pkg_name, _root in _select(tool, skills, packages, repo=repo):
         counts[pkg_name] = counts.get(pkg_name, 0) + 1
     rows = []
     for name, pkg in sorted(packages.items()):

@@ -9,7 +9,7 @@
 安装方式：
 
 - Claude Code：`/plugin install <插件>@kpbot-marketplace`（依赖会一并安装）
-- install.sh：`bash install.sh project <claude|opencode|codex> --plugins <插件>[,<插件>...]`
+- install.sh：`bash install.sh project <claude|opencode|codex|dsh> --plugins <插件>[,<插件>...]`
 
 ## 子领域插件
 

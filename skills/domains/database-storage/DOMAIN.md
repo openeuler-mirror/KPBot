@@ -26,7 +26,7 @@ MySQL / MariaDB / OceanBase / PostgreSQL 系 / NebulaGraph、RocksDB、Redis 协
 
 ## 安装
 
-- 单个子领域：Claude Code 用 `/plugin install <插件>@kpbot-marketplace`；install.sh 用 `bash install.sh project <claude|opencode|codex> --plugins <插件>[,<插件>...]`。插件声明的依赖会一并安装。
+- 单个子领域：Claude Code 用 `/plugin install <插件>@kpbot-marketplace`；install.sh 用 `bash install.sh project <claude|opencode|codex|dsh> --plugins <插件>[,<插件>...]`。插件声明的依赖会一并安装。
 - 整个领域：安装 bundle 插件 `kpbot-database-storage`。
 - 不带 `--plugins` 时，安装器仍安装全部插件（含本域全部子领域），行为与拆分前一致。
 - 两个内部子技能 `ceph-optimization`、`database-workload-analysis` 的目录分别在 `ceph/`、`mysql/`，由对应子领域负责人维护，但随父技能 `kpbot-app-tuner` 所在的 `app-tuner` 包发布，保证编排器总能派发它们。
