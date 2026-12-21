@@ -1,19 +1,20 @@
 """skills/domains/microservice/ ships as four subdomain plugins + bundle kpbot-microservice.
 
-Pins the microservice subdomain split (docs/repo-structure.md section 1.2):
+Pins the microservice subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/microservice/ is domain.yaml, DOMAIN.md or one
   of the four registered subdomain directories (kitex, nginx, golang, dpdk);
 - go-cacheline-optimization is re-homed to skills/tools/ in kpbot-tools-profiling,
-  kptools-dpdk-tuning is reunited with dpdk-optimization in microservice/dpdk/,
-  and non-installed Kitex workflow/demo assets live at top-level docs/kitex/;
+  kptools-dpdk-tuning is reunited with dpdk-optimization in microservice/dpdk/
+  (alongside dpdk-tuning-runbook.md), and non-installed Kitex workflow/demo
+  assets live under skills/domains/microservice/kitex/;
 - none of the four kpbot-ms-* subdomain plugins depends on the app-tuner or
   code-optimizer monoliths;
 - every kpbot-ms-* subdomain plugin (and its transitive closure) stays within
   the ~4k token (~6000 char) budget;
 - the kpbot-microservice bundle expands to all four subdomain plugins across
-  claude, opencode, codex, trae and workbuddy, and all relative links, docs/kitex
-  references and Docker case contexts resolve cleanly.
+  claude, opencode, codex, trae and workbuddy, and all relative links, subdomain
+  workflow/demo references and Docker case contexts resolve cleanly.
 """
 
 import json
@@ -92,9 +93,12 @@ class MicroserviceSubdomainSplit(unittest.TestCase):
             self.assertEqual(by_id[sid]["subdomain"], "dpdk")
             self.assertEqual(by_id[sid]["package"], "kpbot-ms-dpdk")
 
-        # Non-installed Kitex workflow & demo assets live at top-level docs/kitex/
-        self.assertTrue((REPO / "docs" / "kitex" / "WORKFLOW.md").is_file())
-        self.assertTrue((REPO / "docs" / "kitex" / "assets" / "server_main.go").is_file())
+        # Non-installed DPDK runbook & Kitex workflow/demo assets live in their owning subdomains
+        self.assertTrue((MS_DIR / "dpdk" / "dpdk-tuning-runbook.md").is_file())
+        self.assertTrue((MS_DIR / "kitex" / "WORKFLOW.md").is_file())
+        self.assertTrue((MS_DIR / "kitex" / "assets" / "server_main.go").is_file())
+        self.assertFalse((REPO / "docs" / "kitex").exists())
+        self.assertFalse((REPO / "docs" / "dpdk-tuning-runbook.md").exists())
         self.assertFalse((MS_DIR / "docs").exists())
 
         # Both orchestrators expose the generated domain-plugin index, and neither core
@@ -165,9 +169,12 @@ class MicroserviceSubdomainSplit(unittest.TestCase):
                     continue
                 self.assertTrue((doc.parent / target).exists(), f"{doc}: broken link {target}")
 
-        # Verify no stale skills/domains/microservice/docs/kitex paths remain in kitex skills
-        for md in (MS_DIR / "kitex").rglob("*.md"):
-            self.assertNotIn("skills/domains/microservice/docs/kitex", md.read_text(encoding="utf-8"), md)
+        # Verify no stale top-level docs/kitex or docs/dpdk-tuning-runbook.md paths remain
+        for md in MS_DIR.rglob("*.md"):
+            content = md.read_text(encoding="utf-8")
+            self.assertNotIn("skills/domains/microservice/docs/kitex", content, md)
+            self.assertNotIn("docs/kitex", content, md)
+            self.assertNotIn("docs/dpdk-tuning-runbook.md", content, md)
 
         # Verify Docker case.yaml context + dockerfile + COPY paths resolve
         for case_yaml in MS_DIR.rglob("case.yaml"):

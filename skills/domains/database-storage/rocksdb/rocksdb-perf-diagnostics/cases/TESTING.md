@@ -224,7 +224,7 @@ sed -n '1,20p' /tmp/ab-java/without/prompt.txt
 
 ### 4.1 它测什么
 
-按 `docs/case-spec.md` 的 agent 级契约:
+按 `docs/governance/case-spec.md` 的 agent 级契约:
 
 - 容器内运行 opencode
 - `with` 把 skill 接入 `.opencode/skills/`,`without` 不接入

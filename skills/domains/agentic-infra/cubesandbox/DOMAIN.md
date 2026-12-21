@@ -4,7 +4,7 @@ CubeSandbox（类 Firecracker microVM 沙箱）单机在线部署预检/安装/�
 
 - 发布插件：`kpbot-agentic-cubesandbox`（Claude Code：`/plugin install kpbot-agentic-cubesandbox@kpbot-marketplace`；install.sh：`--plugins kpbot-agentic-cubesandbox`）
 - 所属领域：[Agentic Infra 域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

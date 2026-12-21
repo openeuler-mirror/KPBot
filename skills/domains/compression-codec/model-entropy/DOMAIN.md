@@ -4,7 +4,7 @@
 
 - 发布插件：kpbot-codec-model-entropy（Claude Code：`/plugin install kpbot-codec-model-entropy@kpbot-marketplace`；install.sh：`--plugins kpbot-codec-model-entropy`）
 - 所属领域：[压缩编解码域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 组内协作
 

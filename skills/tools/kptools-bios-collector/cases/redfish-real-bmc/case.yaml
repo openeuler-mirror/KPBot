@@ -1,5 +1,5 @@
 # 用例：Redfish 真机实采（evals BC-E02 真机项；无 BMC 时 SKIP）
-# 依据 docs/case-spec.md（tier C）。entrypoint 宿主机可直接执行；无环境时按 SKIP 语义 exit 0。
+# 依据 docs/governance/case-spec.md（tier C）。entrypoint 宿主机可直接执行；无环境时按 SKIP 语义 exit 0。
 
 name: redfish-real-bmc
 skill: kptools-bios-collector

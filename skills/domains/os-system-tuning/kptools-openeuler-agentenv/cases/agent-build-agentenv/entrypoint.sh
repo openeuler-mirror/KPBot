@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # entrypoint.sh —— 容器内驱动 opencode 执行任务，解析 trace，调用 verify.sh
-# 与 docs/case-spec.md 的运行时契约一致（容器内 /workspace）。
+# 与 docs/governance/case-spec.md 的运行时契约一致（容器内 /workspace）。
 #
 # 凭证与权限（对齐 gemm-abi-std-testing/cases/agent-build-conformance-framework 做法）：
 #   - 凭证整文件 base64 经 OPENCODE_AUTH_JSON env 注入，不落盘、不挂载

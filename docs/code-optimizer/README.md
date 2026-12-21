@@ -91,7 +91,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/code-optimizer
 
 ### 领域分组
 
-`code-optimizer` 的主源技能已按 [仓库结构与技能规范](../repo-structure.md) 归入 `skills/domains/<domain>/`、`skills/workflows/` 与 `skills/tools/`，每个领域目录带 `DOMAIN.md`（范围、成员登记、域内路由、reviewer）。安装器依据 `catalog/skills.json` 一律展开为 `<tool>/skills/<skill>/`，Claude Code 与 OpenCode 侧的可见性保持一致。
+`code-optimizer` 的主源技能已按 [仓库结构与技能规范](../governance/repo-structure.md) 归入 `skills/domains/<domain>/`、`skills/workflows/` 与 `skills/tools/`，每个领域目录带 `DOMAIN.md`（范围、成员登记、域内路由、reviewer）。安装器依据 `catalog/skills.json` 一律展开为 `<tool>/skills/<skill>/`，Claude Code 与 OpenCode 侧的可见性保持一致。
 
 | 领域 / 工具集 | 目录 | 范围 | 当前成员与插件形态 |
 |---|---|---|---|

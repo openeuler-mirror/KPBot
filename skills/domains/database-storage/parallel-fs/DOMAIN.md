@@ -4,7 +4,7 @@ DeepSeek 3FS 与 Lustre 并行文件系统的部署、参数调优与热点代�
 
 - 发布插件：`kpbot-storage-parallel-fs`（Claude Code：`/plugin install kpbot-storage-parallel-fs@kpbot-marketplace`；install.sh：`--plugins kpbot-storage-parallel-fs`）
 - 所属领域：[数据库与存储域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

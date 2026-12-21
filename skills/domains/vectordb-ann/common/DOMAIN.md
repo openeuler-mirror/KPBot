@@ -4,7 +4,7 @@
 
 - 发布插件：`kpbot-vectordb-common`（Claude Code：`/plugin install kpbot-vectordb-common@kpbot-marketplace`；install.sh：`--plugins kpbot-vectordb-common`）
 - 所属领域：[向量数据库与向量检索域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

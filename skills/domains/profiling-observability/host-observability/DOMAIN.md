@@ -4,7 +4,7 @@ vLLM 宿主机关键线程 perf 用户态热点与内核态高占比归因、Dyn
 
 - 发布插件：`kpbot-prof-host-observability`（Claude Code：`/plugin install kpbot-prof-host-observability@kpbot-marketplace`；install.sh：`--plugins kpbot-prof-host-observability`）
 - 所属领域：[Profiling 采集与分析域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

@@ -4,7 +4,7 @@ vLLM-Ascend PD 分离 P2P Layerwise 准入/配置/验证/排障、MindIE Motor�
 
 - 发布插件：`kpbot-ai-ascend-pd`（Claude Code：`/plugin install kpbot-ai-ascend-pd@kpbot-marketplace`；install.sh：`--plugins kpbot-ai-ascend-pd`）
 - 所属领域：[AI 运行时域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

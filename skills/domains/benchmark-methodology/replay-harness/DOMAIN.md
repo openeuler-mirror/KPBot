@@ -4,7 +4,7 @@
 
 - 发布插件：kpbot-bench-replay-harness（Claude Code：`/plugin install kpbot-bench-replay-harness@kpbot-marketplace`；install.sh：`--plugins kpbot-bench-replay-harness`）
 - 所属领域：[基准方法论域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 组内协作与相邻边界
 

@@ -4,7 +4,7 @@ MySQL 8.0（兼容 Percona Server）的架构、物理机/容器/虚机部署、
 
 - 发布插件：`kpbot-db-mysql`（Claude Code：`/plugin install kpbot-db-mysql@kpbot-marketplace`；install.sh：`--plugins kpbot-db-mysql`）
 - 所属领域：[数据库与存储域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

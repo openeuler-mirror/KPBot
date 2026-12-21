@@ -1,4 +1,4 @@
-"""database-storage is split into subdomain plugins (docs/repo-structure.md section 1.2).
+"""database-storage is split into subdomain plugins (docs/governance/repo-structure.md section 1.2).
 
 Pins the outcome of the split: every skill sits in a registered subdomain and
 ships in that subdomain's plugin (internal skills with their parent), the

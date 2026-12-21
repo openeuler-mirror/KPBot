@@ -1,6 +1,6 @@
 """skills/domains/vectordb-ann/ ships as five subdomain plugins + bundle kpbot-vectordb-ann.
 
-Pins the vectordb-ann subdomain split (docs/repo-structure.md section 1.2):
+Pins the vectordb-ann subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/vectordb-ann/ is domain.yaml, DOMAIN.md or one
   of the five registered subdomain directories (common, faiss, diskann, milvus, engines);

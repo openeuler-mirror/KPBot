@@ -1,5 +1,5 @@
 # 用例：agent 级触发率 —— Java 接口慢性能分析（目标 DemoApp 已启动，PID 见 prompt）
-# 依据 docs/case-spec.md；with/without 唯一变量是 skill 有无；断言 trace 中 skill 被调用。
+# 依据 docs/governance/case-spec.md；with/without 唯一变量是 skill 有无；断言 trace 中 skill 被调用。
 # DemoApp 内置：api-worker 线程调 handle（parse 40ms + io 120ms + compute），
 # lock-holder/lock-waiter 演示 BLOCKED，cpu-burner 演示高 CPU 线程。
 

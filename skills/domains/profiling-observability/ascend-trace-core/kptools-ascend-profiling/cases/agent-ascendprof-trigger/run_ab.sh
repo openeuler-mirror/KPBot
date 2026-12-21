@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# A/B 对照运行器（依 docs/case-spec.md §5）：with/without 各跑一次，输出客观对照表。
+# A/B 对照运行器（依 docs/governance/case-spec.md §5）：with/without 各跑一次，输出客观对照表。
 set -uo pipefail
 DEFAULT_IMAGE="kpbot/app-tuner-agent-agent-ascendprof-trigger:1.0-openeuler24.03"
 IMAGE="$DEFAULT_IMAGE"; SAVE_DIR=""

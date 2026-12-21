@@ -1,5 +1,5 @@
 # Platform adapter declaration: Claude Code.
-# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+# Consumed by the build-time renderer (see docs/platforms/platform-adapters.md section 3).
 # This file is data, not an installer; installers keep their own logic until the
 # catalog-driven installer PR switches them to read this.
 id: claude
@@ -9,7 +9,7 @@ install:
   project: .claude/skills
   global: ~/.claude/skills
   config_file: CLAUDE.md          # written next to skills/ by install.sh / install.ps1
-skill_id_source: directory        # pending verification: see docs/platform-adapters.md
+skill_id_source: directory        # pending verification: see docs/platforms/platform-adapters.md
 frontmatter:
   inject:
     internal_visibility:

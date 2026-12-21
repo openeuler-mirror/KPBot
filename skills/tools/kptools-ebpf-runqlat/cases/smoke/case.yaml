@@ -1,5 +1,5 @@
 # 用例：kptools-ebpf-runqlat 调度延迟采集（家族其余入口同构，本用例为代表冒烟）
-# 依据 docs/case-spec.md（tier C，host-runtime：真机 root + bcc-tools 为声明式前置，
+# 依据 docs/governance/case-spec.md（tier C，host-runtime：真机 root + bcc-tools 为声明式前置，
 # 环境不具备时按 SKIP 语义 exit 0，对齐 kptools-py-spy native-torch-npu 约定）。
 
 name: smoke

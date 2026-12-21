@@ -2,7 +2,7 @@ FROM openeuler/openeuler:24.03-lts
 
 WORKDIR /workspace
 
-# agent 段以非 root 用户运行（docs/agent-case-security-notes.md 规则 3：
+# agent 段以非 root 用户运行（docs/governance/agent-case-security-notes.md 规则 3：
 # entrypoint 以 root 起跑、内部按段降权；评分链文件保持 root 拥有）
 RUN dnf install -y --disablerepo='everything' --disablerepo='source'         --disablerepo='debuginfo' --disablerepo='update-source'         --setopt=install_weak_deps=0 \
         bash coreutils findutils procps-ng iproute curl util-linux shadow-utils \

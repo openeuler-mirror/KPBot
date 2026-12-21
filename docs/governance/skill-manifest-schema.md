@@ -2,7 +2,7 @@
 
 > 定义 `skill.yaml`、`catalog/skills.json`、`catalog/packages.json` 的字段、取值与校验规则。
 >
-> 📖 配套：[仓库结构与技能规范](repo-structure.md) · [平台适配表](platform-adapters.md)
+> 📖 配套：[仓库结构与技能规范](repo-structure.md) · [平台适配表](../platforms/platform-adapters.md)
 
 ---
 
@@ -42,7 +42,7 @@ resources:                                   # 随包分发的资源
 | `type` | 是 | `tool` / `workflow` / `knowledge` / `method` | 文档约定，不做 CI 强校验 |
 | `domain` | 是 | 15 个领域 ID 之一，或 `workflows` / `tools` | 与目录所在的 `domains/<domain>/`、`workflows/` 或 `tools/` 一致；迁移期可先于搬迁填写。`workflows` 是优化流水线及其内部阶段，`tools` 是跨领域通用工具，两者不是领域 |
 | `layer` | 是 | `tune` / `optimize` / `both` | 不改源码的调优 / 改源码的优化 / 两者皆有 |
-| `visibility` | 是 | `public` / `internal` | `internal` 表示供工作流或其他技能调用、不直接面向用户；构建期注入各平台的隐藏字段（见 [平台适配表](platform-adapters.md)） |
+| `visibility` | 是 | `public` / `internal` | `internal` 表示供工作流或其他技能调用、不直接面向用户；构建期注入各平台的隐藏字段（见 [平台适配表](../platforms/platform-adapters.md)） |
 | `parent` | `visibility: internal` 时必填 | 技能 ID | 指回父技能或所属工作流 |
 | `requires` | 否 | 技能 ID 列表 | 硬依赖。被工作流用于生成候选列表；跨包时由 `tools/build_catalog.py` 汇总为插件级 `dependencies`，`--plugins` 安装与 Claude Code marketplace 据此一并安装依赖插件 |
 | `suggests` | 否 | 技能 ID 列表 | 软依赖：正文按名提到、但不随本技能安装的技能（移交、路由、出处）。不产生插件依赖；技能在运行时文档中提到不属于当前包（或核心包默认依赖闭包）的其他插件技能时，必须在 `requires` 或 `suggests` 中声明（R12） |

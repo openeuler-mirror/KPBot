@@ -2,7 +2,7 @@
 
 > 定义仓库的顶层布局、技能的唯一结构、清单（catalog）的职责，以及技能 ID 的命名规则。
 >
-> 📖 配套：[技能清单 schema](skill-manifest-schema.md) · [平台适配表](platform-adapters.md) · [覆盖层收敛清单](overlay-convergence.md) · [Skills 开发规范](STANDARDS.md) · [Skills 开发指南](skills-development-guide.md)
+> 📖 配套：[技能清单 schema](skill-manifest-schema.md) · [平台适配表](../platforms/platform-adapters.md) · [Skills 开发规范](STANDARDS.md) · [Skills 开发指南](skills-development-guide.md)
 
 ---
 
@@ -56,7 +56,7 @@ KPBot/
 │  └─ windows/
 ├─ dist/                   # 构建产物，按平台分目录；不入库
 ├─ bin/                    # kpbot CLI
-├─ docs/                   # 规范与指南
+├─ docs/                   # 规范、平台适配与核心包文档（governance/、platforms/、code-optimizer/、app-tuner/）
 └─ tests/                  # 断言对象是 catalog 与 dist，不是源码路径
 ```
 
@@ -109,7 +109,7 @@ python3 tools/validate_catalog.py --strict
 ├── skill.yaml        # 新增。类型、领域、可见性、依赖、平台、入口、资源清单
 ├── references/       # 按需加载的知识文档
 ├── scripts/          # 可执行脚本
-├── cases/            # 用例（见 docs/case-spec.md）
+├── cases/            # 用例（见 docs/governance/case-spec.md）
 ├── evals/            # 评估集（与 cases/ 并存，不合并）
 ├── agents/           # 平台中立的角色定义
 └── assets/           # 输出时使用的静态资源
@@ -264,8 +264,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 | 文档 | 内容 |
 | --- | --- |
 | [skill-manifest-schema.md](skill-manifest-schema.md) | `skill.yaml` 与 `catalog/*.json` 的字段定义与校验规则 |
-| [platform-adapters.md](platform-adapters.md) | 六个平台的安装位置、注入字段、工具映射、能力缺口 |
-| [overlay-convergence.md](overlay-convergence.md) | opencode 覆盖层的收敛结果（27 个已全部删除）与保留的 DSH 覆盖层 |
+| [platform-adapters.md](../platforms/platform-adapters.md) | 六个平台的安装位置、注入字段、工具映射、能力缺口与保留的 DSH 原生协议覆盖层 |
 | [STANDARDS.md](STANDARDS.md) | Skills 分类体系、命名、信息来源 |
 | [skills-development-guide.md](skills-development-guide.md) | 按类型的内容清单与开发流程 |
 | [case-spec.md](case-spec.md) | 用例框架规范 |

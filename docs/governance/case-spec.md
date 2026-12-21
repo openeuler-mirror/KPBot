@@ -2,7 +2,7 @@
 
 > 定义 agent 级用例的目录结构、契约与运行方式，便于任何人按此新增用例。
 >
-> 配套：`docs/STANDARDS.md`（Skills 规范）· `docs/roadmap.md`（评估/evaluator 规划）
+> 配套：[Skills 开发规范](STANDARDS.md) · [Agent A/B 用例安全注意事项](agent-case-security-notes.md)
 
 ---
 
@@ -152,7 +152,7 @@ assert:
   - `tool == "skill"` 且 `input.name` 为 skill 名 → 判定「skill 被调用」。
   - 其余 `tool` 值（bash/read/edit/glob/grep…）反映真实执行流程。
 - `entrypoint.sh` 解析后写 `trace_summary.json`，并把 `skills_invoked` / `tools_used`
-  并入 `result.json`，供后续 evaluator / 看板 / 归因直接消费（见 `docs/roadmap.md` 10 月评估体系）。
+  并入 `result.json`，供后续 evaluator / 看板 / 归因直接消费。
 
 ---
 

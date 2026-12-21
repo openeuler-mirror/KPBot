@@ -22,7 +22,7 @@ Without --plugins every package is selected, which is the historical "install
 everything" behaviour. With --plugins the named plugins are expanded with the
 "dependencies" lists of catalog/packages.json (generated from skill.yaml
 `requires` and from bundle definitions in skills/domains/<domain>/domain.yaml,
-see docs/repo-structure.md section 1.2) and only skills of that closure pass;
+see docs/governance/repo-structure.md section 1.2) and only skills of that closure pass;
 the three rules still apply to every skill of the closure.
 Exit code 3 (with --check) means "catalog missing, unreadable or stale"; the
 installers stop with that error, they have no directory walk to fall back to.

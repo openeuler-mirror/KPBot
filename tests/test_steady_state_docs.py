@@ -5,9 +5,9 @@ Verifies that:
   (only standalone single-skill plugins under `skills/public/<plugin>/skills/<plugin>/`);
 - the 12 split domains (56 subdomain plugins + 12 domain bundles), 3 flat core
   foundation domains, and 10 shared tool plugins (+ `kpbot-tools` bundle) match
-  the steady-state inventory documented in `docs/repo-structure.md`,
+  the steady-state inventory documented in `docs/governance/repo-structure.md`,
   `README.md` and `docs/code-optimizer/README.md`;
-- all relative Markdown links across `README.md`, `docs/repo-structure.md`,
+- all relative Markdown links across `README.md`, `docs/governance/repo-structure.md`,
   `docs/app-tuner/README.md` and `docs/code-optimizer/README.md` resolve cleanly.
 """
 
@@ -59,7 +59,7 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
         bundles = sorted(name for name, pkg in self.packages.items() if (pkg or {}).get("kind") == "bundle")
         self.assertEqual(len(bundles), 13)
 
-        repo_struct = (REPO / "docs" / "repo-structure.md").read_text(encoding="utf-8")
+        repo_struct = (REPO / "docs" / "governance" / "repo-structure.md").read_text(encoding="utf-8")
         root_readme = (REPO / "README.md").read_text(encoding="utf-8")
         co_readme = (REPO / "docs" / "code-optimizer" / "README.md").read_text(encoding="utf-8")
 
@@ -128,6 +128,39 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
                     homepage.startswith("https://gitcode.com/openeuler/KPBot"),
                     f"{manifest_path}: unexpected homepage {homepage!r}",
                 )
+
+
+        self.assertTrue(
+            all(
+                (manifest_path.read_text(encoding="utf-8"))
+                for manifest_path in [REPO / "docs" / "governance" / "repo-structure.md"]
+            )
+        )
+
+    def test_docs_root_holds_only_four_organized_subdirectories(self) -> None:
+        docs_root = REPO / "docs"
+        children = {p.name for p in docs_root.iterdir() if not p.name.startswith(".")}
+        self.assertEqual(children, {"app-tuner", "code-optimizer", "governance", "platforms"})
+        for child in children:
+            self.assertTrue((docs_root / child).is_dir(), child)
+        expected_governance = {
+            "STANDARDS.md",
+            "agent-case-security-notes.md",
+            "case-spec.md",
+            "repo-structure.md",
+            "skill-manifest-schema.md",
+            "skills-development-guide.md",
+        }
+        expected_platforms = {
+            "codex.md",
+            "dsh-validation.md",
+            "dsh.md",
+            "platform-adapters.md",
+        }
+        self.assertEqual({p.name for p in (docs_root / "governance").glob("*.md")}, expected_governance)
+        self.assertEqual({p.name for p in (docs_root / "platforms").glob("*.md")}, expected_platforms)
+        for retired in ("roadmap.md", "overlay-convergence.md", "dpdk-tuning-runbook.md", "kitex"):
+            self.assertFalse((docs_root / retired).exists(), retired)
 
 
 if __name__ == "__main__":

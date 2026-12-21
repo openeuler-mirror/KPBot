@@ -1,5 +1,5 @@
 # 用例：py-spy -n Native 扩展栈专项（torch_npu 环境；无环境时 SKIP）
-# 依据 docs/case-spec.md（tier C）。entrypoint 宿主机可直接执行；无环境时按 SKIP 语义 exit 0。
+# 依据 docs/governance/case-spec.md（tier C）。entrypoint 宿主机可直接执行；无环境时按 SKIP 语义 exit 0。
 
 name: native-torch-npu
 skill: kptools-py-spy

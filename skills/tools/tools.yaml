@@ -1,4 +1,4 @@
-# 跨领域通用工具（skills/tools/）的插件注册表（docs/repo-structure.md §1.2）。
+# 跨领域通用工具（skills/tools/）的插件注册表（docs/governance/repo-structure.md §1.2）。
 # skills/tools/ 保持平铺（不建子目录），成员通过 skill.yaml 的 package 归入各共享小插件，
 # 插件元数据位于 skills/packages/<plugin>/.claude-plugin/plugin.json。
 # 领域插件按需依赖具体的 kpbot-tools-* 小插件，避免回拉 app-tuner / code-optimizer 大包。

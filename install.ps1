@@ -226,7 +226,7 @@ try {
     $pluginsRoot = Join-Path $PSScriptRoot 'skills'
     $skills = [ordered]@{}
 
-    # --- Catalog selection (docs/repo-structure.md section 1.1) ---
+    # --- Catalog selection (docs/governance/repo-structure.md section 1.1) ---
     # Same three rules as tools/catalog_select.py: package declares the tool, the
     # skill is not in the package's <tool>.exclude, and the skill's platforms
     # include the tool. catalog/skills.json + catalog/packages.json are the only
@@ -329,7 +329,7 @@ try {
         if ($prepared.Count -eq 0) { throw "No KPBot skills found for $tool." }
 
         if ($tool -eq 'opencode') {
-            # Same step as install.sh: apply the OpenCode platform rules (docs/platform-adapters.md
+            # Same step as install.sh: apply the OpenCode platform rules (docs/platforms/platform-adapters.md
             # section 3) to the staged KPBot skills with the shared renderer. The stage holds only
             # # what this installer copied, so nothing outside its reach is touched.
             # A command that exists may still be a stub (the Windows Store alias exits 9009) or

@@ -1,8 +1,8 @@
 # Agent 记忆域
 
-Agent 记忆系统、图数据库读路径、mem0、LOCOMO 基准（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。
+Agent 记忆系统、图数据库读路径、mem0、LOCOMO 基准（领域范围见 [仓库结构与技能规范 §4](../../../docs/governance/repo-structure.md)）。
 
-本域已按子领域拆分（[仓库结构 §1.2](../../../docs/repo-structure.md)）：**每个子领域是一个目录、一个可单独安装的插件，也是一个负责人边界**。子领域在 [`domain.yaml`](domain.yaml) 中登记（插件名、范围、owners），各子领域目录下的 `DOMAIN.md` 记录其成员、域内路由与评审口径。原散落在 [os-system-tuning 域](../os-system-tuning/DOMAIN.md) 的 `agent-memory-runtime-config`（L6 运行配置杠杆）与散落在 [benchmark-methodology 域](../benchmark-methodology/DOMAIN.md) 的 `agent-memory-bench-matrix`（阶段 4 二维矩阵复测）已随所属五阶段技能族一并归位至 `graph-memory/` 子领域。本域只对**记忆框架、驱动协议及图服务端读路径解码层**负责；向量检索库内部算法（距离计算、ANN 索引构建）归 [vectordb-ann 域](../vectordb-ann/DOMAIN.md)。技能一律按名引用，安装后与其他技能平铺同级。
+本域已按子领域拆分（[仓库结构 §1.2](../../../docs/governance/repo-structure.md)）：**每个子领域是一个目录、一个可单独安装的插件，也是一个负责人边界**。子领域在 [`domain.yaml`](domain.yaml) 中登记（插件名、范围、owners），各子领域目录下的 `DOMAIN.md` 记录其成员、域内路由与评审口径。原散落在 [os-system-tuning 域](../os-system-tuning/DOMAIN.md) 的 `agent-memory-runtime-config`（L6 运行配置杠杆）与散落在 [benchmark-methodology 域](../benchmark-methodology/DOMAIN.md) 的 `agent-memory-bench-matrix`（阶段 4 二维矩阵复测）已随所属五阶段技能族一并归位至 `graph-memory/` 子领域。本域只对**记忆框架、驱动协议及图服务端读路径解码层**负责；向量检索库内部算法（距离计算、ANN 索引构建）归 [vectordb-ann 域](../vectordb-ann/DOMAIN.md)。技能一律按名引用，安装后与其他技能平铺同级。
 
 ## 子领域
 

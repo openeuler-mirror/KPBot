@@ -266,7 +266,7 @@ Skills 按功能定位分为五大类，每类技能有明确的职责边界和�
 | `kptools-env-check` | 环境检查（CPU 设备、BIOS/OS 配置、UB 配置） |
 | `kptools-frequency-collector` | 采集 core/uncore 主频 |
 
-> 查看完整技能列表：见 [`catalog/skills.json`](../catalog/skills.json)（主源位于 `skills/domains/`、`skills/workflows/`、`skills/tools/` 及 `skills/public/`）
+> 查看完整技能列表：见 [`catalog/skills.json`](../../catalog/skills.json)（主源位于 `skills/domains/`、`skills/workflows/`、`skills/tools/` 及 `skills/public/`）
 
 ---
 
@@ -387,9 +387,9 @@ skills:
 
 查看仓库内实际落地的多角色子 Agent 实现：
 
-- [`skills/workflows/kpbot-app-tuner/agents/`](../skills/workflows/kpbot-app-tuner/agents/) —— 应用级调优子 Agent（`analyzer.md` / `executor.md`）
-- [`skills/domains/vectordb-ann/faiss/faiss-optimize/agents/`](../skills/domains/vectordb-ann/faiss/faiss-optimize/agents/) —— Faiss 性能优化五角色子 Agent（`faiss-analyzer` / `faiss-profiler` / `faiss-candidate-planner` / `faiss-implementer` / `faiss-reviewer`）
-- [`skills/domains/vectordb-ann/engines/pgvector-optimize/agents/`](../skills/domains/vectordb-ann/engines/pgvector-optimize/agents/) —— pgvector 性能优化五角色子 Agent（`pgvector-analyzer` / `pgvector-profiler` / `pgvector-candidate-planner` / `pgvector-implementer` / `pgvector-reviewer`）
+- [`skills/workflows/kpbot-app-tuner/agents/`](../../skills/workflows/kpbot-app-tuner/agents/) —— 应用级调优子 Agent（`analyzer.md` / `executor.md`）
+- [`skills/domains/vectordb-ann/faiss/faiss-optimize/agents/`](../../skills/domains/vectordb-ann/faiss/faiss-optimize/agents/) —— Faiss 性能优化五角色子 Agent（`faiss-analyzer` / `faiss-profiler` / `faiss-candidate-planner` / `faiss-implementer` / `faiss-reviewer`）
+- [`skills/domains/vectordb-ann/engines/pgvector-optimize/agents/`](../../skills/domains/vectordb-ann/engines/pgvector-optimize/agents/) —— pgvector 性能优化五角色子 Agent（`pgvector-analyzer` / `pgvector-profiler` / `pgvector-candidate-planner` / `pgvector-implementer` / `pgvector-reviewer`）
 
 ---
 
@@ -406,7 +406,7 @@ skills:
 3. **独立验收阶段** —— 正确性/等价性门禁 → 交错 A/B 性能复测
 4. **归档阶段** —— 代码与证据检视 → 实验状态与负结果台账沉淀
 
-实装五角色交接契约与配置可参考 [`skills/domains/vectordb-ann/faiss/faiss-optimize/SKILL.md`](../skills/domains/vectordb-ann/faiss/faiss-optimize/SKILL.md) 及同目录下的 `agents/` 角色定义。
+实装五角色交接契约与配置可参考 [`skills/domains/vectordb-ann/faiss/faiss-optimize/SKILL.md`](../../skills/domains/vectordb-ann/faiss/faiss-optimize/SKILL.md) 及同目录下的 `agents/` 角色定义。
 
 ---
 

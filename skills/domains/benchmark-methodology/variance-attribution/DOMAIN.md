@@ -4,7 +4,7 @@
 
 - 发布插件：kpbot-bench-variance-attribution（支持 `claude / opencode / codex / trae / workbuddy`，不含 `dsh`；Claude Code：`/plugin install kpbot-bench-variance-attribution@kpbot-marketplace`；install.sh：`--plugins kpbot-bench-variance-attribution`）
 - 所属领域：[基准方法论域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 域内路由与准入纪律
 

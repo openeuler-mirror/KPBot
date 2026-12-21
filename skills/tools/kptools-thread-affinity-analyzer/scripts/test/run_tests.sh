@@ -118,7 +118,7 @@ for f in "name: kptools-thread-affinity-analyzer" "license: MulanPSL-2.0" \
          "version:"; do
   check_in "T1 frontmatter [$f]" "$f" "$SK_CONTENT"
 done
-# the domain lives in skill.yaml, not in frontmatter (docs/repo-structure.md hard rule 5)
+# the domain lives in skill.yaml, not in frontmatter (docs/governance/repo-structure.md hard rule 5)
 check_in "T1 skill.yaml domain" "domain: tools" "$(cat "$SCRIPT_DIR/skill.yaml")"
 
 # ============================================================ T2 章节

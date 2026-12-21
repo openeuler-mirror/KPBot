@@ -1,6 +1,6 @@
 """skills/tools/ ships as ten lightweight shared plugins + bundle kpbot-tools.
 
-Pins the cross-domain tool split (docs/repo-structure.md section 1.2):
+Pins the cross-domain tool split (docs/governance/repo-structure.md section 1.2):
 
 - skills/tools/ stays physically flat (only tools.yaml, README.md and skill
   directories) while 84 of its 94 skills ship in

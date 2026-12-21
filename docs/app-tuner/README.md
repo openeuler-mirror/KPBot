@@ -67,7 +67,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/app-tuner
 
 ## 目录结构
 
-`app-tuner` 发布包对应的主源技能已按 [仓库结构与技能规范](../repo-structure.md) 迁入顶层目录，由 `catalog/skills.json` 与 `catalog/packages.json` 统一登记：
+`app-tuner` 发布包对应的主源技能已按 [仓库结构与技能规范](../governance/repo-structure.md) 迁入顶层目录，由 `catalog/skills.json` 与 `catalog/packages.json` 统一登记：
 
 ```
 skills/

@@ -14,7 +14,7 @@ export GO_BIN="$PWD/go/bin"
 
 # 2) 加载环境：工具链按 GO_BIN / GOROOT / PATH 解析，不写死目录
 # KPBOT 为 KPBot 仓库根目录；ASSETS 为 Kitex 专题共享 demo 的位置（源码树，未随包安装）
-KPBOT=/path/to/KPBot; ASSETS="$KPBOT/docs/kitex/assets"
+KPBOT=/path/to/KPBot; ASSETS="$KPBOT/skills/domains/microservice/kitex/assets"
 . "$ASSETS/env.sh"
 go version
 

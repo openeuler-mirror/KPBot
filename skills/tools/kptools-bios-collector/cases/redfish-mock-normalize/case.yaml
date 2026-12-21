@@ -1,5 +1,5 @@
 # 用例：Redfish 采集 + redfish_attrs 归一化（evals BC-E02；mock BMC，依赖 openssl/curl）
-# 依据 docs/case-spec.md（tier B）。evals ID 映射见各断言注释；entrypoint 宿主机可直接执行。
+# 依据 docs/governance/case-spec.md（tier B）。evals ID 映射见各断言注释；entrypoint 宿主机可直接执行。
 
 name: redfish-mock-normalize
 skill: kptools-bios-collector

@@ -2,7 +2,7 @@
 
 > 定义 KPBot 技能在六个宿主工具上的安装位置、注入的 frontmatter、工具与机制映射、路径占位符，以及各平台的能力缺口。
 >
-> 📖 配套：[仓库结构与技能规范](repo-structure.md) · [技能清单 schema](skill-manifest-schema.md)
+> 📖 配套：[仓库结构与技能规范](../governance/repo-structure.md) · [技能清单 schema](../governance/skill-manifest-schema.md)
 
 本文中的平台事实均来自各平台官方文档（链接见各节）。标注"待验证"的项尚未在官方文档或实测中确认，接入前需先核实。
 
@@ -59,7 +59,7 @@
 - 安装位置：项目级 `.dsh/skills/`，全局 `$DSH_HOME/skills/` 或 `~/.dsh/skills/`。
 - 技能 ID（`adapters/dsh/catalog.mjs:7-14, 64`）：目录名原样保留，但 frontmatter `name` 必须符合 `^[a-z0-9]+(?:-[a-z0-9]+)*$`。
 - 支持的 frontmatter：`disable-model-invocation`、`user-invocable`、`model-invocable`（须为布尔）。
-- 现状：`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 是一份 159 行的重写版（主源 1009 行），见 [覆盖层收敛清单](overlay-convergence.md)。
+- 现状：`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 是一份 159 行的重写版（主源 1009 行），承载 DSH 原生执行协议（`resourceBase` 解析、`subagent` 异步返回启动名称、`ask_user_question` 无自动同意计时器），显式豁免于覆盖层阻断规则 R7。
 
 ### 2.5 Trae
 
@@ -134,7 +134,7 @@ capabilities:
 | `paths.SKILL_DIR` | 主源中 `${SKILL_DIR}` 的替换值；空字符串表示该平台按相对路径解析 |
 | `agents.strip_frontmatter` | agents 定义中该平台不兼容的字段 |
 
-`python3 tools/render_skills.py --check` 在临时目录重新渲染并核对：(a) 正文的每处差异都逐 token 归因到上述第 1–3 类替换，否则失败；(b) frontmatter 的差异只能是 `strip` 列表内的键被删除与 `inject` 期望的行被追加，其余行必须逐行相同，否则失败；(c) 若 `dist/<平台>/<id>/` 已存在，其整个目录（`SKILL.md`、`agents/` 及其余文件）必须与新渲染结果一致，多出或缺少的文件同样报错。`--audit` 列出主源正文中仍在使用的平台专有工具名与安装路径，这些主源尚未改为中性写法，由覆盖层收敛处理（见 [覆盖层收敛清单](overlay-convergence.md)）。
+`python3 tools/render_skills.py --check` 在临时目录重新渲染并核对：(a) 正文的每处差异都逐 token 归因到上述第 1–3 类替换，否则失败；(b) frontmatter 的差异只能是 `strip` 列表内的键被删除与 `inject` 期望的行被追加，其余行必须逐行相同，否则失败；(c) 若 `dist/<平台>/<id>/` 已存在，其整个目录（`SKILL.md`、`agents/` 及其余文件）必须与新渲染结果一致，多出或缺少的文件同样报错。`--audit` 列出主源正文中仍在使用的平台专有工具名与安装路径，这些主源尚未改为中性写法；仓库内原有的 OpenCode 整文件覆盖层已全部收敛删除。
 
 ---
 

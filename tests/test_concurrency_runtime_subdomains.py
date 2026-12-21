@@ -1,6 +1,6 @@
 """skills/domains/concurrency-runtime/ ships as two subdomain plugins + bundle kpbot-concurrency-runtime.
 
-Pins the concurrency-runtime subdomain split (docs/repo-structure.md section 1.2):
+Pins the concurrency-runtime subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/concurrency-runtime/ is domain.yaml, DOMAIN.md or one
   of the two registered subdomain directories (libco, folly);
@@ -201,7 +201,7 @@ class ConcurrencyRuntimeSubdomainSplit(unittest.TestCase):
             CR_DIR / "folly" / "DOMAIN.md",
             REPO / "README.md",
             REPO / "docs" / "code-optimizer" / "README.md",
-            REPO / "docs" / "repo-structure.md",
+            REPO / "docs" / "governance" / "repo-structure.md",
         ]
         for doc in docs:
             text = doc.read_text(encoding="utf-8")

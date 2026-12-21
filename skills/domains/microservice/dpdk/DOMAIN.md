@@ -1,10 +1,10 @@
 # DPDK 数据面调优与转发热路径优化（microservice 子领域）
 
-覆盖 DPDK 应用从不改业务源码的环境/配置分层调优到转发热路径 C 代码五阶段优化的完整闭环（实战串联见 [`docs/dpdk-tuning-runbook.md`](../../../../docs/dpdk-tuning-runbook.md)）。
+覆盖 DPDK 应用从不改业务源码的环境/配置分层调优到转发热路径 C 代码五阶段优化的完整闭环（实战串联见 [`dpdk-tuning-runbook.md`](dpdk-tuning-runbook.md)）。
 
 - 发布插件：`kpbot-ms-dpdk`（Claude Code：`/plugin install kpbot-ms-dpdk@kpbot-marketplace`；install.sh：`--plugins kpbot-ms-dpdk`）
 - 所属领域：[微服务与数据面域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json`、实操手册 `dpdk-tuning-runbook.md` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 组内协作
 

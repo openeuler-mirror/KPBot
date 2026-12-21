@@ -76,7 +76,7 @@ def check_frontmatter() -> None:
         fail("frontmatter", f"description too short ({len(flat)} chars)")
     if not re.search(r"^license:\s*\S+", fm, re.M):
         fail("frontmatter", "license missing")
-    # 仓库体例：只允许 docs/STANDARDS.md 的 spec 白名单键。version 只能进 metadata.version。
+    # 仓库体例：只允许 docs/governance/STANDARDS.md 的 spec 白名单键。version 只能进 metadata.version。
     extra = [k for k in ("author", "version", "platforms")
              if re.search(rf"^{k}:", fm, re.M)]
     if extra:

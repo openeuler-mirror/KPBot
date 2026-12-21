@@ -42,7 +42,7 @@ Claude Code 启动时自动发现 `~/.claude/skills/`（或项目 `.claude/skill
   /model to try Opus 4.5
 
 ❯ /kpbot-app-tuner 使用该skill帮忙优化mysql                      
-8u32GB只读场景，部署组网选择远端压测，远端压测方法，请参考/home/s00527847/docs/ 
+8u32GB只读场景，部署组网选择远端压测，远端压测方法，请参考/workspace/docs/ 
 mysql/mysql_sysbench_test.md，不确定的先找我确认 
 ```
 在对话中描述优化意图即可触发全流程：

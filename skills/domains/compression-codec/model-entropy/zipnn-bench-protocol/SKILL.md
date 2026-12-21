@@ -198,7 +198,7 @@ python3 scripts/lat_breakdown.py --data kv_e5m2.pt --steps hot,sizes --no-cold
 
 ### 路由现状（已知缺口）
 
-本 Skill 与 `zipnn-compression-optimization` 均**尚未接入** `kpbot-code-optimizer` 的场景路由表：按 frontmatter description 直接发现可用，但经统一入口的场景路由不可达，且「压缩 / huffman / fse / 熵编码」等通用关键词会先命中路由表第 9 行被接管到 `openzl-compression-tuning`。规避办法：请求里显式带上 `zipnn` 或 `csrc/zipnn_core.c`，或直接指名本 Skill。待补的路由行（5 个入口文件）与 OpenZL 关键词收窄方案记录在 `zipnn-compression-optimization` 的 SKILL.md「路由现状」一节；按 `docs/STANDARDS.md:449`「路由表属共享行，改动会让并行 PR 必然冲突」，该改动另开 PR。
+本 Skill 与 `zipnn-compression-optimization` 均**尚未接入** `kpbot-code-optimizer` 的场景路由表：按 frontmatter description 直接发现可用，但经统一入口的场景路由不可达，且「压缩 / huffman / fse / 熵编码」等通用关键词会先命中路由表第 9 行被接管到 `openzl-compression-tuning`。规避办法：请求里显式带上 `zipnn` 或 `csrc/zipnn_core.c`，或直接指名本 Skill。待补的路由行（5 个入口文件）与 OpenZL 关键词收窄方案记录在 `zipnn-compression-optimization` 的 SKILL.md「路由现状」一节；按 `docs/governance/STANDARDS.md:449`「路由表属共享行，改动会让并行 PR 必然冲突」，该改动另开 PR。
 
 ## Anti-patterns
 

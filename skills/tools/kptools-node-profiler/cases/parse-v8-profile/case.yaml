@@ -1,5 +1,5 @@
 # 用例：V8 日志解析 + cpuprofile 定位（evals NP-E01/E02/E03）
-# 依据 docs/case-spec.md（tier B）。evals ID 映射见各断言注释；entrypoint 宿主机可直接执行。
+# 依据 docs/governance/case-spec.md（tier B）。evals ID 映射见各断言注释；entrypoint 宿主机可直接执行。
 
 name: parse-v8-profile
 skill: kptools-node-profiler

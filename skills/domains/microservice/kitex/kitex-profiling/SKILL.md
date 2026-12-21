@@ -47,7 +47,7 @@ description: 当 Kitex 服务只有现象没有方向、需要判断瓶颈类别
 | 系统调用计数 | 对进程做系统调用统计 | 判断是否系统调用主导 |
 | 硬件计数 | 采集周期/指令/缓存未命中/上下文切换 | 判断 IPC 与访存 |
 
-Kitex 服务端最小采集脚本见 `docs/kitex/assets/server_main.go`（Kitex 专题共享的源码树资源，未随包安装）（已内置 pprof、锁采样、阻塞采样开关）。
+Kitex 服务端最小采集脚本见 `skills/domains/microservice/kitex/assets/server_main.go`（Kitex 专题共享的源码树资源，未随包安装）（已内置 pprof、锁采样、阻塞采样开关）。
 
 ## 如何读 Kitex 特征帧
 

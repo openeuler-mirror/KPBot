@@ -18,7 +18,7 @@
 > - 不迁移具体版本 commit、QPS/加速比、实验日期、索引/数据集 SHA 与个人路径。
 > - 案例中的历史收益只能说明“该机制曾有价值”，不能作为目标版本预期；一切收益按 `equivalence-and-gates.md` 重新测量。
 > - 复用前必须用对应引擎的 source-analysis Skill 在当前源/目标 commit 重新定位作用点，行号不得沿用；Faiss 案例使用 `faiss-source-analysis`。
-> - **来源与置信度（按 `docs/STANDARDS.md` 信息来源规范）**：案例 A–C 来自内部去敏迁移复盘，无公开提交、issue 或可外部核验的实验编号可引用，所有处置（KEEP/ADAPT/…/DROP）、门禁要点与历史动机一律视为 `[unverified]`——它们只描述“当时的处置思路”，不是“已验证的结论”。复用任一处置前，必须在当前版本对上按本 Skill 门禁重新证明；新登记案例应尽量附公开来源（提交链接、issue、实验编号），确实没有的逐条标 `[unverified]`，不得默认省略。
+> - **来源与置信度（按 `docs/governance/STANDARDS.md` 信息来源规范）**：案例 A–C 来自内部去敏迁移复盘，无公开提交、issue 或可外部核验的实验编号可引用，所有处置（KEEP/ADAPT/…/DROP）、门禁要点与历史动机一律视为 `[unverified]`——它们只描述“当时的处置思路”，不是“已验证的结论”。复用任一处置前，必须在当前版本对上按本 Skill 门禁重新证明；新登记案例应尽量附公开来源（提交链接、issue、实验编号），确实没有的逐条标 `[unverified]`，不得默认省略。
 
 ## 案例 A（Faiss）：厂商增强版 → 上游通用版 `[unverified]`
 

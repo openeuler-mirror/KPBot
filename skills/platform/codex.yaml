@@ -1,5 +1,5 @@
 # Platform adapter declaration: Codex CLI.
-# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+# Consumed by the build-time renderer (see docs/platforms/platform-adapters.md section 3).
 id: codex
 display_name: Codex
 docs: https://developers.openai.com/codex/skills/

@@ -1,6 +1,6 @@
 # 知识与元数据域
 
-鲲鹏知识库、ARM 指令集与鲲鹏微架构参考数据（`arm-instructions-query`、`kunpeng-microarch`、`kunpeng-pmu-event-remap`）、OpenWiki、MemoryHub、社区洞察（领域范围见 [仓库结构与技能规范 §4](../../../docs/repo-structure.md)）。本域目录由各包目录中 `domain: knowledge-meta` 的技能迁入而成；`kunpeng-knowledge`、`memoryhub`、`openwiki-sync` 各自是独立插件的唯一技能，仍留在各自的插件目录（`skills/public/<插件>/skills/`），以插件整体分发。技能一律按名引用，安装后与其他技能平铺同级。
+鲲鹏知识库、ARM 指令集与鲲鹏微架构参考数据（`arm-instructions-query`、`kunpeng-microarch`、`kunpeng-pmu-event-remap`）、OpenWiki、MemoryHub、社区洞察（领域范围见 [仓库结构与技能规范 §4](../../../docs/governance/repo-structure.md)）。本域目录由各包目录中 `domain: knowledge-meta` 的技能迁入而成；`kunpeng-knowledge`、`memoryhub`、`openwiki-sync` 各自是独立插件的唯一技能，仍留在各自的插件目录（`skills/public/<插件>/skills/`），以插件整体分发。技能一律按名引用，安装后与其他技能平铺同级。
 
 ## 成员
 

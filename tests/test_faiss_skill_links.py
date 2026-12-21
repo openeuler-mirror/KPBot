@@ -1,7 +1,7 @@
 """Guard Faiss skill references against cross-skill relative file paths.
 
 Skills are installed flat at ``<tool>/skills/<skill-name>/`` (see
-``docs/STANDARDS.md`` and ``install.sh``), while the source tree keeps them under
+``docs/governance/STANDARDS.md`` and ``install.sh``), while the source tree keeps them under
 ``skills/domains/vectordb-ann/faiss/``. A relative link that escapes its own skill
 directory therefore resolves differently in the two layouts -- or breaks after
 installation. Cross-skill references must use the skill name instead of a

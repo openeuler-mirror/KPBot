@@ -1,6 +1,6 @@
 """skills/domains/agentic-infra/ ships as three subdomain plugins + bundle kpbot-agentic-infra.
 
-Pins the agentic-infra subdomain split (docs/repo-structure.md section 1.2):
+Pins the agentic-infra subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/agentic-infra/ is domain.yaml, DOMAIN.md or one
   of the three registered subdomain directories (agentenv, agbench, cubesandbox);

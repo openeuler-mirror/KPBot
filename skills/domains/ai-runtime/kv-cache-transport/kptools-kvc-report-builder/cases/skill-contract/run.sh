@@ -7,7 +7,7 @@
 #
 # 安装/发现注册面由仓库 tests/test_codex_install.py 的计数回归守护，
 # 增删本技能时须在候选合并树重测并同步更新 tests/fixtures/codex-skill-counts.json
-# 与 docs/codex.md 计数段落（!499 先例；后合入的 PR 在新基线重测）。
+# 与 docs/platforms/codex.md 计数段落（!499 先例；后合入的 PR 在新基线重测）。
 set -u
 CASE_DIR="$(cd "$(dirname "$0")" && pwd)"
 SKILL_DIR="$(cd "$CASE_DIR/../.." && pwd)"

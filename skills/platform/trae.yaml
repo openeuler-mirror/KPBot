@@ -1,5 +1,5 @@
 # Platform adapter declaration: Trae.
-# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+# Consumed by the build-time renderer (see docs/platforms/platform-adapters.md section 3).
 id: trae
 display_name: Trae
 docs: http://docs.trae.cn/ide_skills
@@ -7,7 +7,7 @@ install:
   project: .trae/skills             # only loaded from a trusted workspace directory
   global: ~/.trae-cn/skills          # Windows: %userprofile%/.trae-cn/skills
   config_file: null
-skill_id_source: directory          # pending verification: see docs/platform-adapters.md
+skill_id_source: directory          # pending verification: see docs/platforms/platform-adapters.md
 frontmatter:
   inject:
     internal_visibility: {}         # only name and description are documented for skills

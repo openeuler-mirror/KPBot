@@ -14,7 +14,7 @@
 #   - CHANGELOG 条目检查：仓库 CHANGELOG.md 按文首声明只记录 npm 包发布变更
 #   - 脚本回归组：本技能无脚本；安装/发现注册面由仓库级
 #     tests/test_codex_install.py 计数回归守护（增删技能须同步
-#     tests/fixtures/codex-skill-counts.json 与 docs/codex.md，各口径 +1）
+#     tests/fixtures/codex-skill-counts.json 与 docs/platforms/codex.md，各口径 +1）
 #
 # 运行：
 #   bash skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-crosscheck-analyzer/cases/skill-contract/run.sh

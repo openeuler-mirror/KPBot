@@ -1,8 +1,8 @@
 # Platform adapter declaration: DSH (DeepSeek Harness).
-# Consumed by the build-time renderer (see docs/platform-adapters.md section 3).
+# Consumed by the build-time renderer (see docs/platforms/platform-adapters.md section 3).
 id: dsh
 display_name: DSH
-docs: docs/dsh.md                   # repository document; no public vendor page cited
+docs: docs/platforms/dsh.md                   # repository document; no public vendor page cited
 install:
   project: .dsh/skills
   global: ~/.dsh/skills             # DSH_HOME/skills when DSH_HOME is set

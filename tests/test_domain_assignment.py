@@ -1,6 +1,6 @@
 """Every skill declares where it lives: one of the 15 domains, workflows/ or tools/.
 
-docs/repo-structure.md section 4 defines the locations; the classification was
+docs/governance/repo-structure.md section 4 defines the locations; the classification was
 assigned per skill by reading each description (tools/ holds what is not bound to
 any domain object, workflows/ the pipeline stages). This pins the result so a new
 skill cannot land without a domain, and so the split between the three kinds of

@@ -4,7 +4,7 @@ Spark / Gluten / Velox 列式 SQL 引擎的哈希连接快路径、字符串物�
 
 - 发布插件：`kpbot-bigdata-columnar-sql`（Claude Code：`/plugin install kpbot-bigdata-columnar-sql@kpbot-marketplace`；install.sh：`--plugins kpbot-bigdata-columnar-sql`）
 - 所属领域：[大数据与流处理域](../DOMAIN.md)，子领域登记与负责人见 [`domain.yaml`](../domain.yaml)
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/`、`scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）
 
 ## 成员
 

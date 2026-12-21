@@ -2,7 +2,7 @@
 """Generate the member tables of split domains and the domain-plugin index.
 
 A domain split into subdomain plugins (skills/domains/<domain>/domain.yaml,
-docs/repo-structure.md section 1.2) keeps its member lists generated, so the
+docs/governance/repo-structure.md section 1.2) keeps its member lists generated, so the
 directory, skill.yaml and the documentation cannot drift apart:
 
 * skills/domains/<domain>/DOMAIN.md: the subdomain index and the full member

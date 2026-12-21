@@ -14,7 +14,7 @@
      技能注册不走 CHANGELOG，因此本套件不含 CHANGELOG 条目检查。
   2. 技能的安装/发现注册面由 tests/test_codex_install.py 的计数回归守护
      （tests/fixtures/codex-skill-counts.json 三口径计数）。增删本技能时，
-     该 fixture 与 docs/codex.md 计数表必须随同一个 PR 各 +1，由该回归断言。
+     该 fixture 与 docs/platforms/codex.md 计数表必须随同一个 PR 各 +1，由该回归断言。
 
 运行：
   bash skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-crosscheck-analyzer/cases/skill-contract/run.sh

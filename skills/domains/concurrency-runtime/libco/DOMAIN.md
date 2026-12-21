@@ -7,7 +7,7 @@ libco 及其衍生栈式协程库在 AArch64 上的上下文切换、共享栈�
 
 ## 目录约定
 
-- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/` 或 `scripts/`（见 [仓库结构 §1.2](../../../../docs/repo-structure.md)）。
+- 本目录只放 `DOMAIN.md`、`.claude-plugin/plugin.json` 与成员技能目录，不放共享的 `references/` 或 `scripts/`（见 [仓库结构 §1.2](../../../../docs/governance/repo-structure.md)）。
 - 3 个公开入口技能与 6 个内部方法子技能同级平铺存放，安装后与其他技能平铺同级；内部子技能通过安装后同级路径 `../<父技能>/references/…` 引用父技能自带的共享资料。
 
 ## 成员登记纪律

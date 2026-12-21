@@ -1,6 +1,6 @@
 """skills/domains/compression-codec/ ships as two subdomain plugins + bundle kpbot-compression-codec.
 
-Pins the compression-codec subdomain split (docs/repo-structure.md section 1.2):
+Pins the compression-codec subdomain split (docs/governance/repo-structure.md section 1.2):
 
 - every child of skills/domains/compression-codec/ is domain.yaml, DOMAIN.md or one
   of the two registered subdomain directories (model-entropy, general-codec);
@@ -189,7 +189,7 @@ class CompressionCodecSubdomainSplit(unittest.TestCase):
             CC_DIR / "general-codec" / "DOMAIN.md",
             REPO / "README.md",
             REPO / "docs" / "code-optimizer" / "README.md",
-            REPO / "docs" / "repo-structure.md",
+            REPO / "docs" / "governance" / "repo-structure.md",
         ]
         for doc in docs:
             text = doc.read_text(encoding="utf-8")
