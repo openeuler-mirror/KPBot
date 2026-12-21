@@ -4,6 +4,8 @@
 
 同时支持 **Claude Code**、**OpenCode**、**Codex**、**DSH**（分域子插件）等 AI 编码工具，并支持通过 `--plugins` 按需只装核心编排包或目标子领域插件。
 
+> 📖 配套文档：[使用指南](usage-guide.md) · [4+1 架构设计](architecture-4plus1.md) · [报告模板](report-template.md) · [安装指南](../../INSTALL.md) · [脱敏输出示例](../../examples/app-tuner/)
+
 ## 概述
 
 `app-tuner` 核心包（自身公开描述约 1.2k tokens，默认随装 `kpbot-tools-profiling`）围绕 1 个主编排 skill（`kpbot-app-tuner`）与系统层内部子技能组织，并按目标负载对接各子领域独立插件与共享工具插件：
@@ -14,6 +16,8 @@
 - **验证与专项领域插件**: 如模型精度回归验证 `skills/domains/ai-runtime/ascend-training/model-precision-analysis/`（`kpbot-ai-ascend-training`）、数据库/存储（`kpbot-db-*` / `kpbot-storage-*`）、vLLM 与昇腾剖析（`kpbot-ai-*` / `kpbot-prof-*`）等，按需安装对应插件即可使用
 
 ## 安装
+
+> 跨平台完整安装矩阵（含 **AI Install-Agent 自动安装协议**、`kpbot install` CLI、[Codex](../platforms/codex.md)、Windows PowerShell、离线部署及存量 `requested_plugins` 增量并集追加）统一见仓库根 [`INSTALL.md`](../../INSTALL.md)。
 
 ### OpenCode
 
@@ -61,7 +65,7 @@ claude --plugin-dir /path/to/KPBot/dist/claude/app-tuner
 | 类别 | 查阅位置 | 说明 |
 |------|----------|------|
 | 主编排与子技能路由 | [`skills/workflows/kpbot-app-tuner/SKILL.md`](../../skills/workflows/kpbot-app-tuner/SKILL.md) 路由表与 [`domain-plugins.md`](../../skills/workflows/kpbot-app-tuner/references/domain-plugins.md) | 主编排器的瓶颈路由目标、职责边界与全部可按需安装的子领域/工具插件索引 |
-| 分域独立 skill | `skills/domains/<domain>/DOMAIN.md` | [ai-runtime](../../skills/domains/ai-runtime/DOMAIN.md)、[database-storage](../../skills/domains/database-storage/DOMAIN.md)、[bigdata-stream](../../skills/domains/bigdata-stream/DOMAIN.md)、[profiling-observability](../../skills/domains/profiling-observability/DOMAIN.md)、[agentic-infra](../../skills/domains/agentic-infra/DOMAIN.md)、[microservice](../../skills/domains/microservice/DOMAIN.md)、[benchmark-methodology](../../skills/domains/benchmark-methodology/DOMAIN.md)、[compression-codec](../../skills/domains/compression-codec/DOMAIN.md)、[os-system-tuning](../../skills/domains/os-system-tuning/DOMAIN.md)、[compiler-toolchain](../../skills/domains/compiler-toolchain/DOMAIN.md)、[knowledge-meta](../../skills/domains/knowledge-meta/DOMAIN.md) 等域的成员表 |
+| 分域独立 skill | `skills/domains/<domain>/DOMAIN.md` | 各技术领域的成员表与路由（完整域目录列表以 `skills/domains/` 为准）：[ai-runtime](../../skills/domains/ai-runtime/DOMAIN.md)、[database-storage](../../skills/domains/database-storage/DOMAIN.md)、[agentic-infra](../../skills/domains/agentic-infra/DOMAIN.md)、[bigdata-stream](../../skills/domains/bigdata-stream/DOMAIN.md)、[profiling-observability](../../skills/domains/profiling-observability/DOMAIN.md)、[vectordb-ann](../../skills/domains/vectordb-ann/DOMAIN.md)、[simd-codegen](../../skills/domains/simd-codegen/DOMAIN.md)、[microservice](../../skills/domains/microservice/DOMAIN.md)、[agent-memory](../../skills/domains/agent-memory/DOMAIN.md)、[benchmark-methodology](../../skills/domains/benchmark-methodology/DOMAIN.md)、[concurrency-runtime](../../skills/domains/concurrency-runtime/DOMAIN.md)、[compression-codec](../../skills/domains/compression-codec/DOMAIN.md)、[os-system-tuning](../../skills/domains/os-system-tuning/DOMAIN.md)、[compiler-toolchain](../../skills/domains/compiler-toolchain/DOMAIN.md)、[knowledge-meta](../../skills/domains/knowledge-meta/DOMAIN.md) |
 | 跨领域通用工具 skill | [`skills/tools/README.md`](../../skills/tools/README.md) | 10 个轻量共享工具插件（`kpbot-tools-*`，整套 bundle `kpbot-tools`）与核心编排配套工具 |
 | 全部归属 `app-tuner` 的技能清单 | [`catalog/skills.json`](../../catalog/skills.json) | 唯一事实源，按 `package: "app-tuner"` 过滤 |
 
@@ -79,8 +83,9 @@ skills/
 
 ## 卸载
 
-
-
 ```bash
-/path/to/KPBot/bin/kpbot uninstall project opencode
+/path/to/KPBot/bin/kpbot uninstall project opencode /path/to/your-app-project
+/path/to/KPBot/bin/kpbot uninstall project claude /path/to/your-app-project
+/path/to/KPBot/bin/kpbot uninstall project codex /path/to/your-app-project
+/path/to/KPBot/bin/kpbot uninstall project dsh /path/to/your-app-project
 ```
