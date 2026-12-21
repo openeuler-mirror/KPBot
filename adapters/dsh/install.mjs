@@ -140,7 +140,21 @@ export async function installSkills({ repositoryRoot = repository, plugins = nul
       await copySharedScript(repositoryRoot, target, skill.content);
       await fs.writeFile(path.join(target, OWNER), JSON.stringify({ owner, skillDir: entry.skillDir }) + '\n');
     }
-    const manifest = { schemaVersion: 1, brand: 'KPBot', tool: 'dsh', owner, installed_skills: entries.map(entry => entry.skillDir) };
+    const requested_plugins = Array.isArray(plugins) && plugins.length
+      ? [...new Set(plugins.flatMap(value => String(value).split(',').map(part => part.trim()).filter(Boolean)))].sort()
+      : (typeof plugins === 'string' && plugins.trim()
+          ? [...new Set(plugins.split(',').map(part => part.trim()).filter(Boolean))].sort()
+          : ['*']);
+    const installed_plugins = [...new Set(entries.map(entry => entry.packageName).filter(Boolean))].sort();
+    const manifest = {
+      schemaVersion: 1,
+      brand: 'KPBot',
+      tool: 'dsh',
+      owner,
+      requested_plugins,
+      installed_plugins,
+      installed_skills: entries.map(entry => entry.skillDir),
+    };
     const stagedManifest = path.join(stage, MANIFEST);
     await fs.writeFile(stagedManifest, JSON.stringify(manifest, null, 2) + '\n');
     await fs.mkdir(path.join(root, 'skills'), { recursive: true });

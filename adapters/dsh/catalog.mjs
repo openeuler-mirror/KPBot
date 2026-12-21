@@ -186,7 +186,7 @@ export async function discoverSkills(repositoryRoot, { plugins = null } = {}) {
   const entries = [];
   const names = new Set();
   const directories = new Set();
-  for (const { skillDir, resourceDir, pluginRoot } of await catalogSkills(root, plugins)) {
+  for (const { skillDir, resourceDir, pluginRoot, packageName } of await catalogSkills(root, plugins)) {
     await checkedPath(root, resourceDir);
     const adapterOverlayDir = path.join(root, 'adapters', 'dsh', 'overlays', skillDir);
     const pluginOverlayDir = path.join(pluginRoot, 'dsh', skillDir);
@@ -219,6 +219,7 @@ export async function discoverSkills(repositoryRoot, { plugins = null } = {}) {
       resourceDir,
       skillDir,
       pluginRoot,
+      packageName,
       overlayDir: hasOverlay ? overlayDirectory : null,
     });
   }
