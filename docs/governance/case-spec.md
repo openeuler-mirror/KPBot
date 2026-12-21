@@ -2,7 +2,7 @@
 
 > 定义 agent 级用例的目录结构、契约与运行方式，便于任何人按此新增用例。
 >
-> 配套：[Skills 开发规范](STANDARDS.md) · [Agent A/B 用例安全注意事项](agent-case-security-notes.md)
+> 配套：[仓库结构与技能规范](repo-structure.md) · [Skills 开发指南](skills-development-guide.md) · [Skills 开发规范](STANDARDS.md) · [Agent A/B 用例安全注意事项](agent-case-security-notes.md)
 
 ---
 
@@ -26,7 +26,7 @@
 用例放在被测 skill 目录下，与 skill 同级归属：
 
 ```text
-skills/<skill>/cases/<case>/
+skills/domains/<domain>/[<subdomain>/]<skill>/cases/<case>/   # 或 skills/{workflows,tools}/<skill>/cases/<case>/、skills/public/<pkg>/skills/<skill>/cases/<case>/
 ├── case.yaml            # 用例元数据 + 断言（唯一事实来源）
 ├── Dockerfile           # 环境：工具链 + skill 装入 /staging/skill
 ├── entrypoint.sh        # 驱动 opencode → 检查产物 → 解析 trace → verify
@@ -43,7 +43,7 @@ skills/<skill>/cases/<case>/
 └── opt/                 # 运行时 agent 产物（kernel_opt.c），不入库
 ```
 
-构建上下文统一为 `skills/` 根，`case.yaml` 按 `domains/<domain>/[<subdomain>/]<skill>/...`（已按 §1.2 拆分子领域的域带 `<subdomain>/` 段且 `build.context` 上溯六级；或 `workflows/<skill>/...`、`tools/<skill>/...`）相对路径指回。
+构建上下文统一为 `skills/` 根，`case.yaml` 按相对 `skills/` 的路径指回 `Dockerfile`：已按 [仓库结构与技能规范 §1.2](repo-structure.md) 拆分子领域的 `domains/<domain>/<subdomain>/<skill>/...` 及独立插件 `public/<pkg>/skills/<skill>/...` 上溯六级（`../../../../../..`）；未拆分的平铺域 `domains/<domain>/<skill>/...` 上溯五级（`../../../../..`）；`workflows/<skill>/...` 与 `tools/<skill>/...` 上溯四级（`../../../..`）。
 
 ---
 
@@ -64,8 +64,8 @@ ab:                                    # A/B 对照（消融）
   uplift: speedup_with / speedup_without
 
 build:
-  context: ../../../../..               # 指向 skills/（子领域布局下上溯六级 ../../../../../..）
-  dockerfile: domains/<domain>/[<subdomain>/]<skill>/cases/<case>/Dockerfile   # 相对 context（或 workflows|tools/<skill>/...）
+  context: ../../../../../..            # 指向 skills/（已拆分子领域及 public/<pkg>/skills/* 上溯六级；平铺域上溯五级 ../../../../..；workflows/、tools/ 上溯四级 ../../../..）
+  dockerfile: domains/simd-codegen/loop-vectorization/apply-vectorization/cases/agent-optimize-dotproduct/Dockerfile   # 相对 context（skills/ 根）
 
 entrypoint: ["/workspace/entrypoint.sh"]
 
@@ -105,8 +105,8 @@ assert:
 | `.opencode/skills/` | with 模式运行时接入 skill（from `/staging/skill`） | entrypoint |
 | `prompts/` | with/without 两套提示词 | 镜像内只读 |
 | `src/` `bench/` | 待优化源码 + 基准 | 镜像内只读（agent 不得改） |
-| `opt/kernel_opt.c` | agent 产物 | agent 写 |
-| `results/` | 结果证据 | entrypoint / verify |
+| `opt/kernel_opt.c` | agent 产物 | agent（目标要求以非特权用户如 `optimizer` 运行并仅开放 `opt/` 与 `.opencode/` 可写） |
+| `results/` | 结果证据 | entrypoint / verify（目标要求由 `root` 拥有并写入，且 `verify.sh` 开头清场 `rm -f results/result.json` 以防被测 agent 预置篡改；注：当前仓内 18/32 个存量 agent 用例——含 §3 示例 `agent-optimize-dotproduct`——尚未完成容器分权迁移，复制旧用例新增时须按 [Agent A/B 用例安全注意事项](agent-case-security-notes.md) 落实分权与凭证隔离） |
 
 ### 4.2 产物文件
 
@@ -158,7 +158,7 @@ assert:
 
 ## 7. 新增一个 agent 用例的步骤
 
-1. 复制一个现有 case 目录到 `skills/<skill>/cases/<新 case>/`。
+1. 复制一个现有 case 目录到被测技能主源下的 `cases/<新 case>/`（如 `skills/domains/<domain>/[<subdomain>/]<skill>/cases/<新 case>/`、`skills/{workflows,tools}/<skill>/cases/<新 case>/` 或 `skills/public/<pkg>/skills/<skill>/cases/<新 case>/`），并确认该技能 `skill.yaml` 的 `resources` 包含 `cases`。
 2. 改 `src/kernel.{h,c}`（待优化函数）+ `bench/main.c`（参照 + 计时）。
 3. 改两份 `prompts/*.md` 的目标函数与优化要点（with/without 只差 skill 提及）。
 4. 改 `verify.sh`：baseline 编译 flag、正确性判据、N/ITERS 默认值。
