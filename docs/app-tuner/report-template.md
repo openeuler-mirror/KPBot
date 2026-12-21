@@ -1,8 +1,10 @@
 # 服务器应用优化报告模板
 
-> 字段名标注格式：`<!-- schema: field_name -->`，对应 `references/report-schema.md` 中的定义。
+> 字段名标注格式：`<!-- schema: field_name -->`，对应 [`skills/workflows/kpbot-app-tuner/references/report-schema.md`](../../skills/workflows/kpbot-app-tuner/references/report-schema.md) 中的定义（AI 推理场景扩展指标与阻塞态报告前置门控章节一并遵循该 schema）。
+>
+> 📖 配套：[app-tuner 概览](README.md) · [使用指南](usage-guide.md) · [4+1 架构设计](architecture-4plus1.md)
 
-## 1. 项目背景 / Background <!-- schema: scenario_name -->
+## 1. 项目背景 / Background <!-- schema: scenario_name, application_name, current_run_id, current_run_started_at, overall_progress, workflow_gate_status -->
 
 - 项目名称 / Project Name:
 - 应用名称 / Application Name:
@@ -11,7 +13,7 @@
 - 报告日期 / Report Date:
 - 执行人 / Owner:
 
-## 2. 环境信息备份 / Environment Baseline <!-- schema: environment_snapshot -->
+## 2. 环境信息备份 / Environment Baseline <!-- schema: environment_snapshot, environment_backup_dir, environment_diagnosis, environment_diagnosis_confirmation_status -->
 
 ### 2.1 硬件信息 / Hardware
 
@@ -53,7 +55,7 @@
 - 已降级能力 / Degraded Capabilities:
 - 当前置信度 / Confidence:
 
-## 3. 测试场景与部署说明 / Scenario & Deployment <!-- schema: deployment_method, raw_evidence_paths -->
+## 3. 测试场景与部署说明 / Scenario & Deployment <!-- schema: deployment_topology, workload_type, test_topology_confidence, test_case_confidence, target_instance_identity, service_health_status, raw_evidence_paths -->
 
 - 测试拓扑 / Test Topology:
 - 部署方式 / Deployment Method:
@@ -86,7 +88,7 @@
 - perf/BPF 数据路径:
 - 依赖检查结果路径:
 
-## 5. 瓶颈定位过程 / Bottleneck Analysis
+## 5. 瓶颈定位过程 / Bottleneck Analysis <!-- schema: bottleneck_classification, bottleneck_evidence, performance_signal_summary, candidate_skill_list, workflow_trace -->
 
 ### 5.1 非 CPU 瓶颈排查
 
@@ -184,7 +186,7 @@
 | 5 | BIOS |  |  |  |  |  |  |
 | 6 | Compiler |  |  |  |  |  |  |
 
-## 7. 分阶段累计验证结果 / Cumulative Validation Summary <!-- schema: cumulative_validation_summary, effective_config_history, current_round_summary, selected_optimization_actions, rejected_optimization_actions, iteration_decision, iteration_decision_reason, next_round_focus, stop_reason -->
+## 7. 分阶段累计验证结果 / Cumulative Validation Summary <!-- schema: before_after_metrics, improvement_summary, workflow_stage_trace, config_diff_per_round, selected_optimization_actions, rejected_optimization_actions, per_skill_iteration_state, global_stop_reason -->
 
 | 轮次 Round | 当前生效配置 Effective Config | 本轮新增动作 New Actions | 本轮主要证据 Evidence Summary | 当前主瓶颈 Current Bottleneck | 相对上一轮变化 Delta vs Prev | 相对初始基线累计变化 Cumulative vs Baseline | 是否继续 Continue | 继续/停止原因 Decision Reason | 下一轮重点 Next Round Focus |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -226,7 +228,7 @@
 | OS |  |  |  |  |  |  |
 | BIOS |  |  |  |  |  |  |
 
-## 9. 最终综合收益 / Overall Gain <!-- schema: final_bottleneck, stop_reason -->
+## 9. 最终综合收益 / Overall Gain <!-- schema: improvement_summary, per_skill_gain_summary, bottleneck_classification, global_stop_reason -->
 
 - 最终吞吐提升 / Final Throughput Gain:
 - 最终时延改善 / Final Latency Improvement:
@@ -237,7 +239,7 @@
 - 是否存在不可线性叠加项 / Non-linear Stackability Notes:
 - 最终停止原因 / Final Stop Reason:
 
-## 10. 风险与回退建议 / Risks & Rollback <!-- schema: rollback_notes -->
+## 10. 风险与回退建议 / Risks & Rollback <!-- schema: risk_and_rollback -->
 
 - 高风险变更:
 - 回退步骤:
@@ -257,9 +259,12 @@
 - 待实施优化:
 - 后续验证计划:
 
-## 13. 结论 / Conclusion
+## 13. 结论与归档 / Conclusion & Archive <!-- schema: review_result, restore_result, case_archive_path -->
 
 - 当前主瓶颈:
 - 最有效优化手段:
 - 建议优先落地项:
+- 独立 Review 结论:
+- 环境还原状态:
+- 案例归档路径:
 - 下一阶段建议:
