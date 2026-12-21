@@ -43,7 +43,7 @@ resources:                                   # 随包分发的资源
 | `domain` | 是 | 15 个领域 ID 之一，或 `workflows` / `tools` | 与目录所在的 `domains/<domain>/`、`workflows/` 或 `tools/` 一致（`skills/public/*` 独立插件按业务域填写）。`workflows` 是优化流水线及其内部阶段，`tools` 是跨领域通用工具，两者不是领域 |
 | `layer` | 是 | `tune` / `optimize` / `both` | 不改源码的调优 / 改源码的优化 / 两者皆有 |
 | `visibility` | 是 | `public` / `internal` | `internal` 表示供工作流或其他技能调用、不直接面向用户；构建期注入各平台的隐藏字段（见 [平台适配表](../platforms/platform-adapters.md)） |
-| `parent` | `visibility: internal` 时必填 | 技能 ID | 指回父技能或所属工作流（由 `tools/validate_catalog.py` R5 校验 `internal` 必填 `parent`、R8 校验目标技能存在，并由 `tests/test_manifest_visibility.py` 回归看护） |
+| `parent` | `visibility: internal` 时必填 | 技能 ID | 指回父技能或所属工作流（由 `tools/validate_catalog.py` R5 校验 `internal` 必填 `parent`、R8 校验目标技能存在，并由 `tests/governance/test_manifest_visibility.py` 回归看护） |
 | `requires` | 否 | 技能 ID 列表 | 硬依赖。被工作流用于生成候选列表；跨包时由 `tools/build_catalog.py` 汇总为插件级 `dependencies`，`--plugins` 安装与 Claude Code marketplace 据此一并安装依赖插件 |
 | `suggests` | 否 | 技能 ID 列表 | 软依赖：正文按名提到、但不随本技能安装的技能（移交、路由、出处）。不产生插件依赖；技能在运行时文档中提到不属于当前包（或核心包默认依赖闭包）的其他插件技能时，必须在 `requires` 或 `suggests` 中声明（R12） |
 | `subdomain` | 已拆分领域必填 | `domain.yaml` 中登记的子领域 ID | 与技能所在的 `domains/<domain>/<subdomain>/` 一致，决定技能随哪个子领域插件发布（R10、R11） |
@@ -185,7 +185,7 @@ resources:                                   # 随包分发的资源
 | R6 | `catalog/skills.json` 条目的治理字段（`id` / `type` / `domain` / `subdomain` / `layer` / `visibility` / `parent` / `package` / `platforms` / `requires` / `suggests`）与 `skill.yaml` 一致（无 `skill.yaml` 的回退条目还要求 catalog 中的 `package` 与 `source` 实际所在包目录一致，见 §1.2 `platforms`/`package` 行）；`source` 指向的目录与 `SKILL.md` 存在，且 `skill.yaml` 声明的 `entrypoint` 与 `resources` 相对路径均真实存在 | 阻断 |
 | R7 | `skills/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；保留的 DSH 原生执行协议覆盖层位于 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，不在此规则内 | 阻断 |
 | R8 | `requires`、`suggests` 与 `parent` 引用的技能 ID 存在；同一 ID 不同时出现在 `requires` 与 `suggests` | 阻断 |
-| R9 | 生成器重跑后 `catalog/*.json` 逐字节无差异（幂等，由 `tools/build_catalog.py --check` 与 `tests/test_catalog.py` 执行） | 阻断 |
+| R9 | 生成器重跑后 `catalog/*.json` 逐字节无差异（幂等，由 `tools/build_catalog.py --check` 与 `tests/governance/test_catalog.py` 执行） | 阻断 |
 | R10 | 已拆分领域：`domain.yaml`、子领域目录、`skill.yaml` 的 `subdomain` 三者一致；领域根目录只有 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录带 `DOMAIN.md` 与同名 `.claude-plugin/plugin.json`，不放共享资源目录（`references/`、`scripts/`、`subskills/`、`agents/`） | 阻断 |
 | R11 | 子领域技能的 `package` 等于子领域插件；有 `parent` 的内部技能随父技能的包发布 | 阻断 |
 | R12 | 全仓技能在运行时文档（`SKILL.md`、`references/`、`agents/`）中按名提到的其他插件技能，必须出现在 `requires` 或 `suggests` 中（核心与独立发布包在 `plugin.json` `dependencies` 声明的随装插件闭包内成员除外） | 阻断 |

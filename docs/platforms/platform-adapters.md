@@ -43,7 +43,7 @@
 - 工具映射（V2 工具名，见 <https://opencode.ai/docs/tools/>）：`TaskCreate` / `TaskUpdate` → `todowrite`；`Read` / `Edit` / `Bash` → `read` / `edit` / `shell`（V1 的 `bash` 已改名 `shell`，见 <https://opencode.ai/docs/migrate-v1/>）。
 - 子代理：`subagent` 工具启动子会话，入参为 agent ID、`description` 与完整 `prompt`；子代理始终在后台运行，调用立即返回 `sessionID`，父会话在子代理空闲时收到 `<subagent>` 消息。内置 General 与 Explore；自定义角色定义在 `opencode.jsonc` 的 `agents` 键下，或 `.opencode/agents/<name>.md`（frontmatter `mode: subagent`）（来源 <https://opencode.ai/docs/agents/>、<https://opencode.ai/docs/tools/>）。
 - 技能加载：原生 `skill` 工具，模型按技能 ID 调用 `skill({ id })`，OpenCode 把技能正文（不含 frontmatter）加入会话（来源 <https://opencode.ai/docs/skills/>）。主源用中性写法 `load_skill(<技能名>)`，渲染器不映射；技能名与 ID 对齐（见上）。
-- agents frontmatter 不能含标量 `tools`（OpenCode 在配置加载时报 "Expected object | undefined"，整个会话无法启动）；本仓库 `tests/test_agent_frontmatter_compat.py` 对此有断言。
+- agents frontmatter 不能含标量 `tools`（OpenCode 在配置加载时报 "Expected object | undefined"，整个会话无法启动）；本仓库 `tests/governance/test_agent_frontmatter_compat.py` 对此有断言。
 - 其他：支持 `opencode.json` 的 `skills` 数组添加本地目录或 HTTP catalog（`index.json`），后续可只发布 `dist` 或 catalog。
 
 ### 2.3 Codex

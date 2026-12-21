@@ -92,9 +92,9 @@ kptools-memory-dimm-inventory PR 在 !601 合入后的上游 `fcde85df699c933a66
 
 `kptools-htop-all-cpu-meters` PR 在 !590 合入后的上游 `d3c041320076b367df8372c97edc8894b43c2f67` 上做真实项目级安装：基线为 `586` / `586` / `597`，加入该平铺技能后为 `manifest_skills=587` / `installed_skill_documents=587` / `source_skill_documents_before_exclusions=598`；计数快照已按候选 `Plugins` 树 `b788f07a3bc0ccfa0f5fdda81af75b0e03c5527e` 同步，安装副本的 43 项离线契约全部通过。
 
-`go-compiler-level-optimization` 从 `Plugins/skill-rsi/staging/` 正式迁入 `Plugins/domains/microservice/`（`code-optimizer` 包）后，在上游 `f09f5c388dc11dceeea355d7058d225157d8a8fd` 基线上做真实项目级 Codex 安装核对：基线为 `587` / `587` / `598`，加入该平铺技能后为 `manifest_skills=588` / `installed_skill_documents=588` / `source_skill_documents_before_exclusions=599`；快照绑定的候选 `Plugins` 树为 `ad0e0e8396cc7d772bf7240f5971398e7f43c1ef`，`tests/test_codex_install.py` 与 `tests/test_codex_catalog_counts.py` 全部通过。
+`go-compiler-level-optimization` 从 `Plugins/skill-rsi/staging/` 正式迁入 `Plugins/domains/microservice/`（`code-optimizer` 包）后，在上游 `f09f5c388dc11dceeea355d7058d225157d8a8fd` 基线上做真实项目级 Codex 安装核对：基线为 `587` / `587` / `598`，加入该平铺技能后为 `manifest_skills=588` / `installed_skill_documents=588` / `source_skill_documents_before_exclusions=599`；快照绑定的候选 `Plugins` 树为 `ad0e0e8396cc7d772bf7240f5971398e7f43c1ef`，`tests/platforms/test_codex_install.py` 与 `tests/platforms/test_codex_catalog_counts.py` 全部通过。
 
-顶层目录 `Plugins/` 更名为 `skills/` 后，在上游 `06b450c56e69145394a19238775d2671de40a171`（含 `!673`–`!677`）基线上重新执行真实项目级 Codex 安装核对：技能集合未增减，实测保持 `manifest_skills=588` / `installed_skill_documents=588` / `source_skill_documents_before_exclusions=599`；快照绑定的候选 `skills` 树为 `9f872e21af4c5c9dfcc9648766461fac0a959eca`，`tests/test_codex_install.py` 与 `tests/test_codex_catalog_counts.py` 全部通过。
+顶层目录 `Plugins/` 更名为 `skills/` 后，在上游 `06b450c56e69145394a19238775d2671de40a171`（含 `!673`–`!677`）基线上重新执行真实项目级 Codex 安装核对：技能集合未增减，实测保持 `manifest_skills=588` / `installed_skill_documents=588` / `source_skill_documents_before_exclusions=599`；快照绑定的候选 `skills` 树为 `9f872e21af4c5c9dfcc9648766461fac0a959eca`，`tests/platforms/test_codex_install.py` 与 `tests/platforms/test_codex_catalog_counts.py` 全部通过。
 
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”
@@ -103,8 +103,8 @@ kptools-memory-dimm-inventory PR 在 !601 合入后的上游 `fcde85df699c933a66
 增删技能后重新运行项目级安装，并同步更新快照和本文。如果多个 PR 同时修改技能目录，后合入的 PR 应在新的目标基线上重新安装、核对三个计数。可在候选合并树的仓库根目录单独运行计数回归，再运行全套安装测试。
 
 ```bash
-python3 -m unittest discover -s tests -p test_codex_install.py -k test_repository_catalog_matches_measured_counts
-python3 -m unittest discover -s tests -p test_codex_install.py
+python3 -m unittest discover -s tests/platforms -p test_codex_install.py -k test_repository_catalog_matches_measured_counts
+python3 -m unittest discover -s tests/platforms -p test_codex_install.py
 ```
 
 测试覆盖安装、更新、卸载、元数据校验、目录冲突、插件包边界、来源及目标目录的链接检查、发布失败与回滚失败，以及命令行路径和编码。Windows 来源链接测试使用真实目录联接，验证插件目录、元数据目录、分组容器、覆盖层和公共脚本的父目录均不能借助联接绕过检查。

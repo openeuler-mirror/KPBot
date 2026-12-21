@@ -46,8 +46,8 @@
     "!**/.DS_Store"
   ],
   "scripts": {
-    "test:dsh": "node --test tests/test_dsh_*.mjs",
-    "test:install": "bash tests/test_install_platform.sh",
+    "test:dsh": "node --test tests/platforms/test_dsh_*.mjs",
+    "test:install": "bash tests/platforms/test_install_platform.sh",
     "pack:inspect": "npm pack --dry-run",
     "prepublishOnly": "npm pack --dry-run"
   },

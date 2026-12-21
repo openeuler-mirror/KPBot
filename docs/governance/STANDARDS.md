@@ -197,7 +197,7 @@ compatibility: Linux x86_64/aarch64, py-spy 0.4.x，需 ptrace 权限
 ---
 ```
 
-> **禁止在 frontmatter 中写 `domain`**：技能所属领域与子领域统一声明在 `skill.yaml` 的 `domain`（及 `subdomain`）字段中（见 [仓库结构与技能规范 §2.2](repo-structure.md) 与 [技能清单 schema](skill-manifest-schema.md)）；`tests/test_no_frontmatter_domain.py` 会直接拦截带 `domain` 的 frontmatter。
+> **禁止在 frontmatter 中写 `domain`**：技能所属领域与子领域统一声明在 `skill.yaml` 的 `domain`（及 `subdomain`）字段中（见 [仓库结构与技能规范 §2.2](repo-structure.md) 与 [技能清单 schema](skill-manifest-schema.md)）；`tests/governance/test_no_frontmatter_domain.py` 会直接拦截带 `domain` 的 frontmatter。
 
 #### `SKILL.md` 正文与安全边界
 
@@ -274,7 +274,7 @@ mode: subagent
 - 越过父工作流门控的全局状态变更或未经授权的外部操作
 ```
 
-> **跨平台兼容性约束**：`agents/*.md` 的 frontmatter **不要**写入标量字符串形式的 `tools` 字段（OpenCode 加载配置时会报错导致会话无法启动；Claude Code / OpenCode 差异由 `tools/render_skills.py` 与 `tests/test_agent_frontmatter_compat.py` 统一看护）。在不支持子代理的宿主（如 Codex、DSH 部分预设）上，`agents/*.md` 作为角色规范参考保留，由主会话按串行协议执行。
+> **跨平台兼容性约束**：`agents/*.md` 的 frontmatter **不要**写入标量字符串形式的 `tools` 字段（OpenCode 加载配置时会报错导致会话无法启动；Claude Code / OpenCode 差异由 `tools/render_skills.py` 与 `tests/governance/test_agent_frontmatter_compat.py` 统一看护）。在不支持子代理的宿主（如 Codex、DSH 部分预设）上，`agents/*.md` 作为角色规范参考保留，由主会话按串行协议执行。
 
 ---
 

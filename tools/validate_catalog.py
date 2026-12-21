@@ -9,7 +9,7 @@ Rules marked "report -> block" in the spec (R4, R5, R6, R7, R8) are
 warnings by default and errors under --strict, so the catalog can land before
 every skill has a skill.yaml while --strict remains the end-state gate.
 R9 (regeneration is byte-identical) is enforced by tools/build_catalog.py
---check and by tests/test_catalog.py, not by this validator.
+--check and by tests/governance/test_catalog.py, not by this validator.
 R10-R11 and R14 cover domains split into subdomain plugins (domain.yaml
 present) and cross-domain tool plugins (tools.yaml present); R12 enforces
 explicit cross-plugin skill declarations across all packages; R13 checks the

@@ -36,7 +36,7 @@ paths:
   SKILL_DIR: ""                      # resolved relative to SKILL.md; no placeholder needed
 agents:
   # A scalar tools whitelist in agents/*.md frontmatter aborts the whole session
-  # ("Expected object | undefined"); tests/test_agent_frontmatter_compat.py guards this.
+  # ("Expected object | undefined"); tests/governance/test_agent_frontmatter_compat.py guards this.
   strip_frontmatter: [tools]
   subagent_dir: agents
 capabilities:

@@ -302,7 +302,7 @@ bash "$PLUGIN_DIR/kptools-py-spy/scripts/discover.sh"
 
 ### 验证效果
 
-**构建与安装。** `python3 tools/build_catalog.py --check`、`python3 tools/build_domain_docs.py --check`、`python3 tools/build_claude_plugins.py --check`、`python3 tools/validate_catalog.py --strict` 与 `python3 tools/plugin_governance.py --budget --strict-budget` 均通过；`npm pack --dry-run` 的清单包含渲染器与 catalog。用 Claude Code 与 OpenCode 两个目标各装一次，`bash tests/test_install_platform.sh` 与 `tests/test_install_platform.ps1` 通过。
+**构建与安装。** `python3 tools/build_catalog.py --check`、`python3 tools/build_domain_docs.py --check`、`python3 tools/build_claude_plugins.py --check`、`python3 tools/validate_catalog.py --strict` 与 `python3 tools/plugin_governance.py --budget --strict-budget` 均通过；`npm pack --dry-run` 的清单包含渲染器与 catalog。用 Claude Code 与 OpenCode 两个目标各装一次，`bash tests/platforms/test_install_platform.sh` 与 `tests/platforms/test_install_platform.ps1` 通过。
 
 **自检入口。** 从安装目录运行 `bash "$PLUGIN_DIR/kptools-py-spy/scripts/discover.sh"`，其中 `PLUGIN_DIR` 为安装了该技能的 `skills` 目录。输出 `py-spy: READY (<版本>, <路径>)` 与 ptrace 权限判定；未安装 py-spy 时为 `NOT_INSTALLED`。
 
