@@ -33,19 +33,19 @@ python adapters/codex/install.py install project codex "/path/to/project" --plug
 python adapters/codex/install.py install project codex --list-plugins
 ```
 
-`--plugins` 列表作为完整目标安装集替换当前 KPBot 托管的 Codex 安装集：未列出的已托管插件技能会被移除，非 KPBot 托管的用户自定义技能仍保留。不传 `--plugins` 时默认安装全部支持 Codex 的插件。
+`--plugins` 列表作为完整目标安装集替换当前 KPBot 托管的 Codex 安装集：未列出的已托管插件技能会被移除，非 KPBot 托管的用户自定义技能仍保留。不传 `--plugins` 时默认安装全部支持 Codex 的插件。受管清单 `.agents/kpbot-codex-manifest.json` 会同时记录 `requested_plugins`（全量安装为 `["*"]`）与 `installed_plugins`（实际落盘生效的非 Bundle 插件闭包）；在已有环境中增量追加新插件时，可先读取原 `requested_plugins` 并取并集传入，或直接使用 [`INSTALL.md`](../../INSTALL.md) 中的 `KPBot Install-Agent` 协议自动完成存量合并。
 
 安装后启动或重新打开 Codex 会话，查看技能列表，并通过 `$kpbot-code-optimizer` 或自然语言启动优化流程。技能脚本各自需要的 Bash、编译器、性能分析工具和目标机器环境仍需按场景准备。
 
 ## 适配范围
 
-- 安装器读取插件的 `.claude-plugin/plugin.json`。其中 `platforms` 包含 `codex` 的插件会参与技能发现，例如 `kpbot-pr-maintainer` 和 `common`。安装后可通过 `$kpbot-cannlab-webide` 操作已授权的 CANNLab WebIDE。
-- common 中新增的绘图与 Host 验证技能目前仅随 Codex 适配器发布，本次验证覆盖该适配器的安装与更新。使用 `$kpbot-excalidraw-diagrams` 绘图。定期跟踪训推社区变化时使用 `$kpbot-training-inference-host-insights`。要验证一项具体的 CPU 推理或 Host 开销变化时使用 `$kpbot-ai-host-insight`。
-- 从 `skills/` 的分组目录递归发现插件，遇到 `.claude-plugin/plugin.json` 即停止扫描包内资源；嵌入的插件清单作为资源保留，不会产生第二份安装。未声明 Codex 的插件也遵守该包边界，领域拆分时不要在分组目录保留旧聚合清单。
-- 按插件的 `codex.exclude` 跳过依赖其他工具专用工作流的技能。kunpeng-knowledge 的 OpenCode 账户授权流程尚未适配，不在 Codex 中安装。
+- 选择规则由构建产物 [`catalog/skills.json`](../../catalog/skills.json) 与 [`catalog/packages.json`](../../catalog/packages.json) 唯一驱动（`adapters/codex/install.py` 直接调用 `tools/catalog_select.py`，不回退扫描文件系统目录树）：只有所属包与技能自身的 `platforms` 均包含 `codex`，且未被包的 `codex.exclude` 排除的技能才会参与安装（例如核心包、`common`、各子领域与 `kpbot-tools-*` 插件，以及独立插件 `kpbot-pr-maintainer`）。安装后可通过 `$kpbot-cannlab-webide` 操作已授权的 CANNLab WebIDE。
+- `common` 包中的绘图技能 `$kpbot-excalidraw-diagrams` 与 Host 验证技能 `$kpbot-ai-host-insight` 随 Codex 适配器发布（要验证一项具体的 CPU 推理或 Host 开销变化时使用 `$kpbot-ai-host-insight`）；定期跟踪训推社区变化时可使用 `app-tuner` 包中的 `$kpbot-training-inference-host-insights`。
+- 各插件的 `.claude-plugin/plugin.json`（位于子领域目录、`skills/packages/<package>/` 或 `skills/public/<plugin>/`）与技能级 `skill.yaml` 在构建期由 `tools/build_catalog.py` 汇总进 `catalog/*.json`；若 catalog 缺失或过期（技能源目录不存在），安装器直接中止并提示运行 `tools/build_catalog.py`。
+- 平台与排除过滤分两层生效（均由 `tools/catalog_select.py` 执行）：首先按包与技能自身的 `platforms` 过滤未声明 `codex` 的条目（例如 `kunpeng-knowledge` 的包与技能 `platforms` 均为 `["opencode"]`，因 OpenCode 账户授权流程尚未适配而在平台声明层直接不参与 Codex 安装）；其次在声明支持 `codex` 的包内，按包的 `codex.exclude`（在 `catalog/packages.json` 中编译为 `skills.exclude.codex`）跳过依赖其他宿主工作流的技能（如 `code-optimizer` 排除 `drive-claude-optimize-pipeline`、`batch-drive-optimize-pipeline`、`kpbot-code-optimizer-workflow`，`kpbot-ai-tensorflow` 排除声明在 `claude`/`opencode`/`trae`/`workbuddy` 四平台的 `tf-*` 执行系列）。
 - 在安装副本中加入 Codex 工具映射说明，将 Claude/OpenCode 的技能目录改为 `.agents/skills/`；源技能保持原样。
 - 工作流默认在当前会话执行。`agents/*.md` 保留为角色参考，不自动注册为 Codex 子代理；只有授权且当前环境提供子代理能力时才使用。
-- 保留完整脚本、参考资料和嵌套技能资源，并补齐被引用的公共脚本。插件可通过 `codex/<source-skill-directory>/` 提供覆盖层。
+- 保留完整脚本、参考资料和嵌套技能资源，并补齐被引用的公共脚本（`skills/shared/core/`）。安装器（`adapters/codex/install.py`）支持插件通过 `<plugin-root>/codex/<source-skill-directory>/` 提供安装副本覆盖层，并在覆盖后校验入口 `name` 不变（当前仓内默认无现存 `codex/` 覆盖目录）。
 - 对自带 `package-lock.json` 的技能，安装器保留锁文件，跳过技能根目录下的本地依赖 `node_modules/` 和测试输出 `test-output/`。安装或更新绘图技能后，按其 `SKILL.md` 在安装目录执行 `npm ci` 准备依赖。
 - Codex 递归发现嵌套 `SKILL.md`；含入口的技能包保持原目录结构，不额外安装同名副本。
 - 安装器不写入 `AGENTS.md`、`.codex/config.toml`，也不修改模型、权限或 MCP 配置。
