@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_from": "catalog/skills.json",
-  "skill_count": 603,
+  "skill_count": 606,
   "capability_map": {
     "benchmark.variance.classify.cpu-efficiency": [
       {
@@ -10909,6 +10909,167 @@
       "source_ref": "sha256:e104beffff4049ea"
     },
     {
+      "id": "evo-candidate-worker",
+      "package": "kpbot-evo-optimizer",
+      "requires_installed": [
+        "evo-candidate-worker",
+        "kpbot-evo-optimizer",
+        "binary-compile-forensics",
+        "register-pressure-analysis"
+      ],
+      "kind": "subskill",
+      "skill_type": "method",
+      "visibility": "internal",
+      "entry": "evo-candidate-worker/SKILL.md",
+      "skill_uri": "skill://evo-candidate-worker",
+      "domain": "workflows",
+      "layer": "optimize",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "evo",
+        "candidate",
+        "worker",
+        "workflows",
+        "optimize",
+        "method",
+        "kpbot-evo-optimizer",
+        "performance",
+        "optimization",
+        "kunpeng",
+        "aarch64",
+        "self-evolution",
+        "rsi",
+        "strategy-card",
+        "disassembly",
+        "pmu",
+        "ab-test",
+        "内部隔离席位实现",
+        "子技能",
+        "在指定",
+        "git",
+        "worktree",
+        "或状态快照事务保",
+        "护下",
+        "按目标机制或冻结",
+        "策略卡实施代码算",
+        "编译参数",
+        "性能库替换或应用"
+      ],
+      "when": "kpbot-evo-optimizer 内部隔离席位实现子技能。在指定 Git Worktree 或状态快照事务保护下，按目标机制或冻结策略卡实施代码算子、编译参数、性能库替换或应用/OS/硬件配置调优，通过 Tier-2 多态零跑分实效门控自检并输出候选制品契约。",
+      "needs": {
+        "requires_skills": [
+          "binary-compile-forensics",
+          "register-pressure-analysis"
+        ],
+        "suggests_skills": [
+          "arm-instructions-query",
+          "opt-instruction-attribution"
+        ]
+      },
+      "returns": {
+        "summary": "kpbot-evo-optimizer 内部隔离席位实现子技能"
+      },
+      "execution": {
+        "mode": "mutate_code",
+        "readonly": false,
+        "supports_readonly": true,
+        "collects_live": false,
+        "mutates_environment": false,
+        "mutates_source": true,
+        "spawns_subtasks": true
+      },
+      "source_ref": "sha256:03425df0cced53f4",
+      "parent": "kpbot-evo-optimizer"
+    },
+    {
+      "id": "evo-rsi-teacher",
+      "package": "kpbot-evo-optimizer",
+      "requires_installed": [
+        "evo-rsi-teacher",
+        "kpbot-evo-optimizer",
+        "opt-acceptance-gate",
+        "opt-instruction-attribution"
+      ],
+      "kind": "subskill",
+      "skill_type": "method",
+      "visibility": "internal",
+      "entry": "evo-rsi-teacher/SKILL.md",
+      "skill_uri": "skill://evo-rsi-teacher",
+      "domain": "workflows",
+      "layer": "optimize",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "evo",
+        "rsi",
+        "teacher",
+        "workflows",
+        "optimize",
+        "method",
+        "kpbot-evo-optimizer",
+        "performance",
+        "optimization",
+        "kunpeng",
+        "aarch64",
+        "self-evolution",
+        "strategy-card",
+        "disassembly",
+        "pmu",
+        "ab-test",
+        "内部策略卡自进化",
+        "教师子技能",
+        "负责分析同父版正",
+        "负执行轨迹",
+        "定位学生复验失败",
+        "的最早决策断点",
+        "执行过重卡片拆解",
+        "或反例边界收紧",
+        "签发通过",
+        "public_only",
+        "零泄漏审计的冻结",
+        "策略卡"
+      ],
+      "when": "kpbot-evo-optimizer 内部策略卡自进化教师子技能。负责分析同父版正负执行轨迹、定位学生复验失败的最早决策断点、执行过重卡片拆解或反例边界收紧，签发通过 public_only 零泄漏审计的冻结策略卡。",
+      "needs": {
+        "requires_skills": [
+          "opt-acceptance-gate",
+          "opt-instruction-attribution"
+        ],
+        "suggests_skills": [
+          "evolve-skill",
+          "memoryhub",
+          "kunpeng-microarch"
+        ]
+      },
+      "returns": {
+        "summary": "kpbot-evo-optimizer 内部策略卡自进化教师子技能"
+      },
+      "execution": {
+        "mode": "mutate_code",
+        "readonly": false,
+        "supports_readonly": true,
+        "collects_live": false,
+        "mutates_environment": false,
+        "mutates_source": true,
+        "spawns_subtasks": false
+      },
+      "source_ref": "sha256:b5402ad52276b421",
+      "parent": "kpbot-evo-optimizer"
+    },
+    {
       "id": "evolve-skill",
       "package": "code-optimizer",
       "requires_installed": [
@@ -17884,6 +18045,99 @@
       },
       "source_ref": "sha256:67bf2a33fa0f38cf",
       "subdomain": "replay-harness"
+    },
+    {
+      "id": "kpbot-evo-optimizer",
+      "package": "kpbot-evo-optimizer",
+      "requires_installed": [
+        "kpbot-evo-optimizer",
+        "alternating-ab-protocol",
+        "binary-compile-forensics",
+        "opt-instruction-attribution",
+        "opt-acceptance-gate",
+        "register-pressure-analysis",
+        "arm-spe-analysis"
+      ],
+      "kind": "workflow",
+      "skill_type": "workflow",
+      "visibility": "public",
+      "entry": "kpbot-evo-optimizer/SKILL.md",
+      "skill_uri": "skill://kpbot-evo-optimizer",
+      "domain": "workflows",
+      "layer": "optimize",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "evo",
+        "optimizer",
+        "workflows",
+        "optimize",
+        "workflow",
+        "kpbot-evo-optimizer",
+        "performance",
+        "optimization",
+        "kunpeng",
+        "aarch64",
+        "self-evolution",
+        "rsi",
+        "strategy-card",
+        "disassembly",
+        "pmu",
+        "ab-test",
+        "鲲鹏",
+        "arm",
+        "全栈双环自进化性",
+        "能优化工作流",
+        "统一支持源码算子",
+        "code",
+        "编译参数",
+        "compiler",
+        "性能库替换",
+        "lib-swap",
+        "及应用",
+        "os"
+      ],
+      "when": "鲲鹏/ARM 全栈双环自进化性能优化工作流。统一支持源码算子(code)、编译参数(compiler)、性能库替换(lib-swap)及应用/OS/硬件参数调优(app-config/os-param/hw-param)，结合多态零跑分实效门控、Worktree/快照双模回滚与 AB/BA(或 A→B→A)配对内环，以及策略卡零泄漏审计与独立学生盲测复验外环。",
+      "needs": {
+        "requires_skills": [
+          "alternating-ab-protocol",
+          "binary-compile-forensics",
+          "opt-instruction-attribution",
+          "opt-acceptance-gate",
+          "register-pressure-analysis",
+          "arm-spe-analysis"
+        ],
+        "suggests_skills": [
+          "arm-instructions-query",
+          "kunpeng-microarch",
+          "kunpeng-pmu-event-remap",
+          "topdown-analysis-advisor",
+          "evolve-skill",
+          "memoryhub",
+          "kpbot-code-optimizer",
+          "kpbot-app-tuner"
+        ]
+      },
+      "returns": {
+        "summary": "鲲鹏/ARM 全栈双环自进化性能优化工作流"
+      },
+      "execution": {
+        "mode": "orchestrate",
+        "readonly": false,
+        "supports_readonly": false,
+        "collects_live": true,
+        "mutates_environment": false,
+        "mutates_source": true,
+        "spawns_subtasks": true
+      },
+      "source_ref": "sha256:c73bf8e05b93ea2c",
+      "script_entrypoint": "kpbot-evo-optimizer/scripts/evo_ctl.py"
     },
     {
       "id": "kpbot-excalidraw-diagrams",

@@ -1825,6 +1825,48 @@
       ]
     },
     {
+      "name": "kpbot-evo-optimizer",
+      "description": "鲲鹏/ARM 全栈双环自进化性能优化流水线 — 统一覆盖源码算子、编译参数、性能库替换及应用/OS/硬件配置调优，融合实证执行内环（Tier 0-3 分层诊断、多态零跑分实效门控、Git Worktree / 状态快照双模隔离与 AB/BA 或 A→B→A 配对验收）与策略卡自进化外环（public_only 零泄漏脱敏、Clean Student 独立盲测复验与正反例混合检索）",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "performance",
+        "optimization",
+        "kunpeng",
+        "aarch64",
+        "self-evolution",
+        "rsi",
+        "strategy-card",
+        "disassembly",
+        "pmu",
+        "ab-test"
+      ],
+      "skills": [
+        "./skills/workflows/evo-candidate-worker",
+        "./skills/workflows/evo-rsi-teacher",
+        "./skills/workflows/kpbot-evo-optimizer"
+      ],
+      "dependencies": [
+        "kpbot-tools-ab-bench",
+        "kpbot-tools-microarch",
+        "kpbot-tools-opt-discipline",
+        "kpbot-tools-profiling"
+      ]
+    },
+    {
       "name": "kpbot-memory-graph",
       "description": "Agent 记忆系统与图数据库后端分层优化 — 面向 Graphiti / Zep / Letta / MemoRAG / Cognee 等 Agent 记忆系统与图/向量数据库后端的五阶段优化链路：确定性负载冻结、客户端/驱动/服务端三段成本归因、top-down 与缓存缺失及服务端火焰图瓶颈定位、L1–L7 分层杠杆（载荷瘦身、解码/水合下沉、读路径多副本扩展、图服务端读路径补丁、运行配置与检索配方）及二维矩阵复测与负结果台账（KPBot agent-memory 子领域插件）",
       "author": {

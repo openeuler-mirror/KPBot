@@ -53,6 +53,7 @@ KPBot 在 `catalog/packages.json` 中共登记 **88 个可安装插件包**（**
 | 插件 | 类别 | 描述 |
 |------|------|------|
 | **[code-optimizer](docs/code-optimizer/README.md)** | performance | 鲲鹏/ARM 代码优化核心流水线（自身约 3.7k tokens，默认随装 `kpbot-simd-loop-vec`、`kpbot-tools-profiling`、`kpbot-tools-microarch`、`kpbot-tools-async`），并按需路由至各子领域专项插件 |
+| **[kpbot-evo-optimizer](skills/workflows/kpbot-evo-optimizer/SKILL.md)** | performance | 鲲鹏/ARM 双环自进化性能优化流水线（自身约 0.1k tokens，默认随装 `kpbot-tools-ab-bench`、`kpbot-tools-microarch`、`kpbot-tools-opt-discipline`、`kpbot-tools-profiling`），融合静态反汇编门控、独占核 AB/BA 验收与策略卡 RSI 独立复验 |
 | **[app-tuner](docs/app-tuner/README.md)** | performance | 应用级调优核心流水线（自身约 1.2k tokens，默认随装 `kpbot-tools-profiling`），覆盖 BIOS/OS/网络/亲和性/编译与性能库选型并按需路由至各领域插件 |
 | **[rsi-optimizer](docs/rsi-optimizer/README.md)** | performance | 鲲鹏自治进化全栈优化工作流（EAT-RSI，自身约 0.1k tokens，默认随装 `kpbot-tools-sysperf`、`kpbot-tools-opt-discipline`、`kpbot-tools-ab-bench`、`kpbot-tools-profiling`），支持动态角色进化、USE 上界算账、Harness 四态基线裁决与跨服务经验复验晋级 |
 | **[common](skills/packages/common/.claude-plugin/plugin.json)** | — | Codex 专属共享基础技能包（版本跟踪、工作流日志与报告查询等通用基础技能；不入 Claude Code Marketplace，无 Marketplace 类别） |
@@ -284,12 +285,12 @@ KPBot/
 └── skills/
     ├── domains/<domain>[/<subdomain>]/ ← 12 个已拆分领域的 56 个子领域插件 + 3 个平铺核心底座域
     ├── tools/                          ← 跨领域通用工具源目录（tools.yaml 划分为 10 个共享工具插件）
-    ├── packages/                       ← app-tuner / code-optimizer / rsi-optimizer / common 与 10 个 kpbot-tools-* 插件清单
+    ├── packages/                       ← app-tuner / code-optimizer / rsi-optimizer / kpbot-evo-optimizer / common 与 10 个 kpbot-tools-* 插件清单
     ├── workflows/                      ← 优化流水线入口与阶段技能
     └── public/                         ← 5 个独立单技能发布插件
 ```
 
-- **Catalog**（[`catalog/skills.json`](catalog/skills.json)、[`catalog/packages.json`](catalog/packages.json)、[`catalog/capabilities.json`](catalog/capabilities.json)）：全仓 603 个技能、88 个插件包（含 13 个聚合 bundle）与环境感知能力索引的唯一事实源，跨包 `requires` 自动汇总为插件级 `dependencies`
+- **Catalog**（[`catalog/skills.json`](catalog/skills.json)、[`catalog/packages.json`](catalog/packages.json)、[`catalog/capabilities.json`](catalog/capabilities.json)）：全仓 606 个技能、89 个插件包（含 13 个聚合 bundle）与环境感知能力索引的唯一事实源，跨包 `requires` 自动汇总为插件级 `dependencies`
 - **Marketplace**（[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)）：由 `tools/build_claude_plugins.py` 从 catalog 自动生成的 Claude Code 插件索引
 - **Plugin 清单**（`.claude-plugin/plugin.json`）：位于子领域目录 `skills/domains/<domain>/<subdomain>/`、`skills/packages/<plugin>/` 或 `skills/public/<plugin>/`
 

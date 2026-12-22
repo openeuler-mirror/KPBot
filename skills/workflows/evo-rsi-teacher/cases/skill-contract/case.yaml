@@ -1,0 +1,23 @@
+name: skill-contract
+skill: evo-rsi-teacher
+tier: A
+description: 验证内部策略卡自进化教师子技能 evo-rsi-teacher 的断点诊断契约、策略卡模板与零泄漏审计脚本可达性及输出 JSON 字段完整性。
+entrypoint: ["python3", "cases/skill-contract/run.py"]
+env_requires: ["Python 3.8+（仅标准库）"]
+env_vars: {}
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: results/result.json
+    field: success
+    expect: true
+  - type: json_field
+    file: results/result.json
+    field: contract_fields_checked
+    op: gte
+    expect: 9
+  - type: json_field
+    file: results/result.json
+    field: failures_count
+    expect: 0

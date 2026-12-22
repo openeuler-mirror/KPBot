@@ -1,0 +1,37 @@
+{
+  "name": "kpbot-evo-optimizer",
+  "version": "1.0.0",
+  "category": "performance",
+  "description": "鲲鹏/ARM 全栈双环自进化性能优化流水线 — 统一覆盖源码算子、编译参数、性能库替换及应用/OS/硬件配置调优，融合实证执行内环（Tier 0-3 分层诊断、多态零跑分实效门控、Git Worktree / 状态快照双模隔离与 AB/BA 或 A→B→A 配对验收）与策略卡自进化外环（public_only 零泄漏脱敏、Clean Student 独立盲测复验与正反例混合检索）",
+  "author": {
+    "name": "Kunpeng Acceleration Team"
+  },
+  "homepage": "https://gitcode.com/openeuler/KPBot/tree/master/docs/code-optimizer",
+  "license": "MulanPSL-2.0",
+  "keywords": [
+    "performance",
+    "optimization",
+    "kunpeng",
+    "aarch64",
+    "self-evolution",
+    "rsi",
+    "strategy-card",
+    "disassembly",
+    "pmu",
+    "ab-test"
+  ],
+  "dependencies": [
+    "kpbot-tools-ab-bench",
+    "kpbot-tools-microarch",
+    "kpbot-tools-opt-discipline",
+    "kpbot-tools-profiling"
+  ],
+  "platforms": [
+    "claude",
+    "opencode",
+    "codex",
+    "dsh",
+    "trae",
+    "workbuddy"
+  ]
+}

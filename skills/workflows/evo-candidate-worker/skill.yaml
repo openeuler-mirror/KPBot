@@ -1,0 +1,19 @@
+id: evo-candidate-worker
+type: method
+domain: workflows
+layer: optimize
+visibility: internal
+parent: kpbot-evo-optimizer
+requires:
+  - binary-compile-forensics
+  - register-pressure-analysis
+suggests:
+  - arm-instructions-query
+  - opt-instruction-attribution
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-evo-optimizer
+version: 1.0.0
+resources:
+  - SKILL.md
+  - scripts
+  - cases

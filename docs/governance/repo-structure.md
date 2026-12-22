@@ -24,10 +24,10 @@
 ```text
 KPBot/
 ├─ .claude-plugin/
-│  └─ marketplace.json     # Claude Code 原生插件市场注册表（收录 86 个支持 claude 的插件包，由 build_claude_plugins.py 生成）
+│  └─ marketplace.json     # Claude Code 原生插件市场注册表（收录 87 个支持 claude 的插件包，由 build_claude_plugins.py 生成）
 ├─ catalog/                # 清单层（唯一事实源）
-│  ├─ skills.json          # 全部技能的注册表（603 个技能）
-│  ├─ packages.json        # 发布包 → 技能集合 + 平台可用性 + 依赖图（88 个包：75 个插件 + 13 个 bundle）
+│  ├─ skills.json          # 全部技能的注册表（606 个技能）
+│  ├─ packages.json        # 发布包 → 技能集合 + 平台可用性 + 依赖图（89 个包：76 个插件 + 13 个 bundle）
 │  └─ capabilities.json    # 技能能力与执行特性索引（由 build_capability_index.py 生成，供 RSI Supervisor 与编排器按环境检索）
 ├─ skills/                 # 主源根
 │  ├─ workflows/           # 优化工作流：入口与其内部阶段（本身也是技能）
@@ -164,7 +164,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 **不适用的情况**：`skills/<id>/SKILL.md` 这种以包根为基准的仓库相对路径，当它出现在 `evolve-skill` 等技能中、用途是告诉维护者"去编辑这个文件"时，是真实的源码路径而不是运行时引用，仅在该技能仍位于 `<包>/skills/<id>/` 下（当前仅 `skills/public/<插件>/skills/<插件>/` 下的 5 个独立单技能插件采用此结构）时才能解析。位于 `skills/workflows/`、`skills/domains/`、`skills/tools/` 的技能必须写成 `skill://<id>` 或以仓库根为基准的实际源码路径（如 `skills/workflows/<id>/SKILL.md`、`skills/domains/<domain>/[<subdomain>/]<id>/SKILL.md`）。`tests/governance/test_skill_references.py` 对此有三项校验：`skills/<id>/…` 指向的技能若已不在任何 `skills/` 子目录下则报错；残留的 `../<目录>/<id>/SKILL.md` 必须从包根出发真实存在；`skills/<目录>/…/SKILL.md`（含 `prompts/`）形式的仓库根相对编辑目标必须从仓库根出发真实存在。
 
-**内部子技能**：原来以 `subskills/<id>/` 随父技能安装的内部子技能（当前共 53 个，`skill.yaml` 标记 `visibility: internal` 并声明 `parent`）均已拉平为同级技能目录，安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/governance/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
+**内部子技能**：原来以 `subskills/<id>/` 随父技能安装的内部子技能（当前共 55 个，`skill.yaml` 标记 `visibility: internal` 并声明 `parent`）均已拉平为同级技能目录，安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/governance/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
 
 ---
 
@@ -255,7 +255,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 | `domains/compiler-toolchain/` | 平铺核心底座域 | — | 归属 `code-optimizer` 与 `app-tuner`（编译选项、PGO、覆盖率、Rust 编译器调优） |
 | `domains/knowledge-meta/` | 平铺核心底座域 | — | 领域目录下 5 个通用知识底座归属 `code-optimizer`、`app-tuner`、`common`；独立单技能插件见 `skills/public/` |
 | `tools/` | 平铺 + `tools.yaml` 10 个共享插件 | `kpbot-tools` | `kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-sysperf`、`kpbot-tools-repo-view`、`kpbot-tools-ebpf`、`kpbot-tools-microarch`、`kpbot-tools-opt-patterns`、`kpbot-tools-runtime-profilers`、`kpbot-tools-profiling`、`kpbot-tools-async`（另 10 个编排强耦合或 `common` 技能在 `tools.yaml` `exempt` 中显式登记） |
-| `workflows/` | 平铺工作流入口与阶段 | — | 归属 `code-optimizer`（`kpbot-code-optimizer` 及阶段/流水线技能）、`app-tuner`（`kpbot-app-tuner`、`other-optimization`、`performance-library-selection`）与 `rsi-optimizer`（`kpbot-rsi-optimizer` 自治进化全栈工作流） |
+| `workflows/` | 平铺工作流入口与阶段 | — | 归属 `code-optimizer`（`kpbot-code-optimizer` 及阶段/流水线技能）、`app-tuner`（`kpbot-app-tuner`、`other-optimization`、`performance-library-selection`）、`rsi-optimizer`（`kpbot-rsi-optimizer` 自治进化全栈工作流）与 `kpbot-evo-optimizer`（`kpbot-evo-optimizer`、`evo-candidate-worker`、`evo-rsi-teacher`） |
 | `public/*` | 独立单技能插件 | — | `openwiki-sync`、`kunpeng-knowledge`、`memoryhub`、`kpbot-pr-maintainer`、`kpbot-skill-quality-review` |
 
 ### 6.2 长期维护硬约束

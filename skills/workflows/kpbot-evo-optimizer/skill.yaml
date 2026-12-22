@@ -1,0 +1,30 @@
+id: kpbot-evo-optimizer
+type: workflow
+domain: workflows
+layer: optimize
+visibility: public
+requires:
+  - alternating-ab-protocol
+  - binary-compile-forensics
+  - opt-instruction-attribution
+  - opt-acceptance-gate
+  - register-pressure-analysis
+  - arm-spe-analysis
+suggests:
+  - arm-instructions-query
+  - kunpeng-microarch
+  - kunpeng-pmu-event-remap
+  - topdown-analysis-advisor
+  - evolve-skill
+  - memoryhub
+  - kpbot-code-optimizer
+  - kpbot-app-tuner
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-evo-optimizer
+version: 1.0.0
+entrypoint: scripts/evo_ctl.py
+resources:
+  - SKILL.md
+  - scripts
+  - references
+  - cases
