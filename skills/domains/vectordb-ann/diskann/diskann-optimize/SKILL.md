@@ -34,4 +34,4 @@ description: 编排 DiskANN 完整性能优化，连接源码与瓶颈分析、�
 
 复用 KPBot 的 `vector-experiment-methodology` 和 `vector-ut-st-validation`。
 
-初始化、恢复和依赖检查见 [quickstart.md](quickstart.md)，状态细节见 [状态契约](workflows/references/state-template.md)。
+初始化、恢复和依赖检查见 [quickstart.md](references/quickstart.md)，状态细节见 [状态契约](workflows/references/state-template.md)。

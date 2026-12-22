@@ -148,6 +148,6 @@ description: Optimize TensorFlow CPU inference and serving through profiling, gr
 | protobuf 热路径、依赖版本管理、编译 flags、容器化构建 | `references/serialization_build.md` |
 | 建基线、分段计时、timeline、压测工具设计、A/B 方法论、指标口径 | `references/benchmarking.md` |
 
-需要追溯门控失效、跨后端收益反号与并发交叉时，按需读 [消融报告 §2.7–2.9](ablation_report.md) 与 [三方对比分析](agent_vs_manual_analysis.md)。其中倍率仅代表报告内对应机器、版本和负载。
+需要追溯门控失效、跨后端收益反号与并发交叉时，按需读 [消融报告 §2.7–2.9](references/experiments/ablation_report.md) 与 [三方对比分析](references/experiments/agent_vs_manual_analysis.md)。其中倍率仅代表报告内对应机器、版本和负载。
 
 每个 reference 的组织：**何时读 → 模式清单（问题/做法/为什么/适用条件/反模式）→ 实战案例摘要**。读的时候按需跳节，不必通读。

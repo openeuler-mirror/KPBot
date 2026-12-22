@@ -492,7 +492,15 @@ class NumaBandwidthContractTests(unittest.TestCase):
         case = (ROOT / "cases" / "contract" / "case.yaml").read_text(encoding="utf-8")
         self.assertEqual(case.count("file: cases/contract/results/result.json"), 3)
         self.assertNotIn("file: results/result.json", case)
-        self.assertIn("cases/contract/results/", (ROOT / ".gitignore").read_text(encoding="utf-8"))
+        local_gitignore = ROOT / ".gitignore"
+        if local_gitignore.is_file():
+            self.assertIn("cases/contract/results/", local_gitignore.read_text(encoding="utf-8"))
+        else:
+            repo_root = next((p for p in ROOT.parents if (p / ".gitignore").is_file()), None)
+            self.assertIsNotNone(repo_root, "missing repository root .gitignore covering cases/*/results/")
+            root_ignores = (repo_root / ".gitignore").read_text(encoding="utf-8")
+            self.assertIn("skills/domains/*/*/*/cases/*/results/", root_ignores)
+            self.assertIn("skills/domains/*/*/*/results/", root_ignores)
         semantics = (ROOT / "references" / "semantics.md").read_text(encoding="utf-8")
         self.assertGreaterEqual(semantics.count("4 字节访问、16 字节跨步"), 2)
         self.assertIn("上游文件头的“32 byte stride”注释与代码不符", semantics)

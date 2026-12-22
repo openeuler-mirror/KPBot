@@ -195,7 +195,7 @@ DiskANN 专项由 [`diskann-optimize`](../../skills/domains/vectordb-ann/diskann
 | [`diskann-source-analysis`](../../skills/domains/vectordb-ann/diskann/diskann-source-analysis/SKILL.md) | 确认版本、索引后端、调用链和瓶颈 |
 | [`diskann-benchmark-baseline`](../../skills/domains/vectordb-ann/diskann/diskann-benchmark-baseline/SKILL.md) | 冻结基线、运行原生基准和采样 |
 
-三个技能复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`。安装和运行方式见 [DiskANN 快速入门](../../skills/domains/vectordb-ann/diskann/diskann-optimize/quickstart.md)。
+三个技能复用 `vector-experiment-methodology` 与 `vector-ut-st-validation`。安装和运行方式见 [DiskANN 快速入门](../../skills/domains/vectordb-ann/diskann/diskann-optimize/references/quickstart.md)。
 
 #### pgvector
 

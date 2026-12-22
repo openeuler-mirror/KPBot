@@ -229,7 +229,7 @@ fmla v17.4s, v10.4s, v11.4s
 推荐包含便携预取头文件：
 
 ```cpp
-#include "prefetch.h"   // skills/domains/simd-codegen/loop-vectorization/prefetch-optimization/prefetch.h
+#include "prefetch.h"   // skills/domains/simd-codegen/loop-vectorization/prefetch-optimization/assets/prefetch.h
 ```
 
 `prefetch.h` 提供的宏：

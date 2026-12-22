@@ -1,6 +1,8 @@
-# 脚本与模板必须在任何平台以 LF 检出（Windows autocrlf 会破坏 shell 与生成脚本）
-skills/**/*.py text eol=lf
-skills/**/*.sh text eol=lf
+# 技能目录内所有文本文件在任何平台以 LF 检出（避免 Windows core.autocrlf=true 写 CRLF）
+skills/** text=auto eol=lf
+*.png binary
+*.xlsx binary
+*.gz binary
 install.sh text eol=lf
 tools/*.py text eol=lf
 tests/*.py text eol=lf
