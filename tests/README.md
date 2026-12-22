@@ -80,4 +80,5 @@ bash tests/domains/compiler_toolchain/test_ak_compile_review.sh
 ## 3. 新增测试放置约定
 
 1. **禁止在 `tests/` 根目录直接放置散落的 `test_*` 文件**：新增仓库级测试必须归入 `governance/`、`platforms/`、`workflows/`、`tool_skills/` 或 `domains/<domain>/`（使用下划线包名，如 `ai_runtime/`），测试数据统一放入 `fixtures/` 或在用例内使用 `tempfile` 动态构造。
-2. **单技能契约与容器化 A/B 用例**：技能自带的独立评测/契约用例仍可放在技能目录下的 `cases/<case>/`（遵循 [`docs/governance/case-spec.md`](../docs/governance/case-spec.md)）或技能内 `tests/`；跨技能治理、安装链路或需纳入全仓快速离线门禁的 Python 单测统一放入本目录对应分层。
+2. **单技能契约与容器化 A/B 用例**：技能自带的独立评测/契约用例放在技能目录下的 `cases/<case>/`（遵循 [`docs/governance/case-spec.md`](../docs/governance/case-spec.md)），技能本地脚本单测统一使用复数 `tests/`（历史存量 `scripts/test/` 保持兼容但不再新增单数 `test/`）；跨技能治理、安装链路或需纳入全仓快速离线门禁的 Python 单测统一放入本目录对应分层。
+3. **运行产物隔离**：`package.json`、`.npmignore` 与 `.gitignore` 仅排除 `cases/*/results/` 等运行时生成产物与缓存，保留 `skill.yaml` 声明的 `cases/`、`evals/`、`tests/` 随包分发资源，确保 npm 安装与源码树行为一致。

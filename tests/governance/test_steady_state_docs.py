@@ -142,8 +142,17 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
     def test_docs_root_holds_only_five_organized_subdirectories(self) -> None:
         docs_root = REPO / "docs"
         children = {p.name for p in docs_root.iterdir() if not p.name.startswith(".")}
-        self.assertEqual(children, {"adaptive-optimizer", "app-tuner", "code-optimizer", "governance", "platforms", "rsi-optimizer"})
-        for child in children:
+        expected_dirs = {
+            "adaptive-optimizer",
+            "app-tuner",
+            "code-optimizer",
+            "governance",
+            "platforms",
+            "rsi-optimizer",
+        }
+        self.assertEqual(children, expected_dirs | {"README.md"})
+        self.assertTrue((docs_root / "README.md").is_file())
+        for child in expected_dirs:
             self.assertTrue((docs_root / child).is_dir(), child)
         expected_governance = {
             "STANDARDS.md",

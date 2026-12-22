@@ -7,4 +7,6 @@ __pycache__/
 *.tmp
 *-evidence/
 skills/**/cases/*/results/
+docs/README.md
+skills/workflows/README.md
 examples/

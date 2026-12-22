@@ -22,6 +22,7 @@
 | [`validate_catalog.py`](validate_catalog.py) | `build_catalog` | 核心清单与结构校验器，执行 [`docs/governance/skill-manifest-schema.md`](../docs/governance/skill-manifest-schema.md) 定义的 R1–R15 与 P1–P2 规则（`--strict`） |
 | [`validate_platform_adapters.py`](validate_platform_adapters.py) | `build_catalog`, `platform_yaml` | 校验 `skills/platform/*.yaml` 的字段结构、枚举值与中性工具映射表完整性 |
 | [`plugin_governance.py`](plugin_governance.py) | `build_catalog`, `validate_catalog` | 插件治理辅助工具：description 预算报表与强门禁（`--budget --strict-budget`）、`CODEOWNERS` 生成/检查（`--codeowners`）、按变更路径分析受影响插件与用例（`--affected`） |
+| [`skill_integrity_checks.py`](skill_integrity_checks.py) | 无 | 共享 Tier-A 技能完整性校验模块（frontmatter、引用路径、触发约束与敏感信息扫描），供各技能 `cases/skill-integrity/checks.py` 薄入口与 `tests/governance/test_repo_hygiene.py` 复用 |
 
 ## 2. 模块依赖关系
 

@@ -34,5 +34,5 @@ OpenWiki 代码仓文档自动生成与同步插件。
 
 ## 测试
 
-`test/` 下为本插件的确定性评估设施（mock openwiki CLI + 5 场景 fixture + 程序化评分），
-不随 install.sh 进入用户安装。用法见 `test/README.md`。
+`tests/` 下为本插件的确定性评估设施（mock openwiki CLI + 5 场景 fixture + 程序化评分），
+不随 install.sh 进入用户安装。用法见 `tests/README.md`。

@@ -43,6 +43,8 @@
     "!**/__pycache__/**",
     "!**/*.pyc",
     "!skills/**/cases/*/results/**",
+    "!docs/README.md",
+    "!skills/workflows/README.md",
     "!**/.DS_Store"
   ],
   "scripts": {

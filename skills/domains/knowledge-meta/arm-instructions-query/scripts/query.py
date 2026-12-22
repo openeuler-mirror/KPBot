@@ -19,6 +19,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
+import gzip
 import json
 import os
 import re
@@ -39,8 +40,14 @@ ARCH_ALIASES = {
 # ── load / normalize ──────────────────────────────────────────────
 
 def _load_json(path):
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    if os.path.isfile(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    gz_path = f"{path}.gz"
+    if os.path.isfile(gz_path):
+        with gzip.open(gz_path, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    raise FileNotFoundError(f"Missing ARM instruction asset: {path} (or {gz_path})")
 
 def _simd_item(inst):
     """Normalize SIMD/SVE item to common schema."""

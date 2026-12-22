@@ -19,7 +19,7 @@ class WorkbookRenderTest(unittest.TestCase):
     def test_render_and_preserve_on_invalid_dates(self):
         with TemporaryDirectory() as work:
             output = Path(work) / "schedule.html"
-            template = SKILL / "assets" / "事项和时间窗.xlsx"
+            template = SKILL / "assets" / "milestone-schedule-template.xlsx"
 
             def generate(source, target):
                 return subprocess.run(

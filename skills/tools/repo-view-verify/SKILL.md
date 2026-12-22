@@ -22,7 +22,7 @@ metadata:
 # 脚本方式（有 Node 环境时首选）
 
 ```
-node <本skill目录>/verify-sources.mjs <candidate.ir.json> --repo-root <repo-root>
+node <本skill目录>/scripts/verify-sources.mjs <candidate.ir.json> --repo-root <repo-root>
 ```
 
 - 递归收集 IR 中全部 `sources`（任何含 `path`+`line` 的对象），逐条验证：

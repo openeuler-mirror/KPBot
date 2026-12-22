@@ -35,16 +35,18 @@ Thumbs.db
 /environment-backup*/
 /env-backup-*/
 
-# case 运行产物（entrypoint 写入，不入库）；覆盖新旧两种布局
-skills/*/skills/*/cases/*/results/
-skills/*/skills/*/*/cases/*/results/
+# 技能根与 case 运行产物（entrypoint 写入，不入库）
+skills/tools/*/results/
 skills/tools/*/cases/*/results/
+skills/workflows/*/results/
 skills/workflows/*/cases/*/results/
+skills/domains/*/*/results/
 skills/domains/*/*/cases/*/results/
+skills/domains/*/*/*/results/
 skills/domains/*/*/*/cases/*/results/
+skills/public/*/skills/*/results/
 skills/public/*/skills/*/cases/*/results/
 
 # 临时目录与临时文件（mktemp / 图表产物，防止误提交）
 /tmp*/
 *.tmp
-skills/*/skills/*/subskills/*/cases/*/results/

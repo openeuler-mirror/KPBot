@@ -298,7 +298,13 @@ def asset_syntax(file_name: str, item: dict[str, Any]) -> list[str]:
     return [str(syntax)] if syntax else []
 
 
-def asset_record_from_item(file_name: str, item: dict[str, Any], requested_isa: str | None) -> dict[str, Any]:
+def asset_record_from_item(
+    file_name: str,
+    item: dict[str, Any],
+    requested_isa: str | None,
+    *,
+    asset_source: str | None = None,
+) -> dict[str, Any]:
     """Convert one broad instruction asset item to the query record shape."""
 
     family_isa = ASSET_FILE_ISA[file_name]
@@ -345,7 +351,7 @@ def asset_record_from_item(file_name: str, item: dict[str, Any], requested_isa: 
             "section": title,
             "retrieved_at": "asset-snapshot",
         },
-        "asset_source": file_name,
+        "asset_source": asset_source or file_name,
         "asset_description": description,
         "asset_pseudocode": str(item.get("pseudocode", "")),
         "asset_operational_info": str(item.get("operational_info", item.get("decode", ""))),
@@ -359,13 +365,16 @@ def load_instruction_asset_records(asset_dir: Path, isa: str | None) -> list[dic
     for file_name in INSTRUCTION_ASSET_FILES.get(isa, ()):
         path = asset_dir / file_name
         if not path.exists():
-            continue
+            gz_path = asset_dir / f"{file_name}.gz"
+            if not gz_path.exists():
+                continue
+            path = gz_path
         for item in normalize_asset_payload(file_name, load_json(path)):
             if not isinstance(item, dict):
                 continue
             if not str(item.get("title", "")).strip():
                 continue
-            records.append(asset_record_from_item(file_name, item, isa))
+            records.append(asset_record_from_item(file_name, item, isa, asset_source=path.name))
     return records
 
 

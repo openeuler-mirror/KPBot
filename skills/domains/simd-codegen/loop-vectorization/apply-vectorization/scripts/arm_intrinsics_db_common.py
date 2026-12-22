@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 from typing import Any
@@ -44,8 +45,11 @@ class DatabaseError(RuntimeError):
 
 
 def load_json(path: Path) -> Any:
-    """Load a UTF-8 JSON file."""
+    """Load a UTF-8 JSON or gzip-compressed JSON (.json.gz) file."""
 
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8") as file_obj:
+            return json.load(file_obj)
     with path.open("r", encoding="utf-8") as file_obj:
         return json.load(file_obj)
 

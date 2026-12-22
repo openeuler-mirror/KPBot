@@ -28,9 +28,9 @@ description: >
 
 | 文件 | 架构 | 指令数 |
 |------|------|--------|
-| `simd_instructions.json` | NEON/SIMD | 447 |
-| `sve_instructions.json` | SVE | 954 |
-| `sme_instructions.json` | SME | 345 |
+| `simd_instructions.json.gz` | NEON/SIMD | 447 |
+| `sve_instructions.json.gz` | SVE | 954 |
+| `sme_instructions.json.gz` | SME | 345 |
 
 每条指令包含：名称(title)、描述(description)、语法(syntax)、所需特性(features)、
 伪代码(pseudocode)、操作约束(operational_info)、ARM 官方链接(url)等字段。

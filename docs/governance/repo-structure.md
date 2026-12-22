@@ -93,7 +93,7 @@ skills/domains/<domain>/
 
 规则（由 `tools/validate_catalog.py` 的 R10–R14 阻断）：
 
-1. **注册、目录、字段三者一致**：`skill.yaml` 的 `subdomain` 必须在 `domain.yaml` 中登记，且等于技能所在的子领域目录名；已拆分领域的每个技能都必须声明 `subdomain`；领域根目录只放 `domain.yaml`、`DOMAIN.md` 和已登记的子领域目录；子领域目录内不放共享的 `references/`、`scripts/`、`subskills/`、`agents/`（R10 阻断；不随包安装的子领域专属源码树文档或演示工程如 `WORKFLOW.md`、`assets/`、`dpdk-tuning-runbook.md` 可就近归置在对应子领域目录下）。
+1. **注册、目录、字段三者一致**：`skill.yaml` 的 `subdomain` 必须在 `domain.yaml` 中登记，且等于技能所在的子领域目录名；已拆分领域的每个技能都必须声明 `subdomain`；领域根目录只放 `domain.yaml`、`DOMAIN.md` 和已登记的子领域目录；子领域目录内不放共享的 `references/`、`scripts/`、`subskills/`、`agents/`（R10 阻断；仅受 `tests/governance/test_repo_hygiene.py` 显式登记的不随包安装源码树资源允许留驻，当前为 `microservice/dpdk/dpdk-tuning-runbook.md`、`microservice/kitex/{WORKFLOW.md,assets/}` 与 `benchmark-methodology/replay-harness/evals/`，不再新增未登记游离文件）。
 2. **发布归属**：子领域技能的 `package` 等于该子领域的插件名；例外是 `visibility: internal` 且有 `parent` 的内部子技能，它们的目录仍归子领域负责人，但**随父技能所在的包发布**（例如 `ceph-optimization` 随 `kpbot-app-tuner` 所在的 `app-tuner` 发布），保证派发它的工作流总能找到它。
 3. **依赖显式化**：子领域技能与 `tools.yaml` 中登记的 `kpbot-tools-*` 工具技能，在运行时文档（`SKILL.md`、`references/`、`agents/`）里按名提到的、属于其他插件的技能，必须写进 `requires`（硬依赖，安装时一并装上）或 `suggests`（软依赖，只在运行时提示）。默认用 `suggests`；只有"不装就无法完成本技能流程"的才用 `requires`。
 4. **插件依赖由生成器推导**：`tools/build_catalog.py` 把跨包的 `requires` 汇总成 `catalog/packages.json` 中各包的 `dependencies`，不手写；依赖图必须无环。`domain.yaml` 与 `tools.yaml` 的 `bundle` 各自生成一个不含技能、依赖其全部成员插件的包（如 `kpbot-database-storage`、`kpbot-tools`），用于整域或整套工具安装。依赖按插件整包安装（Claude Code 只支持插件级依赖），所以被硬依赖的技能应放在小的共享插件里，而不是大包里：这类只有发布元数据、不含技能目录的插件根放在 `skills/packages/<插件>/.claude-plugin/plugin.json`（如 `kpbot-tools-*`），成员仍留在原目录、用 `skill.yaml` 的 `package` 归入。`skills/tools/` 下的技能须全部归入 `tools.yaml` 登记的 `kpbot-tools-*` 插件，或在 `tools.yaml` 的 `exempt` 中显式豁免（仅限 `common` 包、编排器内部子技能及与编排器强耦合的配套技能，由 R14 阻断）。技能从大包迁入共享插件且大包内仍有技能通过相对路径依赖它时，在依赖方技能的 `skill.yaml` 写明 `requires`（或在原大包的 `plugin.json` 里用 `dependencies` 声明）；生成器把两者合并。
@@ -119,10 +119,15 @@ python3 tools/validate_catalog.py --strict
 ├── references/       # 按需加载的知识文档
 ├── scripts/          # 可执行脚本
 ├── cases/            # 用例（见 docs/governance/case-spec.md）
-├── evals/            # 评估集（与 cases/ 并存，不合并）
+├── evals/            # 评估集（存量保留，新增评测优先使用 cases/）
+├── tests/            # 技能本地离线单测（统一使用复数 tests/，不新增单数 test/）
+├── assets/           # 静态资产（头文件、模板、图标等）
+├── templates/        # 输出/报告模板
 ├── agents/           # 平台中立的角色定义
-└── assets/           # 输出时使用的静态资源
+└── workflows/        # 复杂技能的内部阶段定义（不含嵌套 SKILL.md）
 ```
+
+> 标准子目录集合（`references/`、`scripts/`、`assets/`、`templates/`、`agents/`、`cases/`、`evals/`、`tests/`、`workflows/`）由 `tests/governance/test_repo_hygiene.py` 门禁看护；禁止新增非标子目录或技能根目录散落文件。
 
 ### 2.1 硬规则
 

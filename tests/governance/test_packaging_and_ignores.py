@@ -42,9 +42,15 @@ class PackagingAndIgnoreTests(unittest.TestCase):
     def test_gitignore_covers_split_subdomain_case_results(self) -> None:
         sample_paths = [
             "skills/domains/agentic-infra/cubesandbox/cubesandbox-deployment/cases/deployment-contract/results/out.json",
+            "skills/domains/ai-runtime/ray-data/kptools-ray-data-benchmark/results/run-001/out.json",
+            "skills/domains/profiling-observability/host-observability/kptools-numa-lmbench-bandwidth/results/out.json",
+            "skills/domains/os-system-tuning/os-optimization/results/out.json",
             "skills/domains/os-system-tuning/os-optimization/cases/demo/results/out.json",
+            "skills/tools/kptools-memory-dimm-inventory/results/out.json",
             "skills/tools/kptools-memory-dimm-inventory/cases/contract/results/out.json",
+            "skills/workflows/verify-optimization/results/out.json",
             "skills/workflows/verify-optimization/cases/repeated-measurement-contract/results/out.json",
+            "skills/public/kunpeng-knowledge/skills/kunpeng-knowledge/results/out.json",
             "skills/public/kunpeng-knowledge/skills/kunpeng-knowledge/cases/agent-wiki-query/results/out.json",
             "environment-backup/bios-info.txt",
             "env-backup-0626/bios-info.txt",
@@ -59,6 +65,12 @@ class PackagingAndIgnoreTests(unittest.TestCase):
         self.assertIn("skills/public/*/skills/*/cases/*/results/", gitignore_lines)
         self.assertIn("/environment-backup*/", gitignore_lines)
         self.assertIn("/env-backup-*/", gitignore_lines)
+        for retired_pattern in (
+            "skills/*/skills/*/cases/*/results/",
+            "skills/*/skills/*/*/cases/*/results/",
+            "skills/*/skills/*/subskills/*/cases/*/results/",
+        ):
+            self.assertNotIn(retired_pattern, gitignore_lines, f"retired legacy ignore remained: {retired_pattern}")
 
         for case_ignore in (REPO / "skills").rglob("cases/*/.gitignore"):
             lines = {
@@ -142,8 +154,37 @@ class PackagingAndIgnoreTests(unittest.TestCase):
     def test_package_json_excludes_bytecode_case_results_and_examples_and_uses_gitcode_url(self) -> None:
         pkg = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
         files = pkg.get("files", [])
-        for exclusion in ("!**/__pycache__/**", "!**/*.pyc", "!skills/**/cases/*/results/**"):
+        for exclusion in (
+            "!**/__pycache__/**",
+            "!**/*.pyc",
+            "!skills/**/cases/*/results/**",
+            "!docs/README.md",
+            "!skills/workflows/README.md",
+        ):
             self.assertIn(exclusion, files)
+        self.assertFalse(
+            (REPO / "skills" / ".npmignore").exists(),
+            "skills/.npmignore must not strip skill.yaml-declared cases/evals/tests resources from npm pack",
+        )
+        npmignore_lines = {
+            line.strip()
+            for line in (REPO / ".npmignore").read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        }
+        for ignore_entry in (
+            "skills/**/cases/*/results/",
+            "docs/README.md",
+            "skills/workflows/README.md",
+            "examples/",
+        ):
+            self.assertIn(ignore_entry, npmignore_lines)
+        for forbidden_broad_ignore in (
+            "skills/**/cases/",
+            "skills/**/evals/",
+            "skills/**/tests/",
+            "skills/**/test/",
+        ):
+            self.assertNotIn(forbidden_broad_ignore, npmignore_lines)
         self.assertFalse(
             any(entry.rstrip("/") == "examples" or entry.startswith("examples/") for entry in files),
             "package.json files whitelist must not distribute examples/",

@@ -1,0 +1,21 @@
+[project]
+name = "kpbot-tools"
+version = "1.0.0"
+description = "KPBot catalog builder, governance validators, and multi-platform skill rendering toolchain"
+requires-python = ">=3.8"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tools"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+exclude = [
+    ".git",
+    ".test-tmp",
+    "dist",
+    "examples",
+    "node_modules",
+]
