@@ -258,6 +258,47 @@
       ]
     },
     {
+      "name": "kpbot-adaptive-optimizer",
+      "description": "鲲鹏资产感知动态工作流合成与性能优化探索编排器 — 按源码/编译/二进制/运行环境/观测数据/压测基准的三态可达性（direct/manual_relay/absent）动态组合 KPBot 原子 skills，支持交互式探索与半自动流水线双模式、S1-S5 残缺/隔离场景自适应降级、双轨交付与标准化人工摆渡接力续跑",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "performance",
+        "optimization",
+        "adaptive",
+        "dynamic-workflow",
+        "partial-context",
+        "offline-profiling",
+        "manual-relay",
+        "kunpeng",
+        "aarch64",
+        "skill-composer"
+      ],
+      "skills": [
+        "./skills/workflows/kpbot-adaptive-optimizer"
+      ],
+      "dependencies": [
+        "kpbot-tools-ab-bench",
+        "kpbot-tools-microarch",
+        "kpbot-tools-opt-discipline",
+        "kpbot-tools-profiling",
+        "kpbot-tools-sysperf"
+      ]
+    },
+    {
       "name": "kpbot-agent-memory",
       "description": "Agent 记忆域全部子领域插件：Graphiti/图数据库后端五阶段与 L1–L7 分层优化技能族、mem0 标量过滤下推与 LOCOMO 记忆基准回放",
       "author": {

@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "template_name": "s1-offline-telemetry",
+  "scenario_archetype": "S1_OFFLINE_TELEMETRY",
+  "deliverable_tier": "Tier-D",
+  "asset_pattern": {
+    "source": "absent",
+    "build": "absent",
+    "binary": "absent",
+    "runtime": "absent",
+    "telemetry": "direct",
+    "benchmark": "absent"
+  },
+  "domain_hints": [
+    "flamegraph",
+    "topdown"
+  ],
+  "degradations": [
+    {
+      "slot": "verify",
+      "original": "alternating-ab-protocol",
+      "fallback": "adversarial-review",
+      "reason": "runtime 与 benchmark 缺失，降级为离线对抗评审并标注 L3_INFERRED"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1_probe_telemetry",
+      "node_type": "skill",
+      "phase": "probe",
+      "title": "离线观测文件体检与采样质量审计",
+      "skill_id": "topdown-quality-diagnosis",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n2_diagnose_flamegraph",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "离线火焰图热点与调用栈解析",
+      "skill_id": "flamegraph-parsing",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n1_probe_telemetry"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n3_diagnose_topdown",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "Top-Down 微架构瓶颈归因",
+      "skill_id": "topdown-analysis-advisor",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n1_probe_telemetry"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n3d_domain_1",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "领域专项离线诊断 (agent-memory-topdown-analysis)",
+      "skill_id": "agent-memory-topdown-analysis",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n2_diagnose_flamegraph"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n4_plan_recommendations",
+      "node_type": "skill",
+      "phase": "plan",
+      "title": "根因假设树、调优清单与最小补采方案",
+      "skill_id": "opt-quantify-and-decide",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n2_diagnose_flamegraph",
+        "n3_diagnose_topdown",
+        "n3d_domain_1"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n5_verify_adversarial",
+      "node_type": "skill",
+      "phase": "verify",
+      "title": "反方对抗评审（防无实测过度推断）",
+      "skill_id": "adversarial-review",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n4_plan_recommendations"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": "alternating-ab-protocol"
+    }
+  ]
+}

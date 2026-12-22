@@ -74,6 +74,30 @@
         "exclude": {}
       }
     },
+    "kpbot-adaptive-optimizer": {
+      "source": "skills/packages/kpbot-adaptive-optimizer/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:kpbot-adaptive-optimizer"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-tools-ab-bench",
+        "kpbot-tools-microarch",
+        "kpbot-tools-opt-discipline",
+        "kpbot-tools-profiling",
+        "kpbot-tools-sysperf"
+      ]
+    },
     "kpbot-agent-memory": {
       "kind": "bundle",
       "source": "skills/domains/agent-memory/",

@@ -1,8 +1,8 @@
 {
-  "measured_source_commit": "skills tree rebased on 123dc200",
-  "upstream_commit": "123dc200",
-  "manifest_skills": 592,
-  "installed_skill_documents": 592,
-  "source_skill_documents_before_exclusions": 603,
-  "note": "Updated after rebasing kpbot-evo-optimizer (+2 internal subskills evo-candidate-worker and evo-rsi-teacher) onto master 123dc200 (+3 skills over 589/589/600 -> 592/592/603). Rerun test_codex_install.py after any skill-inventory change."
+  "measured_source_commit": "skills tree 948e35831dab783a473cbbd17e29e2836c587e1b",
+  "upstream_commit": "457c5a131b1afbc269b5bc0a0dd71a90719296b5",
+  "manifest_skills": 593,
+  "installed_skill_documents": 593,
+  "source_skill_documents_before_exclusions": 604,
+  "note": "Updated after rebasing kpbot-adaptive-optimizer onto master 457c5a131b1afbc269b5bc0a0dd71a90719296b5 (includes !720, !721, !723); counts advance by +1 to 593/593/604 and are synced with docs/platforms/codex.md."
 }

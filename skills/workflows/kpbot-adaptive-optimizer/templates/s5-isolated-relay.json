@@ -1,0 +1,167 @@
+{
+  "schema_version": "1.0",
+  "template_name": "s5-isolated-relay",
+  "scenario_archetype": "S5_ISOLATED_RELAY",
+  "deliverable_tier": "Tier-A-Relay",
+  "asset_pattern": {
+    "source": "direct",
+    "build": "manual_relay",
+    "binary": "manual_relay",
+    "runtime": "manual_relay",
+    "telemetry": "manual_relay",
+    "benchmark": "manual_relay"
+  },
+  "domain_hints": [],
+  "degradations": [],
+  "nodes": [
+    {
+      "id": "n1_probe_local_source",
+      "node_type": "skill",
+      "phase": "probe",
+      "title": "[Seg-0 本地] 源码指纹与采集方案规划",
+      "skill_id": "gather-context",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "relay_01_collect",
+      "node_type": "relay_checkpoint",
+      "phase": "diagnose",
+      "title": "[人工摆渡-采集] 在 prod-testbed 执行基线与性能采集",
+      "skill_id": "kptools-perf-collect",
+      "execution_mode": "manual_relay",
+      "zone": "prod-testbed",
+      "track": "main",
+      "depends_on": [
+        "n1_probe_local_source"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null,
+      "relay_kind": "collect",
+      "covered_skills": [
+        "opt-onboarding-and-baseline",
+        "kptools-perf-collect",
+        "kptools-kperf-topdown-capture"
+      ]
+    },
+    {
+      "id": "n3_diagnose_whitebox",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "[Seg-1 本地] 结合回传证据进行源码白盒归因",
+      "skill_id": "analyze-hotspot",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "relay_01_collect"
+      ],
+      "target_confidence": "L2_STATIC_PROVEN",
+      "degraded_from": null
+    },
+    {
+      "id": "n4_plan_opt",
+      "node_type": "skill",
+      "phase": "plan",
+      "title": "[Seg-1 本地] 制定源码与构建优化方案",
+      "skill_id": "decide-optimization",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n3_diagnose_whitebox"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n5_act_patch",
+      "node_type": "skill",
+      "phase": "act",
+      "title": "[Seg-1 本地] 生成源码补丁 (mysql-performance-optimization)",
+      "skill_id": "mysql-performance-optimization",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n4_plan_opt"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "relay_02_build",
+      "node_type": "relay_checkpoint",
+      "phase": "act",
+      "title": "[人工摆渡-编译] 在 build-zone 应用补丁、编译并导出反汇编",
+      "skill_id": "compiler-flag-tuning",
+      "execution_mode": "manual_relay",
+      "zone": "build-zone",
+      "track": "main",
+      "depends_on": [
+        "n5_act_patch"
+      ],
+      "target_confidence": "L2_STATIC_PROVEN",
+      "degraded_from": null,
+      "relay_kind": "build",
+      "covered_skills": [
+        "compiler-flag-tuning",
+        "binary-compile-forensics"
+      ]
+    },
+    {
+      "id": "n6_audit_static_local",
+      "node_type": "skill",
+      "phase": "verify",
+      "title": "[Seg-2 本地] 回传反汇编与构建日志静态核验",
+      "skill_id": "binary-compile-forensics",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "relay_02_build"
+      ],
+      "target_confidence": "L2_STATIC_PROVEN",
+      "degraded_from": null
+    },
+    {
+      "id": "relay_03_verify",
+      "node_type": "relay_checkpoint",
+      "phase": "verify",
+      "title": "[人工摆渡-验收] 在 prod-testbed 部署并执行交替 AB 压测",
+      "skill_id": "alternating-ab-protocol",
+      "execution_mode": "manual_relay",
+      "zone": "prod-testbed",
+      "track": "main",
+      "depends_on": [
+        "n6_audit_static_local"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null,
+      "relay_kind": "verify",
+      "covered_skills": [
+        "alternating-ab-protocol",
+        "opt-acceptance-gate"
+      ]
+    },
+    {
+      "id": "n7_adjudicate_local",
+      "node_type": "skill",
+      "phase": "verify",
+      "title": "[Seg-3 本地] 统计裁决与本轮收口",
+      "skill_id": "opt-acceptance-gate",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "relay_03_verify"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    }
+  ]
+}

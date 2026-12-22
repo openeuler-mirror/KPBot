@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0",
+  "template_name": "s4-dualtrack-no-build",
+  "scenario_archetype": "S4_SOURCE_RUNTIME_NO_BUILD",
+  "deliverable_tier": "Tier-B-DualTrack",
+  "asset_pattern": {
+    "source": "direct",
+    "build": "absent",
+    "binary": "absent",
+    "runtime": "direct",
+    "telemetry": "direct",
+    "benchmark": "direct"
+  },
+  "domain_hints": [],
+  "degradations": [
+    {
+      "slot": "track_B_verify",
+      "original": "verify-optimization",
+      "fallback": "adversarial-review",
+      "reason": "缺少 build 编译环境；A 轨当场实测闭环，B 轨源码补丁降级为对抗评审 + 外部编译交付包"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1_probe_dual",
+      "node_type": "skill",
+      "phase": "probe",
+      "title": "运行基线与源码上下文联合摸底",
+      "skill_id": "opt-onboarding-and-baseline",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    },
+    {
+      "id": "n2_diagnose_live_perf",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "实机热点与 Top-Down 采集",
+      "skill_id": "kptools-perf-collect",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n1_probe_dual"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    },
+    {
+      "id": "n3_diagnose_whitebox",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "实机热点映射至源码行白盒归因",
+      "skill_id": "analyze-hotspot",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n2_diagnose_live_perf"
+      ],
+      "target_confidence": "L2_STATIC_PROVEN",
+      "degraded_from": null
+    },
+    {
+      "id": "n4_plan_dualtrack",
+      "node_type": "skill",
+      "phase": "plan",
+      "title": "双轨分流决策（A轨当场调参 vs B轨源码补丁）",
+      "skill_id": "opt-quantify-and-decide",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n3_diagnose_whitebox"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n5a_act_runtime_tune",
+      "node_type": "skill",
+      "phase": "act",
+      "title": "[A轨] 非编译态运行参数/分配器/亲和性调优 (allocator-ab-trial)",
+      "skill_id": "allocator-ab-trial",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "A_runtime_tune",
+      "depends_on": [
+        "n4_plan_dualtrack"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    },
+    {
+      "id": "n6a_verify_runtime",
+      "node_type": "skill",
+      "phase": "verify",
+      "title": "[A轨] 实机前后对照/AB 实测验收",
+      "skill_id": "alternating-ab-protocol",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "A_runtime_tune",
+      "depends_on": [
+        "n5a_act_runtime_tune"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    },
+    {
+      "id": "n5b_act_source_patch",
+      "node_type": "skill",
+      "phase": "act",
+      "title": "[B轨] 生成精准源码补丁包 (apply-optimization)",
+      "skill_id": "apply-optimization",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "B_source_patch",
+      "depends_on": [
+        "n4_plan_dualtrack"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n6b_verify_patch_review",
+      "node_type": "skill",
+      "phase": "verify",
+      "title": "[B轨] 源码补丁对抗评审与外部编译验证包",
+      "skill_id": "adversarial-review",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "B_source_patch",
+      "depends_on": [
+        "n5b_act_source_patch"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": "verify-optimization"
+    }
+  ]
+}

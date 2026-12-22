@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "template_name": "s2-source-only",
+  "scenario_archetype": "S2_SOURCE_ONLY",
+  "deliverable_tier": "Tier-C",
+  "asset_pattern": {
+    "source": "direct",
+    "build": "absent",
+    "binary": "absent",
+    "runtime": "absent",
+    "telemetry": "absent",
+    "benchmark": "absent"
+  },
+  "domain_hints": [],
+  "degradations": [
+    {
+      "slot": "verify",
+      "original": "alternating-ab-protocol",
+      "fallback": "adversarial-review",
+      "reason": "runtime 与 benchmark 缺失，验证槽位降级为静态审计/对抗评审"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n1_probe_source",
+      "node_type": "skill",
+      "phase": "probe",
+      "title": "源码结构、依赖与构建选项指纹摸底",
+      "skill_id": "gather-context",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n2_diagnose_hotspot",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "静态热点路径、访存与并发反模式分析",
+      "skill_id": "analyze-hotspot",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n1_probe_source"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n3_diagnose_caller",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "调用链与边界契约分析",
+      "skill_id": "analyze-caller-context",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n2_diagnose_hotspot"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n4_plan_source",
+      "node_type": "skill",
+      "phase": "plan",
+      "title": "源码与编译优化方案决策",
+      "skill_id": "decide-optimization",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n3_diagnose_caller"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n4b_plan_compiler",
+      "node_type": "skill",
+      "phase": "plan",
+      "title": "鲲鹏编译选项与向量化策略建议",
+      "skill_id": "compiler-flag-tuning",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n1_probe_source"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n5_act_patch",
+      "node_type": "skill",
+      "phase": "act",
+      "title": "生成源码优化补丁 (apply-optimization)",
+      "skill_id": "apply-optimization",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n4_plan_source",
+        "n4b_plan_compiler"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n6b_verify_adversarial",
+      "node_type": "skill",
+      "phase": "verify",
+      "title": "补丁正确性与性能假设对抗评审",
+      "skill_id": "adversarial-review",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n5_act_patch"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": "alternating-ab-protocol"
+    }
+  ]
+}

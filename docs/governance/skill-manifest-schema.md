@@ -205,9 +205,9 @@ R10–R11 与 R14 作用于已拆分的领域与 `skills/tools/`，R12–R13 作
 
 ---
 
-## 5. `catalog/capabilities.json`
+## 5. `catalog/capabilities.json`（已生成，`schema_version=2`）
 
-能力与路由索引文件，由 `python3 tools/build_capability_index.py` 从 `catalog/skills.json`、各技能 `skill.yaml`（含可选 `capabilities` 与 `supervisor` 契约）及 `SKILL.md` frontmatter 自动生成（`--check` 校验逐字节幂等）：
+能力与路由索引文件，由 `python3 tools/build_capability_index.py` 基于 `catalog/skills.json`、`catalog/packages.json`、各技能 `skill.yaml`（含可选 `capabilities`、`supervisor` 与 `adaptive` 契约）及 `SKILL.md` frontmatter 自动生成，并通过 `--check` 校验跨环境（含无 PyYAML 纯标准库环境）逐字节幂等：
 
 - `capability_map`：汇总各 `skill.yaml` 显式声明的能力 ID（如 `rocksdb.bottleneck.analyze`）到提供该能力的技能、所属包与契约版本映射；
-- `skills`：为全仓每个技能记录 `id`、`package`、`requires_installed`、`kind`（`skill` / `subskill` / `workflow`）、`entry`（`<id>/SKILL.md`）、`tags`、`when`、`needs`、`returns`、`execution`（`mode`、`supports_readonly`、`spawns_subtasks`）与确定性内容摘要 `source_ref`，供 `kpbot-rsi-optimizer` 等编排器联合运行时 `kpbot-manifest.json` 执行环境感知技能推荐。
+- `skills`：为全仓每个技能记录 `id`、`package`、`requires_installed`、`kind`（`skill` / `subskill` / `workflow`）、`entry`（`<id>/SKILL.md`）、`tags`、`when`、`needs`、`returns`、`execution`（`mode`、`supports_readonly`、`collects_live`、`mutates_environment`、`mutates_source`、`spawns_subtasks`）、`adaptive`（`phase_roles`、`requires_assets`、`optional_assets`、`provides`、`offline_capable`、`relay_scriptable`、`degrades_to` 三态资产契约）与确定性内容摘要 `source_ref`，供 `kpbot-rsi-optimizer` 与 `kpbot-adaptive-optimizer` 等编排器执行环境感知技能推荐与动态 DAG 合成。

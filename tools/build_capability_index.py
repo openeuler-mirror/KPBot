@@ -2,13 +2,23 @@
 """Generate catalog/capabilities.json from catalog/skills.json and skill manifests.
 
 Implements the capability index specification in docs/governance/skill-manifest-schema.md §5
-and the P1-1 capability query contract required by kpbot-rsi-optimizer:
+(for kpbot-rsi-optimizer) and extends it with adaptive asset-reachability metadata
+(`adaptive` block) required by `kpbot-adaptive-optimizer`:
 
   - Every skill registered in catalog/skills.json gets a normalized capability record
     containing: id, package, requires_installed, kind, skill_type, entry, skill_uri,
-    domain, subdomain, layer, platforms, tags, when, needs, returns, execution, source_ref.
-  - Explicit `capabilities` and `supervisor` contracts declared in a skill's skill.yaml
-    (e.g., rocksdb-*) are preserved verbatim and indexed in `capability_map`.
+    domain, subdomain, layer, platforms, tags, when, needs, returns, execution,
+    adaptive, source_ref.
+  - `adaptive` declares:
+      * phase_roles: subset of ["probe", "diagnose", "plan", "act", "verify"]
+      * requires_assets: subset of ["source", "build", "binary", "runtime", "telemetry", "benchmark"]
+      * optional_assets: assets that enrich output when present
+      * provides: normalized artifact/evidence outputs
+      * offline_capable: whether the skill can run with zero live runtime access
+      * relay_scriptable: whether the skill can emit a standalone handoff script for manual_relay zones
+      * degrades_to: ordered fallback skill IDs when required assets are absent
+  - Explicit `adaptive`, `capabilities`, and `supervisor` contracts in a skill's
+    skill.yaml are preserved and take precedence over heuristics.
   - `source_ref` is a deterministic content digest (`sha256:<16-hex>`) over SKILL.md
     and skill.yaml so `--check` is byte-idempotent across runs.
 
@@ -35,17 +45,24 @@ CAPABILITIES_PATH = CATALOG / "capabilities.json"
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", re.S)
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_+-]{1,30}|[\u4e00-\u9fff]{2,8}")
 
+VALID_ASSETS = ("source", "build", "binary", "runtime", "telemetry", "benchmark")
+VALID_PHASE_ROLES = ("probe", "diagnose", "plan", "act", "verify")
+
 COLLECT_HINTS = (
     "collect",
     "collector",
     "profil",
-    "perf",
+    "perf stat",
+    "perf record",
+    "perf-collect",
+    "kperf",
     "ebpf",
     "snoop",
     "trace",
     "nmon",
     "py-spy",
     "arthas",
+    "capture",
     "采样",
     "采集",
     "火焰图",
@@ -63,6 +80,7 @@ READONLY_HINTS = (
     "parsing",
     "visualize",
     "report",
+    "forensics",
     "只读",
     "查询",
     "解读",
@@ -117,6 +135,381 @@ SUBTASK_HINTS = (
     "主编排",
 )
 
+OFFLINE_TELEMETRY_HINTS = (
+    "flamegraph",
+    "topdown",
+    "perf-report",
+    "parsing",
+    "advisor",
+    "spe-event-aggregation",
+    "离线",
+    "火焰图解析",
+    "解读",
+)
+BINARY_HINTS = (
+    "binary",
+    "disassembl",
+    "objdump",
+    "elf",
+    "instruction-attribution",
+    "register-pressure",
+    "反汇编",
+    "二进制",
+)
+VERIFY_HINTS = (
+    "verify",
+    "acceptance",
+    "ab-protocol",
+    "ab-test",
+    "ab-trial",
+    "anti-fake-speedup",
+    "adversarial-review",
+    "验收",
+    "对拍",
+    "评审",
+)
+PLAN_HINTS = (
+    "decide",
+    "quantify",
+    "selection",
+    "advisor",
+    "compiler-flag",
+    "compiler-optimization",
+    "strategy",
+    "决策",
+    "选型",
+    "编译选项",
+)
+PROBE_HINTS = (
+    "onboarding",
+    "baseline",
+    "gather-context",
+    "use-analysis",
+    "environment-check",
+    "摸底",
+    "基线",
+    "体检",
+)
+
+# High-precision curated adaptive contracts for core cross-scenario KPBot skills.
+ADAPTIVE_OVERRIDES: dict[str, dict[str, Any]] = {
+    "flamegraph-parsing": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["telemetry"],
+        "optional_assets": ["source"],
+        "provides": ["hotspot_report", "callstack_breakdown"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "flamegraph-libopt": {
+        "phase_roles": ["diagnose", "plan"],
+        "requires_assets": ["telemetry"],
+        "optional_assets": ["source", "binary"],
+        "provides": ["hotspot_report", "lib_optimization_candidates"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": ["flamegraph-parsing"],
+    },
+    "topdown-analysis-advisor": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["telemetry"],
+        "optional_assets": ["runtime"],
+        "provides": ["microarch_diagnosis", "bottleneck_classification"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "topdown-quality-diagnosis": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["telemetry"],
+        "optional_assets": ["runtime"],
+        "provides": ["telemetry_quality_audit", "recollect_hints"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "kptools-perf-report": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["telemetry"],
+        "optional_assets": ["binary", "source"],
+        "provides": ["hotspot_report"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": ["flamegraph-parsing"],
+    },
+    "kptools-perf-collect": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["runtime"],
+        "optional_assets": ["binary"],
+        "provides": ["telemetry_bundle", "hotspot_report"],
+        "offline_capable": False,
+        "relay_scriptable": True,
+        "degrades_to": ["flamegraph-parsing", "kptools-perf-report"],
+    },
+    "kptools-kperf-topdown-capture": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["runtime"],
+        "optional_assets": [],
+        "provides": ["topdown_metrics", "telemetry_bundle"],
+        "offline_capable": False,
+        "relay_scriptable": True,
+        "degrades_to": ["topdown-analysis-advisor"],
+    },
+    "kunpeng-pmu-event-remap": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": [],
+        "optional_assets": ["runtime", "telemetry"],
+        "provides": ["pmu_event_mapping"],
+        "offline_capable": True,
+        "relay_scriptable": True,
+        "degrades_to": [],
+    },
+    "arm-spe-analysis": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["runtime"],
+        "optional_assets": ["binary", "telemetry"],
+        "provides": ["memory_latency_profile", "microarch_diagnosis"],
+        "offline_capable": False,
+        "relay_scriptable": True,
+        "degrades_to": ["spe-event-aggregation", "topdown-analysis-advisor"],
+    },
+    "spe-event-aggregation": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["telemetry"],
+        "optional_assets": ["binary"],
+        "provides": ["memory_latency_profile"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "use-analysis": {
+        "phase_roles": ["probe", "diagnose"],
+        "requires_assets": ["runtime"],
+        "optional_assets": ["telemetry"],
+        "provides": ["system_bottleneck_map", "resource_headroom"],
+        "offline_capable": False,
+        "relay_scriptable": True,
+        "degrades_to": ["topdown-analysis-advisor"],
+    },
+    "opt-onboarding-and-baseline": {
+        "phase_roles": ["probe"],
+        "requires_assets": ["runtime"],
+        "optional_assets": ["source", "benchmark"],
+        "provides": ["environment_baseline", "machine_fingerprint"],
+        "offline_capable": False,
+        "relay_scriptable": True,
+        "degrades_to": ["gather-context"],
+    },
+    "gather-context": {
+        "phase_roles": ["probe"],
+        "requires_assets": ["source"],
+        "optional_assets": ["build"],
+        "provides": ["project_context", "build_fingerprint"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "binary-compile-forensics": {
+        "phase_roles": ["probe", "diagnose", "verify"],
+        "requires_assets": ["binary"],
+        "optional_assets": ["source", "runtime"],
+        "provides": ["compile_fingerprint", "disassembly_audit"],
+        "offline_capable": True,
+        "relay_scriptable": True,
+        "degrades_to": ["compiler-flag-tuning"],
+    },
+    "opt-instruction-attribution": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["binary"],
+        "optional_assets": ["telemetry", "source"],
+        "provides": ["instruction_attribution"],
+        "offline_capable": True,
+        "relay_scriptable": True,
+        "degrades_to": ["kunpeng-microarch"],
+    },
+    "register-pressure-analysis": {
+        "phase_roles": ["diagnose", "verify"],
+        "requires_assets": ["binary"],
+        "optional_assets": ["source"],
+        "provides": ["register_spill_audit"],
+        "offline_capable": True,
+        "relay_scriptable": True,
+        "degrades_to": ["kunpeng-microarch"],
+    },
+    "kunpeng-microarch": {
+        "phase_roles": ["diagnose", "plan"],
+        "requires_assets": [],
+        "optional_assets": ["source", "binary", "telemetry"],
+        "provides": ["microarch_guidance"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "arm-instructions-query": {
+        "phase_roles": ["diagnose", "plan"],
+        "requires_assets": [],
+        "optional_assets": ["binary", "source"],
+        "provides": ["isa_reference"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "analyze-hotspot": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["source"],
+        "optional_assets": ["telemetry", "binary"],
+        "provides": ["source_hotspot_analysis"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": ["flamegraph-parsing"],
+    },
+    "analyze-caller-context": {
+        "phase_roles": ["diagnose"],
+        "requires_assets": ["source"],
+        "optional_assets": ["telemetry"],
+        "provides": ["callgraph_context"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "decide-optimization": {
+        "phase_roles": ["plan"],
+        "requires_assets": ["source"],
+        "optional_assets": ["telemetry", "binary"],
+        "provides": ["optimization_plan"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": ["opt-quantify-and-decide"],
+    },
+    "opt-quantify-and-decide": {
+        "phase_roles": ["plan"],
+        "requires_assets": [],
+        "optional_assets": ["source", "telemetry", "runtime"],
+        "provides": ["prioritized_optimization_plan"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "performance-library-selection": {
+        "phase_roles": ["plan"],
+        "requires_assets": [],
+        "optional_assets": ["source", "telemetry"],
+        "provides": ["library_recommendation"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "compiler-flag-tuning": {
+        "phase_roles": ["plan", "act"],
+        "requires_assets": [],
+        "optional_assets": ["source", "build", "binary"],
+        "provides": ["compiler_flags_plan"],
+        "offline_capable": True,
+        "relay_scriptable": True,
+        "degrades_to": [],
+    },
+    "compiler-optimization": {
+        "phase_roles": ["plan", "act"],
+        "requires_assets": ["source"],
+        "optional_assets": ["build", "binary"],
+        "provides": ["compiler_optimization_plan"],
+        "offline_capable": True,
+        "relay_scriptable": True,
+        "degrades_to": ["compiler-flag-tuning"],
+    },
+    "allocator-ab-trial": {
+        "phase_roles": ["plan", "act", "verify"],
+        "requires_assets": ["runtime"],
+        "optional_assets": ["benchmark", "telemetry"],
+        "provides": ["allocator_tuning_result"],
+        "offline_capable": False,
+        "relay_scriptable": True,
+        "degrades_to": ["opt-quantify-and-decide"],
+    },
+    "apply-optimization": {
+        "phase_roles": ["act"],
+        "requires_assets": ["source"],
+        "optional_assets": ["build"],
+        "provides": ["code_patch"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": ["opt-quantify-and-decide"],
+    },
+    "apply-generic-optimization": {
+        "phase_roles": ["act"],
+        "requires_assets": ["source"],
+        "optional_assets": ["build"],
+        "provides": ["code_patch"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "apply-vectorization": {
+        "phase_roles": ["act"],
+        "requires_assets": ["source"],
+        "optional_assets": ["build", "binary"],
+        "provides": ["simd_code_patch"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "alternating-ab-protocol": {
+        "phase_roles": ["verify"],
+        "requires_assets": ["runtime", "benchmark"],
+        "optional_assets": ["binary"],
+        "provides": ["ab_verdict"],
+        "offline_capable": False,
+        "relay_scriptable": True,
+        "degrades_to": ["binary-compile-forensics", "adversarial-review"],
+    },
+    "opt-acceptance-gate": {
+        "phase_roles": ["verify"],
+        "requires_assets": ["benchmark"],
+        "optional_assets": ["runtime", "telemetry"],
+        "provides": ["acceptance_verdict"],
+        "offline_capable": True,
+        "relay_scriptable": True,
+        "degrades_to": ["adversarial-review"],
+    },
+    "opt-anti-fake-speedup": {
+        "phase_roles": ["verify"],
+        "requires_assets": [],
+        "optional_assets": ["source", "benchmark", "telemetry"],
+        "provides": ["validity_audit"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": ["adversarial-review"],
+    },
+    "verify-optimization": {
+        "phase_roles": ["verify"],
+        "requires_assets": ["source", "build", "benchmark"],
+        "optional_assets": ["runtime"],
+        "provides": ["verification_report"],
+        "offline_capable": False,
+        "relay_scriptable": True,
+        "degrades_to": ["binary-compile-forensics", "adversarial-review"],
+    },
+    "adversarial-review": {
+        "phase_roles": ["verify"],
+        "requires_assets": [],
+        "optional_assets": ["source", "telemetry", "binary"],
+        "provides": ["adversarial_audit"],
+        "offline_capable": True,
+        "relay_scriptable": False,
+        "degrades_to": [],
+    },
+    "kpbot-adaptive-optimizer": {
+        "phase_roles": ["probe", "diagnose", "plan", "act", "verify"],
+        "requires_assets": [],
+        "optional_assets": ["source", "build", "binary", "runtime", "telemetry", "benchmark"],
+        "provides": ["adaptive_workflow_plan", "evidence_ledger", "deliverable_report"],
+        "offline_capable": True,
+        "relay_scriptable": True,
+        "degrades_to": [],
+    },
+}
+
 STOP_TAGS = {
     "the",
     "and",
@@ -156,8 +549,7 @@ def parse_frontmatter_and_body(skill_md: Path) -> tuple[dict[str, str], str]:
     fm_raw, body = m.group(1), text[m.end() :]
     fm: dict[str, str] = {}
     current_key: str | None = None
-    lines = fm_raw.splitlines()
-    for line in lines:
+    for line in fm_raw.splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         indent = len(line) - len(line.lstrip())
@@ -165,191 +557,171 @@ def parse_frontmatter_and_body(skill_md: Path) -> tuple[dict[str, str], str]:
             k, _, v = line.partition(":")
             current_key = k.strip()
             val = v.strip()
-            if val in (">", "|", ">-", "|-"):
-                fm[current_key] = ""
-            else:
-                fm[current_key] = val.strip("\"'")
+            fm[current_key] = "" if val in (">", "|", ">-", "|-") else val.strip("\"'")
         elif indent > 0 and current_key in fm:
             piece = line.strip()
             fm[current_key] = (fm[current_key] + " " + piece).strip() if fm[current_key] else piece
     return fm, body
 
 
+def _parse_yaml_scalar(val: str) -> Any:
+    val = val.strip()
+    if val == "" or val.lower() in ("null", "~"):
+        return None
+    if val.lower() == "true":
+        return True
+    if val.lower() == "false":
+        return False
+    if (val.startswith('"') and val.endswith('"')) or (val.startswith("'") and val.endswith("'")):
+        return val[1:-1]
+    if val.startswith("[") and val.endswith("]"):
+        inner = val[1:-1].strip()
+        if not inner:
+            return []
+        return [_parse_yaml_scalar(x) for x in inner.split(",") if x.strip()]
+    if val.startswith("{") and val.endswith("}"):
+        inner = val[1:-1].strip()
+        if not inner:
+            return {}
+        out: dict[str, Any] = {}
+        for part in inner.split(","):
+            if ":" in part:
+                k, _, v = part.partition(":")
+                out[k.strip().strip("\"'")] = _parse_yaml_scalar(v)
+        return out
+    try:
+        return int(val)
+    except ValueError:
+        pass
+    try:
+        return float(val)
+    except ValueError:
+        return val
+
+
+def _strip_yaml_comment(line: str) -> str:
+    in_sq = False
+    in_dq = False
+    for idx, ch in enumerate(line):
+        if ch == "'" and not in_dq:
+            in_sq = not in_sq
+        elif ch == '"' and not in_sq:
+            in_dq = not in_dq
+        elif ch == "#" and not in_sq and not in_dq and (idx == 0 or line[idx - 1].isspace()):
+            return line[:idx].rstrip()
+    return line.rstrip()
+
+
 def _parse_yaml_stdlib(text: str) -> dict[str, Any]:
-    """Pure-stdlib nested YAML subset parser supporting mappings, block lists, flow collections, and block scalars."""
-    raw_lines = text.splitlines()
+    """Pure-stdlib subset YAML parser supporting nested dicts, lists, and lists of dicts."""
+    tokens: list[tuple[int, str]] = []
+    for raw in text.splitlines():
+        cleaned = _strip_yaml_comment(raw)
+        if not cleaned.strip():
+            continue
+        indent = len(cleaned) - len(cleaned.lstrip(" "))
+        tokens.append((indent, cleaned.strip()))
 
-    def _strip_inline_comment(line: str) -> str:
-        quote: str | None = None
-        for idx, ch in enumerate(line):
-            if quote:
-                if ch == quote:
-                    quote = None
-                continue
-            if ch in ("'", '"'):
-                quote = ch
-            elif ch == "#" and (idx == 0 or line[idx - 1] in (" ", "\t")):
-                return line[:idx]
-        return line
+    def parse_block(idx: int, min_indent: int) -> tuple[Any, int]:
+        if idx >= len(tokens):
+            return {}, idx
+        first_indent, first_text = tokens[idx]
+        if first_indent < min_indent:
+            return {}, idx
+        if first_text.startswith("- ") or first_text == "-":
+            return parse_list(idx, first_indent)
+        return parse_dict(idx, first_indent)
 
-    def _scalar(val: str) -> Any:
-        s = val.strip()
-        if len(s) >= 2 and s[0] == s[-1] and s[0] in ("'", '"'):
-            return s[1:-1]
-        low = s.lower()
-        if low == "true":
-            return True
-        if low == "false":
-            return False
-        if low in ("null", "~", ""):
-            return None
-        if re.fullmatch(r"-?\d+", s):
-            return int(s)
-        if re.fullmatch(r"-?\d+\.\d+", s):
-            return float(s)
-        return s
-
-    def _split_top(inner: str) -> list[str]:
-        parts: list[str] = []
-        buf: list[str] = []
-        depth = 0
-        quote: str | None = None
-        for ch in inner:
-            if quote:
-                buf.append(ch)
-                if ch == quote:
-                    quote = None
-                continue
-            if ch in ("'", '"'):
-                quote = ch
-                buf.append(ch)
-            elif ch in "[{":
-                depth += 1
-                buf.append(ch)
-            elif ch in "]}":
-                depth -= 1
-                buf.append(ch)
-            elif ch == "," and depth == 0:
-                parts.append("".join(buf))
-                buf = []
-            else:
-                buf.append(ch)
-        if buf:
-            parts.append("".join(buf))
-        return [p for p in parts if p.strip()]
-
-    def _flow(val: str) -> Any:
-        s = val.strip()
-        if s.startswith("[") and s.endswith("]"):
-            return [_flow(p) for p in _split_top(s[1:-1])]
-        if s.startswith("{") and s.endswith("}"):
-            out: dict[str, Any] = {}
-            for p in _split_top(s[1:-1]):
-                if ":" in p:
-                    k, _, v = p.partition(":")
-                    out[str(_scalar(k))] = _flow(v)
-            return out
-        return _scalar(s)
-
-    # Preprocess keeping (indent, stripped_line, raw_line) for non-blank non-comment lines
-    entries: list[tuple[int, str, str]] = []
-    idx = 0
-    while idx < len(raw_lines):
-        raw = raw_lines[idx]
-        no_comment = _strip_inline_comment(raw).rstrip()
-        if no_comment.strip():
-            indent = len(no_comment) - len(no_comment.lstrip(" "))
-            entries.append((indent, no_comment.strip(), raw))
-        idx += 1
-
-    def _parse_block(pos: int, base_indent: int) -> tuple[Any, int]:
-        container: Any = None
-        while pos < len(entries):
-            indent, body, _ = entries[pos]
-            if indent < base_indent:
+    def parse_list(idx: int, list_indent: int) -> tuple[list[Any], int]:
+        items: list[Any] = []
+        while idx < len(tokens):
+            ind, txt = tokens[idx]
+            if ind < list_indent:
                 break
-            if indent > base_indent:
-                pos += 1
-                continue
-            if body == "-" or body.startswith("- "):
-                if container is None:
-                    container = []
-                if not isinstance(container, list):
-                    break
-                item_text = body[2:].strip() if body.startswith("- ") else ""
-                if not item_text:
-                    pos += 1
-                    if pos < len(entries) and entries[pos][0] > indent:
-                        child, pos = _parse_block(pos, entries[pos][0])
-                        container.append(child)
-                    else:
-                        container.append(None)
-                    continue
-                if ":" in item_text and not item_text.startswith(("[", "{", "'", '"')):
-                    k, _, v = item_text.partition(":")
-                    k = str(_scalar(k))
-                    v = v.strip()
-                    item_dict: dict[str, Any] = {}
-                    pos += 1
-                    if v in (">", "|", ">-", "|-"):
-                        scalar_lines: list[str] = []
-                        while pos < len(entries) and entries[pos][0] > indent:
-                            scalar_lines.append(entries[pos][1])
-                            pos += 1
-                        item_dict[k] = ("\n" if v.startswith("|") else " ").join(scalar_lines).strip()
-                    elif v:
-                        item_dict[k] = _flow(v)
-                    else:
-                        if pos < len(entries) and entries[pos][0] > indent + 2:
-                            child, pos = _parse_block(pos, entries[pos][0])
-                            item_dict[k] = child
-                        else:
-                            item_dict[k] = None
-                    # Sibling keys of this list-item mapping at indent >= indent + 2
-                    if pos < len(entries) and entries[pos][0] > indent and not entries[pos][1].startswith("- "):
-                        child_indent = entries[pos][0]
-                        sibling_map, pos = _parse_block(pos, child_indent)
-                        if isinstance(sibling_map, dict):
-                            item_dict.update(sibling_map)
-                    container.append(item_dict)
-                else:
-                    container.append(_flow(item_text))
-                    pos += 1
-                continue
-
-            if ":" not in body:
-                pos += 1
-                continue
-            if container is None:
-                container = {}
-            if not isinstance(container, dict):
+            if ind > list_indent:
                 break
-            key, _, rest = body.partition(":")
-            key = str(_scalar(key))
-            rest = rest.strip()
-            pos += 1
-            if rest in (">", "|", ">-", "|-"):
-                scalar_lines = []
-                while pos < len(entries) and entries[pos][0] > indent:
-                    scalar_lines.append(entries[pos][1])
-                    pos += 1
-                container[key] = ("\n" if rest.startswith("|") else " ").join(scalar_lines).strip()
-            elif rest:
-                container[key] = _flow(rest)
-            else:
-                if pos < len(entries) and entries[pos][0] > indent:
-                    child, pos = _parse_block(pos, entries[pos][0])
-                    container[key] = child
+            if not (txt.startswith("- ") or txt == "-"):
+                break
+            rest = txt[2:].strip() if txt.startswith("- ") else ""
+            idx += 1
+            if not rest:
+                if idx < len(tokens) and tokens[idx][0] > list_indent:
+                    val, idx = parse_block(idx, tokens[idx][0])
+                    items.append(val)
                 else:
-                    container[key] = None
-        return container, pos
+                    items.append(None)
+                continue
+            # Check if inline mapping item `- key: val`
+            if ":" in rest and not (rest.startswith('"') or rest.startswith("'")):
+                k, _, v = rest.partition(":")
+                k = k.strip().strip("\"'")
+                v_s = v.strip()
+                item_dict: dict[str, Any] = {}
+                if v_s in (">", "|", ">-", "|-"):
+                    lines_buf: list[str] = []
+                    while idx < len(tokens) and tokens[idx][0] > list_indent:
+                        lines_buf.append(tokens[idx][1])
+                        idx += 1
+                    item_dict[k] = " ".join(lines_buf).strip()
+                elif v_s == "":
+                    if idx < len(tokens) and tokens[idx][0] > list_indent + 2:
+                        val, idx = parse_block(idx, tokens[idx][0])
+                        item_dict[k] = val
+                    else:
+                        item_dict[k] = None
+                else:
+                    item_dict[k] = _parse_yaml_scalar(v_s)
+                # Merge sibling keys indented under `- key: val`
+                if idx < len(tokens) and tokens[idx][0] > list_indent:
+                    sub_indent = tokens[idx][0]
+                    if not (tokens[idx][1].startswith("- ") or tokens[idx][1] == "-"):
+                        more, idx = parse_dict(idx, sub_indent)
+                        item_dict.update(more)
+                items.append(item_dict)
+            else:
+                items.append(_parse_yaml_scalar(rest))
+        return items, idx
 
-    parsed, _ = _parse_block(0, 0)
+    def parse_dict(idx: int, dict_indent: int) -> tuple[dict[str, Any], int]:
+        mapping: dict[str, Any] = {}
+        while idx < len(tokens):
+            ind, txt = tokens[idx]
+            if ind < dict_indent:
+                break
+            if ind > dict_indent or txt.startswith("- "):
+                break
+            if ":" not in txt:
+                idx += 1
+                continue
+            k, _, v = txt.partition(":")
+            k = k.strip().strip("\"'")
+            v_s = v.strip()
+            idx += 1
+            if v_s in (">", "|", ">-", "|-"):
+                lines_buf: list[str] = []
+                while idx < len(tokens) and tokens[idx][0] > dict_indent:
+                    lines_buf.append(tokens[idx][1])
+                    idx += 1
+                mapping[k] = " ".join(lines_buf).strip()
+            elif v_s == "":
+                if idx < len(tokens) and tokens[idx][0] > dict_indent:
+                    val, idx = parse_block(idx, tokens[idx][0])
+                    mapping[k] = val
+                elif idx < len(tokens) and tokens[idx][0] == dict_indent and (tokens[idx][1].startswith("- ") or tokens[idx][1] == "-"):
+                    val, idx = parse_list(idx, dict_indent)
+                    mapping[k] = val
+                else:
+                    mapping[k] = None
+            else:
+                mapping[k] = _parse_yaml_scalar(v_s)
+        return mapping, idx
+
+    parsed, _ = parse_block(0, 0)
     return parsed if isinstance(parsed, dict) else {}
 
 
 def parse_structured_yaml(yaml_path: Path, force_stdlib: bool = False) -> dict[str, Any]:
-    """Lightweight parser for skill.yaml including nested supervisor/capabilities blocks."""
+    """Parse skill.yaml including nested adaptive/supervisor/capabilities blocks (PyYAML + full stdlib fallback)."""
     if not yaml_path.is_file():
         return {}
     text = yaml_path.read_text(encoding="utf-8", errors="replace")
@@ -394,10 +766,13 @@ def infer_execution_traits(
         mode = "orchestrate"
     elif sup_action in ("diagnose", "analyze", "query"):
         mode = "collect" if any(h in hay for h in COLLECT_HINTS) else "readonly"
-    elif any(h in hay for h in COLLECT_HINTS) and not any(h in hay for h in CODE_MUTATE_HINTS):
+    elif any(h in hay for h in COLLECT_HINTS) and not any(h in hay for h in CODE_MUTATE_HINTS) and layer != "optimize":
         mode = "collect"
     elif layer == "optimize" or any(h in hay for h in CODE_MUTATE_HINTS):
-        mode = "mutate_code" if not any(h in hay for h in READONLY_HINTS) or "apply" in skill_id else "readonly"
+        if any(k in skill_id for k in ("collect", "capture", "profile", "profiler")):
+            mode = "collect"
+        else:
+            mode = "mutate_code" if not any(h in hay for h in READONLY_HINTS) or "apply" in skill_id or "optimization" in skill_id else "readonly"
     elif layer == "tune" and any(h in hay for h in CONFIG_MUTATE_HINTS):
         mode = "mutate_config"
     elif any(h in hay for h in READONLY_HINTS):
@@ -429,6 +804,156 @@ def infer_execution_traits(
         "mutates_source": mutates_src,
         "spawns_subtasks": spawns_subtasks,
     }
+
+
+def _dedupe_valid(values: list[str], allowed: tuple[str, ...]) -> list[str]:
+    out: list[str] = []
+    for v in values:
+        if v in allowed and v not in out:
+            out.append(v)
+    return out
+
+
+def infer_adaptive_contract(
+    skill_id: str,
+    skill_type: str,
+    layer: str,
+    description: str,
+    execution: dict[str, Any],
+    yaml_adaptive: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Derive adaptive asset-reachability metadata for dynamic workflow composition."""
+    if skill_id in ADAPTIVE_OVERRIDES:
+        base = dict(ADAPTIVE_OVERRIDES[skill_id])
+    else:
+        hay = f"{skill_id} {description}".lower()
+        mode = execution["mode"]
+
+        # 1. phase_roles
+        roles: list[str] = []
+        if any(h in hay for h in PROBE_HINTS):
+            roles.append("probe")
+        if any(h in hay for h in VERIFY_HINTS):
+            roles.append("verify")
+        if any(h in hay for h in PLAN_HINTS):
+            roles.append("plan")
+        if mode in ("collect", "readonly") and not roles:
+            roles.append("diagnose")
+        elif mode == "mutate_config":
+            roles.append("act")
+        elif mode == "mutate_code":
+            roles.append("act")
+        elif mode == "orchestrate":
+            roles = ["probe", "diagnose", "plan", "act", "verify"]
+        if not roles:
+            roles = ["diagnose"]
+
+        # 2. requires_assets & optional_assets
+        req: list[str] = []
+        opt: list[str] = []
+        is_offline_telemetry = any(h in hay for h in OFFLINE_TELEMETRY_HINTS) and "collect" not in skill_id and "capture" not in skill_id
+        is_binary = any(h in hay for h in BINARY_HINTS)
+
+        if skill_type == "knowledge":
+            req = []
+            opt = ["source", "telemetry", "binary"]
+        elif is_offline_telemetry:
+            req = ["telemetry"]
+            opt = ["source", "binary"]
+        elif is_binary and mode == "readonly":
+            req = ["binary"]
+            opt = ["source", "telemetry"]
+        elif mode == "collect":
+            req = ["runtime"]
+            opt = ["telemetry", "binary"]
+        elif mode == "mutate_config":
+            req = ["runtime"]
+            opt = ["benchmark", "telemetry"]
+        elif mode == "mutate_code":
+            req = ["source"]
+            opt = ["build", "telemetry", "benchmark"]
+        elif "verify" in roles:
+            if "review" in skill_id or "audit" in skill_id:
+                req = []
+                opt = ["source", "telemetry", "binary"]
+            else:
+                req = ["runtime", "benchmark"]
+                opt = ["binary", "source"]
+        elif mode == "orchestrate":
+            if layer == "optimize":
+                req = ["source", "build"]
+                opt = ["runtime", "benchmark", "telemetry"]
+            elif layer == "tune":
+                req = ["runtime"]
+                opt = ["telemetry", "benchmark"]
+            else:
+                req = ["runtime"]
+                opt = ["source", "build", "telemetry", "benchmark"]
+        else:
+            # Generic readonly analysis skill
+            if layer == "optimize":
+                req = ["source"]
+                opt = ["telemetry", "binary"]
+            elif layer == "tune":
+                req = ["telemetry"]
+                opt = ["runtime"]
+            else:
+                req = []
+                opt = ["source", "telemetry", "runtime"]
+
+        # 3. provides
+        provides: list[str] = []
+        if "probe" in roles:
+            provides.append("environment_baseline" if "runtime" in req else "project_context")
+        if "diagnose" in roles:
+            provides.append("telemetry_bundle" if mode == "collect" else "diagnostic_findings")
+        if "plan" in roles:
+            provides.append("optimization_plan")
+        if "act" in roles:
+            provides.append("code_patch" if mode == "mutate_code" else "config_patch")
+        if "verify" in roles:
+            provides.append("verification_verdict")
+        if not provides:
+            provides = ["domain_guidance"]
+
+        offline_capable = "runtime" not in req and not (mode == "collect" and not is_offline_telemetry)
+        relay_scriptable = (
+            "runtime" in req
+            or "build" in req
+            or "benchmark" in req
+            or mode in ("collect", "mutate_config")
+        )
+        degrades_to: list[str] = []
+        if "verify" in roles and "runtime" in req:
+            degrades_to = ["binary-compile-forensics", "adversarial-review"]
+        elif mode == "collect":
+            degrades_to = ["flamegraph-parsing", "topdown-analysis-advisor"]
+
+        base = {
+            "phase_roles": _dedupe_valid(roles, VALID_PHASE_ROLES),
+            "requires_assets": _dedupe_valid(req, VALID_ASSETS),
+            "optional_assets": _dedupe_valid([a for a in opt if a not in req], VALID_ASSETS),
+            "provides": provides,
+            "offline_capable": offline_capable,
+            "relay_scriptable": relay_scriptable,
+            "degrades_to": degrades_to,
+        }
+
+    # Explicit skill.yaml `adaptive:` overrides take precedence
+    if isinstance(yaml_adaptive, dict):
+        for key in ("phase_roles", "requires_assets", "optional_assets", "provides", "degrades_to"):
+            if isinstance(yaml_adaptive.get(key), list):
+                vals = [str(x) for x in yaml_adaptive[key]]
+                if key == "phase_roles":
+                    vals = _dedupe_valid(vals, VALID_PHASE_ROLES)
+                elif key in ("requires_assets", "optional_assets"):
+                    vals = _dedupe_valid(vals, VALID_ASSETS)
+                base[key] = vals
+        for key in ("offline_capable", "relay_scriptable"):
+            if isinstance(yaml_adaptive.get(key), bool):
+                base[key] = yaml_adaptive[key]
+
+    return base
 
 
 def extract_tags(
@@ -510,7 +1035,6 @@ def extract_needs_and_returns(
             if isinstance(c, dict) and c.get("id")
         ]
     if not returns:
-        # Concise summary sentence from description
         first_clause = re.split(r"[。；;!！\n]", description.strip())[0].strip()
         returns["summary"] = first_clause[:160]
     return needs, returns
@@ -571,6 +1095,7 @@ def build_index(repo: Path = REPO) -> dict[str, Any]:
                 requires_installed.append(req)
 
         sup_cfg = yaml_data.get("supervisor") if isinstance(yaml_data.get("supervisor"), dict) else None
+        adaptive_cfg = yaml_data.get("adaptive") if isinstance(yaml_data.get("adaptive"), dict) else None
         caps_decl = (
             [c for c in yaml_data.get("capabilities", []) if isinstance(c, dict)]
             if isinstance(yaml_data.get("capabilities"), list)
@@ -585,6 +1110,14 @@ def build_index(repo: Path = REPO) -> dict[str, Any]:
             description,
             body,
             sup_cfg,
+        )
+        adaptive = infer_adaptive_contract(
+            sid,
+            skill_type,
+            s.get("layer") or "both",
+            description,
+            execution,
+            adaptive_cfg,
         )
         source_ref = compute_source_ref(skill_md, skill_yaml)
 
@@ -605,6 +1138,7 @@ def build_index(repo: Path = REPO) -> dict[str, Any]:
             "needs": needs,
             "returns": returns,
             "execution": execution,
+            "adaptive": adaptive,
             "source_ref": source_ref,
         }
         if s.get("subdomain"):
@@ -633,7 +1167,7 @@ def build_index(repo: Path = REPO) -> dict[str, Any]:
         capability_map[cap_id].sort(key=lambda item: item["skill_id"])
 
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_from": "catalog/skills.json",
         "skill_count": len(entries),
         "capability_map": dict(sorted(capability_map.items())),
