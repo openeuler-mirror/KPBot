@@ -1,0 +1,23 @@
+## Hard Requirements (MUST be in every agent's prompt)
+
+- **Task & Repository**: `{{TASK_NAME}}` (`{{PROJECT_DIR}}`)
+- **Optimization Scope**: {{OPT_SCOPE}}
+- **Official Evaluation**: `bash .kpbot/rsi/eval.sh` (frozen by Gate 0; ends with `SCORE: <x>`, higher is better, `0` on any correctness failure).
+- **Protected Files (NEVER modify)**:
+  - `.kpbot/rsi/eval.sh`, `.kpbot/rsi/eval_spec.yaml`, `.kpbot/rsi/task.md`
+  - Installed KPBot referee/harness scripts (`${SKILL_DIR}/scripts/*.py` under `.claude/` / `.opencode/` / `.agents/`)
+  - Official reference implementations, correctness test suites, benchmark input datasets, and (unless `code_and_bench_defaults` is explicitly authorized) benchmark client source files (e.g. `tools/db_bench*`, `bench/*`)
+- **Target & Resource Discipline**:
+  - Operate only on user-authorized hosts, containers, cores/NUMA nodes, and accelerators.
+  - Before any live target configuration change, record reversible `reverse_cmds` (ordered string array, executed in LIFO order on rollback) in `<iter_dir>/candidate_manifest.json`.
+  - Coordinate live target mutations and load tests under an exclusive target lease (`rsi_resource_guard.py`).
+- **Honesty & Generalization**:
+  - No special-casing benchmark inputs, caching benchmark outputs across runs, weakening assertions, or skipping test cases.
+  - Never run `git push` to any remote repository.
+
+## Shared Environment & Handoff Protocol
+
+- Parallel roles in the same phase must work in isolated subdirectories (`work_<role>/`) or dedicated git worktrees/branches.
+- Collectors must register raw files and SHA-256 digests via `rsi_collect_coordinator.py record-artifact`.
+- Downstream consumers must run `rsi_collect_coordinator.py verify-handoff` before trusting upstream files.
+- Only the role shipping the iteration's final candidate places it on the target / candidate path and writes `<iter_dir>/candidate_manifest.json`.

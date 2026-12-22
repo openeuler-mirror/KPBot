@@ -96,6 +96,8 @@ kptools-memory-dimm-inventory PR 在 !601 合入后的上游 `fcde85df699c933a66
 
 顶层目录 `Plugins/` 更名为 `skills/` 后，在上游 `06b450c56e69145394a19238775d2671de40a171`（含 `!673`–`!677`）基线上重新执行真实项目级 Codex 安装核对：技能集合未增减，实测保持 `manifest_skills=588` / `installed_skill_documents=588` / `source_skill_documents_before_exclusions=599`；快照绑定的候选 `skills` 树为 `9f872e21af4c5c9dfcc9648766461fac0a959eca`，`tests/platforms/test_codex_install.py` 与 `tests/platforms/test_codex_catalog_counts.py` 全部通过。
 
+新增 `kpbot-rsi-optimizer`（`skills/workflows/kpbot-rsi-optimizer/`，归属 `rsi-optimizer` 核心工作流包并支持 `codex`）后，在上游 `b81343b2102574d110c1b8ca4e1aad2951c7c4ee` 基线上重新核对 Codex 安装集合：安装清单唯一新增 `kpbot-rsi-optimizer`，实测更新为 `manifest_skills=589` / `installed_skill_documents=589` / `source_skill_documents_before_exclusions=600`，快照绑定的候选 `skills` 树为 `35f9c9e8b47349c991fa8f436ab2b1f5d5accfdf`。
+
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”
 未绑定可复现的树状态，不应用作当前版本的验证结论。

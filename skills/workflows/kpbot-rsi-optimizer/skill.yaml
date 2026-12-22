@@ -1,0 +1,30 @@
+id: kpbot-rsi-optimizer
+type: workflow
+visibility: public
+domain: workflows
+layer: both
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: rsi-optimizer
+requires:
+  - alternating-ab-protocol
+  - kptools-perf-collect
+  - opt-acceptance-gate
+  - opt-onboarding-and-baseline
+  - use-analysis
+suggests:
+  - ceph-optimization
+  - evolve-skill
+  - kpbot-app-tuner
+  - kpbot-code-optimizer
+  - kpbot-skill-quality-review
+  - memoryhub
+  - remote-runner
+  - tf-graph-optimize
+  - tf-kernel-optimize
+  - tf-profile-collector
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - templates
+  - cases

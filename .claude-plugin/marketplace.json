@@ -3267,6 +3267,48 @@
         "./skills/domains/vectordb-ann/milvus/milvus-offline-build-packaging",
         "./skills/domains/vectordb-ann/milvus/milvus-sve-hnsw-kernel"
       ]
+    },
+    {
+      "name": "rsi-optimizer",
+      "description": "鲲鹏/ARM 自治进化性能优化工作流（EAT-RSI）— Supervisor 动态角色进化 + 跨节点取证与 USE 业务上界算账 + Harness 独立四态基线裁决 + MemoryHub 跨服务经验复验晋级，统一覆盖系统配置调优与源码级性能优化",
+      "author": {
+        "name": "Kunpeng Acceleration Team"
+      },
+      "category": "performance",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "tags": [
+        "performance",
+        "optimization",
+        "rsi",
+        "eat",
+        "evolving-agents",
+        "kunpeng",
+        "aarch64",
+        "use-method",
+        "ab-testing",
+        "service-tuning",
+        "supervisor",
+        "autonomous"
+      ],
+      "skills": [
+        "./skills/workflows/kpbot-rsi-optimizer"
+      ],
+      "dependencies": [
+        "kpbot-tools-ab-bench",
+        "kpbot-tools-opt-discipline",
+        "kpbot-tools-profiling",
+        "kpbot-tools-sysperf"
+      ]
     }
   ]
 }

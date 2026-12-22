@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Official frozen evaluation script called exclusively by the RSI Harness (rsi_adjudicate.py).
+# Replace the placeholder commands below during Gate 0 setup and freeze before Iteration 1.
+# Rules:
+#   1. Run full correctness verification first; on any failure print "SCORE: 0" and exit 0.
+#   2. Measure steady-state performance under fixed workload & resource pinning.
+#   3. Optionally write structured SLA metrics JSON to "$RSI_METRICS_OUT" (p99_ms, error_rate, correctness_passed).
+#   4. Print "SCORE: <higher_is_better_float>" as the final line and exit 0.
+set -euo pipefail
+
+if [ -n "${RSI_METRICS_OUT:-}" ]; then
+  cat > "${RSI_METRICS_OUT}" <<'JSON'
+{
+  "score": 1.0,
+  "correctness_passed": true,
+  "p99_ms": 10.0,
+  "error_rate": 0.0
+}
+JSON
+fi
+
+echo "SCORE: 1.0"
