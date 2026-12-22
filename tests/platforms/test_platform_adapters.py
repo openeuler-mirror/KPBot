@@ -117,6 +117,63 @@ class PlatformAdapterTests(unittest.TestCase):
         built-in tool is websearch (opencode.ai/docs/tools)."""
         self.assertEqual(adapter("opencode")["tools"]["web_search"], "websearch")
 
+    def test_validator_rejects_bad_tool_value_int_subagents_and_avoids_duplicate_strip_error(self):
+        import subprocess
+        target = PLATFORM_DIR / "claude.yaml"
+        original = target.read_text(encoding="utf-8")
+        cases = {
+            "int subagents": (
+                original.replace("  subagents: true", "  subagents: 1", 1),
+                "capabilities.subagents must be true/false/solo_only",
+                1,
+            ),
+            "non-string tool mapping": (
+                original.replace("  read_file: Read", "  read_file: 123", 1),
+                "tools.read_file must be a string or null",
+                1,
+            ),
+            "missing agents.strip_frontmatter reported once": (
+                original.replace("  strip_frontmatter: []\n", "", 1),
+                "agents.strip_frontmatter must be a list",
+                1,
+            ),
+            "scalar tools section rejected cleanly without crash": (
+                re.sub(r"(?m)^tools:\n(?:  [^\n]*\n)+", 'tools: "claude"\n', original, count=1),
+                "tools must be a mapping",
+                1,
+            ),
+            "list skill_id_source rejected cleanly without crash": (
+                re.sub(r"(?m)^skill_id_source:[^\n]*\n", "skill_id_source: []\n", original, count=1),
+                "skill_id_source must be one of",
+                1,
+            ),
+            "dict skill_id_source rejected cleanly without crash": (
+                re.sub(r"(?m)^skill_id_source:[^\n]*\n", "skill_id_source: {}\n", original, count=1),
+                "skill_id_source must be one of",
+                1,
+            ),
+            "mixed int/str flow keys in tools rejected cleanly without crash": (
+                re.sub(r"(?m)^tools:\n(?:  [^\n]*\n)+", "tools: {1: Read, a: b}\n", original, count=1),
+                "tools key 1 must be a string",
+                3,
+            ),
+        }
+        for label, (mutated, expected_msg, expected_error_count) in cases.items():
+            self.assertNotEqual(mutated, original, label)
+            try:
+                target.write_text(mutated, encoding="utf-8")
+                proc = subprocess.run(
+                    [sys.executable, str(REPO / "tools" / "validate_platform_adapters.py")],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(proc.returncode, 1, label + "\n" + proc.stdout)
+                self.assertIn(expected_msg, proc.stdout, label)
+                self.assertIn(f"{expected_error_count} error(s)", proc.stdout, label + "\n" + proc.stdout)
+            finally:
+                with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(original)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -23,7 +23,7 @@ vLLM、vLLM-Ascend、PyPTO Serving、Mooncake KV Cache、torchtitan-npu、PyTorc
 
 ## 安装
 
-- 单个子领域：Claude Code 用 `/plugin install <插件>@kpbot-marketplace`；install.sh 用 `bash install.sh project <claude|opencode|codex> --plugins <插件>[,<插件>...]`。插件声明的依赖会一并安装。
+- 单个子领域：Claude Code 用 `/plugin install <插件>@kpbot-marketplace`；install.sh 用 `bash install.sh project <claude|opencode|codex|dsh> --plugins <插件>[,<插件>...]`。插件声明的依赖会一并安装。
 - 整个领域：安装 bundle 插件 `kpbot-ai-runtime`。
 - 不带 `--plugins` 时，安装器仍安装全部插件（含本域全部子领域），行为与拆分前一致。
 - 内部子技能遵循父技能随包规则（`tools/validate_catalog.py` R11）：父技能在本域内的 20 个内部子技能（`kptools-prompt-capture`、`kptools-ascend-pd-env`、`vllm-fastokens-segment-cache-migration` 的子技能，含原误归于基准方法论域的 `summarize-capture-findings` 与 `summarize-fastokens-migration`）均随 `kpbot-ai-vllm-serving` 发布；父技能在外部包的 `accelerator-optimization`（父技能 `kpbot-app-tuner`）与 `ascend-vllm-src`（父技能 `kptools-ascend-profiling-analysis`）目录分别由 `ascend-training/`、`vllm-serving/` 维护，分别随父技能所在的 `app-tuner` 与 [profiling-observability 域](../profiling-observability/DOMAIN.md) 子领域插件发布。

@@ -106,7 +106,7 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
                 self.assertEqual(cat, "—", pkg_name)
 
     def test_all_relative_links_in_top_level_architecture_docs_resolve(self) -> None:
-        docs = [REPO / "README.md", REPO / "tests" / "README.md", *sorted((REPO / "docs").rglob("*.md"))]
+        docs = [REPO / "README.md", REPO / "tests" / "README.md", REPO / "tools" / "README.md", *sorted((REPO / "docs").rglob("*.md"))]
         for doc in docs:
             text = doc.read_text(encoding="utf-8")
             self.assertNotIn("gitcode.com/mxj1314", text, f"{doc}: personal fork URL leaked")
@@ -266,6 +266,8 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
         self.assertIn("`visibility: internal` 时必填 `parent`", rule_rows["R5"][0])
         self.assertIn("`id` / `type` / `domain`", rule_rows["R6"][0])
         self.assertIn("无 `skill.yaml` 的回退条目还要求 catalog 中的 `package` 与 `source` 实际所在包目录一致", rule_rows["R6"][0])
+        self.assertIn("`platforms` 必须是非空的合法平台 ID 列表", rule_rows["P1"][0])
+        self.assertIn("`skills.exclude`", rule_rows["P1"][0])
 
         for pid in sorted(validate_catalog.PLATFORM_IDS):
             self.assertIn(f"`{pid}`", schema_doc, pid)

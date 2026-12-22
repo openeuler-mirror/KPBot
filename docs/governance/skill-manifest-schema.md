@@ -198,7 +198,7 @@ resources:                                   # 随包分发的资源
 | R13 | 插件 `dependencies` 指向已定义的包且无环 | 阻断 |
 | R14 | `skills/tools/tools.yaml`：保持平铺布局（只含 `tools.yaml`、`README.md` 与含 `SKILL.md` 的技能目录）；登记的每个工具插件在 `skills/packages/<插件>/.claude-plugin/plugin.json` 有同名清单；`skills/tools/` 下所有技能归入已登记工具插件或在 `exempt` 中显式豁免（有 `parent` 的内部技能随父技能的包发布） | 阻断 |
 | R15 | 全部非 bundle 发布包（含子领域插件、`tools.yaml` 工具插件、`code-optimizer` / `app-tuner` / `common` 核心包及 `public/*` 独立插件）的公开技能 description 总量建议不超过约 4k tokens（6,000 字符），且子领域技能数不少于 2 个；子领域与共享工具插件超出且未在集中注册表 `domain.yaml` / `tools.yaml` 登记 `size_exception` 时，或核心包 / `public/*` 独立插件超出 6,000 字符（核心包不设 `plugin.json` 自豁免，超限须拆分子领域插件）时输出提示告警（`--strict` 下仍为告警不阻断） | 告警 |
-| P1 | `catalog/packages.json` 中 `skills.exclude` 的键必须是已登记的合法平台 ID | 阻断 |
+| P1 | `catalog/packages.json` 中每个包的 `platforms` 必须是非空的合法平台 ID 列表（非列表、空列表或含未知平台 ID 均报错），且 `skills.exclude` 的键必须是已登记的合法平台 ID | 阻断 |
 | P2 | `catalog/packages.json` 中 `skills.exclude.<platform>` 列出的每个被排除名称必须对应仓库中真实存在的技能 | 阻断 |
 
 R10–R11 与 R14 作用于已拆分的领域与 `skills/tools/`，R12–R13 作用于全仓技能与发布包，从引入起即为阻断；R15 为全仓非 bundle 发布包的规模提示告警。生成的成员表与插件索引由 `tools/build_domain_docs.py --check` 保证与 catalog 一致；CODEOWNERS、全仓预算报表与按变更路径识别受影响插件/用例由 `tools/plugin_governance.py` 提供。

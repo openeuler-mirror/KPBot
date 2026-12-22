@@ -20,7 +20,7 @@
 
 ## 安装
 
-- 单个子领域：Claude Code 用 `/plugin install <插件>@kpbot-marketplace`；install.sh 用 `bash install.sh project <claude|opencode|codex> --plugins <插件>[,<插件>...]`。插件声明的依赖会一并安装。
+- 单个子领域：Claude Code 用 `/plugin install <插件>@kpbot-marketplace`；install.sh 用 `bash install.sh project <claude|opencode|codex|dsh> --plugins <插件>[,<插件>...]`。插件声明的依赖会一并安装。
 - 整个领域：安装 bundle 插件 `kpbot-profiling-observability`。
 - 不带 `--plugins` 时，安装器仍安装全部插件（含本域全部子领域），行为与拆分前一致。
 - 内部子技能遵循父技能随包规则（`tools/validate_catalog.py` R11）：父技能为 `kpbot-app-tuner` 的 3 个内部子技能（`vllm-ascend-profiling`、`kptools-htop-all-cpu-meters`、`kptools-numa-lmbench-bandwidth`）目录由本域对应子领域维护，随 `app-tuner` 包发布；位于 [AI 运行时域](../ai-runtime/vllm-serving/DOMAIN.md) 的内部子技能 `ascend-vllm-src`（父技能 `kptools-ascend-profiling-analysis`）随父技能所在的子领域插件发布。

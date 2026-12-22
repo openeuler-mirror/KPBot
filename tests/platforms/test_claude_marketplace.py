@@ -113,6 +113,58 @@ class ClaudeMarketplaceTests(unittest.TestCase):
                 self.assertTrue(manifest.get("version"), name)
                 self.assertTrue((manifest.get("author") or {}).get("name"), name)
 
+    def test_bundle_reads_shared_scripts_from_passed_repo_not_global_repo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_repo = Path(tmp) / "repo"
+            out = Path(tmp) / "out"
+            (fake_repo / "catalog").mkdir(parents=True)
+            (fake_repo / "skills" / "shared" / "core").mkdir(parents=True)
+            (fake_repo / "skills" / "shared" / "core" / "custom_shared.sh").write_text(
+                "#!/usr/bin/env bash\necho custom\n", encoding="utf-8"
+            )
+            pkg_root = fake_repo / "skills" / "packages" / "demo-pkg"
+            (pkg_root / ".claude-plugin").mkdir(parents=True)
+            (pkg_root / ".claude-plugin" / "plugin.json").write_text(
+                json.dumps({"name": "demo-pkg", "version": "1.0.0", "platforms": ["claude"]}),
+                encoding="utf-8",
+            )
+            skill_dir = fake_repo / "skills" / "tools" / "demo-skill"
+            skill_dir.mkdir(parents=True)
+            (skill_dir / "SKILL.md").write_text(
+                "---\nname: demo-skill\ndescription: demo\n---\nUses custom_shared.sh and print_logo.sh.\n",
+                encoding="utf-8",
+            )
+            (fake_repo / "catalog" / "skills.json").write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "skills": [{
+                        "id": "demo-skill",
+                        "source": "skills/tools/demo-skill/",
+                        "package": "demo-pkg",
+                        "platforms": ["claude"],
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            (fake_repo / "catalog" / "packages.json").write_text(
+                json.dumps({
+                    "schema_version": 1,
+                    "packages": {
+                        "demo-pkg": {
+                            "source": "skills/packages/demo-pkg/",
+                            "platforms": ["claude"],
+                            "skills": {"include": ["package:demo-pkg"], "exclude": {}},
+                        }
+                    },
+                }),
+                encoding="utf-8",
+            )
+            built = bcp.build_bundles(out, fake_repo, packages=["demo-pkg"])
+            self.assertEqual(len(built), 1)
+            scripts_dir = out / "demo-pkg" / "skills" / "demo-skill" / "scripts"
+            self.assertTrue((scripts_dir / "custom_shared.sh").is_file())
+            self.assertFalse((scripts_dir / "print_logo.sh").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

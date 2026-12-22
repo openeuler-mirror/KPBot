@@ -201,11 +201,13 @@ def dump_json(obj):
 
 def build_bundles(out_root, repo=REPO, packages=None):
     """Materialize self-contained Claude Code plugin directories under out_root."""
+    repo = Path(repo)
     by_pkg = claude_skills_by_package(repo)
     _skills, catalog_packages = catalog_select.read_catalog(repo)
     out_root = Path(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
-    shared_scripts = sorted(COMMON_SCRIPTS.glob("*.sh")) if COMMON_SCRIPTS.is_dir() else []
+    common_scripts = repo / "skills" / "shared" / "core"
+    shared_scripts = sorted(common_scripts.glob("*.sh")) if common_scripts.is_dir() else []
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".git")
 
     marketplace_path = repo / ".claude-plugin" / "marketplace.json"

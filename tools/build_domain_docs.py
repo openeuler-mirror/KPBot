@@ -10,6 +10,8 @@ directory, skill.yaml and the documentation cannot drift apart:
   and the matching END markers;
 * skills/domains/<domain>/<subdomain>/DOMAIN.md: that subdomain's member table,
   between the members markers;
+* skills/tools/README.md: the cross-domain shared tool plugin table and full
+  tool member table, between the plugins / members markers;
 * skills/workflows/{kpbot-app-tuner,kpbot-code-optimizer}/references/domain-plugins.md:
   the index the orchestrator workflows read when the target system's plugin is
   not installed, so they can tell the user which plugin to add instead of
@@ -28,7 +30,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_catalog import domain_registries, tools_registry  # noqa: E402  (same tools/ directory)
+from build_catalog import domain_registries, frontmatter_description, tools_registry  # noqa: E402  (same tools/ directory)
 
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "catalog"
@@ -49,25 +51,7 @@ def read_catalog():
 
 def description_summary(skill_md):
     """First sentence of the frontmatter description, whitespace-collapsed and capped."""
-    text = skill_md.read_text(encoding="utf-8", errors="replace")
-    if not text.startswith("---"):
-        return ""
-    end = text.find("\n---", 3)
-    lines = text[3:end].splitlines() if end != -1 else []
-    value = []
-    for i, line in enumerate(lines):
-        if not line.startswith("description:"):
-            continue
-        head = line[len("description:"):].strip()
-        if head in (">", "|", ">-", "|-", ">+", "|+"):
-            for nxt in lines[i + 1:]:
-                if nxt and not nxt.startswith((" ", "\t")):
-                    break
-                value.append(nxt.strip())
-        else:
-            value.append(head.strip("\"'"))
-        break
-    flat = re.sub(r"\s+", " ", " ".join(value)).strip()
+    flat = frontmatter_description(skill_md)
     for stop in ("。", ". ", "；"):
         cut = flat.find(stop)
         if cut != -1:
@@ -99,7 +83,7 @@ def replace_blocks(text, blocks, where, problems):
     return new
 
 
-def domain_blocks(domain_dir, data, skills, packages):
+def domain_blocks(domain_dir, data, skills):
     domain = domain_dir.name
     subdomains = data.get("subdomains") or {}
     members = sorted((s for s in skills if s.get("domain") == domain), key=lambda s: s["id"])
@@ -138,7 +122,7 @@ def domain_blocks(domain_dir, data, skills, packages):
     return domain_doc, sub_docs
 
 
-def tools_blocks(tools_dir, data, skills, packages):
+def tools_blocks(data, skills, packages):
     plugins = data.get("plugins") or {}
     exempt = {sid: pkg for pkg, sids in (data.get("exempt") or {}).items() for sid in (sids or [])}
     members = sorted((s for s in skills if s.get("source", "").startswith("skills/tools/")
@@ -204,7 +188,7 @@ def plugin_index(registries, tools_reg, packages):
         "安装方式：",
         "",
         "- Claude Code：`/plugin install <插件>@kpbot-marketplace`（依赖会一并安装）",
-        "- install.sh：`bash install.sh project <claude|opencode|codex> --plugins <插件>[,<插件>...]`",
+        "- install.sh：`bash install.sh project <claude|opencode|codex|dsh> --plugins <插件>[,<插件>...]`",
         "",
         "## 子领域插件",
         "",
@@ -226,7 +210,7 @@ def render():
     outputs = {}
     problems = []
     for domain_dir, data in registries:
-        domain_doc, sub_docs = domain_blocks(domain_dir, data, skills, packages)
+        domain_doc, sub_docs = domain_blocks(domain_dir, data, skills)
         targets = [(domain_dir / "DOMAIN.md", domain_doc)]
         targets += [(domain_dir / sub / "DOMAIN.md", blocks) for sub, blocks in sub_docs.items()]
         for path, blocks in targets:
@@ -243,7 +227,7 @@ def render():
             problems.append(f"{where}: missing")
         else:
             outputs[readme] = replace_blocks(readme.read_text(encoding="utf-8"),
-                                             tools_blocks(tools_dir, data, skills, packages), where, problems)
+                                             tools_blocks(data, skills, packages), where, problems)
     if registries or tools_reg is not None:
         idx_doc = plugin_index(registries, tools_reg, packages)
         for idx_path in PLUGIN_INDEXES:

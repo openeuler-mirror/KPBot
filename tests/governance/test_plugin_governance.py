@@ -178,9 +178,10 @@ class PluginGovernanceToolTests(unittest.TestCase):
             shutil.rmtree(tmp)
 
     def test_global_infra_change_flags_global_infrastructure(self):
-        report = plugin_governance.analyze_affected(["tools/catalog_select.py"], REPO)
-        self.assertTrue(report["global_infrastructure_changed"])
-        self.assertGreater(len(report["case_directories"]), 10)
+        for path in ("tools/catalog_select.py", "bin/kpbot", "skills/shared/core/print_logo.sh"):
+            report = plugin_governance.analyze_affected([path], REPO)
+            self.assertTrue(report["global_infrastructure_changed"], path)
+            self.assertGreater(len(report["case_directories"]), 10, path)
 
     def test_codeowners_renders_populated_owners_from_fixture_registries(self):
         tmp = Path(tempfile.mkdtemp())
