@@ -2,7 +2,7 @@
 
 Ensures that:
 - `INSTALL.md` exists, is clean UTF-8, and is shipped in `package.json` `files`;
-- every one of the 87 packages in `catalog/packages.json` (74 plugins + 13
+- every one of the 88 packages in `catalog/packages.json` (75 plugins + 13
   bundles) is documented in `INSTALL.md` with accurate CLI platform support,
   public skill count and dependency list;
 - every relative Markdown link in `INSTALL.md` resolves in the repository AND
@@ -44,10 +44,10 @@ class CustomerInstallDocTests(unittest.TestCase):
         self.assertIn("INSTALL.md", self.pkg_json.get("files", []))
         self.assertNotIn("\ufffd", self.text)
         self.assertIsNone(re.search(r"\?{2,}", self.text))
-        self.assertEqual(len(self.packages), 87)
-        self.assertEqual(len(self.marketplace), 85)
+        self.assertEqual(len(self.packages), 88)
+        self.assertEqual(len(self.marketplace), 86)
 
-    def test_all_87_packages_documented_with_accurate_metadata(self) -> None:
+    def test_all_88_packages_documented_with_accurate_metadata(self) -> None:
         pub_counts: dict[str, int] = {}
         for s in self.skills:
             if s.get("visibility") != "internal":

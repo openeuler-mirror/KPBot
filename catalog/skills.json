@@ -5397,6 +5397,43 @@
       "frontmatter_name": "kpbot-ray-imagenet-setup"
     },
     {
+      "id": "kpbot-rsi-optimizer",
+      "source": "skills/workflows/kpbot-rsi-optimizer/",
+      "package": "rsi-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "workflow",
+      "domain": "workflows",
+      "layer": "both",
+      "visibility": "public",
+      "requires": [
+        "alternating-ab-protocol",
+        "kptools-perf-collect",
+        "opt-acceptance-gate",
+        "opt-onboarding-and-baseline",
+        "use-analysis"
+      ],
+      "suggests": [
+        "ceph-optimization",
+        "evolve-skill",
+        "kpbot-app-tuner",
+        "kpbot-code-optimizer",
+        "kpbot-skill-quality-review",
+        "memoryhub",
+        "remote-runner",
+        "tf-graph-optimize",
+        "tf-kernel-optimize",
+        "tf-profile-collector"
+      ],
+      "frontmatter_name": "kpbot-rsi-optimizer"
+    },
+    {
       "id": "kpbot-skill-quality-review",
       "source": "skills/public/kpbot-skill-quality-review/skills/kpbot-skill-quality-review/",
       "package": "kpbot-skill-quality-review",

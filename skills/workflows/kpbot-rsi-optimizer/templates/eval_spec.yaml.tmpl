@@ -1,0 +1,20 @@
+{
+  "task": "{{TASK_NAME}}",
+  "target_id": "default_target",
+  "primary_metric": "throughput_score",
+  "eval_cmd": "bash .kpbot/rsi/eval.sh",
+  "identity_cmd": null,
+  "health_check_cmd": "true",
+  "restore_cmd": "true",
+  "repeats": 3,
+  "stat_mode": "median",
+  "min_gain_pct": 2.0,
+  "max_p99_ms": null,
+  "max_error_rate": null,
+  "guardrails": [],
+  "commit_on_accept": "auto",
+  "rsi_branch": null,
+  "max_team_size": 3,
+  "max_cv": 0.10,
+  "eval_timeout_seconds": 600
+}

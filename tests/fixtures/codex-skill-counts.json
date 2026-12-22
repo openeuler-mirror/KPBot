@@ -1,8 +1,8 @@
 {
-  "measured_source_commit": "skills tree 9f872e21af4c5c9dfcc9648766461fac0a959eca",
-  "upstream_commit": "06b450c56e69145394a19238775d2671de40a171",
-  "manifest_skills": 588,
-  "installed_skill_documents": 588,
-  "source_skill_documents_before_exclusions": 599,
-  "note": "Measured with a real project-level Codex installation on Linux (openEuler 24.03 SP3 aarch64) after renaming top-level Plugins/ to skills/ on the 06b450c56e69145394a19238775d2671de40a171 baseline (includes !673-!677; zero skill inventory change; counts stay 588/588/599). Rerun test_codex_install.py after any skill-inventory change."
+  "measured_source_commit": "skills tree 35f9c9e8b47349c991fa8f436ab2b1f5d5accfdf",
+  "upstream_commit": "b81343b2102574d110c1b8ca4e1aad2951c7c4ee",
+  "manifest_skills": 589,
+  "installed_skill_documents": 589,
+  "source_skill_documents_before_exclusions": 600,
+  "note": "Updated after adding kpbot-rsi-optimizer (skills/workflows/kpbot-rsi-optimizer/, package rsi-optimizer, platforms including codex) rebased on upstream b81343b2102574d110c1b8ca4e1aad2951c7c4ee; counts advance by +1 to 589/589/600."
 }

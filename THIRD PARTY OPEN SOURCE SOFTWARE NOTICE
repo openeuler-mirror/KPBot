@@ -87,3 +87,12 @@ License: The upstream repository is authored by this PR's contributor (the
          copyright holder) and does not declare a separate LICENSE file. The
          adapted portions are therefore distributed by the author under this
          repository's license (Mulan PSL v2).
+
+Adapted component: TEAM_CONFIG structural parser and evolving-team supervisor protocol (kpbot-rsi-optimizer)
+Location: skills/workflows/kpbot-rsi-optimizer/scripts/parse_team_config.py
+          skills/workflows/kpbot-rsi-optimizer/references/supervisor-prompt.md
+Source: https://github.com/caoshiyi/EAT (agent_team/parse_team_config.py, agent_team/SUPERVISOR.md)
+Copyright notice: EAT: Evolving Agent Teams — Copyright 2026 the EAT authors
+License: Apache-2.0. See skills/workflows/kpbot-rsi-optimizer/references/provenance.md
+         and skills/workflows/kpbot-rsi-optimizer/references/LICENSE-Apache-2.0.txt
+         for upstream attribution, modification summary, and full Apache-2.0 text.

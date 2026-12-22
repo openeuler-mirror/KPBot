@@ -95,7 +95,7 @@ resources:                                   # 随包分发的资源
 
 ## 3. `catalog/packages.json`
 
-发布包定义（由 `tools/build_catalog.py` 从各包的 `.claude-plugin/plugin.json`、`skills/domains/<domain>/domain.yaml` 与 `skills/tools/tools.yaml` 自动生成，当前共 87 个包：8 个核心/独立单技能包、10 个共享工具插件 + `kpbot-tools` bundle、56 个子领域插件 + 12 个整域 bundle；其中 `.claude-plugin/marketplace.json` 由 `tools/build_claude_plugins.py` 过滤生成全部 85 个支持 `claude` 平台的包，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）。
+发布包定义（由 `tools/build_catalog.py` 从各包的 `.claude-plugin/plugin.json`、`skills/domains/<domain>/domain.yaml` 与 `skills/tools/tools.yaml` 自动生成，当前共 88 个包：9 个核心/独立单技能包、10 个共享工具插件 + `kpbot-tools` bundle、56 个子领域插件 + 12 个整域 bundle；其中 `.claude-plugin/marketplace.json` 由 `tools/build_claude_plugins.py` 过滤生成全部 86 个支持 `claude` 平台的包，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）。
 
 ```json
 {
@@ -120,6 +120,12 @@ resources:                                   # 随包分发的资源
         }
       },
       "dependencies": ["kpbot-simd-loop-vec", "kpbot-tools-async", "kpbot-tools-microarch", "kpbot-tools-profiling"]
+    },
+    "rsi-optimizer": {
+      "source": "skills/packages/rsi-optimizer/",
+      "platforms": ["claude", "opencode", "codex", "dsh", "trae", "workbuddy"],
+      "skills": {"include": ["package:rsi-optimizer"], "exclude": {}},
+      "dependencies": ["kpbot-tools-ab-bench", "kpbot-tools-opt-discipline", "kpbot-tools-profiling", "kpbot-tools-sysperf"]
     },
     "common": {"source": "skills/packages/common/", "platforms": ["codex"], "skills": {"include": ["package:common"], "exclude": {}}},
     "kunpeng-knowledge": {"source": "skills/public/kunpeng-knowledge/", "platforms": ["opencode"], "skills": {"include": ["package:kunpeng-knowledge"], "exclude": {}}},
@@ -199,6 +205,9 @@ R10–R11 与 R14 作用于已拆分的领域与 `skills/tools/`，R12–R13 作
 
 ---
 
-## 5. `catalog/capabilities.json`（规划中，当前未生成）
+## 5. `catalog/capabilities.json`
 
-预留能力索引设计（当前 `tools/build_catalog.py` 仅生成 `catalog/skills.json` 与 `catalog/packages.json`，尚未生成本文件）。规划用途为从各 `skill.yaml` 的可选 `capabilities` 字段自动汇总能力 ID（如 `rocksdb.baseline.deploy`）到提供该能力的技能与契约版本映射。
+能力与路由索引文件，由 `python3 tools/build_capability_index.py` 从 `catalog/skills.json`、各技能 `skill.yaml`（含可选 `capabilities` 与 `supervisor` 契约）及 `SKILL.md` frontmatter 自动生成（`--check` 校验逐字节幂等）：
+
+- `capability_map`：汇总各 `skill.yaml` 显式声明的能力 ID（如 `rocksdb.bottleneck.analyze`）到提供该能力的技能、所属包与契约版本映射；
+- `skills`：为全仓每个技能记录 `id`、`package`、`requires_installed`、`kind`（`skill` / `subskill` / `workflow`）、`entry`（`<id>/SKILL.md`）、`tags`、`when`、`needs`、`returns`、`execution`（`mode`、`supports_readonly`、`spawns_subtasks`）与确定性内容摘要 `source_ref`，供 `kpbot-rsi-optimizer` 等编排器联合运行时 `kpbot-manifest.json` 执行环境感知技能推荐。

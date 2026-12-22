@@ -1626,6 +1626,29 @@
         ],
         "exclude": {}
       }
+    },
+    "rsi-optimizer": {
+      "source": "skills/packages/rsi-optimizer/",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "skills": {
+        "include": [
+          "package:rsi-optimizer"
+        ],
+        "exclude": {}
+      },
+      "dependencies": [
+        "kpbot-tools-ab-bench",
+        "kpbot-tools-opt-discipline",
+        "kpbot-tools-profiling",
+        "kpbot-tools-sysperf"
+      ]
     }
   }
 }
