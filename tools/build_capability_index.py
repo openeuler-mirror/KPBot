@@ -1059,9 +1059,13 @@ def load_package_keywords(repo: Path, packages: dict[str, Any]) -> dict[str, lis
 
 
 def build_index(repo: Path = REPO) -> dict[str, Any]:
-    skills_doc = json.loads((repo / "catalog" / "skills.json").read_text(encoding="utf-8"))
-    packages_doc = json.loads((repo / "catalog" / "packages.json").read_text(encoding="utf-8"))
-    packages = packages_doc.get("packages", {})
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import catalog_select
+
+    skills_list, packages = catalog_select.read_catalog(repo)
+    skills_doc = {"skills": skills_list}
     pkg_keywords = load_package_keywords(repo, packages)
 
     entries: list[dict[str, Any]] = []
@@ -1186,7 +1190,12 @@ def dump_jsonl(doc: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=REPO, help="KPBot repository root")
-    parser.add_argument("--check", action="store_true", help="Exit 1 if catalog/capabilities.json is stale")
+    parser.add_argument("--check", action="store_true", help="Exit 1 if existing catalog/capabilities.json is stale")
+    parser.add_argument(
+        "--require-files",
+        action="store_true",
+        help="With --check, also fail if catalog/capabilities.json is missing on disk",
+    )
     parser.add_argument("--jsonl", type=Path, default=None, help="Optional output path for JSONL capability list")
     args = parser.parse_args(argv)
 
@@ -1201,8 +1210,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.check:
         if not out_path.is_file():
-            print(f"{out_path} does not exist; run python3 tools/build_capability_index.py", file=sys.stderr)
-            return 1
+            if args.require_files:
+                print(f"{out_path} does not exist; run python3 tools/build_capability_index.py", file=sys.stderr)
+                return 1
+            print("derived capabilities index not materialized on disk; in-memory build clean")
+            return 0
         current = out_path.read_text(encoding="utf-8")
         if current != rendered:
             print(f"{out_path} is stale; rerun python3 tools/build_capability_index.py", file=sys.stderr)

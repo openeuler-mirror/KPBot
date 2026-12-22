@@ -13,7 +13,7 @@ tests/
 │   └── subdomains/             # 12 个已拆分领域的 domain.yaml / 子领域插件归属门禁
 ├── platforms/                  # 多宿主平台安装器、渲染器与市场索引回归
 │   ├── test_install_*.{py,sh,ps1}
-│   ├── test_codex_*.py         # Codex 安装器与三口径技能计数回归
+│   ├── test_codex_*.py         # Codex 安装器与动态结构计数不变量回归
 │   ├── test_dsh_*.mjs          # DSH 安装器、原生 Skill Provider 与 Cordis 运行时回归（Node.js）
 │   └── test_{claude_marketplace,overlays_converged,platform_adapters,render_skills}.py
 ├── workflows/                  # 核心工作流阶段契约与实验反馈闭环回归
@@ -26,8 +26,7 @@ tests/
 │   ├── vectordb_ann/           # Faiss 与向量检索方法论/报告契约单测（含 faiss_skill_checks.py 共享检查）
 │   ├── ai_runtime/             # vLLM 源码锚点分析单测
 │   └── compiler_toolchain/     # ak_compile_optimize.sh 纯逻辑与状态机 Bash 单测
-└── fixtures/                   # 跨测试共享的静态夹具与基准快照（不直接作为测试执行）
-    ├── codex-skill-counts.json
+└── fixtures/                   # 跨测试共享的静态夹具（不直接作为测试执行）
     └── dsh-optimizer/
 ```
 
@@ -66,7 +65,7 @@ pwsh -NoProfile -NonInteractive -File tests/platforms/test_install_platform.ps1
 # 仓库治理与文档门禁
 python3 -m pytest tests/governance/
 
-# Codex 安装与计数快照回归
+# Codex 安装与动态结构计数不变量回归
 python3 -m unittest discover -s tests/platforms -p test_codex_install.py
 
 # kpbot-code-optimizer 实验记录与反馈安装闭环

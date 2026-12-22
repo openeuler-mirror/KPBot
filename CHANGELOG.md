@@ -7,7 +7,7 @@
 
 ### Added
 - 按需子领域与共享工具插件安装：`kpbot install ... --plugins <p1,p2,...>` 与 `kpbot list-plugins [claude|opencode|codex|dsh]`（自动解析并安装传递依赖闭包，声明式替换受管安装集）
-- 87 个可安装包注册表（`catalog/packages.json`：74 个轻量功能插件 + 13 个整域/整套 Bundle）与人机双模安装手册 `INSTALL.md`（内置 `KPBot Install-Agent` 6 步交互式按需安装协议）
+- 90 个可安装包注册表（派生构建产物 `catalog/packages.json`：77 个轻量功能插件 + 13 个整域/整套 Bundle，发布前由 `npm run build:catalog` 预构建）与人机双模安装手册 `INSTALL.md`（内置 `KPBot Install-Agent` 6 步交互式按需安装协议）
 - 四端受管安装清单（`kpbot-manifest.json` / `kpbot-codex-manifest.json`）新增 `requested_plugins` 与 `installed_plugins` 字段，支持安全的增量追加与切换
 - `codex`（`adapters/codex/install.py`）与 `dsh`（`adapters/dsh/install.mjs` 及原生 DSH bundle 导出）安装与卸载集成
 

@@ -8,10 +8,9 @@
 # 本技能为脚本型技能（scripts/ 随包交付），契约套件含脚本冒烟
 # （gen_synth_timeline.py --bw-demo + analyze_rate_profile.py 端到端）；
 # 全量回归（41 断言）设 KVCRP_FULL_REGRESSION=1 手动运行。
-# 安装/发现注册面由仓库级 tests/platforms/test_codex_install.py 的计数回归守护，
-# 增删本技能时按 docs/platforms/codex.md「验证」节协议在候选合并树重测，并同步更新
-# tests/fixtures/codex-skill-counts.json 与 docs/platforms/codex.md 计数段落（!499 先例；
-# 后合入的 PR 在新基线重测）。
+# 安装/发现注册面由仓库级 tests/platforms/test_codex_install.py 与
+# tests/platforms/test_codex_catalog_counts.py 的动态结构不变量门禁守护
+# （原静态计数快照已退役，详见 docs/platforms/codex.md「验证」节）。
 
 set -u
 CASE_DIR="$(cd "$(dirname "$0")" && pwd)"

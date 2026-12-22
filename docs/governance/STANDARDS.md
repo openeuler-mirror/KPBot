@@ -139,7 +139,7 @@
 | [`incremental-e2e-validation`](../../skills/tools/incremental-e2e-validation/SKILL.md) | `kpbot-tools-ab-bench` | 端到端增量优化 ABBA 配对验证与条件一致性核查工具 |
 | [`redis-deploy`](../../skills/domains/database-storage/redis/redis-deploy/SKILL.md) | `kpbot-db-redis` | Redis 源码构建、实例部署与运行状态核验工具 |
 
-> 查看全仓完整技能与插件清单：见 [`catalog/skills.json`](../../catalog/skills.json) 与 [`catalog/packages.json`](../../catalog/packages.json)。
+> 查看全仓完整技能与插件清单：见 [`catalog/README.md`](../../catalog/README.md)（执行 `npm run build:catalog` 可本地物化 `catalog/skills.json` 与 `catalog/packages.json`，或直接运行 `kpbot list-plugins`）。
 
 ---
 

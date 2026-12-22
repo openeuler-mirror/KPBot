@@ -20,6 +20,9 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "tools") not in sys.path:
+    sys.path.insert(0, str(REPO / "tools"))
+import catalog_select
 sys.path.insert(0, str(REPO / "tools"))
 
 import skill_integrity_checks  # noqa: E402
@@ -128,7 +131,7 @@ class RepoHygieneTests(unittest.TestCase):
         self.assertEqual(offenders, [], f"redundant boilerplate .gitignore files remained under skills/: {offenders}")
 
     def test_skill_roots_contain_only_standard_files(self) -> None:
-        skills = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+        skills = catalog_select.read_catalog(REPO, use_cache=True)[0]
         offenders: list[str] = []
         for entry in skills:
             src = entry["source"].rstrip("/")
@@ -189,7 +192,7 @@ class RepoHygieneTests(unittest.TestCase):
         self.assertEqual(offenders, [], f"unapproved stray entries under split subdomain dirs: {offenders}")
 
     def test_skill_subdirectories_match_standard_taxonomy(self) -> None:
-        skills = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+        skills = catalog_select.read_catalog(REPO, use_cache=True)[0]
         offenders: list[str] = []
         for entry in skills:
             src = entry["source"].rstrip("/")

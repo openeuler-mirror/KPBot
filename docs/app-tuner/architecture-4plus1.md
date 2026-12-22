@@ -14,7 +14,7 @@
 - 主实现以 [`skills/workflows/kpbot-app-tuner/SKILL.md`](../../skills/workflows/kpbot-app-tuner/SKILL.md) 为准。
 - 架构图映射以 [`skills/workflows/kpbot-app-tuner/references/application-agent-architecture.md`](../../skills/workflows/kpbot-app-tuner/references/application-agent-architecture.md) 为准。
 - 细节契约以 [`skills/workflows/kpbot-app-tuner/references/`](../../skills/workflows/kpbot-app-tuner/references/) 为准。
-- 专项能力以 `skill.yaml` 中声明 `parent: kpbot-app-tuner`（`visibility: internal`）的内部子 skill 为准（完整清单以 [`catalog/skills.json`](../../catalog/skills.json) 为准，源码按领域分布在 `skills/{domains,workflows,tools}/`，安装后在宿主 `skills/` 目录下与 `kpbot-app-tuner` 平铺同级）。
+- 专项能力以 `skill.yaml` 中声明 `parent: kpbot-app-tuner`（`visibility: internal`）的内部子 skill 为准（完整清单由派生目录 `catalog/skills.json` 确定性汇总，见 [`catalog/README.md`](../../catalog/README.md)，源码按领域分布在 `skills/{domains,workflows,tools}/`，安装后在宿主 `skills/` 目录下与 `kpbot-app-tuner` 平铺同级）。
 
 ## 2. 架构设计原则
 

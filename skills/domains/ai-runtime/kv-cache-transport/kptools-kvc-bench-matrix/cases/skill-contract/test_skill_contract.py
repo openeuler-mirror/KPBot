@@ -19,10 +19,9 @@
 注册说明：
   1. 仓库 CHANGELOG.md 按 ITS 文首声明只记录 npm 包（`kpbot`）发布相关的变更，
      技能注册不走 CHANGELOG，因此本套件不含 CHANGELOG 条目检查。
-  2. 技能的安装/发现注册面由 tests/platforms/test_codex_install.py 的计数回归守护
-     （tests/fixtures/codex-skill-counts.json 三口径计数）。增删本技能时该
-     fixture 按仓库协议（docs/platforms/codex.md「验证」节）在候选合并树重测更新，
-     并与 docs/platforms/codex.md 计数段落成对维护（!499 先例；后合入的 PR 在新基线重测）。
+  2. 技能的安装/发现注册面由 tests/platforms/test_codex_install.py 与
+     tests/platforms/test_codex_catalog_counts.py 的动态结构不变量门禁守护
+     （原静态计数快照已退役，详见 docs/platforms/codex.md「验证」节）。
 
 运行：
   bash skills/domains/ai-runtime/kv-cache-transport/kptools-kvc-bench-matrix/cases/skill-contract/run.sh

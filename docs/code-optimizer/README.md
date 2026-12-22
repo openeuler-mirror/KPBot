@@ -6,7 +6,7 @@
 
 ## 概述
 
-`code-optimizer` 核心包（自身公开描述约 3.7k tokens，默认随装 `kpbot-simd-loop-vec`、`kpbot-tools-profiling`、`kpbot-tools-microarch`、`kpbot-tools-async`）提供覆盖从热点分析到代码优化完整 Pipeline 的核心能力，并可按需组合各专项子领域插件（完整清单见 [`catalog/skills.json`](../../catalog/skills.json) 与 [`domain-plugins.md`](../../skills/workflows/kpbot-code-optimizer/references/domain-plugins.md)）：
+`code-optimizer` 核心包（自身公开描述约 3.7k tokens，默认随装 `kpbot-simd-loop-vec`、`kpbot-tools-profiling`、`kpbot-tools-microarch`、`kpbot-tools-async`）提供覆盖从热点分析到代码优化完整 Pipeline 的核心能力，并可按需组合各专项子领域插件（完整清单见 [`catalog/README.md`](../../catalog/README.md) 所述的派生清单与 [`domain-plugins.md`](../../skills/workflows/kpbot-code-optimizer/references/domain-plugins.md)）：
 
 - **性能分析**: 热点分析、火焰图解析、Top-down 分析、SPE 分析、寄存器压力与调用上下文分析
 - **优化决策**: 意图解析、任务分解、优化策略决策、架构分析

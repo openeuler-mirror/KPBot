@@ -14,10 +14,9 @@
   2. 增加 scripts/ 扫描与脚本自包含检查：本技能携带 5 个可执行脚本，脚本行为回归
      由 cases/skill-contract/run.sh 调 scripts/selftest.sh（mock hccn_tool）守护。
   3. metadata.side_effect_free 期望为 "false"：采集会在远端宿主机写 CSV/日志。
-  技能的安装/发现注册面由仓库 tests/platforms/test_codex_install.py 的计数回归守护
-  （tests/fixtures/codex-skill-counts.json 三口径计数）。增删本技能时该 fixture
-  按 docs/platforms/codex.md「验证」节协议在候选合并树重测，与 docs/platforms/codex.md 计数
-     段落成对更新（!499 先例；后合入的 PR 在新基线重测），不在本套件检查范围。
+  技能的安装/发现注册面由仓库 tests/platforms/test_codex_install.py 与
+  tests/platforms/test_codex_catalog_counts.py 的动态结构不变量门禁守护
+  （原静态计数快照已退役，详见 docs/platforms/codex.md「验证」节），不在本套件检查范围。
 运行：  bash skills/domains/profiling-observability/host-observability/kptools-kvc-roce-counter-poll/cases/skill-contract/run.sh
   产物 results/result.json；退出码 0 = 全部通过
 """

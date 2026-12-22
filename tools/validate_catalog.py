@@ -19,6 +19,7 @@ the ~4k-token description budget.
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -66,9 +67,19 @@ class Report:
 
 def load(name):
     path = CATALOG / (name + ".json")
-    if not path.is_file():
-        raise SystemExit(f"missing {path}; run tools/build_catalog.py")
-    return json.loads(path.read_text(encoding="utf-8"))
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    skills_path = CATALOG / "skills.json"
+    packages_path = CATALOG / "packages.json"
+    if (
+        not skills_path.is_file()
+        and not packages_path.is_file()
+        and os.environ.get("KPBOT_NO_AUTOBUILD_CATALOG") != "1"
+        and (REPO / "skills").is_dir()
+    ):
+        import build_catalog as bc
+        return bc.build(repo=REPO)[name]
+    raise SystemExit(f"missing {path}; run tools/build_catalog.py")
 
 
 # Directories a subdomain may not hold: catalog_select treats a DOMAIN.md
@@ -406,7 +417,11 @@ def check_plugin_token_budgets(rep, skills, repo=REPO, packages=None):
         if pkg_file.is_file():
             packages = json.loads(pkg_file.read_text(encoding="utf-8")).get("packages", {})
         else:
-            packages = {}
+            try:
+                import catalog_select
+                _, packages = catalog_select.read_catalog(repo)
+            except Exception:
+                packages = {}
 
     public_chars_by_pkg = {}
     subdomain_counts = {}

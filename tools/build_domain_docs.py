@@ -44,9 +44,14 @@ BLOCK = re.compile(r"(<!-- BEGIN GENERATED:(?P<name>[a-z-]+)[^>]*-->\n)(?P<body>
 
 
 def read_catalog():
-    skills = json.loads((CATALOG / "skills.json").read_text(encoding="utf-8"))["skills"]
-    packages = json.loads((CATALOG / "packages.json").read_text(encoding="utf-8"))["packages"]
-    return skills, packages
+    skills_path = CATALOG / "skills.json"
+    packages_path = CATALOG / "packages.json"
+    if skills_path.is_file() and packages_path.is_file():
+        skills = json.loads(skills_path.read_text(encoding="utf-8"))["skills"]
+        packages = json.loads(packages_path.read_text(encoding="utf-8"))["packages"]
+        return skills, packages
+    import catalog_select
+    return catalog_select.read_catalog(REPO)
 
 
 def description_summary(skill_md):

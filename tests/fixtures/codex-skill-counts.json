@@ -1,8 +1,0 @@
-{
-  "measured_source_commit": "skills tree 948e35831dab783a473cbbd17e29e2836c587e1b",
-  "upstream_commit": "457c5a131b1afbc269b5bc0a0dd71a90719296b5",
-  "manifest_skills": 593,
-  "installed_skill_documents": 593,
-  "source_skill_documents_before_exclusions": 604,
-  "note": "Updated after rebasing kpbot-adaptive-optimizer onto master 457c5a131b1afbc269b5bc0a0dd71a90719296b5 (includes !720, !721, !723); counts advance by +1 to 593/593/604 and are synced with docs/platforms/codex.md."
-}

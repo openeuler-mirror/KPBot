@@ -38,8 +38,14 @@ case "${1:-}:${2:-}" in
     codex:*|project:codex|global:codex)
         _codex_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
         if [ "$KPBOT_LIST_PLUGINS" -eq 1 ]; then
-            for _cand in python3 python; do
-                command -v "$_cand" >/dev/null 2>&1 && exec "$_cand" "$_codex_root/tools/catalog_select.py" codex --list-plugins
+            _codex_py_cands=()
+            [ -n "${KPBOT_PYTHON:-}" ] && _codex_py_cands+=("$KPBOT_PYTHON")
+            _codex_py_cands+=(python3 python)
+            for _cand in "${_codex_py_cands[@]}"; do
+                if command -v "$_cand" >/dev/null 2>&1 && \
+                   "$_cand" -c 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' >/dev/null 2>&1; then
+                    exec "$_cand" "$_codex_root/tools/catalog_select.py" codex --list-plugins
+                fi
             done
             echo "install.sh: python 3 is required for --list-plugins" >&2
             exit 1
@@ -78,7 +84,10 @@ info() { echo -e "  ${DIM}${CYAN}→${NC}${DIM} $*${NC}"; }
 step() { echo -e "${DIM}$*${NC}"; }
 
 PYTHON_BIN=""
-for _cand in python3 python; do
+_py_cands=()
+[ -n "${KPBOT_PYTHON:-}" ] && _py_cands+=("$KPBOT_PYTHON")
+_py_cands+=(python3 python)
+for _cand in "${_py_cands[@]}"; do
     if command -v "$_cand" >/dev/null 2>&1 && \
        "$_cand" -c 'import json,sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' >/dev/null 2>&1; then
         PYTHON_BIN="$_cand"
@@ -265,7 +274,7 @@ if [ $# -gt 0 ]; then
 fi
 
 if [ -z "$PYTHON_BIN" ]; then
-    err "python 3.x is required but not found in PATH (tried: python3, python). Install python3 and retry."
+    err "python 3.x is required but not found in PATH (tried: KPBOT_PYTHON, python3, python). Install python3 and retry."
     exit 1
 fi
 
@@ -286,9 +295,17 @@ SKILLS_TO_INSTALL=""
 # or stale catalog, or one that selects nothing for the tool, stops the install:
 # an empty set would otherwise retire every previously installed skill.
 # Output rows: <id>\t<source>\t<package_dir>\t<package>\t<plugin_root>.
+# In published npm packages, catalog/skills.json + catalog/packages.json are
+# pre-generated during prepublishOnly. In a fresh source checkout (where neither
+# file is tracked in git), tools/catalog_select.py builds the catalog in memory
+# from skills/ when tools/build_catalog.py is present (unless disabled via
+# KPBOT_NO_AUTOBUILD_CATALOG=1). Half-missing or broken catalogs still abort.
 if [ ! -f "$PLUGIN_ROOT/catalog/skills.json" ] || [ ! -f "$PLUGIN_ROOT/catalog/packages.json" ]; then
-    err "catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it."
-    exit 1
+    if [ -f "$PLUGIN_ROOT/catalog/skills.json" ] || [ -f "$PLUGIN_ROOT/catalog/packages.json" ] || \
+       [ "${KPBOT_NO_AUTOBUILD_CATALOG:-}" = "1" ] || [ ! -f "$PLUGIN_ROOT/tools/build_catalog.py" ]; then
+        err "catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it."
+        exit 1
+    fi
 fi
 catalog_err="$(mktemp)"
 SELECT_ARGS=("$TOOL")

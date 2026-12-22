@@ -319,8 +319,11 @@ check "grouped skill installed flat"           '[ -f "$FIX_SKILLS/beta/SKILL.md"
 check "group dir not installed"                '[ ! -e "$FIX_SKILLS/dom" ]'
 check "group without DOMAIN.md not installed"  '[ ! -e "$FIX_SKILLS/gamma" ]'
 
-echo "== catalog gate (fixture: no catalog, no install) =="
+echo "== catalog gate (fixture: auto-build in source tree, fail when builder & catalog both absent) =="
 mv "$FIX/catalog" "$FIX/catalog.off"
+bash "$FIX/install.sh" project claude "$FIX/proj_auto" > "$TMPROOT/fixture-autobuild.log" 2>&1
+check "source tree without catalog/*.json auto-builds in memory" '[ -f "$FIX/proj_auto/.claude/skills/alpha/SKILL.md" ]'
+mv "$FIX/tools/build_catalog.py" "$FIX/tools/build_catalog.py.off"
 bash "$FIX/install.sh" project claude "$FIX/proj2" > "$TMPROOT/fixture-nocatalog.log" 2>&1
 status=$?
 check "missing catalog fails the install"        '[ "$status" -ne 0 ]'

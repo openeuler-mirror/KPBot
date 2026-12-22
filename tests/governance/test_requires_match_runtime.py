@@ -20,6 +20,10 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+import sys
+if str(REPO / "tools") not in sys.path:
+    sys.path.insert(0, str(REPO / "tools"))
+import catalog_select
 # Three ways an entry point names a sibling skill directory. All of them resolve to
 # "<skills root>/<name>". Matching only the literal "../<name>" spelling is what let
 # four skills that resolve a sibling go unseen.
@@ -35,7 +39,7 @@ FAILING = re.compile(r"exit [1-9]|sys\.exit\([1-9]|raise \w+|BenchError", re.M)
 
 
 def skills():
-    return json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+    return catalog_select.read_catalog(REPO, use_cache=True)[0]
 
 
 def hard_lookups(skill_dir, known=()):

@@ -47,7 +47,7 @@ resources:                                   # 随包分发的资源
 | `requires` | 否 | 技能 ID 列表 | 硬依赖。被工作流用于生成候选列表；跨包时由 `tools/build_catalog.py` 汇总为插件级 `dependencies`，`--plugins` 安装与 Claude Code marketplace 据此一并安装依赖插件 |
 | `suggests` | 否 | 技能 ID 列表 | 软依赖：正文按名提到、但不随本技能安装的技能（移交、路由、出处）。不产生插件依赖；技能在运行时文档中提到不属于当前包（或核心包默认依赖闭包）的其他插件技能时，必须在 `requires` 或 `suggests` 中声明（R12） |
 | `subdomain` | 已拆分领域必填 | `domain.yaml` 中登记的子领域 ID | 与技能所在的 `domains/<domain>/<subdomain>/` 一致，决定技能随哪个子领域插件发布（R10、R11） |
-| `platforms` | 是 | `claude` / `opencode` / `codex` / `dsh` / `trae` / `workbuddy` 的非空子集 | 该技能支持的宿主平台（R5 校验）；位于 `skills/{domains,workflows,tools}/` 时必须在 `skill.yaml` 显式声明，包内技能未填时可回退继承外层 `plugin.json`（当前 605 份清单均已显式声明） |
+| `platforms` | 是 | `claude` / `opencode` / `codex` / `dsh` / `trae` / `workbuddy` 的非空子集 | 该技能支持的宿主平台（R5 校验）；位于 `skills/{domains,workflows,tools}/` 时必须在 `skill.yaml` 显式声明，包内技能未填时可回退继承外层 `plugin.json`（当前全部 607 份清单均已显式声明） |
 | `package` | 是 | `packages.json` 的键 | 所属发布包（R5 校验）；位于 `skills/{domains,workflows,tools}/` 时必须显式声明，包内技能未填时可回退继承外层 `plugin.json` |
 | `version` | 否 | 语义化版本 | 沿用现有试点字段 |
 | `description` | 否 | 字符串 | 沿用现有试点字段；与 frontmatter `description` 一致 |
@@ -57,15 +57,15 @@ resources:                                   # 随包分发的资源
 
 ### 1.3 与现有试点的关系
 
-每个技能目录有一份 `skill.yaml`（605 个），另有 3 个 `workflow.yaml`。最早的试点清单（`rocksdb-*`、`benchmark-update/*` 等）先定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`；本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。全部 605 份清单均已补齐 `type`、`domain`、`layer`、`visibility`、`platforms` 与 `package` 字段，`tools/validate_catalog.py --strict` 零错误零告警通过。
+每个技能目录有一份 `skill.yaml`（607 个），另有 3 个 `workflow.yaml`。最早的试点清单（`rocksdb-*`、`benchmark-update/*` 等）先定义了 `id` / `name` / `version` / `entrypoint` / `resources` / `supervisor` / `capabilities` / `steps`；本 schema 在此基础上**新增** `type` / `domain` / `layer` / `visibility` / `parent` / `requires` / `platforms` / `package` 八个治理字段，不替换、不重命名任何已有字段。全部 607 份清单均已补齐 `type`、`domain`、`layer`、`visibility`、`platforms` 与 `package` 字段，`tools/validate_catalog.py --strict` 零错误零告警通过。
 
 `workflow.yaml` 继续用于声明 `steps`；工作流类型的技能同时持有 `skill.yaml`（治理字段）与 `workflow.yaml`（步骤编排）。
 
 ---
 
-## 2. `catalog/skills.json`
+## 2. `catalog/skills.json`（派生构建产物，不入 Git）
 
-全部技能的注册表。由 `python3 tools/build_catalog.py` 从 `skills/` 下各技能的 `skill.yaml`、`SKILL.md` frontmatter 及包清单确定性自动生成；**严禁手工修改任何条目或字段**（手工编辑会被 R6 与 `build_catalog.py --check` 的 R9 幂等校验直接阻断）。
+全部技能的派生注册表。由 `python3 tools/build_catalog.py`（或 `npm run build:catalog`）从 `skills/` 下各技能的 `skill.yaml`、`SKILL.md` frontmatter 及包清单确定性自动生成；**不提交入 Git**（见 [`catalog/README.md`](../../catalog/README.md)），源码检出下由 `tools/catalog_select.py` 在内存中按需推导，npm 发布前由 `prepublishOnly` 物化入包。若本地磁盘存在该文件且与当前主源不一致，会被 `build_catalog.py --check`（R9）直接阻断。
 
 ```json
 {
@@ -93,9 +93,9 @@ resources:                                   # 随包分发的资源
 
 ---
 
-## 3. `catalog/packages.json`
+## 3. `catalog/packages.json`（派生构建产物，不入 Git）
 
-发布包定义（由 `tools/build_catalog.py` 从各包的 `.claude-plugin/plugin.json`、`skills/domains/<domain>/domain.yaml` 与 `skills/tools/tools.yaml` 自动生成，当前共 88 个包：9 个核心/独立单技能包、10 个共享工具插件 + `kpbot-tools` bundle、56 个子领域插件 + 12 个整域 bundle；其中 `.claude-plugin/marketplace.json` 由 `tools/build_claude_plugins.py` 过滤生成全部 86 个支持 `claude` 平台的包，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）。
+发布包派生定义（由 `tools/build_catalog.py` 从各包的 `.claude-plugin/plugin.json`、`skills/domains/<domain>/domain.yaml` 与 `skills/tools/tools.yaml` 自动生成，不入 Git；其中 `.claude-plugin/marketplace.json` 因 Claude Code 远程 Marketplace 读取需要仍由 `tools/build_claude_plugins.py` 同步并提交入库，收录全部支持 `claude` 平台的包，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）。
 
 ```json
 {
@@ -191,7 +191,7 @@ resources:                                   # 随包分发的资源
 | R6 | `catalog/skills.json` 条目的治理字段（`id` / `type` / `domain` / `subdomain` / `layer` / `visibility` / `parent` / `package` / `platforms` / `requires` / `suggests`）与 `skill.yaml` 一致（无 `skill.yaml` 的回退条目还要求 catalog 中的 `package` 与 `source` 实际所在包目录一致，见 §1.2 `platforms`/`package` 行）；`source` 指向的目录与 `SKILL.md` 存在，且 `skill.yaml` 声明的 `entrypoint` 与 `resources` 相对路径均真实存在 | 阻断 |
 | R7 | `skills/<插件>/opencode/` 下不再有整文件 `SKILL.md`（覆盖层已全部收敛）；保留的 DSH 原生执行协议覆盖层位于 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，不在此规则内 | 阻断 |
 | R8 | `requires`、`suggests` 与 `parent` 引用的技能 ID 存在；同一 ID 不同时出现在 `requires` 与 `suggests` | 阻断 |
-| R9 | 生成器重跑后 `catalog/*.json` 逐字节无差异（幂等，由 `tools/build_catalog.py --check` 与 `tests/governance/test_catalog.py` 执行） | 阻断 |
+| R9 | 派生清单可确定性无损生成且幂等：当本地未物化 `catalog/*.json` 时 `tools/build_catalog.py --check` 校验推导可成功；当本地已物化时必须逐字节与当前主源一致（发布门禁使用 `--check --require-files` 强制校验磁盘文件存在且最新） | 阻断 |
 | R10 | 已拆分领域：`domain.yaml`、子领域目录、`skill.yaml` 的 `subdomain` 三者一致；领域根目录只有 `domain.yaml`、`DOMAIN.md` 与已登记的子领域目录；子领域目录带 `DOMAIN.md` 与同名 `.claude-plugin/plugin.json`，不放共享资源目录（`references/`、`scripts/`、`subskills/`、`agents/`） | 阻断 |
 | R11 | 子领域技能的 `package` 等于子领域插件；有 `parent` 的内部技能随父技能的包发布 | 阻断 |
 | R12 | 全仓技能在运行时文档（`SKILL.md`、`references/`、`agents/`）中按名提到的其他插件技能，必须出现在 `requires` 或 `suggests` 中（核心与独立发布包在 `plugin.json` `dependencies` 声明的随装插件闭包内成员除外） | 阻断 |
@@ -205,9 +205,9 @@ R10–R11 与 R14 作用于已拆分的领域与 `skills/tools/`，R12–R13 作
 
 ---
 
-## 5. `catalog/capabilities.json`（已生成，`schema_version=2`）
+## 5. `catalog/capabilities.json`（派生构建产物，不入 Git，`schema_version=2`）
 
-能力与路由索引文件，由 `python3 tools/build_capability_index.py` 基于 `catalog/skills.json`、`catalog/packages.json`、各技能 `skill.yaml`（含可选 `capabilities`、`supervisor` 与 `adaptive` 契约）及 `SKILL.md` frontmatter 自动生成，并通过 `--check` 校验跨环境（含无 PyYAML 纯标准库环境）逐字节幂等：
+能力与路由索引文件，由 `python3 tools/build_capability_index.py`（或 `npm run build:catalog`）基于派生 `skills` / `packages` 清单、各技能 `skill.yaml`（含可选 `capabilities`、`supervisor` 与 `adaptive` 契约）及 `SKILL.md` frontmatter 自动生成（不入 Git，源码运行按需推导，npm 发布前由 `prepublishOnly` 物化），并通过 `--check`（发布门禁 `--check --require-files`）校验跨环境（含无 PyYAML 纯标准库环境）逐字节幂等：
 
 - `capability_map`：汇总各 `skill.yaml` 显式声明的能力 ID（如 `rocksdb.bottleneck.analyze`）到提供该能力的技能、所属包与契约版本映射；
 - `skills`：为全仓每个技能记录 `id`、`package`、`requires_installed`、`kind`（`skill` / `subskill` / `workflow`）、`entry`（`<id>/SKILL.md`）、`tags`、`when`、`needs`、`returns`、`execution`（`mode`、`supports_readonly`、`collects_live`、`mutates_environment`、`mutates_source`、`spawns_subtasks`）、`adaptive`（`phase_roles`、`requires_assets`、`optional_assets`、`provides`、`offline_capable`、`relay_scriptable`、`degrades_to` 三态资产契约）与确定性内容摘要 `source_ref`，供 `kpbot-rsi-optimizer` 与 `kpbot-adaptive-optimizer` 等编排器执行环境感知技能推荐与动态 DAG 合成。

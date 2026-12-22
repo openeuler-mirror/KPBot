@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
@@ -18,9 +19,13 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+import catalog_select
+
 # The skill directory comes from the catalog: the skill moved from the
 # code-optimizer package tree to skills/tools/, and may move again.
-_CATALOG = json.loads((ROOT / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+_CATALOG = catalog_select.read_catalog(ROOT, use_cache=True)[0]
 _SKILL_SOURCE = next(s["source"] for s in _CATALOG if s["id"] == "remote-runner")
 MODULE_PATH = ROOT / _SKILL_SOURCE / "scripts" / "remote_runner.py"
 

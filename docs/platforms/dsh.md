@@ -2,7 +2,7 @@
 
 ## 适配范围
 
-关联 [issue #11](https://gitcode.com/openeuler/KPBot/issues/11)。DSH 适配器支持项目级/用户级技能安装以及 DSH 原生 Skill Provider bundle。具体声明支持 `dsh` 的功能插件与整域/工具 bundle 清单以 [`catalog/packages.json`](../../catalog/packages.json) 中 `platforms` 含 `dsh` 的条目实时统计为准（可通过 `kpbot list-plugins dsh` 或 `bash install.sh project dsh --list-plugins` 查询），涵盖 `code-optimizer` 核心流水线、7 个声明支持 DSH 的 `kpbot-tools-*` 共享工具插件（`kpbot-tools` bundle 在 DSH 下自动过滤未声明 `dsh` 的 `kpbot-tools-ebpf`、`kpbot-tools-repo-view`、`kpbot-tools-runtime-profilers`）、`kpbot-simd-*`、`kpbot-vectordb-*`、`kpbot-db-redis`、`kpbot-ms-golang`、`kpbot-ms-dpdk`、`kpbot-ai-tensorflow`（通用 `tf-inference-opt` 方法技能）、社区贡献插件 `kpbot-pr-maintainer` 等。`app-tuner` 核心编排包、其他尚未声明 `dsh` 的子领域插件（如 `kpbot-db-rocksdb`），以及依赖 Claude/OpenCode 专有批量驱动或旧接口的技能（如 Claude 批量驱动、`kpbot-code-optimizer-workflow`、`multimedia-code-optimizer` 和 OpenCode 专属 TF 推理执行系列）通过包平台声明或 `dsh.exclude` 排除。硬件专项能力仍受实际机器、工具链和数据约束，安装成功不等于完成专项性能验收。
+关联 [issue #11](https://gitcode.com/openeuler/KPBot/issues/11)。DSH 适配器支持项目级/用户级技能安装以及 DSH 原生 Skill Provider bundle。具体声明支持 `dsh` 的功能插件与整域/工具 bundle 清单以派生包清单 `catalog/packages.json`（见 [`catalog/README.md`](../../catalog/README.md)）中 `platforms` 含 `dsh` 的条目实时统计为准（可通过 `kpbot list-plugins dsh` 或 `bash install.sh project dsh --list-plugins` 查询），涵盖 `code-optimizer` 核心流水线、7 个声明支持 DSH 的 `kpbot-tools-*` 共享工具插件（`kpbot-tools` bundle 在 DSH 下自动过滤未声明 `dsh` 的 `kpbot-tools-ebpf`、`kpbot-tools-repo-view`、`kpbot-tools-runtime-profilers`）、`kpbot-simd-*`、`kpbot-vectordb-*`、`kpbot-db-redis`、`kpbot-ms-golang`、`kpbot-ms-dpdk`、`kpbot-ai-tensorflow`（通用 `tf-inference-opt` 方法技能）、社区贡献插件 `kpbot-pr-maintainer` 等。`app-tuner` 核心编排包、其他尚未声明 `dsh` 的子领域插件（如 `kpbot-db-rocksdb`），以及依赖 Claude/OpenCode 专有批量驱动或旧接口的技能（如 Claude 批量驱动、`kpbot-code-optimizer-workflow`、`multimedia-code-optimizer` 和 OpenCode 专属 TF 推理执行系列）通过包平台声明或 `dsh.exclude` 排除。硬件专项能力仍受实际机器、工具链和数据约束，安装成功不等于完成专项性能验收。
 
 验证目标版本：DSH 0.2.2-rc.3；需要 `skill`、`subagent`、`ask_user_question`、`todo_write` 和文件/命令工具。不同预设缺少必要工具时明确停止，不以主代理代做隔离阶段或跳过审批。
 
@@ -43,9 +43,9 @@ Provider 按需读取指令正文，包目录内的资源使用原始技能资�
 
 ## 解耦边界
 
-采用构建产物 `catalog/*.json` 与受控单文件指令覆盖，不引入第二套领域索引。DSH 适配器位于 `adapters/dsh/`。
+采用派生构建产物 `catalog/*.json`（见 [`catalog/README.md`](../../catalog/README.md)）与受控单文件指令覆盖，不引入第二套领域索引。DSH 适配器位于 `adapters/dsh/`。
 
-发现器（`adapters/dsh/catalog.mjs`）直接读取 `catalog/skills.json` 与 `catalog/packages.json`，与 `tools/catalog_select.py` 共用相同的三条选择规则：所属包的 `platforms` 包含 `dsh`、技能不在该包的 `skills.exclude.dsh`（源自 `.claude-plugin/plugin.json` 的 `dsh.exclude`）中、且技能自身的 `platforms` 包含 `dsh`；传入 `--plugins` 时自动按 `dependencies` 解析传递依赖闭包。若 catalog 文件缺失或与源码目录失步，发现器会直接报错并提示运行 `tools/build_catalog.py`。
+发现器（`adapters/dsh/catalog.mjs`）读取 `catalog/skills.json` 与 `catalog/packages.json`（npm 打包/发布由 `prepack` / `prepublishOnly` 预构建；干净源码检出中若两者均尚未落盘且存在 `tools/build_catalog.py`，会自动按 `KPBOT_PYTHON` → `python3` → `python` 查找 Python 3 并通过 `tools/build_catalog.py --json-stdout` 内存推导，不在源码树留下过期文件；若源码树中已存在落盘文件则会校验其与 `skills/` 一致性），与 `tools/catalog_select.py` 共用相同的三条选择规则：所属包的 `platforms` 包含 `dsh`、技能不在该包的 `skills.exclude.dsh`（源自 `.claude-plugin/plugin.json` 的 `dsh.exclude`）中、且技能自身的 `platforms` 包含 `dsh`；传入 `--plugins` 时自动按 `dependencies` 解析传递依赖闭包。若发布包缺失 catalog、文件半缺失/损坏或与源码目录失步，发现器会直接报错并提示运行 `tools/build_catalog.py`。
 
 ```json
 {

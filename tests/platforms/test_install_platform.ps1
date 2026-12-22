@@ -173,6 +173,41 @@ try {
     $badCaseOut = & $installer 'project' 'claude' (Join-Path $temp 'bad-case') '--plugins' 'KPBOT-DB-REDIS' 2>&1 | Out-String
     Assert-True ($LASTEXITCODE -ne 0 -and $badCaseOut -match 'unknown plugin' -and -not (Test-Path -LiteralPath (Join-Path $temp 'bad-case/.claude'))) 'Uppercase plugin name should fail with unknown plugin'
 
+    # OpenCode platform rendering in install.ps1 must honor KPBOT_PYTHON when python3/python are absent from PATH.
+    $kpbotPyProject = Join-Path $temp 'kpbot-python-opencode'
+    $savedPath = $env:PATH
+    $savedKpbotPython = $env:KPBOT_PYTHON
+    $savedNoAuto = $env:KPBOT_NO_AUTOBUILD_CATALOG
+    try {
+        $resolvedPy = $null
+        foreach ($cand in 'python3', 'python') {
+            $cmd = Get-Command $cand -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($cmd) {
+                $savedPref = $ErrorActionPreference
+                $ErrorActionPreference = 'Continue'
+                & $cmd.Source -c 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' *> $null
+                $ErrorActionPreference = $savedPref
+                if ($LASTEXITCODE -eq 0) { $resolvedPy = $cmd.Source; break }
+            }
+        }
+        Assert-True ($null -ne $resolvedPy) 'Python 3 is required for KPBOT_PYTHON PowerShell regression check'
+        $emptyPath = Join-Path $temp 'empty-path'
+        [void][IO.Directory]::CreateDirectory($emptyPath)
+        $env:PATH = $emptyPath
+        # Disable catalog auto-build so this check exercises the opencode rendering Find-Python3 path directly ($pyExe is $null).
+        $env:KPBOT_NO_AUTOBUILD_CATALOG = '1'
+        Remove-Item Env:KPBOT_PYTHON -ErrorAction SilentlyContinue
+        $noPyOut = & $fixtureInstaller 'project' 'opencode' (Join-Path $temp 'kpbot-python-opencode-fail') 2>&1 | Out-String
+        Assert-True ($LASTEXITCODE -ne 0 -and $noPyOut -match 'KPBOT_PYTHON') 'install.ps1 opencode should fail mentioning KPBOT_PYTHON when no Python 3 is available'
+        $env:KPBOT_PYTHON = $resolvedPy
+        Invoke-Install $fixtureInstaller 'project' 'opencode' $kpbotPyProject
+        Assert-True (Test-Path -LiteralPath (Join-Path $kpbotPyProject '.opencode/skills/new-skill/SKILL.md')) 'install.ps1 opencode failed to use KPBOT_PYTHON'
+    } finally {
+        $env:PATH = $savedPath
+        if ($null -eq $savedKpbotPython) { Remove-Item Env:KPBOT_PYTHON -ErrorAction SilentlyContinue } else { $env:KPBOT_PYTHON = $savedKpbotPython }
+        if ($null -eq $savedNoAuto) { Remove-Item Env:KPBOT_NO_AUTOBUILD_CATALOG -ErrorAction SilentlyContinue } else { $env:KPBOT_NO_AUTOBUILD_CATALOG = $savedNoAuto }
+    }
+
     Write-Host 'PowerShell installation regression checks passed.'
 } finally {
     $env:XDG_CONFIG_HOME = $originalConfigHome

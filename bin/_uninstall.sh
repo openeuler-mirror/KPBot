@@ -62,7 +62,10 @@ if [ ! -f "$MANIFEST" ]; then
 fi
 
 PYTHON_BIN=""
-for candidate in python3 python; do
+_py_cands=()
+[ -n "${KPBOT_PYTHON:-}" ] && _py_cands+=("$KPBOT_PYTHON")
+_py_cands+=(python3 python)
+for candidate in "${_py_cands[@]}"; do
     if command -v "$candidate" >/dev/null 2>&1 &&
        "$candidate" -c 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' >/dev/null 2>&1; then
         PYTHON_BIN="$candidate"
@@ -70,7 +73,7 @@ for candidate in python3 python; do
     fi
 done
 if [ -z "$PYTHON_BIN" ]; then
-    echo "KPBot uninstall requires Python 3 (tried python3 and python)" >&2
+    echo "KPBot uninstall requires Python 3 (tried KPBOT_PYTHON, python3 and python)" >&2
     exit 1
 fi
 

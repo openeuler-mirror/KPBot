@@ -380,14 +380,42 @@ def scan_live_skills_root(skills_root: Path) -> list[dict[str, Any]]:
     return records
 
 
+_MEM_CAPABILITIES_CACHE: dict[Path, list[dict[str, Any]]] = {}
+
+
+def _derive_repo_capabilities(repo_root: Path) -> list[dict[str, Any]] | None:
+    builder_path = repo_root / "tools" / "build_capability_index.py"
+    if not builder_path.is_file() or not (repo_root / "skills").is_dir():
+        return None
+    cached = _MEM_CAPABILITIES_CACHE.get(repo_root)
+    if cached is not None:
+        return cached
+    import importlib.util
+
+    tools_dir = str(repo_root / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    spec = importlib.util.spec_from_file_location("_kpbot_build_capability_index", builder_path)
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    doc = mod.build_index(repo_root)
+    rows = list(doc.get("skills", []))
+    _MEM_CAPABILITIES_CACHE[repo_root] = rows
+    return rows
+
+
 def load_capability_records(catalog_path: Path | None, skills_root: Path | None) -> tuple[list[dict[str, Any]], str]:
     default_candidates: list[Path] = []
     if catalog_path:
         default_candidates.append(catalog_path)
     else:
         # Check relative to this script inside KPBot repo: skills/workflows/kpbot-rsi-optimizer/scripts -> repo/catalog
-        repo_guess = Path(__file__).resolve().parents[4] / "catalog" / "capabilities.json"
-        default_candidates.append(repo_guess)
+        here = Path(__file__).resolve()
+        if len(here.parents) > 4:
+            repo_guess = here.parents[4] / "catalog" / "capabilities.json"
+            default_candidates.append(repo_guess)
 
     for cand in default_candidates:
         if cand.is_file():
@@ -400,6 +428,14 @@ def load_capability_records(catalog_path: Path | None, skills_root: Path | None)
                 return rows, str(cand)
             doc = json.loads(cand.read_text(encoding="utf-8"))
             return list(doc.get("skills", [])), str(cand)
+
+    if catalog_path is None:
+        here = Path(__file__).resolve()
+        if len(here.parents) > 4:
+            repo_root = here.parents[4]
+            derived = _derive_repo_capabilities(repo_root)
+            if derived is not None:
+                return derived, f"in_memory:{repo_root}"
 
     if skills_root and skills_root.is_dir():
         return scan_live_skills_root(skills_root), f"live_scan:{skills_root}"

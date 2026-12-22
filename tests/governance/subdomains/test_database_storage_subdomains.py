@@ -40,7 +40,10 @@ REDIS_REQUIRES = {"rpc-request-batching", "cross-thread-completion-handoff", "ar
 
 
 def catalog(name):
-    return json.loads((REPO / "catalog" / (name + ".json")).read_text(encoding="utf-8"))
+    if str(REPO / "tools") not in sys.path:
+        sys.path.insert(0, str(REPO / "tools"))
+    import catalog_select
+    return catalog_select.read_catalog_doc(name, REPO)
 
 
 class Layout(unittest.TestCase):
