@@ -5160,6 +5160,51 @@
       "frontmatter_name": "kpbot-4plus1-architecture"
     },
     {
+      "id": "kpbot-adaptive-optimizer",
+      "source": "skills/workflows/kpbot-adaptive-optimizer/",
+      "package": "kpbot-adaptive-optimizer",
+      "platforms": [
+        "claude",
+        "opencode",
+        "codex",
+        "dsh",
+        "trae",
+        "workbuddy"
+      ],
+      "type": "workflow",
+      "domain": "workflows",
+      "layer": "both",
+      "visibility": "public",
+      "requires": [
+        "alternating-ab-protocol",
+        "binary-compile-forensics",
+        "flamegraph-parsing",
+        "kptools-perf-collect",
+        "opt-acceptance-gate",
+        "opt-onboarding-and-baseline",
+        "opt-quantify-and-decide",
+        "topdown-analysis-advisor",
+        "use-analysis"
+      ],
+      "suggests": [
+        "adversarial-review",
+        "allocator-ab-trial",
+        "analyze-caller-context",
+        "analyze-hotspot",
+        "apply-optimization",
+        "compiler-flag-tuning",
+        "decide-optimization",
+        "gather-context",
+        "kpbot-app-tuner",
+        "kpbot-code-optimizer-workflow",
+        "kptools-kperf-topdown-capture",
+        "kunpeng-microarch",
+        "kunpeng-pmu-event-remap",
+        "topdown-quality-diagnosis"
+      ],
+      "frontmatter_name": "kpbot-adaptive-optimizer"
+    },
+    {
       "id": "kpbot-ai-host-insight",
       "source": "skills/domains/knowledge-meta/kpbot-ai-host-insight/",
       "package": "common",

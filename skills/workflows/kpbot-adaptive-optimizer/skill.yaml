@@ -1,0 +1,48 @@
+id: kpbot-adaptive-optimizer
+type: workflow
+visibility: public
+domain: workflows
+layer: both
+platforms: [claude, opencode, codex, dsh, trae, workbuddy]
+package: kpbot-adaptive-optimizer
+version: 1.0.0
+entrypoint: scripts/adaptive_ctl.py
+requires:
+  - alternating-ab-protocol
+  - binary-compile-forensics
+  - flamegraph-parsing
+  - kptools-perf-collect
+  - opt-acceptance-gate
+  - opt-onboarding-and-baseline
+  - opt-quantify-and-decide
+  - topdown-analysis-advisor
+  - use-analysis
+suggests:
+  - adversarial-review
+  - allocator-ab-trial
+  - analyze-caller-context
+  - analyze-hotspot
+  - apply-optimization
+  - compiler-flag-tuning
+  - decide-optimization
+  - gather-context
+  - kpbot-app-tuner
+  - kpbot-code-optimizer-workflow
+  - kptools-kperf-topdown-capture
+  - kunpeng-microarch
+  - kunpeng-pmu-event-remap
+  - topdown-quality-diagnosis
+resources:
+  - SKILL.md
+  - references
+  - scripts
+  - templates
+  - cases
+adaptive:
+  phase_roles: [probe, diagnose, plan, act, verify]
+  requires_assets: []
+  optional_assets: [source, build, binary, runtime, telemetry, benchmark]
+  provides: [adaptive_workflow_plan, evidence_ledger, deliverable_report]
+  offline_capable: true
+  relay_scriptable: true
+  degrades_to: []

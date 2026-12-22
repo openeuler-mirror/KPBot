@@ -46,7 +46,7 @@
 
 ## 🧩 插件列表
 
-KPBot 在 `catalog/packages.json` 中共登记 **88 个可安装插件包**（**75 个轻量功能插件** + **13 个整域 / 整套聚合 bundle**；其中 `.claude-plugin/marketplace.json` 按 `claude` 平台过滤收录 **86 个**，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）：不带 `--plugins` 时默认安装目标平台全部适用技能；使用 `--plugins <name>` 或 Claude Code Marketplace 时可按需只装目标子领域插件及其依赖闭包，除在 `domain.yaml` 显式登记 `size_exception` 的 `kpbot-agentic-cubesandbox`（约 4.9k tokens）外，单插件描述均控制在 **< 4k tokens** 以内。
+KPBot 在 `catalog/packages.json` 中共登记 **90 个可安装插件包**（**77 个轻量功能插件** + **13 个整域 / 整套聚合 bundle**；其中 `.claude-plugin/marketplace.json` 按 `claude` 平台过滤收录 **88 个**，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）：不带 `--plugins` 时默认安装目标平台全部适用技能；使用 `--plugins <name>` 或 Claude Code Marketplace 时可按需只装目标子领域插件及其依赖闭包，除在 `domain.yaml` 显式登记 `size_exception` 的 `kpbot-agentic-cubesandbox`（约 4.9k tokens）外，单插件描述均控制在 **< 4k tokens** 以内。
 
 ### 核心工作流与独立插件
 
@@ -56,6 +56,7 @@ KPBot 在 `catalog/packages.json` 中共登记 **88 个可安装插件包**（**
 | **[kpbot-evo-optimizer](skills/workflows/kpbot-evo-optimizer/SKILL.md)** | performance | 鲲鹏/ARM 双环自进化性能优化流水线（自身约 0.1k tokens，默认随装 `kpbot-tools-ab-bench`、`kpbot-tools-microarch`、`kpbot-tools-opt-discipline`、`kpbot-tools-profiling`），融合静态反汇编门控、独占核 AB/BA 验收与策略卡 RSI 独立复验 |
 | **[app-tuner](docs/app-tuner/README.md)** | performance | 应用级调优核心流水线（自身约 1.2k tokens，默认随装 `kpbot-tools-profiling`），覆盖 BIOS/OS/网络/亲和性/编译与性能库选型并按需路由至各领域插件 |
 | **[rsi-optimizer](docs/rsi-optimizer/README.md)** | performance | 鲲鹏自治进化全栈优化工作流（EAT-RSI，自身约 0.1k tokens，默认随装 `kpbot-tools-sysperf`、`kpbot-tools-opt-discipline`、`kpbot-tools-ab-bench`、`kpbot-tools-profiling`），支持动态角色进化、USE 上界算账、Harness 四态基线裁决与跨服务经验复验晋级 |
+| **[kpbot-adaptive-optimizer](docs/adaptive-optimizer/README.md)** | performance | 资产感知动态工作流合成与性能优化探索编排器（自身约 0.2k tokens），支持 S1–S5 信息残缺/隔离场景三态路由、双交互模式、S4 双轨交付与 S5 人工摆渡接力续跑 |
 | **[common](skills/packages/common/.claude-plugin/plugin.json)** | — | Codex 专属共享基础技能包（版本跟踪、工作流日志与报告查询等通用基础技能；不入 Claude Code Marketplace，无 Marketplace 类别） |
 | **[openwiki-sync](skills/public/openwiki-sync/)** | documentation | OpenWiki 代码仓文档生成与同步 — 独立 wiki 仓托管 + commit 级联动更新 + 关联恢复，支持 GitCode/Gitee/GitHub |
 | **[kunpeng-knowledge](skills/public/kunpeng-knowledge/skills/kunpeng-knowledge/SKILL.md)** | — | 鲲鹏知识库只读查询 — 搜索 Wiki、读取页面并返回来源；OpenCode 专属（通过 WeKnora 账号授权；不入 Claude Code Marketplace，无 Marketplace 类别） |
@@ -92,7 +93,7 @@ KPBot 在 `catalog/packages.json` 中共登记 **88 个可安装插件包**（**
 
 ## 📥 安装与卸载
 
-完整的前置环境矩阵、**AI Install-Agent 自动安装协议**、按需子领域插件选型、内网离线打包安装、Windows PowerShell / Codex / DSH 专项说明、全部 **88 个可安装插件包速查表**及故障排查，请直接参阅 **[安装手册 `INSTALL.md`](INSTALL.md)**（专项细节另见 [Codex 指南](docs/platforms/codex.md) 与 [DSH 指南](docs/platforms/dsh.md)）。
+完整的前置环境矩阵、**AI Install-Agent 自动安装协议**、按需子领域插件选型、内网离线打包安装、Windows PowerShell / Codex / DSH 专项说明、全部 **90 个可安装插件包速查表**及故障排查，请直接参阅 **[安装手册 `INSTALL.md`](INSTALL.md)**（专项细节另见 [Codex 指南](docs/platforms/codex.md) 与 [DSH 指南](docs/platforms/dsh.md)）。
 
 ### 🤖 AI 交互式按需安装（推荐）
 
@@ -281,16 +282,16 @@ KPBot 采用插件化架构，每个插件独立封装，通过 marketplace 统�
 KPBot/
 ├── catalog/                            ← 唯一事实源（skills.json + packages.json + capabilities.json）
 ├── .claude-plugin/
-│   └── marketplace.json                ← Claude Code 顶层 Marketplace 索引（由 catalog 生成，收录 86 个 claude 可用包）
+│   └── marketplace.json                ← Claude Code 顶层 Marketplace 索引（由 catalog 生成，收录 88 个 claude 可用包）
 └── skills/
     ├── domains/<domain>[/<subdomain>]/ ← 12 个已拆分领域的 56 个子领域插件 + 3 个平铺核心底座域
     ├── tools/                          ← 跨领域通用工具源目录（tools.yaml 划分为 10 个共享工具插件）
-    ├── packages/                       ← app-tuner / code-optimizer / rsi-optimizer / kpbot-evo-optimizer / common 与 10 个 kpbot-tools-* 插件清单
+    ├── packages/                       ← app-tuner / code-optimizer / rsi-optimizer / kpbot-evo-optimizer / kpbot-adaptive-optimizer / common 与 10 个 kpbot-tools-* 插件清单
     ├── workflows/                      ← 优化流水线入口与阶段技能
     └── public/                         ← 5 个独立单技能发布插件
 ```
 
-- **Catalog**（[`catalog/skills.json`](catalog/skills.json)、[`catalog/packages.json`](catalog/packages.json)、[`catalog/capabilities.json`](catalog/capabilities.json)）：全仓 606 个技能、89 个插件包（含 13 个聚合 bundle）与环境感知能力索引的唯一事实源，跨包 `requires` 自动汇总为插件级 `dependencies`
+- **Catalog**（[`catalog/skills.json`](catalog/skills.json)、[`catalog/packages.json`](catalog/packages.json)、[`catalog/capabilities.json`](catalog/capabilities.json)）：全仓 607 个技能、90 个插件包（含 13 个聚合 bundle）与三态环境感知能力索引的唯一事实源，跨包 `requires` 自动汇总为插件级 `dependencies`
 - **Marketplace**（[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)）：由 `tools/build_claude_plugins.py` 从 catalog 自动生成的 Claude Code 插件索引
 - **Plugin 清单**（`.claude-plugin/plugin.json`）：位于子领域目录 `skills/domains/<domain>/<subdomain>/`、`skills/packages/<plugin>/` 或 `skills/public/<plugin>/`
 
@@ -323,12 +324,13 @@ KPBot/
 │   └── marketplace.json           # Claude Code Marketplace 索引（由 catalog 生成）
 ├── catalog/
 │   ├── skills.json                # 全部技能注册表（唯一事实源）
-│   └── packages.json              # 发布包、平台过滤与插件依赖图
+│   ├── packages.json              # 发布包、平台过滤与插件依赖图
+│   └── capabilities.json          # 三态资产与能力索引（由 build_capability_index.py 生成）
 ├── skills/
-│   ├── workflows/                 # 优化工作流入口与阶段技能（kpbot-app-tuner、kpbot-code-optimizer 等）
+│   ├── workflows/                 # 优化工作流入口与阶段技能（kpbot-app-tuner、kpbot-code-optimizer、kpbot-adaptive-optimizer 等）
 │   ├── domains/                   # 15 个领域目录（12 个拆为子领域插件，每域/子域含 DOMAIN.md）
 │   ├── tools/                     # 跨领域通用工具（平铺 + tools.yaml 划分为 10 个共享插件）
-│   ├── packages/                  # 核心包与共享工具插件元数据（app-tuner、code-optimizer、common、kpbot-tools-*）
+│   ├── packages/                  # 核心包与共享工具插件元数据（app-tuner、code-optimizer、kpbot-adaptive-optimizer、common、kpbot-tools-*）
 │   ├── public/                    # 独立单技能插件（openwiki-sync、kunpeng-knowledge 等）
 │   ├── shared/                    # 跨领域公共脚本资源
 │   └── platform/                  # 6 平台适配声明（claude / opencode / codex / dsh / trae / workbuddy）

@@ -99,9 +99,9 @@
 
 ## 1. 核心特性与安装原则
 
-1. **按需轻量化加载（单插件 < 4k tokens 预算门禁）**：KPBot 在 [`catalog/packages.json`](catalog/packages.json) 中提供 **89 个可安装包**（**76 个功能插件** + **13 个整域/整套聚合 Bundle**）。除在 `domain.yaml` 显式登记规模豁免的 `kpbot-agentic-cubesandbox`（约 4.9k tokens）外，其余功能插件**自身**公开技能描述均控制在 **< 4k tokens** 以内（若插件声明了自动随装依赖，实际会话加载开销按含依赖闭包计，可通过 `python3 tools/plugin_governance.py --budget` 对照查看 `approx_tokens` 与 `closure_tokens`），大幅降低每次会话加载的 Token 开销。
+1. **按需轻量化加载（单插件 < 4k tokens 预算门禁）**：KPBot 在 [`catalog/packages.json`](catalog/packages.json) 中提供 **90 个可安装包**（**77 个功能插件** + **13 个整域/整套聚合 Bundle**）。除在 `domain.yaml` 显式登记规模豁免的 `kpbot-agentic-cubesandbox`（约 4.9k tokens）外，其余功能插件**自身**公开技能描述均控制在 **< 4k tokens** 以内（若插件声明了自动随装依赖，实际会话加载开销按含依赖闭包计，可通过 `python3 tools/plugin_governance.py --budget` 对照查看 `approx_tokens` 与 `closure_tokens`），大幅降低每次会话加载的 Token 开销。
 2. **依赖闭包自动拉取**：安装任意插件时，安装器会自动解析并一并安装其硬依赖插件（例如安装 `kpbot-db-redis` 会自动随装 `kpbot-tools-async` 与 `kpbot-tools-profiling`，不会反向拉取重型包）。
-3. **默认全量向后兼容**：不传 `--plugins` 参数时，安装器仍默认安装目标平台支持的全部技能（`claude: 600`、`opencode: 598`、`codex: 592`、`dsh: 237`）。
+3. **默认全量向后兼容**：不传 `--plugins` 参数时，安装器仍默认安装目标平台支持的全部技能（`claude: 601`、`opencode: 599`、`codex: 593`、`dsh: 238`）。
 4. **声明式集合替换**：传入 `--plugins a,b` 时，列表代表当前目标路径期望保留的**完整 KPBot 插件集合**——此前由 KPBot 安装但未在本次列出的插件会被自动清理，**用户自建的非 KPBot 技能目录不受影响**。
 
 ---
@@ -112,7 +112,7 @@
 |---|---|---|---|---|
 | **Linux / macOS（`kpbot` CLI 或 `install.sh`）** | Bash + Python 3 | Bash + Python 3（用于平台渲染） | Bash + Python >= 3.8 | Bash + Python 3 + Node.js >= 18（源码安装需先执行 `npm ci --ignore-scripts`） |
 | **Windows（`install.ps1` / Python）** | PowerShell 5.1 / 7 | PowerShell 5.1 / 7 + Python 3（用于平台渲染） | Python >= 3.8（通过 `python adapters/codex/install.py`，详见 [Codex 指南](docs/platforms/codex.md)） | PowerShell 5.1 / 7 + Node.js >= 18（源码安装需先执行 `npm ci --ignore-scripts`，详见 [DSH 指南](docs/platforms/dsh.md)） |
-| **Claude Code 原生 Marketplace** | Claude Code CLI（直接读取 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)，收录 86 个支持 `claude` 的插件包） | — | — | — |
+| **Claude Code 原生 Marketplace** | Claude Code CLI（直接读取 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)，收录 88 个支持 `claude` 的插件包） | — | — | — |
 
 ---
 
@@ -175,7 +175,7 @@ cd KPBot
 # 语法：
 # bash install.sh [project|global] [claude|opencode|codex|dsh] [install_path] [--plugins <a,b,...>] [--list-plugins]
 
-# 查看各工具可用插件列表（claude: 86 个，opencode: 87 个，codex: 85 个，dsh: 49 个）
+# 查看各工具可用插件列表（claude: 88 个，opencode: 89 个，codex: 87 个，dsh: 51 个）
 bash install.sh project claude --list-plugins
 bash install.sh project dsh --list-plugins
 
@@ -235,7 +235,7 @@ claude plugins list
 ```
 （也可在 Claude Code 交互会话中执行 `/plugin install kpbot-db-redis@kpbot-marketplace`。）
 
-> **注意**：`common`（仅 `codex`）与 `kunpeng-knowledge`（仅 `opencode`）不属于 `claude` 平台，因此不在 Claude Code Marketplace 的 86 个条目中。
+> **注意**：`common`（仅 `codex`）与 `kunpeng-knowledge`（仅 `opencode`）不属于 `claude` 平台，因此不在 Claude Code Marketplace 的 88 个条目中。
 
 ---
 
@@ -299,7 +299,7 @@ claude plugins marketplace remove kpbot-marketplace
 
 ---
 
-## 6. 全量可安装插件速查表（88 个发布包）
+## 6. 全量可安装插件速查表（90 个发布包）
 
 > **口径说明**：下表“自身描述预算”列为该插件自身公开技能描述的估算开销（对应 `python3 tools/plugin_governance.py --budget` 的 `approx_tokens`）；若“自动随装依赖”列非“无”，实际安装后的总加载开销按自身与依赖闭包的并集（`closure_tokens`）计。
 
@@ -311,6 +311,7 @@ claude plugins marketplace remove kpbot-marketplace
 | `kpbot-evo-optimizer` | 1（+2 内部） | ~120 tok | `claude` / `opencode` / `codex` / `dsh` | 是 | `kpbot-tools-ab-bench`、`kpbot-tools-microarch`、`kpbot-tools-opt-discipline`、`kpbot-tools-profiling` | 全栈双环自进化性能优化流水线（覆盖代码算子、编译参数、性能库替换与应用/OS/硬件参数调优，多态零跑分实效门控、Worktree/快照回滚与策略卡盲测复验） |
 | `app-tuner` | 6（+18 内部） | ~1214 tok | `claude` / `opencode` / `codex` | 是 | `kpbot-tools-profiling` | 核心应用级调优流水线（不改业务源码的 BIOS/OS/网络/亲和性/编译参数/性能库调优编排） |
 | `rsi-optimizer` | 1 | ~122 tok | `claude` / `opencode` / `codex` / `dsh` | 是 | `kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-profiling`、`kpbot-tools-sysperf` | 自治进化全栈优化工作流（EAT-RSI 动态角色进化、跨节点取证、USE 上界算账、Harness 四态基线裁决与跨服务经验复验晋级） |
+| `kpbot-adaptive-optimizer` | 1 | ~156 tok | `claude` / `opencode` / `codex` / `dsh` | 是 | `kpbot-tools-ab-bench`、`kpbot-tools-microarch`、`kpbot-tools-opt-discipline`、`kpbot-tools-profiling`、`kpbot-tools-sysperf` | 资产感知动态工作流合成编排器（支持 S1–S5 残缺/隔离环境动态组合 skills、双交互模式、S4 双轨与 S5 人工摆渡续跑） |
 | `common` | 4 | ~663 tok | `codex` | 否（非 `claude` 平台） | 无 | Codex 专属通用架构图（4+1 / Excalidraw）、里程碑甘特图与主机洞察辅助包 |
 | `openwiki-sync` | 1 | ~349 tok | `claude` / `opencode` / `codex` | 是 | 无 | OpenWiki 代码仓文档生成、独立 Wiki 仓托管与 commit 级联动更新 |
 | `kunpeng-knowledge` | 1 | ~100 tok | `opencode` | 否（非 `claude` 平台） | 无 | 鲲鹏知识库只读查询（OpenCode 下通过 WeKnora 账号授权） |

@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "template_name": "s3-runtime-blackbox",
+  "scenario_archetype": "S3_RUNTIME_BLACKBOX",
+  "deliverable_tier": "Tier-B",
+  "asset_pattern": {
+    "source": "absent",
+    "build": "absent",
+    "binary": "direct",
+    "runtime": "direct",
+    "telemetry": "direct",
+    "benchmark": "direct"
+  },
+  "domain_hints": [],
+  "degradations": [],
+  "nodes": [
+    {
+      "id": "n1_probe_baseline",
+      "node_type": "skill",
+      "phase": "probe",
+      "title": "运行环境摸底与基线指纹锁定",
+      "skill_id": "opt-onboarding-and-baseline",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    },
+    {
+      "id": "n2_probe_use",
+      "node_type": "skill",
+      "phase": "probe",
+      "title": "USE 系统资源瓶颈与容量上界分析",
+      "skill_id": "use-analysis",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n1_probe_baseline"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    },
+    {
+      "id": "n3_diagnose_perf",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "实机 perf 热点采样与火焰图生成",
+      "skill_id": "kptools-perf-collect",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n2_probe_use"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    },
+    {
+      "id": "n4_diagnose_topdown",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "实机 Top-Down 微架构指标采集",
+      "skill_id": "kptools-kperf-topdown-capture",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n2_probe_use"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    },
+    {
+      "id": "n4b_diagnose_binary",
+      "node_type": "skill",
+      "phase": "diagnose",
+      "title": "黑盒二进制编译指纹与反汇编取证",
+      "skill_id": "binary-compile-forensics",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n3_diagnose_perf"
+      ],
+      "target_confidence": "L2_STATIC_PROVEN",
+      "degraded_from": null
+    },
+    {
+      "id": "n5_plan_tune",
+      "node_type": "skill",
+      "phase": "plan",
+      "title": "非改码系统与运行时调优方案决策",
+      "skill_id": "opt-quantify-and-decide",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n3_diagnose_perf",
+        "n4_diagnose_topdown",
+        "n4b_diagnose_binary"
+      ],
+      "target_confidence": "L3_INFERRED",
+      "degraded_from": null
+    },
+    {
+      "id": "n6_act_config_tune",
+      "node_type": "skill",
+      "phase": "act",
+      "title": "执行系统/运行时配置调优 (allocator-ab-trial)",
+      "skill_id": "allocator-ab-trial",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n5_plan_tune"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    },
+    {
+      "id": "n7_verify_ab",
+      "node_type": "skill",
+      "phase": "verify",
+      "title": "同机交替 AB/BA 压测与验收门控",
+      "skill_id": "alternating-ab-protocol",
+      "execution_mode": "direct",
+      "zone": "local",
+      "track": "main",
+      "depends_on": [
+        "n6_act_config_tune"
+      ],
+      "target_confidence": "L1_MEASURED",
+      "degraded_from": null
+    }
+  ]
+}

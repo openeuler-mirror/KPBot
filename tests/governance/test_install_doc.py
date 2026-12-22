@@ -44,10 +44,10 @@ class CustomerInstallDocTests(unittest.TestCase):
         self.assertIn("INSTALL.md", self.pkg_json.get("files", []))
         self.assertNotIn("\ufffd", self.text)
         self.assertIsNone(re.search(r"\?{2,}", self.text))
-        self.assertEqual(len(self.packages), 89)
-        self.assertEqual(len(self.marketplace), 87)
+        self.assertEqual(len(self.packages), 90)
+        self.assertEqual(len(self.marketplace), 88)
 
-    def test_all_89_packages_documented_with_accurate_metadata(self) -> None:
+    def test_all_90_packages_documented_with_accurate_metadata(self) -> None:
         pub_counts: dict[str, int] = {}
         for s in self.skills:
             if s.get("visibility") != "internal":

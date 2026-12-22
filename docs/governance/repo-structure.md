@@ -24,13 +24,14 @@
 ```text
 KPBot/
 ├─ .claude-plugin/
-│  └─ marketplace.json     # Claude Code 原生插件市场注册表（收录 87 个支持 claude 的插件包，由 build_claude_plugins.py 生成）
+│  └─ marketplace.json     # Claude Code 原生插件市场注册表（收录 88 个支持 claude 的插件包，由 build_claude_plugins.py 生成）
 ├─ catalog/                # 清单层（唯一事实源）
-│  ├─ skills.json          # 全部技能的注册表（606 个技能）
-│  ├─ packages.json        # 发布包 → 技能集合 + 平台可用性 + 依赖图（89 个包：76 个插件 + 13 个 bundle）
-│  └─ capabilities.json    # 技能能力与执行特性索引（由 build_capability_index.py 生成，供 RSI Supervisor 与编排器按环境检索）
+│  ├─ skills.json          # 全部技能的注册表（607 个技能）
+│  ├─ packages.json        # 发布包 → 技能集合 + 平台可用性 + 依赖图（90 个包：77 个插件 + 13 个 bundle）
+│  └─ capabilities.json    # 技能能力、执行特性与三态资产索引（含 adaptive 元数据，由 build_capability_index.py 生成）
 ├─ skills/                 # 主源根
 │  ├─ workflows/           # 优化工作流：入口与其内部阶段（本身也是技能）
+│  │  ├─ kpbot-adaptive-optimizer/
 │  │  ├─ kpbot-app-tuner/
 │  │  ├─ kpbot-code-optimizer/
 │  │  ├─ kpbot-rsi-optimizer/
@@ -72,7 +73,7 @@ KPBot/
 
 1. **`skills/` 是主源，平台差异在安装/构建期生成。** 平台专有内容（frontmatter 注入、工具名映射、路径占位符替换）通过 `skills/platform/*.yaml` 在安装暂存目录或 `dist/<platform>/` 中渲染生成，仓库内不再新增整文件 `SKILL.md` 覆盖层（唯一保留例外为承载 DSH 原生执行协议的 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`）。
 2. **`catalog/` 是唯一事实源。** 安装器、测试、文档统计都读 catalog；目录结构只是主源的存放方式，不承担"发现"职责。
-3. **发布包与主源物理目录解耦。** `catalog/packages.json` 统一定义全部 88 个可安装包（75 个功能插件 + 13 个整域/整套 bundle）到主源技能的映射、平台支持矩阵与插件级依赖闭包；`.claude-plugin/marketplace.json` 由生成器从中导出全部 86 个支持 Claude Code 的插件索引（`common` 仅面向 Codex，`kunpeng-knowledge` 仅面向 OpenCode）。
+3. **发布包与主源物理目录解耦。** `catalog/packages.json` 统一定义全部 90 个可安装包（77 个功能插件 + 13 个整域/整套 bundle）到主源技能的映射、平台支持矩阵与插件级依赖闭包；`.claude-plugin/marketplace.json` 由生成器从中导出全部 88 个支持 Claude Code 的插件索引（`common` 仅面向 Codex，`kunpeng-knowledge` 仅面向 OpenCode）。
 
 ### 1.2 子领域插件与跨领域共享工具插件
 
@@ -255,7 +256,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 | `domains/compiler-toolchain/` | 平铺核心底座域 | — | 归属 `code-optimizer` 与 `app-tuner`（编译选项、PGO、覆盖率、Rust 编译器调优） |
 | `domains/knowledge-meta/` | 平铺核心底座域 | — | 领域目录下 5 个通用知识底座归属 `code-optimizer`、`app-tuner`、`common`；独立单技能插件见 `skills/public/` |
 | `tools/` | 平铺 + `tools.yaml` 10 个共享插件 | `kpbot-tools` | `kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-sysperf`、`kpbot-tools-repo-view`、`kpbot-tools-ebpf`、`kpbot-tools-microarch`、`kpbot-tools-opt-patterns`、`kpbot-tools-runtime-profilers`、`kpbot-tools-profiling`、`kpbot-tools-async`（另 10 个编排强耦合或 `common` 技能在 `tools.yaml` `exempt` 中显式登记） |
-| `workflows/` | 平铺工作流入口与阶段 | — | 归属 `code-optimizer`（`kpbot-code-optimizer` 及阶段/流水线技能）、`app-tuner`（`kpbot-app-tuner`、`other-optimization`、`performance-library-selection`）、`rsi-optimizer`（`kpbot-rsi-optimizer` 自治进化全栈工作流）与 `kpbot-evo-optimizer`（`kpbot-evo-optimizer`、`evo-candidate-worker`、`evo-rsi-teacher`） |
+| `workflows/` | 平铺工作流入口与阶段 | — | 归属 `code-optimizer`（`kpbot-code-optimizer` 及阶段/流水线技能）、`app-tuner`（`kpbot-app-tuner`、`other-optimization`、`performance-library-selection`）、`rsi-optimizer`（`kpbot-rsi-optimizer` 自治进化全栈工作流）、`kpbot-evo-optimizer`（`kpbot-evo-optimizer`、`evo-candidate-worker`、`evo-rsi-teacher`）与 `kpbot-adaptive-optimizer`（`kpbot-adaptive-optimizer` 资产感知动态编排器） |
 | `public/*` | 独立单技能插件 | — | `openwiki-sync`、`kunpeng-knowledge`、`memoryhub`、`kpbot-pr-maintainer`、`kpbot-skill-quality-review` |
 
 ### 6.2 长期维护硬约束

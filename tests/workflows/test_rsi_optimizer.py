@@ -339,7 +339,8 @@ Improve P99 latency by 15%.
         finally:
             bci.parse_structured_yaml = orig_parse
         self.assertGreaterEqual(len(stdlib_idx["capability_map"]), 8)
-        self.assertEqual(len(stdlib_idx["skills"]), 603)
+        skills_doc = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(stdlib_idx["skills"]), len(skills_doc["skills"]))
 
         # 2. Runner permission enforcement: Supervisor blocks Bash; readonly_diagnose blocks Write/Edit;
         #    Claude does NOT silently emit --dangerously-skip-permissions; OpenCode adds --auto & first-turn --session

@@ -1,0 +1,11 @@
+name: s5-isolated-relay-handoff
+skill: kpbot-adaptive-optimizer
+tier: A
+entrypoint: ["python3", "workflows/kpbot-adaptive-optimizer/cases/s5-isolated-relay-handoff/run.py"]
+assert:
+  - type: exit_code
+    expect: 0
+  - type: json_field
+    file: workflows/kpbot-adaptive-optimizer/cases/s5-isolated-relay-handoff/results/result.json
+    field: success
+    expect: true

@@ -85,8 +85,8 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
         self.assertIn("Mulan PSL v2", co_readme)
 
         marketplace = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(self.packages), 89)
-        self.assertEqual(len(marketplace.get("plugins") or []), 87)
+        self.assertEqual(len(self.packages), 90)
+        self.assertEqual(len(marketplace.get("plugins") or []), 88)
         mp_categories = {p["name"]: p.get("category") for p in marketplace.get("plugins") or []}
         core_table_m = re.search(
             r"### 核心工作流与独立插件\s+\|[^\n]+\n\|[-| ]+\n((?:\|[^\n]+\n)+)",
@@ -94,7 +94,7 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
         )
         self.assertIsNotNone(core_table_m)
         rows = [line.strip() for line in core_table_m.group(1).strip().splitlines() if line.strip()]
-        self.assertEqual(len(rows), 10)
+        self.assertEqual(len(rows), 11)
         for row in rows:
             cells = [c.strip() for c in row.strip("|").split("|")]
             name_m = re.search(r"\*\*\[([^\]]+)\]", cells[0])
@@ -142,7 +142,7 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
     def test_docs_root_holds_only_five_organized_subdirectories(self) -> None:
         docs_root = REPO / "docs"
         children = {p.name for p in docs_root.iterdir() if not p.name.startswith(".")}
-        self.assertEqual(children, {"app-tuner", "code-optimizer", "governance", "platforms", "rsi-optimizer"})
+        self.assertEqual(children, {"adaptive-optimizer", "app-tuner", "code-optimizer", "governance", "platforms", "rsi-optimizer"})
         for child in children:
             self.assertTrue((docs_root / child).is_dir(), child)
         expected_governance = {
