@@ -25,10 +25,11 @@
 KPBot/
 ├─ .claude-plugin/
 │  └─ marketplace.json     # Claude Code 原生插件市场注册表（收录 88 个支持 claude 的插件包，由 build_claude_plugins.py 生成）
-├─ catalog/                # 清单层（唯一事实源）
-│  ├─ skills.json          # 全部技能的注册表（607 个技能）
-│  ├─ packages.json        # 发布包 → 技能集合 + 平台可用性 + 依赖图（90 个包：77 个插件 + 13 个 bundle）
-│  └─ capabilities.json    # 技能能力、执行特性与三态资产索引（含 adaptive 元数据，由 build_capability_index.py 生成）
+├─ catalog/                # 派生清单产物目录（见 catalog/README.md；JSON 产物不入 Git，源码运行自动推导，npm 发布时由 prepublishOnly 生成）
+│  ├─ README.md            # 派生清单说明与本地物化命令（npm run build:catalog）
+│  ├─ skills.json          # [gitignored 派生] 全部技能的注册表
+│  ├─ packages.json        # [gitignored 派生] 发布包 → 技能集合 + 平台可用性 + 依赖图
+│  └─ capabilities.json    # [gitignored 派生] 技能能力、执行特性与三态资产索引（含 adaptive 元数据）
 ├─ skills/                 # 主源根
 │  ├─ workflows/           # 优化工作流：入口与其内部阶段（本身也是技能）
 │  │  ├─ kpbot-adaptive-optimizer/
@@ -72,7 +73,7 @@ KPBot/
 ### 1.1 三条边界
 
 1. **`skills/` 是主源，平台差异在安装/构建期生成。** 平台专有内容（frontmatter 注入、工具名映射、路径占位符替换）通过 `skills/platform/*.yaml` 在安装暂存目录或 `dist/<platform>/` 中渲染生成，仓库内不再新增整文件 `SKILL.md` 覆盖层（唯一保留例外为承载 DSH 原生执行协议的 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`）。
-2. **`catalog/` 是唯一事实源。** 安装器、测试、文档统计都读 catalog；目录结构只是主源的存放方式，不承担"发现"职责。
+2. **主源元数据是唯一输入，`catalog/` 是确定性派生清单层。** 技能的 `skill.yaml`、`SKILL.md` frontmatter 以及各包的 `.claude-plugin/plugin.json`、`domain.yaml`、`tools.yaml` 是唯一手写事实源；`catalog/{skills,packages,capabilities}.json` 是纯派生构建产物，**不提交入 Git**（`.gitignore` 忽略）以彻底消除新增技能 PR 的全局文件冲突。干净源码检出下，安装器与工具链（`tools/catalog_select.py`、`adapters/dsh/catalog.mjs`、`install.ps1`）自动推导 catalog；npm 发布前由 `prepublishOnly`（`npm run build:catalog`）物化并随包分发。目录结构只承担主源存放职责，安装选择严格以 catalog 规则为准。
 3. **发布包与主源物理目录解耦。** `catalog/packages.json` 统一定义全部 90 个可安装包（77 个功能插件 + 13 个整域/整套 bundle）到主源技能的映射、平台支持矩阵与插件级依赖闭包；`.claude-plugin/marketplace.json` 由生成器从中导出全部 88 个支持 Claude Code 的插件索引（`common` 仅面向 Codex，`kunpeng-knowledge` 仅面向 OpenCode）。
 
 ### 1.2 子领域插件与跨领域共享工具插件
@@ -101,11 +102,12 @@ skills/domains/<domain>/
 6. **运行时兜底**：`skills/workflows/kpbot-app-tuner/references/domain-plugins.md` 与 `skills/workflows/kpbot-code-optimizer/references/domain-plugins.md` 列出全部子领域插件与跨领域工具插件（由 `tools/build_domain_docs.py` 生成）。工作流确定目标系统后，若对应插件未安装，应提示用户安装，而不是静默跳过。
 7. **规模与治理**：按 token 而不是按技能个数衡量，所有非 bundle 发布包（含子领域插件、共享工具插件、核心包 `code-optimizer` / `app-tuner` / `common` 与 `public/*` 独立插件）的公开技能 description 总量建议不超过约 4k tokens（6,000 字符，由 R15 与 `tools/plugin_governance.py --budget [--strict-budget]` 看护；豁免仅在集中注册表 `domain.yaml` / `tools.yaml` 登记 `size_exception`）；只要有独立的用户群和负责人，技能少的子领域也可以单独成插件（1 个技能的子领域在 `domain.yaml` 登记 `size_exception` 说明理由）。`tools/plugin_governance.py` 同时提供从 `domain.yaml` / `tools.yaml` 导出 `CODEOWNERS`（`--codeowners`）及按变更路径识别受影响插件、反向依赖与 `cases/` 目录（`--affected`）的能力。
 
-生成物（成员表、插件索引、catalog、marketplace）都有 `--check`，改动技能后依次运行：
+生成物（`DOMAIN.md` 成员表、插件索引、Claude Code `marketplace.json`）及派生清单都有 `--check`，改动技能后依次运行（无需提交 `catalog/*.json`）：
 
 ```bash
-python3 tools/build_catalog.py && python3 tools/build_domain_docs.py && python3 tools/build_claude_plugins.py
+python3 tools/build_domain_docs.py && python3 tools/build_claude_plugins.py
 python3 tools/validate_catalog.py --strict
+# 若需本地物化 catalog/*.json（如验证 npm pack 发布包）：npm run build:catalog
 ```
 
 ---
@@ -238,7 +240,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 顶层目录迁入、旧包壳退役、内部子技能拉平及子领域/工具插件化拆分已全部收口，仓库处于单一稳态布局（不再存在旧布局 `skills/<插件>/skills/<分组>/<技能>` 目录）：
 
-- **唯一事实源**：所有安装器（`install.sh`、`install.ps1`、`adapters/codex/`、`adapters/dsh/`、`bin/kpbot`）均只通过 `catalog/*.json` 解析技能源路径与插件依赖闭包（其中 `install.sh`、`adapters/codex/` 与 `bin/kpbot` 复用 `tools/catalog_select.py`，`install.ps1` 与 `adapters/dsh/` 按同一组三条规则各自实现）；`catalog` 缺失或条目失效时直接报错退出，不回退到目录遍历。`catalog_select.py` 以父目录是否含 `DOMAIN.md` 识别分组并补齐包级共享资源。
+- **派生清单消费契约**：所有安装器（`install.sh`、`install.ps1`、`adapters/codex/`、`adapters/dsh/`、`bin/kpbot`）均通过统一的 catalog 规则解析技能源路径与插件依赖闭包（其中 `install.sh`、`adapters/codex/` 与 `bin/kpbot` 复用 `tools/catalog_select.py`，`install.ps1` 与 `adapters/dsh/` 按同一组三条规则各自实现）。干净源码检出下若 `catalog/*.json` 尚未落盘，由 `tools/build_catalog.py` 自动内存推导或按需生成；若已安装的发布包缺少 `catalog/*.json`、文件半缺失/损坏或条目失效，则直接报错退出，不回退到目录遍历。`catalog_select.py` 以父目录是否含 `DOMAIN.md` 识别分组并补齐包级共享资源。
 - **旧包壳退役**：原 `Plugins/app-tuner/` 与 `Plugins/code-optimizer/` 已整体退役，两者的 `.claude-plugin/plugin.json` 位于 `skills/packages/{app-tuner,code-optimizer}/`，DSH 原生执行协议覆盖层位于 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`，包级文档、示例与测试分别位于 `docs/{app-tuner,code-optimizer}/`、`examples/app-tuner/` 与 `tests/`。两个核心包自身的公开技能 description 均已收敛至 4k tokens 预算以内（`code-optimizer` 约 3.7k tokens，`app-tuner` 约 1.2k tokens）。
 
 ### 6.1 15 个领域、`workflows`、`tools` 与 `public` 稳态清单

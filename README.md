@@ -280,7 +280,7 @@ KPBot 采用插件化架构，每个插件独立封装，通过 marketplace 统�
 
 ```
 KPBot/
-├── catalog/                            ← 唯一事实源（skills.json + packages.json + capabilities.json）
+├── catalog/                            ← 派生清单构建产物目录（skills.json + packages.json + capabilities.json；不入 Git，源码运行自动内存推导，npm 发布由 prepublishOnly 生成）
 ├── .claude-plugin/
 │   └── marketplace.json                ← Claude Code 顶层 Marketplace 索引（由 catalog 生成，收录 88 个 claude 可用包）
 └── skills/
@@ -291,7 +291,7 @@ KPBot/
     └── public/                         ← 5 个独立单技能发布插件
 ```
 
-- **Catalog**（[`catalog/skills.json`](catalog/skills.json)、[`catalog/packages.json`](catalog/packages.json)、[`catalog/capabilities.json`](catalog/capabilities.json)）：全仓 607 个技能、90 个插件包（含 13 个聚合 bundle）与三态环境感知能力索引的唯一事实源，跨包 `requires` 自动汇总为插件级 `dependencies`
+- **Catalog**（[`catalog/README.md`](catalog/README.md)，派生文件 `catalog/skills.json`、`catalog/packages.json`、`catalog/capabilities.json`）：由 `skills/` 主源元数据（`skill.yaml`、`SKILL.md`、`.claude-plugin/plugin.json`、`domain.yaml`、`tools.yaml`）确定性推导的全仓技能、插件包与三态能力索引，跨包 `requires` 自动汇总为插件级 `dependencies`；不提交入 Git 以彻底消除新增技能 PR 的全局冲突，源码检出时自动内存推导，npm 发布时由 `npm run build:catalog` 预构建随包分发
 - **Marketplace**（[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)）：由 `tools/build_claude_plugins.py` 从 catalog 自动生成的 Claude Code 插件索引
 - **Plugin 清单**（`.claude-plugin/plugin.json`）：位于子领域目录 `skills/domains/<domain>/<subdomain>/`、`skills/packages/<plugin>/` 或 `skills/public/<plugin>/`
 

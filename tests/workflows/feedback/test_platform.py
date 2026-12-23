@@ -7,6 +7,9 @@ import tempfile
 import unittest
 
 REPO = Path(__file__).resolve().parents[3]
+if str(REPO / 'tools') not in sys.path:
+    sys.path.insert(0, str(REPO / 'tools'))
+import catalog_select
 TESTS = Path(__file__).resolve().parent
 REQUIRED = [
     'prompts/stage.design-experiment.md',
@@ -96,7 +99,7 @@ class PlatformTests(unittest.TestCase):
                 # The main source is wherever the catalog says: prepare-project,
                 # verify-optimization and kpbot-code-optimizer live under skills/workflows/.
                 # OpenCode overlays were converged into install-time rendering (tools/render_skills.py).
-                catalog = json.loads((REPO / 'catalog' / 'skills.json').read_text(encoding='utf-8'))['skills']
+                catalog = catalog_select.read_catalog(REPO, use_cache=True)[0]
                 main_source = {s['id']: REPO / s['source'] / 'SKILL.md' for s in catalog}
                 if tool == 'opencode':
                     sys.path.insert(0, str(REPO / 'tools'))

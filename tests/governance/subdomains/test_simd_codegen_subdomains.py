@@ -83,8 +83,8 @@ SUBDOMAIN_EXPECTATIONS = {
 class SimdCodegenSubdomainSplit(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.skills = json.loads((REPO / "catalog/skills.json").read_text(encoding="utf-8"))["skills"]
-        cls.packages = json.loads((REPO / "catalog/packages.json").read_text(encoding="utf-8"))["packages"]
+        cls.skills = catalog_select.read_catalog(REPO, use_cache=True)[0]
+        cls.packages = catalog_select.read_catalog(REPO, use_cache=True)[1]
         cls.marketplace = json.loads((REPO / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
         cls.registry = platform_yaml.parse((SC_DIR / "domain.yaml").read_text(encoding="utf-8"))
         cls.skills_by_id = {s["id"]: s for s in cls.skills}

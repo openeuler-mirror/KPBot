@@ -29,7 +29,9 @@ installers stop with that error, they have no directory walk to fall back to.
 Exit code 2 means the command line named an unknown plugin.
 """
 
+import importlib.util
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -40,14 +42,86 @@ class UnknownPluginError(ValueError):
     """A --plugins name that catalog/packages.json does not define."""
 
 
-def read_catalog(repo=REPO):
+_MEM_CACHE = {}
+
+
+def _build_in_memory(repo, *, use_cache=False):
+    key = repo.resolve()
+    if use_cache and key in _MEM_CACHE:
+        return _MEM_CACHE[key]
+    builder_path = repo / "tools" / "build_catalog.py"
+    if key == REPO.resolve():
+        tools_dir = str(Path(__file__).resolve().parent)
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        import build_catalog as bc
+    else:
+        spec = importlib.util.spec_from_file_location("_kpbot_build_catalog_dyn", builder_path)
+        bc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bc)
+    try:
+        data = bc.build(repo=repo)
+    except SystemExit as exc:
+        raise ValueError(str(exc)) from exc
+    pair = (data["skills"]["skills"], data["packages"]["packages"])
+    if use_cache:
+        _MEM_CACHE[key] = pair
+    return pair
+
+
+def _first_symlink_under(repo, rel_paths):
+    cur_skills = repo / "skills"
+    if cur_skills.is_symlink():
+        return cur_skills
+    for rel in rel_paths:
+        if not isinstance(rel, str):
+            continue
+        cur = repo
+        for part in Path(rel).parts:
+            cur = cur / part
+            if cur.is_symlink():
+                return cur
+    return None
+
+
+def read_catalog(repo=REPO, *, use_cache=False):
+    repo = Path(repo)
     skills_path = repo / "catalog" / "skills.json"
     packages_path = repo / "catalog" / "packages.json"
-    if not skills_path.is_file() or not packages_path.is_file():
-        raise FileNotFoundError("catalog/*.json not found")
-    skills = json.loads(skills_path.read_text(encoding="utf-8"))["skills"]
-    packages = json.loads(packages_path.read_text(encoding="utf-8"))["packages"]
-    return skills, packages
+    has_skills = skills_path.is_file()
+    has_packages = packages_path.is_file()
+    if has_skills and has_packages:
+        skills = json.loads(skills_path.read_text(encoding="utf-8"))["skills"]
+        packages = json.loads(packages_path.read_text(encoding="utf-8"))["packages"]
+        allow_auto = os.environ.get("KPBOT_NO_AUTOBUILD_CATALOG") != "1"
+        if allow_auto and (repo / "tools" / "build_catalog.py").is_file() and (repo / "skills").is_dir():
+            rel_paths = [s.get("source") for s in skills if isinstance(s, dict)]
+            rel_paths += [p.get("source") for p in packages.values() if isinstance(p, dict)]
+            sym = _first_symlink_under(repo, rel_paths)
+            if sym is not None:
+                raise ValueError(f"Refusing to follow symbolic links in source tree: {sym}")
+            live_skills, live_packages = _build_in_memory(repo, use_cache=use_cache)
+            if skills != live_skills or packages != live_packages:
+                raise ValueError(
+                    "catalog is stale, rerun tools/build_catalog.py "
+                    "(or remove materialized catalog/*.json in source checkouts)"
+                )
+        return skills, packages
+    if not has_skills and not has_packages:
+        allow_auto = os.environ.get("KPBOT_NO_AUTOBUILD_CATALOG") != "1"
+        if allow_auto and (repo / "tools" / "build_catalog.py").is_file() and (repo / "skills").is_dir():
+            return _build_in_memory(repo, use_cache=use_cache)
+    raise FileNotFoundError("catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it.")
+
+
+def read_catalog_doc(name, repo=REPO, *, use_cache=True):
+    """Return {'schema_version': 1, <name>: ...} from disk or derived in memory."""
+    skills, packages = read_catalog(repo, use_cache=use_cache)
+    if name == "skills":
+        return {"schema_version": 1, "generated_from": "skills/", "skills": skills}
+    if name == "packages":
+        return {"schema_version": 1, "packages": packages}
+    raise KeyError(f"unknown catalog document: {name!r}")
 
 
 def resolve_plugins(packages, names):

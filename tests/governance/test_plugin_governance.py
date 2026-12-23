@@ -3,22 +3,24 @@
 import io
 import json
 import shutil
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-import sys
-sys.path.insert(0, str(REPO / "tools"))
+if str(REPO / "tools") not in sys.path:
+    sys.path.insert(0, str(REPO / "tools"))
 
+import catalog_select  # noqa: E402
 import plugin_governance  # noqa: E402
 import validate_catalog  # noqa: E402
 
 
 class TokenBudgetRuleTests(unittest.TestCase):
     def test_real_catalog_stays_within_budget_with_zero_r15_warnings(self):
-        skills = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+        skills = catalog_select.read_catalog(REPO, use_cache=True)[0]
         rep = validate_catalog.Report()
         validate_catalog.check_plugin_token_budgets(rep, skills, REPO)
         self.assertEqual(rep.errors, [])

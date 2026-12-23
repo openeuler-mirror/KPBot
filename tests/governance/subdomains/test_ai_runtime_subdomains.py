@@ -44,7 +44,10 @@ BUNDLE = "kpbot-ai-runtime"
 
 
 def catalog(name):
-    return json.loads((REPO / "catalog" / (name + ".json")).read_text(encoding="utf-8"))
+    if str(REPO / "tools") not in sys.path:
+        sys.path.insert(0, str(REPO / "tools"))
+    import catalog_select
+    return catalog_select.read_catalog_doc(name, REPO)
 
 
 def public_description_chars(skill):

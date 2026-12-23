@@ -35,7 +35,8 @@ class LegacyInstallTests(unittest.TestCase):
         self.repository = self.directory / "package's \u4e2d\u6587"
         self.project = self.directory / "project's \u4e2d\u6587 \U0001f680"
         # install.sh renders the opencode install with tools/render_skills.py; the fixture package needs it.
-        for relative in ("install.sh", "bin/kpbot", "bin/_uninstall.sh",
+        for relative in ("install.sh", "bin/kpbot", "bin/_uninstall.sh", "bin/_codex.sh",
+                        "adapters/codex/install.py",
                         "tools/render_skills.py", "tools/platform_yaml.py", "tools/catalog_select.py",
                         "tools/build_catalog.py", "skills/platform/opencode.yaml"):
             target = self.repository / relative
@@ -121,12 +122,152 @@ class LegacyInstallTests(unittest.TestCase):
     def test_missing_catalog_stops_the_install_before_any_write(self):
         for name in ("skills", "packages"):
             (self.repository / "catalog" / (name + ".json")).unlink()
+        # Removing tools/build_catalog.py simulates a damaged packaged install without prebuilt catalog.
+        (self.repository / "tools" / "build_catalog.py").unlink()
         result = self.run_cli("install")
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("catalog/skills.json or catalog/packages.json is missing", result.stdout + result.stderr)
         # The check runs before anything is created or removed.
         self.assertFalse((self.project / ".opencode").exists())
         self.assertFalse((self.project / ".claude").exists())
+
+    def test_clean_source_checkout_without_catalog_files_auto_builds_in_memory(self):
+        for name in ("skills", "packages"):
+            (self.repository / "catalog" / (name + ".json")).unlink()
+        self.assert_success(self.run_cli("install"))
+        config = self.project / ".opencode"
+        self.assertTrue((config / "skills/example/SKILL.md").is_file())
+        self.assertFalse((self.repository / "catalog/skills.json").exists())
+
+    def test_install_honors_kpbot_python_when_python3_and_python_are_unavailable(self):
+        script = self.repository / "install.sh"
+        # Construct an isolated bin dir with standard POSIX utilities (no python3/python)
+        # so install.sh must resolve Python strictly via KPBOT_PYTHON.
+        if os.name == "nt":
+            self.skipTest("POSIX PATH isolation test")
+        safe_bin = self.directory / "no-python-bin"
+        safe_bin.mkdir()
+        for tool_name in ("bash", "sh", "dirname", "mktemp", "cp", "rm", "mkdir", "cat", "mv",
+                          "grep", "sed", "diff", "date", "chmod", "tr", "wc", "ls", "basename",
+                          "env", "awk", "find", "sort", "head", "tail", "uname", "ln",
+                          "realpath", "readlink", "pwd", "id"):
+            found = shutil.which(tool_name)
+            if found:
+                (safe_bin / tool_name).symlink_to(found)
+        # Negative check: without KPBOT_PYTHON and without python3/python in PATH, install.sh fails closed.
+        env_no_py = {k: v for k, v in os.environ.items() if k != "KPBOT_PYTHON"}
+        env_no_py["PATH"] = str(safe_bin)
+        failed = subprocess.run(
+            [str(BASH), str(script), "project", "claude", str(self.project)],
+            cwd=self.directory,
+            env=env_no_py,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("python 3.x is required", failed.stdout + failed.stderr)
+        # Positive check: setting KPBOT_PYTHON succeeds for install, uninstall, and codex --list-plugins.
+        env = dict(env_no_py, KPBOT_PYTHON=sys.executable)
+        result = subprocess.run(
+            [str(BASH), str(script), "project", "claude", str(self.project)],
+            cwd=self.directory,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+        self.assert_success(result)
+        self.assertTrue((self.project / ".claude/skills/example/SKILL.md").is_file())
+        # Uninstall negative check without KPBOT_PYTHON fails closed and preserves installed files.
+        uninst_script = self.repository / "bin/_uninstall.sh"
+        uninst_failed = subprocess.run(
+            [str(BASH), str(uninst_script), "project", "claude", str(self.project)],
+            cwd=self.directory,
+            env=env_no_py,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+        self.assertNotEqual(uninst_failed.returncode, 0)
+        self.assertIn("KPBot uninstall requires Python 3", uninst_failed.stdout + uninst_failed.stderr)
+        self.assertTrue((self.project / ".claude/skills/example/SKILL.md").is_file())
+        # Uninstall positive check with KPBOT_PYTHON succeeds cleanly.
+        uninst_ok = subprocess.run(
+            [str(BASH), str(uninst_script), "project", "claude", str(self.project)],
+            cwd=self.directory,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+        self.assert_success(uninst_ok)
+        self.assertFalse((self.project / ".claude/skills/example").exists())
+        self.assertFalse((self.project / ".claude/kpbot-manifest.json").exists())
+        codex_list = subprocess.run(
+            [str(BASH), str(script), "project", "codex", "--list-plugins"],
+            cwd=self.directory,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+        self.assert_success(codex_list)
+
+        # Codex install/uninstall via bin/_codex.sh (dispatched from install.sh / bin/kpbot)
+        # must also honor KPBOT_PYTHON when python3/python are absent from PATH.
+        metadata = json.loads((self.plugin / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        write(self.plugin / ".claude-plugin/plugin.json",
+              json.dumps(dict(metadata, platforms=["claude", "opencode", "codex"]), ensure_ascii=False))
+        self.build_catalog()
+        codex_wrapper = self.repository / "bin/_codex.sh"
+        codex_failed = subprocess.run(
+            [str(BASH), str(codex_wrapper), "install", "project", "codex", str(self.project)],
+            cwd=self.directory,
+            env=env_no_py,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+        self.assertNotEqual(codex_failed.returncode, 0)
+        self.assertIn("KPBot Codex requires Python 3.8 or newer", codex_failed.stdout + codex_failed.stderr)
+        self.assertFalse((self.project / ".agents").exists())
+        codex_ok = subprocess.run(
+            [str(BASH), str(codex_wrapper), "install", "project", "codex", str(self.project)],
+            cwd=self.directory,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+        self.assert_success(codex_ok)
+        self.assertTrue((self.project / ".agents/skills/example/SKILL.md").is_file())
+        codex_uninst = subprocess.run(
+            [str(BASH), str(codex_wrapper), "uninstall", "project", "codex", str(self.project)],
+            cwd=self.directory,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+        )
+        self.assert_success(codex_uninst)
+        self.assertFalse((self.project / ".agents/skills/example").exists())
 
     def test_stale_catalog_entry_stops_the_install_before_any_write(self):
         self.assert_success(self.run_cli("install"))

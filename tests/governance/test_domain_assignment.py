@@ -8,10 +8,14 @@ location stays visible.
 """
 
 import json
+import sys
 import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "tools") not in sys.path:
+    sys.path.insert(0, str(REPO / "tools"))
+import catalog_select  # noqa: E402
 DOMAINS = {
     "profiling-observability", "os-system-tuning", "simd-codegen", "compiler-toolchain",
     "ai-runtime", "database-storage", "bigdata-stream", "vectordb-ann", "agent-memory",
@@ -22,7 +26,7 @@ LOCATIONS = DOMAINS | {"workflows", "tools"}
 
 
 def skills():
-    return json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+    return catalog_select.read_catalog(REPO, use_cache=True)[0]
 
 
 class DomainAssignment(unittest.TestCase):

@@ -12,6 +12,11 @@ __pycache__/
 /test-results.log
 /test-results-latest.log
 
+# 构建期派生目录清单（源码态按需生成，npm 发布期通过 prepublishOnly 预生成并打包）
+/catalog/skills.json
+/catalog/packages.json
+/catalog/capabilities.json
+
 # 构建期渲染产物（python3 tools/render_skills.py 生成，不入库）
 /dist/
 

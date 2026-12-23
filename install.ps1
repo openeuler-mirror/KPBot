@@ -29,6 +29,29 @@ function Read-JsonFile($Path) {
     }
 }
 
+function Find-Python3 {
+    $candidates = @()
+    if ($env:KPBOT_PYTHON) { $candidates += $env:KPBOT_PYTHON }
+    $candidates += @('python3', 'python')
+    $savedPreference = $ErrorActionPreference
+    foreach ($candidate in $candidates) {
+        $exe = $null
+        if ([IO.File]::Exists($candidate)) {
+            $exe = $candidate
+        } else {
+            $command = Get-Command $candidate -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($command) { $exe = $command.Source }
+        }
+        if (-not $exe) { continue }
+        # A stub (e.g., Windows Store alias exiting 9009) writes to stderr; under Stop that would throw before the exit code is read.
+        $ErrorActionPreference = 'Continue'
+        & $exe -c 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' *> $null
+        $ErrorActionPreference = $savedPreference
+        if ($LASTEXITCODE -eq 0) { return $exe }
+    }
+    return $null
+}
+
 
 function Copy-Tree($Source, $Destination) {
     if ($useWin32Tree) {
@@ -236,17 +259,52 @@ try {
     # is touched.
     $catalogSkills = Join-Path $PSScriptRoot 'catalog/skills.json'
     $catalogPackages = Join-Path $PSScriptRoot 'catalog/packages.json'
-    if (-not ([IO.File]::Exists($catalogSkills) -and [IO.File]::Exists($catalogPackages))) {
-        throw 'catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it.'
+    $builder = Join-Path $PSScriptRoot 'tools/build_catalog.py'
+    $hasSkills = [IO.File]::Exists($catalogSkills)
+    $hasPackages = [IO.File]::Exists($catalogPackages)
+    $allowAuto = $env:KPBOT_NO_AUTOBUILD_CATALOG -ne '1'
+    $hasBuilder = [IO.File]::Exists($builder)
+    $pyExe = $null
+    if ($allowAuto -and $hasBuilder) {
+        $pyExe = Find-Python3
     }
     $skillDoc = $null
     $packageMap = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([System.StringComparer]::Ordinal)
-    try {
-        $skillDoc = Read-JsonFile $catalogSkills
-        $packageDoc = Read-JsonFile $catalogPackages
-        foreach ($p in $packageDoc.packages.PSObject.Properties) { $packageMap[$p.Name] = $p.Value }
-    } catch {
-        throw "catalog unusable for $tool. Run tools/build_catalog.py and tools/validate_catalog.py, then retry. $_"
+    if (-not $hasSkills -and -not $hasPackages -and $allowAuto -and $hasBuilder -and $pyExe) {
+        try {
+            $rawDerived = (& $pyExe $builder '--json-stdout' | Out-String)
+            if ($LASTEXITCODE -ne 0) { throw "tools/build_catalog.py exited with code $LASTEXITCODE" }
+            $derived = $rawDerived | ConvertFrom-Json
+            $skillDoc = $derived.skills
+            $packageDoc = $derived.packages
+            foreach ($p in $packageDoc.packages.PSObject.Properties) { $packageMap[$p.Name] = $p.Value }
+        } catch {
+            throw "catalog unusable for $tool. Run tools/build_catalog.py and tools/validate_catalog.py, then retry. $_"
+        }
+    } else {
+        if (-not ($hasSkills -and $hasPackages)) {
+            throw 'catalog/skills.json or catalog/packages.json is missing; run tools/build_catalog.py to regenerate it.'
+        }
+        try {
+            $skillDoc = Read-JsonFile $catalogSkills
+            $packageDoc = Read-JsonFile $catalogPackages
+            foreach ($p in $packageDoc.packages.PSObject.Properties) { $packageMap[$p.Name] = $p.Value }
+        } catch {
+            throw "catalog unusable for $tool. Run tools/build_catalog.py and tools/validate_catalog.py, then retry. $_"
+        }
+        if ($allowAuto -and $hasBuilder) {
+            if (-not $pyExe) {
+                throw 'Catalog freshness check failed: Python 3 is required to verify materialized catalog/*.json in source checkouts (set KPBOT_PYTHON or KPBOT_NO_AUTOBUILD_CATALOG=1)'
+            }
+            $savedPref = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            & $pyExe $builder '--check' '--require-files' *> $null
+            $checkCode = $LASTEXITCODE
+            $ErrorActionPreference = $savedPref
+            if ($checkCode -ne 0) {
+                throw 'catalog is stale, rerun tools/build_catalog.py (or remove materialized catalog/*.json in source checkouts)'
+            }
+        }
     }
     if ($listPlugins) {
         $counts = New-Object 'System.Collections.Generic.Dictionary[string,int]' ([System.StringComparer]::Ordinal)
@@ -331,25 +389,14 @@ try {
         if ($tool -eq 'opencode') {
             # Same step as install.sh: apply the OpenCode platform rules (docs/platforms/platform-adapters.md
             # section 3) to the staged KPBot skills with the shared renderer. The stage holds only
-            # # what this installer copied, so nothing outside its reach is touched.
-            # A command that exists may still be a stub (the Windows Store alias exits 9009) or
-            # Python 2, so candidates are verified by running them and checking the major
-            # version, as install.sh does.
-            $python = $null
-            $savedPreference = $ErrorActionPreference
-            foreach ($candidate in 'python3', 'python') {
-                $command = Get-Command $candidate -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-                if (-not $command) { continue }
-                # The stub writes to stderr; under Stop that would throw before the exit code is read.
-                $ErrorActionPreference = 'Continue'
-                & $command.Source -c 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)' *> $null
-                $ErrorActionPreference = $savedPreference
-                if ($LASTEXITCODE -eq 0) { $python = $command; break }
+            # what this installer copied, so nothing outside its reach is touched.
+            $renderPython = if ($pyExe) { $pyExe } else { Find-Python3 }
+            if (-not $renderPython) {
+                throw 'The opencode target needs Python 3 for platform rendering (tried KPBOT_PYTHON, python3, and python).'
             }
-            if (-not $python) { throw 'The opencode target needs Python 3 for platform rendering (tried python3 and python).' }
             $renderArgs = @((Join-Path $PSScriptRoot 'tools/render_skills.py'), '--installed-root', $stage, '--platform', 'opencode')
             foreach ($dir in $prepared) { $renderArgs += @('--skill', $dir.Name) }
-            & $python.Source @renderArgs
+            & $renderPython @renderArgs
             if ($LASTEXITCODE -ne 0) {
                 throw "OpenCode platform rendering failed (exit $LASTEXITCODE). An agent definition that still carries a scalar tools key can stop OpenCode from starting, so the install stops here."
             }

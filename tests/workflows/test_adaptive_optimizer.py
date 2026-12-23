@@ -33,7 +33,13 @@ def run_ctl(*args: str) -> dict:
 
 class AdaptiveOptimizerTests(unittest.TestCase):
     def test_capability_index_has_valid_adaptive_contracts(self) -> None:
-        doc = json.loads(CAP_PATH.read_text(encoding="utf-8"))
+        if CAP_PATH.is_file():
+            doc = json.loads(CAP_PATH.read_text(encoding="utf-8"))
+        else:
+            if str(REPO / "tools") not in sys.path:
+                sys.path.insert(0, str(REPO / "tools"))
+            import build_capability_index
+            doc = build_capability_index.build_index(REPO)
         self.assertEqual(doc["schema_version"], 2)
         self.assertGreater(doc["skill_count"], 500)
 
@@ -767,10 +773,11 @@ class AdaptiveOptimizerTests(unittest.TestCase):
         # 1. Override tables must remain 100% identical (single source of truth check)
         self.assertEqual(wc.LIVE_SCAN_ADAPTIVE_OVERRIDES, bci.ADAPTIVE_OVERRIDES)
 
-        # 2. Scan a real 603-skill layout with SKILL.md + skill.yaml and compare every skill against catalog
-        catalog = json.loads(CAP_PATH.read_text(encoding="utf-8"))
+        # 2. Scan a real full skill layout with SKILL.md + skill.yaml and compare every skill against catalog
+        catalog = json.loads(CAP_PATH.read_text(encoding="utf-8")) if CAP_PATH.is_file() else bci.build_index(REPO)
         catalog_by_id = {s["id"]: s for s in catalog["skills"]}
-        skills_list = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+        import catalog_select
+        skills_list, _ = catalog_select.read_catalog(REPO, use_cache=True)
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -60,6 +60,9 @@ class PackagingAndIgnoreTests(unittest.TestCase):
             for line in (REPO / ".gitignore").read_text(encoding="utf-8").splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         }
+        self.assertIn("/catalog/skills.json", gitignore_lines)
+        self.assertIn("/catalog/packages.json", gitignore_lines)
+        self.assertIn("/catalog/capabilities.json", gitignore_lines)
         self.assertIn("skills/domains/*/*/cases/*/results/", gitignore_lines)
         self.assertIn("skills/domains/*/*/*/cases/*/results/", gitignore_lines)
         self.assertIn("skills/public/*/skills/*/cases/*/results/", gitignore_lines)
@@ -189,8 +192,57 @@ class PackagingAndIgnoreTests(unittest.TestCase):
             any(entry.rstrip("/") == "examples" or entry.startswith("examples/") for entry in files),
             "package.json files whitelist must not distribute examples/",
         )
+        scripts = pkg.get("scripts") or {}
+        self.assertIn("build_catalog.py", scripts.get("build:catalog", ""))
+        self.assertIn("build_capability_index.py", scripts.get("build:catalog", ""))
+        self.assertIn("python3", scripts.get("build:catalog", ""))
+        self.assertIn("python", scripts.get("build:catalog", ""))
+        self.assertIn("build:catalog", scripts.get("prepack", ""))
+        self.assertIn("build:catalog", scripts.get("pack:inspect", ""))
+        self.assertIn("build:catalog", scripts.get("prepublishOnly", ""))
         self.assertEqual(pkg.get("homepage"), "https://gitcode.com/openeuler/KPBot")
         self.assertEqual((pkg.get("repository") or {}).get("url"), "https://gitcode.com/openeuler/KPBot.git")
+
+    def test_clean_tree_npm_pack_materializes_catalog_via_prepack(self) -> None:
+        if shutil.which("npm") is None:
+            self.skipTest("npm is required to verify clean-tree npm pack prepack lifecycle")
+        catalog_files = [
+            REPO / "catalog" / name
+            for name in ("skills.json", "packages.json", "capabilities.json")
+        ]
+        saved = {p: p.read_bytes() for p in catalog_files if p.is_file()}
+        tmp_cache = Path(tempfile.mkdtemp(prefix="kpbot-npm-cache-"))
+        try:
+            for p in catalog_files:
+                p.unlink(missing_ok=True)
+            proc = subprocess.run(
+                ["npm", "pack", "--dry-run", "--json", "--cache", str(tmp_cache)],
+                cwd=REPO,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
+            parsed = json.loads(proc.stdout)
+            if isinstance(parsed, list):
+                entry = parsed[0]
+            else:
+                entry = next(iter(parsed.values()))
+            packed = {item["path"] for item in entry.get("files", [])}
+            for expected in (
+                "catalog/README.md",
+                "catalog/skills.json",
+                "catalog/packages.json",
+                "catalog/capabilities.json",
+            ):
+                self.assertIn(expected, packed, f"clean-tree npm pack missed {expected}")
+        finally:
+            for p in catalog_files:
+                if p in saved:
+                    p.write_bytes(saved[p])
+                else:
+                    p.unlink(missing_ok=True)
+            shutil.rmtree(tmp_cache, ignore_errors=True)
 
     def test_opencode_global_install_and_uninstall_honor_xdg_config_home(self) -> None:
         tmp = Path(tempfile.mkdtemp(prefix="kpbot-xdg-test-"))

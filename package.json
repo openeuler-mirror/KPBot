@@ -48,10 +48,12 @@
     "!**/.DS_Store"
   ],
   "scripts": {
+    "build:catalog": "node -e \"const {execFileSync}=require('node:child_process');const c=[process.env.KPBOT_PYTHON,'python3','python'].filter(Boolean);const py=c.find(x=>{try{execFileSync(x,['-c','import sys;sys.exit(0 if sys.version_info[0]>=3 else 1)'],{stdio:'ignore'});return true}catch{return false}});if(!py){console.error('Python 3 is required to run tools/build_catalog.py and tools/build_capability_index.py');process.exit(1)}for(const s of ['tools/build_catalog.py','tools/build_capability_index.py'])execFileSync(py,[s],{stdio:['ignore',2,2]})\"",
+    "prepack": "npm run build:catalog",
     "test:dsh": "node --test tests/platforms/test_dsh_*.mjs",
     "test:install": "bash tests/platforms/test_install_platform.sh",
-    "pack:inspect": "npm pack --dry-run",
-    "prepublishOnly": "npm pack --dry-run"
+    "pack:inspect": "npm run build:catalog && npm pack --dry-run",
+    "prepublishOnly": "npm run build:catalog && npm pack --dry-run"
   },
   "engines": {
     "node": ">=18",

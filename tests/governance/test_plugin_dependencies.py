@@ -180,7 +180,7 @@ class RealCatalog(unittest.TestCase):
             self.assertEqual(catalog_select.load(tool, plugins=names), everything, tool)
 
     def test_generated_dependencies_are_acyclic(self):
-        packages = json.loads((REPO / "catalog" / "packages.json").read_text(encoding="utf-8"))["packages"]
+        packages = catalog_select.read_catalog(REPO, use_cache=True)[1]
         rep = validate_catalog.Report()
         validate_catalog.check_plugin_dependencies(rep, packages)
         self.assertEqual(rep.errors, [])

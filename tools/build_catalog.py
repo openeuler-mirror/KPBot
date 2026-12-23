@@ -69,8 +69,9 @@ GROUP_MAX_DEPTH = 4
 LAYOUT_ROOTS = ("domains", "workflows", "tools")
 
 
-def is_overlay_dir(path):
-    parts = path.relative_to(PLUGINS).parts
+def is_overlay_dir(path, plugins_root=None):
+    base = PLUGINS if plugins_root is None else plugins_root
+    parts = path.relative_to(base).parts
     return "opencode" in parts or "dsh" in parts
 
 
@@ -151,10 +152,13 @@ def top_level_yaml(skill_yaml):
     return {k: v for k, v in data.items() if v is not _NESTED}
 
 
-def plugin_manifests():
+def plugin_manifests(plugins_root=None):
     """Package roots: directories holding .claude-plugin/plugin.json (stop there)."""
+    root = PLUGINS if plugins_root is None else Path(plugins_root)
     found = []
-    for dirpath, dirnames, filenames in os.walk(PLUGINS):
+    if not root.is_dir():
+        return found
+    for dirpath, dirnames, filenames in os.walk(root):
         if ".claude-plugin" in dirnames and (Path(dirpath) / ".claude-plugin" / "plugin.json").is_file():
             found.append(Path(dirpath))
             dirnames[:] = []  # a manifest marks a package boundary
@@ -177,32 +181,34 @@ def read_plugin_json(plugin_root):
     return data.get("name", plugin_root.name), platforms, excludes
 
 
-def walk_skills(root, depth=1):
+def walk_skills(root, depth=1, plugins_root=None):
     """Yield skill directories the way the installers enumerate them."""
     if not root.is_dir():
         return
     for child in sorted(root.iterdir(), key=lambda p: p.name):
-        if not child.is_dir() or is_overlay_dir(child):
+        if not child.is_dir() or is_overlay_dir(child, plugins_root=plugins_root):
             continue
         if (child / "SKILL.md").is_file():
             yield child
         elif (child / "DOMAIN.md").is_file() and depth < GROUP_MAX_DEPTH:
-            yield from walk_skills(child, depth + 1)
+            yield from walk_skills(child, depth + 1, plugins_root=plugins_root)
 
 
-def build():
+def build(repo=None):
+    repo_root = REPO if repo is None else Path(repo)
+    plugins_root = PLUGINS if repo is None else (repo_root / "skills")
     skills = []
     packages = {}
-    for plugin_root in plugin_manifests():
+    for plugin_root in plugin_manifests(plugins_root=plugins_root):
         pkg_name, platforms, excludes = read_plugin_json(plugin_root)
         skills_root = plugin_root / "skills"
         # A package whose skills have all moved to the new layout no longer has a
         # skills/ directory; the package itself still ships (plugin.json, platforms,
         # excludes) and its skills declare package: <name>, so it stays registered.
-        for skill_dir in walk_skills(skills_root):
-            skills.append(entry_for(skill_dir, pkg_name, platforms))
+        for skill_dir in walk_skills(skills_root, plugins_root=plugins_root):
+            skills.append(entry_for(skill_dir, pkg_name, platforms, repo=repo_root))
         packages[pkg_name] = {
-            "source": plugin_root.relative_to(REPO).as_posix() + "/",
+            "source": plugin_root.relative_to(repo_root).as_posix() + "/",
             "platforms": platforms,
             "skills": {"include": ["package:" + pkg_name], "exclude": excludes},
         }
@@ -210,8 +216,8 @@ def build():
         if declared:
             packages[pkg_name]["dependencies"] = declared
     for name in LAYOUT_ROOTS:
-        for skill_dir in walk_skills(PLUGINS / name):
-            skills.append(entry_for(skill_dir, None, None))
+        for skill_dir in walk_skills(plugins_root / name, plugins_root=plugins_root):
+            skills.append(entry_for(skill_dir, None, None, repo=repo_root))
     skills.sort(key=lambda e: e["id"])
     for e in skills:
         # keep key order stable
@@ -222,7 +228,7 @@ def build():
         if not e.get("suggests"):
             e.pop("suggests", None)
     add_plugin_dependencies(skills, packages)
-    add_domain_bundles(packages)
+    add_domain_bundles(packages, repo=repo_root)
     return {
         "skills": {"schema_version": 1, "generated_from": "skills/", "skills": skills},
         "packages": {"schema_version": 1, "packages": dict(sorted(packages.items()))},
@@ -339,7 +345,8 @@ def tools_registry(repo=REPO):
     return path.parent, (platform_yaml.parse(path.read_text(encoding="utf-8")) or {})
 
 
-def _register_bundle(packages, source_dir, bundle, members):
+def _register_bundle(packages, source_dir, bundle, members, repo=None):
+    repo_root = REPO if repo is None else Path(repo)
     name = (bundle or {}).get("plugin")
     if not name:
         return
@@ -350,7 +357,7 @@ def _register_bundle(packages, source_dir, bundle, members):
                 platforms.append(pid)
     packages[name] = {
         "kind": "bundle",
-        "source": source_dir.relative_to(REPO).as_posix() + "/",
+        "source": source_dir.relative_to(repo_root).as_posix() + "/",
         "description": (bundle or {}).get("description") or "",
         "platforms": [p for p in PLATFORM_IDS if p in platforms],
         "skills": {"include": [], "exclude": {}},
@@ -358,21 +365,22 @@ def _register_bundle(packages, source_dir, bundle, members):
     }
 
 
-def add_domain_bundles(packages):
+def add_domain_bundles(packages, repo=None):
     """Register each domain/tools bundle as a skill-less package.
 
     A bundle installs a whole split domain (domain.yaml `bundle`) or the full
     cross-domain toolset (tools.yaml `bundle`): its dependencies are the member
     plugins, and its platforms are the union of theirs.
     """
-    for domain_dir, data in domain_registries():
+    repo_root = REPO if repo is None else Path(repo)
+    for domain_dir, data in domain_registries(repo_root):
         members = sorted({(sub or {}).get("plugin") for sub in (data.get("subdomains") or {}).values()} - {None})
-        _register_bundle(packages, domain_dir, data.get("bundle"), members)
-    reg = tools_registry()
+        _register_bundle(packages, domain_dir, data.get("bundle"), members, repo=repo_root)
+    reg = tools_registry(repo_root)
     if reg is not None:
         tools_dir, data = reg
         members = sorted(k for k in (data.get("plugins") or {}).keys() if k)
-        _register_bundle(packages, tools_dir, data.get("bundle"), members)
+        _register_bundle(packages, tools_dir, data.get("bundle"), members, repo=repo_root)
 
 
 def as_list(value):
@@ -384,10 +392,11 @@ def as_list(value):
     return []
 
 
-def entry_for(skill_dir, default_package, default_platforms):
+def entry_for(skill_dir, default_package, default_platforms, repo=None):
     """One catalog entry; package and platforms come from skill.yaml, or from the
     enclosing plugin.json when the skill sits inside a package directory."""
-    rel = skill_dir.relative_to(REPO).as_posix()
+    repo_root = REPO if repo is None else Path(repo)
+    rel = skill_dir.relative_to(repo_root).as_posix()
     manifest = top_level_yaml(skill_dir / "skill.yaml")
     sid = skill_dir.name
     fm_name = skill_id_from_frontmatter(skill_dir / "SKILL.md")
@@ -429,10 +438,29 @@ def dump(obj):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--check", action="store_true", help="exit 1 if catalog files are stale")
+    parser.add_argument("--check", action="store_true", help="exit 1 if existing catalog files are stale")
+    parser.add_argument(
+        "--require-files",
+        action="store_true",
+        help="with --check, also fail if catalog/*.json files are missing on disk",
+    )
+    parser.add_argument(
+        "--json-stdout",
+        action="store_true",
+        help="emit derived {skills, packages} JSON to stdout without writing catalog/*.json",
+    )
     args = parser.parse_args(argv)
     result = build()
-    CATALOG.mkdir(exist_ok=True)
+    if args.json_stdout:
+        sys.stdout.buffer.write((json.dumps(result, ensure_ascii=True) + "\n").encode("utf-8"))
+        return 0
+    skills_target = CATALOG / "skills.json"
+    packages_target = CATALOG / "packages.json"
+    if args.check and not args.require_files and not skills_target.is_file() and not packages_target.is_file():
+        print("derived catalog not materialized on disk; in-memory build clean")
+        return 0
+    if not args.check:
+        CATALOG.mkdir(exist_ok=True)
     stale = []
     for name in ("skills", "packages"):
         target = CATALOG / (name + ".json")

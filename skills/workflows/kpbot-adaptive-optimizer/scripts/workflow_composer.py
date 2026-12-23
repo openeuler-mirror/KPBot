@@ -485,12 +485,48 @@ def _live_scan_installed_skills(skills_root: Path) -> dict[str, Any]:
     }
 
 
+_MEM_CAPABILITIES_CACHE: dict[Path, dict[str, Any]] = {}
+
+
+def _derive_repo_capabilities(repo_root: Path) -> dict[str, Any] | None:
+    """In a clean KPBot source checkout without materialized catalog/capabilities.json,
+    derive the full capability index in memory via tools/build_capability_index.py."""
+    builder_path = repo_root / "tools" / "build_capability_index.py"
+    if not builder_path.is_file() or not (repo_root / "skills").is_dir():
+        return None
+    cached = _MEM_CAPABILITIES_CACHE.get(repo_root)
+    if cached is not None:
+        return cached
+    import importlib.util
+    import sys
+
+    tools_dir = str(repo_root / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    spec = importlib.util.spec_from_file_location("_kpbot_build_capability_index", builder_path)
+    if spec is None or spec.loader is None:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    doc = mod.build_index(repo_root)
+    doc.setdefault("capability_source", "catalog")
+    _MEM_CAPABILITIES_CACHE[repo_root] = doc
+    return doc
+
+
 def load_capabilities(path: Path | None = None) -> dict[str, Any]:
     cap_path = find_capabilities_path(path)
     if cap_path is not None:
         doc = json.loads(cap_path.read_text(encoding="utf-8"))
         doc.setdefault("capability_source", "catalog")
         return doc
+    if path is None:
+        # Clean source checkout: scripts/ -> kpbot-adaptive-optimizer/ -> workflows/ -> skills/ -> <repo_root>/
+        here = Path(__file__).resolve()
+        if len(here.parents) > 4:
+            derived = _derive_repo_capabilities(here.parents[4])
+            if derived is not None:
+                return derived
     # Standalone project installation: scripts/ -> kpbot-adaptive-optimizer/ -> <skills_root>/
     skills_root = Path(__file__).resolve().parents[2]
     return _live_scan_installed_skills(skills_root)

@@ -24,6 +24,9 @@ from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "tools") not in sys.path:
+    sys.path.insert(0, str(REPO / "tools"))
+import catalog_select
 sys.path.insert(0, str(REPO / "tools"))
 
 import build_catalog  # noqa: E402
@@ -35,8 +38,8 @@ LINK_RE = re.compile(r"\[[^\]]+\]\(([^)#]+)\)")
 class SteadyStateArchitectureDocsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.skills = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
-        cls.packages = json.loads((REPO / "catalog" / "packages.json").read_text(encoding="utf-8"))["packages"]
+        cls.skills = catalog_select.read_catalog(REPO, use_cache=True)[0]
+        cls.packages = catalog_select.read_catalog(REPO, use_cache=True)[1]
 
     def test_no_legacy_monolith_skill_tree_remains(self) -> None:
         for s in self.skills:

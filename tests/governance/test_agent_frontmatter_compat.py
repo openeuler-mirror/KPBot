@@ -18,6 +18,9 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "tools") not in sys.path:
+    sys.path.insert(0, str(REPO / "tools"))
+import catalog_select
 
 
 def surface_agents():
@@ -28,7 +31,7 @@ def surface_agents():
     skill listed in ``catalog/skills.json``. Nested fixtures (e.g.
     ``cases/**/.opencode/agents/``) are skill-internal and out of scope.
     """
-    catalog = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))
+    catalog = catalog_select.read_catalog_doc("skills", REPO)
     out = []
     for entry in catalog["skills"]:
         skill_dir = REPO / entry["source"]

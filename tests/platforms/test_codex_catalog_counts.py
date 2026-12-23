@@ -1,15 +1,15 @@
-"""The Codex installer's catalog-driven selection must match the snapshot.
+"""The Codex installer's catalog-driven selection must satisfy structural count invariants.
 
 tests/platforms/test_codex_install.py's two repository-wide cases need a full install into
 a temp tree and fail on Windows long paths (WinError 3) independent of this
-change; this module pins the same three counts from discover_skills alone so
-the snapshot stays guarded on every platform. installed_skill_documents is
-computed the way prepare_skill copies (every SKILL.md under each selected
-source directory), not assumed to equal the selection size.
+change; this module pins the same three count invariants from discover_skills alone so
+they stay guarded on every platform without hardcoding a global skill count that
+conflicts across every new-skill PR.
 """
 
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -23,6 +23,14 @@ def build_catalog():
     return module
 
 
+def catalog_select():
+    sys.path.insert(0, str(REPO / "tools"))
+    spec = importlib.util.spec_from_file_location("catalog_select", REPO / "tools" / "catalog_select.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def codex():
     spec = importlib.util.spec_from_file_location("codex_install", REPO / "adapters" / "codex" / "install.py")
     module = importlib.util.module_from_spec(spec)
@@ -31,52 +39,70 @@ def codex():
 
 
 class CodexCatalogCountsTests(unittest.TestCase):
-    def test_fixture_provenance_uses_real_git_hashes(self):
-        import re
-        expected = json.loads((REPO / "tests/fixtures/codex-skill-counts.json").read_text(encoding="utf-8"))
-        upstream = expected.get("upstream_commit", "")
-        measured = expected.get("measured_source_commit", "")
-        self.assertRegex(upstream, r"^[0-9a-f]{40}$")
-        self.assertFalse(upstream.endswith("0" * 16), f"placeholder upstream_commit: {upstream}")
-        self.assertRegex(measured, r"^skills tree [0-9a-f]{40}$")
-
-    def test_discovery_matches_fixture(self):
+    def test_discovery_satisfies_dynamic_count_invariants(self):
         module = codex()
-        expected = json.loads((REPO / "tests/fixtures/codex-skill-counts.json").read_text(encoding="utf-8"))
-        selected = module.discover_skills(REPO)
-        self.assertEqual(len(selected), expected["manifest_skills"])
-        # prepare_skill copies each source directory recursively, so the install
-        # tree holds every nested SKILL.md as well. Mirror that instead of
-        # assuming one document per skill.
-        installed = sum(1 for source, _, _ in selected.values()
-                        for doc in source.rglob("SKILL.md") if "node_modules" not in doc.parts)
-        self.assertEqual(installed, expected["installed_skill_documents"])
-        # The source tree also includes the roots of the new layout, where skills
-        # live outside any package directory (docs/governance/repo-structure.md §1).
+        selector = catalog_select()
         generator = build_catalog()
-        roots = [plugin / "skills" for plugin in generator.plugin_manifests()
-                 if "codex" in generator.read_plugin_json(plugin)[1]]
-        roots += [REPO / "skills" / name for name in generator.LAYOUT_ROOTS]
-        source = sum(1 for root in roots
-                     for path in module.skill_resources(root) if path.name == "SKILL.md")
-        self.assertEqual(source, expected["source_skill_documents_before_exclusions"])
 
-    def test_discovery_comes_from_catalog_when_present(self):
-        """With catalog/ in place the installer must not fall back: the selected
-        set equals tools/catalog_select.py's output for 'codex'."""
-        import sys
-        sys.path.insert(0, str(REPO / "tools"))
-        spec = importlib.util.spec_from_file_location("catalog_select", REPO / "tools" / "catalog_select.py")
-        selector = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(selector)
+        selected = module.discover_skills(REPO)
+        skills, packages = selector.read_catalog(REPO)
+        self.assertGreater(len(selected), 0)
+
+        # prepare_skill copies each source directory recursively; flattened layout
+        # guarantees exactly one SKILL.md per selected skill directory.
+        installed = sum(
+            1
+            for source, _, _ in selected.values()
+            for doc in source.rglob("SKILL.md")
+            if "node_modules" not in doc.parts
+        )
+        self.assertEqual(installed, len(selected))
+
+        # Source tree documents before codex-specific exclusions: plugin trees
+        # declaring codex plus the three top-level layout roots.
+        roots = [
+            plugin / "skills"
+            for plugin in generator.plugin_manifests()
+            if "codex" in generator.read_plugin_json(plugin)[1]
+        ]
+        roots += [REPO / "skills" / name for name in generator.LAYOUT_ROOTS]
+        source = sum(1 for root in roots for path in module.skill_resources(root) if path.name == "SKILL.md")
+
+        # Every excluded skill in those roots must be explicitly accounted for by
+        # package/skill codex platform rules or package codex.exclude lists.
+        selected_ids = {row[0] for row in selector.load("codex", REPO)}
+        accounted_excluded = 0
+        for s in skills:
+            pkg = packages.get(s.get("package")) or {}
+            in_source_roots = any(
+                s["source"].startswith(f"skills/{root_name}/") for root_name in generator.LAYOUT_ROOTS
+            ) or "codex" in pkg.get("platforms", [])
+            if not in_source_roots:
+                continue
+            if s["id"] not in selected_ids:
+                excluded_by_pkg = "codex" not in pkg.get("platforms", [])
+                excluded_by_list = s["id"] in (pkg.get("skills", {}).get("exclude", {}) or {}).get("codex", [])
+                excluded_by_skill = "codex" not in s.get("platforms", [])
+                self.assertTrue(
+                    excluded_by_pkg or excluded_by_list or excluded_by_skill,
+                    f"unaccounted codex exclusion: {s['id']}",
+                )
+                accounted_excluded += 1
+
+        self.assertEqual(source - accounted_excluded, len(selected))
+
+    def test_discovery_comes_from_catalog_selector(self):
+        """The selected set must equal tools/catalog_select.py's output for 'codex'."""
+        selector = catalog_select()
         expected = {row[0] for row in selector.load("codex", REPO)}
         self.assertEqual(set(codex().discover_skills(REPO)), expected)
 
     def test_unusable_catalog_aborts_discovery(self):
         """A corrupted catalog aborts discovery: there is no directory walk to
         fall back to, and guessing would install an unverified set."""
-        import tempfile
         import shutil
+        import tempfile
+
         module = codex()
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
@@ -96,7 +122,9 @@ class CodexCatalogCountsTests(unittest.TestCase):
     def test_empty_selection_aborts_discovery(self):
         """A readable catalog whose codex selection is empty must not be treated
         as a valid empty install set (that would uninstall everything)."""
-        import tempfile, json, shutil
+        import shutil
+        import tempfile
+
         module = codex()
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

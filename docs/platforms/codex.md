@@ -39,9 +39,9 @@ python adapters/codex/install.py install project codex --list-plugins
 
 ## 适配范围
 
-- 选择规则由构建产物 [`catalog/skills.json`](../../catalog/skills.json) 与 [`catalog/packages.json`](../../catalog/packages.json) 唯一驱动（`adapters/codex/install.py` 直接调用 `tools/catalog_select.py`，不回退扫描文件系统目录树）：只有所属包与技能自身的 `platforms` 均包含 `codex`，且未被包的 `codex.exclude` 排除的技能才会参与安装（例如核心包、`common`、各子领域与 `kpbot-tools-*` 插件，以及独立插件 `kpbot-pr-maintainer`）。安装后可通过 `$kpbot-cannlab-webide` 操作已授权的 CANNLab WebIDE。
+- 选择规则由派生清单 `catalog/skills.json` 与 `catalog/packages.json`（见 [`catalog/README.md`](../../catalog/README.md)）唯一驱动（`adapters/codex/install.py` 直接调用 `tools/catalog_select.py`，干净源码检出时自动内存推导，不回退扫描未受控目录树）：只有所属包与技能自身的 `platforms` 均包含 `codex`，且未被包的 `codex.exclude` 排除的技能才会参与安装（例如核心包、`common`、各子领域与 `kpbot-tools-*` 插件，以及独立插件 `kpbot-pr-maintainer`）。安装后可通过 `$kpbot-cannlab-webide` 操作已授权的 CANNLab WebIDE。
 - `common` 包中的绘图技能 `$kpbot-excalidraw-diagrams` 与 Host 验证技能 `$kpbot-ai-host-insight` 随 Codex 适配器发布（要验证一项具体的 CPU 推理或 Host 开销变化时使用 `$kpbot-ai-host-insight`）；定期跟踪训推社区变化时可使用 `app-tuner` 包中的 `$kpbot-training-inference-host-insights`。
-- 各插件的 `.claude-plugin/plugin.json`（位于子领域目录、`skills/packages/<package>/` 或 `skills/public/<plugin>/`）与技能级 `skill.yaml` 在构建期由 `tools/build_catalog.py` 汇总进 `catalog/*.json`；若 catalog 缺失或过期（技能源目录不存在），安装器直接中止并提示运行 `tools/build_catalog.py`。
+- 各插件的 `.claude-plugin/plugin.json`（位于子领域目录、`skills/packages/<package>/` 或 `skills/public/<plugin>/`）与技能级 `skill.yaml` 由 `tools/build_catalog.py` 确定性汇总进派生清单（干净源码树中自动内存推导，npm 发布包中由 `prepublishOnly` 预构建随包分发）；若发布包缺少 catalog 文件、磁盘文件损坏/半缺失或条目过期（技能源目录不存在），安装器直接中止并报错。
 - 平台与排除过滤分两层生效（均由 `tools/catalog_select.py` 执行）：首先按包与技能自身的 `platforms` 过滤未声明 `codex` 的条目（例如 `kunpeng-knowledge` 的包与技能 `platforms` 均为 `["opencode"]`，因 OpenCode 账户授权流程尚未适配而在平台声明层直接不参与 Codex 安装）；其次在声明支持 `codex` 的包内，按包的 `codex.exclude`（在 `catalog/packages.json` 中编译为 `skills.exclude.codex`）跳过依赖其他宿主工作流的技能（如 `code-optimizer` 排除 `drive-claude-optimize-pipeline`、`batch-drive-optimize-pipeline`、`kpbot-code-optimizer-workflow`，`kpbot-ai-tensorflow` 排除声明在 `claude`/`opencode`/`trae`/`workbuddy` 四平台的 `tf-*` 执行系列）。
 - 在安装副本中加入 Codex 工具映射说明，将 Claude/OpenCode 的技能目录改为 `.agents/skills/`；源技能保持原样。
 - 工作流默认在当前会话执行。`agents/*.md` 保留为角色参考，不自动注册为 Codex 子代理；只有授权且当前环境提供子代理能力时才使用。
@@ -84,7 +84,7 @@ kpbot uninstall global codex
 
 kvc-crosscheck-analyzer PR 在合并上游 `2359dde7`（mysql-optimize 十件套、`benchmark-gaia/paperqa/swebench/vitabench-protocol`、`flink-velox-quick-verify`、`sandbox-bench-topdown`、`ascend_kunpeng/layerwise` 等批次技能）后的候选合并树上重新安装核对：当前快照实测为 `manifest_skills=388` / `installed_skill_documents=434` / `source_skill_documents_before_exclusions=503`（上游批次 + `kptools-kvc-crosscheck-analyzer`；注：上游 `2359dde7` 自身的 fixture 仍停在 layerwise 批次的 370/416/484，未含其后合入的 mysql/benchmark/flink 批次——后合入的 PR 按文末协议以候选合并树实测为准）。本批 kvc 技能 PR（!493/!495/!498/!499）同基线各 +1 技能，fixture 与本文按各 PR 的候选合并树逐个重测维护；同批 PR 无论先后，最后合入的 PR 应按文末协议在新的目标基线上重新安装、核对三个计数。
 
-lustre-deployment PR 在合并上游 `29f19a49`（较上表基线 `635987e0` 新增 8 个技能根）后的候选合并树上重新安装核对：主干 `29f19a49` 实测 `manifest_skills=405` / `installed_skill_documents=452` / `source_skill_documents_before_exclusions=521`，加入 `lustre-deployment` 后为 `406` / `453` / `522`；`tests/fixtures/codex-skill-counts.json` 已按候选合并树（`Plugins` 树 `f0f419bc`）同步。
+lustre-deployment PR 在合并上游 `29f19a49`（较上表基线 `635987e0` 新增 8 个技能根）后的候选合并树上重新安装核对：主干 `29f19a49` 实测 `manifest_skills=405` / `installed_skill_documents=452` / `source_skill_documents_before_exclusions=521`，加入 `lustre-deployment` 后为 `406` / `453` / `522`（历史快照绑定的 `Plugins` 树为 `f0f419bc`；原静态快照文件已退役，见下文动态不变量门禁说明）。
 
 kptools-numa-lmbench-bandwidth PR 基于上游 `835c1d6a50d83fa5fb9060bfc167541c94f9a54a` 重新执行 catalog 驱动的项目级 Codex 安装：上游基线为 `584` / `584` / `595`，加入该平铺 app-tuner 工具后实测为 `585` / `585` / `596`；安装清单中唯一新增项为 `kptools-numa-lmbench-bandwidth`，快照绑定的候选 `Plugins` 树为 `720768dfe2350c841889dc827156ec2d236d2241`，安装副本的 33 项离线契约全部通过。
 
@@ -98,16 +98,15 @@ kptools-memory-dimm-inventory PR 在 !601 合入后的上游 `fcde85df699c933a66
 
 新增 `kpbot-rsi-optimizer`（`skills/workflows/kpbot-rsi-optimizer/`，归属 `rsi-optimizer` 核心工作流包并支持 `codex`）后，在上游 `b81343b2102574d110c1b8ca4e1aad2951c7c4ee` 基线上重新核对 Codex 安装集合：安装清单唯一新增 `kpbot-rsi-optimizer`，实测更新为 `manifest_skills=589` / `installed_skill_documents=589` / `source_skill_documents_before_exclusions=600`，快照绑定的候选 `skills` 树为 `35f9c9e8b47349c991fa8f436ab2b1f5d5accfdf`。
 
-`kpbot-adaptive-optimizer` PR 在合并上游 `457c5a131b1afbc269b5bc0a0dd71a90719296b5`（含 `!720` `rsi-optimizer`、`!721` `kpbot-evo-optimizer` 与 `!723`）基线上重新执行真实项目级 Codex 安装核对：上游基线为 `592` / `592` / `603`，加入平铺工作流技能 `skills/workflows/kpbot-adaptive-optimizer/`（包 `kpbot-adaptive-optimizer`，平台含 `codex`）后实测为 `manifest_skills=593` / `installed_skill_documents=593` / `source_skill_documents_before_exclusions=604`；快照绑定的候选 `skills` 树为 `948e35831dab783a473cbbd17e29e2836c587e1b`，与 `tests/fixtures/codex-skill-counts.json` 同步对齐，`tests/platforms/test_codex_install.py` 与 `tests/platforms/test_codex_catalog_counts.py` 全部通过。
+`kpbot-adaptive-optimizer` PR 在合并上游 `457c5a131b1afbc269b5bc0a0dd71a90719296b5`（含 `!720` `rsi-optimizer`、`!721` `kpbot-evo-optimizer` 与 `!723`）基线上重新执行真实项目级 Codex 安装核对：上游基线为 `592` / `592` / `603`，加入平铺工作流技能 `skills/workflows/kpbot-adaptive-optimizer/`（包 `kpbot-adaptive-optimizer`，平台含 `codex`）后实测为 `manifest_skills=593` / `installed_skill_documents=593` / `source_skill_documents_before_exclusions=604`（对应候选 `skills` 树 `948e35831dab783a473cbbd17e29e2836c587e1b`），`tests/platforms/test_codex_install.py` 与 `tests/platforms/test_codex_catalog_counts.py` 全部通过。
 
 递归文档数只证明文件已安装，不代表真实 Codex CLI
 已逐个成功加载；真实加载验证须另运行下述可选 app-server 测试。此前 PR 描述中的“139 个技能”
 未绑定可复现的树状态，不应用作当前版本的验证结论。
-计数快照保存在 `tests/fixtures/codex-skill-counts.json`，仓库安装回归精确断言三种数量。
-增删技能后重新运行项目级安装，并同步更新快照和本文。如果多个 PR 同时修改技能目录，后合入的 PR 应在新的目标基线上重新安装、核对三个计数。可在候选合并树的仓库根目录单独运行计数回归，再运行全套安装测试。
+为消除每个新增技能 PR 修改全局静态计数快照导致的合并冲突，历史静态快照 `tests/fixtures/codex-skill-counts.json` 已退役，改为由 `tests/platforms/test_codex_catalog_counts.py` 与 `tests/platforms/test_codex_install.py` 执行**动态结构不变量门禁**：实时校验安装清单数、落盘 `SKILL.md` 数与 `catalog_select.load("codex")` 完全一致，并确保每个未安装的源目录技能都由平台声明或 `codex.exclude` 显式解释（不再需要随新技能 PR 手工刷新静态计数快照）。可在仓库根目录直接运行：
 
 ```bash
-python3 -m unittest discover -s tests/platforms -p test_codex_install.py -k test_repository_catalog_matches_measured_counts
+python3 -m unittest discover -s tests/platforms -p test_codex_catalog_counts.py
 python3 -m unittest discover -s tests/platforms -p test_codex_install.py
 ```
 

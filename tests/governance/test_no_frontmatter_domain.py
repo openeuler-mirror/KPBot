@@ -12,6 +12,10 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+import sys
+if str(REPO / "tools") not in sys.path:
+    sys.path.insert(0, str(REPO / "tools"))
+import catalog_select
 
 
 def frontmatter(path):
@@ -24,7 +28,7 @@ def frontmatter(path):
 
 class NoFrontmatterDomain(unittest.TestCase):
     def test_no_skill_declares_a_domain_in_its_frontmatter(self):
-        skills = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+        skills = catalog_select.read_catalog(REPO, use_cache=True)[0]
         offenders = []
         for skill in skills:
             for number, line in enumerate(frontmatter(REPO / skill["source"] / "SKILL.md").splitlines(), 1):
@@ -35,7 +39,7 @@ class NoFrontmatterDomain(unittest.TestCase):
 
     def test_every_skill_still_declares_a_domain_in_skill_yaml(self):
         # removing the copy must not leave a skill without a domain anywhere
-        skills = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+        skills = catalog_select.read_catalog(REPO, use_cache=True)[0]
         missing = [s["id"] for s in skills if not s.get("domain")]
         self.assertEqual(missing, [])
 

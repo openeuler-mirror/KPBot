@@ -6,8 +6,8 @@
 # Usage: bash cases/skill-contract/run.sh   (from anywhere)
 #
 # 本技能为纯 LLM 执行编排技能（无随包脚本），因此没有脚本回归组；
-# 安装/发现注册面由仓库级 tests/platforms/test_codex_install.py 的计数回归守护，
-# 增删本技能时须同步更新 tests/fixtures/codex-skill-counts.json（三口径 +1）。
+# 安装/发现注册面由仓库级 tests/platforms/test_codex_install.py 与
+# tests/platforms/test_codex_catalog_counts.py 的动态结构不变量门禁守护（见 docs/platforms/codex.md）。
 
 set -u
 CASE_DIR="$(cd "$(dirname "$0")" && pwd)"

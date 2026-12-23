@@ -38,9 +38,12 @@ class RsiOptimizerWorkflowTests(unittest.TestCase):
         builder = _load_script("build_capability_index", REPO / "tools" / "build_capability_index.py")
         self.assertEqual(builder.main(["--repo", str(REPO), "--check"]), 0)
 
-        cap_doc = json.loads((REPO / "catalog" / "capabilities.json").read_text(encoding="utf-8"))
-        skills_doc = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))
-        self.assertEqual(cap_doc["skill_count"], len(skills_doc["skills"]))
+        cap_doc = builder.build_index(REPO)
+        if str(REPO / "tools") not in sys.path:
+            sys.path.insert(0, str(REPO / "tools"))
+        import catalog_select
+        skills_list, _ = catalog_select.read_catalog(REPO, use_cache=True)
+        self.assertEqual(cap_doc["skill_count"], len(skills_list))
         self.assertIn("rocksdb.bottleneck.analyze", cap_doc["capability_map"])
 
         by_id = {s["id"]: s for s in cap_doc["skills"]}
@@ -339,8 +342,11 @@ Improve P99 latency by 15%.
         finally:
             bci.parse_structured_yaml = orig_parse
         self.assertGreaterEqual(len(stdlib_idx["capability_map"]), 8)
-        skills_doc = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(stdlib_idx["skills"]), len(skills_doc["skills"]))
+        if str(REPO / "tools") not in sys.path:
+            sys.path.insert(0, str(REPO / "tools"))
+        import catalog_select
+        skills_list, _ = catalog_select.read_catalog(REPO, use_cache=True)
+        self.assertEqual(len(stdlib_idx["skills"]), len(skills_list))
 
         # 2. Runner permission enforcement: Supervisor blocks Bash; readonly_diagnose blocks Write/Edit;
         #    Claude does NOT silently emit --dangerously-skip-permissions; OpenCode adds --auto & first-turn --session

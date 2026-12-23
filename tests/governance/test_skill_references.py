@@ -133,8 +133,8 @@ def package_root(path):
     if (root / ".claude-plugin" / "plugin.json").is_file():
         return root
     import json
-    catalog = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
-    packages = json.loads((REPO / "catalog" / "packages.json").read_text(encoding="utf-8"))["packages"]
+    catalog = catalog_select.read_catalog(REPO, use_cache=True)[0]
+    packages = catalog_select.read_catalog(REPO, use_cache=True)[1]
     entry = next((s for s in catalog if s["id"] == path.parent.name), None)
     if entry and entry.get("package") in packages:
         return REPO / packages[entry["package"]]["source"]
@@ -176,7 +176,7 @@ class SkillReferenceTests(unittest.TestCase):
         skills/kpbot-code-optimizer/prompts/ paths outlived !618); the pointer
         must then be rewritten as skill://<id> or as the new path."""
         import json
-        catalog = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
+        catalog = catalog_select.read_catalog(REPO, use_cache=True)[0]
         sources = {s["id"]: s["source"] for s in catalog}
         dangling = []
         for path in main_source_skill_docs():

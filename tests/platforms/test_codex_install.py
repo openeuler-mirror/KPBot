@@ -940,28 +940,19 @@ class CodexInstallTests(unittest.TestCase):
         self.assertTrue((installed / "references/gitcode-status.md").is_file())
 
     def test_repository_catalog_matches_measured_counts(self):
-        expected = json.loads((REPOSITORY / "tests/fixtures/codex-skill-counts.json").read_text(encoding="utf-8"))
         count = codex.install(REPOSITORY, self.root, "project")
         manifest = json.loads((self.root / codex.MANIFEST).read_text(encoding="utf-8"))
         skills = self.root / "skills"
         names = [codex.skill_document(document)[0] for document in skills.rglob("SKILL.md")]
-        # Same measure as tests/platforms/test_codex_catalog_counts.py: the plugin trees plus
-        # the roots of the new layout, where skills live outside any package.
-        spec = importlib.util.spec_from_file_location("build_catalog", REPOSITORY / "tools" / "build_catalog.py")
-        build_catalog = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(build_catalog)
-        roots = [plugin / "skills" for plugin in build_catalog.plugin_manifests()
-                 if "codex" in build_catalog.read_plugin_json(plugin)[1]]
-        roots += [REPOSITORY / "skills" / name for name in build_catalog.LAYOUT_ROOTS]
-        source_count = sum(1 for root in roots
-                           for path in codex.skill_resources(root) if path.name == "SKILL.md")
-        measured = {
-            "manifest_skills": len(manifest["installed_skills"]),
-            "installed_skill_documents": len(names),
-            "source_skill_documents_before_exclusions": source_count,
-        }
-        self.assertEqual(measured, {key: expected[key] for key in measured},
-                         "Update the measured count fixture and docs/platforms/codex.md together when skill inventory changes")
+        # Verify dynamic structural invariants against the derived catalog
+        # instead of a hardcoded global count fixture.
+        spec = importlib.util.spec_from_file_location("catalog_select", REPOSITORY / "tools" / "catalog_select.py")
+        catalog_select = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(catalog_select)
+        expected_ids = {row[0] for row in catalog_select.load("codex", REPOSITORY)}
+        self.assertGreater(len(expected_ids), 0)
+        self.assertEqual(len(manifest["installed_skills"]), len(expected_ids))
+        self.assertEqual(len(names), len(manifest["installed_skills"]))
         self.assertEqual(count, len(manifest["installed_skills"]))
         self.assertEqual(set(manifest["installed_skills"]), {path.name for path in skills.iterdir()})
         self.assertEqual(len(names), len(set(names)))

@@ -32,10 +32,8 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def load_catalog(repo=REPO):
-    repo = Path(repo)
-    skills = json.loads((repo / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
-    packages = json.loads((repo / "catalog" / "packages.json").read_text(encoding="utf-8"))["packages"]
-    return skills, packages
+    import catalog_select
+    return catalog_select.read_catalog(Path(repo))
 
 
 def _norm_owners(values):

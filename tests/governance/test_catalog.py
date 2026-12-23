@@ -69,16 +69,25 @@ def codex_enumeration():
 
 
 def read(name):
-    return json.loads((CATALOG / (name + ".json")).read_text(encoding="utf-8"))
+    if str(REPO / "tools") not in sys.path:
+        sys.path.insert(0, str(REPO / "tools"))
+    import catalog_select
+    return catalog_select.read_catalog_doc(name, REPO)
 
 
 class CatalogTests(unittest.TestCase):
     def test_generator_is_idempotent(self):
-        result = build_catalog.build()
+        first = build_catalog.build()
+        second = build_catalog.build()
         for name in ("skills", "packages"):
-            current = (CATALOG / (name + ".json")).read_text(encoding="utf-8")
-            self.assertEqual(build_catalog.dump(result[name]), current,
-                             f"catalog/{name}.json is stale; rerun tools/build_catalog.py")
+            self.assertEqual(build_catalog.dump(first[name]), build_catalog.dump(second[name]))
+            target = CATALOG / (name + ".json")
+            if target.is_file():
+                self.assertEqual(
+                    build_catalog.dump(first[name]),
+                    target.read_text(encoding="utf-8"),
+                    f"catalog/{name}.json is stale; rerun tools/build_catalog.py",
+                )
 
     def test_catalog_matches_installer_enumeration(self):
         catalog_ids = {s["id"] for s in read("skills")["skills"]}
@@ -131,7 +140,8 @@ class CatalogTests(unittest.TestCase):
 
     def test_check_mode_fails_when_stale(self):
         target = CATALOG / "skills.json"
-        original = target.read_text(encoding="utf-8")
+        existed = target.is_file()
+        original = target.read_text(encoding="utf-8") if existed else build_catalog.dump(build_catalog.build()["skills"])
         try:
             target.write_text(original.replace('"schema_version": 1', '"schema_version": 999', 1), encoding="utf-8")
             proc = subprocess.run([sys.executable, str(REPO / "tools" / "build_catalog.py"), "--check"],
@@ -139,8 +149,11 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 1, proc.stderr)
             self.assertIn("stale", proc.stderr)
         finally:
-            with open(target, "w", encoding="utf-8", newline="\n") as handle:
-                handle.write(original)
+            if existed:
+                with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(original)
+            else:
+                target.unlink(missing_ok=True)
 
     def test_manifest_parser_handles_block_lists(self):
         """The schema example writes requires: as a block list; the parser must
@@ -219,8 +232,15 @@ class CatalogTests(unittest.TestCase):
         skill.yaml does not declare must be reported (R6)."""
         import tools.validate_catalog as validator  # noqa: F401  (import check only)
         target = CATALOG / "skills.json"
-        original = target.read_text(encoding="utf-8")
+        pkg_target = CATALOG / "packages.json"
+        built = build_catalog.build()
+        existed = target.is_file()
+        pkg_existed = pkg_target.is_file()
+        original = target.read_text(encoding="utf-8") if existed else build_catalog.dump(built["skills"])
         try:
+            if not pkg_existed:
+                with open(pkg_target, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(build_catalog.dump(built["packages"]))
             # pick a public skill whose skill.yaml does not declare parent,
             # so adding it to the catalog is hand-edit drift
             undeclared = next(s["id"] for s in json.loads(original)["skills"]
@@ -236,8 +256,13 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 1)
             self.assertIn("[R6] " + undeclared + ": parent is set in catalog but not declared in skill.yaml", proc.stdout)
         finally:
-            with open(target, "w", encoding="utf-8", newline="\n") as handle:
-                handle.write(original)
+            if existed:
+                with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(original)
+            else:
+                target.unlink(missing_ok=True)
+            if not pkg_existed:
+                pkg_target.unlink(missing_ok=True)
 
     def test_r6_ignores_fallback_fields_but_compares_declared_ones(self):
         """package/platforms are derived from plugin.json when skill.yaml does
@@ -248,7 +273,11 @@ class CatalogTests(unittest.TestCase):
         # manifests that do not declare package fall back to plugin.json; that must not be R6
         self.assertNotIn("[R6]", proc.stdout)
         target = CATALOG / "skills.json"
-        original = target.read_text(encoding="utf-8")
+        pkg_target = CATALOG / "packages.json"
+        built = build_catalog.build()
+        existed = target.is_file()
+        pkg_existed = pkg_target.is_file()
+        original = target.read_text(encoding="utf-8") if existed else build_catalog.dump(built["skills"])
         # pick a skill whose skill.yaml does declare package, so the edit below is real drift
         declarer = next(s for s in json.loads(original)["skills"]
                         if "package" in build_catalog.top_level_yaml(REPO / s["source"] / "skill.yaml"))
@@ -259,6 +288,9 @@ class CatalogTests(unittest.TestCase):
         block = original[start:stop]
         self.assertIn('"package": "' + declarer["package"] + '"', block)
         try:
+            if not pkg_existed:
+                with open(pkg_target, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(build_catalog.dump(built["packages"]))
             edited = original[:start] + block.replace(
                 '"package": "' + declarer["package"] + '"', '"package": "' + other + '"', 1) + original[stop:]
             self.assertNotEqual(edited, original, "fixture replacement did not match")
@@ -271,8 +303,13 @@ class CatalogTests(unittest.TestCase):
             # checking the package source prefix
             self.assertIn("package", proc.stdout)
         finally:
-            with open(target, "w", encoding="utf-8", newline="\n") as handle:
-                handle.write(original)
+            if existed:
+                with open(target, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(original)
+            else:
+                target.unlink(missing_ok=True)
+            if not pkg_existed:
+                pkg_target.unlink(missing_ok=True)
 
     def test_tools_package_import_and_validator_edge_cases(self):
         """tools.build_catalog works via package import without tools/ on sys.path;
@@ -376,6 +413,67 @@ class CatalogTests(unittest.TestCase):
                 repo=tmp,
             )
             self.assertEqual(rep.errors, [])
+
+    def test_materialized_catalog_rejects_new_skill_until_rebuilt(self):
+        """In a source checkout with materialized catalog/*.json, adding a new
+        skill without rebuilding must fail closed as stale rather than silently
+        omitting the new skill."""
+        import shutil
+        import tempfile
+
+        if str(REPO / "tools") not in sys.path:
+            sys.path.insert(0, str(REPO / "tools"))
+        import catalog_select
+
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            (tmp / "tools").mkdir()
+            shutil.copy2(REPO / "tools" / "build_catalog.py", tmp / "tools" / "build_catalog.py")
+            shutil.copy2(REPO / "tools" / "catalog_select.py", tmp / "tools" / "catalog_select.py")
+            (tmp / "skills/demo/.claude-plugin").mkdir(parents=True)
+            (tmp / "skills/demo/.claude-plugin/plugin.json").write_text(
+                json.dumps({"name": "demo", "platforms": ["claude"]}),
+                encoding="utf-8",
+            )
+            (tmp / "skills/demo/skills/alpha").mkdir(parents=True)
+            (tmp / "skills/demo/skills/alpha/SKILL.md").write_text(
+                "---\nname: alpha\ndescription: alpha skill\n---\n",
+                encoding="utf-8",
+            )
+
+            built = subprocess.run(
+                [sys.executable, str(tmp / "tools" / "build_catalog.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(built.returncode, 0, built.stderr or built.stdout)
+            self.assertEqual([r[0] for r in catalog_select.load("claude", tmp)], ["alpha"])
+
+            # Add a new skill without rebuilding the materialized catalog -> must fail closed.
+            (tmp / "skills/demo/skills/beta").mkdir(parents=True)
+            (tmp / "skills/demo/skills/beta/SKILL.md").write_text(
+                "---\nname: beta\ndescription: beta skill\n---\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "stale"):
+                catalog_select.load("claude", tmp)
+
+            # Rebuilding restores consistency and exposes both skills.
+            rebuilt = subprocess.run(
+                [sys.executable, str(tmp / "tools" / "build_catalog.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(rebuilt.returncode, 0, rebuilt.stderr or rebuilt.stdout)
+            self.assertEqual([r[0] for r in catalog_select.load("claude", tmp)], ["alpha", "beta"])
+
+            # Removing materialized catalog/*.json returns to clean-checkout in-memory derivation.
+            (tmp / "catalog/skills.json").unlink()
+            (tmp / "catalog/packages.json").unlink()
+            self.assertEqual([r[0] for r in catalog_select.load("claude", tmp)], ["alpha", "beta"])
+            self.assertFalse((tmp / "catalog/skills.json").exists())
 
 
 if __name__ == "__main__":

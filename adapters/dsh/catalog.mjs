@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parseDocument } from 'yaml';
@@ -106,11 +107,58 @@ export function resolvePlugins(packages, names) {
   return closure;
 }
 
+function findPython3() {
+  const candidates = [];
+  if (process.env.KPBOT_PYTHON) candidates.push(process.env.KPBOT_PYTHON);
+  candidates.push('python3', 'python');
+  for (const candidate of candidates) {
+    try {
+      execFileSync(candidate, ['-c', 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)'], { stdio: 'ignore' });
+      return candidate;
+    } catch {
+      // Try next Python 3 candidate.
+    }
+  }
+  return null;
+}
+
 async function readCatalogFiles(root) {
   const skillsPath = path.join(root, 'catalog', 'skills.json');
   const packagesPath = path.join(root, 'catalog', 'packages.json');
-  for (const file of [skillsPath, packagesPath]) {
-    if (!(await lstatOptional(file))) throw new Error(`Catalog file missing: ${file}; run tools/build_catalog.py`);
+  const builderPath = path.join(root, 'tools', 'build_catalog.py');
+  const hasSkills = Boolean(await lstatOptional(skillsPath));
+  const hasPackages = Boolean(await lstatOptional(packagesPath));
+  const allowAuto = process.env.KPBOT_NO_AUTOBUILD_CATALOG !== '1';
+  const hasBuilder = Boolean(await lstatOptional(builderPath));
+  if (!hasSkills && !hasPackages && allowAuto && hasBuilder) {
+    const py = findPython3();
+    if (py) {
+      let raw;
+      try {
+        raw = execFileSync(py, [builderPath, '--json-stdout'], {
+          cwd: root,
+          encoding: 'utf8',
+          maxBuffer: 64 * 1024 * 1024,
+        });
+      } catch (error) {
+        throw new Error(`Catalog unreadable: failed to derive catalog via ${py}: ${error.message}; run tools/build_catalog.py`);
+      }
+      let derived;
+      try {
+        derived = JSON.parse(raw);
+      } catch (error) {
+        throw new Error(`Catalog unreadable: ${error.message}; run tools/build_catalog.py`);
+      }
+      const skills = derived?.skills?.skills;
+      const packages = derived?.packages?.packages;
+      if (!Array.isArray(skills) || !isObject(packages)) {
+        throw new Error('Invalid catalog: skills must be an array and packages an object; run tools/build_catalog.py');
+      }
+      return { skills, packages };
+    }
+  }
+  for (const [present, file] of [[hasSkills, skillsPath], [hasPackages, packagesPath]]) {
+    if (!present) throw new Error(`Catalog file missing: ${file}; run tools/build_catalog.py`);
   }
   let skills, packages;
   try {
@@ -121,6 +169,19 @@ async function readCatalogFiles(root) {
   }
   if (!Array.isArray(skills) || !isObject(packages)) {
     throw new Error('Invalid catalog: skills must be an array and packages an object; run tools/build_catalog.py');
+  }
+  if (allowAuto && hasBuilder) {
+    const py = findPython3();
+    if (!py) {
+      throw new Error(
+        'Catalog freshness check failed: Python 3 is required to verify materialized catalog/*.json in source checkouts (set KPBOT_PYTHON or KPBOT_NO_AUTOBUILD_CATALOG=1)',
+      );
+    }
+    try {
+      execFileSync(py, [builderPath, '--check', '--require-files'], { cwd: root, stdio: 'ignore' });
+    } catch {
+      throw new Error('Catalog is stale, rerun tools/build_catalog.py (or remove materialized catalog/*.json in source checkouts)');
+    }
   }
   return { skills, packages };
 }

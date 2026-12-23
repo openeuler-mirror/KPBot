@@ -13,7 +13,7 @@
 - **跨节点同窗取证与交接校验（P0-1 / P1-1）**：统一绑定实验 ID、尝试 ID 与负载测量时间窗，自动核验目标实例身份、SHA-256 摘要、退出码与跨节点时钟偏差，拦截错副本、过期文件、半写产物与上游超时。
 - **USE 资源上界与业务双轨算账（P0-2）**：从原始计数独立复算 `可持续供给 ÷ 单位业务需求`，拒绝不可比标称参照（标为 `unknown` 并输出最小补测项），严格区分局部算子加速与端到端业务 SLA（吞吐 + P99 + 错误率）收益。
 - **Harness 独立四态基线裁决（P0-3 / P1-2）**：严格分离已接受基线 `accepted_baseline.json` 与现场观测态 `observed_target_state.json`，按 `ACCEPT` / `REJECT` / `INCONCLUSIVE` / `RECOVERY_FAILED` 四态转移、字节级快照 + LIFO 自动回退与同方向 3 次失败止损守护生产现场。
-- **环境感知技能路由与跨服务晋级（P1-1 / P1-3）**：运行时联合 [`catalog/capabilities.json`](../../catalog/capabilities.json) 与本机 `kpbot-manifest.json` 校验可加载技能及 `source_ref` 版本；运行结束后支持经用户确认入库 [`memoryhub`](../../skills/public/memoryhub/skills/memoryhub/SKILL.md)，并在跨服务独立复验后桥接 [`evolve-skill`](../../skills/tools/evolve-skill/SKILL.md) 修订升级技能。
+- **环境感知技能路由与跨服务晋级（P1-1 / P1-3）**：运行时联合派生能力索引 `catalog/capabilities.json`（见 [`catalog/README.md`](../../catalog/README.md)，干净源码树自动推导，安装态支持实时扫描回退）与本机 `kpbot-manifest.json` 校验可加载技能及 `source_ref` 版本；运行结束后支持经用户确认入库 [`memoryhub`](../../skills/public/memoryhub/skills/memoryhub/SKILL.md)，并在跨服务独立复验后桥接 [`evolve-skill`](../../skills/tools/evolve-skill/SKILL.md) 修订升级技能。
 
 ## 与 `code-optimizer`、`app-tuner` 的协同关系
 

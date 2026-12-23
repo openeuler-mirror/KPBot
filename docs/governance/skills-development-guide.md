@@ -252,21 +252,22 @@ description: 当 vLLM-Ascend 首 token 延迟回归，且已有基线与回归 t
 切勿手改生成的 `catalog/*.json` 或 `.claude-plugin/marketplace.json`。新增技能或子领域/工具插件后，先运行生成器更新衍生清单与领域成员表，再从仓库根目录执行严格校验：
 
 ```sh
-# 1. 重新生成 catalog、DOMAIN.md 成员表与 Claude Code Marketplace 索引
-python3 tools/build_catalog.py && python3 tools/build_domain_docs.py && python3 tools/build_claude_plugins.py
+# 1. 同步需入库的 DOMAIN.md 成员表与 Claude Code Marketplace 索引（catalog/*.json 不入 Git，工具自动推导）
+python3 tools/build_domain_docs.py && python3 tools/build_claude_plugins.py
 
 # 2. 幂等与严格规范门禁
 python3 tools/build_catalog.py --check
+python3 tools/build_capability_index.py --check
 python3 tools/build_domain_docs.py --check
 python3 tools/build_claude_plugins.py --check
 python3 tools/validate_catalog.py --strict                    # 清单字段与 R1–R15 规则严格校验
 python3 tools/plugin_governance.py --budget --strict-budget   # 单插件 < 4k tokens 描述预算门禁
 python3 tools/render_skills.py --all --check                  # 各平台渲染结果可由白名单替换解释
 npm run test:dsh                                              # DSH 适配器
-npm pack --dry-run                                            # 发布包内容
+npm run build:catalog && npm pack --dry-run                   # 物化派生清单并校验发布包内容
 ```
 
-例：`npm pack --dry-run` 的文件清单里应有 `tools/render_skills.py`、`tools/platform_yaml.py`、`tools/catalog_select.py` 与 `catalog/skills.json`、`catalog/packages.json`——安装器在 OpenCode 安装时要用渲染器，catalog 是安装集合与依赖闭包的唯一事实源。[发布包注册表](../../catalog/packages.json) · [仓库结构与构建规范](repo-structure.md)
+例：`npm run build:catalog && npm pack --dry-run` 的文件清单里应有 `tools/render_skills.py`、`tools/platform_yaml.py`、`tools/catalog_select.py` 与派生构建产物 `catalog/skills.json`、`catalog/packages.json`、`catalog/capabilities.json`——安装器在 OpenCode 安装时要用渲染器，catalog 是发布包内安装集合与依赖闭包的确定性清单。[派生清单说明](../../catalog/README.md) · [仓库结构与构建规范](repo-structure.md)
 
 ### 5.5 安装验证
 

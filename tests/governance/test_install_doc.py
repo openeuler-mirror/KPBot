@@ -22,6 +22,9 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "tools") not in sys.path:
+    sys.path.insert(0, str(REPO / "tools"))
+import catalog_select
 sys.path.insert(0, str(REPO / "tools"))
 
 import plugin_governance  # noqa: E402
@@ -36,8 +39,8 @@ class CustomerInstallDocTests(unittest.TestCase):
         cls.install_md = REPO / "INSTALL.md"
         cls.text = cls.install_md.read_text(encoding="utf-8")
         cls.pkg_json = json.loads((REPO / "package.json").read_text(encoding="utf-8"))
-        cls.skills = json.loads((REPO / "catalog" / "skills.json").read_text(encoding="utf-8"))["skills"]
-        cls.packages = json.loads((REPO / "catalog" / "packages.json").read_text(encoding="utf-8"))["packages"]
+        cls.skills = catalog_select.read_catalog(REPO, use_cache=True)[0]
+        cls.packages = catalog_select.read_catalog(REPO, use_cache=True)[1]
         cls.marketplace = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))["plugins"]
 
     def test_shipped_in_npm_package_and_clean_utf8(self) -> None:

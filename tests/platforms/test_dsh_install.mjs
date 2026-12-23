@@ -213,6 +213,90 @@ test('catalog path rejects a duplicate skill name', async t => {
   await assert.rejects(discoverSkills(root), /Duplicate skill name: same-name/);
 });
 
+test('clean source tree derives catalog in memory via python3->python and KPBOT_PYTHON fallback without polluting disk', async t => {
+  const { root } = await fixture(t);
+  const pkg = await plugin(root, 'demo', { name: 'demo', platforms: ['dsh'] });
+  await skill(pkg, 'alpha', 'alpha');
+  await fs.mkdir(path.join(root, 'tools'), { recursive: true });
+  await fs.copyFile(path.join(repository, 'tools/build_catalog.py'), path.join(root, 'tools/build_catalog.py'));
+  await fs.rm(path.join(root, 'catalog'), { recursive: true, force: true });
+
+  const pythonCmd = ['python3', 'python'].find(cmd =>
+    spawnSync(cmd, ['-c', 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)'], { stdio: 'ignore' }).status === 0
+  );
+  assert.ok(pythonCmd, 'Python 3 is required for clean-source derivation test');
+  const pythonExe = spawnSync(pythonCmd, ['-c', 'import sys; print(sys.executable)'], { encoding: 'utf8' }).stdout.trim();
+  assert.ok(pythonExe, 'Could not resolve Python 3 executable path');
+
+  const prevPath = process.env.PATH;
+  const prevKpbotPython = process.env.KPBOT_PYTHON;
+  const emptyBin = path.join(root, 'empty-bin');
+  const pythonOnlyBin = path.join(root, 'python-only-bin');
+  await fs.mkdir(emptyBin, { recursive: true });
+  await fs.mkdir(pythonOnlyBin, { recursive: true });
+
+  try {
+    // 1. Negative case: neither KPBOT_PYTHON nor python3/python in PATH -> fail closed.
+    delete process.env.KPBOT_PYTHON;
+    process.env.PATH = emptyBin;
+    await assert.rejects(discoverSkills(root), /Catalog file missing/);
+
+    // 2. True python3 -> python fallback (KPBOT_PYTHON unset, PATH contains ONLY `python`, no `python3`).
+    if (process.platform !== 'win32') {
+      await fs.symlink(pythonExe, path.join(pythonOnlyBin, 'python'));
+      process.env.PATH = pythonOnlyBin;
+      const fallbackEntries = await discoverSkills(root);
+      assert.deepEqual(fallbackEntries.map(e => e.name), ['alpha']);
+      assert.equal(await exists(path.join(root, 'catalog/skills.json')), false);
+      assert.equal(await exists(path.join(root, 'catalog/packages.json')), false);
+    }
+
+    // 3. Explicit KPBOT_PYTHON override works even when PATH has neither python3 nor python.
+    process.env.PATH = emptyBin;
+    process.env.KPBOT_PYTHON = pythonExe;
+    const overrideEntries = await discoverSkills(root);
+    assert.deepEqual(overrideEntries.map(e => e.name), ['alpha']);
+    assert.equal(await exists(path.join(root, 'catalog/skills.json')), false);
+  } finally {
+    process.env.PATH = prevPath;
+    if (prevKpbotPython === undefined) delete process.env.KPBOT_PYTHON;
+    else process.env.KPBOT_PYTHON = prevKpbotPython;
+  }
+});
+
+test('materialized catalog in source tree rejects newly added skills as stale and fails closed without Python 3', async t => {
+  const { root } = await fixture(t);
+  const pkg = await plugin(root, 'demo', { name: 'demo', platforms: ['dsh'] });
+  await skill(pkg, 'alpha', 'alpha');
+  await fs.mkdir(path.join(root, 'tools'), { recursive: true });
+  await fs.copyFile(path.join(repository, 'tools/build_catalog.py'), path.join(root, 'tools/build_catalog.py'));
+  const py = ['python3', 'python'].find(cmd =>
+    spawnSync(cmd, ['-c', 'import sys; sys.exit(0 if sys.version_info[0] >= 3 else 1)'], { stdio: 'ignore' }).status === 0
+  );
+  assert.ok(py, 'Python 3 is required');
+  assert.equal(spawnSync(py, [path.join(root, 'tools/build_catalog.py')], { cwd: root }).status, 0);
+  assert.deepEqual((await discoverSkills(root)).map(e => e.name), ['alpha']);
+
+  // Adding a new skill without rebuilding materialized catalog/*.json must fail closed as stale.
+  await put(path.join(pkg, 'skills/beta/SKILL.md'), markdown('beta'));
+  await assert.rejects(discoverSkills(root), /Catalog is stale/);
+
+  // Without Python 3 in PATH (and KPBOT_PYTHON unset), freshness check must fail closed rather than silently returning stale catalog.
+  const prevPath = process.env.PATH;
+  const prevKpbotPython = process.env.KPBOT_PYTHON;
+  const emptyBin = path.join(root, 'empty-bin-stale');
+  await fs.mkdir(emptyBin, { recursive: true });
+  delete process.env.KPBOT_PYTHON;
+  process.env.PATH = emptyBin;
+  try {
+    await assert.rejects(discoverSkills(root), /Catalog freshness check failed/);
+  } finally {
+    process.env.PATH = prevPath;
+    if (prevKpbotPython === undefined) delete process.env.KPBOT_PYTHON;
+    else process.env.KPBOT_PYTHON = prevKpbotPython;
+  }
+});
+
 // --- Decoupling: the reason the adapter exists -------------------------------
 
 test('finds opted-in packages at any depth and survives moves and splits', async t => {

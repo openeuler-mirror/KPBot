@@ -63,7 +63,7 @@
 - 安装位置：项目级 `.dsh/skills/`，全局 `$DSH_HOME/skills/` 或 `~/.dsh/skills/`；同时支持通过 `kpbot-dsh` 原生 Skill Provider bundle 免复制加载。
 - 技能 ID（`adapters/dsh/catalog.mjs:7-14, 64`）：目录名原样保留，但 frontmatter `name` 必须符合 `^[a-z0-9]+(?:-[a-z0-9]+)*$`。
 - 支持的 frontmatter：`disable-model-invocation`、`user-invocable`、`model-invocable`（须为布尔）。
-- 渲染声明与适配器现状：因尚无公开厂商文档链接，`skills/platform/dsh.yaml` 将 `tools` 保持中性、`capabilities` 保守置为 `false`；运行时统一由 `adapters/dsh/` 注入 `adapters/dsh/runtime.md` 工具协议。当前支持 `dsh` 的具体功能插件与整域/工具 bundle 清单以 [`catalog/packages.json`](../../catalog/packages.json) 中 `platforms` 含 `dsh` 的条目实时统计为准（也可通过 `kpbot list-plugins dsh` 查询）。`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 是仓内唯一保留的平台覆盖层（159 行重写版，对应主源 1009 行），承载 DSH 原生执行协议（`resourceBase` 解析、`subagent` 异步返回启动名称、`ask_user_question` 无自动同意计时器），在规则 R7 中显式豁免。
+- 渲染声明与适配器现状：因尚无公开厂商文档链接，`skills/platform/dsh.yaml` 将 `tools` 保持中性、`capabilities` 保守置为 `false`；运行时统一由 `adapters/dsh/` 注入 `adapters/dsh/runtime.md` 工具协议。当前支持 `dsh` 的具体功能插件与整域/工具 bundle 清单以派生包清单 `catalog/packages.json`（见 [`catalog/README.md`](../../catalog/README.md)）中 `platforms` 含 `dsh` 的条目实时统计为准（也可通过 `kpbot list-plugins dsh` 查询）。`adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md` 是仓内唯一保留的平台覆盖层（159 行重写版，对应主源 1009 行），承载 DSH 原生执行协议（`resourceBase` 解析、`subagent` 异步返回启动名称、`ask_user_question` 无自动同意计时器），在规则 R7 中显式豁免。
 
 ### 2.5 Trae
 
