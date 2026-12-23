@@ -80,16 +80,18 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
         self.assertNotIn("类型只作约定，不做 CI 强校验", repo_struct)
         for skill_type in sorted(validate_catalog.TYPES):
             self.assertIn(f"| `{skill_type}` |", repo_struct, f"missing skill type {skill_type} in repo-structure.md §3")
-        internal_count = sum(1 for s in self.skills if s.get("visibility") == "internal")
-        self.assertIn(f"当前共 {internal_count} 个", repo_struct)
+        internal_skills = [s for s in self.skills if s.get("visibility") == "internal"]
+        self.assertGreater(len(internal_skills), 0)
+        for s in internal_skills:
+            self.assertTrue(s.get("parent"), f"internal skill {s['id']} missing parent")
         self.assertNotIn("code-optimizer/            # 代码优化插件 (104 skills)", root_readme)
         self.assertNotIn("catalog/\n  ├── .claude-plugin", root_readme)
         self.assertNotIn("Apache-2.0", co_readme)
         self.assertIn("Mulan PSL v2", co_readme)
 
         marketplace = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(self.packages), 90)
-        self.assertEqual(len(marketplace.get("plugins") or []), 88)
+        expected_claude = {name for name, pkg in self.packages.items() if "claude" in (pkg.get("platforms") or [])}
+        self.assertEqual({p["name"] for p in marketplace.get("plugins") or []}, expected_claude)
         mp_categories = {p["name"]: p.get("category") for p in marketplace.get("plugins") or []}
         core_table_m = re.search(
             r"### 核心工作流与独立插件\s+\|[^\n]+\n\|[-| ]+\n((?:\|[^\n]+\n)+)",
@@ -97,7 +99,20 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
         )
         self.assertIsNotNone(core_table_m)
         rows = [line.strip() for line in core_table_m.group(1).strip().splitlines() if line.strip()]
-        self.assertEqual(len(rows), 11)
+        subdomain_plugins = {
+            meta.get("plugin")
+            for data in regs.values()
+            for meta in (data.get("subdomains") or {}).values()
+            if meta and meta.get("plugin")
+        }
+        tool_plugins = set((tools_reg.get("plugins") or {}).keys())
+        expected_core_public = {
+            name for name, pkg in self.packages.items()
+            if (pkg or {}).get("kind") != "bundle"
+            and name not in subdomain_plugins
+            and name not in tool_plugins
+        }
+        self.assertEqual(len(rows), len(expected_core_public))
         for row in rows:
             cells = [c.strip() for c in row.strip("|").split("|")]
             name_m = re.search(r"\*\*\[([^\]]+)\]", cells[0])
@@ -200,7 +215,7 @@ class SteadyStateArchitectureDocsTests(unittest.TestCase):
         self.assertFalse((tests_root / "tools").exists(), "tests/tools would shadow top-level tools/ on sys.path")
 
         subdomain_tests = {p.name for p in (tests_root / "governance" / "subdomains").glob("test_*_subdomains.py")}
-        self.assertEqual(len(subdomain_tests), 12)
+        self.assertEqual(len(subdomain_tests), len(build_catalog.domain_registries()))
         feedback_tests = {p.name for p in (tests_root / "workflows" / "feedback").glob("test_*.py")}
         self.assertEqual(feedback_tests, {"test_feedback.py", "test_platform.py", "test_record.py"})
 

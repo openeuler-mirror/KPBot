@@ -46,7 +46,7 @@
 
 ## 🧩 插件列表
 
-KPBot 在 `catalog/packages.json` 中共登记 **90 个可安装插件包**（**77 个轻量功能插件** + **13 个整域 / 整套聚合 bundle**；其中 `.claude-plugin/marketplace.json` 按 `claude` 平台过滤收录 **88 个**，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）：不带 `--plugins` 时默认安装目标平台全部适用技能；使用 `--plugins <name>` 或 Claude Code Marketplace 时可按需只装目标子领域插件及其依赖闭包，除在 `domain.yaml` 显式登记 `size_exception` 的 `kpbot-agentic-cubesandbox`（约 4.9k tokens）外，单插件描述均控制在 **< 4k tokens** 以内。
+KPBot 通过派生包清单 `catalog/packages.json` 统一组织全部轻量功能插件与整域 / 整套聚合 bundle（`.claude-plugin/marketplace.json` 按 `claude` 平台自动过滤收录，不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`；实时清单与数量见 [`INSTALL.md` 第 6 节](INSTALL.md) 或执行 `kpbot list-plugins`）：不带 `--plugins` 时默认安装目标平台全部适用技能；使用 `--plugins <name>` 或 Claude Code Marketplace 时可按需只装目标子领域插件及其依赖闭包，除在 `domain.yaml` 显式登记 `size_exception` 的 `kpbot-agentic-cubesandbox`（约 4.9k tokens）外，单插件描述均控制在 **< 4k tokens** 以内。
 
 ### 核心工作流与独立插件
 
@@ -93,7 +93,7 @@ KPBot 在 `catalog/packages.json` 中共登记 **90 个可安装插件包**（**
 
 ## 📥 安装与卸载
 
-完整的前置环境矩阵、**AI Install-Agent 自动安装协议**、按需子领域插件选型、内网离线打包安装、Windows PowerShell / Codex / DSH 专项说明、全部 **90 个可安装插件包速查表**及故障排查，请直接参阅 **[安装手册 `INSTALL.md`](INSTALL.md)**（专项细节另见 [Codex 指南](docs/platforms/codex.md) 与 [DSH 指南](docs/platforms/dsh.md)）。
+完整的前置环境矩阵、**AI Install-Agent 自动安装协议**、按需子领域插件选型、内网离线打包安装、Windows PowerShell / Codex / DSH 专项说明、**全量可安装插件包速查表**及故障排查，请直接参阅 **[安装手册 `INSTALL.md`](INSTALL.md)**（专项细节另见 [Codex 指南](docs/platforms/codex.md) 与 [DSH 指南](docs/platforms/dsh.md)）。
 
 ### 🤖 AI 交互式按需安装（推荐）
 
@@ -282,9 +282,9 @@ KPBot 采用插件化架构，每个插件独立封装，通过 marketplace 统�
 KPBot/
 ├── catalog/                            ← 派生清单构建产物目录（skills.json + packages.json + capabilities.json；不入 Git，源码运行自动内存推导，npm 发布由 prepublishOnly 生成）
 ├── .claude-plugin/
-│   └── marketplace.json                ← Claude Code 顶层 Marketplace 索引（由 catalog 生成，收录 88 个 claude 可用包）
+│   └── marketplace.json                ← Claude Code 顶层 Marketplace 索引（由 catalog 生成，收录全部 claude 可用包）
 └── skills/
-    ├── domains/<domain>[/<subdomain>]/ ← 12 个已拆分领域的 56 个子领域插件 + 3 个平铺核心底座域
+    ├── domains/<domain>[/<subdomain>]/ ← 按领域拆分的子领域插件（见各域 domain.yaml）+ 平铺核心底座域
     ├── tools/                          ← 跨领域通用工具源目录（tools.yaml 划分为 10 个共享工具插件）
     ├── packages/                       ← app-tuner / code-optimizer / rsi-optimizer / kpbot-evo-optimizer / kpbot-adaptive-optimizer / common 与 10 个 kpbot-tools-* 插件清单
     ├── workflows/                      ← 优化流水线入口与阶段技能

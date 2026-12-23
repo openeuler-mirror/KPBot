@@ -2,9 +2,10 @@
 
 Ensures that:
 - `INSTALL.md` exists, is clean UTF-8, and is shipped in `package.json` `files`;
-- every one of the 88 packages in `catalog/packages.json` (75 plugins + 13
-  bundles) is documented in `INSTALL.md` with accurate CLI platform support,
-  public skill count and dependency list;
+- every package in `catalog/packages.json` (plugins + bundles) is documented in
+  `INSTALL.md` via `tools/build_domain_docs.py` generated block with accurate
+  CLI platform support and dependency list, without embedding volatile
+  per-skill counts or token budgets that cause PR merge conflicts;
 - every relative Markdown link in `INSTALL.md` resolves in the repository AND
   is covered by `package.json` `files` so unpacked npm tarballs have zero
   broken links.
@@ -24,10 +25,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 if str(REPO / "tools") not in sys.path:
     sys.path.insert(0, str(REPO / "tools"))
-import catalog_select
-sys.path.insert(0, str(REPO / "tools"))
-
-import plugin_governance  # noqa: E402
+import catalog_select  # noqa: E402
 
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)#]+)\)")
 CLI_TOOLS = ("claude", "opencode", "codex", "dsh")
@@ -47,16 +45,20 @@ class CustomerInstallDocTests(unittest.TestCase):
         self.assertIn("INSTALL.md", self.pkg_json.get("files", []))
         self.assertNotIn("\ufffd", self.text)
         self.assertIsNone(re.search(r"\?{2,}", self.text))
-        self.assertEqual(len(self.packages), 90)
-        self.assertEqual(len(self.marketplace), 88)
+        self.assertIn("<!-- BEGIN GENERATED:install-catalog -->", self.text)
+        self.assertGreater(len(self.packages), 0)
+        expected_claude = {name for name, pkg in self.packages.items() if "claude" in (pkg.get("platforms") or [])}
+        self.assertEqual({p["name"] for p in self.marketplace}, expected_claude)
+        chk = subprocess.run(
+            [sys.executable, str(REPO / "tools" / "build_domain_docs.py"), "--check"],
+            cwd=REPO,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(chk.returncode, 0, chk.stderr or chk.stdout)
 
-    def test_all_90_packages_documented_with_accurate_metadata(self) -> None:
-        pub_counts: dict[str, int] = {}
-        for s in self.skills:
-            if s.get("visibility") != "internal":
-                pkg = s["package"]
-                pub_counts[pkg] = pub_counts.get(pkg, 0) + 1
-
+    def test_all_catalog_packages_documented_with_accurate_metadata(self) -> None:
         # Parse table rows keyed by leading `| `<pkg>` |`
         rows_by_pkg: dict[str, list[str]] = {}
         for line in self.text.splitlines():
@@ -67,6 +69,12 @@ class CustomerInstallDocTests(unittest.TestCase):
             if m:
                 rows_by_pkg[m.group(1)] = cells
 
+        # Section 6 must not embed volatile per-skill token estimates so new-skill PRs never conflict on INSTALL.md
+        sec6_start = self.text.index("<!-- BEGIN GENERATED:install-catalog -->")
+        sec6_end = self.text.index("<!-- END GENERATED:install-catalog -->")
+        sec6 = self.text[sec6_start:sec6_end]
+        self.assertIsNone(re.search(r"~\d+\s+tok", sec6), "INSTALL.md Section 6 must not embed volatile token counts")
+
         for pkg_name, pkg in self.packages.items():
             self.assertIn(f"`{pkg_name}`", self.text, f"missing package {pkg_name} in INSTALL.md")
             if pkg.get("kind") == "bundle":
@@ -74,39 +82,26 @@ class CustomerInstallDocTests(unittest.TestCase):
 
             self.assertIn(pkg_name, rows_by_pkg, f"non-bundle plugin {pkg_name} missing from tables")
             cells = rows_by_pkg[pkg_name]
-            # Skill count cell is either column 1 (core/tools tables) or column 2 (subdomain tables)
-            cnt_cell = cells[2] if cells[1].startswith("[`") else cells[1]
-            m_cnt = re.match(r"^(\d+)", cnt_cell)
-            self.assertIsNotNone(m_cnt, f"{pkg_name}: bad count cell {cnt_cell!r}")
-            self.assertEqual(int(m_cnt.group(1)), pub_counts.get(pkg_name, 0), pkg_name)
-
+            # Layouts:
+            # - 6.1 core/public (5 cols): pkg | platforms | in_marketplace | deps | scope
+            # - 6.2 tools       (4 cols): pkg | platforms | deps | scope
+            # - 6.3 subdomain   (5 cols, cells[1] is `[`sub/`](...)`): pkg | doc | platforms | deps | scope
+            is_subdomain = cells[1].startswith("[`")
             expected_plats = " / ".join(f"`{t}`" for t in CLI_TOOLS if t in (pkg.get("platforms") or []))
-            plat_cell = cells[4] if cells[1].startswith("[`") else cells[3]
+            plat_cell = cells[2] if is_subdomain else cells[1]
             self.assertEqual(plat_cell, expected_plats, f"{pkg_name} platforms drift")
 
             deps = pkg.get("dependencies") or []
             expected_deps = "、".join(f"`{d}`" for d in deps) if deps else "无"
-            dep_cell = cells[5] if (cells[1].startswith("[`") or len(cells) == 7) else cells[4]
+            if is_subdomain or len(cells) == 5:
+                dep_cell = cells[3]
+            else:
+                dep_cell = cells[2]
             self.assertEqual(dep_cell, expected_deps, f"{pkg_name} dependencies drift")
 
-        budget_by_pkg = {r[0]: r for r in plugin_governance.budget_rows(REPO)}
-        for pkg_name, row in budget_by_pkg.items():
-            cells = rows_by_pkg[pkg_name]
-            tok_cell = cells[3] if cells[1].startswith("[`") else cells[2]
-            self.assertEqual(tok_cell, f"~{row[4]} tok", f"{pkg_name} own approx_tokens drift")
-
-        single_target_examples = (
-            ("Faiss", "kpbot-vectordb-faiss"),
-            ("vLLM", "kpbot-ai-vllm-serving"),
-            ("MySQL", "kpbot-db-mysql"),
-            ("Redis", "kpbot-db-redis"),
-        )
-        closure_vals = [budget_by_pkg[p][7] for _, p in single_target_examples]
-        lo_k = round(min(closure_vals) / 1000, 1)
-        hi_k = round(max(closure_vals) / 1000, 1)
-        self.assertIn(f"约 {lo_k:.1f}k～{hi_k:.1f}k tokens", self.text)
-        for label, pkg_name in single_target_examples:
-            self.assertIn(f"{label} ~{budget_by_pkg[pkg_name][7]:,}", self.text)
+            if not is_subdomain and len(cells) == 5:
+                expected_mp = "是" if "claude" in (pkg.get("platforms") or []) else "否（非 `claude` 平台）"
+                self.assertEqual(cells[2], expected_mp, f"{pkg_name} marketplace column drift")
 
     def test_marketplace_cli_syntax_and_url_consistent_with_readme(self) -> None:
         readme_text = (REPO / "README.md").read_text(encoding="utf-8")
