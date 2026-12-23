@@ -15,7 +15,11 @@ directory, skill.yaml and the documentation cannot drift apart:
 * skills/workflows/{kpbot-app-tuner,kpbot-code-optimizer}/references/domain-plugins.md:
   the index the orchestrator workflows read when the target system's plugin is
   not installed, so they can tell the user which plugin to add instead of
-  silently skipping or degrading it.
+  silently skipping or degrading it;
+* INSTALL.md: the Section 6 full package matrix (install-catalog), generated
+  purely from plugin-level metadata (plugin.json, domain.yaml, tools.yaml and
+  packages) without volatile per-skill counts or token budgets, so adding or
+  editing a skill in an existing plugin never churns INSTALL.md.
 
 Everything outside the markers is hand-written and left untouched.
 
@@ -34,6 +38,16 @@ from build_catalog import domain_registries, frontmatter_description, tools_regi
 
 REPO = Path(__file__).resolve().parents[1]
 CATALOG = REPO / "catalog"
+INSTALL_DOC = REPO / "INSTALL.md"
+CLI_TOOLS = ("claude", "opencode", "codex", "dsh")
+CORE_PACKAGE_ORDER = (
+    "code-optimizer",
+    "kpbot-evo-optimizer",
+    "app-tuner",
+    "rsi-optimizer",
+    "kpbot-adaptive-optimizer",
+    "common",
+)
 PLUGIN_INDEX = REPO / "skills" / "workflows" / "kpbot-app-tuner" / "references" / "domain-plugins.md"
 PLUGIN_INDEXES = (
     PLUGIN_INDEX,
@@ -207,6 +221,184 @@ def plugin_index(registries, tools_reg, packages):
     return "\n".join(out) + "\n"
 
 
+def _escape_cell(text):
+    return " ".join(str(text or "").split()).replace("|", "\\|")
+
+
+def _format_cli_platforms(platforms):
+    return " / ".join(f"`{t}`" for t in CLI_TOOLS if t in (platforms or ()))
+
+
+def _format_deps(deps):
+    return "、".join(f"`{d}`" for d in (deps or ())) if deps else "无"
+
+
+def _domain_h1_title(domain_dir):
+    domain_md = domain_dir / "DOMAIN.md"
+    if domain_md.is_file():
+        for line in domain_md.read_text(encoding="utf-8").splitlines():
+            if line.startswith("# "):
+                return line[2:].strip()
+    return domain_dir.name
+
+
+def _plugin_json_description(pkg_source):
+    pjson = REPO / pkg_source / ".claude-plugin" / "plugin.json"
+    if not pjson.is_file():
+        return ""
+    data = json.loads(pjson.read_text(encoding="utf-8"))
+    return _escape_cell(data.get("description") or "")
+
+
+def install_doc_blocks(registries, tools_reg, packages):
+    """Build the Section 6 generated catalog block for root INSTALL.md.
+
+    Intentionally excludes volatile per-skill counts and exact token numbers so
+    PRs that add/edit skills inside existing plugins never touch INSTALL.md.
+    """
+    # Identify package categories
+    subdomain_plugins = set()
+    for _domain_dir, data in registries:
+        for meta in (data.get("subdomains") or {}).values():
+            if meta and meta.get("plugin"):
+                subdomain_plugins.add(meta["plugin"])
+    tool_plugins_dict = (tools_reg[1].get("plugins") or {}) if tools_reg is not None else {}
+    tool_plugins = set(tool_plugins_dict.keys())
+
+    core_and_public = [
+        name for name, pkg in packages.items()
+        if (pkg or {}).get("kind") != "bundle"
+        and name not in subdomain_plugins
+        and name not in tool_plugins
+    ]
+    core_rank = {name: i for i, name in enumerate(CORE_PACKAGE_ORDER)}
+
+    def _core_sort_key(name):
+        src = (packages[name].get("source") or "")
+        is_public = 1 if src.startswith("skills/public/") else 0
+        return (is_public, core_rank.get(name, 999), name)
+
+    core_and_public.sort(key=_core_sort_key)
+
+    total_pkgs = len(packages)
+    bundle_count = sum(1 for p in packages.values() if (p or {}).get("kind") == "bundle")
+    non_bundle_count = total_pkgs - bundle_count
+
+    lines = [
+        f"## 6. 全量可安装插件速查表（{total_pkgs} 个发布包：{non_bundle_count} 个功能插件 + {bundle_count} 个 Bundle）",
+        "",
+        "> **口径说明**：本节由 `tools/build_domain_docs.py` 从各插件 `.claude-plugin/plugin.json`、`domain.yaml`、`tools.yaml` 与派生包清单自动生成，请勿手改。本表仅记录插件结构元数据（不内嵌随单个技能频繁变动的精确技能数与 Token 估算），从而保证新增技能 PR 不触发 `INSTALL.md` 冲突；实时技能数与依赖可通过 `kpbot list-plugins <tool>` 查看，自身/含依赖闭包 Token 预算（`approx_tokens` / `closure_tokens`）请通过 `python3 tools/plugin_governance.py --budget` 查看。",
+        "",
+        f"### 6.1 核心工作流与独立单技能插件（{len(core_and_public)} 个）",
+        "",
+    ]
+
+    core_rows = []
+    for name in core_and_public:
+        pkg = packages[name]
+        in_mp = "是" if "claude" in (pkg.get("platforms") or []) else "否（非 `claude` 平台）"
+        core_rows.append((
+            f"`{name}`",
+            _format_cli_platforms(pkg.get("platforms")),
+            in_mp,
+            _format_deps(pkg.get("dependencies")),
+            _plugin_json_description(pkg.get("source", "")),
+        ))
+    lines.append(table(
+        ("插件名", "安装端支持", "收录于 Claude Marketplace", "自动随装依赖", "适用场景"),
+        core_rows,
+    ).rstrip("\n"))
+
+    # Section 6.2: shared tools plugins
+    if tools_reg is not None:
+        _tools_dir, tdata = tools_reg
+        tbundle = (tdata.get("bundle") or {}).get("plugin")
+        tbundle_pkg = packages.get(tbundle) or {}
+        non_dsh_tools = sum(1 for p in tool_plugins_dict if "dsh" not in (packages.get(p) or {}).get("platforms", []))
+        dsh_note = (
+            f"；在 `dsh` 下自动过滤不含 `dsh` 的 {non_dsh_tools} 个子插件"
+            if non_dsh_tools
+            else "；全部工具插件均支持 `dsh`"
+        )
+        lines += [
+            "",
+            "---",
+            "",
+            f"### 6.2 跨领域共享工具插件（{len(tool_plugins_dict)} 个插件 + 整套 Bundle `{tbundle}`）",
+            "",
+            "- **工具集总览**：[`skills/tools/README.md`](skills/tools/README.md)",
+            f"- **整套 Bundle**：`{tbundle}`（安装端支持：{_format_cli_platforms(tbundle_pkg.get('platforms'))}{dsh_note}）",
+            "",
+        ]
+        tool_rows = []
+        for plugin, meta in tool_plugins_dict.items():
+            meta = meta or {}
+            pkg = packages[plugin]
+            tool_rows.append((
+                f"`{plugin}`",
+                _format_cli_platforms(pkg.get("platforms")),
+                _format_deps(pkg.get("dependencies")),
+                _escape_cell(meta.get("scope") or ""),
+            ))
+        lines.append(table(
+            ("工具插件名", "安装端支持", "自动随装依赖", "适用场景"),
+            tool_rows,
+        ).rstrip("\n"))
+
+    # Section 6.3: split domain plugins
+    ordered_domains = sorted(
+        registries,
+        key=lambda item: (-len(item[1].get("subdomains") or {}), item[0].name),
+    )
+    domain_bundle_count = sum(1 for _d, data in ordered_domains if (data.get("bundle") or {}).get("plugin"))
+    lines += [
+        "",
+        "---",
+        "",
+        f"### 6.3 {len(ordered_domains)} 个业务与专项领域的子领域插件（{len(subdomain_plugins)} 个子插件 + {domain_bundle_count} 个整域 Bundle）",
+    ]
+    for domain_dir, data in ordered_domains:
+        domain = domain_dir.name
+        title = _domain_h1_title(domain_dir)
+        bundle = (data.get("bundle") or {}).get("plugin")
+        subs = data.get("subdomains") or {}
+        sub_plugins = [meta.get("plugin") for meta in subs.values() if meta and meta.get("plugin")]
+        dsh_supported = [p for p in sub_plugins if "dsh" in (packages.get(p) or {}).get("platforms", [])]
+        if len(dsh_supported) == len(sub_plugins) and sub_plugins:
+            dsh_summary = "全部子插件均支持 `dsh`"
+        elif dsh_supported:
+            dsh_summary = "其中 " + ", ".join(f"`{p}`" for p in dsh_supported) + " 支持 `dsh`"
+        else:
+            dsh_summary = "本域子插件暂不含 `dsh` 目标"
+        bundle_plats = _format_cli_platforms((packages.get(bundle) or {}).get("platforms"))
+        lines += [
+            "",
+            f"#### {title}（`{domain}`）",
+            "",
+            f"- **领域说明**：[`skills/domains/{domain}/DOMAIN.md`](skills/domains/{domain}/DOMAIN.md)",
+            f"- **整域 Bundle**：`{bundle}`（安装端支持：{bundle_plats}；{dsh_summary}）",
+            "",
+        ]
+        sub_rows = []
+        for sub, meta in subs.items():
+            meta = meta or {}
+            plugin = meta.get("plugin")
+            pkg = packages[plugin]
+            sub_rows.append((
+                f"`{plugin}`",
+                f"[`{sub}/`](skills/domains/{domain}/{sub}/DOMAIN.md)",
+                _format_cli_platforms(pkg.get("platforms")),
+                _format_deps(pkg.get("dependencies")),
+                _escape_cell(meta.get("scope") or ""),
+            ))
+        lines.append(table(
+            ("子领域插件", "子领域文档", "安装端支持", "自动随装依赖", "适用场景"),
+            sub_rows,
+        ).rstrip("\n"))
+
+    return {"install-catalog": "\n".join(lines) + "\n"}
+
+
 def render():
     """Return ({path: new_text}, [problems])."""
     skills, packages = read_catalog()
@@ -237,6 +429,15 @@ def render():
         idx_doc = plugin_index(registries, tools_reg, packages)
         for idx_path in PLUGIN_INDEXES:
             outputs[idx_path] = idx_doc
+    if INSTALL_DOC.is_file():
+        install_text = INSTALL_DOC.read_text(encoding="utf-8")
+        if "<!-- BEGIN GENERATED:install-catalog" in install_text:
+            outputs[INSTALL_DOC] = replace_blocks(
+                install_text,
+                install_doc_blocks(registries, tools_reg, packages),
+                INSTALL_DOC.relative_to(REPO).as_posix(),
+                problems,
+            )
     return outputs, problems
 
 

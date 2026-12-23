@@ -10,7 +10,7 @@ tests/
 ├── README.md
 ├── governance/                 # 仓库架构、清单 Schema、编码与打包治理门禁
 │   ├── test_*.py               # catalog、skill.yaml 可见性、skill:// 引用、插件预算、文档稳态等
-│   └── subdomains/             # 12 个已拆分领域的 domain.yaml / 子领域插件归属门禁
+│   └── subdomains/             # 各已拆分领域的 domain.yaml / 子领域插件归属门禁（共享 _base.py 公共契约）
 ├── platforms/                  # 多宿主平台安装器、渲染器与市场索引回归
 │   ├── test_install_*.{py,sh,ps1}
 │   ├── test_codex_*.py         # Codex 安装器与动态结构计数不变量回归

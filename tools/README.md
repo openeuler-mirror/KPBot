@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | [`build_catalog.py`](build_catalog.py) | `platform_yaml`（按需） | 扫描 `skills/`、`domain.yaml` 与 `tools.yaml` 确定性推导并可选写出派生清单 `catalog/skills.json` 与 `catalog/packages.json`（不入 Git；`--check` 在未物化时验证可推导、已物化时验证逐字节一致，`--check --require-files` 用于发布门禁）；同时导出共享的 `PLATFORM_IDS` 与 `frontmatter_description()` |
 | [`build_capability_index.py`](build_capability_index.py) | `catalog_select` | 基于派生清单与 `skill.yaml` / `SKILL.md` 生成三态环境感知能力索引 `catalog/capabilities.json`（不入 Git；`--check` / `--check --require-files`） |
-| [`build_domain_docs.py`](build_domain_docs.py) | `build_catalog` | 根据 catalog 与注册表生成/回填各 `DOMAIN.md`、`skills/tools/README.md` 成员表及工作流 `references/domain-plugins.md` 索引（`--check`） |
+| [`build_domain_docs.py`](build_domain_docs.py) | `build_catalog` | 根据 catalog 与注册表生成/回填各 `DOMAIN.md`、`skills/tools/README.md` 成员表、工作流 `references/domain-plugins.md` 索引，以及 [`INSTALL.md`](../INSTALL.md) 第 6 节插件结构速查表（`--check`） |
 | [`validate_catalog.py`](validate_catalog.py) | `build_catalog` | 核心清单与结构校验器，执行 [`docs/governance/skill-manifest-schema.md`](../docs/governance/skill-manifest-schema.md) 定义的 R1–R15 与 P1–P2 规则（`--strict`） |
 | [`validate_platform_adapters.py`](validate_platform_adapters.py) | `build_catalog`, `platform_yaml` | 校验 `skills/platform/*.yaml` 的字段结构、枚举值与中性工具映射表完整性 |
 | [`plugin_governance.py`](plugin_governance.py) | `build_catalog`, `validate_catalog` | 插件治理辅助工具：description 预算报表与强门禁（`--budget --strict-budget`）、`CODEOWNERS` 生成/检查（`--codeowners`）、按变更路径分析受影响插件与用例（`--affected`） |

@@ -24,7 +24,7 @@
 ```text
 KPBot/
 ├─ .claude-plugin/
-│  └─ marketplace.json     # Claude Code 原生插件市场注册表（收录 88 个支持 claude 的插件包，由 build_claude_plugins.py 生成）
+│  └─ marketplace.json     # Claude Code 原生插件市场注册表（收录全部支持 claude 的插件包，由 build_claude_plugins.py 生成）
 ├─ catalog/                # 派生清单产物目录（见 catalog/README.md；JSON 产物不入 Git，源码运行自动推导，npm 发布时由 prepublishOnly 生成）
 │  ├─ README.md            # 派生清单说明与本地物化命令（npm run build:catalog）
 │  ├─ skills.json          # [gitignored 派生] 全部技能的注册表
@@ -74,11 +74,11 @@ KPBot/
 
 1. **`skills/` 是主源，平台差异在安装/构建期生成。** 平台专有内容（frontmatter 注入、工具名映射、路径占位符替换）通过 `skills/platform/*.yaml` 在安装暂存目录或 `dist/<platform>/` 中渲染生成，仓库内不再新增整文件 `SKILL.md` 覆盖层（唯一保留例外为承载 DSH 原生执行协议的 `adapters/dsh/overlays/kpbot-code-optimizer/SKILL.md`）。
 2. **主源元数据是唯一输入，`catalog/` 是确定性派生清单层。** 技能的 `skill.yaml`、`SKILL.md` frontmatter 以及各包的 `.claude-plugin/plugin.json`、`domain.yaml`、`tools.yaml` 是唯一手写事实源；`catalog/{skills,packages,capabilities}.json` 是纯派生构建产物，**不提交入 Git**（`.gitignore` 忽略）以彻底消除新增技能 PR 的全局文件冲突。干净源码检出下，安装器与工具链（`tools/catalog_select.py`、`adapters/dsh/catalog.mjs`、`install.ps1`）自动推导 catalog；npm 发布前由 `prepublishOnly`（`npm run build:catalog`）物化并随包分发。目录结构只承担主源存放职责，安装选择严格以 catalog 规则为准。
-3. **发布包与主源物理目录解耦。** `catalog/packages.json` 统一定义全部 90 个可安装包（77 个功能插件 + 13 个整域/整套 bundle）到主源技能的映射、平台支持矩阵与插件级依赖闭包；`.claude-plugin/marketplace.json` 由生成器从中导出全部 88 个支持 Claude Code 的插件索引（`common` 仅面向 Codex，`kunpeng-knowledge` 仅面向 OpenCode）。
+3. **发布包与主源物理目录解耦。** `catalog/packages.json` 统一定义全部可安装包（功能插件与整域/整套 bundle）到主源技能的映射、平台支持矩阵与插件级依赖闭包；`.claude-plugin/marketplace.json` 由生成器从中导出全部支持 Claude Code 的插件索引（不含 Codex 专属 `common` 与 OpenCode 专属 `kunpeng-knowledge`）。
 
 ### 1.2 子领域插件与跨领域共享工具插件
 
-技能多、description 总量大的领域拆成若干**子领域**，每个子领域就是一个可单独安装的插件，同时也是一个负责人目录（便于定位归属、按路径做 CI 管控）。拆分按领域通过 `domain.yaml` 声明：当前 15 个领域中，12 个业务与专项领域已拆分为 **56 个子领域插件**（配 12 个整域 bundle），其余 3 个体量精简的通用底座领域（`os-system-tuning`、`compiler-toolchain`、`knowledge-meta`）保持平铺留在核心包中（完整清单见 §6）。
+技能多、description 总量大的领域拆成若干**子领域**，每个子领域就是一个可单独安装的插件，同时也是一个负责人目录（便于定位归属、按路径做 CI 管控）。拆分按领域通过 `domain.yaml` 声明：当前业务与专项领域均已拆分为子领域插件（各配整域 bundle），体量精简的通用底座领域（`os-system-tuning`、`compiler-toolchain`、`knowledge-meta`）保持平铺留在核心包中（完整清单见 §6）。
 
 跨领域通用工具 `skills/tools/` 同样按职责拆为 10 个轻量共享插件（`kpbot-tools-profiling`、`kpbot-tools-ebpf`、`kpbot-tools-sysperf`、`kpbot-tools-ab-bench`、`kpbot-tools-opt-discipline`、`kpbot-tools-microarch`、`kpbot-tools-repo-view`、`kpbot-tools-opt-patterns`、`kpbot-tools-runtime-profilers`、`kpbot-tools-async`）及整套 bundle `kpbot-tools`，登记在 `skills/tools/tools.yaml` 中：与领域拆分不同，`skills/tools/` 保持**物理平铺**（不建子目录），成员通过 `skill.yaml` 的 `package` 归入 `skills/packages/<插件>/.claude-plugin/plugin.json`，使各领域插件只需依赖实际用到的那一个小工具插件，不回拉 `app-tuner` / `code-optimizer`。
 
@@ -172,7 +172,7 @@ description: 分析 Ascend Profiling 中空闲窗口的技能。当用户需要�
 
 **不适用的情况**：`skills/<id>/SKILL.md` 这种以包根为基准的仓库相对路径，当它出现在 `evolve-skill` 等技能中、用途是告诉维护者"去编辑这个文件"时，是真实的源码路径而不是运行时引用，仅在该技能仍位于 `<包>/skills/<id>/` 下（当前仅 `skills/public/<插件>/skills/<插件>/` 下的 5 个独立单技能插件采用此结构）时才能解析。位于 `skills/workflows/`、`skills/domains/`、`skills/tools/` 的技能必须写成 `skill://<id>` 或以仓库根为基准的实际源码路径（如 `skills/workflows/<id>/SKILL.md`、`skills/domains/<domain>/[<subdomain>/]<id>/SKILL.md`）。`tests/governance/test_skill_references.py` 对此有三项校验：`skills/<id>/…` 指向的技能若已不在任何 `skills/` 子目录下则报错；残留的 `../<目录>/<id>/SKILL.md` 必须从包根出发真实存在；`skills/<目录>/…/SKILL.md`（含 `prompts/`）形式的仓库根相对编辑目标必须从仓库根出发真实存在。
 
-**内部子技能**：原来以 `subskills/<id>/` 随父技能安装的内部子技能（当前共 55 个，`skill.yaml` 标记 `visibility: internal` 并声明 `parent`）均已拉平为同级技能目录，安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/governance/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
+**内部子技能**：原来以 `subskills/<id>/` 随父技能安装的内部子技能（`skill.yaml` 标记 `visibility: internal` 并声明 `parent`）均已拉平为同级技能目录，安装后同样平铺在 `<tool>/skills/<id>/` 下，因此 `skill://<id>` 对它们同样可解析；父技能的路由表按 ID 引用它们，不再写相对路径。`tests/governance/test_skill_references.py` 校验主源 `SKILL.md` 中不残留 `../<id>/SKILL.md`、`subskills/<id>/SKILL.md` 形式，且每个 `skill://<id>` 都对应仓库中存在的技能。
 
 ---
 
